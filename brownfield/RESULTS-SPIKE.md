@@ -94,5 +94,9 @@ the equivalence edge; a contract checked against callers.
 - **Builds:** bf-018 EXIT=1 (`app_fix_rule` is stated for the unpoisoned dispatcher; `app_fix_ruleP` added); bf-019 and bf-020
   EXIT=1 (whnf timeouts at 8M and then 40M heartbeats); bf-021, a probe that prints the goal, showed 16 `Atom.subst` stacked on the
   folded `FatP`; `FatP_subst` (FatP is closed) removed them, and bf-022 EXIT=0; then the library build, bf-023 EXIT=0 with 0 errors. Every log is in `logs/`.
-- **LIMIT:** poison is checked for sum_copy's term only. plant_R1 and plant_R2 were not re-proved under poison (their refutation and
-  witness stand for the default term). It covers i8 arrays, the first subset's only arrays.
+- **The plants under poison (row 479, `Brownfield/RefuteP.lean`):** `r1_witnessP` and `r2_witnessP` show each S1 run sticks at the same
+  access as without poison (src[16] for R1, buf[16] for R2). The controls `green_same_inputP` and `green_r2_inputP` finish with 112.
+  `r1_refutedP` proves that under green's contract the poisoned plant_R1 has NO triple. The step bound 600 was stated before the runs,
+  from the reference interpreter's counts under poison (516, 518, 519, 522). Poison removes no fault from the red arms. Builds:
+  `logs/bf-024.log` EXIT=0 (audit), then the library build `logs/bf-025.log` EXIT=0 with 0 errors. Axioms are within the triple.
+- **LIMIT:** it covers i8 arrays, the first subset's only arrays, and the frozen object's three files.

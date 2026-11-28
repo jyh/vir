@@ -8,3 +8,6 @@ import Brownfield.Temporal
 import Brownfield.TemporalRun
 import Brownfield.T_sum_copy_P
 import Brownfield.GreenP
+import Brownfield.T_plant_R1_P
+import Brownfield.T_plant_R2_P
+import Brownfield.RefuteP
