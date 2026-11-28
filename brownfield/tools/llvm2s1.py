@@ -193,6 +193,42 @@ def translate(text):
         if t != 'ptr' and t not in RANGES:
             raise Reject('parameter type %s' % t)
     int_slots = [s for s in slots if slot_ty[s] != 'ptr']
+    # row 470: MUST-DEFINE. A promoted slot may be read only where a store to it reaches on EVERY path (forward dataflow,
+    # intersection over predecessors, entry = nothing defined). A read that fails it is REJECTED: passing the placeholder would mask
+    # an uninitialised-read bug in the C source.
+    succ, stores_in = {}, {}
+    for lab, ins in blocks:
+        succ[lab] = []
+        stores_in[lab] = set()
+        for s_, _ in ins:
+            for t in re.findall(r'label %([\w.]+)', s_):
+                succ[lab].append(t)
+            sm = re.match(r'store \S+ \S+, ptr %([\w.]+)$', s_)
+            if sm and sm.group(1) in slots:
+                stores_in[lab].add(sm.group(1))
+    preds = {lab: [q for q in labels if lab in succ[q]] for lab in labels}
+    every = set(slots)
+    din = {lab: (set() if lab == labels[0] else set(every)) for lab in labels}
+    changed = True
+    while changed:
+        changed = False
+        for lab in labels[1:]:
+            new = set(every)
+            for q in preds[lab]:
+                new &= din[q] | stores_in[q]
+            if not preds[lab]:
+                new = set(every)
+            if new != din[lab]:
+                din[lab], changed = new, True
+    for lab, ins in blocks:
+        defined = set(din[lab])
+        for s_, _ in ins:
+            sm = re.match(r'store \S+ \S+, ptr %([\w.]+)$', s_)
+            if sm and sm.group(1) in slots:
+                defined.add(sm.group(1))
+            lm = re.match(r'%[\w.]+ = load \S+, ptr %([\w.]+)$', s_)
+            if lm and lm.group(1) in slots and lm.group(1) not in defined:
+                raise Reject('read of slot %%%s in block %s, which is undefined on some path into it' % (lm.group(1), lab))
     ptr_slots = [s for s in slots if slot_ty[s] == 'ptr']
     regions = ptr_params + [a for a, _ in arrays]
     layout = [('param', n) for n in val_params] + [('slot', s) for s in int_slots] + [('cap', r) for r in regions]
@@ -572,6 +608,13 @@ def selftest():
             translate(src.replace(old, new, 1)); expect(False, 'A3 plant %r accepted' % why)
         except Reject as e:
             expect(why in str(e), 'A3 plant %r rejected for another reason: %s' % (why, e))
+    # A5 (row 470, T's listed gap): a promoted slot read on a path with no dominating store is REJECTED, never read as a placeholder
+    und = re.sub(r'\n  store i32 0, ptr %s, align 4[^\n]*', '', src, count=1)
+    assert und != src
+    try:
+        translate(und); expect(False, 'A5 an undefined read of %s accepted')
+    except Reject as e:
+        expect('undefined' in str(e), 'A5 rejected for another reason: %s' % e)
     # A4 the reference interpreter: the green program sums; plant_R1 faults at n=16 with a 16-cell src
     st = {'H': {j: j + 1 for j in range(16)}, 'R': {0: 16}}
     r = interp(prog, {'src': ('cap', 0), 'n': 5}, st)
