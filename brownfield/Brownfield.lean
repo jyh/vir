@@ -6,3 +6,5 @@ import Brownfield.NoStick
 import Brownfield.Refute
 import Brownfield.Temporal
 import Brownfield.TemporalRun
+import Brownfield.T_sum_copy_P
+import Brownfield.GreenP

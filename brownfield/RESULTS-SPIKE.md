@@ -76,3 +76,23 @@ the equivalence edge; a contract checked against callers.
   non-reusing allocator or a ghost freed-set, which is a new object.
 - **Still open:** uninitialised ARRAY cells read L2's zero (the poison-cell design changes T's term and re-proves `green`). T is still
   trusted for its semantics. S2/S3 still cannot carry T's term.
+
+## Row 474, continued (98th head): uninitialised i8 cells, as T's `--poison` mode (local branch)
+- **The design.** With `--poison`, T sets every cell of an i8 array to −1 right after its `alloc` (−1 is outside 0..255, so it is never
+  a C value). After every i8 load, T range-checks the loaded value and FAULTS outside 0..255. So a read of a cell no store reached
+  faults, where it used to read L2's zero-fill. It is a flag: the default term is byte-identical (`cmp` on all three files), so every
+  earlier theorem stands as stated.
+- **T's side, selftest A9:** `probes/uninit/read_unwritten.c` (writes buf[0], reads buf[1]) FINISHES with 0 under the default term (the
+  stated limit) and FAULTS under poison. Under poison, the green program's results are unchanged (n = 5, 99, 0 and −3), and plant_R1
+  still faults. Two mutants each fail one arm: the poison value 0, and the check removed.
+- **The differential harness** reads 400/400 agree both plain and with `--poison`. The flag is shown to bind by a mutant that inverts
+  the check: plain stays 400/400, and poisoned differs 332/400.
+- **`Brownfield/GreenP.lean`:** `greenP` is the green triple for the POISONED term, with the same contract and postcondition.
+  `greenP_s1` and `greenP_nostick` carry it to S1, and `ft_sumP` gives the temporal check for every argument. So sum_copy reads no
+  uninitialised cell, as a kernel fact (axioms [propext, Classical.choice, Quot.sound]). The proof is `green`'s with three steps added:
+  the 16 stores (with buf's contents generalized after each), and a passing check after each of the loop's two loads.
+- **Builds:** bf-018 EXIT=1 (`app_fix_rule` is stated for the unpoisoned dispatcher; `app_fix_ruleP` added); bf-019 and bf-020
+  EXIT=1 (whnf timeouts at 8M and then 40M heartbeats); bf-021, a probe that prints the goal, showed 16 `Atom.subst` stacked on the
+  folded `FatP`; `FatP_subst` (FatP is closed) removed them, and bf-022 EXIT=0; then the library build, bf-023 EXIT=0 with 0 errors. Every log is in `logs/`.
+- **LIMIT:** poison is checked for sum_copy's term only. plant_R1 and plant_R2 were not re-proved under poison (their refutation and
+  witness stand for the default term). It covers i8 arrays, the first subset's only arrays.

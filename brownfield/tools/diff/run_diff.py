@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """run_diff.py — T's term under the reference S1 interpreter against the NATIVE binary of the same C, on random inputs.
 
-usage: run_diff.py [--n 400] [--seed 20261128] [--mutant PATH_TO_llvm2s1.py]   (rc 0 all agree, 1 any differ)
+usage: run_diff.py [--n 400] [--seed 20261128] [--mutant PATH_TO_llvm2s1.py] [--poison]   (rc 0 all agree, 1 any differ)
 Builds `main.c` + object/sum_copy.c with clang -O0 into a temporary directory, feeds both the same lines "n b0 … b15", and compares
 the native result with T's interpreter result. A check is validated by its ability to fail: run it with --mutant on a T mutant and it
 must report differences (the zext mutant gave 331/400).
@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as td:
     subprocess.run(['clang', '-O0', '-o', exe, os.path.join(here, 'main.c'), os.path.join(obj, 'sum_copy.c')], check=True)
     out = subprocess.run([exe], input='\n'.join(' '.join(map(str, l)) for l in lines) + '\n', capture_output=True, text=True, check=True).stdout
 nat = [int(x) for x in out.split()]
-prog, _, _ = T.translate(open(os.path.join(obj, 'sum_copy.O0.ll')).read())
+prog, _, _ = T.translate(open(os.path.join(obj, 'sum_copy.O0.ll')).read(), poison='--poison' in args)
 bad = 0
 for l, want in zip(lines, nat):
     r = T.interp(prog, {'src': ('cap', 0), 'n': l[0]}, {'H': {j: l[1 + j] for j in range(16)}, 'R': {0: 16}})

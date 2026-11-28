@@ -155,7 +155,10 @@ ICMP = {'slt': lambda a, b: ('prim', 'lt', [a, b]), 'sgt': lambda a, b: ('prim',
         'eq': lambda a, b: ('prim', 'eq', [a, b]), 'ne': lambda a, b: ('prim', 'not', [('prim', 'eq', [a, b])])}
 
 
-def translate(text):
+def translate(text, poison=False):
+    # poison (row 474, uninitialised i8 cells): after an i8 array's alloc, every cell is set to -1 (outside 0..255, so never a C
+    # value); after every i8 load, the loaded value is range-checked and an out-of-range value FAULTS. A read of a cell no store
+    # reached then faults instead of reading L2's zero-fill. Off by default: the default term is unchanged.
     fname, ret_ty, params, blocks, locs = parse(text)
     labels = [b[0] for b in blocks]
     tag = {l: i for i, l in enumerate(labels)}
@@ -301,7 +304,11 @@ def translate(text):
             if m.group(3):
                 nm = 'cap_' + m.group(1)
                 st2 = dict(st, cap=dict(st['cap'], **{m.group(1): ('var', nm)}))
-                return ('letOp', 'alloc', [('int', int(m.group(3)))], nm, go(ins, i + 1, env, st2, lab))
+                body = go(ins, i + 1, env, st2, lab)
+                if poison and m.group(4) == 'i8':
+                    for j in reversed(range(int(m.group(3)))):
+                        body = ('letOp', 'store', [('var', nm), ('int', j), ('int', -1)], 'pz%d_%s' % (j, m.group(1)), body)
+                return ('letOp', 'alloc', [('int', int(m.group(3)))], nm, body)
             return go(ins, i + 1, env, st, lab)   # a promoted scalar slot: no code
         m = re.match(r'store (\S+) (\S+), ptr %([\w.]+)$', s)
         if m:
@@ -341,7 +348,11 @@ def translate(text):
             if pv[0] != 'ptr':
                 raise Reject('load through a non-pointer')
             elem_ok(pv[1], ty, 'access width')
-            return ('letOp', 'load', [st['cap'][pv[1]], pv[2]], x, go(ins, i + 1, dict(env, **{x: ('var', x)}), st, lab))
+            rest = go(ins, i + 1, dict(env, **{x: ('var', x)}), st, lab)
+            if poison and ty == 'i8':
+                r = ('var', x)
+                rest = ('ite', ('prim', 'and', [('prim', 'le', [('int', 0), r]), ('prim', 'le', [r, ('int', 255)])]), rest, FAULT)
+            return ('letOp', 'load', [st['cap'][pv[1]], pv[2]], x, rest)
         m = re.match(r'%([\w.]+) = icmp (\w+) (\S+) (\S+), (\S+)$', s)
         if m:
             x, pred, ty, a, b = m.groups()
@@ -581,7 +592,7 @@ def main(argv):
         return 2
     f = argv[1]
     try:
-        prog, info, table = translate(open(f).read())
+        prog, info, table = translate(open(f).read(), poison='--poison' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
@@ -672,6 +683,21 @@ def selftest():
                 translate(ctl)
             except Reject as e:
                 expect(why not in str(e), 'A8 %s control still rejected for the escape: %s' % (f, e))
+    # A9 (row 474, uninitialised i8 cells, --poison): probes/uninit/read_unwritten.c reads buf[1] after writing only buf[0]. The
+    # default term reads L2's zero-fill and FINISHES (the stated limit). The poisoned term FAULTS at the range check. Under poison the
+    # green program's results are unchanged and plant_R1 still faults (poison adds a fault, never removes one).
+    un = open(os.path.join(here, '..', 'probes', 'uninit', 'read_unwritten.O0.ll')).read()
+    r = interp(translate(un)[0], {'n': 3}, {'H': {}, 'R': {}})
+    expect(r[0] == 'done' and r[1] == ('int', 0), 'A9 default must read the zero-fill: %r' % (r[:2],))
+    r = interp(translate(un, poison=True)[0], {'n': 3}, {'H': {}, 'R': {}})
+    expect(r[0] == 'stuck' and 'canonical fault' in r[1], 'A9 poison must fault on the unwritten read: %r' % (r[:2],))
+    pz = translate(src, poison=True)[0]
+    stp = {'H': {j: j + 1 for j in range(16)}, 'R': {0: 16}}
+    for n_, want in ((5, 15), (99, sum(range(1, 17))), (0, 0), (-3, 0)):
+        r = interp(pz, {'src': ('cap', 0), 'n': n_}, stp)
+        expect(r[0] == 'done' and r[1] == ('int', want), 'A9 poisoned green n=%d: %r' % (n_, r[:2]))
+    r = interp(translate(open(os.path.join(obj, 'plant_R1.O0.ll')).read(), poison=True)[0], {'src': ('cap', 0), 'n': 16}, stp)
+    expect(r[0] == 'stuck' and 'index fault' in r[1], 'A9 poisoned plant_R1 n=16 must still fault: %r' % (r,))
     # A4 the reference interpreter: the green program sums; plant_R1 faults at n=16 with a 16-cell src
     st = {'H': {j: j + 1 for j in range(16)}, 'R': {0: 16}}
     r = interp(prog, {'src': ('cap', 0), 'n': 5}, st)
