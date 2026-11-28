@@ -181,3 +181,16 @@ when these corrections were found. So this addendum is a disclosure, not a blind
   (55/55, 85/85, 149/149, 241/242). `check_all` "grounded" is not reproduced: both walks end DIFFERS-OR-DEFECT on ITT library
   rules, and the reading moves with uncommitted `.cmoz` cache files. The receipt reads `status_all`, so the grounded question does
   not enter it. It enters RESULTS-17 as a limit on the arm's claim.
+
+## Addendum 7 — the checkpoint's governing measure and S1's status, fixed 2026-11-28 by his word, before RESULTS-17 is scored (97th vir head)
+Written after he read vir's X+S1 checkpoint page and ruled "yes accept both" (11-28, about 10:50 PST, relayed by the helm and recorded
+in the 11-28 council minute as a post-close note). No count was changed by it.
+- **The checkpoint's governing measure is POSTED SPANS:** the arm's posted stage starts and ends, summed, in the 8 h seat-day. That is
+  MK2's primary measure (Addendum 3). Addendum 2 fixed the unit and left the measure open, and this closes it. MK3 is scored on whether
+  the checkpoint fires at the true S1 close on that measure.
+- **S1 is CLOSED FOR ITS STATEMENTS on 11-28, and OF RECORD from the moment its cold-clone replay (the arm's M3) read clean.** RESULTS-17
+  and MK2's ledger cite S1 in exactly those words. MK2's ledger takes S1's end as the latest time the arm posts for the stage's close
+  (Addendum 3), which is now the clean cold replay. The arm's remaining close items (the pin `tn1_b`, M6) would move that end if they
+  close later.
+- **RESULTS-17's trigger** stays as the skeleton reads it: "its checkpoint" is the checkpoint FIRING, which is the arm posting that C1 (b)
+  was considered, before S2's proofs. The stages not closed by then are scored UNREACHED.
