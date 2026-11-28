@@ -1,0 +1,17 @@
+name = "brownfield"
+defaultTargets = ["Brownfield"]
+
+# BROWNFIELD spike (seat brief of 2026-11-28 for the spike): C → LLVM IR → S1 (T, untrusted) → the lift → L2 triples.
+# A SEPARATE project; compiler/, l1/ and l2/ are IMPORTED by path and never edited (BF2). mathlib at salt's pin (packages
+# APFS-cloned from compiler/, manifest written by edit; never a bare lake update).
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.32.0-rc1"
+
+[[require]]
+name = "compiler"
+path = "../compiler"
+
+[[lean_lib]]
+name = "Brownfield"

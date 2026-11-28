@@ -1,0 +1,586 @@
+#!/usr/bin/env python3
+"""llvm2s1.py — T, the brownfield translator: clang -O0 textual LLVM IR (one function, the first subset) -> a VIRC.Code term.
+
+MECHANICAL AND UNTRUSTED (seat brief 2026-11-28-vir-BROWNFIELD-BRIEF.md §3 + Addendum 1). Nothing it emits is believed: the proof is
+about the term it prints, and a mistranslation is caught by a witness, a differential run against the native binary, or the
+equivalence edge. A construct outside the first subset is REJECTED (rc 3), never guessed.
+
+Shape of the output (Addendum 1): ONE closed `fix` dispatcher per function, taking pair(tag, state). The state is a right-nested
+tuple of: the function's non-pointer parameters, its promoted scalar slots, and the cap of each region (pointer parameters and
+array allocas). Every branch is a tail `app` of the dispatcher to itself. A pointer is (region, offset): loads and stores use the
+region's cap and the offset expression. nsw/nuw arithmetic is followed by a range test whose failure is the canonical fault
+`app (const (int 0)) (const (int 0))` (a stuck S1 state).
+
+usage: llvm2s1.py FILE.ll [--lean NAME] [--table OUT.tsv] [--eval ARGS]   (rc 0 ok, 3 rejected, 2 usage)
+       llvm2s1.py --selftest
+"""
+import re
+import sys
+
+I32 = (-(2 ** 31), 2 ** 31 - 1)
+RANGES = {'i8': 8, 'i16': 16, 'i32': 32, 'i64': 64}
+
+
+class Reject(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- parsing (the subset only)
+LOC_RE = re.compile(r'^!(\d+)\s*=\s*!DILocation\(line:\s*(\d+),\s*column:\s*(\d+)', re.M)
+
+
+def parse(text):
+    defs = [l for l in text.split('\n') if l.startswith('define ')]
+    if len(defs) != 1:
+        raise Reject('need exactly one define, found %d' % len(defs))
+    d = defs[0]
+    hm = re.match(r'define\s+(?:\w+\s+)*?(\w+)\s+@([\w.]+)\(', d)
+    if not hm:
+        raise Reject('define header')
+    ret_ty, fname = hm.group(1), hm.group(2)
+    depth, j = 1, hm.end()
+    while depth and j < len(d):
+        depth += {'(': 1, ')': -1}.get(d[j], 0); j += 1
+    params = re.sub(r'\([^()]*\)', '', d[hm.end():j - 1])
+    start = text.index(d) + len(d)
+    ps = []
+    for p in [x.strip() for x in params.split(',') if x.strip()]:
+        toks = p.split()
+        ty, name = toks[0], toks[-1]
+        if not name.startswith('%'):
+            raise Reject('unnamed parameter %r' % p)
+        ps.append((ty, name[1:]))
+    body = text[start:text.index('\n}', start)]
+    blocks, cur = [], None
+    for raw in body.split('\n'):
+        line = raw.split(';', 1)[0].rstrip() if not raw.lstrip().startswith(';') else ''
+        if not line.strip():
+            continue
+        lm = re.match(r'^([\w.]+):', line)
+        if lm:
+            cur = (lm.group(1), [])
+            blocks.append(cur)
+            continue
+        s = line.strip()
+        if s.startswith('#dbg_'):
+            continue
+        if cur is None:
+            cur = ('entry', [])
+            blocks.append(cur)
+        dm = re.search(r',\s*!dbg\s+!(\d+)', s)
+        dbg = dm.group(1) if dm else None
+        s = re.sub(r',\s*![\w.]+\s+!\d+', '', s)
+        s = re.sub(r',\s*align\s+\d+', '', s)
+        cur[1].append((s, dbg))
+    locs = {k: (int(l), int(c)) for k, l, c in LOC_RE.findall(text)}
+    return fname, ret_ty, ps, blocks, locs
+
+
+# ---------------------------------------------------------------- the named AST and its de Bruijn printer
+# Code: ('ret',o) ('letE',c1,name,c2) ('letOp',op,[o],name,k) ('app',f,x) ('ite',o,c1,c2)
+# Opd:  ('var',n) ('int',k) ('bool',b) ('cap',expr) ('prim',p,[o]) ('code',isFix,[names],body) ('pair',a,b) ('fst',a) ('snd',a)
+FAULT = ('app', ('int', 0), ('int', 0))
+
+
+def tup(xs):
+    out = ('int', 0)  # the tuple's tail: a unit-like constant
+    for x in reversed(xs):
+        out = ('pair', x, out)
+    return out
+
+
+def proj(st, k):
+    o = st
+    for _ in range(k):
+        o = ('snd', o)
+    return ('fst', o)
+
+
+def lean_opd(o, sc):
+    t = o[0]
+    if t == 'var':
+        if o[1] not in sc:
+            raise Reject('unbound %s (a block would capture: C2 rejects it)' % o[1])
+        return '(.var %d)' % sc.index(o[1])
+    if t == 'int':
+        return '(.const (.int %s))' % (o[1] if o[1] >= 0 else '(%d)' % o[1])
+    if t == 'bool':
+        return '(.const (.bool %s))' % ('true' if o[1] else 'false')
+    if t == 'cap':
+        return '(.const (.cap %s))' % o[1]
+    if t == 'lean':
+        return '(.const (.int %s))' % o[1]
+    if t == 'prim':
+        return '(.prim .%s [%s])' % (o[1], ', '.join(lean_opd(a, sc) for a in o[2]))
+    if t == 'code':
+        return '(.code %s %s)' % ('true' if o[1] else 'false', lean_code(o[3], list(o[2])))
+    if t == 'pair':
+        return '(.pair %s %s)' % (lean_opd(o[1], sc), lean_opd(o[2], sc))
+    if t in ('fst', 'snd'):
+        return '(.%s %s)' % (t, lean_opd(o[1], sc))
+    raise Reject('bad opd %r' % (o,))
+
+
+def lean_code(c, sc):
+    t = c[0]
+    if t == 'ret':
+        return '(.ret %s)' % lean_opd(c[1], sc)
+    if t == 'letE':
+        return '(.letE %s %s)' % (lean_code(c[1], sc), lean_code(c[3], [c[2]] + sc))
+    if t == 'letOp':
+        return '(.letOp .%s [%s] %s)' % (c[1], ', '.join(lean_opd(a, sc) for a in c[2]), lean_code(c[4], [c[3]] + sc))
+    if t == 'app':
+        return '(.app %s %s)' % (lean_opd(c[1], sc), lean_opd(c[2], sc))
+    if t == 'ite':
+        return '(.ite %s %s %s)' % (lean_opd(c[1], sc), lean_code(c[2], sc), lean_code(c[3], sc))
+    raise Reject('bad code %r' % (c,))
+
+
+# ---------------------------------------------------------------- translation
+def operand(tok, env):
+    tok = tok.strip()
+    if re.fullmatch(r'-?\d+', tok):
+        return ('int', int(tok))
+    if tok in ('true', 'false'):
+        return ('bool', tok == 'true')
+    if tok.startswith('%'):
+        if tok[1:] not in env:
+            raise Reject('use of %s with no value in this block (an SSA value live across blocks is outside the subset)' % tok)
+        return env[tok[1:]]
+    raise Reject('operand %r' % tok)
+
+
+ICMP = {'slt': lambda a, b: ('prim', 'lt', [a, b]), 'sgt': lambda a, b: ('prim', 'lt', [b, a]),
+        'sle': lambda a, b: ('prim', 'le', [a, b]), 'sge': lambda a, b: ('prim', 'le', [b, a]),
+        'eq': lambda a, b: ('prim', 'eq', [a, b]), 'ne': lambda a, b: ('prim', 'not', [('prim', 'eq', [a, b])])}
+
+
+def translate(text):
+    fname, ret_ty, params, blocks, locs = parse(text)
+    labels = [b[0] for b in blocks]
+    tag = {l: i for i, l in enumerate(labels)}
+    entry_instrs = blocks[0][1]
+    # scalar slots and array allocas: allocas must all sit in the entry block (clang -O0 does that)
+    slots, arrays, slot_ty = [], [], {}
+    for lab, ins in blocks:
+        for s, _ in ins:
+            m = re.match(r'%([\w.]+) = alloca (.+)$', s)
+            if m:
+                if lab != labels[0]:
+                    raise Reject('alloca outside the entry block')
+                ty = m.group(2).strip()
+                am = re.fullmatch(r'\[(\d+) x (i\d+)\]', ty)
+                if am:
+                    arrays.append((m.group(1), int(am.group(1))))
+                elif ty in RANGES or ty == 'ptr':
+                    slots.append(m.group(1)); slot_ty[m.group(1)] = ty
+                else:
+                    raise Reject('alloca of %s' % ty)
+    # escape check: a scalar slot is used only as the pointer operand of load/store
+    for lab, ins in blocks:
+        for s, _ in ins:
+            for sl in slots:
+                for occ in re.finditer(r'%' + re.escape(sl) + r'(?![\w.])', s):
+                    pre = s[:occ.start()]
+                    if s.startswith('%' + sl + ' = alloca'):
+                        continue
+                    if re.search(r'(load [^,]+, ptr|store [^,]+ [^,]+, ptr) $', pre):
+                        continue
+                    raise Reject('scalar slot %%%s escapes in: %s' % (sl, s))
+    ptr_params = [n for t, n in params if t == 'ptr']
+    val_params = [n for t, n in params if t != 'ptr']
+    for t, n in params:
+        if t != 'ptr' and t not in RANGES:
+            raise Reject('parameter type %s' % t)
+    int_slots = [s for s in slots if slot_ty[s] != 'ptr']
+    ptr_slots = [s for s in slots if slot_ty[s] == 'ptr']
+    regions = ptr_params + [a for a, _ in arrays]
+    layout = [('param', n) for n in val_params] + [('slot', s) for s in int_slots] + [('cap', r) for r in regions]
+    pslot_region = {}   # a promoted ptr slot holds one region's base, fixed for the whole function: a PRE-PASS, so no block order matters
+    for lab, ins in blocks:
+        for s_, _ in ins:
+            sm = re.match(r'store ptr %([\w.]+), ptr %([\w.]+)$', s_)
+            if sm and sm.group(2) in ptr_slots:
+                r = sm.group(1)
+                if r not in regions:
+                    raise Reject('ptr slot %s holds %s, which is not a region base' % (sm.group(2), r))
+                if pslot_region.setdefault(sm.group(2), r) != r:
+                    raise Reject('ptr slot %s holds two regions' % sm.group(2))
+    promoted_undef = set()
+    table = []          # (path, line, col, instr)
+
+    def jump(target, st):
+        vals = []
+        for kind, n in layout:
+            if kind == 'param':
+                vals.append(st['param'][n])
+            elif kind == 'slot':
+                v = st['slot'].get(n)
+                if v is None:
+                    promoted_undef.add((target, n)); v = ('int', 0)
+                vals.append(v)
+            else:
+                vals.append(st['cap'][n])
+        return ('app', ('var', 'self'), ('pair', ('int', tag[target]), tup(vals)))
+
+    def block(lab, ins):
+        st = {'param': {}, 'slot': {}, 'cap': {}}
+        S = ('snd', ('var', 'x'))
+        for k, (kind, n) in enumerate(layout):
+            st[kind if kind != 'param' else 'param'][n] = proj(S, k)
+        if lab == labels[0]:
+            for n in int_slots:
+                st['slot'][n] = None   # an entry slot has no value until stored (the state's 0 is a placeholder)
+        env = {}
+        for n in val_params:
+            env[n] = st['param'][n]
+        for r in ptr_params:
+            env[r] = ('ptr', r, ('int', 0))
+        for a, _ in arrays:
+            env[a] = ('ptr', a, ('int', 0))
+        return go(ins, 0, env, st, lab)
+
+    def val(o):
+        if o[0] == 'ptr':
+            raise Reject('a pointer used as a value')
+        return o
+
+    def go(ins, i, env, st, lab):
+        if i == len(ins):
+            raise Reject('block %s has no terminator' % lab)
+        s, dbg = ins[i]
+        loc = locs.get(dbg, (0, 0)) if dbg else (0, 0)
+        table.append((lab, i, loc[0], loc[1], s))
+        m = re.match(r'%([\w.]+) = alloca (\[(\d+) x (i\d+)\]|\S+)$', s)
+        if m:
+            if m.group(3):
+                nm = 'cap_' + m.group(1)
+                st2 = dict(st, cap=dict(st['cap'], **{m.group(1): ('var', nm)}))
+                return ('letOp', 'alloc', [('int', int(m.group(3)))], nm, go(ins, i + 1, env, st2, lab))
+            return go(ins, i + 1, env, st, lab)   # a promoted scalar slot: no code
+        m = re.match(r'store (\S+) (\S+), ptr %([\w.]+)$', s)
+        if m:
+            ty, v, p = m.groups()
+            if p in slots:
+                if ty == 'ptr':
+                    pv = operand(v, env)
+                    if pv[0] != 'ptr' or pv[2] != ('int', 0):
+                        raise Reject('a ptr slot must hold a region base: %s' % s)
+                    if pslot_region.setdefault(p, pv[1]) != pv[1]:
+                        raise Reject('ptr slot %s holds two regions' % p)
+                    return go(ins, i + 1, env, st, lab)
+                st2 = dict(st, slot=dict(st['slot'], **{p: val(operand(v, env))}))
+                return go(ins, i + 1, env, st2, lab)
+            pv = operand('%' + p, env)
+            if pv[0] != 'ptr':
+                raise Reject('store through a non-pointer')
+            nm = 'st%d_%s' % (i, lab.replace('.', '_'))
+            return ('letOp', 'store', [st['cap'][pv[1]], pv[2], val(operand(v, env))], nm, go(ins, i + 1, env, st, lab))
+        m = re.match(r'%([\w.]+) = load (\S+), ptr %([\w.]+)$', s)
+        if m:
+            x, ty, p = m.groups()
+            if p in slots:
+                if ty == 'ptr':
+                    if p not in pslot_region:
+                        raise Reject('load of a ptr slot before its store: %s' % s)
+                    env2 = dict(env, **{x: ('ptr', pslot_region[p], ('int', 0))})
+                    return go(ins, i + 1, env2, st, lab)
+                v = st['slot'].get(p)
+                if v is None:
+                    raise Reject('load of slot %s before any store in this block and no incoming value' % p)
+                return go(ins, i + 1, dict(env, **{x: v}), st, lab)
+            pv = operand('%' + p, env)
+            if pv[0] != 'ptr':
+                raise Reject('load through a non-pointer')
+            return ('letOp', 'load', [st['cap'][pv[1]], pv[2]], x, go(ins, i + 1, dict(env, **{x: ('var', x)}), st, lab))
+        m = re.match(r'%([\w.]+) = icmp (\w+) (\S+) (\S+), (\S+)$', s)
+        if m:
+            x, pred, ty, a, b = m.groups()
+            if pred not in ICMP:
+                raise Reject('icmp %s (unsigned compares are outside the first subset)' % pred)
+            return go(ins, i + 1, dict(env, **{x: ICMP[pred](val(operand(a, env)), val(operand(b, env)))}), st, lab)
+        m = re.match(r'%([\w.]+) = (add|sub|mul)((?: nuw| nsw)*) (\S+) (\S+), (\S+)$', s)
+        if m:
+            x, op, flags, ty, a, b = m.groups()
+            if not flags.strip():
+                raise Reject('%s without nsw/nuw (wrapping needs a mod L1 lacks): %s' % (op, s))
+            w = RANGES.get(ty)
+            if w is None:
+                raise Reject('arith on %s' % ty)
+            lo, hi = (-(2 ** (w - 1)), 2 ** (w - 1) - 1) if 'nsw' in flags else (0, 2 ** w - 1)
+            if 'nsw' in flags and 'nuw' in flags:
+                lo, hi = 0, 2 ** (w - 1) - 1
+            r = ('var', x)
+            chk = ('prim', 'and', [('prim', 'le', [('int', lo), r]), ('prim', 'le', [r, ('int', hi)])])
+            rest = go(ins, i + 1, dict(env, **{x: r}), st, lab)
+            return ('letE', ('ret', ('prim', op, [val(operand(a, env)), val(operand(b, env))])), x, ('ite', chk, rest, FAULT))
+        m = re.match(r'%([\w.]+) = (sext|zext)(?: nneg)? (\S+) (\S+) to (\S+)$', s)
+        if m:
+            x, _, ty, a, ty2 = m.groups()
+            return go(ins, i + 1, dict(env, **{x: val(operand(a, env))}), st, lab)
+        m = re.match(r'%([\w.]+) = getelementptr inbounds (\S+|\[\d+ x i\d+\]), ptr %([\w.]+), (.+)$', s)
+        if m:
+            x, ety, p, idxs = m.groups()
+            pv = operand('%' + p, env)
+            if pv[0] != 'ptr':
+                raise Reject('gep on a non-pointer')
+            ix = [t.strip().split() for t in idxs.split(',')]
+            if ety.startswith('['):
+                if len(ix) != 2 or ix[0][1] != '0':
+                    raise Reject('array gep must be [.., 0, k]: %s' % s)
+                k = ix[1][1]
+            else:
+                if len(ix) != 1 or ety not in RANGES:
+                    raise Reject('gep form: %s' % s)
+                k = ix[0][1]
+            off = ('prim', 'add', [pv[2], val(operand(k, env))])
+            return go(ins, i + 1, dict(env, **{x: ('ptr', pv[1], off)}), st, lab)
+        m = re.match(r'br i1 (\S+), label %([\w.]+), label %([\w.]+)$', s)
+        if m:
+            c, a, b = m.groups()
+            return ('ite', val(operand(c, env)), jump(a, st), jump(b, st))
+        m = re.match(r'br label %([\w.]+)$', s)
+        if m:
+            return jump(m.group(1), st)
+        m = re.match(r'ret (\S+) (\S+)$', s)
+        if m:
+            v = val(operand(m.group(2), env))
+            out = ('ret', v)
+            for a, _ in reversed(arrays):
+                out = ('letOp', 'free', [st['cap'][a]], 'fr_' + a, out)
+            return out
+        raise Reject('outside the first subset: %s' % s)
+
+    # the dispatcher: blocks chained by tag, the last else is the fault
+    bodies = [(lab, block(lab, ins)) for lab, ins in blocks]   # program order: the first rejection is the first in the file
+    disp = FAULT
+    for lab, b in reversed(bodies):
+        disp = ('ite', ('prim', 'eq', [('fst', ('var', 'x')), ('int', tag[lab])]), b, disp)
+    D = ('code', True, ['x', 'self'], disp)
+    init = []
+    for kind, n in layout:
+        if kind == 'param':
+            init.append(('var', 'ARG_' + n))
+        elif kind == 'slot':
+            init.append(('int', 0))
+        elif n in ptr_params:
+            init.append(('cap', 'ARG_' + n))
+        else:
+            init.append(('int', 0))   # an array's cap before its alloc: never read before the entry block binds it
+    prog = ('app', D, ('pair', ('int', 0), tup(init)))
+    info = {'fname': fname, 'params': params, 'layout': layout, 'slots': slots, 'arrays': arrays,
+            'ptr_slots': pslot_region, 'undef_passed': sorted(promoted_undef), 'labels': labels}
+    return prog, info, table
+
+
+def lean_file(prog, info, name):
+    # parameters are spliced as Lean variables: replace the named ARG_ vars before de Bruijn printing
+    def splice(o):
+        if isinstance(o, tuple):
+            if o[0] == 'var' and isinstance(o[1], str) and o[1].startswith('ARG_'):
+                return ('lean', o[1])
+            if o[0] == 'cap' and isinstance(o[1], str):
+                return ('cap', o[1])
+            return tuple(splice(x) for x in o)
+        if isinstance(o, list):
+            return [splice(x) for x in o]
+        return o
+    body = lean_code(splice(prog), [])
+    args = ' '.join('(%s : Int)' % ('ARG_' + n) for t, n in info['params'])
+    return ('/- GENERATED by brownfield/tools/llvm2s1.py (T, mechanical, UNTRUSTED). Do not edit; regenerate. -/\n'
+            'import VIRC.Lower\n\nnamespace Brownfield\nopen VIRC VIRL1 VIRL2\n\n'
+            'def %s %s : Code :=\n  %s\n\nend Brownfield\n' % (name, args, body))
+
+
+# ---------------------------------------------------------------- a reference S1 interpreter (mirrors compiler/VIRC/IRSem.lean)
+def interp(prog, args, store, fuel=100000):
+    """Runs the named AST with ARG_ values. store: {'H':{addr:int}, 'R':{base:len}}. Returns ('done',v)|('stuck',why,steps)|('fuel',)."""
+    def ev(o, rho):
+        t = o[0]
+        if t == 'var':
+            n = o[1]
+            if isinstance(n, str) and n.startswith('ARG_'):
+                return ('int', args[n[4:]]) if not isinstance(args[n[4:]], tuple) else args[n[4:]]
+            for nm, v in rho:
+                if nm == n:
+                    return v
+            return None
+        if t == 'int':
+            return ('int', o[1])
+        if t == 'bool':
+            return ('bool', o[1])
+        if t == 'cap':
+            return ('cap', args[o[1][4:]][1])
+        if t == 'prim':
+            vs = [ev(a, rho) for a in o[2]]
+            if any(v is None for v in vs):
+                return None
+            p = o[1]
+            try:
+                if p in ('add', 'sub', 'mul', 'lt', 'le', 'max'):
+                    a, b = vs
+                    if a[0] != 'int' or b[0] != 'int':
+                        return None
+                    return {'add': ('int', a[1] + b[1]), 'sub': ('int', a[1] - b[1]), 'mul': ('int', a[1] * b[1]),
+                            'lt': ('bool', a[1] < b[1]), 'le': ('bool', a[1] <= b[1]), 'max': ('int', max(a[1], b[1]))}[p]
+                if p == 'eq':
+                    a, b = vs
+                    return ('bool', a == b) if a[0] == b[0] and a[0] in ('int', 'bool') else None
+                if p in ('and', 'or'):
+                    a, b = vs
+                    if a[0] != 'bool' or b[0] != 'bool':
+                        return None
+                    return ('bool', (a[1] and b[1]) if p == 'and' else (a[1] or b[1]))
+                if p == 'not':
+                    return ('bool', not vs[0][1]) if vs[0][0] == 'bool' else None
+            except Exception:
+                return None
+            return None
+        if t == 'code':
+            return ('code', o[1], o[2], o[3])
+        if t == 'pair':
+            a, b = ev(o[1], rho), ev(o[2], rho)
+            return None if a is None or b is None else ('pair', a, b)
+        if t in ('fst', 'snd'):
+            v = ev(o[1], rho)
+            if v is None or v[0] != 'pair':
+                return None
+            return v[1] if t == 'fst' else v[2]
+        return None
+
+    H, R = dict(store['H']), dict(store['R'])
+    state = ('run', prog, [], [])
+    for step in range(fuel):
+        _, c, rho, k = state
+        t = c[0]
+        if t == 'ret':
+            v = ev(c[1], rho)
+            if v is None:
+                return ('stuck', 'ret operand', step)
+            if not k:
+                return ('done', v, step, {'H': H, 'R': R})
+            (c2, rho2, nm) = k[0]
+            state = ('run', c2, [(nm, v)] + rho2, k[1:])
+        elif t == 'letE':
+            state = ('run', c[1], rho, [(c[3], rho, c[2])] + k)
+        elif t == 'letOp':
+            vs = [ev(a, rho) for a in c[2]]
+            op = c[1]
+            if any(v is None for v in vs):
+                return ('stuck', 'letOp operand', step)
+            if op == 'alloc' and vs[0][0] == 'int' and vs[0][1] > 0:
+                ends = [b + n for b, n in R.items()]
+                p = max(ends + [0])
+                for j in range(vs[0][1]):
+                    H[p + j] = 0
+                R[p] = vs[0][1]
+                r = ('cap', p)
+            elif op == 'load' and len(vs) == 2 and vs[0][0] == 'cap' and vs[1][0] == 'int':
+                p, i = vs[0][1], vs[1][1]
+                if p not in R or not (0 <= i < R[p]):
+                    return ('stuck', 'load index fault p=%d i=%d' % (p, i), step)
+                r = ('int', H[p + i])
+            elif op == 'store' and len(vs) == 3 and vs[0][0] == 'cap' and vs[1][0] == 'int' and vs[2][0] == 'int':
+                p, i = vs[0][1], vs[1][1]
+                if p not in R or not (0 <= i < R[p]):
+                    return ('stuck', 'store index fault p=%d i=%d' % (p, i), step)
+                H[p + i] = vs[2][1]
+                r = ('cap', p)
+            elif op == 'free' and vs[0][0] == 'cap' and vs[0][1] in R:
+                p = vs[0][1]
+                for j in range(R[p]):
+                    H.pop(p + j, None)
+                del R[p]
+                r = ('int', 0)
+            else:
+                return ('stuck', 'letOp %s' % op, step)
+            state = ('run', c[4], [(c[3], r)] + rho, k)
+        elif t == 'app':
+            f, x = ev(c[1], rho), ev(c[2], rho)
+            if f is None or x is None or f[0] != 'code':
+                return ('stuck', 'app (the canonical fault, or a non-code callee)', step)
+            names = f[2]
+            rho2 = [(names[0], x)] + ([(names[1], f)] if f[1] else [])
+            state = ('run', f[3], rho2, k)
+        elif t == 'ite':
+            v = ev(c[1], rho)
+            if v is None or v[0] != 'bool':
+                return ('stuck', 'ite', step)
+            state = ('run', c[2] if v[1] else c[3], rho, k)
+        else:
+            return ('stuck', 'unknown %s' % t, step)
+    return ('fuel', fuel)
+
+
+# ---------------------------------------------------------------- CLI and selftest
+def main(argv):
+    if argv[1:2] == ['--selftest']:
+        return selftest()
+    if len(argv) < 2:
+        print(__doc__)
+        return 2
+    f = argv[1]
+    try:
+        prog, info, table = translate(open(f).read())
+    except Reject as e:
+        print('REJECTED %s: %s' % (f, e))
+        return 3
+    print('ACCEPTED %s: fn=%s blocks=%d layout=%s promoted=%s arrays=%s ptr_slots=%s undef_passed=%s' % (
+        f, info['fname'], len(info['labels']), [n for _, n in info['layout']], info['slots'], info['arrays'],
+        info['ptr_slots'], info['undef_passed']))
+    if '--lean' in argv:
+        out = argv[argv.index('--lean') + 1]
+        name = argv[argv.index('--name') + 1] if '--name' in argv else 'tProg'
+        open(out, 'w').write(lean_file(prog, info, name))
+    if '--table' in argv:
+        with open(argv[argv.index('--table') + 1], 'w') as fh:
+            fh.write('block\tinstr\tline\tcol\ttext\n')
+            for r in table:
+                fh.write('%s\t%d\t%d\t%d\t%s\n' % r)
+    return 0
+
+
+def selftest():
+    import os
+    here = os.path.dirname(os.path.abspath(__file__))
+    obj = os.path.join(here, '..', 'object')
+    fails = []
+
+    def expect(cond, msg):
+        if not cond:
+            fails.append(msg)
+    src = open(os.path.join(obj, 'sum_copy.O0.ll')).read()
+    # A1 accepts the green -O0 file, promoting exactly the four scalar slots and keeping buf as memory (BF1's shape)
+    prog, info, _ = translate(src)
+    expect(info['slots'] == ['src.addr', 'n.addr', 's', 'i'] and info['arrays'] == [('buf', 16)], 'A1 promotion %r %r' % (info['slots'], info['arrays']))
+    # A2 each -O1 file is REJECTED at its llvm.smin call
+    for f in ('sum_copy', 'plant_R1', 'plant_R2'):
+        try:
+            translate(open(os.path.join(obj, f + '.O1.ll')).read()); expect(False, 'A2 %s.O1 accepted' % f)
+        except Reject as e:
+            expect('llvm.smin' in str(e), 'A2 %s.O1 rejected for another reason: %s' % (f, e))
+    # A3 planted constructs outside the subset are REJECTED (red arms)
+    for old, new, why in (('add nsw i32 %10, 1', 'add i32 %10, 1', 'without nsw'), ('icmp slt', 'icmp ult', 'unsigned'),
+                          ('store i32 0, ptr %s', 'store i32 0, ptr %s\n  %esc = getelementptr inbounds i8, ptr %s, i64 0', 'escapes')):
+        assert old in src, old
+        try:
+            translate(src.replace(old, new, 1)); expect(False, 'A3 plant %r accepted' % why)
+        except Reject as e:
+            expect(why in str(e), 'A3 plant %r rejected for another reason: %s' % (why, e))
+    # A4 the reference interpreter: the green program sums; plant_R1 faults at n=16 with a 16-cell src
+    st = {'H': {j: j + 1 for j in range(16)}, 'R': {0: 16}}
+    r = interp(prog, {'src': ('cap', 0), 'n': 5}, st)
+    expect(r[0] == 'done' and r[1] == ('int', 15), 'A4 green n=5: %r' % (r[:2],))
+    r = interp(prog, {'src': ('cap', 0), 'n': 99}, st)
+    expect(r[0] == 'done' and r[1] == ('int', sum(range(1, 17))), 'A4 green n=99 clamps: %r' % (r[:2],))
+    p1, _, _ = translate(open(os.path.join(obj, 'plant_R1.O0.ll')).read())
+    r = interp(p1, {'src': ('cap', 0), 'n': 16}, st)
+    expect(r[0] == 'stuck' and 'index fault' in r[1], 'A4 plant_R1 n=16 must fault: %r' % (r,))
+    print('llvm2s1 selftest: %d arms failed' % len(fails))
+    for f in fails:
+        print('  FAIL', f)
+    return 1 if fails else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))
