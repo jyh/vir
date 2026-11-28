@@ -159,3 +159,25 @@ steer a Lean S1 proof. The draft of this addendum was written on 11-27, before t
 - **Not decided here:** whether 241/242 proves the plan's S1. A Fable refuter pass on the close (in vir's queue) decides that
   question before RESULTS-17 quotes the figure. If it finds that S1 is not the plan's S1, this sha is withdrawn by a further
   addendum, as Addendum 2's was.
+
+## Addendum 6 — two corrections to Addendum 5, from the S1-close refuter pass, written 2026-11-28 before RESULTS-17 reads S1 (97th vir head)
+Written after vir's Fable refuter pass on the S1 close (four read-only readers on git objects at metaprl `3ba8a9b36`; files and
+synthesis seat-side). **vir had already run `vircm` once on S1 with Addendum 5's six roots** (closure 464 rules, sealed seat-side)
+when these corrections were found. So this addendum is a disclosure, not a blind declaration, and both readings are printed.
+- **`flat_out` carries a premise that Addendum 5 did not name:** `sok{0; 'e} = btrue in bool`. The arm added it at `282352802`
+  (11-28 00:42), after `851f60fca` and before `flat_out`'s proof. `sok` is not part of `fo2`, and no lemma derives it from `fo2`,
+  L2Src or typing. So the flatness root proves "compile1's output is flat" for accepted AND well-sorted programs only. The statement
+  vir read for Addendum 5 had the premise in it; the omission was vir's. "The statements are unchanged since 851f60fca" is true of
+  the five `s1_*` only.
+- **`VIR_MK4M_ROOTS` S1 gains `compile_inv`, as a seventh root:**
+  `s1_iter,s1_step,s1_stop,s1_start,s1_terminal,flat_out,compile_inv`. The reason is structural: `s1_step` and `s1_stop` take
+  `fo2fs{fs}` as a premise, and only `compile_inv` states it of compile1's table. Without it the roots do not chain from `s1_start`,
+  and no other root's closure reaches it, because no proof cites it. Addendum 5's "compile_inv counts where the closure reaches it"
+  reached nothing. RESULTS-17 prints the seven-root figure as MK4's S1 row and the six-root figure beside it, marked as seen first.
+- **The replay receipt's rule is NOT amended.** `MK4.M.S1.replay` tests a == b == n on each module's last `status_all` line. While
+  the arm's pin `tn1_b` is open, virc1_name prints 241/242, so its receipt reads RED. It stays RED until `tn1_b` is proved (the arm's
+  close item 3), and that RED is printed beside the figure.
+- **The cold replay, as the refuter read it:** in mojave's cold clone (M3), `status_all` reads complete for every stored proof
+  (55/55, 85/85, 149/149, 241/242). `check_all` "grounded" is not reproduced: both walks end DIFFERS-OR-DEFECT on ITT library
+  rules, and the reading moves with uncommitted `.cmoz` cache files. The receipt reads `status_all`, so the grounded question does
+  not enter it. It enters RESULTS-17 as a limit on the arm's claim.
