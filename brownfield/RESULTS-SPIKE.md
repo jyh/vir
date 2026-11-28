@@ -100,3 +100,16 @@ the equivalence edge; a contract checked against callers.
   from the reference interpreter's counts under poison (516, 518, 519, 522). Poison removes no fault from the red arms. Builds:
   `logs/bf-024.log` EXIT=0 (audit), then the library build `logs/bf-025.log` EXIT=0 with 0 errors. Axioms are within the triple.
 - **LIMIT:** it covers i8 arrays, the first subset's only arrays, and the frozen object's three files.
+
+## Row 480 (98th head): the differential harness over the plants, under AddressSanitizer (local branch)
+- `tools/diff/run_diff.py --file plant_R1|plant_R2 --asan [--poison]` builds the native side with ASan and runs each input in its own
+  process. A native ASan report must coincide with a T fault of the SAME access kind (ASan READ = T's load fault, WRITE = its store
+  fault), and every other input must agree on the value. A plant without `--asan` is REFUSED (rc 2), since its out-of-bounds access is
+  native UB.
+- **Readings (seed 20261128, 400 inputs each):** sum_copy 400/400 (0 faults); plant_R1 400/400 (88 faults, each matched); plant_R2
+  400/400 (75 faults, each matched). The same holds with `--poison`.
+- **The check can fail, and its first form could not.** A T mutant whose interpreter reads 0 on an out-of-bounds load SURVIVED the
+  first, coarser matching ("any fault" against any ASan report). It faults one access later, at the store into buf[16]. Matching the
+  access kind KILLS it: 88/400 differ for R1, and 75/400 for R2, which is exactly every fault line.
+- **LIMIT:** the harness's src is a 16-byte stack array, so both plants first fault at the src[16] read. buf's own bound is
+  exercised by selftest A7 (a 17-cell src) and the kernel `r2_witness`, not here.
