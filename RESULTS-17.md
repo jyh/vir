@@ -110,3 +110,8 @@ literal grep of all 213 files, with every hit classed by hand.
   (the arm's loop always starts it in its own). The scan stops at 11:31 PST. **Not re-driven by vir:** a re-drive would put the
   Lean arm's owner inside the MetaPRL arm's transcripts, which is the very read the design forbids. So the scan's own output (in the
   arm's tools tree) is the receipt.
+
+## Note on shas (2026-11-28, the 98th head, before the first push)
+This file and its addenda cite the branch's local shas from before one rewrite: two references to private queues in DECLARATIONS-MK
+Addendum 5 were reworded to role words. `RESULTS17-SHA-MAP.tsv` maps each old sha to its public sha. No byte of this file changed in
+the rewrite, so the non-author read's object (d215f37) and its public sha hold the same RESULTS-17.md.
