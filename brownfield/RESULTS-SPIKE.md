@@ -65,9 +65,14 @@ the equivalence edge; a contract checked against callers.
   rejected with "holds call". Two T mutants were run, and each failed 2 arms: without the pointer-value check, and without the
   region-base check. Without the region-base check, T still rejects the malloc probes at the call itself. The three frozen -O0 files
   still give byte-identical Lean output (`cmp`).
-- **LIMIT, stated beside it:** the inference from `Tm.ft` to "no alloc, load or store follows a free in any L2 run, so no base is
-  reused within a run" is a PAPER argument (a `ret` reached with no frame ends the run). It is not yet a Lean theorem over `Steps₂`.
-  It covers the first subset only (no calls, no malloc/free, no escaping pointer). A subset that frees before further work needs a
+- **The run-level inference is now a THEOREM** (it was first written here as a paper argument). In `Brownfield/TemporalRun.lean`,
+  `after_free` says: if a program satisfies `Tm.ft`, then in any L2 run from any store, every configuration reachable after a `free`
+  step is a `ret` or another `free`. So after the first free, no alloc (no base is reused), no load or store, and no jump or branch.
+  `sum_after_free` instantiates it for T's sum_copy term, for every argument. The proof shows that `ft` and `chain` are preserved by
+  substitution, by atom evaluation and by every O₂ result (a constant). It took two audit runs (bf-014 EXIT=1 with 5 errors at 3
+  sites, then bf-015 EXIT=0) and a full library build (`logs/bf-016.log`, then `logs/bf-017.log` after a comment fix, each EXIT=0, 0
+  errors). Axioms are [propext, Classical.choice, Quot.sound].
+- **LIMIT, stated beside it:** this covers the first subset only (no calls, no malloc/free, no escaping pointer). A subset that frees before further work needs a
   non-reusing allocator or a ghost freed-set, which is a new object.
 - **Still open:** uninitialised ARRAY cells read L2's zero (the poison-cell design changes T's term and re-proves `green`). T is still
   trusted for its semantics. S2/S3 still cannot carry T's term.

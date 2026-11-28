@@ -8,9 +8,9 @@
 
   The kernel checks it, for every argument, on T's term for sum_copy, plant_R1 and plant_R2. Mutants built by hand from the
   shapes the predicate exists to refuse read `false`.
-  LIMIT (stated, not proved here): the inference from `Tm.ft` to "no `alloc`, `load` or `store` follows a `free` in any L2 run, so no
-  base is reused within a run" is a PAPER argument. A `ret` reached with no frame ends the run, and after a free only frees and a
-  `ret` remain. It is not yet a Lean theorem over `Steps₂`.
+  The inference from `Tm.ft` to "no `alloc`, `load` or `store` follows a `free` in any L2 run, so no base is reused within a run" is
+  NOT proved in this file. It was first stated as a paper argument, and it is now a theorem: `after_free` in TemporalRun.lean (every
+  configuration reachable after a `free` step is a `ret` or another `free`, for any store), instantiated as `sum_after_free`.
   LIMIT: this covers T's first subset only, which has no calls, no malloc/free, and no escaping pointer (T REJECTS each of them). A
   subset with `free` before further work needs a non-reusing allocator or a ghost freed-set, which is a new object.
 -/
