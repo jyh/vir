@@ -47,3 +47,27 @@ the equivalence edge; a contract checked against callers.
 - **NOT closed by this:** T is still TRUSTED for its semantics (no LLVM semantics in Lean), and the checks above are a filter, not a
   proof. Uninitialised ARRAY cells still read L2's zero. Temporal safety (L2 reuses bases) is untouched. S2/S3 still cannot carry T's
   term.
+
+## Row 474, continued (98th head): temporal safety for the FIRST SUBSET, as a kernel-checked predicate on T's term (local branch)
+- **The design choice.** Bank 97 offered "no `free` in T, so bases are never reused". It is the wrong remedy. With no free, a C
+  use-after-free reads a live region and does not fault, which trades one false green for another. The remedy taken does not change
+  T's term (so `green`, `green_nostick` and `r1_refuted` stand untouched). It CHECKS the term instead.
+- **`Brownfield/Temporal.lean`, `Tm.ft`:** every `letE` binds a `ret` (so no evaluation frame is ever pushed), and every `free` is
+  followed only by further `free`s and then a `ret`. `ft_sum`, `ft_R1` and `ft_R2` hold for every argument, by `rfl`
+  (`logs/bf-012.log` EXIT=0, 0 errors, axioms [propext]).
+- **The check can fail.** Five hand mutants read `false` (use after free, alloc after free, a jump after free, a frame pushed around a
+  free, a use after free under `fix`), and the control reads `true` (bf-012). RED BACKWARDS on the real artifact: a T mutant that
+  emits the `free` right after the `alloc` gives a term whose `Tm.ft` is `false` for every argument
+  (`attempts/TempMutFreeEarly.lean`, `logs/bf-013.log` EXIT=0, axioms [propext]).
+- **T's side, selftest A8:** four temporal-bug shapes, as clang -O0 emits them (`probes/temporal/*.c`, CMD.txt's O0 line), are each
+  REJECTED for their own construct. `ret_local` and `store_local_addr` are rejected with "a pointer used as a value". Each carries a
+  control: with only the escaping line changed, T no longer rejects for that reason. `malloc_free_use` and `free_realloc` are
+  rejected with "holds call". Two T mutants were run, and each failed 2 arms: without the pointer-value check, and without the
+  region-base check. Without the region-base check, T still rejects the malloc probes at the call itself. The three frozen -O0 files
+  still give byte-identical Lean output (`cmp`).
+- **LIMIT, stated beside it:** the inference from `Tm.ft` to "no alloc, load or store follows a free in any L2 run, so no base is
+  reused within a run" is a PAPER argument (a `ret` reached with no frame ends the run). It is not yet a Lean theorem over `Steps₂`.
+  It covers the first subset only (no calls, no malloc/free, no escaping pointer). A subset that frees before further work needs a
+  non-reusing allocator or a ghost freed-set, which is a new object.
+- **Still open:** uninitialised ARRAY cells read L2's zero (the poison-cell design changes T's term and re-proves `green`). T is still
+  trusted for its semantics. S2/S3 still cannot carry T's term.

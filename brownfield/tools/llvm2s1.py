@@ -652,6 +652,26 @@ def selftest():
     p2, _, _ = translate(open(os.path.join(obj, 'plant_R2.O0.ll')).read())
     r = interp(p2, {'src': ('cap', 0), 'n': 17}, st17)
     expect(r[0] == 'stuck' and 'store index fault p=17 i=16' in r[1], 'A7 plant_R2 n=17 must fault at buf[16]: %r' % (r,))
+    # A8 (row 474, refuter HIGH 3, temporal safety): each temporal-bug shape, as clang -O0 emits it from probes/temporal/*.c (CMD.txt's
+    # O0 line), is REJECTED for its own construct. The two escape probes carry a CONTROL: with only the escaping line changed, T no
+    # longer rejects for that reason, so the rejection is caused by the escape, not by something else in the file.
+    tp = os.path.join(here, '..', 'probes', 'temporal')
+    for f, why, line, repl in (('ret_local', 'a pointer used as a value', 'ret ptr %arraydecay', 'ret i32 0'),
+                               ('store_local_addr', 'a pointer used as a value', '  store ptr %arraydecay, ptr %0', None),
+                               ('malloc_free_use', 'holds call', None, None),
+                               ('free_realloc', 'holds call', None, None)):
+        ll = open(os.path.join(tp, f + '.O0.ll')).read()
+        try:
+            translate(ll); expect(False, 'A8 %s accepted' % f)
+        except Reject as e:
+            expect(why in str(e), 'A8 %s rejected for another reason: %s' % (f, e))
+        if line is not None:
+            assert line in ll, line
+            ctl = ll.replace(line, repl, 1) if repl is not None else '\n'.join(l for l in ll.split('\n') if not l.startswith(line))
+            try:
+                translate(ctl)
+            except Reject as e:
+                expect(why not in str(e), 'A8 %s control still rejected for the escape: %s' % (f, e))
     # A4 the reference interpreter: the green program sums; plant_R1 faults at n=16 with a 16-cell src
     st = {'H': {j: j + 1 for j in range(16)}, 'R': {0: 16}}
     r = interp(prog, {'src': ('cap', 0), 'n': 5}, st)
