@@ -161,7 +161,7 @@ def translate(text):
     tag = {l: i for i, l in enumerate(labels)}
     entry_instrs = blocks[0][1]
     # scalar slots and array allocas: allocas must all sit in the entry block (clang -O0 does that)
-    slots, arrays, slot_ty = [], [], {}
+    slots, arrays, slot_ty, arr_ty = [], [], {}, {}
     for lab, ins in blocks:
         for s, _ in ins:
             m = re.match(r'%([\w.]+) = alloca (.+)$', s)
@@ -172,6 +172,7 @@ def translate(text):
                 am = re.fullmatch(r'\[(\d+) x (i\d+)\]', ty)
                 if am:
                     arrays.append((m.group(1), int(am.group(1))))
+                    arr_ty[m.group(1)] = am.group(2)
                 elif ty in RANGES or ty == 'ptr':
                     slots.append(m.group(1)); slot_ty[m.group(1)] = ty
                 else:
@@ -232,6 +233,14 @@ def translate(text):
     ptr_slots = [s for s in slots if slot_ty[s] == 'ptr']
     regions = ptr_params + [a for a, _ in arrays]
     layout = [('param', n) for n in val_params] + [('slot', s) for s in int_slots] + [('cap', r) for r in regions]
+    region_ty = {a: None for a in ptr_params}   # row 474: ONE element type per region (no punning)
+    region_ty.update(arr_ty)
+
+    def elem_ok(r, ty, what):
+        if region_ty.get(r) is None:
+            region_ty[r] = ty
+        elif region_ty[r] != ty:
+            raise Reject('%s: %s on a region of %s (one element type per region; width and scale must match)' % (what, ty, region_ty[r]))
     pslot_region = {}   # a promoted ptr slot holds one region's base, fixed for the whole function: a PRE-PASS, so no block order matters
     for lab, ins in blocks:
         for s_, _ in ins:
@@ -310,6 +319,9 @@ def translate(text):
             pv = operand('%' + p, env)
             if pv[0] != 'ptr':
                 raise Reject('store through a non-pointer')
+            elem_ok(pv[1], ty, 'access width')
+            if ty == 'i8' and re.fullmatch(r'-?\d+', v) and not (0 <= int(v) <= 255):
+                raise Reject('an i8 constant outside 0..255 (%s): cells hold the unsigned value' % v)
             nm = 'st%d_%s' % (i, lab.replace('.', '_'))
             return ('letOp', 'store', [st['cap'][pv[1]], pv[2], val(operand(v, env))], nm, go(ins, i + 1, env, st, lab))
         m = re.match(r'%([\w.]+) = load (\S+), ptr %([\w.]+)$', s)
@@ -328,6 +340,7 @@ def translate(text):
             pv = operand('%' + p, env)
             if pv[0] != 'ptr':
                 raise Reject('load through a non-pointer')
+            elem_ok(pv[1], ty, 'access width')
             return ('letOp', 'load', [st['cap'][pv[1]], pv[2]], x, go(ins, i + 1, dict(env, **{x: ('var', x)}), st, lab))
         m = re.match(r'%([\w.]+) = icmp (\w+) (\S+) (\S+), (\S+)$', s)
         if m:
@@ -352,7 +365,9 @@ def translate(text):
             return ('letE', ('ret', ('prim', op, [val(operand(a, env)), val(operand(b, env))])), x, ('ite', chk, rest, FAULT))
         m = re.match(r'%([\w.]+) = (sext|zext)(?: nneg)? (\S+) (\S+) to (\S+)$', s)
         if m:
-            x, _, ty, a, ty2 = m.groups()
+            x, kind, ty, a, ty2 = m.groups()
+            if kind == 'sext' and ty == 'i8':
+                raise Reject('sext from i8 (an i8 cell holds 0..255, so sext would need a conversion L1 lacks)')
             return go(ins, i + 1, dict(env, **{x: val(operand(a, env))}), st, lab)
         m = re.match(r'%([\w.]+) = getelementptr inbounds (\S+|\[\d+ x i\d+\]), ptr %([\w.]+), (.+)$', s)
         if m:
@@ -360,15 +375,19 @@ def translate(text):
             pv = operand('%' + p, env)
             if pv[0] != 'ptr':
                 raise Reject('gep on a non-pointer')
+            if pv[2] != ('int', 0):
+                raise Reject('a GEP of a GEP (pointer arithmetic is one index from a region base in the first subset): %s' % s)
             ix = [t.strip().split() for t in idxs.split(',')]
             if ety.startswith('['):
                 if len(ix) != 2 or ix[0][1] != '0':
                     raise Reject('array gep must be [.., 0, k]: %s' % s)
                 k = ix[1][1]
+                elem_ok(pv[1], re.fullmatch(r'\[\d+ x (i\d+)\]', ety).group(1), 'GEP scale')
             else:
                 if len(ix) != 1 or ety not in RANGES:
                     raise Reject('gep form: %s' % s)
                 k = ix[0][1]
+                elem_ok(pv[1], ety, 'GEP scale')
             off = ('prim', 'add', [pv[2], val(operand(k, env))])
             return go(ins, i + 1, dict(env, **{x: ('ptr', pv[1], off)}), st, lab)
         m = re.match(r'br i1 (\S+), label %([\w.]+), label %([\w.]+)$', s)
@@ -615,6 +634,24 @@ def selftest():
         translate(und); expect(False, 'A5 an undefined read of %s accepted')
     except Reject as e:
         expect('undefined' in str(e), 'A5 rejected for another reason: %s' % e)
+    # A6 (row 474, the brief's refuter probes R1 A1 / R4 H4): each construct must be REJECTED, never given a clean-running term
+    probes = [('load i32 through an i8 region', '%5 = load i8, ptr %arrayidx,', '%5 = load i32, ptr %arrayidx,', 'width'),
+              ('i32-scaled GEP into an i8 region', 'getelementptr inbounds i8, ptr %3, i64 %idxprom,', 'getelementptr inbounds i32, ptr %3, i64 %idxprom,', 'scale'),
+              ('an i8 constant outside 0..255', 'store i8 %5, ptr %arrayidx3,', 'store i8 -1, ptr %arrayidx3,', 'i8 constant'),
+              ('sext from i8', '%conv = zext i8 %8 to i32,', '%conv = sext i8 %8 to i32,', 'sext from i8'),
+              ('a GEP of a GEP', '%5 = load i8, ptr %arrayidx,', '%ax2 = getelementptr inbounds i8, ptr %arrayidx, i64 0\n  %5 = load i8, ptr %ax2,', 'GEP of a GEP')]
+    for what, old_, new_, why in probes:
+        assert old_ in src, old_
+        try:
+            translate(src.replace(old_, new_, 1)); expect(False, 'A6 %s accepted' % what)
+        except Reject as e:
+            expect(why in str(e), 'A6 %s rejected for another reason: %s' % (what, e))
+    # A7 (row 474, R2's surviving mutants): buf's bound must be exercised. plant_R2 at n = 17 with a 17-cell src must stick at the store
+    # into buf at index 16 (buf is the second region, base 17)
+    st17 = {'H': {j: 7 for j in range(17)}, 'R': {0: 17}}
+    p2, _, _ = translate(open(os.path.join(obj, 'plant_R2.O0.ll')).read())
+    r = interp(p2, {'src': ('cap', 0), 'n': 17}, st17)
+    expect(r[0] == 'stuck' and 'store index fault p=17 i=16' in r[1], 'A7 plant_R2 n=17 must fault at buf[16]: %r' % (r,))
     # A4 the reference interpreter: the green program sums; plant_R1 faults at n=16 with a 16-cell src
     st = {'H': {j: j + 1 for j in range(16)}, 'R': {0: 16}}
     r = interp(prog, {'src': ('cap', 0), 'n': 5}, st)

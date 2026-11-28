@@ -33,3 +33,17 @@ AT the plant with a kernel-checked witness. The two things the brief had wrong, 
     with one induction, carried the loop.
 What the spike does NOT show: any C beyond the first subset (calls, structs, unsigned wrap, uninitialised reads); termination;
 the equivalence edge; a contract checked against callers.
+
+## Row 474 (11:2x): T hardened on the brief refuter's probes (local branch)
+- **REJECTED now, each by a selftest arm (A6) shown red first:** a load or store whose width differs from the region's element type; a
+  GEP whose element type differs from the region's (unscaled indices); an i8 constant outside 0..255; `sext` from i8; a GEP of a GEP
+  (which covers `(src + 100)[-100]`).
+- **buf's bound is now exercised (A7):** plant_R2 at n = 17 must fault at `buf[16]`. R2's surviving mutants, buf→buf[0] and a 17-cell
+  `buf`, are now KILLED.
+- **Mutants:** six, one per new check plus R2's two, all KILLED. The three frozen -O0 files are still accepted, and T's Lean output is
+  byte-identical.
+- **The differential harness is in the tree:** `tools/diff/main.c`, `tools/diff/run_diff.py`. It reads 400/400 agree, and 331/400 differ
+  under the zext mutant.
+- **NOT closed by this:** T is still TRUSTED for its semantics (no LLVM semantics in Lean), and the checks above are a filter, not a
+  proof. Uninitialised ARRAY cells still read L2's zero. Temporal safety (L2 reuses bases) is untouched. S2/S3 still cannot carry T's
+  term.
