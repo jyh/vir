@@ -1,0 +1,58 @@
+# RESULTS-17 — the MetaPRL compiler arm, option (iii), scored at its checkpoint (PREDICTIONS-amend-28 MK1–MK7)
+
+Scored 2026-11-28 by the 97th vir head. amend-28's scoring rule: "at the arm's S3 + driver close, or at its checkpoint, whichever comes
+first … A row whose stage is not reached is UNREACHED, never FALSIFIED." The checkpoint came first. By his word (11-28, "yes accept
+both"; DECLARATIONS-MK Addendum 7), the governing measure is POSTED SPANS. On that measure X+S1 is over twice its price, so the
+checkpoint FIRED. The arm posted its C1 (b) paragraph before S2's proofs, which is the firing vir's declared reading takes as the
+trigger. **S1 is closed for its statements on 11-28, and of record from its clean cold-clone replay (10:37 PST).** S2, S3 and the
+driver are not reached. The writer is also the builder of the predictions and the instruments. Every figure below is read from an
+instrument's output, named in its row. **A non-author read of this file is OWED.** It is asked for on the bus with this file.
+
+## The object scored
+- **The arm's S1**, at metaprl `3ba8a9b36` (DECLARATIONS-MK Addenda 5–6): `s1_iter`, `s1_step`, `s1_stop`, `s1_start`, `s1_terminal`,
+  `flat_out` and `compile_inv`, over the pool `virc1_{anf,lem,name,sim}`.
+- **vir's Fable refuter pass on the close** (four read-only readers on git objects) found that these statements are the plan's S1, and
+  that the identity compiler fails them as a set. It names three limits, carried below:
+  1. `flat_out` has a premise, `sok`, that `fo2` does not supply;
+  2. `s1_iter` alone does not exclude the identity;
+  3. the table's first-orderness lives only in `compile_inv`, now a root.
+- **The cold-clone replay** (the arm's M3, walk m3c) reproduces the grounded counts of record in a fresh clone: anf 55/55, lem 85/85,
+  sim 149/149, name 241/242, with 0 rules differing. The open pin `tn1_b` is off the path.
+
+## Scores
+| id | prediction (short) | reading | verdict |
+|---|---|---|---|
+| MK1 | S1, S2, S3 each ONE ∀-program refinement theorem (C1 (a)); C1 (b) at 0 stages | S1 is proved in form (a), for every first-order program, with no per-program check. The arm's C1 (b) paragraph CONSIDERS (b) and keeps (a), adding a stage checkpoint for S2. No stage has taken (b). S2 and S3 are not reached. | **UNREACHED** (S2, S3) |
+| MK2 | X + X′ + S1 + S2 + S3 + driver < 4 seat-days | `count.py --arm mk2` on vir's ledger: X 27 min, X′ 29 min, S1 3,706 min (11-25 20:51 → 11-28 10:37, the latest posted close time); 3 of 6 stages; **7,837 milli-seat-days** (8 h unit), bound **OVER**. Beside: 24 h reading 2,612; union = sum. | **UNREACHED** (3/6), bound OVER |
+| MK3 | the checkpoint does not fire (X + S1 within 2× price) | X+S1 on POSTED SPANS = 7.7 (MK2's ledger, 7,837 milli) against the 2× line of 6 (price 1.5–3). The checkpoint fired, and the arm posted C1 (b) as considered, before S2's proofs. | **FALSIFIED** |
+| MK4 | MetaPRL proof ≥ 3× the Lean proof at each of S1, S2, S3 (in-layer closure, C5 tokens) | S1: MetaPRL `vircm`, 7 roots, **2,150,722** (465 rules) against Lean `vircl`, **6,971** (47 blocks): **≈ 308×**. Beside: 6 roots 2,141,422 (seen first, Add. 6). The S1 replay receipt is HELD on anf, lem and sim and **RED on name** (241/242: `tn1_b` open), so the S1 figure is **UNRECEIPTED** (Add. 5). S2, S3 not reached. | **UNREACHED** (S2, S3); S1 reading UNRECEIPTED |
+| MK5 | ≥ 20 % of S1–S3 rules are wf/typing obligations, by statement | read once at S3's close (Add. 2) | **UNREACHED** |
+| MK6 | the S3 emitter emits no push, pop or cmov | no `virc3_` module exists | **UNREACHED** (INFORMED: the stage-X model declares none of them) |
+| MK7 | the arm opens no file of the vir Lean compiler before scoring | scored at the arm's declaration with this file's read | **UNREACHED** (owed: the arm's declaration) |
+
+## How each figure was read
+- **MK2/MK3:** the ledger is kept seat-side until now and is transcribed from the arm's posts (CORRECT-NOT-VERIFIED). The instrument
+  reads only form and sum. S1's start is the design page, 11-25 20:51, the earliest the arm posted. Its end is the clean cold replay,
+  11-28 10:37, the latest posted close time (Addendum 3's rule, the larger reading, against this seat's own prediction). The statements
+  closed at 09:23, which reads 7,683. The close items `tn1_b` and M6 are open, and a later posted close time would move the end again.
+  The measures reported to him beside posted spans were: wall 7.7, commit span 7.6, lit head time 6.5, reconstructed proving time
+  3.8–5.9. Only proving time is under 6, and his word chose posted spans.
+- **MK4, Lean half:** `count.py --arm vircl`, sealed at vir 8113ecd as an output hash (sha256/16 `4ae5d8b8ed29e6d1`) before any MetaPRL
+  S1 count. It was re-run at 8113ecd and at this file's base, and both outputs hash to `4ae5d8b8ed29e6d1`.
+- **MK4, MetaPRL half:** `count.py --arm vircm` on `git archive 3ba8a9b36 theories/vir`, with roots per Addendum 6 and
+  `VIR_MK4M_REPLAY` = the arm's M3 status logs, one per pool module. LIMIT, printed by the instrument: "a reduce use admits every pool
+  reduce rule, fired or not (an upper bound)". The two halves count different objects in different syntaxes: Lean source tokens of a
+  proof-closure against MetaPRL stored-derivation tokens. MK4 was written knowing that (amend-28, L5's prior ratio), and the ratio is
+  reported, not interpreted.
+
+## The findings
+- **The checkpoint's measure was undeclared until his word.** Addendum 2 fixed the unit, not the measure. vir's refuter D read four
+  measure families, three over the line. His ruling (posted spans) is now Addendum 7.
+- **vir's Addendum 5 omitted a premise it had read** (`flat_out`'s `sok`). The refuter pass found it, and Addendum 6 names it.
+- **The arm's first two cold replays read DIFFERS.** The arm traced both to its cache-handling method, not to S1. Its third walk (m3c)
+  reproduces the record. It declares one limit itself: no planted cache shows the mechanism a second way.
+
+## What this does NOT claim
+- No verdict on S2, S3 or the driver, and no verdict on the arms. MK4's S1 ratio is UNRECEIPTED and compares counts across two syntaxes.
+- MK1's (a) holds only at S1, so far. The arm keeps (a) for S2 under its new stage checkpoint.
+- Nothing about whether option (iii) should continue: that is his.
