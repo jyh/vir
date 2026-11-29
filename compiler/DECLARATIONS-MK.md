@@ -194,3 +194,30 @@ in the 11-28 council minute as a post-close note). No count was changed by it.
   close later.
 - **RESULTS-17's trigger** stays as the skeleton reads it: "its checkpoint" is the checkpoint FIRING, which is the arm posting that C1 (b)
   was considered, before S2's proofs. The stages not closed by then are scored UNREACHED.
+
+## Addendum 8 — S2's scored sha and roots, fixed 2026-11-29 at the arm's S2 close, before S2's MetaPRL count is read (99th vir head)
+Written after mojave posted THEOREM S2 OF RECORD (bus @114,192,484, 11-28 23:00 PST) and its clean cold-clone replay (@114,201,137,
+23:03), and after the non-author refuter pass over S2 returned (vir's post @114,286,574). It was written before `vircm` was run on S2.
+What was read to write it:
+- the arm's close posts;
+- its 19:10 post naming S2's theorems (@113,942,273);
+- the refuter pass's root inventory, which quotes the five statements.
+vir read no proof text (`.prla`). The Lean half's S2 root (`s2_refines`, above) was fixed on 11-25 and its proof is complete, so nothing
+read here can steer a Lean S2 proof.
+- **S2 scored sha: `069e523a2`** (metaprl, branch mojave/vir-s2b, LOCAL). It is the commit at which all five of S2's theorems are of
+  record (check_all 251/251).
+- **`VIR_MK4M_ROOTS` S2 = `s2_iter,s2_step,s2_stop,s2_start,s2_terminal`.** These are the five theorems the arm posted as S2's
+  (@113,942,273), and the refuter pass derived the same five from the files independently.
+  - There is no seventh-root analogue of S1's `compile_inv`. The refuter pass found that no rule concludes `wok` or `wfsok` of
+    compile1's output, and that `compile1` occurs in no S2 statement (HIGH 2). So no root can be added to close that seam. The gap is
+    printed beside S2's MK1 and MK4 rows, never filled by a root.
+  - The support lemmas count where the five roots' closure reaches them, never as roots.
+- **The pool is unchanged from Addendum 2:** S2 = `virc1_,virc2_`. The virc1 modules at `069e523a2` are S1's blobs (the refuter's C
+  K8), so S1's modules enter S2's closure exactly as they stand at S1's sha.
+- **The replay receipt (Addendum 5's rule) is owed in a form the instrument can read.**
+  - The arm's M3-S2 status transcripts for `virc2_sub` and `virc2_w` print one `Status:` line per item, with no `status_all: a/b
+    complete` summary line, which is what `vircm`'s receipt reads.
+  - So S2's reading is first printed UNREPLAYED. The receipt is then added by an instrument change, made red first, that derives a/b
+    from the per-item lines against the stored derivations.
+  - The S1 modules in the pool take S1's M3 logs. `virc1_name` still reads 241/242 at that sha, so S2's receipt reads RED on
+    `virc1_name` as S1's does.
