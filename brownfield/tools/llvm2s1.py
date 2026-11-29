@@ -155,6 +155,21 @@ ICMP = {'slt': lambda a, b: ('prim', 'lt', [a, b]), 'sgt': lambda a, b: ('prim',
         'eq': lambda a, b: ('prim', 'eq', [a, b]), 'ne': lambda a, b: ('prim', 'not', [('prim', 'eq', [a, b])])}
 
 
+def _ult(a, b):
+    # row 501: an UNSIGNED compare over T's SIGNED readings (an iN value v stands for v mod 2^N). a <u b iff a is non-negative and
+    # b negative (b's unsigned reading is the larger), or both have one sign and a < b. An atom, built from L1's lt/le/and/or.
+    z = ('int', 0)
+    nonneg = lambda v: ('prim', 'le', [z, v])
+    neg = lambda v: ('prim', 'lt', [v, z])
+    same = ('prim', 'or', [('prim', 'and', [neg(a), neg(b)]), ('prim', 'and', [nonneg(a), nonneg(b)])])
+    return ('prim', 'or', [('prim', 'and', [nonneg(a), neg(b)]), ('prim', 'and', [same, ('prim', 'lt', [a, b])])])
+
+
+ICMP.update({'ult': _ult, 'ugt': lambda a, b: _ult(b, a),
+             'ule': lambda a, b: ('prim', 'or', [_ult(a, b), ('prim', 'eq', [a, b])]),
+             'uge': lambda a, b: ('prim', 'or', [_ult(b, a), ('prim', 'eq', [a, b])])})
+
+
 def translate(text, poison=False):
     # poison (row 474, uninitialised i8 cells): after an i8 array's alloc, every cell is set to -1 (outside 0..255, so never a C
     # value); after every i8 load, the loaded value is range-checked and an out-of-range value FAULTS. A read of a cell no store
@@ -645,13 +660,22 @@ def selftest():
         except Reject as e:
             expect('llvm.smin' in str(e), 'A2 %s.O1 rejected for another reason: %s' % (f, e))
     # A3 planted constructs outside the subset are REJECTED (red arms)
-    for old, new, why in (('add nsw i32 %10, 1', 'add i32 %10, 1', 'without nsw'), ('icmp slt', 'icmp ult', 'unsigned'),
+    for old, new, why in (('add nsw i32 %10, 1', 'add i32 %10, 1', 'without nsw'),
                           ('store i32 0, ptr %s', 'store i32 0, ptr %s\n  %esc = getelementptr inbounds i8, ptr %s, i64 0', 'escapes')):
         assert old in src, old
         try:
             translate(src.replace(old, new, 1)); expect(False, 'A3 plant %r accepted' % why)
         except Reject as e:
             expect(why in str(e), 'A3 plant %r rejected for another reason: %s' % (why, e))
+    # A3b (row 501): the 'unsigned' plant (sum_copy's loop test `i < n` as icmp ULT) was a red arm while T rejected unsigned
+    # compares. T now models them exactly, so the plant is ACCEPTED and must mean what C means: at n = -1 the loop bound is
+    # 4294967295 unsigned, so the run FAULTS at the first out-of-region access (src[16]); at n = 5 it sums 1..5.
+    upl = translate(src.replace('icmp slt', 'icmp ult', 1))[0]
+    s16 = {'H': {j: j + 1 for j in range(16)}, 'R': {0: 16}}
+    r = interp(upl, {'src': ('cap', 0), 'n': -1}, s16)
+    expect(r[0] == 'stuck' and 'index fault' in r[1], 'A3b unsigned plant n=-1 must fault at an index: %r' % (r[:2],))
+    r = interp(upl, {'src': ('cap', 0), 'n': 5}, s16)
+    expect(r[0] == 'done' and r[1] == ('int', 15), 'A3b unsigned plant n=5: %r' % (r[:2],))
     # A5 (row 470, T's listed gap): a promoted slot read on a path with no dominating store is REJECTED, never read as a placeholder
     und = re.sub(r'\n  store i32 0, ptr %s, align 4[^\n]*', '', src, count=1)
     assert und != src
@@ -731,6 +755,16 @@ def selftest():
     for x_, y_, want in ((1, 2, 2), (2, 1, 1), (5, 5, 1), (-2 ** 31, 2 ** 31 - 1, 2)):
         r = interp(zb, {'x': x_, 'y': y_}, {'H': {}, 'R': {}})
         expect(r[0] == 'done' and r[1] == ('int', want), 'A11 zext_bool x=%d y=%d must return %d: %r' % (x_, y_, want, r[:2]))
+    # A12 (row 501): probes/int/ucmp.c compares two int32 values as UNSIGNED (icmp ult/ule/ugt/uge). T holds an i32 value as its
+    # signed reading, so -1 must compare as 4294967295. The expected column was read from the native -O0 binary on these inputs.
+    try:
+        uc = translate(open(os.path.join(here, '..', 'probes', 'int', 'ucmp.O0.ll')).read())[0]
+        for x_, y_, want in ((1, 2, 3), (2, 1, 12), (5, 5, 10), (-1, 16, 12), (16, -1, 3), (-2 ** 31, 2 ** 31 - 1, 12),
+                             (-1, -2, 12), (0, -1, 3)):
+            r = interp(uc, {'x': x_, 'y': y_}, {'H': {}, 'R': {}})
+            expect(r[0] == 'done' and r[1] == ('int', want), 'A12 ucmp x=%d y=%d must return %d: %r' % (x_, y_, want, r[:2]))
+    except Reject as e:
+        expect(False, 'A12 ucmp rejected: %s' % e)
     # A4 the reference interpreter: the green program sums; plant_R1 faults at n=16 with a 16-cell src
     st = {'H': {j: j + 1 for j in range(16)}, 'R': {0: 16}}
     r = interp(prog, {'src': ('cap', 0), 'n': 5}, st)
