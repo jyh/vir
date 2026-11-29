@@ -130,3 +130,67 @@ against a synthetic fixture only.
   from encoded bytes, is not seen.
 - **ARM75's mutants, all KILLED:** (a) comments read; (b) a substring match instead of components; (c) case kept; (d) the prefix filter
   dropped, so a non-stage module is read.
+
+## Addendum 5 — S1's scored sha and roots, and the replay receipt, fixed 2026-11-28 at the arm's S1b close, before S1's MetaPRL count is read (97th vir head)
+Written after mojave posted S1b closed (bus @113,085,688: `s1_iter`, `s1_step`, `s1_stop`, `s1_start`, `s1_terminal` at metaprl
+`3ba8a9b36`, branch mojave/vir-s1b, local; fresh `check_all` 241/242, the one not grounded the pin `tn1_b`, off the path), and before
+`vircm` was run on that sha. What was read to write it: the arm's close post and its bank; the file names under theories/vir at that
+sha; and the STATEMENTS of eight rules in `virc1_name.ml` (the five above, `flat_out`, `compile_inv`, `l2iter_add`), read to fix the
+roots. No proof text (`.prla`) was read. The Lean half's S1 figures were sealed at vir 8113ecd before this, so nothing read here can
+steer a Lean S1 proof. The draft of this addendum was written on 11-27, before the close, with these fields left open.
+- **S1 scored sha: `3ba8a9b36`.** It is the first commit at which S1's theorem and a flatness statement are both of record. S1's
+  theorem is config-level: `s1_iter` relates `l2iter` over n + |fs| source steps to `biter` over n steps by `itrel`, which requires
+  the same flattening of the readback, an EQUAL store, and fault ↔ fault, stop ↔ stop. `s1_step` and `s1_stop` are the lockstep
+  clauses, `s1_start` relates the chain's end to `main`, and `s1_terminal` says terminality agrees. The flatness statement is
+  `flat_out` (closed at head 204): `compile1`'s output is `is_flat` and its function table `all_flat`. The identity fails it.
+- **S1's pool** adds the naming module under the `virc1_` prefix: `virc1_anf`, `virc1_lem`, `virc1_name`, `virc1_sim`. Addendum 2's
+  prefix is unchanged, so no declaration moves.
+- **`VIR_MK4M_ROOTS` S1 = `s1_iter,s1_step,s1_stop,s1_start,s1_terminal,flat_out`.** `anf_run`, `name_run`, `chain_run`,
+  `compile_inv` and `l2iter_add` count where that closure reaches them, never as roots. `flat_out` is a root, because without it
+  the identity satisfies the other five (the DISSENT of vir's 11-27 refuter pass, a seat brief).
+- **The replay receipt.** `vircm` prints `MK4.M.S1.replay` (count.py at vir 0fbdc15, selftest ARM73). S1's MK4 figure is quoted in
+  RESULTS-17 only beside a HELD receipt: one replay log for each pool module, from a replay outside the arm's working tree (a fresh
+  clone of `3ba8a9b36`), each ending on `status_all: n/n` with n = that module's stored derivations. A RED or UNREPLAYED receipt is
+  printed beside the figure, and the figure is then marked UNRECEIPTED. The same rule binds S2 and S3. The arm's M3 (its cold-clone
+  replay, in mojave's queue) is the replay this receipt expects. A status replay in the arm's own worktree does not count,
+  even when every module reads n/n there (it reads virc1_anf 55/55, virc1_lem 85/85, virc1_sim 149/149, virc1_name 241/242).
+- **The S1a reading at 8c7ae9b48 stays sealed beside S1, printed as "flattening only".** Its receipt on mojave's S1a logs reads
+  RED (`virc1_lem` 81/85, the refuter's MEDIUM 2). That is a fact about those logs, not about the S1 close.
+- **Not decided here:** whether 241/242 proves the plan's S1. A Fable refuter pass on the close (in vir's queue) decides that
+  question before RESULTS-17 quotes the figure. If it finds that S1 is not the plan's S1, this sha is withdrawn by a further
+  addendum, as Addendum 2's was.
+
+## Addendum 6 — two corrections to Addendum 5, from the S1-close refuter pass, written 2026-11-28 before RESULTS-17 reads S1 (97th vir head)
+Written after vir's Fable refuter pass on the S1 close (four read-only readers on git objects at metaprl `3ba8a9b36`; files and
+synthesis seat-side). **vir had already run `vircm` once on S1 with Addendum 5's six roots** (closure 464 rules, sealed seat-side)
+when these corrections were found. So this addendum is a disclosure, not a blind declaration, and both readings are printed.
+- **`flat_out` carries a premise that Addendum 5 did not name:** `sok{0; 'e} = btrue in bool`. The arm added it at `282352802`
+  (11-28 00:42), after `851f60fca` and before `flat_out`'s proof. `sok` is not part of `fo2`, and no lemma derives it from `fo2`,
+  L2Src or typing. So the flatness root proves "compile1's output is flat" for accepted AND well-sorted programs only. The statement
+  vir read for Addendum 5 had the premise in it; the omission was vir's. "The statements are unchanged since 851f60fca" is true of
+  the five `s1_*` only.
+- **`VIR_MK4M_ROOTS` S1 gains `compile_inv`, as a seventh root:**
+  `s1_iter,s1_step,s1_stop,s1_start,s1_terminal,flat_out,compile_inv`. The reason is structural: `s1_step` and `s1_stop` take
+  `fo2fs{fs}` as a premise, and only `compile_inv` states it of compile1's table. Without it the roots do not chain from `s1_start`,
+  and no other root's closure reaches it, because no proof cites it. Addendum 5's "compile_inv counts where the closure reaches it"
+  reached nothing. RESULTS-17 prints the seven-root figure as MK4's S1 row and the six-root figure beside it, marked as seen first.
+- **The replay receipt's rule is NOT amended.** `MK4.M.S1.replay` tests a == b == n on each module's last `status_all` line. While
+  the arm's pin `tn1_b` is open, virc1_name prints 241/242, so its receipt reads RED. It stays RED until `tn1_b` is proved (the arm's
+  close item 3), and that RED is printed beside the figure.
+- **The cold replay, as the refuter read it:** in mojave's cold clone (M3), `status_all` reads complete for every stored proof
+  (55/55, 85/85, 149/149, 241/242). `check_all` "grounded" is not reproduced: both walks end DIFFERS-OR-DEFECT on ITT library
+  rules, and the reading moves with uncommitted `.cmoz` cache files. The receipt reads `status_all`, so the grounded question does
+  not enter it. It enters RESULTS-17 as a limit on the arm's claim.
+
+## Addendum 7 — the checkpoint's governing measure and S1's status, fixed 2026-11-28 by his word, before RESULTS-17 is scored (97th vir head)
+Written after he read vir's X+S1 checkpoint page and ruled "yes accept both" (11-28, about 10:50 PST, relayed by the helm and recorded
+in the 11-28 council minute as a post-close note). No count was changed by it.
+- **The checkpoint's governing measure is POSTED SPANS:** the arm's posted stage starts and ends, summed, in the 8 h seat-day. That is
+  MK2's primary measure (Addendum 3). Addendum 2 fixed the unit and left the measure open, and this closes it. MK3 is scored on whether
+  the checkpoint fires at the true S1 close on that measure.
+- **S1 is CLOSED FOR ITS STATEMENTS on 11-28, and OF RECORD from the moment its cold-clone replay (the arm's M3) read clean.** RESULTS-17
+  and MK2's ledger cite S1 in exactly those words. MK2's ledger takes S1's end as the latest time the arm posts for the stage's close
+  (Addendum 3), which is now the clean cold replay. The arm's remaining close items (the pin `tn1_b`, M6) would move that end if they
+  close later.
+- **RESULTS-17's trigger** stays as the skeleton reads it: "its checkpoint" is the checkpoint FIRING, which is the arm posting that C1 (b)
+  was considered, before S2's proofs. The stages not closed by then are scored UNREACHED.
