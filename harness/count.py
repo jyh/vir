@@ -2452,6 +2452,10 @@ def vircm(d):
 # the log's LAST `status_all: a/b complete` line has a == b == the module's stored derivations in its .prla (derived from the artifact,
 # never typed); a NOSTAT session's 0/0 fails it, since every pool module holds >= 1 derivation. Unset ⇒ UNREPLAYED (the count stands, unreceipted). LIMIT printed with the verdict.
 VIRCM_STAT_RE = re.compile(r'status_all:\s*(\d+)/(\d+)\s+complete')
+# vir's queue row 484 (ARM76; DECLARATIONS-MK Addendum 8): the per-item form of a raw `status_all ()` transcript, read only when the log has no
+# summary line. Terminal escapes and shift chars are stripped first: the shell prints them inside the "Status:" token.
+VIRCM_RAW_RE = re.compile(r"Status: `([^'`\n]+)' is a ([^\n]*)")
+VIRCM_ESC_RE = re.compile(r'\x1b\[[0-9;]*m|[\x0e\x0f\x0c]')
 
 
 def vircm_replay(st, mods, R, mod):
@@ -2464,7 +2468,7 @@ def vircm_replay(st, mods, R, mod):
     lim = ':LIMIT the log cannot show it was taken from a cold clone or at the scored sha; the receipt names its logs, the reader checks their source'
     if not spec:
         return ('MK4.M.%s.replay' % st, 0, 'UNREPLAYED:no VIR_MK4M_REPLAY entry for this stage' + lim)
-    bad = []
+    bad, rawm = [], []
     for m in mods:
         n = sum(1 for k in R if mod[k] == m)
         lg = spec.get(m)
@@ -2472,17 +2476,27 @@ def vircm_replay(st, mods, R, mod):
             bad.append('%s:no log' % m)
             continue
         hits = VIRCM_STAT_RE.findall(read(lg))  # VIRCM-LAST
-        if not hits:
-            bad.append('%s:no status_all line' % m)
-            continue
-        a, b = int(hits[-1][0]), int(hits[-1][1])
+        if hits:
+            a, b = int(hits[-1][0]), int(hits[-1][1])
+        else:
+            # vir's queue row 484 (ARM76): a raw `status_all ()` transcript with no summary line, read item by item.
+            rt = VIRCM_ESC_RE.sub('', read(lg))  # VIRCM-RAW-ESC
+            st_ = {}
+            for nm, x in VIRCM_RAW_RE.findall(rt):
+                st_[nm] = 'incomplete' not in x and 'complete' in x  # VIRCM-RAW-INC
+            if not st_:
+                bad.append('%s:no status_all line and no per-item Status line' % m)
+                continue
+            a, b = sum(st_.values()), len(st_)
+            rawm.append(m)
         if not a == b == n:  # VIRCM-EQ
             bad.append('%s:status_all %d/%d vs %d stored' % (m, a, b, n))
     extra = sorted(set(spec) - set(mods))
     if bad:
         return ('MK4.M.%s.replay' % st, 0, 'RED:' + ';'.join(bad) + lim)
-    return ('MK4.M.%s.replay' % st, len(mods), 'HELD:%d pool module(s) each status_all n/n = stored derivations:%s%s%s'
-            % (len(mods), ','.join(mods), (':BESIDE log(s) for non-pool modules ignored:' + ','.join(extra)) if extra else '', lim))
+    return ('MK4.M.%s.replay' % st, len(mods), 'HELD:%d pool module(s) each status_all n/n = stored derivations:%s%s%s%s'
+            % (len(mods), ','.join(mods), (':BESIDE log(s) for non-pool modules ignored:' + ','.join(extra)) if extra else '',
+               (':BESIDE read item by item (no summary line):' + ','.join(rawm)) if rawm else '', lim))
 
 
 # amend-23 D5 on the DEFLATE arm (STATUS-vir 293 (c); selftest ARM58). DIR is deflate/ (it holds VIRDeflate/). FILE-LEVEL C5 tokens, as

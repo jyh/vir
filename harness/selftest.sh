@@ -2009,6 +2009,39 @@ for mm in a b c d; do
   else say "ARM75 mutant $mm KILLED"; fi
 done
 
+# ARM76 (vir's queue row 484; DECLARATIONS-MK Addendum 8): the replay receipt also reads a raw `status_all ()` transcript that has NO summary
+# line. The arm's M3-S2 raws print one "Status: `name' is a derived object with a complete proof" line per item, with terminal escapes. a = the
+# items whose status is complete (not incomplete), b = the distinct items, and HELD needs a == b == the module's stored derivations, as ARM73's
+# summary form does. On ARM71's fixture: S2, virc1_a by summary + virc2_a by raw, all complete ⇒ HELD 2; S5, one item incomplete ⇒ RED;
+# S6, one item more than stored ⇒ RED; S7, a raw with no Status line ⇒ RED. Mutants: every Status line read as complete; the escapes left in.
+L76="$F/log76"; mkdir -p "$L76"; E76=$(printf '\033[1m'); X76=$(printf '\033[0m'); SO76=$(printf '\016')
+: > "$L76/e.log"; : > "$L76/f.log"; : > "$L76/g.log"
+for i in $(seq 1 "$N73b"); do
+  printf '%sStatus:%s `q%d'"'"' is a derived object with a complete proof (1 rule boxes, 3 primitive steps)%s\n' "$E76" "$X76" "$i" "$SO76" >> "$L76/e.log"
+  if [ "$i" = 1 ]; then printf 'Status: `q%d'"'"' is a derived object with an incomplete proof\n' "$i" >> "$L76/f.log"
+  else printf 'Status: `q%d'"'"' is a derived object with a complete proof\n' "$i" >> "$L76/f.log"; fi
+  printf 'Status: `q%d'"'"' is a derived object with a complete proof\n' "$i" >> "$L76/g.log"
+done
+printf 'Status: `qextra'"'"' is a derived object with a complete proof\n' >> "$L76/g.log"
+printf '() : unit\n=== END steps=2 ok=2 err=0 rc=0\n' > "$L76/h.log"
+check76() {
+  o=$(VIR_MK4M_POOLS='S2=virc1_,virc2_;S5=virc2_;S6=virc2_;S7=virc2_' VIR_MK4M_ROOTS='S2=r2;S5=r2;S6=r2;S7=r2' \
+      VIR_MK4M_REPLAY="S2=virc1_a:$L73/a.log,virc2_a:$L76/e.log;S5=virc2_a:$L76/f.log;S6=virc2_a:$L76/g.log;S7=virc2_a:$L76/h.log" \
+      python3 "$1" --arm vircm "$F/vir71") || return 1
+  st() { printf '%s\n' "$o" | awk -F'\t' -v c="MK4.M.$1.replay" '$2==c{print $3":"$4}' | cut -d: -f1,2; }
+  [ "$(st S2)" = "2:HELD" ] && [ "$(st S5)" = "0:RED" ] && [ "$(st S6)" = "0:RED" ] && [ "$(st S7)" = "0:RED" ] \
+  && [ "$N73b" -ge 1 ] && grep -c -F "$E76" "$L76/e.log" | grep -q -x "$N73b"
+}
+if check76 "$H/count.py"; then say "ARM76 vircm raw-form receipt OK (S2 HELD with virc2_a's $N73b raw items under escapes; S5 RED one incomplete; S6 RED one extra; S7 RED no Status line)"
+else say "ARM76 vircm raw-form receipt FAIL"; fail=1; fi
+sed "s/st_\[nm\] = 'incomplete' not in x and 'complete' in x  # VIRCM-RAW-INC/st_[nm] = True  # VIRCM-RAW-INC/" "$H/count.py" > "$F/mutant76a.py"
+sed "s/rt = VIRCM_ESC_RE.sub('', read(lg))  # VIRCM-RAW-ESC/rt = read(lg)  # VIRCM-RAW-ESC/" "$H/count.py" > "$F/mutant76b.py"
+for mm in a b; do
+  if cmp -s "$H/count.py" "$F/mutant76$mm.py"; then say "ARM76 mutant $mm NOT PLANTED"; fail=1
+  elif check76 "$F/mutant76$mm.py"; then say "ARM76 mutant $mm SURVIVED"; fail=1
+  else say "ARM76 mutant $mm KILLED"; fi
+done
+
 find "${F:?}" -delete
 echo "SELFTEST rc=$fail"
 exit $fail
