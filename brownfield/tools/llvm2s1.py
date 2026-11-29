@@ -379,6 +379,15 @@ def translate(text, poison=False):
             x, kind, ty, a, ty2 = m.groups()
             if kind == 'sext' and ty == 'i8':
                 raise Reject('sext from i8 (an i8 cell holds 0..255, so sext would need a conversion L1 lacks)')
+            if kind == 'zext' and ty in ('i16', 'i32', 'i64'):
+                # row 493 (council 11-29 Q-2 (f)): T holds an iN value (N >= 16) as its SIGNED reading, so zext is exact only as
+                # v + 2^N when v < 0. The identity kept -1 where the machine has 2^N - 1 (selftest A10). i8 is unchanged: its
+                # values are cell values 0..255, already unsigned, and the green term's zext i8 stays byte-identical.
+                xs = x + '_zx'
+                fix = ('letE', ('ret', val(operand(a, env))), xs,
+                       ('ite', ('prim', 'lt', [('var', xs), ('int', 0)]),
+                        ('ret', ('prim', 'add', [('var', xs), ('int', 2 ** RANGES[ty])])), ('ret', ('var', xs))))
+                return ('letE', fix, x, go(ins, i + 1, dict(env, **{x: ('var', x)}), st, lab))
             return go(ins, i + 1, dict(env, **{x: val(operand(a, env))}), st, lab)
         m = re.match(r'%([\w.]+) = getelementptr inbounds (\S+|\[\d+ x i\d+\]), ptr %([\w.]+), (.+)$', s)
         if m:
@@ -698,6 +707,18 @@ def selftest():
         expect(r[0] == 'done' and r[1] == ('int', want), 'A9 poisoned green n=%d: %r' % (n_, r[:2]))
     r = interp(translate(open(os.path.join(obj, 'plant_R1.O0.ll')).read(), poison=True)[0], {'src': ('cap', 0), 'n': 16}, stp)
     expect(r[0] == 'stuck' and 'index fault' in r[1], 'A9 poisoned plant_R1 n=16 must still fault: %r' % (r,))
+    # A10 (council 11-29 Q-2 (f), row 493): probes/int/copy_len.c widens a signed n as UNSIGNED (zext i32 -> i64) and then tests
+    # `len < 0`, which is always false on the machine. T holds an iN value (N >= 16) as its signed reading, so a zext that is the
+    # identity keeps -1 and takes the early return: the run FINISHES where the native run (ASan) faults reading src[16]. With an
+    # exact zext (v + 2^N when v < 0) the run must FAULT at an index for every n < 0, and agree on the native values for n >= 0.
+    cl = translate(open(os.path.join(here, '..', 'probes', 'int', 'copy_len.O0.ll')).read())[0]
+    s7 = {'H': {j: 7 for j in range(16)}, 'R': {0: 16}}
+    for n_ in (-1, -3, -2 ** 31):
+        r = interp(cl, {'src': ('cap', 0), 'n': n_}, s7)
+        expect(r[0] == 'stuck' and 'index fault' in r[1], 'A10 copy_len n=%d must fault at an index (native ASan READ): %r' % (n_, r[:2]))
+    for n_, want in ((5, 35), (16, 112), (99, 112), (0, 0)):
+        r = interp(cl, {'src': ('cap', 0), 'n': n_}, s7)
+        expect(r[0] == 'done' and r[1] == ('int', want), 'A10 copy_len n=%d: %r' % (n_, r[:2]))
     # A4 the reference interpreter: the green program sums; plant_R1 faults at n=16 with a 16-cell src
     st = {'H': {j: j + 1 for j in range(16)}, 'R': {0: 16}}
     r = interp(prog, {'src': ('cap', 0), 'n': 5}, st)
