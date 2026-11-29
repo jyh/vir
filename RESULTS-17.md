@@ -24,12 +24,12 @@ Addendum 1 takes its four findings, and the cells marked "Add. 1" carry them. Ad
 | id | prediction (short) | reading | verdict |
 |---|---|---|---|
 | MK1 | S1, S2, S3 each ONE ∀-program refinement theorem (C1 (a)); C1 (b) at 0 stages | S1 is proved in form (a), for every first-order program, with no per-program check. The arm's C1 (b) paragraph CONSIDERS (b) and keeps (a), adding a stage checkpoint for S2. No stage has taken (b). S2 and S3 are not reached. | **UNREACHED** (S2, S3) |
-| MK2 | X + X′ + S1 + S2 + S3 + driver < 4 seat-days | `count.py --arm mk2` on vir's ledger: X 27 min, X′ 29 min, S1 3,706 min (11-25 20:51 → 11-28 10:37, the latest posted close time); 3 of 6 stages; **7,837 milli-seat-days** (8 h unit), bound **OVER**, which the instrument reads as "OVER on a partial ledger means the six-stage total, if reached, cannot hold" (Add. 1). Beside: 24 h reading 2,612; union = sum. | **UNREACHED** (3/6), bound OVER: cannot hold (Add. 1) |
-| MK3 | the checkpoint does not fire (X + S1 within 2× price) | X+S1 on POSTED SPANS = ~~7.7 (MK2's ledger, 7,837 milli)~~ **7.8** (X 27 + S1 3,706 = 3,733 min = 7,777 milli; X + X′ + S1 = 7,837; Add. 1) against the 2× line of 6 (price 1.5–3). In the 24 h unit it reads 2.59, under 6: the 8 h unit was fixed after the arm's 24 h figures, against this seat's own prediction (Add. 1). The checkpoint fired, and the arm posted C1 (b) as considered, before S2's proofs. | **FALSIFIED** |
+| MK2 | X + X′ + S1 + S2 + S3 + driver < 4 seat-days | `count.py --arm mk2` on vir's ledger: X 27 min, X′ 29 min, S1 3,706 min (11-25 20:51 → 11-28 10:37, the latest posted close time); 3 of 6 stages; **7,837 milli-seat-days** (8 h unit), bound **OVER**, which the instrument reads as "OVER on a partial ledger means the six-stage total, if reached, cannot hold" (Add. 1). Beside: 24 h reading 2,612; union = sum. | **UNREACHED** (3/6), bound OVER: cannot hold (Add. 1). Add. 3: S1's end moves to 13:22:40 (`tn1_b`), S2 is posted (provisional), 4/6, 12,908 milli, still UNREACHED and OVER |
+| MK3 | the checkpoint does not fire (X + S1 within 2× price) | X+S1 on POSTED SPANS = ~~7.7 (MK2's ledger, 7,837 milli)~~ **7.8** (X 27 + S1 3,706 = 3,733 min = 7,777 milli; X + X′ + S1 = 7,837; Add. 1) against the 2× line of 6 (price 1.5–3). In the 24 h unit it reads 2.59, under 6: the 8 h unit was fixed after the arm's 24 h figures, against this seat's own prediction (Add. 1). The checkpoint fired, and the arm posted C1 (b) as considered, before S2's proofs. Add. 3: S1's end moves to its last close item, and X + S1 reads 8.1 (8,120 milli). | **FALSIFIED** |
 | MK4 | MetaPRL proof ≥ 3× the Lean proof at each of S1, S2, S3 (in-layer closure, C5 tokens) | S1: MetaPRL `vircm`, 7 roots, **2,150,722** (465 rules) against Lean `vircl`, **6,971** (47 blocks): **≈ 308×**. Beside: 6 roots 2,141,422 (seen first, Add. 6). The S1 replay receipt is HELD on anf, lem and sim and **RED on name** (241/242: `tn1_b` open), so the S1 figure is **UNRECEIPTED** (Add. 5). S2, S3 not reached. | **UNREACHED** (S2, S3); S1 reading UNRECEIPTED |
 | MK5 | ≥ 20 % of S1–S3 rules are wf/typing obligations, by statement | read once at S3's close (Add. 2) | **UNREACHED** |
 | MK6 | the S3 emitter emits no push, pop or cmov | no `virc3_` module exists | **UNREACHED** (INFORMED: the stage-X model declares none of them) |
-| MK7 | the arm opens no file of the vir Lean compiler before scoring | scored at the arm's declaration with this file's read: the arm's transcript scan, 213 files, to 11-28 11:31 PST (Add. 2) | ~~**UNREACHED**~~ ~~**OWED**~~ **HOLDS** (Add. 2): no file of compiler/, s3/ or k7/ opened. Beside: one indirect exposure, the Lean arm's S1 build count (K1), via a vir working file, read after S1's close |
+| MK7 | the arm opens no file of the vir Lean compiler before scoring | scored at the arm's declaration with this file's read: the arm's transcript scan, 213 files, to 11-28 11:31 PST (Add. 2) | ~~**UNREACHED**~~ ~~**OWED**~~ **HOLDS** (Add. 2): no file of compiler/, s3/ or k7/ opened. Beside: one indirect exposure, the Lean arm's S1 build count (K1), via a vir working file, read after S1's close. Add. 3: one name-only listing (ten names, nine under `compiler/`, no file opened), declared by the arm, after S2 was of record |
 
 ## How each figure was read
 - **MK2/MK3:** the ledger is kept seat-side until now and is transcribed from the arm's posts (CORRECT-NOT-VERIFIED). The instrument
@@ -115,3 +115,29 @@ literal grep of all 213 files, with every hit classed by hand.
 This file and its addenda cite the branch's local shas from before one rewrite: two references to private queues in DECLARATIONS-MK
 Addendum 5 were reworded to role words. `RESULTS17-SHA-MAP.tsv` maps each old sha to its public sha. No byte of this file changed in
 the rewrite, so the non-author read's object (d215f37) and its public sha hold the same RESULTS-17.md.
+
+## Addendum 3 (2026-11-28, the 99th head): S1's end moves to its last close item; S2's posted span; a name-only exposure
+**Figures move and verdicts do not, as the scoring rule (Addendum 1) says they cannot.** By Addendum 3's ledger rule (DECLARATIONS-MK),
+a stage's end is the LATEST time the arm posts for its close. The arm's last S1 close item, the pin `tn1_b`, was posted PROVED at
+13:22:40 PST on 11-28 (bus @113,575,501). That proof is `virc1_name` FRESH check_all 242/242 at metaprl `6288619a0` (branch
+`mojave/vir-m6`, LOCAL). M6 was posted earlier, at 12:22:48 (@113,483,955), so it does not govern. S1's sha of record stays
+`3ba8a9b36`. vir's ledger row for S1 now ends at 13:22:40, and `count.py --arm mk2` re-reads it:
+- **S1 = 3,871 min** (was 3,706). X + S1 = 3,898 min = **8,120 milli-seat-days** in the 8 h unit (was 7,777). X + X′ + S1 = 3,927 min
+  = 8,181 milli (was 7,837). In the 24 h unit, X + S1 reads 2.71 (was 2.59).
+- **MK3 stays FALSIFIED:** 8.1 against the 2× line of 6.
+- **MK2 stays UNREACHED, with the bound OVER.** S2 now has a posted span, so 4 of 6 stages are posted:
+  - its start is the post announcing the S2 design page, 11-27 09:13:37 PST (@112,196,832);
+  - its end is the clean cold-clone replay of THEOREM S2, 11-28 23:03:36 PST (@114,201,137), later than THEOREM S2 OF RECORD
+    (23:00:16, @114,192,484);
+  - S2 = 2,269 min, and the posted sum is 6,196 min = **12,908 milli**. The union, with S2's overlap counted once, is 4,508 min.
+  - S2's row is PROVISIONAL. A non-author refuter pass over S2 is running (ordered on the bus @114,204,888), and an arm fix posted
+    for it would move S2's end.
+- **MK4's S1 receipt stays UNRECEIPTED.** `tn1_b` is proved on `vir-m6`, not at S1's sha of record, so `virc1_name` at `3ba8a9b36`
+  still reads 241/242. A receipt at another sha needs the arm to declare that sha as S1's.
+- **S2's own cells (MK1 at S2, MK4 at S2) are not read here.** They wait for the refuter pass, as the helm reads S2: "of record,
+  refuter running".
+- **MK7 stays HOLDS, and a name-only exposure is printed beside it.** The arm declared it within the hour (bus @114,213,371, 11-28
+  23:14 PST). One command, run in vir's working checkout while looking for the plan's file, listed ten file NAMES, nine of them under
+  `compiler/`. It opened no file and printed no contents. MK7's letter is "opens no file", and that is met. Two of the names list stage
+  declarations by title, and that knowledge is now with the arm. This came after S1's close and after S2 was of record, so no reading
+  here can have used it.
