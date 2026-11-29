@@ -379,6 +379,11 @@ def translate(text, poison=False):
             x, kind, ty, a, ty2 = m.groups()
             if kind == 'sext' and ty == 'i8':
                 raise Reject('sext from i8 (an i8 cell holds 0..255, so sext would need a conversion L1 lacks)')
+            if kind == 'zext' and ty == 'i1':
+                # row 498: an i1 is a bool in T (icmp yields one); C's value of a comparison is 0 or 1, so zext is `if v then 1 else 0`
+                # (selftest A11). The identity passed the bool on, and an int operator on it stuck.
+                fix = ('ite', val(operand(a, env)), ('ret', ('int', 1)), ('ret', ('int', 0)))
+                return ('letE', fix, x, go(ins, i + 1, dict(env, **{x: ('var', x)}), st, lab))
             if kind == 'zext' and ty in ('i16', 'i32', 'i64'):
                 # row 493 (council 11-29 Q-2 (f)): T holds an iN value (N >= 16) as its SIGNED reading, so zext is exact only as
                 # v + 2^N when v < 0. The identity kept -1 where the machine has 2^N - 1 (selftest A10). i8 is unchanged: its
@@ -719,6 +724,13 @@ def selftest():
     for n_, want in ((5, 35), (16, 112), (99, 112), (0, 0)):
         r = interp(cl, {'src': ('cap', 0), 'n': n_}, s7)
         expect(r[0] == 'done' and r[1] == ('int', want), 'A10 copy_len n=%d: %r' % (n_, r[:2]))
+    # A11 (row 498): probes/int/zext_bool.c uses a comparison's result as an int (`b = (x < y); return b + 1`), so clang emits
+    # `zext i1 %cmp to i32`. C gives 0 or 1. A zext that passes the bool through leaves `add` a bool operand and the run sticks
+    # where the native run returns 1 or 2. The exact zext from i1 is `if v then 1 else 0`.
+    zb = translate(open(os.path.join(here, '..', 'probes', 'int', 'zext_bool.O0.ll')).read())[0]
+    for x_, y_, want in ((1, 2, 2), (2, 1, 1), (5, 5, 1), (-2 ** 31, 2 ** 31 - 1, 2)):
+        r = interp(zb, {'x': x_, 'y': y_}, {'H': {}, 'R': {}})
+        expect(r[0] == 'done' and r[1] == ('int', want), 'A11 zext_bool x=%d y=%d must return %d: %r' % (x_, y_, want, r[:2]))
     # A4 the reference interpreter: the green program sums; plant_R1 faults at n=16 with a 16-cell src
     st = {'H': {j: j + 1 for j in range(16)}, 'R': {0: 16}}
     r = interp(prog, {'src': ('cap', 0), 'n': 5}, st)
