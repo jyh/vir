@@ -679,3 +679,51 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   - Nothing else goes red. Place3's `mopCode_er` is generic in the operator.
 - **What would show this wrong:** an exactness lemma stated at one width; the fit test proved with the invariant (it needs
   none); a w = 64 case that needs a `zx`.
+
+## ADDENDUM 30 (2026-11-30, the 110th head, before any `sdiv`/`srem` proof): the signed division and remainder, the last two
+- **The code** (Addendum 17, as built): `sdivPre C w; cqo; idiv q rcx; [mov q rdx, rax]; zx w`. sdiv has the `mov`; srem's
+  remainder is already in rdx. `sdivPre` is `ldAC; sx w rax; sx w rcx` and then the guard: `test rcx, rcx; je FAULT;
+  movi rdx M; xor rdx, rax; not rcx; or rdx, rcx; not rcx; test rdx, rdx; je FAULT`, where M = `ofInt 64 (−2^(w−1))`.
+- **The guard as one definition.** Lower3 restates `sdivPre` through `intMinW w` (the constant M) and `sdivGuard C M` (the
+  nine instructions).
+  - `chkCode_sdivs` proves the list equal to 0087484's, as 23a's receipt does for the shifts.
+  - Place3's `mopCode_er` unfolds `sdivGuard`.
+- **No invariant, and no case on w.** The operands are read through `sx` on any word, and `sx` and `zx` are empty at 64.
+- **`opSim_divs`, once for both**, generic over the tail (`QRRun`, Addendum 26). sdiv is `[mov q rdx, rax]` with g q r = q;
+  srem is `[]` with g q r = r.
+- **`sdivGuard_run`** (new), from any state with rax = A and rcx = B:
+  - at FAULT after 2 steps when B = 0;
+  - at FAULT after 9 steps when A = M and B = allOnes;
+  - otherwise at the next instruction after 9 steps, with only rdx changed among the registers. The two `not`s cancel (core's
+    `not_not`).
+  - The steps are `tguard_run` with `cc_e_logic`, `stepP_movi`, `stepP_xor_rr`, `stepP_not` and `stepP_or_rr` (all exist).
+  - The zero test is `sdiv_guard_zero` (new): `(M ^^^ A) ||| ~~~B = 0 ↔ A = M ∧ B = allOnes`. It uses core's `or_eq_zero_iff`,
+    `xor_eq_zero_iff`, `not_not`, `not_zero` and `not_allOnes`.
+- **The guard is §3's `sdivBad`.** `sx_eq_iff` (new): `sxW n x = V ↔ x[n] = c` whenever V and c read as the same integer. So:
+  - B = 0 ↔ b = 0;
+  - A = M ↔ a = intMin w (`intMinW_toInt`, new, by core's `toInt_ofInt_eq_self`; and core's `toInt_intMin_of_pos`);
+  - B = allOnes ↔ b = allOnes w (core's `toInt_allOnes`).
+- **`cqo`** is `stepP_cqo` (new), from x86lean's `step_cqto`: rdx := the sign word of rax.
+- **`idiv`.** x86lean states only the refusal law for `idiv`. `stepP_idiv_q` (new) is `step` unfolded where `divPairS`
+  answers, as `stepP_div_q` is for `div`.
+  - It goes through `divPairS_q` (new). With rdx the sign word of rax, rcx ≠ 0, and the truncated quotient in [−2^63, 2^63),
+    `divPairS .q` answers `(ofInt 64 (A.toInt.tdiv B.toInt), ofInt 64 (A.toInt.tmod B.toInt))`.
+  - The dividend reads as A.toInt (`dividendS_sign`, new). x86lean's `ofNat 64 ((z % 2^64).toNat)` is `ofInt 64 z`
+    (`ofNat_emod_toNat`, new).
+  - **The quotient's range.** When the guard passes, q is `(a.sdiv b).toInt` (core's `toInt_sdiv_of_ne_or_ne`). That lies in w
+    signed bits, so `idiv` never refuses here.
+- **The values** (`rep_sdiv`, `rep_srem`, new):
+  - `zx_run`, then `zx_ofInt64` (new, from `zxW_eq` and `ofInt_setWidth64`): rdx = `rep (ofInt w q)` and `rep (ofInt w r)`.
+  - With core's `toInt_sdiv_of_ne_or_ne` and `toInt_srem`, and `ofInt_toInt`: `a.sdiv b = ofInt w (a.toInt.tdiv b.toInt)` and
+    `a.srem b = ofInt w (a.toInt.tmod b.toInt)`.
+- **`s3ok` accepts `.chk .sdiv _` and `.chk .srem _`: all 13 `chk` operators, so every layer class.**
+  - Its `| _ => false` arm and `opSim_of_s3ok`'s wildcard become redundant and are removed.
+  - The staged refusal (Addendum 17: `needMop`'s 2⁶¹ words, and `mop_refused`) stays in the tree. It no longer refuses any
+    class. No root's statement changes.
+- **The mutant, predicted before it is built.** `mutants/Lower3-intminoff.lean` makes `intMinW w` equal to `ofInt 64 (−2^(w−1) + 1)`.
+  The guard then lets INT_MIN_w / −1 through and faults at (INT_MIN_w + 1) / −1 instead.
+  - `opSim_divs` reads M only through `intMinW_toInt`.
+  - PREDICTED: red at `chkCode_sdivs` (the receipt; its `rfl` meets the changed constant) and at `intMinW_toInt` (the constant
+    no longer reads as −2^(w−1)). One stage. Nothing else: `mopCode_er` sees the same constant on both sides.
+- **What would show this wrong:** an `idiv` equation that does not reduce to x86lean's `step`; a guard proved with the
+  invariant; a quotient whose range is assumed rather than derived from the guard; a case split on w.
