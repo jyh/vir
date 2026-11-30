@@ -34,6 +34,7 @@ def placeholder : WCode := .ret (.imm [])
 def opCode (Γ : Ctx S₂) : VIRL2.Op → List Atom₂ → List WOpd → WCode → WCode
   | .load, [.var n, _], [_, oi], k => .load (offset Γ n) oi k
   | .store, [.var n, _, _], [_, oi, ov], k => .store (offset Γ n) oi ov k
+  | .m q, _, os, k => .mop q os k
   | _, _, _, _ => placeholder
 
 mutual
@@ -43,7 +44,7 @@ def lower2A (Γ : Ctx S₂) : Atom₂ → Table → WOpd × Table
   | .const (.bool b), t => (.imm [boolW b], t)
   | .const .unit, t => (.imm [0], t)
   | .const (.cap _), t => (.imm [], t)
-  | .const (.bits _ k), t => (.imm [k.setWidth 64], t)   -- OBJECT-MODINT §5: one word, zero-extended (S2's fragment rejects it until Op.m's lowering lands)
+  | .const (.bits _ k), t => (.imm [k.setWidth 64], t)   -- OBJECT-MODINT §5: one word, zero-extended
   | .prim p as, t => let r := lower2L Γ as t; (primW p r.1, r.2)
   | .lam τ e, t =>
       let r := lower2T [τ] e (t ++ [(false, placeholder)])

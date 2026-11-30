@@ -53,10 +53,33 @@ def WCode.heads : WCode → List WOpd
   | .app f x => [f, x]
   | .ite o _ _ => [o]
   | .case o _ _ _ _ => [o]
+  | .mop _ os _ => os
+
+theorem evalWL_noovf {ρw : List W} : ∀ {os : List WOpd}, (∀ o ∈ os, evalW ρw o ≠ .ovf) → evalWL ρw os ≠ .ovf
+  | [], _ => by simp [evalWL]
+  | o :: os, h => by
+      have h1 := h o (by simp)
+      have h2 := evalWL_noovf (os := os) (fun o' ho' => h o' (by simp [ho']))
+      simp only [evalWL]
+      revert h1 h2
+      cases evalW ρw o <;> cases evalWL ρw os <;> simp [WRes.bind]
 
 theorem stepW_noovf {T : Table} {wc : WCode} {ρw : List W} {kw m W'} (hn : ∀ o ∈ wc.heads, evalW ρw o ≠ .ovf)
     (h : stepW T (.run wc ρw kw, m) = some W') : W'.1 ≠ .ovf := by
-  cases wc <;>
+  cases wc
+  case mop q os c =>
+    have hn' : evalWL ρw os ≠ .ovf := evalWL_noovf (fun o ho => hn o (by simpa [WCode.heads] using ho))
+    cases hx : evalWL ρw os with
+    | ovf => exact absurd hx hn'
+    | bad => simp [stepW, hx] at h
+    | ok xs =>
+      cases hd : decWL q.args xs with
+      | none => simp [stepW, hx, hd] at h
+      | some cs =>
+        cases ha : q.apply cs with
+        | none => simp [stepW, hx, hd, ha] at h; subst h; simp
+        | some r => simp [stepW, hx, hd, ha] at h; subst h; simp
+  all_goals
     simp only [WCode.heads, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, forall_eq_or_imp,
       forall_eq] at hn <;>
     simp only [stepW] at h <;> (repeat' split at h) <;>
@@ -77,6 +100,7 @@ theorem opd_noovf {T lay σ} (hT : T.length < 2 ^ 64) : ∀ {a : Atom₂} {Γl �
   | _, _, _, _, _, _, _, _, .int, _, _, _, _, _, _, _ => by simp [lower2A, evalW]
   | _, _, _, _, _, _, _, _, .bool, _, _, _, _, _, _, _ => by simp [lower2A, evalW]
   | _, _, _, _, _, _, _, _, .unit, _, _, _, _, _, _, _ => by simp [lower2A, evalW]
+  | _, _, _, _, _, _, _, _, .bits, _, _, _, _, _, _, _ => by simp [lower2A, evalW]
   | _, Γl, Γt, k, _, ρ, ρw, t, .prim (p := p) (as := as) hl, hw, hag, he, hf, hok, hk, hin => by
       simp only [Atom.wfB] at hw; simp only [Atom.fnOk] at hf; simp only [Atom.ok2] at hok
       simp only [lower2A] at hk ⊢
@@ -273,6 +297,22 @@ theorem heads_case (hT : T.length < 2 ^ 64) {a : Atom₂} {e₁ e₂ : Tm₂} {�
   exact opd_noovf hT t h hw.1.1 hag he hf.1.1 hok.1.1
     (KeepsFrom.of_keeps (Keeps.trans (lower2T_keeps (τ₁ :: Γl) e₁ _) (lower2T_keeps (τ₂ :: Γl) e₂ _)) hk) hin
 
+/-- A layer operator's heads are its operands; the operator itself never says `.ovf` (its int answers fit a word). -/
+theorem heads_mop (hT : T.length < 2 ^ 64) {q : MOp} {as : List Atom₂} {e : Tm₂}
+    (ha : HasTypeL₂ Γt as (q.args.map Ty.base))
+    (hw : Tm.wfB Γl.length (.letOp (.m q) as (Ty.base q.res) e) = true) (hag : Agree Γl.length Γl Γt)
+    (he : EnvRel T lay σ Γl ρ ρw) (hf : Tm.fnOk (.letOp (.m q) as (Ty.base q.res) e) = true)
+    (hok : Tm.ok2 (.letOp (.m q) as (Ty.base q.res) e) = true)
+    (hk : KeepsFrom t.length (lower2T Γl (.letOp (.m q) as (Ty.base q.res) e) t).2 T)
+    (hin : StepInR (.run (lowerT (.letOp (.m q) as (Ty.base q.res) e)) ρ k, σ)) :
+    ∀ o ∈ (lower2T Γl (.letOp (.m q) as (Ty.base q.res) e) t).1.heads, evalW ρw o ≠ .ovf := by
+  simp only [Tm.wfB, Bool.and_eq_true] at hw; simp only [Tm.fnOk, Bool.and_eq_true] at hf
+  simp only [Tm.ok2, Bool.and_eq_true] at hok
+  simp only [lower2T, opCode] at hk ⊢
+  simp only [lowerT, StepInR] at hin
+  simp only [WCode.heads]
+  exact opdL_noovf hT t ha hw.1 hag he hf.1 hok.1 (KeepsFrom.of_keeps (lower2T_keeps _ e _) hk) hin
+
 /-! ## (iii) One step: a related run state whose IR step is in range does not step the word machine to `.ovf`. -/
 theorem step_noovf {τfin} (hT : T.length < 2 ^ 64) {c Wst W'} (h : SRel T lay τfin (.run c ρ k, σ) Wst)
     (hin : StepInR (.run c ρ k, σ)) (hs : stepW T Wst = some W') : W'.1 ≠ .ovf := by
@@ -290,7 +330,7 @@ theorem step_noovf {τfin} (hT : T.length < 2 ^ 64) {c Wst W'} (h : SRel T lay �
     | load hg _ ha he' => exact heads_load hT ha hw hag he hf hok hk hin
     | store hg _ ha₁ ha₂ he' => exact heads_store hT ha₁ ha₂ hw hag he hf hok hk hin
     | free _ _ _ => simp [Tm.ok2] at hok
-    | mop _ _ => simp [Tm.ok2] at hok
+    | mop ha _ => exact heads_mop hT ha hw hag he hf hok hk hin
     | app _ h₁ h₂ => exact heads_app hT h₁ h₂ hw hag he hf hok hk hin
     | ite h h₁ h₂ => exact heads_ite hT h hw hag he hf hok hk hin
     | case h h₁ h₂ => exact heads_case hT h hw hag he hf hok hk hin

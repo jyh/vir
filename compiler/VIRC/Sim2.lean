@@ -76,7 +76,7 @@ theorem opCode_agree {n Γ Γ'} (h : Agree n Γ Γ') (o : VIRL2.Op) (as : List A
   · next m _ _ _ _ _ =>
     simp only [Atom.wfLB, Atom.wfB, decide_eq_true_eq, Bool.and_eq_true] at hw
     rw [offset_agree h m hw.1]
-  · rfl
+  all_goals rfl
 
 mutual
 theorem lower2A_agree : ∀ (a : Atom₂) {n Γ Γ'} (t : Table), Atom.wfB n a = true → Agree n Γ Γ' →
@@ -161,6 +161,7 @@ inductive VRel (T : Table) (lay : Int → W) (σ : Store) : Ty₂ → Val → Li
   | int {n : Int} : inRange n = true → VRel T lay σ (Ty.base BTy.int) (Val.const (.int n)) [BitVec.ofInt 64 n]
   | bool {b : Bool} : VRel T lay σ (Ty.base BTy.bool) (Val.const (.bool b)) [boolW b]
   | unit : VRel T lay σ (Ty.base BTy.unit) (Val.const .unit) [0]
+  | bits {w : Width} {k : BitVec w.n} : VRel T lay σ (Ty.base (BTy.bits w)) (Val.const (.bits w k)) [k.setWidth 64]
   | cap {p : Int} {n : Nat} : σ.R.lookup p = some n → VRel T lay σ (Ty.base BTy.cap) (Val.const (.cap p)) [lay p, BitVec.ofNat 64 n]
   | lam {τ₁ τ₂ : Ty₂} {e : Tm₂} {l : Nat} : l < 2 ^ 64 → CodeAt T l false [τ₁] e → BodyOK [τ₁] τ₂ e →
       VRel T lay σ (Ty.arr τ₁ τ₂) (Val.code false (lowerT e)) [BitVec.ofNat 64 l]
@@ -177,6 +178,7 @@ theorem VRel.length {T lay σ} : ∀ {τ v ws}, VRel T lay σ τ v ws → ws.len
   | _, _, _, .int _ => rfl
   | _, _, _, .bool => rfl
   | _, _, _, .unit => rfl
+  | _, _, _, .bits => rfl
   | _, _, _, .cap _ => rfl
   | _, _, _, .lam _ _ _ => rfl
   | _, _, _, .fix _ _ _ => rfl
@@ -224,6 +226,7 @@ inductive VTy : Ty₂ → VIRC.Val → Prop where
   | int {n : Int} : VTy (Ty.base BTy.int) (VIRC.Val.const (.int n))
   | bool {b : Bool} : VTy (Ty.base BTy.bool) (VIRC.Val.const (.bool b))
   | unit : VTy (Ty.base BTy.unit) (VIRC.Val.const .unit)
+  | bits {w : Width} {k : BitVec w.n} : VTy (Ty.base (BTy.bits w)) (VIRC.Val.const (.bits w k))
   | cap {p : Int} : VTy (Ty.base BTy.cap) (VIRC.Val.const (.cap p))
   | code {τ₁ τ₂ : Ty₂} {b : Bool} {c : Code} : VTy (Ty.arr τ₁ τ₂) (VIRC.Val.code b c)
   | pair {τ₁ τ₂ v₁ v₂} : VTy τ₁ v₁ → VTy τ₂ v₂ → VTy (Ty.prod τ₁ τ₂) (VIRC.Val.pair v₁ v₂)
@@ -234,6 +237,7 @@ theorem VRel.vty {T lay σ} : ∀ {τ v ws}, VRel T lay σ τ v ws → VTy τ v
   | _, _, _, .int _ => .int
   | _, _, _, .bool => .bool
   | _, _, _, .unit => .unit
+  | _, _, _, .bits => .bits
   | _, _, _, .cap _ => .cap
   | _, _, _, .lam _ _ _ => .code
   | _, _, _, .fix _ _ _ => .code
@@ -346,6 +350,7 @@ theorem opd_sim {T lay σ} (hT : T.length < 2 ^ 64) : ∀ {a : Atom₂} {Γl Γt
       exact ⟨_, rfl, .int, .inr ⟨_, rfl, .int hok⟩⟩
   | _, _, _, _, _, _, _, _, .bool, _, _, _, _, _, _ => ⟨_, rfl, .bool, .inr ⟨_, rfl, .bool⟩⟩
   | _, _, _, _, _, _, _, _, .unit, _, _, _, _, _, _ => ⟨_, rfl, .unit, .inr ⟨_, rfl, .unit⟩⟩
+  | _, _, _, _, _, _, _, _, .bits, _, _, _, _, _, _ => ⟨_, rfl, .bits, .inr ⟨_, rfl, .bits⟩⟩
   | _, Γl, Γt, k, _, ρ, ρw, t, .prim (p := p) (as := as) hl, hw, hag, he, hf, hok, hk => by
       simp only [Atom.wfB] at hw; simp only [Atom.fnOk] at hf; simp only [Atom.ok2] at hok
       simp only [lower2A] at hk ⊢
@@ -599,6 +604,7 @@ theorem VRel.transport {T lay} {σ σ' : Store} (hR : σ'.R = σ.R) : ∀ {τ v 
   | _, _, _, .int h => .int h
   | _, _, _, .bool => .bool
   | _, _, _, .unit => .unit
+  | _, _, _, .bits => .bits
   | _, _, _, .cap h => .cap (by rw [hR]; exact h)
   | _, _, _, .lam h₁ h₂ h₃ => .lam h₁ h₂ h₃
   | _, _, _, .fix h₁ h₂ h₃ => .fix h₁ h₂ h₃
@@ -958,6 +964,137 @@ theorem step_case {T lay τfin σ m} (hT : T.length < 2 ^ 64) {Γl Γt : Ctx S�
           by simp [stepW, wo]; exact htake, .inl (.run (Γl := τ₂ :: Γl) ⟨e₂, τ₂ :: Γt, false :: Δ, _, rfl, rfl, k₂, h₂,
             by simpa using hw.2, by simpa using hag.cons τ₂, hf.2, hok.2, .cons r' he⟩ hfr hl hm)⟩
 
+/-! ## Part 7b: the fixed-width layer (OBJECT-MODINT §5). A `bits w` value is one zero-extended word; an `Op.m q` step reads
+its operands' words at q's argument types, answers through L2's own `MOp.apply`, and pushes one word. -/
+theorem Width.n_le (w : Width) : w.n ≤ 64 := by cases w <;> decide
+
+/-- Every layer operator's argument is an int or a `bits w`: each has a one-word reading. -/
+theorem MOp.args_word (q : MOp) : ∀ b ∈ q.args, b = BTy.int ∨ ∃ w, b = BTy.bits w := by
+  intro b hb
+  cases q <;> simp only [MOp.args, List.mem_cons, List.mem_singleton, List.not_mem_nil, or_false, or_self] at hb <;>
+    subst hb <;> simp
+
+/-- A related one-word operand of an int or `bits` type: an OVERFLOW, or one word that reads back as the IR's constant. -/
+theorem wout_word {T lay σ ρw o v} {b : BTy} (hb : b = BTy.int ∨ ∃ w, b = BTy.bits w) (hv : VTy (Ty.base b) v)
+    (hw : WOut T lay σ ρw o (Ty.base b) v) :
+    ∃ c, v = .const c ∧ (evalW ρw o = .ovf ∨ ∃ x, evalW ρw o = .ok [x] ∧ decW b x = some c) := by
+  rcases hb with rfl | ⟨w, rfl⟩
+  · obtain ⟨n, rfl, h⟩ := wout_int hv hw
+    refine ⟨_, rfl, ?_⟩
+    rcases h with h | ⟨rn, h⟩
+    · exact .inl h
+    · exact .inr ⟨_, h, by simp [decW, toInt_word rn]⟩
+  · cases hv with
+    | bits =>
+      refine ⟨_, rfl, ?_⟩
+      rcases hw with h | ⟨ws, h, hr⟩
+      · exact .inl h
+      · cases hr with
+        | bits => exact .inr ⟨_, h, by simp [decW, Width.n_le w]⟩
+
+/-- The operands of a layer operator: the IR's constants, and an OVERFLOW or one word each that reads back as them. -/
+theorem mop_args {T lay σ ρw} : ∀ {os : List WOpd} {τs : List Ty₂} {vs : List VIRC.Val},
+    WOutL T lay σ ρw os τs vs → ∀ {bs : List BTy}, τs = bs.map Ty.base → (∀ b ∈ bs, b = BTy.int ∨ ∃ w, b = BTy.bits w) →
+    ∃ cs, vs.mapM Val.asConst = some cs ∧ (evalWL ρw os = .ovf ∨ ∃ xs, evalWL ρw os = .ok xs ∧ decWL bs xs = some cs)
+  | _, _, _, .nil, bs, hτ, _ => by
+      cases bs with
+      | nil => exact ⟨[], rfl, .inr ⟨[], rfl, rfl⟩⟩
+      | cons => simp at hτ
+  | _, _, _, .cons hv wo rest, bs, hτ, hb => by
+      cases bs with
+      | nil => simp at hτ
+      | cons b bs =>
+        simp only [List.map_cons, List.cons.injEq] at hτ
+        obtain ⟨rfl, rfl⟩ := hτ
+        obtain ⟨c, rfl, h1⟩ := wout_word (hb b (by simp)) hv wo
+        obtain ⟨cs, hcs, h2⟩ := mop_args rest rfl (fun b' hb' => hb b' (by simp [hb']))
+        refine ⟨c :: cs, by simp [List.mapM_cons, Val.asConst, hcs], ?_⟩
+        rcases h1 with h1 | ⟨x, h1, d1⟩
+        · exact .inl (by simp [evalWL, WRes.bind, h1])
+        rcases h2 with h2 | ⟨xs, h2, d2⟩
+        · exact .inl (by simp [evalWL, WRes.bind, h1, h2])
+        · exact .inr ⟨x :: xs, by simp [evalWL, WRes.bind, h1, h2], by simp [decWL, d1, d2]⟩
+
+theorem inRange_toInt {w : Width} (a : BitVec w.n) : inRange a.toInt = true := by
+  have h1 := BitVec.le_toInt a
+  have h2 := BitVec.toInt_lt (x := a)
+  cases w <;> simp only [Width.n, inRange, decide_eq_true_eq] at h1 h2 ⊢ <;> omega
+
+theorem inRange_toNat {v : Narrow} (a : BitVec v.w.n) : inRange (a.toNat : Int) = true := by
+  have h := a.isLt
+  cases v <;> simp only [Narrow.w, Width.n, inRange, decide_eq_true_eq] at h ⊢ <;> omega
+
+/-- Only `toIntS` and `toIntU` answer an int, and each answer fits a word: the layer never needs an OVERFLOW check. -/
+theorem inRange_of_apply {q : MOp} {cs : List VIRL2.Const} {z : Int} (h : q.apply cs = some (.int z)) :
+    inRange z = true := by
+  have hty := MOp.apply_ty h
+  cases q <;> simp only [Const.ty, MOp.res, reduceCtorEq] at hty
+  case toIntS w =>
+    rcases cs with _ | ⟨c, _ | ⟨_, _⟩⟩ <;> simp only [MOp.apply, reduceCtorEq] at h
+    cases hc : c.asBits w with
+    | none => simp [hc] at h
+    | some a => simp [hc] at h; subst h; exact inRange_toInt a
+  case toIntU v =>
+    rcases cs with _ | ⟨c, _ | ⟨_, _⟩⟩ <;> simp only [MOp.apply, reduceCtorEq] at h
+    cases hc : c.asBits v.w with
+    | none => simp [hc] at h
+    | some a => simp [hc] at h; subst h; exact inRange_toNat a
+
+/-- A layer operator's answer, written back as one word, is related to it at the operator's result type. -/
+theorem mop_res {T lay σ} {q : MOp} {cs : List VIRL2.Const} {r : VIRL2.Const} (h : q.apply cs = some r) :
+    VRel T lay σ (Ty.base q.res) (.const r) [encW r] := by
+  have hty := MOp.apply_ty h
+  cases r with
+  | int z => simp only [Const.ty] at hty; rw [← hty]; exact .int (inRange_of_apply h)
+  | bool b => simp only [Const.ty] at hty; rw [← hty]; exact .bool
+  | bits w k => simp only [Const.ty] at hty; rw [← hty]; exact .bits
+  | unit => simp only [Const.ty] at hty; cases q <;> simp [MOp.res] at hty
+  | cap p => simp only [Const.ty] at hty; cases q <;> simp [MOp.res] at hty
+
+/-- **One `Op.m q` step.** The IR is STUCK exactly where `MOp.apply` faults (OBJECT-MODINT §3), and then the word machine
+takes the FAULT exit (or OVERFLOW, if an operand overflowed first); otherwise both push the answer, related at q's result type.
+The store and memory are unchanged. -/
+theorem step_mop {T lay τfin σ m} (hT : T.length < 2 ^ 64) {Γl Γt : Ctx S₂} {Δ : List Bool} {t : Table} {q : MOp}
+    {as : List Atom₂} {e : Tm₂} {τ : Ty₂} {ρ ρw k kw}
+    (ha : HasTypeL₂ Γt as (q.args.map Ty.base)) (he' : HasType₂ (Ty.base q.res :: Γt) (false :: Δ) e τ)
+    (hw : Tm.wfB Γl.length (.letOp (.m q) as (Ty.base q.res) e) = true) (hag : Agree Γl.length Γl Γt)
+    (he : EnvRel T lay σ Γl ρ ρw) (hf : Tm.fnOk (.letOp (.m q) as (Ty.base q.res) e) = true)
+    (hok : Tm.ok2 (.letOp (.m q) as (Ty.base q.res) e) = true)
+    (hk : KeepsFrom t.length (lower2T Γl (.letOp (.m q) as (Ty.base q.res) e) t).2 T) (hfr : FRel2 T lay σ τ k kw τfin)
+    (hl : Layout σ lay) (hm : MemRel lay σ m) :
+    (stepIR (.run (lowerT (.letOp (.m q) as (Ty.base q.res) e)) ρ k, σ) = none ∧
+        WStops T (.run (lower2T Γl (.letOp (.m q) as (Ty.base q.res) e) t).1 ρw kw, m)) ∨
+    ∃ I', stepIR (.run (lowerT (.letOp (.m q) as (Ty.base q.res) e)) ρ k, σ) = some I' ∧
+      WStepOK T lay τfin I' (.run (lower2T Γl (.letOp (.m q) as (Ty.base q.res) e) t).1 ρw kw, m) := by
+  simp only [Tm.wfB, Bool.and_eq_true] at hw
+  simp only [Tm.fnOk, Bool.and_eq_true] at hf
+  simp only [Tm.ok2, Bool.and_eq_true] at hok
+  simp only [lower2T, opCode] at hk ⊢
+  obtain ⟨vs, evs, wos⟩ := opdL_sim hT t ha hw.1 hag he hf.1 hok.1 (KeepsFrom.of_keeps (lower2T_keeps _ e _) hk)
+  obtain ⟨cs, hcs, hx⟩ := mop_args wos rfl (MOp.args_word q)
+  have hstep : opStep (.m q) (cs.map Atom.const) σ = (q.apply cs).map fun r => (Atom.const r, σ) := by
+    simp only [opStep]; rw [constsOf_map, Option.bind_some]
+  have hop : opIR (.m q) vs σ = (q.apply cs).map fun r => (VIRC.Val.const r, σ) := by
+    unfold opIR; rw [hcs, Option.bind_some, hstep]; cases q.apply cs <;> rfl
+  have hIR : stepIR (.run (lowerT (.letOp (.m q) as (Ty.base q.res) e)) ρ k, σ) =
+      (q.apply cs).map fun r => (.run (lowerT e) (.const r :: ρ) k, σ) := by
+    simp only [lowerT, stepIR, evs, Option.bind_some, hop]
+    cases q.apply cs <;> rfl
+  have kk : KeepsFrom (lower2L Γl as t).2.length (lower2T (Ty.base q.res :: Γl) e (lower2L Γl as t).2).2 T :=
+    hk.mono (lower2L_keeps Γl as t).1
+  rcases hx with hx | ⟨xs, hx, hd⟩
+  · cases hq : q.apply cs with
+    | none => exact .inl ⟨by rw [hIR, hq]; rfl, (.ovf, m), by simp [stepW, hx], .inr rfl⟩
+    | some r => exact .inr ⟨_, by rw [hIR, hq]; rfl, (.ovf, m), by simp [stepW, hx], .inr rfl⟩
+  · cases hq : q.apply cs with
+    | none => exact .inl ⟨by rw [hIR, hq]; rfl, (.fault, m), by simp [stepW, hx, hd, hq], .inl rfl⟩
+    | some r =>
+      refine .inr ⟨_, by rw [hIR, hq]; rfl,
+        (.run (lower2T (Ty.base q.res :: Γl) e (lower2L Γl as t).2).1 (encW r :: ρw) kw, m),
+        by simp [stepW, hx, hd, hq], .inl ?_⟩
+      exact .run (Γl := Ty.base q.res :: Γl) (τ := τ) ⟨e, Ty.base q.res :: Γt, false :: Δ, _, rfl, rfl, kk, he',
+        by simpa using hw.2, by simpa using hag.cons (Ty.base q.res), hf.2, hok.2, .cons (mop_res hq) he⟩ hfr hl hm
+
 /-! ## Part 8: one step, any construct. -/
 theorem sim2_step {T lay τfin} (hT : T.length < 2 ^ 64) {c ρ k σ Wst} (h : SRel T lay τfin (.run c ρ k, σ) Wst) :
     (stepIR (.run c ρ k, σ) = none ∧ WStops T Wst) ∨ ∃ I', stepIR (.run c ρ k, σ) = some I' ∧ WStepOK T lay τfin I' Wst := by
@@ -978,7 +1115,7 @@ theorem sim2_step {T lay τfin} (hT : T.length < 2 ^ 64) {c ρ k σ Wst} (h : SR
     | load hg _ ha he' => exact step_load hT hg ha he' hw hag he hf hok hk hfr hl hm
     | store hg _ ha₁ ha₂ he' => exact step_store hT hg ha₁ ha₂ he' hw hag he hf hok hk hfr hl hm
     | free _ _ _ => simp [Tm.ok2] at hok
-    | mop _ _ => simp [Tm.ok2] at hok
+    | mop ha he' => exact step_mop hT ha he' hw hag he hf hok hk hfr hl hm
     | app _ h₁ h₂ => exact .inr (step_app hT h₁ h₂ hw hag he hf hok hk hfr hl hm)
     | ite h h₁ h₂ => exact .inr (step_ite hT h h₁ h₂ hw hag he hf hok hk hfr hl hm)
     | case h h₁ h₂ => exact .inr (step_case hT h h₁ h₂ hw hag he hf hok hk hfr hl hm)
