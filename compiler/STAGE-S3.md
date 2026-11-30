@@ -133,3 +133,24 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
 - **Builds:** `ml-027` red (one slip in `decWL_one`, a `rfl` where `hb` was owed), then `ml-028` and `ml-029` green, plus the
   two mutant runs. Audit `ml-audit-009`: 144 rows (133 + 11), each within propext · Classical.choice · Quot.sound. Its control
   fires, and `axiom_gate` reads the triple OK at src `55f147672b66e723`.
+
+## `sext` and `toIntS` ACCEPTED (DECLARATIONS-S3 Addendum 20; row 507, the 108th head)
+- **`sx`.** `sx_run`: the two shifts are x86lean's `step_shift_reg_nonzero` (`stepP_shl_imm`, `stepP_sar_imm`; `sx_count`:
+  the masked count is 64 − w; `sar_q`: `sar` at q is `sshiftRight`). `sxW_eq`, proved bit by bit: `sxW n x =
+  (x[n]).signExtend 64` for 0 < n ≤ 64.
+- **`opSim_toIntS`** (`sx_toIntS`) and **`opSim_sext`** (`zx_sext`, through `ofInt_setWidth64`, since core's `signExtend` is
+  `ofInt` of `toInt`): both on ANY operand word, through `opSim_ld1`. `sext`'s tail is a composition (`tailRun_append`).
+- `s3ok` is now true for `bin`, `un`, `trunc`, `ofInt`, `sext` and `toIntS`.
+- **Mutant `Lower3-nosx`** (`sx` dropped from both sequences; sext keeps its `zx hi`), red in two stages, both as predicted:
+  - Stage 1, `logs/ml-mutant-nosx.log`, EXIT=1: exactly 2 errors, each at the class's tail argument. For `sext` the error is
+    inside the composed tail, at its `sx` part (`TailRun C p [] ?f` expected).
+  - Stage 2, `mutants/SimMop-nosx-thm.lean`, `logs/ml-mutant-nosx-thm.log`, EXIT=1: exactly 2 errors, at the value equations.
+    The goals are `encW (.bits hi (x[lo].signExtend hi)) = zxW hi x` and `encW (.int (x[w]).toInt) = id x`.
+  - Both originals were restored from git's index (Lower3 `c2a04f69cd6b8c7a`, SimMop `647796d38548361d`, equal before and
+    after), and `ml-032` rebuilt green.
+- **Builds:** `ml-030` red (a structure instance wrapped onto a new line, which the parser closed early; `sar_q`'s zero had the
+  wrong form), then `ml-031` and `ml-032` green, plus the two mutant runs. Audit `ml-audit-010`: 158 rows (144 + 14), each within
+  the three. Its control fires, and `axiom_gate` reads the triple OK at src `d6d83f34c61eb98f`.
+- **Left for row 507's S3:** `zext`, `toIntU`, `cmp` (eq/ult/ule need the representation invariant; slt/sle use `sx` on any
+  word), and `chk` (13 operators). Before the first premise class: the representation invariant's addendum (a `StepSem`
+  conjunct, discharged in `stepSem_of_srel`).

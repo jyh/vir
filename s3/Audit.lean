@@ -146,3 +146,18 @@ import S3
 #print axioms S3.opSim_trunc
 #print axioms S3.opSim_ofInt
 #print axioms S3.opSim_of_s3ok
+-- Row 507, the 108th head: sext and toIntS ACCEPTED (Addendum 20), by sx (shl; sar by 64 - w).
+#print axioms S3.sxW_eq
+#print axioms S3.sx_toIntS
+#print axioms S3.zx_sext
+#print axioms S3.sar_q
+#print axioms S3.stepP_shl_imm
+#print axioms S3.stepP_sar_imm
+#print axioms S3.sx_count
+#print axioms S3.sx_run
+#print axioms S3.tailRun_sx
+#print axioms S3.tailRun_append
+#print axioms S3.apply_sext
+#print axioms S3.apply_toIntS
+#print axioms S3.opSim_sext
+#print axioms S3.opSim_toIntS

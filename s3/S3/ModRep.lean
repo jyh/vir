@@ -133,6 +133,42 @@ theorem ofInt_setWidth64 {n : Nat} (h : n ≤ 64) (z : Int) : BitVec.ofInt n z =
 theorem zx_ofInt {n : Nat} (h : n ≤ 64) (x : W) : zxW n x = rep (BitVec.ofInt n x.toInt) := by
   rw [zxW_eq h, ofInt_setWidth64 h, BitVec.ofInt_toInt]; rfl
 
+/-! ## `sx` (Addendum 20): `shl` then `sar` by 64 − n leaves the low n bits sign-extended, on ANY word -/
+
+/-- The word `sx` leaves: for n < 64, x shifted left then arithmetically right by 64 − n; x itself at 64. -/
+def sxW (n : Nat) (x : W) : W := if n < 64 then (x <<< (64 - n)).sshiftRight (64 - n) else x
+
+theorem sxW_eq {n : Nat} (h : n ≤ 64) (hn : 0 < n) (x : W) : sxW n x = (x.setWidth n).signExtend 64 := by
+  unfold sxW
+  split
+  · rename_i hlt
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp only [BitVec.getLsbD_sshiftRight, BitVec.getLsbD_shiftLeft, BitVec.getLsbD_signExtend, BitVec.getLsbD_setWidth,
+      BitVec.msb_eq_getLsbD_last]
+    by_cases hin : i < n
+    · have h1 : 64 - n + i < 64 := by omega
+      have h2 : ¬ (64 - n + i < 64 - n) := by omega
+      have h3 : 64 - n + i - (64 - n) = i := by omega
+      simp [h1, h2, h3, hin, hi, show ¬ (64 ≤ i) by omega]
+    · have h1 : ¬ (64 - n + i < 64) := by omega
+      have h4 : ¬ (63 < 64 - n) := by omega
+      have h5 : 64 - 1 - (64 - n) = n - 1 := by omega
+      simp [h1, h4, h5, hin, hi, show ¬ (64 ≤ i) by omega, show n - 1 < n by omega]
+  · have : n = 64 := by omega
+    subst this; simp
+
+/-- `toIntS`: the answer word `ofInt 64 (toInt x[n])` is what `sx` leaves. -/
+theorem sx_toIntS {n : Nat} (h : n ≤ 64) (hn : 0 < n) (x : W) : sxW n x = BitVec.ofInt 64 (x.setWidth n).toInt :=
+  sxW_eq h hn x
+
+/-- `sext`: `sx lo` then `zx hi` is the representation of the low lo bits sign-extended to hi. -/
+theorem zx_sext {lo hi : Nat} (hlo : 0 < lo) (hl : lo ≤ 64) (hh : hi ≤ 64) (x : W) :
+    zxW hi (sxW lo x) = rep ((x.setWidth lo).signExtend hi) := by
+  rw [sxW_eq hl hlo, zxW_eq hh]
+  simp only [BitVec.signExtend, rep]
+  rw [← ofInt_setWidth64 hh]
+
 /-- **zx_un.** The same for neg and not, on ANY word x. -/
 theorem zx_un {n : Nat} (h : n ≤ 64) (o : VIRL2.Un) (x : W) : zxW n (unW o x) = rep (o.ap (x.setWidth n)) := by
   rw [zxW_eq h]

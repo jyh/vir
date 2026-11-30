@@ -310,9 +310,9 @@ def evalArgs (C : Ctx3) (t : Nat) (os : List WOpd) : List AI := evalTo C t (catO
 
 /-- DECLARATIONS-S3 Addendum 17, STAGED BY CLASS: a class is `s3ok` only once its simulation case is proved. Addendum 18:
     `bin` and `un`, by `opSim_bin` and `opSim_un`; Addendum 19: `trunc` and `ofInt`, by `opSim_trunc` and `opSim_ofInt`
-    (S3/SimMop.lean). -/
+    (S3/SimMop.lean); Addendum 20: `sext` and `toIntS`, by `opSim_sext` and `opSim_toIntS`. -/
 def s3ok : VIRL2.MOp → Bool
-  | .bin _ _ | .un _ _ | .trunc _ | .ofInt _ => true
+  | .bin _ _ | .un _ _ | .trunc _ | .ofInt _ | .sext _ | .toIntS _ => true
   | _ => false
 
 /-- The layer step's BUF demand: its operands' slots, and at least one slot per argument (the operator reads them).

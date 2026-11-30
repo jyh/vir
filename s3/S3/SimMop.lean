@@ -258,13 +258,109 @@ theorem opSim_ofInt (C : Ctx3) (p : Program) (w : VIRL2.Width) : OpSim C p (.ofI
     simp only [decW, Option.some.injEq] at h; subst h
     exact ⟨_, rfl, (zx_ofInt (width_le w) x).symm⟩)
 
-/-- Every accepted class meets its contract (Addenda 18–19: `s3ok` names exactly the classes proved here). -/
+/-! ## `sx` (Addendum 20): x86lean's non-zero-count shifts, then `sext` and `toIntS` -/
+
+/-- `sar` at quadword width is `sshiftRight`: `signExt .q` is the identity. -/
+theorem sar_q (v : W) (n : Nat) : Value.sar .q v n = v.sshiftRight n := by
+  have hm : ~~~ (Size.mask .q) = 0#64 := by decide
+  simp only [Value.sar, Value.signExt, Value.trunc_q, hm, BitVec.or_zero, ite_self]
+
+theorem stepP_shl_imm {C : Ctx3} {p : Program} {s : Cpu} {r : GPR} {c : BitVec 8} {l : List AI}
+    (hs : s.stopped = false) (hcnt : Flags.shiftCount .q c ≠ 0)
+    (hc : CodeAt C p s.rip (.op (.shift .shl .q (.reg r) (.imm8 c)) :: l)) :
+    ∃ f o, stepP p s = { s with regs := s.regs.set r (s.regs.get r <<< Flags.shiftCount .q c), flags := f, oracle := o, rip := nxt C s.rip (.op (.shift .shl .q (.reg r) (.imm8 c))) } := by
+  rw [stepP_of_at hs (codeAt_head hc)]
+  simp only [AI.toInstr]
+  rw [step_shift_reg_nonzero .shl .q r c (live_of hs) hcnt]
+  refine ⟨Flags.shiftFlags .shl .q (s.regs.get r) (s.regs.get r <<< Flags.shiftCount .q c) (Flags.shiftCount .q c)
+    (s.oracle.bits s.oracle.cursor) (s.oracle.bits (s.oracle.cursor + 1)) (s.oracle.bits (s.oracle.cursor + 2)) s.flags,
+    { s.oracle with cursor := s.oracle.cursor + 3 }, ?_⟩
+  simp [Value.writeView, Cpu.getReg, nxt, AI.size]
+
+theorem stepP_sar_imm {C : Ctx3} {p : Program} {s : Cpu} {r : GPR} {c : BitVec 8} {l : List AI}
+    (hs : s.stopped = false) (hcnt : Flags.shiftCount .q c ≠ 0)
+    (hc : CodeAt C p s.rip (.op (.shift .sar .q (.reg r) (.imm8 c)) :: l)) :
+    ∃ f o, stepP p s = { s with regs := s.regs.set r ((s.regs.get r).sshiftRight (Flags.shiftCount .q c)), flags := f, oracle := o, rip := nxt C s.rip (.op (.shift .sar .q (.reg r) (.imm8 c))) } := by
+  rw [stepP_of_at hs (codeAt_head hc)]
+  simp only [AI.toInstr]
+  rw [step_shift_reg_nonzero .sar .q r c (live_of hs) hcnt]
+  refine ⟨Flags.shiftFlags .sar .q (s.regs.get r) (Value.sar .q (s.regs.get r) (Flags.shiftCount .q c))
+    (Flags.shiftCount .q c) (s.oracle.bits s.oracle.cursor) (s.oracle.bits (s.oracle.cursor + 1))
+    (s.oracle.bits (s.oracle.cursor + 2)) s.flags, { s.oracle with cursor := s.oracle.cursor + 3 }, ?_⟩
+  simp [Value.writeView, Cpu.getReg, nxt, AI.size, sar_q]
+
+theorem width_pos (w : VIRL2.Width) : 0 < w.n := by cases w <;> decide
+
+/-- `sx`'s count: the masked count of 64 − w is 64 − w. -/
+theorem sx_count (w : VIRL2.Width) : Flags.shiftCount .q (BitVec.ofNat 8 (64 - w.n)) = 64 - w.n := by cases w <;> decide
+
+/-- **sx_run.** `sx w r` leaves `sxW w.n` of r in r; only r changes among the registers; memory is untouched. -/
+theorem sx_run {C : Ctx3} {p : Program} {s : Cpu} {w : VIRL2.Width} {r : GPR} {rest : List AI}
+    (hs : s.stopped = false) (hc : CodeAt C p s.rip (sx w r ++ rest)) :
+    ∃ n u, runP p n s = u ∧ u.stopped = false ∧ u.rip = s.rip + BitVec.ofNat 64 (bytes C (sx w r)) ∧ u.mem = s.mem ∧
+      u.regs.get r = sxW w.n (s.regs.get r) ∧ ∀ r', r' ≠ r → u.regs.get r' = s.regs.get r' := by
+  by_cases hw : w.n < 64
+  · have hcnt : Flags.shiftCount .q (BitVec.ofNat 8 (64 - w.n)) ≠ 0 := by rw [sx_count]; omega
+    have c0 : CodeAt C p s.rip (.op (.shift .shl .q (.reg r) (.imm8 (BitVec.ofNat 8 (64 - w.n)))) ::
+        .op (.shift .sar .q (.reg r) (.imm8 (BitVec.ofNat 8 (64 - w.n)))) :: rest) := by simpa [sx, hw] using hc
+    obtain ⟨f1, o1, e1⟩ := stepP_shl_imm hs hcnt c0
+    set s1 := stepP p s
+    have h1 : s1.stopped = false := by rw [e1]; exact hs
+    have c1 : CodeAt C p s1.rip (.op (.shift .sar .q (.reg r) (.imm8 (BitVec.ofNat 8 (64 - w.n)))) :: rest) := by
+      rw [e1]; exact codeAt_tail c0
+    obtain ⟨f2, o2, e2⟩ := stepP_sar_imm h1 hcnt c1
+    refine ⟨2, stepP p s1, rfl, by rw [e2]; exact h1, ?_, by rw [e2, e1], ?_, ?_⟩
+    · rw [e2, e1]
+      simp only [sx, hw, if_true, nxt, bytes_cons, bytes_nil, AI.size, ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+    · rw [e2, e1]; simp [sxW, hw, sx_count]
+    · intro r' hr; rw [e2, e1]; simp [Regs.get_set_ne _ _ _ _ (Ne.symm hr)]
+  · refine ⟨0, s, rfl, hs, by simp [sx, hw, bytes_nil], rfl, by simp [sxW, hw], fun _ _ => rfl⟩
+
+theorem tailRun_sx (C : Ctx3) (p : Program) (w : VIRL2.Width) : TailRun C p (sx w .rdx) (sxW w.n) := by
+  intro u rest hu hc
+  obtain ⟨n, v, hr, hs, hrip, hm, hrdx, hreg⟩ := sx_run hu hc
+  exact ⟨n, v, hr, hs, hrip, hm, hrdx, fun r _ _ hd' => hreg r hd'⟩
+
+/-- Tails compose: f₂ after f₁. -/
+theorem tailRun_append {C : Ctx3} {p : Program} {t1 t2 : List AI} {f1 f2 : W → W} (h1 : TailRun C p t1 f1)
+    (h2 : TailRun C p t2 f2) : TailRun C p (t1 ++ t2) (f2 ∘ f1) := by
+  intro u rest hu hc
+  obtain ⟨n1, v1, hr1, hs1, hrip1, hm1, hrdx1, hreg1⟩ := h1 u (t2 ++ rest) hu (by simpa [List.append_assoc] using hc)
+  obtain ⟨n2, v2, hr2, hs2, hrip2, hm2, hrdx2, hreg2⟩ := h2 v1 rest hs1 (by
+    rw [hrip1]; exact codeAt_right (by simpa [List.append_assoc] using hc))
+  refine ⟨n1 + n2, v2, by rw [runP_add, hr1, hr2], hs2, ?_, by rw [hm2, hm1], by rw [hrdx2, hrdx1]; rfl, ?_⟩
+  · rw [hrip2, hrip1]; simp only [bytes_append, ofNat_add64, BitVec.add_assoc]
+  · intro r a b d; rw [hreg2 r a b d, hreg1 r a b d]
+
+theorem apply_sext (pr : VIRL2.WPair) (a : BitVec pr.lo.n) :
+    (VIRL2.MOp.sext pr).apply [.bits pr.lo a] = some (.bits pr.hi (a.signExtend pr.hi.n)) := by
+  simp [VIRL2.MOp.apply, VIRL2.Const.asBits]
+
+theorem apply_toIntS (w : VIRL2.Width) (a : BitVec w.n) :
+    (VIRL2.MOp.toIntS w).apply [.bits w a] = some (.int a.toInt) := by
+  simp [VIRL2.MOp.apply, VIRL2.Const.asBits]
+
+/-- **opSim_sext.** `ld rdx s0; sx lo rdx; zx hi` computes `sext p` on ANY operand word (`zx_sext`). -/
+theorem opSim_sext (C : Ctx3) (p : Program) (pr : VIRL2.WPair) : OpSim C p (.sext pr) :=
+  opSim_ld1 rfl rfl (tailRun_append (tailRun_sx C p pr.lo) (tailRun_zx C p pr.hi)) (fun x c h => by
+    simp only [decW, Option.some.injEq] at h; subst h
+    exact ⟨_, apply_sext pr _, (zx_sext (width_pos pr.lo) (width_le pr.lo) (width_le pr.hi) x).symm⟩)
+
+/-- **opSim_toIntS.** `ld rdx s0; sx w rdx` computes `toIntS w` on ANY operand word (`sx_toIntS`). -/
+theorem opSim_toIntS (C : Ctx3) (p : Program) (w : VIRL2.Width) : OpSim C p (.toIntS w) :=
+  opSim_ld1 rfl rfl (tailRun_sx C p w) (fun x c h => by
+    simp only [decW, Option.some.injEq] at h; subst h
+    exact ⟨_, apply_toIntS w _, (sx_toIntS (width_le w) (width_pos w) x).symm⟩)
+
+/-- Every accepted class meets its contract (Addenda 18–20: `s3ok` names exactly the classes proved here). -/
 theorem opSim_of_s3ok (C : Ctx3) (p : Program) (q : VIRL2.MOp) (hq : s3ok q = true) : OpSim C p q := by
   cases q with
   | bin o w => exact opSim_bin C p o w
   | un o w => exact opSim_un C p o w
   | trunc pr => exact opSim_trunc C p pr
   | ofInt w => exact opSim_ofInt C p w
+  | sext pr => exact opSim_sext C p pr
+  | toIntS w => exact opSim_toIntS C p w
   | _ => simp [s3ok] at hq
 
 /-! ## The operands are their concatenation -/
