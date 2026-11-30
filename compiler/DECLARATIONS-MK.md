@@ -264,19 +264,44 @@ so nothing read here can steer a Lean S2 proof.
     first close is listed in the source cell.
 
 ## Addendum 10 — the checked compile's rules join S2's roots, fixed 2026-11-30 BEFORE any proof of them and before any count (106th vir head)
-Addendum 9 decided the principle: "If his word adds such a rule to S2, a further addendum makes it a root before any S2 count is
-quoted." His word came at the 11-30 sitting: ASK 5, (b), a checked compile, under which each compiled program carries a
-kernel-checked instance of S2's roots. The arm STATED the check before any proof at 11-30 11:11:20 PST (bus @116,969,781), at
+**Amended 2026-11-30, before this addendum was first pushed (107th head), on evidence's non-author read (bus @117,031,539),
+taken whole (MED-1, LOW-1).** The roots, the pool, MK2's end and the rule that fixes the scored sha are UNCHANGED from the first
+writing. Four things changed:
+- the reason the five join (the first bullet under the roots);
+- Addendum 8's gap, restated beside S2's MK1 and MK4 rows;
+- one limit beside MK4's S2 row;
+- the support names, after the arm's restatement.
+
+Before this amendment the arm had posted its eight rules COMPLETE IN PROBES (@117,017,934). Nothing here moves a root, so nothing
+read can steer one.
+
+Addendum 9's "such a rule" was a rule about compile1's OUTPUT: "If his word adds such a rule to S2, a further addendum makes it a
+root before any S2 count is quoted." His word came at the 11-30 sitting: ASK 5, (b), a checked compile, under which each compiled
+program carries a kernel-checked instance of S2's roots. The arm STATED the check before any proof at 11-30 11:11:20 PST (bus @116,969,781), at
 metaprl `b0dd3a4f5`, LOCAL, in a NEW module `virc2_chk` that extends Virc2_w. virc2_w is unchanged, at its 309 of record.
 What was read to write this: that post only. vir opened no MetaPRL source and no proof text. The Lean half is unchanged: sealed
 11-28, outside S2's MetaPRL roots, and steered by nothing here.
 - **The arm's FORM at S2, MK1's instrument:** "C1 (a) at S2, with a checked premise discharge". RESULTS-17 Addendum 5 reads it.
 - **`VIR_MK4M_ROOTS` S2 gains five, to 19:**
-  - `s2chk_sound` is the rule that ties S2's roots to compile1's output, by the arm's own naming.
-  - `s2chk_iter`, `s2chk_exit`, `s2chk_range` and `s2chk_answer` are the instances at the start configuration. They are what a
-    compiled program carries.
-  - Support is counted where the roots' closure reaches it, never as a root: `s2chk_wf`, `wmfit_st0`, `witer_wok`, and the
-    s2chk_* helpers.
+  - **They join by THIS addendum's decision: the check that ASK 5 (b) commissioned is rooted.** They are NOT Addendum 9's "such a
+    rule". `compile1` occurs in none of the five statements. `s2chk_sound` and the four instances quantify over ANY S1 program fs
+    and store m with `s2chk = btrue`, as the arm's header says: s2chk "applies to ANY S1 program, whoever produced it"
+    (evidence's read of the statements at metaprl `b0dd3a4f5`, as git objects). *(The first writing said `s2chk_sound` "ties S2's
+    roots to compile1's output, by the arm's own naming". That is true of the arm's naming, and the statement does not carry it.)*
+  - `s2chk_sound` is the check's soundness rule. `s2chk_iter`, `s2chk_exit`, `s2chk_range` and `s2chk_answer` are its instances
+    at the start configuration, each a closed chain from well-formedness and `s2chk = btrue`. They are what a compiled program
+    carries.
+  - Support is counted where the roots' closure reaches it, never as a root: `wfsfit_wf`, `wmfit_st0`, `witer_wok`, and the
+    s2chk_* helpers. *(`s2chk_wf`, named in the first writing, was struck by the arm's restatement before any proof, at metaprl
+    `0513dfdaa`, and `wfsfit_wf` was stated (@117,017,934).)* The scored-sha addendum prints, for each support item named here,
+    whether the roots' closure reaches it.
+- **Addendum 8's gap STANDS at S2, restated, and is printed beside S2's MK1 and MK4 rows:** the tie to compile1's output is PER
+  PROGRAM, by the check. The kernel reduces `s2chk` of compile1's output for one concrete e. That is a computation, outside every
+  closure MK4 counts. No root states the tie, and MK4 does not count it.
+- **A limit printed beside MK4's S2 row at the scored sha:** MK4 at S2 prices the GENERAL check (its rules' closure), not the
+  per-program discharge. "Each compiled program carries a kernel-checked instance" has a per-program cost that no figure of record
+  contains. The arm's finding of 11-30 bears on that cost, and is noted, not scored: a literal's canonicity check is O(value) as
+  first stated, and the arm proceeds on a support lemma that makes it O(bits) (@117,017,934).
 - **The pool:** S2 = `virc1_,virc2_`. `virc2_chk` falls under the `virc2_` prefix, so the pool string is unchanged. The count
   prints the new module's item total beside the others.
 - **The scored sha is NOT fixed here.** It is the sha at which the arm posts the check's proofs COMPLETE OF RECORD, red first on
