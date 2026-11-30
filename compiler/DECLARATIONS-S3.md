@@ -382,3 +382,25 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   with the goals `binW o x y = encW (.bits w (o.ap …))` and `unW o x = encW (.bits w (o.ap …))`. That stage's prediction was
   written before its build, and it held. Under the mutant the claim is false at w < 64, not merely unproved.
 - **For the classes still to come:** predict the mutant's first failing STEP inside the declaration, not only the declaration.
+
+## ADDENDUM 19 (2026-11-30, the 108th head, before any `trunc` or `ofInt` proof): the one-operand classes that need no premise
+- **One lemma for every one-operand class whose code is `ld rdx s0` followed by a tail.**
+  - `TailRun C p tl f` says that from ANY state, `tl` maps rdx to `f rdx`, leaves memory untouched, and keeps every register but
+    rax, rcx and rdx.
+  - `opSim_ld1` proves `OpSim` for a class q from four facts: `q.args = [b]`; `mopCode C q = ld rdx s0 :: tl`;
+    `TailRun C p tl f`; and, for every word x that `decW b` reads as c, `q.apply [c] = some r` with `encW r = f x`.
+- **`trunc p`** has tail `zx lo` and f = `zxW lo`. The lemma is `zx_trunc`: `zxW lo x = rep ((x[hi])[lo])`, because lo ≤ hi.
+- **`ofInt w`** has tail `zx w` and f = `zxW w`. The lemma is `zx_ofInt`: `zxW w x = rep (ofInt w (toInt x))`. Its proof is
+  `ofInt n z = (ofInt 64 z)[n]` for n ≤ 64, by core's `Int.emod_emod_of_dvd` and `Int.toNat_emod`.
+- Both are right on ANY operand word, so they need no premise. Both become `s3ok` in the same commit as their proofs.
+- **The mutant, predicted before it is built.** `mutants/Lower3-nozx2.lean` drops `zx` from the `trunc` and `ofInt` sequences.
+  - Stage 1 is the mutant alone. PREDICTED: red at `opSim_trunc` and `opSim_ofInt` and nowhere else. The first failing step is
+    the code-shape argument (`mopCode … = ld … :: zx …` by `rfl`).
+  - Stage 2 is `mutants/SimMop-nozx2-thm.lean`, which re-reads both against the mutant (empty tail, f = id). PREDICTED: red at
+    the same two declarations and nowhere else, at the value equation `encW r = x`, which is false at w < 64.
+- **Not here: the classes Add. 17 sequences correctly ONLY on zero-extended words.** Those are `zext`, `toIntU`, `cmp`
+  eq/ult/ule, the shift amount and `lshr`, `udiv`/`urem`, and `nuw`.
+  - The default for them is that the representation invariant (each `bits w` operand word is `encW` of its value) becomes a
+    `StepSem` conjunct, discharged from S2's `SRel` in `stepSem_of_srel`.
+  - Its own addendum comes before the first of them.
+  - `sext` and `toIntS` need `sx` (shl/sar) and come after this.
