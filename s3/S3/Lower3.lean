@@ -312,7 +312,7 @@ def evalArgs (C : Ctx3) (t : Nat) (os : List WOpd) : List AI := evalTo C t (catO
     `bin` and `un`, by `opSim_bin` and `opSim_un`; Addendum 19: `trunc` and `ofInt`, by `opSim_trunc` and `opSim_ofInt`
     (S3/SimMop.lean); Addendum 20: `sext` and `toIntS`, by `opSim_sext` and `opSim_toIntS`. -/
 def s3ok : VIRL2.MOp → Bool
-  | .bin _ _ | .un _ _ | .trunc _ | .ofInt _ | .sext _ | .toIntS _ => true
+  | .bin _ _ | .un _ _ | .trunc _ | .ofInt _ | .sext _ | .toIntS _ | .zext _ | .toIntU _ => true
   | _ => false
 
 /-- The layer step's BUF demand: its operands' slots, and at least one slot per argument (the operator reads them).
@@ -320,6 +320,11 @@ def s3ok : VIRL2.MOp → Bool
     So every premise that bounds BUF demand (`needW main ≤ L.bufN`, `Fragment3.ok`, `StepOk`) refuses a program that uses it,
     and S3 claims nothing about such a program. No root's statement changes. -/
 def needMop (q : VIRL2.MOp) (os : List WOpd) : Nat := if s3ok q then max q.args.length (need (catOf os)) else 2 ^ 61
+
+/-- The representation invariant at a layer step (Addendum 21): each operand word is the encoding of the constant S2 reads it as
+    (for `bits w`: the word is zero-extended). `StepSem`'s `mop` case; discharged from S2's relation in `stepSem_of_srel`. -/
+def MopCanon (q : VIRL2.MOp) (os : List WOpd) (ρ : List W) : Prop :=
+  ∀ xs cs, evalWL ρ os = .ok xs → decWL q.args xs = some cs → cs.map encW = xs
 
 /-- The whole layer step before its continuation: operands, operator, and `.load`'s push of rdx. -/
 def mopPre (C : Ctx3) (q : VIRL2.MOp) (os : List WOpd) : List AI :=

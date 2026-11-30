@@ -154,3 +154,22 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
 - **Left for row 507's S3:** `zext`, `toIntU`, `cmp` (eq/ult/ule need the representation invariant; slt/sle use `sx` on any
   word), and `chk` (13 operators). Before the first premise class: the representation invariant's addendum (a `StepSem`
   conjunct, discharged in `stepSem_of_srel`).
+
+## The representation invariant, and `zext` and `toIntU` ACCEPTED (DECLARATIONS-S3 Addendum 21; row 507, the 108th head)
+- **`MopCanon q os ρ`** (Lower3): when the operands evaluate to xs and `decWL q.args` reads them as cs, then
+  `cs.map encW = xs`. For `bits w` that is "zero-extended"; for `int` it holds of every word.
+  - It is `StepSem`'s `mop` case (formerly `True`) and the second conjunct of `StepOk`'s.
+  - `OpSim` and `opSim_ld1` take it. The six earlier classes ignore it. No root's statement text changed (MI4).
+- **Discharged from S2 in `stepSem_of_srel`'s new `mop` case.** S2's `opdL_sim` gives the operands' outcomes; `wout_word_enc`
+  and `mop_args_enc` carry the encoding to the list; `mopCanon_of` applies them. `wout_word_enc` is S2's `wout_word` with
+  `encW c = x` added, re-proved in S3 from S2's `wout_int` and VRel's `bits` case. compiler/ is not edited.
+- **`opSim_zext`** (`rep_zext`) and **`opSim_toIntU`** (`rep_toIntU`): the load alone, right on a zero-extended word. `s3ok`
+  is now true for 8 of the 10 constructors; `cmp` and `chk` remain.
+- **Mutant `SimMop-nocanon`** (`opSim_zext` without the invariant; the sequence is not mutated), `logs/ml-mutant-nocanon.log`,
+  EXIT=1: exactly the 1 predicted error, at the value equation. Its goal, `encW (.bits hi ((x[lo])[hi])) = id x` for every
+  word, is false at x = 2^lo. SimMop was restored from git's index (sha256/16 `28e25c8e37e85b0f`, equal before and after).
+- **Builds:** `ml-033` green at its first run, then `ml-034` green (with `rep_zext`'s unused bound dropped), plus the mutant
+  run. Audit `ml-audit-011`: 167 rows (158 + 9), each within the three. Its control fires, and `axiom_gate` reads the triple OK
+  at src `4711d83cc46bff49`.
+- **Owed with the next class's build:** `s3ok`'s docstring in Lower3 names the classes through Addendum 20 only. It was not
+  edited after the audit, so the audit's source receipt stands.

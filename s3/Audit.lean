@@ -161,3 +161,13 @@ import S3
 #print axioms S3.apply_toIntS
 #print axioms S3.opSim_sext
 #print axioms S3.opSim_toIntS
+-- Row 507, the 108th head: the representation invariant (Addendum 21); zext and toIntU ACCEPTED.
+#print axioms S3.rep_zext
+#print axioms S3.rep_toIntU
+#print axioms S3.apply_zext
+#print axioms S3.apply_toIntU
+#print axioms S3.opSim_zext
+#print axioms S3.opSim_toIntU
+#print axioms S3.wout_word_enc
+#print axioms S3.mop_args_enc
+#print axioms S3.mopCanon_of

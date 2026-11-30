@@ -169,6 +169,23 @@ theorem zx_sext {lo hi : Nat} (hlo : 0 < lo) (hl : lo ≤ 64) (hh : hi ≤ 64) (
   simp only [BitVec.signExtend, rep]
   rw [← ofInt_setWidth64 hh]
 
+/-! ## The classes that need the representation invariant (Addendum 21): the word is ZERO-EXTENDED at the source width -/
+
+/-- `zext p`: a word zero-extended at lo is its own zero-extension through hi. -/
+theorem rep_zext {lo hi : Nat} (hl : lo ≤ hi) (x : W) (hx : (x.setWidth lo).setWidth 64 = x) :
+    rep ((x.setWidth lo).setWidth hi) = x := by
+  conv => rhs; rw [← hx]
+  apply BitVec.eq_of_toNat_eq
+  simp only [rep, BitVec.toNat_setWidth]
+  have h1 : x.toNat % 2 ^ lo < 2 ^ lo := Nat.mod_lt _ (Nat.two_pow_pos _)
+  have h2 : 2 ^ lo ≤ 2 ^ hi := Nat.pow_le_pow_right (by decide) hl
+  rw [Nat.mod_eq_of_lt (a := x.toNat % 2 ^ lo) (b := 2 ^ hi) (by omega)]
+
+/-- `toIntU v`: a word zero-extended at n is the 64-bit reading of its low n bits as a natural number. -/
+theorem rep_toIntU {n : Nat} (x : W) (hx : (x.setWidth n).setWidth 64 = x) :
+    BitVec.ofInt 64 ((x.setWidth n).toNat : Int) = x := by
+  rw [BitVec.ofInt_natCast, BitVec.ofNat_toNat]; exact hx
+
 /-- **zx_un.** The same for neg and not, on ANY word x. -/
 theorem zx_un {n : Nat} (h : n ≤ 64) (o : VIRL2.Un) (x : W) : zxW n (unW o x) = rep (o.ap (x.setWidth n)) := by
   rw [zxW_eq h]

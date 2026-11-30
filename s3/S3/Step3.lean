@@ -17,7 +17,7 @@ def StepOk (L : Lay3) : WSt → Prop
   | .run (.app f x) ρ _ => need x + need f ≤ L.bufN ∧ evalW ρ f ≠ .bad
   | .run (.ite o _ _) _ _ => need o ≤ L.bufN
   | .run (.case o _ _ _ _) _ _ => need o ≤ L.bufN
-  | .run (.mop q os _) _ _ => needMop q os ≤ L.bufN
+  | .run (.mop q os _) ρ _ => needMop q os ≤ L.bufN ∧ MopCanon q os ρ
   | _ => True
 
 /-- A step's static prepend bound (Addendum 12). -/
@@ -142,14 +142,15 @@ theorem sim_step {C : Ctx3} {p : Program} {L : Lay3} (E : StepEnv C p L) {tbl : 
       cases hq : s3ok q with
       | true =>
         -- Addendum 18: an accepted class meets its contract, and `sim_mop` simulates the step from it.
-        have hn : need (catOf os) ≤ L.bufN := by simp [needMop, hq] at hok; omega
-        obtain ⟨n, hn', h | ⟨h1, h2, h3⟩⟩ := sim_mop E hR (opSim_of_s3ok C p q hq) hn hstep
+        have hn : need (catOf os) ≤ L.bufN := by have h1 := hok.1; simp [needMop, hq] at h1; omega
+        obtain ⟨n, hn', h | ⟨h1, h2, h3⟩⟩ := sim_mop E hR (opSim_of_s3ok C p q hq) hn hok.2 hstep
         · exact ⟨n, hn', Or.inl h⟩
         · exact ⟨n, hn', Or.inr ⟨h1, by rw [stepW_mop_mem hstep]; exact h2, Or.inl h3⟩⟩
       | false =>
         -- Addendum 17, staged by class: a class not yet `s3ok` demands 2⁶¹ BUF words, which contradicts the layout.
         have hb := E.ok.buf_nowrap
-        simp [needMop, hq] at hok
+        have h1 := hok.1
+        simp [needMop, hq] at h1
         omega
 
 /-- **s3_run.** A word run from an R3 state, with `StepOk` at every state it reaches, is matched: the machine reaches R3 at the

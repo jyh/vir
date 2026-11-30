@@ -54,6 +54,60 @@ theorem capLive_of {L : Lay3} {ρw : List W} {off : Nat} {σ : VIRL2.Store} {lay
   refine ⟨p, len, i.toNat, hR, by omega, ?_⟩
   rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]
 
+/-! ## The representation invariant from S2's relation (DECLARATIONS-S3 Addendum 21). compiler/ is not edited: S2's
+`wout_word` is re-proved here with the encoding added. -/
+
+/-- `wout_word` with `encW c = x`: an operand at a layer argument type that evaluates to one word reads back as the IR's
+    constant, and the word IS that constant's encoding. -/
+theorem wout_word_enc {T lay σ ρw o v} {b : VIRL2.BTy} (hb : b = VIRL2.BTy.int ∨ ∃ w, b = VIRL2.BTy.bits w)
+    (hv : VTy (VIRL1.Ty.base b) v) (hw : WOut T lay σ ρw o (VIRL1.Ty.base b) v) :
+    ∃ c, v = .const c ∧ (evalW ρw o = .ovf ∨ ∃ x, evalW ρw o = .ok [x] ∧ decW b x = some c ∧ encW c = x) := by
+  rcases hb with rfl | ⟨w, rfl⟩
+  · obtain ⟨n, rfl, h⟩ := wout_int hv hw
+    refine ⟨_, rfl, ?_⟩
+    rcases h with h | ⟨rn, h⟩
+    · exact .inl h
+    · exact .inr ⟨_, h, by simp [decW, toInt_word rn], rfl⟩
+  · cases hv with
+    | bits =>
+      refine ⟨_, rfl, ?_⟩
+      rcases hw with h | ⟨ws, h, hr⟩
+      · exact .inl h
+      · cases hr with
+        | bits => exact .inr ⟨_, h, by simp [decW, VIRC.Width.n_le w], rfl⟩
+
+/-- `mop_args` with the encoding: the operands' words are the encodings of the constants they read back as. -/
+theorem mop_args_enc {T lay σ ρw} : ∀ {os : List WOpd} {τs : List VIRL2.Ty₂} {vs : List VIRC.Val},
+    WOutL T lay σ ρw os τs vs → ∀ {bs : List VIRL2.BTy}, τs = bs.map VIRL1.Ty.base →
+    (∀ b ∈ bs, b = VIRL2.BTy.int ∨ ∃ w, b = VIRL2.BTy.bits w) →
+    evalWL ρw os = .ovf ∨ ∃ xs cs, evalWL ρw os = .ok xs ∧ decWL bs xs = some cs ∧ cs.map encW = xs
+  | _, _, _, .nil, bs, hτ, _ => by
+      cases bs with
+      | nil => exact .inr ⟨[], [], rfl, rfl, rfl⟩
+      | cons => simp at hτ
+  | _, _, _, .cons hv wo rest, bs, hτ, hb => by
+      cases bs with
+      | nil => simp at hτ
+      | cons b bs =>
+        simp only [List.map_cons, List.cons.injEq] at hτ
+        obtain ⟨rfl, rfl⟩ := hτ
+        obtain ⟨c, rfl, h1⟩ := wout_word_enc (hb b (by simp)) hv wo
+        have h2 := mop_args_enc rest rfl (fun b' hb' => hb b' (by simp [hb']))
+        rcases h1 with h1 | ⟨x, h1, d1, e1⟩
+        · exact .inl (by simp [evalWL, WRes.bind, h1])
+        rcases h2 with h2 | ⟨xs, cs, h2, d2, e2⟩
+        · exact .inl (by simp [evalWL, WRes.bind, h1, h2])
+        · exact .inr ⟨x :: xs, c :: cs, by simp [evalWL, WRes.bind, h1, h2], by simp [decWL, d1, d2], by simp [e1, e2]⟩
+
+/-- **mopCanon_of.** The operands of a layer operator S2 relates satisfy the representation invariant. -/
+theorem mopCanon_of {T lay σ ρw} {os : List WOpd} {vs : List VIRC.Val} {q : VIRL2.MOp}
+    (wos : WOutL T lay σ ρw os (q.args.map VIRL1.Ty.base) vs) : MopCanon q os ρw := by
+  intro xs cs hx hd
+  rcases mop_args_enc wos rfl (VIRC.MOp.args_word q) with h | ⟨xs', cs', h, d, e⟩
+  · rw [hx] at h; cases h
+  · rw [hx] at h; cases h
+    rw [hd] at d; cases d; exact e
+
 /-- **stepSem_of_srel.** At a word state S2 relates to an IR state whose live cells `L.live` covers, StepSem holds: the
     capability of a load or store is live (cap_lookup), and a store's index and an app's function are not BAD (opd_sim). -/
 theorem stepSem_of_srel {T : Table} {lay : Int → W} {τfin : VIRL2.Ty₂} (hT : T.length < 2 ^ 64) {L : Lay3}
@@ -100,6 +154,15 @@ theorem stepSem_of_srel {T : Table} {lay : Int → W} {τfin : VIRL2.Ty₂} (hT 
           (KeepsFrom.of_keeps (lower2A_keeps Γl _ _) k₂)
         refine ⟨capLive_of hlive hR (hl.fits p len hR).2 hb hn, ?_⟩
         rcases wo₁ with wo₁ | ⟨_, wo₁, _⟩ <;> rw [wo₁] <;> simp
+      | mop ha _ =>
+        -- Addendum 21: the representation invariant, from S2's operand outcomes (as `step_mop` reads them).
+        simp only [Tm.wfB, Bool.and_eq_true] at hw
+        simp only [Tm.fnOk, Bool.and_eq_true] at hf
+        simp only [Tm.ok2, Bool.and_eq_true] at hok
+        simp only [lower2T, opCode] at hk ⊢
+        simp only [StepSem]
+        obtain ⟨_, _, wos⟩ := opdL_sim hT t ha hw.1 hag he hf.1 hok.1 (KeepsFrom.of_keeps (lower2T_keeps _ _ _) hk)
+        exact mopCanon_of wos
       | _ => simp [lower2T, lower2L, lower2A, opCode, StepSem, placeholder]
 
 /-! ## S2's steps keep the regions (no alloc or free in an accepted program), so `Live σ lay` is fixed along the run -/

@@ -23,11 +23,12 @@ def NeedOk (N : Nat) : WSt → Prop
   | .run c _ k => needW c ≤ N ∧ ∀ e ∈ k, needW e.1 ≤ N
   | _ => True
 
-/-- StepOk's semantic half (from S2's `SRel`, Addendum 14). -/
+/-- StepOk's semantic half (from S2's `SRel`, Addendum 14; the `mop` case, Addendum 21). -/
 def StepSem (L : Lay3) : WSt → Prop
   | .run (.load off _ _) ρ _ => CapLive L ρ off
   | .run (.store off idx _ _) ρ _ => CapLive L ρ off ∧ evalW ρ idx ≠ .bad
   | .run (.app f _) ρ _ => evalW ρ f ≠ .bad
+  | .run (.mop q os _) ρ _ => MopCanon q os ρ
   | _ => True
 
 theorem stepOk_of {L : Lay3} {w : WSt} (hn : NeedOk L.bufN w) (hs : StepSem L w) : StepOk L w := by
