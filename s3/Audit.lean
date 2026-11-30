@@ -102,3 +102,5 @@ import S3
 #print axioms S3.top_step
 #print axioms S3.res_free
 #print axioms S3.resWhy_false
+-- OBJECT-MODINT at S3 (row 507, the 107th head): staged by class (DECLARATIONS-S3 Addendum 17); no class is compiled yet.
+#print axioms S3.mop_refused

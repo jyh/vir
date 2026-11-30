@@ -323,3 +323,21 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   total and claims nothing.
 - **What would show this wrong:** a form outside the roster, or a narrow form; a lemma stated for one width only where the
   generic one exists; an S3 theorem that covers a class whose case is not proved; `bv_decide` in a scored file.
+
+### 17a (the same day, appended after its ask was answered and the staging was built; the text above is not edited)
+- **The forms, answered by x86lean's own instrument** (its seat, bus @117,160,514): all 39 forms are TESTED at `6f85116`.
+  - The method: `claimed_forms.py` over the built diff binary (504 of 525 rows). Then each vector's BYTES were classified, so
+    every form has a 64-bit witness id, and each witness exists byte-identically at the pin.
+  - No form is OUT.
+- **A LIMIT, which predates the layer:** the roster has no register column.
+  - The integer vectors name only rax, rcx, rdx, rbx and rsp. So S3's `r12`–`r14` operands, a `setcc` into a register other than
+    al, and a backward `jcc rel32` were never run differentially. S3's jumps to FAULT are backward, because FAULT is placed
+    before main.
+  - This holds of S3's existing code too, so it is S3's limit, not the layer's. x86lean's seat is adding those vectors (its D413).
+- **The staging, as built:**
+  - `s3ok q` is false for every class.
+  - An unaccepted class's BUF demand (`needMop`) is 2⁶¹ words, which no layout satisfying `Lay3.Ok.buf_nowrap` can hold.
+  - So the roots' BUF premise refuses every layer program, and `sim_step`'s `mop` case closes by that contradiction.
+  - `mop_refused` (s3/S3/Need3.lean) states it as a theorem.
+  - No root's statement text changed: the device is in the definitions of `needW` and `StepOk`.
+  - A class becomes `s3ok` in the same commit that proves its simulation case, red first on a mutant of its own sequence.

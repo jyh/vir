@@ -17,6 +17,7 @@ def StepOk (L : Lay3) : WSt → Prop
   | .run (.app f x) ρ _ => need x + need f ≤ L.bufN ∧ evalW ρ f ≠ .bad
   | .run (.ite o _ _) _ _ => need o ≤ L.bufN
   | .run (.case o _ _ _ _) _ _ => need o ≤ L.bufN
+  | .run (.mop q os _) _ _ => needMop q os ≤ L.bufN
   | _ => True
 
 /-- A step's static prepend bound (Addendum 12). -/
@@ -28,6 +29,7 @@ def grow : WCode → Nat
   | .app _ x => wid x + 1
   | .ite _ _ _ => 0
   | .case o _ _ _ _ => wid o
+  | .mop _ _ _ => 1
 
 /-- Why RES may be reached from a state: ENV outgrown with the step's prepend, or STACK outgrown with one more frame. -/
 def ResWhy (L : Lay3) : WSt → Prop
@@ -135,6 +137,12 @@ theorem sim_step {C : Ctx3} {p : Program} {L : Lay3} (E : StepEnv C p L) {tbl : 
       obtain ⟨n, hn, h | ⟨h1, h2, m, hm, h3⟩⟩ := sim_case E hR hok hstep
       · exact ⟨n, hn, Or.inl h⟩
       · exact ⟨n, hn, Or.inr ⟨h1, by rw [stepW_case_mem hstep]; exact h2, Or.inl (envOver_mono h3 hm)⟩⟩
+    | mop q os c =>
+      -- Addendum 17, staged by class: no class is `s3ok` yet, so StepOk's BUF bound (2⁶¹ words) contradicts the layout.
+      simp only [StepOk] at hok
+      have hb := E.ok.buf_nowrap
+      simp [needMop, s3ok] at hok
+      omega
 
 /-- **s3_run.** A word run from an R3 state, with `StepOk` at every state it reaches, is matched: the machine reaches R3 at the
     run's end in at least as many steps, or returns RES at a reached state whose `ResWhy` holds. -/

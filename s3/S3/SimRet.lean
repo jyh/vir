@@ -437,7 +437,7 @@ theorem plPre_run {C : Ctx3} {p : Program} {s : Cpu} {n : Nat} {lo : W} {rest : 
       exact reg5 r ha hc' hd
 
 theorem gen_ne_nil (C : Ctx3) (pc : W) (c : WCode) : gen C pc c ≠ [] := by
-  cases c <;> simp [gen]
+  cases c <;> simp [gen, mopPre]
 
 theorem canon_gen {C : Ctx3} {p : Program} {L : Lay3} (E : StepEnv C p L) {a : W} {c : WCode} {rest : List AI}
     (h : CodeAt C p a (gen C a c ++ rest)) : canonical a = true := by

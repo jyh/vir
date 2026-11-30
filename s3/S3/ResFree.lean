@@ -16,6 +16,7 @@ def rW : WCode → Nat
   | .app _ _ => 0
   | .ite _ c₁ c₂ => max (rW c₁) (rW c₂)
   | .case _ _ _ c₁ c₂ => max (rW c₁) (rW c₂)
+  | .mop _ _ k => rW k
 
 /-- The most ENV words (with `grow`) while c runs from n words until it returns, frames it pushes included. -/
 def envM : WCode → Nat → Nat
@@ -26,6 +27,7 @@ def envM : WCode → Nat → Nat
   | .app _ x, n => n + wid x + 1
   | .ite _ c₁ c₂, n => max n (max (envM c₁ n) (envM c₂ n))
   | .case o n₁ n₂ c₁ c₂, n => max (n + wid o) (max (envM c₁ (n + n₁)) (envM c₂ (n + n₂)))
+  | .mop _ _ k, n => max (n + 1) (envM k (n + 1))
 
 /-- The most frames c pushes before it returns. -/
 def frD : WCode → Nat
@@ -34,6 +36,7 @@ def frD : WCode → Nat
   | .store _ _ _ k => frD k
   | .ite _ c₁ c₂ => max (frD c₁) (frD c₂)
   | .case _ _ _ c₁ c₂ => max (frD c₁) (frD c₂)
+  | .mop _ _ k => frD k
   | _ => 0
 
 theorem envM_mono : ∀ (c : WCode) {n n' : Nat}, n ≤ n' → envM c n ≤ envM c n'
@@ -53,6 +56,8 @@ theorem envM_mono : ∀ (c : WCode) {n n' : Nat}, n ≤ n' → envM c n ≤ envM
       have h1 := envM_mono c₁ (show n + n₁ ≤ n' + n₁ by omega)
       have h2 := envM_mono c₂ (show n + n₂ ≤ n' + n₂ by omega)
       simp only [envM]; omega
+  | .mop _ _ k, n, n', h => by
+      have h1 := envM_mono k (show n + 1 ≤ n' + 1 by omega); simp only [envM]; omega
 
 theorem grow_le (c : WCode) (n : Nat) : n + grow c ≤ envM c n := by
   cases c <;> simp only [envM, grow] <;> omega
@@ -201,6 +206,20 @@ theorem top_step {c : WCode} {ρ : List W} {k : List (WCode × List W)} {m : WMe
           have := envM_mono c₂ (show (List.take n₂ ws ++ ρ).length ≤ ρ.length + n₂ by simp; omega)
           simp only [envM]; omega
         · simp at h
+    · simp at h
+    · simp at h
+  | mop q os kc =>
+    simp only [stepW] at h
+    split at h
+    · split at h
+      · split at h
+        · injrun h
+          apply top_same k
+          · simp only [List.length_cons, envM]; omega
+          · simp only [rW]; omega
+          · simp only [frD]; omega
+        · simp at h
+      · simp at h
     · simp at h
     · simp at h
 

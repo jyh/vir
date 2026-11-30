@@ -16,6 +16,7 @@ def needW : WCode → Nat
   | .app f x => need x + need f
   | .ite o c₁ c₂ => max (need o) (max (needW c₁) (needW c₂))
   | .case o _ _ c₁ c₂ => max (need o) (max (needW c₁) (needW c₂))
+  | .mop q os k => max (needMop q os) (needW k)
 
 /-- The current code and every pending continuation's code demand at most N BUF slots. -/
 def NeedOk (N : Nat) : WSt → Prop
@@ -108,5 +109,12 @@ theorem s3_refines_lower3_staticB {b : Bool} {ilen : Op → Nat} {tbl : Table} {
         Common L Wr'.2 (runP p m s)) :=
   s3_refines_lower3 hCdef hp hC hb hT64 hL hcanon hretc hstub hD hrip hrun
     (fun k W₁ hk => stepOk_of (needOk_run hNt hk ⟨hNm, by simp⟩) (hsem k W₁ hk)) hnf
+
+/-- **mop_refused** (DECLARATIONS-S3 Addendum 17, staged by class): while no class is `s3ok`, no layout satisfying the layout
+    premise admits a layer operator under the roots' BUF premise. So S3 claims nothing about a program that uses one. -/
+theorem mop_refused {L : Lay3} (hL : L.Ok) (q : VIRL2.MOp) (os : List WOpd) (k : WCode) : ¬ needW (.mop q os k) ≤ L.bufN := by
+  have hb := hL.buf_nowrap
+  simp only [needW, needMop, s3ok, Bool.false_eq_true, ↓reduceIte]
+  omega
 
 end S3

@@ -66,3 +66,19 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
   **Going red, and how weak it is:** s3-probe-mut-drvN-001, the same proof with the premise dropped, EXIT=1 at the OVF branch's
   `compile_noovf` call (`Unknown identifier hsrc`). That shows the premise is used there and nowhere else. It does NOT show that no
   other proof could close the branch without it.
+
+## The fixed-width layer at S3, STAGED (OBJECT-MODINT §5; DECLARATIONS-S3 Addendum 17 and 17a; row 507, the 107th head)
+- **Code generation is real and complete for every class:** `gen C pc (.mop q os k)` emits Addendum 17's sequence (`mopPre`:
+  `evalArgs`, `mopCode`, and `.load`'s push of rdx). All 64-bit forms, the and-mask and shl/sar re-normalisations, and the §3
+  guards to FAULT (the INT_MIN / −1 test is branch-free).
+- **The static facts cover it:** `bytes_gen`, `gen_er` (with `evalArgs_er`, `mopCode_er`), `gen_ne_nil`, ReadOnly's `sf_step`,
+  `needW`, `grow`, ResFree's `rW`, `envM`, `frD`, `envM_mono` and `top_step`.
+- **The simulation is NOT yet claimed for any class.** `s3ok` is false everywhere. An unaccepted class demands 2⁶¹ BUF words,
+  which `Lay3.Ok.buf_nowrap` excludes. So `sim_step`'s `mop` case is that contradiction, and `mop_refused` (Need3) states the
+  refusal. No root's statement text changed.
+- **Builds:** `ml-018` (the measurement: s3 red on the missing cases), `ml-019`, `ml-020` and `ml-021` red (`gen_ne_nil` needed
+  `mopPre`; `sim_step` had no `mop` case; a namespace slip), then `ml-022` and `ml-023` green. Audit `ml-audit-006`: 104 rows
+  within propext · Classical.choice · Quot.sound. Its control fires, and `axiom_gate` reads the triple OK.
+- **Next:** one class at a time. Prove its `sim_mop` case, make it `s3ok` in the same commit, and go red first on a mutant of its
+  sequence. Start with `bin`/`un` (add, sub, and, or, xor, neg, not, and imul's low half), whose S3 lemmas exist for the int
+  operators. Then `zext`/`trunc`/`ofInt`/`toIntU`, then the compares, the shifts, and the divisions with their guards.
