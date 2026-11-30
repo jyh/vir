@@ -343,3 +343,32 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
     src `9adf84bd8efa864e`.
 - **Lesson, for the next proofs:** state a jcc's not-taken rip in `codeAt_tail`'s own form
   (`pc + ofNat (AI.size C (.jccA …))`). Never use `+ 6` where `codeAt_tail` must match it through a `set` variable.
+
+## `chk addNsw`, `subNsw` and `mulNsw` ACCEPTED (DECLARATIONS-S3 Addendum 29; row 507, the 110th head)
+- **`opSim_nsw`, once for the three**, generic over o (`nswOp`) and the exact integer operation `nswZ o`. §3's meaning is its
+  `hap` argument. It uses no invariant: the operands are read through `sx`, or at 64 as the words themselves.
+- **w < 64.** `ldDC; sx w rdx; sx w rcx; OP; mov q rax, rdx; sx w rax; cmp q rax, rdx; jne FAULT; zx w`.
+  - `stepP_nsw` steps add, sub or imul.
+  - `nsw_exact`: at w ≤ 32 the 64-bit result reads as the exact integer. Core's toInt bounds and its three
+    `toInt_*_of_not_s*Overflow` lemmas do this; for mul the product bound is core's `toInt_mul_toInt_le`.
+  - `sx_fit`, generic in 0 < n ≤ 64: `sxW n r = r ↔ fitsS n r.toInt`, through `bmod` (`toInt_setWidth`, `bmod_bmod_of_dvd`,
+    `le_bmod`, `bmod_lt`, `bmod_eq_of_le`).
+  - The test is `rguard_run` with `cc_ne_sub`. The value is `zx_bin` with the new `sx_setWidth`.
+- **w = 64.** `ldDC; OP; jo FAULT`. OF is `!fitsS 64` of the exact integer: `eval_o_add`, `eval_o_sub` and imul's `mulFlags`,
+  through `fitsS64` (`fitsS 64 = inRange`, by `rfl`) and `inRange_iff`.
+- `s3ok` accepts `.chk .addNsw _`, `.chk .subNsw _` and `.chk .mulNsw _`: 11 of the 13 `chk` operators. Left: sdiv, srem.
+- **Mutant `Lower3-nswsub`** (chkCode's addNsw arm emits `nswCode C .sub w`), `logs/ml-mutant-nswsub.log`, EXIT=1.
+  - Exactly 1 error, at `opSim_addNsw`'s `hap` argument (1033:43), as predicted. Its goal is `if fitsS w (a + b) then some
+    (a + b) …` against `if fitsS w (a − b) then some (a − b) …`. Only S3.SimChk failed.
+  - The implicit o was filled with sub by the code argument's `rfl`, so the run itself was proved for sub. One stage, at the
+    meaning.
+  - Lower3 was restored from the index (sha256/16 `784dc99803c30829`, equal before and after). The tree's src hash
+    `63446411a17a32d8` equals ml-057's.
+- **Builds:**
+  - `ml-055` red, 1 error: `sx_setWidth`'s `simp` rewrote `getLsbD` to the `x[i]` form before the setWidth/signExtend lemmas
+    fired. Fixed by unfolding with `simp only` first, as `sxW_eq` does.
+  - `ml-056` green. `ml-057` green with four dead tactic arguments removed (three unused `if_true`/`if_false`, one
+    `all_goals rfl` that did nothing). No warning is left in the new code.
+  - MI1 is now 57 (l2 6 · compiler 9 · s3 42). One mutant run beside them.
+  - Audit `ml-audit-019`: 243 rows (226 + 17), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
+    src `63446411a17a32d8`.

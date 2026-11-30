@@ -315,4 +315,107 @@ theorem zx_un {n : Nat} (h : n ≤ 64) (o : VIRL2.Un) (x : W) : zxW n (unW o x) 
   · rw [BitVec.setWidth_neg_of_le h]
   · rw [BitVec.setWidth_not h]
 
+/-! ## The signed checks (Addendum 29): `sx`'s fit test, and the exact operation below 2^32 -/
+
+/-- `sx n` keeps the low n bits. -/
+theorem sx_setWidth {n : Nat} (h : n ≤ 64) (hn : 0 < n) (x : W) : (sxW n x).setWidth n = x.setWidth n := by
+  rw [sxW_eq h hn]
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_setWidth, BitVec.getLsbD_signExtend]
+  simp [hi, show i < 64 by omega]
+
+/-- **sx_fit.** A word is unchanged by `sx n` exactly when its signed reading fits n bits. Generic in 0 < n ≤ 64. -/
+theorem sx_fit {n : Nat} (h : n ≤ 64) (hn : 0 < n) (r : W) : sxW n r = r ↔ VIRL2.fitsS n r.toInt = true := by
+  have hb : (sxW n r).toInt = r.toInt.bmod (2 ^ n) := by
+    rw [sx_toInt h hn, BitVec.toInt_setWidth, BitVec.toInt_eq_toNat_bmod r,
+      Int.bmod_bmod_of_dvd (Nat.pow_dvd_pow 2 h)]
+  have hP : ((2 ^ n : Nat) : Int) = 2 * (2 : Int) ^ (n - 1) := by
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
+    show ((2 ^ (k + 1) : Nat) : Int) = ((2 * 2 ^ (k + 1 - 1) : Nat) : Int)
+    rw [Nat.add_sub_cancel, Nat.pow_succ, Nat.mul_comm (2 ^ k) 2]
+  constructor
+  · intro he
+    have hz : r.toInt.bmod (2 ^ n) = r.toInt := by rw [← hb, he]
+    have h1 := Int.le_bmod (x := r.toInt) (Nat.two_pow_pos n)
+    have h2 := Int.bmod_lt (x := r.toInt) (Nat.two_pow_pos n)
+    rw [hz] at h1 h2
+    simp only [VIRL2.fitsS, decide_eq_true_eq]
+    omega
+  · intro hf
+    simp only [VIRL2.fitsS, decide_eq_true_eq] at hf
+    apply BitVec.eq_of_toInt_eq
+    rw [hb]
+    exact Int.bmod_eq_of_le (by omega) (by omega)
+
+/-- §3's exact integer operation for the three `nsw` checks. -/
+def nswZ : VIRL2.Bin → Int → Int → Int
+  | .add, x, y => x + y
+  | .sub, x, y => x - y
+  | .mul, x, y => x * y
+  | _, _, _ => 0
+
+/-- The operators with an `nsw` check: add, sub, mul. -/
+def nswOp : VIRL2.Bin → Bool
+  | .add | .sub | .mul => true
+  | _ => false
+
+theorem int_two_pow_le {i j : Nat} (h : i ≤ j) : (2 : Int) ^ i ≤ 2 ^ j := by
+  show ((2 ^ i : Nat) : Int) ≤ ((2 ^ j : Nat) : Int)
+  exact Int.ofNat_le.mpr (Nat.pow_le_pow_right (by decide) h)
+
+theorem nsw_add_exact {n : Nat} (h : n ≤ 32) (a b : BitVec n) {X Y : W} (hX : X.toInt = a.toInt)
+    (hY : Y.toInt = b.toInt) : (X + Y).toInt = a.toInt + b.toInt := by
+  have h1 := BitVec.le_toInt a
+  have h2 := BitVec.toInt_lt (x := a)
+  have h3 := BitVec.le_toInt b
+  have h4 := BitVec.toInt_lt (x := b)
+  have h5 := int_two_pow_le (show n - 1 ≤ 31 by omega)
+  have h6 : (2 : Int) ^ 31 * 4 ≤ 2 ^ 63 := by decide
+  have h7 : (2 : Int) ^ (64 - 1) = 2 ^ 63 := rfl
+  have hno : ¬ (BitVec.saddOverflow X Y = true) := by
+    simp only [BitVec.saddOverflow, hX, hY, Bool.or_eq_true, decide_eq_true_eq]
+    omega
+  rw [BitVec.toInt_add_of_not_saddOverflow hno, hX, hY]
+
+theorem nsw_sub_exact {n : Nat} (h : n ≤ 32) (a b : BitVec n) {X Y : W} (hX : X.toInt = a.toInt)
+    (hY : Y.toInt = b.toInt) : (X - Y).toInt = a.toInt - b.toInt := by
+  have h1 := BitVec.le_toInt a
+  have h2 := BitVec.toInt_lt (x := a)
+  have h3 := BitVec.le_toInt b
+  have h4 := BitVec.toInt_lt (x := b)
+  have h5 := int_two_pow_le (show n - 1 ≤ 31 by omega)
+  have h6 : (2 : Int) ^ 31 * 4 ≤ 2 ^ 63 := by decide
+  have h7 : (2 : Int) ^ (64 - 1) = 2 ^ 63 := rfl
+  have hno : ¬ (BitVec.ssubOverflow X Y = true) := by
+    simp only [BitVec.ssubOverflow, hX, hY, Bool.or_eq_true, decide_eq_true_eq]
+    omega
+  rw [BitVec.toInt_sub_of_not_ssubOverflow hno, hX, hY]
+
+theorem nsw_mul_exact {n : Nat} (h : n ≤ 32) (a b : BitVec n) {X Y : W} (hX : X.toInt = a.toInt)
+    (hY : Y.toInt = b.toInt) : (X * Y).toInt = a.toInt * b.toInt := by
+  have h1 := BitVec.le_toInt_mul_toInt (x := a) (y := b)
+  have h2 := BitVec.toInt_mul_toInt_le (x := a) (y := b)
+  have h3 := int_two_pow_le (show n * 2 - 2 ≤ 62 by omega)
+  have h6 : (2 : Int) ^ 62 * 2 ≤ 2 ^ 63 := by decide
+  have h7 : (2 : Int) ^ (64 - 1) = 2 ^ 63 := rfl
+  have hno : ¬ (BitVec.smulOverflow X Y = true) := by
+    simp only [BitVec.smulOverflow, hX, hY, Bool.or_eq_true, decide_eq_true_eq]
+    omega
+  rw [BitVec.toInt_mul_of_not_smulOverflow hno, hX, hY]
+
+/-- **nsw_exact.** At w ≤ 32, on words whose signed readings are those of two w-bit values, the 64-bit add, sub or mul reads as the
+    exact integer operation: nothing overflows 64 signed bits. -/
+theorem nsw_exact {n : Nat} (h : n ≤ 32) {o : VIRL2.Bin} (ho : nswOp o = true) (a b : BitVec n) {X Y : W}
+    (hX : X.toInt = a.toInt) (hY : Y.toInt = b.toInt) : (binW o X Y).toInt = nswZ o a.toInt b.toInt := by
+  cases o
+  · exact nsw_add_exact h a b hX hY
+  · exact nsw_sub_exact h a b hX hY
+  · exact nsw_mul_exact h a b hX hY
+  all_goals simp [nswOp] at ho
+
+/-- At 64, a word's low 64 bits are the word. -/
+theorem toInt_setWidth_of_eq {n : Nat} (h : n = 64) (x : W) : (x.setWidth n).toInt = x.toInt := by
+  subst h; rw [BitVec.setWidth_eq]
+
 end S3

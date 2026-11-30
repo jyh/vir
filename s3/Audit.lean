@@ -237,3 +237,21 @@ import S3
 #print axioms S3.mul_hi_zero
 #print axioms S3.mul_lo
 #print axioms S3.opSim_mulNuw
+-- Row 507, the 110th head: addNsw, subNsw and mulNsw ACCEPTED (Addendum 29).
+#print axioms S3.sx_setWidth
+#print axioms S3.sx_fit
+#print axioms S3.int_two_pow_le
+#print axioms S3.nsw_add_exact
+#print axioms S3.nsw_sub_exact
+#print axioms S3.nsw_mul_exact
+#print axioms S3.nsw_exact
+#print axioms S3.toInt_setWidth_of_eq
+#print axioms S3.fitsS64
+#print axioms S3.ovf_add
+#print axioms S3.ovf_sub
+#print axioms S3.ovf_mul
+#print axioms S3.stepP_nsw
+#print axioms S3.opSim_nsw
+#print axioms S3.opSim_addNsw
+#print axioms S3.opSim_subNsw
+#print axioms S3.opSim_mulNsw

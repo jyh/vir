@@ -849,6 +849,199 @@ theorem opSim_mulNuw (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical 
       · simp only [apply_chk, VIRL2.Chk.ap, if_neg hb, Option.map_none]
         rw [e4, ho]; rfl
 
+/-! ## `addNsw`, `subNsw`, `mulNsw` (Addendum 29) -/
+
+/-- §3's 64-bit fit is the S1 range check. -/
+theorem fitsS64 (z : Int) : VIRL2.fitsS 64 z = inRange z := rfl
+
+theorem ovf_add (x y : W) : BitVec.saddOverflow x y = !VIRL2.fitsS 64 (x.toInt + y.toInt) := by
+  rw [fitsS64, inRange_iff, Bool.not_not]; rfl
+
+theorem ovf_sub (x y : W) : BitVec.ssubOverflow x y = !VIRL2.fitsS 64 (x.toInt - y.toInt) := by
+  rw [fitsS64, inRange_iff, Bool.not_not]; rfl
+
+theorem ovf_mul (x y : W) : BitVec.smulOverflow x y = !VIRL2.fitsS 64 (x.toInt * y.toInt) := by
+  rw [fitsS64, inRange_iff, Bool.not_not]; rfl
+
+/-- **stepP_nsw.** `add`, `sub` or `imul q rdx, rcx`: rdx := `binW o`, memory untouched, and OF is §3's 64-bit misfit of the exact
+    integer operation. -/
+theorem stepP_nsw {C : Ctx3} {p : Program} {s : Cpu} {o : VIRL2.Bin} {l : List AI} (ho : nswOp o = true)
+    (hs : s.stopped = false) (hc : CodeAt C p s.rip (.op (binOp o) :: l)) :
+    (stepP p s).stopped = false ∧ (stepP p s).rip = nxt C s.rip (.op (binOp o)) ∧ (stepP p s).mem = s.mem ∧
+      (stepP p s).regs = s.regs.set .rdx (binW o (s.regs.get .rdx) (s.regs.get .rcx)) ∧
+      Cc.eval .o (stepP p s).flags = !VIRL2.fitsS 64 (nswZ o (s.regs.get .rdx).toInt (s.regs.get .rcx).toInt) := by
+  cases o
+  · rw [stepP_add_rr hs hc]
+    exact ⟨hs, rfl, rfl, rfl, by simp only [eval_o_add]; exact ovf_add _ _⟩
+  · rw [stepP_sub_rr hs hc]
+    exact ⟨hs, rfl, rfl, rfl, by simp only [eval_o_sub]; exact ovf_sub _ _⟩
+  · rw [stepP_imul_rr hs hc]
+    exact ⟨hs, rfl, rfl, rfl, by simp only [Cc.eval, Flags.mulFlags]; exact ovf_mul _ _⟩
+  all_goals simp [nswOp] at ho
+
+/-- **opSim_nsw.** `nswCode C o w` meets the contract of `chk c w` when `c.ap` is §3's checked o: FAULT unless the exact integer
+    `nswZ o` of the signed readings fits w, else `o.ap`. On ANY operand words: no invariant. -/
+theorem opSim_nsw {C : Ctx3} {p : Program} {c : VIRL2.Chk} {o : VIRL2.Bin} {w : VIRL2.Width} (hF : canonical C.fault = true)
+    (hcode : mopCode C (.chk c w) = nswCode C o w) (ho : nswOp o = true)
+    (hap : ∀ a b : BitVec w.n, c.ap a b = if VIRL2.fitsS w.n (nswZ o a.toInt b.toInt) then some (o.ap a b) else none) :
+    OpSim C p (.chk c w) := by
+  intro xs cs u rest hd _ hu hc hxs
+  obtain ⟨x, y, rfl, rfl⟩ := decWL_bin hd
+  have hx : rd u.mem (u.regs.get .r14 + slot 0) = x := by simpa using hxs 0 (by simp)
+  have hy : rd u.mem (u.regs.get .r14 + slot 1) = y := by simpa using hxs 1 (by simp)
+  rw [hcode] at hc
+  -- the two loads, for either tail
+  have pre : ∀ tl : List AI, CodeAt C p u.rip (ld .rdx .r14 (slot 0) :: ld .rcx .r14 (slot 1) :: tl) →
+      CodeAt C p (runP p 2 u).rip tl ∧ (runP p 2 u).stopped = false ∧ (runP p 2 u).mem = u.mem ∧
+      (runP p 2 u).regs.get .rdx = x ∧ (runP p 2 u).regs.get .rcx = y ∧
+      (∀ r, r ≠ .rcx → r ≠ .rdx → (runP p 2 u).regs.get r = u.regs.get r) ∧
+      (runP p 2 u).rip = u.rip + BitVec.ofNat 64 (bytes C [ld .rdx .r14 (slot 0), ld .rcx .r14 (slot 1)]) := by
+    intro tl c0
+    have e1 := stepP_ld hu c0
+    have h1 : (stepP p u).stopped = false := by rw [e1]; exact hu
+    have c1 : CodeAt C p (stepP p u).rip (ld .rcx .r14 (slot 1) :: tl) := by rw [e1]; exact codeAt_tail c0
+    have e2 := stepP_ld h1 c1
+    have r2 : (stepP p (stepP p u)).regs.get .rdx = x ∧ (stepP p (stepP p u)).regs.get .rcx = y := by
+      rw [e2, e1]; simp [hx, hy]
+    have hr2 : runP p 2 u = stepP p (stepP p u) := rfl
+    rw [hr2]
+    refine ⟨by rw [e2]; exact codeAt_tail c1, by rw [e2]; exact h1, by rw [e2, e1], r2.1, r2.2, ?_, ?_⟩
+    · intro r hc' hd'; rw [e2, e1]
+      simp [Regs.get_set_ne _ _ _ _ (Ne.symm hc'), Regs.get_set_ne _ _ _ _ (Ne.symm hd')]
+    · rw [e2, e1]
+      simp only [nxt, ld, bytes_cons, bytes_nil, AI.size, ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+  have hn := width_le w
+  have hp := width_pos w
+  by_cases hw : w.n < 64
+  · have h32 := width_lt64 w hw
+    have c0 : CodeAt C p u.rip (ld .rdx .r14 (slot 0) :: ld .rcx .r14 (slot 1) :: (sx w .rdx ++ (sx w .rcx ++
+        (.op (binOp o) :: movr .rax .rdx :: (sx w .rax ++ (.op (.bin .cmp .q (.reg .rax) (.reg .rdx)) ::
+          .jccA .ne C.fault :: (zx w ++ rest))))))) := by
+      simpa [nswCode, hw, ldDC, List.append_assoc] using hc
+    obtain ⟨c2, s2, m2, rdx2, rcx2, reg2, rip2⟩ := pre _ c0
+    -- sx w rdx; sx w rcx
+    obtain ⟨n3, u3, hr3, s3, rip3, m3, rdx3, reg3⟩ := sx_run s2 c2
+    have c3 : CodeAt C p u3.rip (sx w .rcx ++ (.op (binOp o) :: movr .rax .rdx :: (sx w .rax ++
+        (.op (.bin .cmp .q (.reg .rax) (.reg .rdx)) :: .jccA .ne C.fault :: (zx w ++ rest))))) := by
+      rw [rip3]; exact codeAt_right c2
+    obtain ⟨n4, u4, hr4, s4, rip4, m4, rcx4, reg4⟩ := sx_run s3 c3
+    have c4 : CodeAt C p u4.rip (.op (binOp o) :: movr .rax .rdx :: (sx w .rax ++
+        (.op (.bin .cmp .q (.reg .rax) (.reg .rdx)) :: .jccA .ne C.fault :: (zx w ++ rest)))) := by
+      rw [rip4]; exact codeAt_right c3
+    have rdx4 : u4.regs.get .rdx = sxW w.n x := by rw [reg4 .rdx (by decide), rdx3, rdx2]
+    have rcx4' : u4.regs.get .rcx = sxW w.n y := by rw [rcx4, reg3 .rcx (by decide), rcx2]
+    -- OP q rdx, rcx
+    obtain ⟨s5, rip5, m5, regs5, _⟩ := stepP_nsw ho s4 c4
+    set u5 := stepP p u4 with hu5
+    obtain ⟨r, hr⟩ : ∃ r, r = binW o (sxW w.n x) (sxW w.n y) := ⟨_, rfl⟩
+    have rdx5 : u5.regs.get .rdx = r := by rw [regs5, Regs.get_set_same, rdx4, rcx4', hr]
+    have c5 : CodeAt C p u5.rip (movr .rax .rdx :: (sx w .rax ++
+        (.op (.bin .cmp .q (.reg .rax) (.reg .rdx)) :: .jccA .ne C.fault :: (zx w ++ rest)))) := by
+      rw [rip5]; exact codeAt_tail c4
+    -- mov q rax, rdx
+    have e6 := stepP_mov_rr (r := .rax) (r' := .rdx) s5 c5
+    set u6 := stepP p u5 with hu6
+    have s6 : u6.stopped = false := by rw [e6]; exact s5
+    have c6 : CodeAt C p u6.rip (sx w .rax ++ (.op (.bin .cmp .q (.reg .rax) (.reg .rdx)) :: .jccA .ne C.fault ::
+        (zx w ++ rest))) := by rw [e6]; exact codeAt_tail c5
+    have rax6 : u6.regs.get .rax = r := by rw [e6]; simp [rdx5]
+    have rdx6 : u6.regs.get .rdx = r := by rw [e6]; simp [rdx5]
+    have reg6 : ∀ r', r' ≠ .rax → u6.regs.get r' = u5.regs.get r' := by
+      intro r' h; rw [e6]; simp [Regs.get_set_ne _ _ _ _ (Ne.symm h)]
+    have m6 : u6.mem = u5.mem := by rw [e6]
+    -- sx w rax
+    obtain ⟨n7, u7, hr7, s7, rip7, m7, rax7, reg7⟩ := sx_run s6 c6
+    have c7 : CodeAt C p u7.rip (.op (.bin .cmp .q (.reg .rax) (.reg .rdx)) :: .jccA .ne C.fault :: (zx w ++ rest)) := by
+      rw [rip7]; exact codeAt_right c6
+    have rdx7 : u7.regs.get .rdx = r := by rw [reg7 .rdx (by decide), rdx6]
+    -- cmp q rax, rdx; jne FAULT
+    obtain ⟨g1, g2, g3, g4⟩ := rguard_run s7 hF c7
+    set u9 := runP p 2 u7 with hu9
+    rw [rax7, rax6, rdx7, cc_ne_sub] at g4
+    have hex : r.toInt = nswZ o (x.setWidth w.n).toInt (y.setWidth w.n).toInt := by
+      rw [hr]; exact nsw_exact h32 ho _ _ (sx_toInt hn hp x) (sx_toInt hn hp y)
+    have hfit : sxW w.n r = r ↔ VIRL2.fitsS w.n (nswZ o (x.setWidth w.n).toInt (y.setWidth w.n).toInt) = true := by
+      rw [← hex]; exact sx_fit hn hp r
+    by_cases hb : VIRL2.fitsS w.n (nswZ o (x.setWidth w.n).toInt (y.setWidth w.n).toInt) = true
+    · have he : sxW w.n r = r := hfit.mpr hb
+      rw [if_neg (by simp [he])] at g4
+      have c9 : CodeAt C p u9.rip (zx w ++ rest) := by
+        rw [g4]; exact codeAt_right (a := [.op (.bin .cmp .q (.reg .rax) (.reg .rdx)), .jccA .ne C.fault]) c7
+      obtain ⟨n10, u10, hr10, s10, rip10, m10, rdx10, reg10⟩ := zx_run g1 c9
+      refine ⟨2 + n3 + n4 + 1 + 1 + n7 + 2 + n10, u10, ?_, s10, ?_, ?_, ?_⟩
+      · rw [runP_add, runP_add, runP_add, runP_add, runP_add, runP_add, runP_add, hr3, hr4,
+          show runP p 1 u4 = u5 from rfl, show runP p 1 u5 = u6 from rfl, hr7, ← hu9, hr10]
+      · rw [m10, g2, m7, m6, m5, m4, m3, m2]
+      · intro r' ha hc' hd'
+        rw [reg10 r' hc' hd', g3, reg7 r' ha, reg6 r' ha, regs5, Regs.get_set_ne _ _ _ _ (Ne.symm hd'), reg4 r' hc',
+          reg3 r' hd', reg2 r' hc' hd']
+      · simp only [apply_chk, hap, if_pos hb, Option.map_some]
+        refine ⟨?_, ?_⟩
+        · rw [rip10, g4, rip7, e6, rip5, rip4, rip3, rip2, hcode]
+          simp only [nswCode, hw, ↓reduceIte, ldDC, movr, ld, nxt, bytes_append, bytes_cons, bytes_nil, AI.size,
+            ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+        · rw [rdx10, g3, rdx7, hr, zx_bin hn, sx_setWidth hn hp x, sx_setWidth hn hp y]; rfl
+    · have he : ¬ sxW w.n r = r := fun h => hb (hfit.mp h)
+      rw [if_pos (by simp [he])] at g4
+      refine ⟨2 + n3 + n4 + 1 + 1 + n7 + 2, u9, ?_, g1, ?_, ?_, ?_⟩
+      · rw [runP_add, runP_add, runP_add, runP_add, runP_add, runP_add, hr3, hr4,
+          show runP p 1 u4 = u5 from rfl, show runP p 1 u5 = u6 from rfl, hr7, ← hu9]
+      · rw [g2, m7, m6, m5, m4, m3, m2]
+      · intro r' ha hc' hd'
+        rw [g3, reg7 r' ha, reg6 r' ha, regs5, Regs.get_set_ne _ _ _ _ (Ne.symm hd'), reg4 r' hc', reg3 r' hd',
+          reg2 r' hc' hd']
+      · simp only [apply_chk, hap, if_neg hb, Option.map_none]
+        exact g4
+  · have h64 := width_eq64 w hw
+    have c0 : CodeAt C p u.rip (ld .rdx .r14 (slot 0) :: ld .rcx .r14 (slot 1) :: .op (binOp o) ::
+        .jccA .o C.fault :: rest) := by
+      simpa [nswCode, hw, ldDC, List.append_assoc] using hc
+    obtain ⟨c2, s2, m2, rdx2, rcx2, reg2, rip2⟩ := pre _ c0
+    obtain ⟨s3, rip3, m3, regs3, of3⟩ := stepP_nsw ho s2 c2
+    have c3 : CodeAt C p (stepP p (runP p 2 u)).rip (.jccA .o C.fault :: rest) := by rw [rip3]; exact codeAt_tail c2
+    have e4 := stepP_jccA s3 c3 hF
+    rw [of3, rdx2, rcx2] at e4
+    have hfit : VIRL2.fitsS w.n (nswZ o (x.setWidth w.n).toInt (y.setWidth w.n).toInt) =
+        VIRL2.fitsS 64 (nswZ o x.toInt y.toInt) := by
+      rw [toInt_setWidth_of_eq h64 x, toInt_setWidth_of_eq h64 y, h64]
+    refine ⟨2 + 1 + 1, stepP p (stepP p (runP p 2 u)), by rw [runP_add, runP_add]; rfl, by rw [e4]; exact s3,
+      by rw [e4]; exact m3.trans m2, ?_, ?_⟩
+    · intro r' ha hc' hd'
+      simp only [e4]; rw [regs3, Regs.get_set_ne _ _ _ _ (Ne.symm hd'), reg2 r' hc' hd']
+    · by_cases hb : VIRL2.fitsS w.n (nswZ o (x.setWidth w.n).toInt (y.setWidth w.n).toInt) = true
+      · have hb' : VIRL2.fitsS 64 (nswZ o x.toInt y.toInt) = true := by rw [← hfit]; exact hb
+        simp only [apply_chk, hap, if_pos hb, Option.map_some]
+        refine ⟨?_, ?_⟩
+        · rw [e4]; simp only [hb', Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+          rw [rip3, rip2, hcode]
+          simp only [nswCode, hw, ↓reduceIte, ldDC, ld, nxt, bytes_append, bytes_cons, bytes_nil, AI.size,
+            ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+          all_goals rfl
+        · simp only [e4]; rw [regs3, Regs.get_set_same, rdx2, rcx2]
+          rw [show encW (.bits w (o.ap (x.setWidth w.n) (y.setWidth w.n))) = rep (o.ap (x.setWidth w.n) (y.setWidth w.n))
+            from rfl, ← zx_bin hn]
+          unfold zxW; rw [if_neg hw]
+      · have hb' : VIRL2.fitsS 64 (nswZ o x.toInt y.toInt) = false := by rw [← hfit]; simpa using hb
+        simp only [apply_chk, hap, if_neg hb, Option.map_none]
+        rw [e4]
+        show (if _ then C.fault else _) = C.fault
+        rw [hb']; rfl
+
+/-- **opSim_addNsw.** `nswCode C .add w` computes `chk addNsw w`. o is read from the code. -/
+theorem opSim_addNsw (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) :
+    OpSim C p (.chk .addNsw w) :=
+  opSim_nsw hF rfl (by decide) (fun a b => by simp only [VIRL2.Chk.ap, nswZ, VIRL2.Bin.ap])
+
+/-- **opSim_subNsw.** `nswCode C .sub w` computes `chk subNsw w`. -/
+theorem opSim_subNsw (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) :
+    OpSim C p (.chk .subNsw w) :=
+  opSim_nsw hF rfl (by decide) (fun a b => by simp only [VIRL2.Chk.ap, nswZ, VIRL2.Bin.ap])
+
+/-- **opSim_mulNsw.** `nswCode C .mul w` computes `chk mulNsw w`. -/
+theorem opSim_mulNsw (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) :
+    OpSim C p (.chk .mulNsw w) :=
+  opSim_nsw hF rfl (by decide) (fun a b => by simp only [VIRL2.Chk.ap, nswZ, VIRL2.Bin.ap])
+
 /-! ## Every accepted class meets its contract -/
 
 /-- Every accepted class meets its contract (Addenda 18–23: `s3ok` names exactly the classes proved here and in SimMop). The
@@ -875,6 +1068,9 @@ theorem opSim_of_s3ok (C : Ctx3) (p : Program) (hF : canonical C.fault = true) (
     | subNuw => exact opSim_subNuw C p w hF
     | addNuw => exact opSim_addNuw C p w hF
     | mulNuw => exact opSim_mulNuw C p w hF
+    | addNsw => exact opSim_addNsw C p w hF
+    | subNsw => exact opSim_subNsw C p w hF
+    | mulNsw => exact opSim_mulNsw C p w hF
     | _ => simp [s3ok] at hq
 
 end S3
