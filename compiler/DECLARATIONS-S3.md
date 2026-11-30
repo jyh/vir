@@ -585,3 +585,14 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
     `opSim_urem`'s value fact only, `rep (x[w] % y[w]) = (x / y as a word)`, which is false at w = 8, x = 5, y = 2. One stage.
 - **What would show this wrong:** a success equation for `div` that does not reduce to x86lean's `step`; a division accepted
   without the invariant on both operands; a quotient or remainder that needs a `zx` the code does not have.
+
+### 26a (the same day, after the code and BEFORE either mutant is built; the text above is not edited)
+- **`uremquot` is refined before its build.** As written, it changes `opSim_urem`'s tail function to the quotient. But the tail
+  fact `qrRun_nil` has a type that fixes `g q r = r`, so that argument would go red BEFORE the value fact. The prediction
+  "value fact only" could not hold.
+- **The mutant as it will be built:** urem's tail and run are unchanged, and the witness stays the remainder `x[w] % y[w]`. Its
+  equation is closed with udiv's lemma (`rep_udiv`) instead of `rep_umod`, so the value fact claims the quotient's word.
+  - PREDICTED: red at `opSim_urem` only, one stage, at the value fact's equation. The expected type is
+    `rep (x[w] % y[w]) = (x % y as a word)`, and the given is the quotient's equation.
+  - If the red lands at the tail argument instead, Addendum 26 was right and this refinement was wrong.
+- `divhi1` is built as Addendum 26 states it.
