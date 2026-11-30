@@ -413,3 +413,17 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
     the `rfl`. If the error is at the `rfl`, Add. 19's wording was right and this refinement was wrong.
 - Stage 2's prediction and the declaration-level prediction are unchanged. `tailRun_nil` (`TailRun C p [] id`, needed by stage
   2 and later by `zext`/`toIntU`) joins SimMop before the mutant runs.
+
+## ADDENDUM 20 (2026-11-30, the 108th head, before any `sx` proof): `sext` and `toIntS`, by `sx`, on any word
+- **`sx w r` at w < 64** is `shl q r, 64 − w; sar q r, 64 − w`. Each step is x86lean's `step_shift_reg_nonzero`, because the
+  masked count 64 − w is 56, 48 or 32 and never 0. `sar` at q is `sshiftRight` (`sar_q`: `signExt .q` is the identity).
+- **`sxW n x`** is the word `sx` leaves. `sxW_eq` proves, bit by bit for 0 < n ≤ 64, that it equals `(x[n]).signExtend 64`.
+  Core's `signExtend v a` is `ofInt v (toInt a)`, so:
+  - **`toIntS w`** (tail `sx w rdx`): the answer `encW (.int (x[w]).toInt)` is `ofInt 64 (x[w]).toInt`, which is `sxW w x`.
+  - **`sext p`** (tail `sx lo rdx ++ zx hi`): `zxW hi (sxW lo x) = rep ((x[lo]).signExtend hi)`, by `ofInt_setWidth64`.
+  - Both are right on ANY operand word and need no premise. A tail is a composition (`tailRun_append`, f₂ ∘ f₁).
+- **The mutant, predicted before it is built.** `mutants/Lower3-nosx.lean` drops `sx` from the `sext` and `toIntS` sequences
+  (sext keeps its `zx hi`).
+  - Stage 1 PREDICTED: red at `opSim_sext` and `opSim_toIntS` only, each at its tail argument (19a's mechanism).
+  - Stage 2 (`mutants/SimMop-nosx-thm.lean`, tails `zx hi` and `[]`) PREDICTED: red at the same two declarations only, at the
+    value equation, which is false whenever the operand's sign bit at the source width is set.
