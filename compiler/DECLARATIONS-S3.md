@@ -260,3 +260,66 @@ caller values, `EnvRel`, `Layout`, `MemRel`, table < 2⁶⁴), and S3's (layout 
   theorem, because x86lean's `Instr` carries the displacement already sign-extended to 64 bits (X86/Syntax.lean:55); it is an
   ENCODING fact that S4 (bytes) owes, and this Bool does not claim it; (c) the main text's dispatch-chain clause is subsumed by
   `tbl.length < 2⁶⁴` and the code-size bound (Place3). The main text is not edited; this addendum records the change.
+
+## ADDENDUM 17 (2026-11-30, the 107th head, before any S3 layer file): the fixed-width layer's S3 lowering (OBJECT-MODINT §5)
+Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE any S3 file has a `mop` case. ml-018 measured that
+`s3/` does not build against that compiler: Lower3 (3 matches) and ReadOnly (2) lack the case, and nothing downstream was reached.
+- **Shape.** `gen C pc (.mop q os k)` follows `.load`:
+  - evaluate operand i into BUF slot i (`evalTo C i oᵢ`, at most two operands);
+  - run the operator's code, which reads the slots into `rax`/`rcx`, leaves the answer in `rdx`, and jumps to `C.fault` at its
+    §3 condition;
+  - push `rdx` with `.load`'s tail (`envRoom C 1`, `lea r12`, `st r12 0 rdx`);
+  - then `gen` k.
+  No new register, status word or exit is introduced.
+- **The two re-normalisations (§5, as written).** A `bits w` value is held zero-extended.
+  - `zx w` is the and-mask: `movi rcx (2^w − 1); and rdx, rcx`. The mask is a full 64-bit immediate, so w = 32 needs no special
+    case (an imm32 `and` would sign-extend 2³² − 1 to all ones).
+  - `sx w r` is `shl r, 64 − w; sar r, 64 − w`.
+  - At w = 64 both are empty.
+- **Per class** (the operand values are the zero-extended words; every form is a 64-bit register form):
+  - `bin add/sub/and/or/xor`: `ld rdx s0; ld rcx s1; OP q rdx, rcx`, then `zx w`. `mul`: `imul q rdx, rcx`, then `zx w`.
+  - `un neg/not`: `ld rdx s0; OP q rdx`, then `zx w`.
+  - `cmp eq/ult/ule`: `movi rdx 0; ld rax s0; ld rcx s1; cmp q rax, rcx; setcc (e/b/be) dl`. `slt/sle`: the same after
+    `sx w rax; sx w rcx`, with `setcc (l/le)`.
+  - `zext p`: `ld rdx s0` (the word is already the answer). `trunc p`: `ld rdx s0`, then `zx lo`. `sext p`: `ld rdx s0`, then
+    `sx lo rdx`, then `zx hi`.
+  - `ofInt w`: `ld rdx s0`, then `zx w`. `toIntS w`: `ld rdx s0`, then `sx w rdx`. `toIntU v`: `ld rdx s0`.
+  - `chk shl/lshr/ashr`: `ld rdx s0; ld rcx s1; cmp q rcx, w; jae FAULT`. For ashr add `sx w rdx`. Then `shl/shr/sar q rdx, cl`,
+    then `zx w`. The amount is checked below w ≤ 64 first, so the machine's count mask never acts.
+  - `udiv/urem`: `ld rax s0; ld rcx s1; test q rcx, rcx; jz FAULT; movi rdx 0; div q rcx`. The quotient is moved to rdx
+    (`mov q rdx, rax`) for udiv; the remainder is already in rdx for urem.
+  - `sdiv/srem`: `sx w rax; sx w rcx; test; jz FAULT`. Then INT_MIN_w / −1: `cmp q rcx, −1; jne +; movi rdx (INT_MIN_w as 64
+    bits); cmp q rax, rdx; je FAULT`. Then `cqo; idiv q rcx`, the answer to rdx, then `zx w`. At w = 64 the guard is what stops
+    the machine's `#DE`; at w < 64 it implements §3's fault, which the 64-bit `idiv` alone would not take.
+  - `nsw` at w < 64: `sx w` on both operands; the 64-bit op cannot overflow at w ≤ 32 (a product of two 32-bit signed values
+    stays within ±2⁶²); then the fit test `mov q rax, rdx; sx w rax; cmp q rax, rdx; jne FAULT`; then `zx w`. At w = 64: the op,
+    then `jo FAULT`.
+  - `nuw` add/mul at w < 64: the op on the zero-extended words; then `mov q rax, rdx; shr q rax, w; test q rax, rax; jnz FAULT`.
+    At w = 64: add then `jb FAULT`; mul as `mov q rax, rdx; mul q rcx; jo FAULT; mov q rdx, rax`. `subNuw`: `cmp q rdx, rcx;
+    jb FAULT` before the sub, at every width.
+- **The x86 forms, all 64-bit:**
+  - mov r,m · m,r · r,r · r,imm;
+  - add/sub/and/or/xor r,r · cmp r,r · cmp r,imm · test r,r;
+  - imul r,r · neg r · not r;
+  - shl/shr/sar r,imm · r,cl;
+  - setcc r8;
+  - jcc rel32 (o, b, ae, e, ne, z, nz);
+  - mul r · div r · idiv r;
+  - cqo.
+  - No 8-, 16- or 32-bit form is used, so §5's per-operator record of narrow forms is EMPTY. Every row is in x86lean's K
+    roster at s3's pin (`p1/roster.tsv`, by mnemonic, shape and width; my reading). Whether each row is in the DIFFERENTIALLY
+    TESTED set is x86lean's instrument to say (`scripts/claimed_forms.py` over its built diff binary), and it is asked of its
+    seat.
+  - **DEFAULT** while that answer is out: build on this list. Any form reported untested is declared OUT and replaced before
+    its class is built, never emulated in silence.
+- **Representation lemmas**, each GENERIC in w (w ≤ 64), never per width:
+  - `zx w (rep a OP rep b) = rep (a OP b)` for add, sub, mul, and, or, xor, neg and not;
+  - `sx w (rep a)` is `a.toInt` as a 64-bit word;
+  - the compare, shift, division and fit-test equivalences on those words.
+  - `bv_decide` is not used: the spike's finding stands (row 499); its SAT path rests on a native axiom.
+- **Staged by class.** `Fragment3.ok` gains `MOp.s3ok q` over every `mop` in the code. A class is accepted only once its
+  simulation case is proved. So `s3_refines` never claims a class whose case is open, and each class lands red-first on a
+  mutant of its own sequence. Until the first class lands, `s3ok` is false everywhere, and every `mop` case in S3's functions is
+  total and claims nothing.
+- **What would show this wrong:** a form outside the roster, or a narrow form; a lemma stated for one width only where the
+  generic one exists; an S3 theorem that covers a class whose case is not proved; `bv_decide` in a scored file.
