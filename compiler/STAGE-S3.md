@@ -244,3 +244,20 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
   the witness as metavariables when their `simp` ran. `ml-041` green, plus the mutant run.
   - Audit `ml-audit-014`: 191 rows (186 − `apply_shl` + 6), each within the three. Its control fires, and `axiom_gate` reads
     the triple OK at src `b4d27b9bd50ee07a`.
+
+## `chk ashr` ACCEPTED: the three shifts are done (DECLARATIONS-S3 Addendum 25; row 507, the 109th head)
+- **`opSim_ashr`** is `opSim_shift` with `pre = sx w rdx` (`rdxRun_sx`), f = `sxW w` and `sar`. Its value lemma is `zx_ashr`,
+  on ANY word and any k, bit by bit through `sxW_eq`. That includes amounts whose bits run past 64, where the sign of x[w] is
+  read through `signExtend`.
+- `s3ok` accepts `.chk .ashr _`: 3 of the 13 `chk` operators (shl, lshr, ashr).
+- **Mutant `Lower3-ashrnosx`** (the `ashr` arm without `sx w rdx`), in two stages, each exactly as predicted:
+  - stage 1, `logs/ml-mutant-ashrnosx.log`, EXIT=1: `chkCode_shifts` (20:69) and `opSim_ashr`'s `hcode` (234:64). Nothing else.
+  - stage 2, with `SimChk-ashrnosx-thm` (the theorem reads the mutated code with pre = [], f = id),
+    `logs/ml-mutant-ashrnosx-thm.log`, EXIT=1: `chkCode_shifts` (24:69, the file is 4 header lines longer) and `opSim_ashr`'s
+    value equation (243:6, expected `rep ((x[w]).sshiftRight b) = zxW w (shW .sar (id x) b)`). Nothing else.
+  - Lower3 and SimChk were restored from git's index (sha256/16 `8613a4b0d29a8404` and `2e8631e47e10c2d5`, equal before and
+    after). The tree's src hash `9ed70049159ef35a` equals ml-043's.
+- **Builds:** `ml-042` green at its first run, with three unused simp arguments in `zx_ashr`'s n = 64 branch. `ml-043` green
+  with them removed. Plus the two mutant runs.
+  - Audit `ml-audit-015`: 193 rows (191 + 2), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
+    src `9ed70049159ef35a`.

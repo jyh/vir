@@ -198,3 +198,6 @@ import S3
 #print axioms S3.opSim_shift
 #print axioms S3.zx_lshr
 #print axioms S3.opSim_lshr
+-- Row 507, the 109th head: ashr ACCEPTED, the three shifts done (Addendum 25).
+#print axioms S3.zx_ashr
+#print axioms S3.opSim_ashr

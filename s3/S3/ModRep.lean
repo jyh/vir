@@ -225,6 +225,30 @@ theorem zx_lshr {n : Nat} (h : n ≤ 64) (x : W) (hx : (x.setWidth n).setWidth 6
     Nat.shiftRight_eq_div_pow]
   exact Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (Nat.div_le_self _ _) (BitVec.isLt _))
 
+/-- **zx_ashr** (Addendum 25). `sx n`, then `sar` by any k, then `zx n`, on ANY word x: the low n bits shifted right
+    arithmetically by k. -/
+theorem zx_ashr {n : Nat} (hn : 0 < n) (h : n ≤ 64) (x : W) (k : Nat) :
+    zxW n ((sxW n x).sshiftRight k) = rep ((x.setWidth n).sshiftRight k) := by
+  rw [sxW_eq h hn, zxW_eq h]
+  simp only [rep]
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_setWidth, BitVec.getLsbD_sshiftRight, BitVec.getLsbD_signExtend, BitVec.msb_eq_getLsbD_last]
+  by_cases hin : i < n
+  · have hi64 : ¬ (64 ≤ i) := by omega
+    have hni : ¬ (n ≤ i) := by omega
+    by_cases hkn : k + i < n
+    · have h1 : k + i < 64 := by omega
+      simp [hin, hi, hkn, h1, hi64, hni]
+    · by_cases hk64 : k + i < 64
+      · simp [hin, hi, hkn, hk64, hi64, hni]
+      · by_cases h63 : 63 < n
+        · have : n = 64 := by omega
+          subst this
+          simp [hin, hkn, hi64]
+        · simp [hin, hi, hkn, hk64, hi64, hni, h63]
+  · simp [hin]
+
 /-- **zx_un.** The same for neg and not, on ANY word x. -/
 theorem zx_un {n : Nat} (h : n ≤ 64) (o : VIRL2.Un) (x : W) : zxW n (unW o x) = rep (o.ap (x.setWidth n)) := by
   rw [zxW_eq h]

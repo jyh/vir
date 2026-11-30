@@ -226,6 +226,17 @@ theorem opSim_lshr (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.
     (fun a b hb => by simp [VIRL2.Chk.ap, hb])
     (fun x b hx hb => ⟨(x.setWidth w.n) >>> b.toNat, by simp [VIRL2.Chk.ap, hb], (zx_lshr (width_le w) x hx b.toNat).symm⟩)
 
+/-! ## `ashr` (Addendum 25) -/
+
+/-- **opSim_ashr.** `ld rdx s0; ld rcx s1; shGuard; sx w rdx; sar q rdx, cl; zx w` computes `chk ashr w`: FAULT as `shl`; else
+    the arithmetic shift of ANY operand word, its sign copied by `sx` (`zx_ashr`). -/
+theorem opSim_ashr (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) : OpSim C p (.chk .ashr w) :=
+  opSim_shift (k := .sar) (pre := sx w .rdx) (f := sxW w.n) hF (by simp [mopCode, chkCode, List.append_assoc])
+    (rdxRun_sx C p w)
+    (fun a b hb => by simp [VIRL2.Chk.ap, hb])
+    (fun x b _ hb => ⟨(x.setWidth w.n).sshiftRight b.toNat, by simp [VIRL2.Chk.ap, hb],
+      (zx_ashr (width_pos w) (width_le w) x b.toNat).symm⟩)
+
 /-! ## Every accepted class meets its contract -/
 
 /-- Every accepted class meets its contract (Addenda 18–23: `s3ok` names exactly the classes proved here and in SimMop). The
@@ -246,6 +257,7 @@ theorem opSim_of_s3ok (C : Ctx3) (p : Program) (hF : canonical C.fault = true) (
     cases o with
     | shl => exact opSim_shl C p w hF
     | lshr => exact opSim_lshr C p w hF
+    | ashr => exact opSim_ashr C p w hF
     | _ => simp [s3ok] at hq
 
 end S3
