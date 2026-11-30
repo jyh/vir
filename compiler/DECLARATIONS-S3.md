@@ -555,3 +555,33 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
 - **What would show this wrong:** `ashr` accepted with a value lemma stated for one width; an `sx` that changes rcx (the count);
   the guard read before the operand is sign-extended. That last is harmless here, because `sx` touches only rdx, but it is
   stated.
+
+## ADDENDUM 26 (2026-11-30, the 109th head, before any `udiv`/`urem` proof): the unsigned division and remainder
+- **The runs** (Addendum 17, as built): `ld rax s0; ld rcx s1; test q rcx, rcx; jz FAULT; movi rdx 0; div q rcx`. Then
+  `mov q rdx, rax` for udiv; urem's remainder is already in rdx. No `zx`: a quotient or remainder of two w-bit values is below
+  2^w.
+- **The shared part as one definition.** `divPre C` is `test q rcx, rcx; jz FAULT; movi rdx 0; div q rcx`.
+  - `chkCode`'s udiv and urem arms are restated through it, and Place3's `mopCode_er` unfolds it.
+  - `chkCode_divs` proves both lists equal to 766f987's (23a's receipt, for these two arms).
+- **`divPre_run`, once for both.** From any state with rax = x and rcx = y:
+  - when y = 0, it is at `C.fault` after 2 steps, and memory and every register are unchanged;
+  - otherwise, after 4 steps, rax = x.toNat / y.toNat and rdx = x.toNat % y.toNat (as words), with memory and every register but
+    rax and rdx unchanged.
+  - The test is `stepP_test_rr` (exists) with `cc_e_logic` (new): `.e` after `test r, r` is `decide (x = 0)`.
+  - **The division step.** x86lean states the refusal law and the refused frame for `div`, and no success equation. S3 states
+    `stepP_div_q` by unfolding `step` at rdx = 0 and rcx ≠ 0. There, `divPairU`'s quotient is below 2^64, so it answers. The
+    step draws six oracle bits for the flags; only the registers, memory, rip and stopped are stated.
+  - The proof states, as its own step, that rdx is 0 when the `div` runs.
+- **`opSim_divu`, generic over the tail** (`QRRun`: after the division, the tail leaves `g rax rdx` in rdx and keeps every
+  other register): udiv is `[mov q rdx, rax]` with `g q r = q`; urem is `[]` with `g q r = r`.
+- **The values need the invariant on BOTH operands** (the division reads the raw words):
+  - `canon_zero`: a zero-extended y is 0 exactly when y[w] is 0, so the jump is taken exactly at §3's fault;
+  - `rep_udiv` and `rep_umod`: the quotient and remainder words of zero-extended x and y are `rep (x[w] / y[w])` and
+    `rep (x[w] % y[w])`.
+- **The mutants, predicted before they are built.**
+  - `mutants/Lower3-divhi1.lean`: `divPre`'s `movi rdx 0` becomes `movi rdx 1`, so the dividend's high half is 1. PREDICTED:
+    red at `chkCode_divs`, and at `divPre_run`'s step stating that rdx is 0 when the `div` runs. Nothing else (one stage).
+  - `mutants/SimChk-uremquot.lean`: `opSim_urem` claims the quotient (`g q r = q`) over urem's code. PREDICTED: red at
+    `opSim_urem`'s value fact only, `rep (x[w] % y[w]) = (x / y as a word)`, which is false at w = 8, x = 5, y = 2. One stage.
+- **What would show this wrong:** a success equation for `div` that does not reduce to x86lean's `step`; a division accepted
+  without the invariant on both operands; a quotient or remainder that needs a `zx` the code does not have.
