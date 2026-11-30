@@ -142,4 +142,31 @@ theorem run_fault : (runProg [tcap] (.letOp .load [.var 0, i 3] tint (.ret (.var
 theorem run_load : (runProg [tcap] (.letOp .load [.var 0, i 1] tint (.ret (.var 0))) [64, 2]
     (fun a => if a = 72 then 42 else 0) 10).isDone [42] = true := by decide
 
+/-! ## The fixed-width layer at S2 (OBJECT-MODINT §6: an operator that answers where its fault condition holds, or faults
+where it fails, is a defect, so each class here has a witness on both sides). Kernel-reduced, like the runs above. -/
+private def b8 (n : Nat) : Atom₂ := .const (.bits .w8 (BitVec.ofNat Width.w8.n n))
+private def mop1 (q : MOp) (as : List Atom₂) : Tm₂ := .letOp (.m q) as (.base q.res) (.ret (.var 0))
+
+/-- S2 ACCEPTS a layer program now. -/
+theorem accepts_mop : Fragment2.ok (mop1 (.bin .add .w8) [b8 200, b8 100]) = true := by decide
+
+/-- add8(200, 100) WRAPS: [44], one zero-extended word. -/
+theorem run_mop_wrap : (runProg [] (mop1 (.bin .add .w8) [b8 200, b8 100]) [] (fun _ => 0) 10).isDone [44] = true := by
+  decide
+
+/-- udiv8(200, 7) = [28]; udiv8(5, 0) takes the FAULT exit (§3), never Lean's x / 0 = 0. -/
+theorem run_mop_div : (runProg [] (mop1 (.chk .udiv .w8) [b8 200, b8 7]) [] (fun _ => 0) 10).isDone [28] = true := by
+  decide
+theorem run_mop_div0 : (runProg [] (mop1 (.chk .udiv .w8) [b8 5, b8 0]) [] (fun _ => 0) 10).isFault = true := by decide
+
+/-- add_nsw8(100, 27) = [127]; add_nsw8(100, 28) FAULTS (C's signed overflow, RULED: never a wrap, never OVERFLOW). -/
+theorem run_mop_nsw : (runProg [] (mop1 (.chk .addNsw .w8) [b8 100, b8 27]) [] (fun _ => 0) 10).isDone [127] = true := by
+  decide
+theorem run_mop_nsw_fault : (runProg [] (mop1 (.chk .addNsw .w8) [b8 100, b8 28]) [] (fun _ => 0) 10).isFault = true := by
+  decide
+
+/-- toInt_s8(200) = −56, an int word in range: the layer reaches an int with no OVERFLOW check. -/
+theorem run_mop_toIntS : (runProg [] (mop1 (.toIntS .w8) [b8 200]) [] (fun _ => 0) 10).isDone [BitVec.ofInt 64 (-56)] = true := by
+  decide
+
 end VIRC
