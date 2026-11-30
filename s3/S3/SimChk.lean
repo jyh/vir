@@ -116,33 +116,54 @@ theorem shGuard_run {C : Ctx3} {p : Program} {s : Cpu} {w : VIRL2.Width} {rest :
       rw [decide_eq_false hb]; rfl
     rw [hd, if_neg hb]; rfl
 
-/-! ## `shl` (Addendum 23) -/
+/-! ## One shift run for the three (Addendum 24) -/
 
-theorem apply_shl (w : VIRL2.Width) (a b : BitVec w.n) :
-    (VIRL2.MOp.chk .shl w).apply [.bits w a, .bits w b] = if b.toNat < w.n then some (.bits w (a <<< b.toNat)) else none := by
-  by_cases h : b.toNat < w.n <;> simp [VIRL2.MOp.apply, VIRL2.Const.asBits, VIRL2.Chk.ap, h]
+/-- From ANY state, `pre` maps rdx by f and keeps every other register; memory untouched. -/
+def RdxRun (C : Ctx3) (p : Program) (pre : List AI) (f : W → W) : Prop :=
+  ∀ (u : Cpu) (rest : List AI), u.stopped = false → CodeAt C p u.rip (pre ++ rest) →
+    ∃ n v, runP p n u = v ∧ v.stopped = false ∧ v.rip = u.rip + BitVec.ofNat 64 (bytes C pre) ∧ v.mem = u.mem ∧
+      v.regs.get .rdx = f (u.regs.get .rdx) ∧ ∀ r, r ≠ .rdx → v.regs.get r = u.regs.get r
 
-/-- **opSim_shl.** `ld rdx s0; ld rcx s1; shGuard; shl q rdx, cl; zx w` computes `chk shl w`: FAULT when the amount is not below
-    w (the invariant on the amount), else the shift of ANY operand word (`zx_shl`). -/
-theorem opSim_shl (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) : OpSim C p (.chk .shl w) := by
+theorem rdxRun_nil (C : Ctx3) (p : Program) : RdxRun C p [] id :=
+  fun u _ hu _ => ⟨0, u, rfl, hu, by simp [bytes_nil], rfl, rfl, fun _ _ => rfl⟩
+
+theorem rdxRun_sx (C : Ctx3) (p : Program) (w : VIRL2.Width) : RdxRun C p (sx w .rdx) (sxW w.n) := by
+  intro u rest hu hc
+  obtain ⟨n, v, hr, hs, hrip, hm, hrdx, hreg⟩ := sx_run hu hc
+  exact ⟨n, v, hr, hs, hrip, hm, hrdx, hreg⟩
+
+theorem apply_chk (o : VIRL2.Chk) (w : VIRL2.Width) (a b : BitVec w.n) :
+    (VIRL2.MOp.chk o w).apply [.bits w a, .bits w b] = Option.map (VIRL2.Const.bits w) (o.ap a b) := by
+  cases h : o.ap a b <;> simp [VIRL2.MOp.apply, VIRL2.Const.asBits, h]
+
+/-- **opSim_shift.** `ld rdx s0; ld rcx s1; shGuard; pre; SHIFT k q rdx, cl; zx w` meets the contract of `chk o w` when `o.ap`
+    faults exactly at an amount not below w, and otherwise answers `zxW w (shW k (f x) amount)` on a zero-extended first operand.
+    The amount is read raw by the check and by CL, so the invariant on it is used here for every shift. -/
+theorem opSim_shift {C : Ctx3} {p : Program} {o : VIRL2.Chk} {w : VIRL2.Width} {k : ShiftKind} {pre : List AI}
+    {f : W → W} (hF : canonical C.fault = true)
+    (hcode : mopCode C (.chk o w) = ldDC ++ (shGuard C w ++ (pre ++ (.op (.shift k .q (.reg .rdx) .cl) :: zx w))))
+    (hpre : RdxRun C p pre f) (hnone : ∀ a b : BitVec w.n, ¬ b.toNat < w.n → o.ap a b = none)
+    (hsome : ∀ (x : W) (b : BitVec w.n), (x.setWidth w.n).setWidth 64 = x → b.toNat < w.n →
+      ∃ r, o.ap (x.setWidth w.n) b = some r ∧ rep r = zxW w.n (shW k (f x) b.toNat)) :
+    OpSim C p (.chk o w) := by
   intro xs cs u rest hd hcan hu hc hxs
   obtain ⟨x, y, rfl, rfl⟩ := decWL_bin hd
   simp only [List.map_cons, List.map_nil, encW, List.cons.injEq, and_true] at hcan
-  obtain ⟨_, hcy⟩ := hcan
+  obtain ⟨hcx, hcy⟩ := hcan
   have hx : rd u.mem (u.regs.get .r14 + slot 0) = x := by simpa using hxs 0 (by simp)
   have hy : rd u.mem (u.regs.get .r14 + slot 1) = y := by simpa using hxs 1 (by simp)
-  have c0 : CodeAt C p u.rip (ld .rdx .r14 (slot 0) :: ld .rcx .r14 (slot 1) :: (shGuard C w ++
-      (.op (.shift .shl .q (.reg .rdx) .cl) :: (zx w ++ rest)))) := by
-    simpa [mopCode, chkCode, ldDC, List.append_assoc] using hc
+  have c0 : CodeAt C p u.rip (ld .rdx .r14 (slot 0) :: ld .rcx .r14 (slot 1) :: (shGuard C w ++ (pre ++
+      (.op (.shift k .q (.reg .rdx) .cl) :: (zx w ++ rest))))) := by
+    rw [hcode] at hc; simpa [ldDC, List.append_assoc] using hc
   have e1 := stepP_ld hu c0
   set u1 := stepP p u
   have h1 : u1.stopped = false := by rw [e1]; exact hu
-  have c1 : CodeAt C p u1.rip (ld .rcx .r14 (slot 1) :: (shGuard C w ++
-      (.op (.shift .shl .q (.reg .rdx) .cl) :: (zx w ++ rest)))) := by rw [e1]; exact codeAt_tail c0
+  have c1 : CodeAt C p u1.rip (ld .rcx .r14 (slot 1) :: (shGuard C w ++ (pre ++
+      (.op (.shift k .q (.reg .rdx) .cl) :: (zx w ++ rest))))) := by rw [e1]; exact codeAt_tail c0
   have e2 := stepP_ld h1 c1
   set u2 := stepP p u1
   have h2 : u2.stopped = false := by rw [e2]; exact h1
-  have c2 : CodeAt C p u2.rip (shGuard C w ++ (.op (.shift .shl .q (.reg .rdx) .cl) :: (zx w ++ rest))) := by
+  have c2 : CodeAt C p u2.rip (shGuard C w ++ (pre ++ (.op (.shift k .q (.reg .rdx) .cl) :: (zx w ++ rest)))) := by
     rw [e2]; exact codeAt_tail c1
   have rdx2 : u2.regs.get .rdx = x := by rw [e2, e1]; simp [hx]
   have rcx2 : u2.regs.get .rcx = y := by rw [e2]; simp [e1, hy]
@@ -154,35 +175,56 @@ theorem opSim_shl (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.f
   have hrun : runP p 2 u = u2 := rfl
   set u4 := runP p 2 u2 with hu4
   rw [rcx2] at g4
-  have rdx4 : u4.regs.get .rdx = x := by rw [g3, rdx2]
-  have rcx4 : u4.regs.get .rcx = y := by rw [g3, rcx2]
   by_cases hb : (y.setWidth w.n).toNat < w.n
   · rw [if_pos hb] at g4
-    have c4 : CodeAt C p u4.rip (.op (.shift .shl .q (.reg .rdx) .cl) :: (zx w ++ rest)) := by
+    have c4 : CodeAt C p u4.rip (pre ++ (.op (.shift k .q (.reg .rdx) .cl) :: (zx w ++ rest))) := by
       rw [g4]; exact codeAt_right c2
-    obtain ⟨s5, rip5, m5, r5⟩ := stepP_shift_cl g1 c4
-    set u5 := stepP p u4 with hu5
+    obtain ⟨n5, u5, hr5, hs5, hrip5, hm5, hrdx5, hreg5⟩ := hpre u4 _ g1 c4
+    have c5 : CodeAt C p u5.rip (.op (.shift k .q (.reg .rdx) .cl) :: (zx w ++ rest)) := by
+      rw [hrip5]; exact codeAt_right c4
+    obtain ⟨s6, rip6, m6, r6⟩ := stepP_shift_cl hs5 c5
+    set u6 := stepP p u5 with hu6
+    have rcx5 : u5.regs.get .rcx = y := by rw [hreg5 .rcx (by decide), g3, rcx2]
+    have rdx5 : u5.regs.get .rdx = f x := by rw [hrdx5, g3, rdx2]
     have hyN : y.toNat < 64 := by rw [canon_toNat (width_le w) hcy]; have := width_le w; omega
-    have cnt : Flags.shiftCount .q ((u4.getReg .b .rcx).setWidth 8) = (y.setWidth w.n).toNat := by
-      rw [cl_count u4 (by rw [rcx4]; exact hyN), rcx4, canon_toNat (width_le w) hcy]
-    have c5 : CodeAt C p u5.rip (zx w ++ rest) := by rw [rip5]; exact codeAt_tail c4
-    obtain ⟨n6, u6, hr6, hs6, hrip6, hm6, hrdx6, hreg6⟩ := zx_run s5 c5
-    refine ⟨5 + n6, u6, by rw [runP_add, show runP p 5 u = u5 from rfl, hr6], hs6, by rw [hm6, m5, g2, mem2], ?_, ?_⟩
-    · intro r ha hc' hd'
-      rw [hreg6 r hc' hd', r5, Regs.get_set_ne _ _ _ _ (Ne.symm hd'), g3]; exact reg2 r hc' hd'
-    · simp only [apply_shl, if_pos hb]
+    have cnt : Flags.shiftCount .q ((u5.getReg .b .rcx).setWidth 8) = (y.setWidth w.n).toNat := by
+      rw [cl_count u5 (by rw [rcx5]; exact hyN), rcx5, canon_toNat (width_le w) hcy]
+    have c6 : CodeAt C p u6.rip (zx w ++ rest) := by rw [rip6]; exact codeAt_tail c5
+    obtain ⟨n7, u7, hr7, hs7, hrip7, hm7, hrdx7, hreg7⟩ := zx_run s6 c6
+    obtain ⟨r, hr, hrep⟩ := hsome x (y.setWidth w.n) hcx hb
+    refine ⟨2 + 2 + n5 + 1 + n7, u7, ?_, hs7, by rw [hm7, m6, hm5, g2, mem2], ?_, ?_⟩
+    · rw [runP_add, runP_add, runP_add, runP_add, hrun, ← hu4, hr5, show runP p 1 u5 = u6 from rfl, hr7]
+    · intro r' ha hc' hd'
+      rw [hreg7 r' hc' hd', r6, Regs.get_set_ne _ _ _ _ (Ne.symm hd'), hreg5 r' hd', g3]; exact reg2 r' hc' hd'
+    · simp only [apply_chk, hr, Option.map_some]
       refine ⟨?_, ?_⟩
-      · rw [hrip6, rip5, g4, e2, e1]
-        simp only [mopCode, chkCode, ldDC, nxt, ld, bytes_append, bytes_cons, bytes_nil, AI.size, ofNat_add64,
-          BitVec.add_assoc, Nat.add_zero]
-      · rw [hrdx6, r5, Regs.get_set_same, rdx4, cnt]
-        simp only [shW]
-        rw [zx_shl (width_le w)]; rfl
+      · rw [hrip7, rip6, hrip5, g4, e2, e1, hcode]
+        simp only [ldDC, nxt, ld, bytes_append, bytes_cons, bytes_nil, AI.size, ofNat_add64, BitVec.add_assoc,
+          Nat.add_zero]
+      · rw [hrdx7, r6, Regs.get_set_same, rdx5, cnt, ← hrep]; rfl
   · rw [if_neg hb] at g4
     refine ⟨2 + 2, u4, by rw [runP_add, hrun], g1, by rw [g2, mem2], ?_, ?_⟩
     · intro r ha hc' hd'; rw [g3]; exact reg2 r hc' hd'
-    · simp only [apply_shl, if_neg hb]
+    · simp only [apply_chk, hnone (x.setWidth w.n) (y.setWidth w.n) hb, Option.map_none]
       exact g4
+
+/-! ## `shl` (Addendum 23, re-derived from `opSim_shift` by Addendum 24) -/
+
+/-- **opSim_shl.** `ld rdx s0; ld rcx s1; shGuard; shl q rdx, cl; zx w` computes `chk shl w`: FAULT when the amount is not below
+    w (the invariant on the amount), else the shift of ANY operand word (`zx_shl`). -/
+theorem opSim_shl (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) : OpSim C p (.chk .shl w) :=
+  opSim_shift (k := .shl) (pre := []) (f := id) hF (by simp [mopCode, chkCode, List.append_assoc]) (rdxRun_nil C p)
+    (fun a b hb => by simp [VIRL2.Chk.ap, hb])
+    (fun x b _ hb => ⟨(x.setWidth w.n) <<< b.toNat, by simp [VIRL2.Chk.ap, hb], (zx_shl (width_le w) x b.toNat).symm⟩)
+
+/-! ## `lshr` (Addendum 24) -/
+
+/-- **opSim_lshr.** `ld rdx s0; ld rcx s1; shGuard; shr q rdx, cl; zx w` computes `chk lshr w`: FAULT as `shl`; else the shift of
+    the first operand, which the invariant makes ZERO-EXTENDED (`zx_lshr`). -/
+theorem opSim_lshr (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) : OpSim C p (.chk .lshr w) :=
+  opSim_shift (k := .shr) (pre := []) (f := id) hF (by simp [mopCode, chkCode, List.append_assoc]) (rdxRun_nil C p)
+    (fun a b hb => by simp [VIRL2.Chk.ap, hb])
+    (fun x b hx hb => ⟨(x.setWidth w.n) >>> b.toNat, by simp [VIRL2.Chk.ap, hb], (zx_lshr (width_le w) x hx b.toNat).symm⟩)
 
 /-! ## Every accepted class meets its contract -/
 
@@ -203,6 +245,7 @@ theorem opSim_of_s3ok (C : Ctx3) (p : Program) (hF : canonical C.fault = true) (
   | chk o w =>
     cases o with
     | shl => exact opSim_shl C p w hF
+    | lshr => exact opSim_lshr C p w hF
     | _ => simp [s3ok] at hq
 
 end S3

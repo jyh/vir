@@ -217,6 +217,14 @@ theorem zx_shl {n : Nat} (h : n ≤ 64) (x : W) (k : Nat) : zxW n (x <<< k) = re
       simp [hin, hik, hi, h1]
   · simp [hin]
 
+/-- **zx_lshr** (Addendum 24). `shr` by any k, then `zx n`, on a word ZERO-EXTENDED at n: the low n bits shifted right by k. -/
+theorem zx_lshr {n : Nat} (h : n ≤ 64) (x : W) (hx : (x.setWidth n).setWidth 64 = x) (k : Nat) :
+    zxW n (x >>> k) = rep ((x.setWidth n) >>> k) := by
+  apply BitVec.eq_of_toNat_eq
+  rw [zxW_toNat h, rep_toNat h, BitVec.toNat_ushiftRight, BitVec.toNat_ushiftRight, canon_toNat h hx,
+    Nat.shiftRight_eq_div_pow]
+  exact Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (Nat.div_le_self _ _) (BitVec.isLt _))
+
 /-- **zx_un.** The same for neg and not, on ANY word x. -/
 theorem zx_un {n : Nat} (h : n ≤ 64) (o : VIRL2.Un) (x : W) : zxW n (unW o x) = rep (o.ap (x.setWidth n)) := by
   rw [zxW_eq h]

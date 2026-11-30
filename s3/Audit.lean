@@ -190,5 +190,11 @@ import S3
 #print axioms S3.cc_ae_sub
 #print axioms S3.guard_run
 #print axioms S3.shGuard_run
-#print axioms S3.apply_shl
 #print axioms S3.opSim_shl
+-- Row 507, the 109th head: one shift run (opSim_shift), shl re-derived, lshr ACCEPTED (Addendum 24).
+#print axioms S3.rdxRun_nil
+#print axioms S3.rdxRun_sx
+#print axioms S3.apply_chk
+#print axioms S3.opSim_shift
+#print axioms S3.zx_lshr
+#print axioms S3.opSim_lshr

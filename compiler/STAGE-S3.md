@@ -222,3 +222,25 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
   green with one "rfl does nothing" warning, and `ml-039` green with no warning. Plus the mutant run.
   - Audit `ml-audit-013`: 186 rows (176 + 10), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
     src `94e8e20641219c77`.
+
+## One shift run for the three, and `chk lshr` ACCEPTED (DECLARATIONS-S3 Addendum 24; row 507, the 109th head)
+- **`opSim_shift`** is `shl`'s proof made generic. Its parameters:
+  - the shift kind;
+  - a pre-shift run on rdx that keeps every other register (`RdxRun`: `rdxRun_nil`, and `rdxRun_sx` from `sx_run` for `ashr`);
+  - the operator's two facts: `none` at an amount not below w, and `some r` with `rep r = zxW w (shW k (f x) amount)` on a
+    zero-extended first operand.
+  - `apply_chk` reads `chk`'s `apply` as `Option.map (.bits w) (o.ap a b)`.
+- **`opSim_shl` is re-derived** from it in four lines. Its statement is unchanged, and `shGuard_run` is untouched.
+- **`opSim_lshr`.** Its run is `ldDC; shGuard; shr q rdx, cl; zx w`, with the value from `zx_lshr`. `zx_lshr` needs the FIRST
+  operand zero-extended too, by `toNat`: `x >>> k` stays below 2^w.
+- `s3ok` accepts `.chk .lshr _` (2 of the 13 `chk` operators).
+- **Mutant `SimChk-lshrnocanon`** (`opSim_lshr`'s value fact closed by `rfl`, without the invariant),
+  `logs/ml-mutant-lshrnocanon.log`, EXIT=1. Exactly 1 error, at SimChk.lean:233:80, the value equation
+  `rep (x[w] >>> b) = zxW w (shW .shr x b)`, as predicted, in one stage.
+  - `chkCode_shifts`, `shGuard_run`, `opSim_shift` and `opSim_shl` stayed green.
+  - SimChk was restored from git's index (sha256/16 `bd5a9bc4cda59c86`, equal before and after). The tree's src hash
+    `b4d27b9bd50ee07a` equals ml-041's.
+- **Builds:** `ml-040` red. The generic proof elaborated at its first run; `shl`'s and `lshr`'s arguments left the kind and
+  the witness as metavariables when their `simp` ran. `ml-041` green, plus the mutant run.
+  - Audit `ml-audit-014`: 191 rows (186 − `apply_shl` + 6), each within the three. Its control fires, and `axiom_gate` reads
+    the triple OK at src `b4d27b9bd50ee07a`.
