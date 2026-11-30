@@ -393,7 +393,14 @@ def translate(text, poison=False):
         if m:
             x, kind, ty, a, ty2 = m.groups()
             if kind == 'sext' and ty == 'i8':
-                raise Reject('sext from i8 (an i8 cell holds 0..255, so sext would need a conversion L1 lacks)')
+                # row 504: T holds an i8 value as its cell value 0..255 (the unsigned reading), so sext is exact as v - 256 when
+                # v >= 128 (selftest A13, against the native binary). It was REJECTED. The refuter probe that asked for the rejection
+                # (A6, R1 A1 / R4 H4) feared a clean-running WRONG term; A13 checks the term against native, and the identity fails A13.
+                xs = x + '_sx'
+                fix = ('letE', ('ret', val(operand(a, env))), xs,
+                       ('ite', ('prim', 'lt', [('var', xs), ('int', 128)]),
+                        ('ret', ('var', xs)), ('ret', ('prim', 'sub', [('var', xs), ('int', 256)]))))
+                return ('letE', fix, x, go(ins, i + 1, dict(env, **{x: ('var', x)}), st, lab))
             if kind == 'zext' and ty == 'i1':
                 # row 498: an i1 is a bool in T (icmp yields one); C's value of a comparison is 0 or 1, so zext is `if v then 1 else 0`
                 # (selftest A11). The identity passed the bool on, and an int operator on it stuck.
@@ -687,7 +694,6 @@ def selftest():
     probes = [('load i32 through an i8 region', '%5 = load i8, ptr %arrayidx,', '%5 = load i32, ptr %arrayidx,', 'width'),
               ('i32-scaled GEP into an i8 region', 'getelementptr inbounds i8, ptr %3, i64 %idxprom,', 'getelementptr inbounds i32, ptr %3, i64 %idxprom,', 'scale'),
               ('an i8 constant outside 0..255', 'store i8 %5, ptr %arrayidx3,', 'store i8 -1, ptr %arrayidx3,', 'i8 constant'),
-              ('sext from i8', '%conv = zext i8 %8 to i32,', '%conv = sext i8 %8 to i32,', 'sext from i8'),
               ('a GEP of a GEP', '%5 = load i8, ptr %arrayidx,', '%ax2 = getelementptr inbounds i8, ptr %arrayidx, i64 0\n  %5 = load i8, ptr %ax2,', 'GEP of a GEP')]
     for what, old_, new_, why in probes:
         assert old_ in src, old_
@@ -695,6 +701,17 @@ def selftest():
             translate(src.replace(old_, new_, 1)); expect(False, 'A6 %s accepted' % what)
         except Reject as e:
             expect(why in str(e), 'A6 %s rejected for another reason: %s' % (what, e))
+    # A6b (row 504): A6's 'sext from i8' plant moves here, as A3's 'unsigned' plant moved to A3b. T's sext i8 is exact now, so the
+    # plant is ACCEPTED, and the clean-running term R1 A1 / R4 H4 feared is CHECKED rather than refused: summed over 5 cells of byte b,
+    # it must give 5 times the native sx8 value for (b, 0), read from probes/int/sx8.native.txt.
+    nat = {(int(r_[0]), int(r_[1])): int(r_[3]) for r_ in (l.split() for l in open(os.path.join(here, '..', 'probes', 'int', 'sx8.native.txt')).read().splitlines() if l.strip())}
+    try:
+        ps = translate(src.replace('%conv = zext i8 %8 to i32,', '%conv = sext i8 %8 to i32,', 1))[0]
+        for b_ in (1, 127, 128, 200, 255):
+            r = interp(ps, {'src': ('cap', 0), 'n': 5}, {'H': {j: b_ for j in range(16)}, 'R': {0: 16}})
+            expect(r[0] == 'done' and r[1] == ('int', 5 * nat[(b_, 0)]), 'A6b sext plant b=%d must sum to %d: %r' % (b_, 5 * nat[(b_, 0)], r[:2]))
+    except Reject as e:
+        expect(False, 'A6b sext plant rejected: %s' % e)
     # A7 (row 474, R2's surviving mutants): buf's bound must be exercised. plant_R2 at n = 17 with a 17-cell src must stick at the store
     # into buf at index 16 (buf is the second region, base 17)
     st17 = {'H': {j: 7 for j in range(17)}, 'R': {0: 17}}
@@ -765,6 +782,18 @@ def selftest():
             expect(r[0] == 'done' and r[1] == ('int', want), 'A12 ucmp x=%d y=%d must return %d: %r' % (x_, y_, want, r[:2]))
     except Reject as e:
         expect(False, 'A12 ucmp rejected: %s' % e)
+    # A13 (row 504): probes/int/sx8.c reads a signed char from a byte region, so clang emits `sext i8 %1 to i32`. T holds an i8
+    # value as its cell value 0..255, so the exact sext is v - 256 when v >= 128. The expected column is the native -O0 ASan binary's
+    # output on these inputs, kept in probes/int/sx8.native.txt and read from there, never typed here.
+    try:
+        sx = translate(open(os.path.join(here, '..', 'probes', 'int', 'sx8.O0.ll')).read())[0]
+        rows = [l.split() for l in open(os.path.join(here, '..', 'probes', 'int', 'sx8.native.txt')).read().splitlines() if l.strip()]
+        expect(len(rows) == 12, 'A13 sx8 native table has %d rows, not 12' % len(rows))
+        for b_, n_, _arrow, want in rows:
+            r = interp(sx, {'src': ('cap', 0), 'n': int(n_)}, {'H': {0: int(b_)}, 'R': {0: 1}})
+            expect(r[0] == 'done' and r[1] == ('int', int(want)), 'A13 sx8 b=%s n=%s must return %s: %r' % (b_, n_, want, r[:2]))
+    except Reject as e:
+        expect(False, 'A13 sx8 rejected: %s' % e)
     # A4 the reference interpreter: the green program sums; plant_R1 faults at n=16 with a 16-cell src
     st = {'H': {j: j + 1 for j in range(16)}, 'R': {0: 16}}
     r = interp(prog, {'src': ('cap', 0), 'n': 5}, st)
