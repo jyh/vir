@@ -79,6 +79,7 @@ def opStep : Op → List Atom₂ → Store → Option (Atom₂ × Store)
   | .store, [.const (.cap p), .const (.int i), .const (.int v)], σ =>
       (Store.store p i v σ).map fun σ' => (.const (.cap p), σ')
   | .free, [.const (.cap p)], σ => (Store.free p σ).map fun σ' => (.const .unit, σ')
+  | .m q, vs, σ => ((VIRL1.constsOf vs).bind q.apply).map fun c => (.const c, σ)
   | _, _, _ => none
 
 end VIRL2

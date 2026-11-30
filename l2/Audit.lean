@@ -1,5 +1,13 @@
 import VIRL2
 #print axioms VIRL2.lawful
+#print axioms VIRL2.Const.asBits_self
+#print axioms VIRL2.Const.asBits_of_ty
+#print axioms VIRL2.Const.asBits_of_ty'
+#print axioms VIRL2.Const.int_of_ty
+#print axioms VIRL2.MOp.apply_ty
+#print axioms VIRL2.MOp.apply_total
+#print axioms VIRL2.Chk.ap_eq_none_iff
+#print axioms VIRL2.MOp.total_iff
 #print axioms VIRL2.stepFn₂_sound
 #print axioms VIRL2.run₂_steps
 #print axioms VIRL2.Store.union_assoc
@@ -204,3 +212,14 @@ import VIRL2
 #print axioms VIRL2.y5_closed
 #print axioms VIRL2.RT.substAll
 #print axioms VIRL2.y5_open
+#print axioms VIRL2.Atom.noM_subst
+#print axioms VIRL2.Atom.noML_subst
+#print axioms VIRL2.Tm.noM_subst
+#print axioms VIRL2.Atom.noM_eval
+#print axioms VIRL2.Step.noM
+#print axioms VIRL2.opStep_const
+#print axioms VIRL2.Step₂.noM
+#print axioms VIRL2.Steps₂.noM
+#print axioms VIRL2.ArithFault.not_noM
+#print axioms VIRL2.noM_no_arith
+#print axioms VIRL2.rt_triple_noM

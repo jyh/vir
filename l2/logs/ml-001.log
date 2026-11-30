@@ -1,0 +1,26 @@
+logged-build: mode=build project=l2 root=2898cea3e44a targets=VIRL2 (default) src=d4ec026e920cd3de srcfiles=276 start=1796062261753
+saltqueue: ticket P1 seat=root pid=74744
+⚠ [3/144] Replayed VIRL1.Semantics
+warning: VIRL1/Semantics.lean:61:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [619/640] Replayed VIRL1.L1
+warning: VIRL1/L1.lean:71:83: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [726/752] Built VIRL2.ModInt (623ms)
+⚠ [727/752] Built VIRL2.Sig2 (6.9s)
+warning: VIRL2/Sig2.lean:136:46: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✖ [728/752] Building VIRL2.Store (3.2s)
+trace: .> LEAN_PATH=~/fleet/vir/l2/.lake/packages/Cli/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/batteries/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/Qq/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/aesop/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/proofwidgets/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/importGraph/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/LeanSearchClient/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/plausible/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/mathlib/.lake/build/lib/lean:~/fleet/vir/l1/.lake/build/lib/lean:~/fleet/vir/l2/.lake/build/lib/lean ~/.elan/toolchains/leanprover--lean4---v4.32.0-rc1/bin/lean ~/fleet/vir/l2/VIRL2/Store.lean -o ~/fleet/vir/l2/.lake/build/lib/lean/VIRL2/Store.olean -i ~/fleet/vir/l2/.lake/build/lib/lean/VIRL2/Store.ilean -c ~/fleet/vir/l2/.lake/build/ir/VIRL2/Store.c --setup ~/fleet/vir/l2/.lake/build/ir/VIRL2/Store.setup.json --json
+error: VIRL2/Store.lean:82:21: Unknown identifier `constsOf`
+error: Lean exited with code 1
+Some required targets logged failures:
+- VIRL2.Store
+error: build failed
+saltbuild EXIT=1
+logged-build: end=1796062823575

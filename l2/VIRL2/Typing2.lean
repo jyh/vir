@@ -36,6 +36,7 @@ inductive HasTypeA₂ : Ctx S₂ → Atom₂ → Ty₂ → Prop where
   | int {Γ n} : HasTypeA₂ Γ (.const (.int n)) tint
   | bool {Γ b} : HasTypeA₂ Γ (.const (.bool b)) tbool
   | unit {Γ} : HasTypeA₂ Γ (.const .unit) tunit
+  | bits {Γ w k} : HasTypeA₂ Γ (.const (.bits w k)) (.base (.bits w))
   | prim {Γ p as} : HasTypeL₂ Γ as ((S₂.pArgs p).map .base) → HasTypeA₂ Γ (.prim p as) (.base (S₂.pRes p))
   | lam {Γ τ₁ τ₂ e Δ} : hasCap τ₁ = false → hasCap τ₂ = false → Mask.empty Δ → Δ.length = Γ.length + 1 →
       HasType₂ (τ₁ :: Γ) Δ e τ₂ → HasTypeA₂ Γ (.lam τ₁ e) (.arr τ₁ τ₂)
@@ -63,6 +64,8 @@ inductive HasType₂ : Ctx S₂ → List Bool → Tm₂ → Ty₂ → Prop where
       HasType₂ (tcap :: Γ) (true :: Δ.set n false) e τ → HasType₂ Γ Δ (.letOp .store [.var n, a₁, a₂] tcap e) τ
   | free {Γ Δ n e τ} : Γ[n]? = some tcap → Δ[n]? = some true →
       HasType₂ (tunit :: Γ) (false :: Δ.set n false) e τ → HasType₂ Γ Δ (.letOp .free [.var n] tunit e) τ
+  | mop {Γ Δ q as e τ} : HasTypeL₂ Γ as (q.args.map Ty.base) →
+      HasType₂ (.base q.res :: Γ) (false :: Δ) e τ → HasType₂ Γ Δ (.letOp (.m q) as (.base q.res) e) τ
   | app {Γ Δ a₁ a₂ τ₁ τ₂} : Mask.empty Δ → HasTypeA₂ Γ a₁ (.arr τ₁ τ₂) → HasTypeA₂ Γ a₂ τ₁ →
       HasType₂ Γ Δ (.app a₁ a₂) τ₂
   | ite {Γ Δ a e₁ e₂ τ} : HasTypeA₂ Γ a tbool → HasType₂ Γ Δ e₁ τ → HasType₂ Γ Δ e₂ τ → HasType₂ Γ Δ (.ite a e₁ e₂) τ

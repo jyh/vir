@@ -1,4 +1,5 @@
 import VIRL2.Sig2
+import VIRL2.ModIntFacts
 import VIRL2.Store
 import VIRL2.Step2
 import VIRL2.Typing2
@@ -22,3 +23,4 @@ import VIRL2.RTSubst
 import VIRL2.OwnAll
 import VIRL2.Preservation
 import VIRL2.Y5
+import VIRL2.ModIntM3
