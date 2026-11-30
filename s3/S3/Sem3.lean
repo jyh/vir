@@ -123,6 +123,8 @@ theorem opStep_R {op : VIRL2.Op} {as : List VIRL2.Atom₂} {σ : VIRL2.Store} {r
       · simp at hx
     · simp at hx
   · exact absurd rfl hf
+  · simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff] at h
+    obtain ⟨_, _, _, _, rfl⟩ := h; rfl
   · simp at h
 
 theorem stepIR_R {c : Code} {ρ : List VIRC.Val} {k : List VIRC.Frame} {σ : VIRL2.Store} {I' : St × VIRL2.Store}

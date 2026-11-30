@@ -290,6 +290,7 @@ theorem step_noovf {τfin} (hT : T.length < 2 ^ 64) {c Wst W'} (h : SRel T lay �
     | load hg _ ha he' => exact heads_load hT ha hw hag he hf hok hk hin
     | store hg _ ha₁ ha₂ he' => exact heads_store hT ha₁ ha₂ hw hag he hf hok hk hin
     | free _ _ _ => simp [Tm.ok2] at hok
+    | mop _ _ => simp [Tm.ok2] at hok
     | app _ h₁ h₂ => exact heads_app hT h₁ h₂ hw hag he hf hok hk hin
     | ite h h₁ h₂ => exact heads_ite hT h hw hag he hf hok hk hin
     | case h h₁ h₂ => exact heads_case hT h hw hag he hf hok hk hin

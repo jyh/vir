@@ -37,6 +37,7 @@ theorem inferA_agree : ∀ (a : Atom₂) {n Γ Γ'}, Atom.wfB n a = true → Agr
   | .const (.bool _), _, _, _, _, _ => rfl
   | .const .unit, _, _, _, _, _ => rfl
   | .const (.cap _), _, _, _, _, _ => rfl
+  | .const (.bits _ _), _, _, _, _, _ => rfl
   | .prim _ _, _, _, _, _, _ => rfl
   | .lam τ e, _, _, _, hw, h => by
       simp only [Atom.wfB] at hw; simp only [inferA, inferT_agree e hw (h.cons τ)]
@@ -86,6 +87,7 @@ theorem lower2A_agree : ∀ (a : Atom₂) {n Γ Γ'} (t : Table), Atom.wfB n a =
   | .const (.bool _), _, _, _, _, _, _ => rfl
   | .const .unit, _, _, _, _, _, _ => rfl
   | .const (.cap _), _, _, _, _, _, _ => rfl
+  | .const (.bits _ _), _, _, _, _, _, _ => rfl
   | .prim _ as, _, _, _, t, hw, h => by
       simp only [Atom.wfB] at hw; simp only [lower2A, lower2L_agree as t hw h]
   | .lam _ _, _, _, _, _, _, _ => rfl
@@ -976,6 +978,7 @@ theorem sim2_step {T lay τfin} (hT : T.length < 2 ^ 64) {c ρ k σ Wst} (h : SR
     | load hg _ ha he' => exact step_load hT hg ha he' hw hag he hf hok hk hfr hl hm
     | store hg _ ha₁ ha₂ he' => exact step_store hT hg ha₁ ha₂ he' hw hag he hf hok hk hfr hl hm
     | free _ _ _ => simp [Tm.ok2] at hok
+    | mop _ _ => simp [Tm.ok2] at hok
     | app _ h₁ h₂ => exact .inr (step_app hT h₁ h₂ hw hag he hf hok hk hfr hl hm)
     | ite h h₁ h₂ => exact .inr (step_ite hT h h₁ h₂ hw hag he hf hok hk hfr hl hm)
     | case h h₁ h₂ => exact .inr (step_case hT h h₁ h₂ hw hag he hf hok hk hfr hl hm)

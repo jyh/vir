@@ -2,6 +2,8 @@
   O95 compiler, stage S2: the S2 predicate, checked. S2-A (a): no `alloc` or `free` (regions come from the caller). C4 (b):
   every integer CONSTANT is in [−2⁶³, 2⁶³). Constants outside it are REJECTED at compile time, never wrapped. Like C2, it
   is a `Bool` that the compiler evaluates.
+  The fixed-width layer (OBJECT-MODINT): until S2's word lowering of `Op.m` lands, a layer operator or a `bits` constant is
+  REJECTED here, so S2 claims nothing about layer programs yet; it never miscompiles one.
 -/
 import VIRC.Flatten
 
@@ -12,6 +14,7 @@ mutual
 def Atom.ok2 : Atom₂ → Bool
   | .var _ => true
   | .const (.int n) => inRange n
+  | .const (.bits _ _) => false
   | .const _ => true
   | .prim _ as => Atom.ok2L as
   | .lam _ e => Tm.ok2 e
@@ -29,6 +32,7 @@ def Tm.ok2 : Tm₂ → Bool
   | .letE _ e₁ e₂ => Tm.ok2 e₁ && Tm.ok2 e₂
   | .letOp .alloc _ _ _ => false
   | .letOp .free _ _ _ => false
+  | .letOp (.m _) _ _ _ => false
   | .letOp _ as _ e => Atom.ok2L as && Tm.ok2 e
   | .app a₁ a₂ => Atom.ok2 a₁ && Atom.ok2 a₂
   | .ite a e₁ e₂ => Atom.ok2 a && Tm.ok2 e₁ && Tm.ok2 e₂

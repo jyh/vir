@@ -43,6 +43,7 @@ def lower2A (Γ : Ctx S₂) : Atom₂ → Table → WOpd × Table
   | .const (.bool b), t => (.imm [boolW b], t)
   | .const .unit, t => (.imm [0], t)
   | .const (.cap _), t => (.imm [], t)
+  | .const (.bits _ k), t => (.imm [k.setWidth 64], t)   -- OBJECT-MODINT §5: one word, zero-extended (S2's fragment rejects it until Op.m's lowering lands)
   | .prim p as, t => let r := lower2L Γ as t; (primW p r.1, r.2)
   | .lam τ e, t =>
       let r := lower2T [τ] e (t ++ [(false, placeholder)])
