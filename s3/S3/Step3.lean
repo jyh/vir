@@ -3,7 +3,7 @@
   (`s3_run`): from an R3 state, the machine reaches R3 at the run's end in at least as many steps, or returns RES at a reached
   state whose `ResWhy` holds (ENV or STACK outgrown, a measure of that state).
 -/
-import S3.SimApp
+import S3.SimMop
 
 namespace S3
 open VIRC X86
@@ -138,11 +138,19 @@ theorem sim_step {C : Ctx3} {p : Program} {L : Lay3} (E : StepEnv C p L) {tbl : 
       · exact ⟨n, hn, Or.inl h⟩
       · exact ⟨n, hn, Or.inr ⟨h1, by rw [stepW_case_mem hstep]; exact h2, Or.inl (envOver_mono h3 hm)⟩⟩
     | mop q os c =>
-      -- Addendum 17, staged by class: no class is `s3ok` yet, so StepOk's BUF bound (2⁶¹ words) contradicts the layout.
       simp only [StepOk] at hok
-      have hb := E.ok.buf_nowrap
-      simp [needMop, s3ok] at hok
-      omega
+      cases hq : s3ok q with
+      | true =>
+        -- Addendum 18: an accepted class meets its contract, and `sim_mop` simulates the step from it.
+        have hn : need (catOf os) ≤ L.bufN := by simp [needMop, hq] at hok; omega
+        obtain ⟨n, hn', h | ⟨h1, h2, h3⟩⟩ := sim_mop E hR (opSim_of_s3ok C p q hq) hn hstep
+        · exact ⟨n, hn', Or.inl h⟩
+        · exact ⟨n, hn', Or.inr ⟨h1, by rw [stepW_mop_mem hstep]; exact h2, Or.inl h3⟩⟩
+      | false =>
+        -- Addendum 17, staged by class: a class not yet `s3ok` demands 2⁶¹ BUF words, which contradicts the layout.
+        have hb := E.ok.buf_nowrap
+        simp [needMop, hq] at hok
+        omega
 
 /-- **s3_run.** A word run from an R3 state, with `StepOk` at every state it reaches, is matched: the machine reaches R3 at the
     run's end in at least as many steps, or returns RES at a reached state whose `ResWhy` holds. -/

@@ -85,4 +85,41 @@ theorem zx_neg {n : Nat} (h : n ≤ 64) (a : BitVec n) : zxW n (-rep a) = rep (-
 theorem zx_not {n : Nat} (h : n ≤ 64) (a : BitVec n) : zxW n (~~~rep a) = rep (~~~a) := by
   rw [zxW_eq h, BitVec.setWidth_not h, rep_setWidth h]; rfl
 
+/-! ## The general form (DECLARATIONS-S3 Addendum 18): S2 reads an operand word at `bits n` by `setWidth n` (`decW`), so the
+operands are ANY words, and the lemmas the simulation cites say so. Add. 17's forms above are the case x = rep a, y = rep b. -/
+
+/-- §2's binary operators as S3 emits them: the 64-bit register form (`binOp`), before `zx`. -/
+def binW : VIRL2.Bin → W → W → W
+  | .add, x, y => x + y
+  | .sub, x, y => x - y
+  | .mul, x, y => x * y
+  | .and, x, y => x &&& y
+  | .or, x, y => x ||| y
+  | .xor, x, y => x ^^^ y
+
+/-- §2's unary operators as S3 emits them (`unOp`), before `zx`. -/
+def unW : VIRL2.Un → W → W
+  | .neg, x => -x
+  | .not, x => ~~~x
+
+/-- **zx_bin.** For ANY words x and y, the 64-bit operation followed by `zx n` is the representation of the n-bit operation on
+    their low n bits. -/
+theorem zx_bin {n : Nat} (h : n ≤ 64) (o : VIRL2.Bin) (x y : W) :
+    zxW n (binW o x y) = rep (o.ap (x.setWidth n) (y.setWidth n)) := by
+  rw [zxW_eq h]
+  cases o <;> simp only [binW, VIRL2.Bin.ap, rep]
+  · rw [BitVec.setWidth_add _ _ h]
+  · rw [BitVec.sub_eq_add_neg, BitVec.setWidth_add _ _ h, BitVec.setWidth_neg_of_le h, ← BitVec.sub_eq_add_neg]
+  · rw [BitVec.setWidth_mul _ _ h]
+  · rw [BitVec.setWidth_and]
+  · rw [BitVec.setWidth_or]
+  · rw [BitVec.setWidth_xor]
+
+/-- **zx_un.** The same for neg and not, on ANY word x. -/
+theorem zx_un {n : Nat} (h : n ≤ 64) (o : VIRL2.Un) (x : W) : zxW n (unW o x) = rep (o.ap (x.setWidth n)) := by
+  rw [zxW_eq h]
+  cases o <;> simp only [unW, VIRL2.Un.ap, rep]
+  · rw [BitVec.setWidth_neg_of_le h]
+  · rw [BitVec.setWidth_not h]
+
 end S3

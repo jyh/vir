@@ -371,3 +371,14 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
 - **What would show this wrong:** a class `s3ok` without its `OpSim`; a `sim_mop` premise about operand shape that S2 does not
   supply; the mutant green, or red anywhere but the two predicted places; a lemma stated only for zero-extended operands where
   S2 supplies any word.
+
+### 18a (the same day, appended after the mutant ran; the text above is not edited)
+- **The mutant's declarations were as predicted; its location inside them was NOT.** `ml-mutant-nozx` (EXIT=1) is red at
+  `opSim_bin` and `opSim_un` and nowhere else (4 errors, all in SimMop; nothing downstream of it was built). But each proof failed
+  first where it READS the sequence (the code-shape step, then the end address), not at the rdx equation the parenthesis named.
+  A failure there would also fire on a harmless rewrite of the sequence, so it shows only that the proof is tied to the code.
+- **So a second stage, in the S2 precedent's form:** `mutants/SimMop-nozx-thm.lean` re-reads both proofs against the mutant
+  sequence, so the build reaches the one claim left. `ml-mutant-nozx-thm` (EXIT=1) has exactly 2 errors, the rdx `rfl` in each,
+  with the goals `binW o x y = encW (.bits w (o.ap …))` and `unW o x = encW (.bits w (o.ap …))`. That stage's prediction was
+  written before its build, and it held. Under the mutant the claim is false at w < 64, not merely unproved.
+- **For the classes still to come:** predict the mutant's first failing STEP inside the declaration, not only the declaration.

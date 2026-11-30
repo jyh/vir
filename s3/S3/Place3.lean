@@ -66,9 +66,8 @@ theorem ldChk_er (hk : C.chk = C'.chk) (off : Nat) : (ldChk C off).map AI.er = (
   simp only [ldChk, hk]; split <;> simp [ld]
 theorem stChk_er (hk : C.chk = C'.chk) (off : Nat) : (stChk C off).map AI.er = (stChk C' off).map AI.er := by
   simp only [stChk, hk]; split <;> simp [ld, st]
-theorem evalArgs_er : ∀ (t : Nat) (os : List WOpd), (evalArgs C t os).map AI.er = (evalArgs C' t os).map AI.er
-  | _, [] => rfl
-  | t, o :: os => by simp only [evalArgs, List.map_append]; rw [evalTo_er trivial t o, evalArgs_er (t + 1) os]
+theorem evalArgs_er (t : Nat) (os : List WOpd) : (evalArgs C t os).map AI.er = (evalArgs C' t os).map AI.er := by
+  simp only [evalArgs]; exact evalTo_er trivial t _
 /-- The layer operator's code differs between contexts only in its FAULT targets, which `er` erases. -/
 theorem mopCode_er (q : VIRL2.MOp) : (mopCode C q).map AI.er = (mopCode C' q).map AI.er := by
   cases q

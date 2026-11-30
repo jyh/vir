@@ -299,24 +299,26 @@ def mopCode (C : Ctx3) : VIRL2.MOp → List AI
   | .toIntU _ => [ld .rdx .r14 (slot 0)]
   | .chk o w => chkCode C w o
 
-/-- The operands, each one word, at BUF slots t, t + 1, … . -/
-def evalArgs (C : Ctx3) : Nat → List WOpd → List AI
-  | _, [] => []
-  | t, o :: os => evalTo C t o ++ evalArgs C (t + 1) os
+/-- The operands as ONE operand, their concatenation, which is how S2's `evalWL` reads them (Addendum 18). -/
+def catOf : List WOpd → WOpd
+  | [] => .imm []
+  | o :: os => .cat o (catOf os)
 
-/-- BUF slots the operands evaluated at slots t, t + 1, … touch. -/
-def needArgs : Nat → List WOpd → Nat
-  | _, [] => 0
-  | t, o :: os => max (t + need o) (needArgs (t + 1) os)
+/-- The operands at BUF slots t, t + 1, …: the code of their concatenation, so each one follows the widths before it, as `cat`
+    places its second part (Addendum 18). With one-word operands, operand i is at slot t + i (Add. 17's code). -/
+def evalArgs (C : Ctx3) (t : Nat) (os : List WOpd) : List AI := evalTo C t (catOf os)
 
-/-- DECLARATIONS-S3 Addendum 17, STAGED BY CLASS: a class is `s3ok` only once its simulation case is proved. None is yet. -/
-def s3ok (_ : VIRL2.MOp) : Bool := false
+/-- DECLARATIONS-S3 Addendum 17, STAGED BY CLASS: a class is `s3ok` only once its simulation case is proved. Addendum 18:
+    `bin` and `un`, by `opSim_bin` and `opSim_un` (S3/SimMop.lean). -/
+def s3ok : VIRL2.MOp → Bool
+  | .bin _ _ | .un _ _ => true
+  | _ => false
 
-/-- The layer step's BUF demand: its operands' slots, and at least one slot per operand (the operator reads them).
+/-- The layer step's BUF demand: its operands' slots, and at least one slot per argument (the operator reads them).
     THE REFUSAL, stated: a class that is not `s3ok` demands 2⁶¹ words, more than any layout's BUF holds (`Lay3.Ok.buf_nowrap`).
     So every premise that bounds BUF demand (`needW main ≤ L.bufN`, `Fragment3.ok`, `StepOk`) refuses a program that uses it,
     and S3 claims nothing about such a program. No root's statement changes. -/
-def needMop (q : VIRL2.MOp) (os : List WOpd) : Nat := if s3ok q then max os.length (needArgs 0 os) else 2 ^ 61
+def needMop (q : VIRL2.MOp) (os : List WOpd) : Nat := if s3ok q then max q.args.length (need (catOf os)) else 2 ^ 61
 
 /-- The whole layer step before its continuation: operands, operator, and `.load`'s push of rdx. -/
 def mopPre (C : Ctx3) (q : VIRL2.MOp) (os : List WOpd) : List AI :=

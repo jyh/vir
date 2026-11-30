@@ -82,3 +82,34 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
 - **Next:** one class at a time. Prove its `sim_mop` case, make it `s3ok` in the same commit, and go red first on a mutant of its
   sequence. Start with `bin`/`un` (add, sub, and, or, xor, neg, not, and imul's low half), whose S3 lemmas exist for the int
   operators. Then `zext`/`trunc`/`ofInt`/`toIntU`, then the compares, the shifts, and the divisions with their guards.
+
+## The first classes, `bin` and `un`, ACCEPTED (DECLARATIONS-S3 Addendum 18 and 18a; row 507, the 108th head)
+- **The theorems** (s3/S3/SimMop.lean, a new module beside Sim3, which it imports and does not edit):
+  - `sim_mop`: one word step of `mop q os c` is simulated for every class that meets `OpSim C p q`. The answer's word is
+    prepended and c reached as R3, a §3 fault is R3 `fault`, an operand overflow is R3 `ovf`, and RES comes only with
+    `EnvOver` for one word.
+  - `opSim_bin` and `opSim_un`: add, sub, mul (imul's low half), and, or, xor, neg and not, at EVERY width, on ANY operand words.
+    They rest on ModRep's general `zx_bin` and `zx_un`: S2 reads an operand at `bits w` by `setWidth w`, so nothing assumes a
+    zero-extended operand here.
+  - `push_tail` is `sim_load`'s push, stated once; `evalWL_catOf` makes the operand run `evalTo_run`'s.
+  - `s3ok` is true for `bin` and `un` and false for every other class. `sim_step`'s `mop` case uses `sim_mop` via
+    `opSim_of_s3ok`, and otherwise closes on the 2⁶¹ refusal. `mop_refused` is restated for `s3ok q = false`. No root's
+    statement text changed (MI4).
+- **One code change, declared in Addendum 18:** `evalArgs C t os` is `evalTo C t (catOf os)`. It emits the same instructions as
+  Add. 17 when each operand is one word, and it is right for any shape S2's `evalWL` reads.
+- **Mutant, red in two stages** (`mutants/Lower3-nozx.lean`: `zx w` dropped from the bin and un sequences):
+  - Stage 1, `logs/ml-mutant-nozx.log`, EXIT=1: 4 errors, all in `opSim_bin` and `opSim_un`, as predicted. They sit at the
+    proofs' code-shape and end-address steps, NOT at the rdx equation the prediction's parenthesis named (18a).
+  - Stage 2, `mutants/SimMop-nozx-thm.lean` with the same Lower3 mutant, `logs/ml-mutant-nozx-thm.log`, EXIT=1: exactly the 2
+    predicted errors, the rdx `rfl` in each class, on the false goals `binW o x y = encW …` and `unW o x = encW …`.
+  - Both originals were restored from git's index (Lower3.lean sha256/16 `1bdf590b2f94408e` before and after). `ml-026`
+    rebuilt the tree green.
+- **Builds:** `ml-025` green at the first run, then `ml-026` green after the restore (with two lint fixes in SimMop), plus the
+  two mutant runs. Audit `ml-audit-008`: 133 rows (115 + 18 new), every one within propext · Classical.choice · Quot.sound. Its
+  control `ml-audit-control-008` fires (sorryAx; Lean.trustCompiler), and `axiom_gate` reads the triple OK at src
+  `556163a3d30a5156`.
+- **Next: the classes whose Add. 17 sequences are right ONLY on zero-extended words.** Those are `zext`, `toIntU`, `cmp`
+  eq/ult/ule, the shift amount and `lshr`, `udiv`/`urem`, and `nuw`. S2's `decW` reads any word, so those need the
+  representation invariant (a `bits w` operand word is `encW` of its value) as a premise. It belongs in `StepSem`, discharged
+  from S2's `SRel` in `stepSem_of_srel` (Sem3). That is Addendum 19, written before the first of them. `trunc`, `sext`,
+  `ofInt` and `toIntS` (zx or sx after the load) are right on any word and need no premise.

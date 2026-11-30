@@ -110,11 +110,13 @@ theorem s3_refines_lower3_staticB {b : Bool} {ilen : Op → Nat} {tbl : Table} {
   s3_refines_lower3 hCdef hp hC hb hT64 hL hcanon hretc hstub hD hrip hrun
     (fun k W₁ hk => stepOk_of (needOk_run hNt hk ⟨hNm, by simp⟩) (hsem k W₁ hk)) hnf
 
-/-- **mop_refused** (DECLARATIONS-S3 Addendum 17, staged by class): while no class is `s3ok`, no layout satisfying the layout
-    premise admits a layer operator under the roots' BUF premise. So S3 claims nothing about a program that uses one. -/
-theorem mop_refused {L : Lay3} (hL : L.Ok) (q : VIRL2.MOp) (os : List WOpd) (k : WCode) : ¬ needW (.mop q os k) ≤ L.bufN := by
+/-- **mop_refused** (DECLARATIONS-S3 Addendum 17, staged by class; restated by Addendum 18): for a class not yet `s3ok`, no
+    layout satisfying the layout premise admits it under the roots' BUF premise. So S3 claims nothing about a program that uses
+    one. -/
+theorem mop_refused {L : Lay3} (hL : L.Ok) (q : VIRL2.MOp) (hq : s3ok q = false) (os : List WOpd) (k : WCode) :
+    ¬ needW (.mop q os k) ≤ L.bufN := by
   have hb := hL.buf_nowrap
-  simp only [needW, needMop, s3ok, Bool.false_eq_true, ↓reduceIte]
+  simp only [needW, needMop, hq, Bool.false_eq_true, ↓reduceIte]
   omega
 
 end S3

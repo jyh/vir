@@ -115,3 +115,22 @@ import S3
 #print axioms S3.zx_neg
 #print axioms S3.zx_not
 #print axioms S3.mod_sub_pow
+-- Row 507, the 108th head: the first classes, bin and un, ACCEPTED (DECLARATIONS-S3 Addendum 18); every other class is refused.
+#print axioms S3.zx_bin
+#print axioms S3.zx_un
+#print axioms S3.stepP_xor_rr
+#print axioms S3.stepP_imul_rr
+#print axioms S3.stepP_neg
+#print axioms S3.stepP_not
+#print axioms S3.zx_run
+#print axioms S3.decWL_bin
+#print axioms S3.decWL_un
+#print axioms S3.apply_bin
+#print axioms S3.apply_un
+#print axioms S3.opSim_bin
+#print axioms S3.opSim_un
+#print axioms S3.opSim_of_s3ok
+#print axioms S3.evalWL_catOf
+#print axioms S3.push_tail
+#print axioms S3.stepW_mop_mem
+#print axioms S3.sim_mop
