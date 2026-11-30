@@ -515,3 +515,24 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   - Its absence from the prediction is the author's miss, not the theorem's.
 - **For the next shift mutants:** a mutant of the shared check reds `chkCode_shifts` too. A mutant of one arm's own code (for
   example a shift's kind or its `sx`) reds that arm's conjunct of it.
+
+## ADDENDUM 24 (2026-11-30, the 109th head, before any `lshr` proof): one shift run for the three, and `lshr`
+- **`opSim_shift`, generic over the three shifts.** Its parameters:
+  - the shift kind k;
+  - a pre-shift run `pre` on rdx, which keeps every other register (`RdxRun C p pre f`): `[]` with `id`, or `sx w rdx` with
+    `sxW w` (`sx_run` already gives it);
+  - the operator's two facts: `ap` is `none` when the amount is not below w; when it is below w and the first operand is
+    zero-extended, `ap` is some r with `rep r = zxW w (shW k (f x) amount)`.
+  - The run is `ldDC; shGuard; pre; shift k q rdx, cl; zx w`. It is `shl`'s proof made generic.
+  - `opSim_shl` is re-derived from it. Its statement is unchanged, and so is `shGuard_run` (the `shlja` mutant's red location).
+  - `apply_chk` states `chk`'s `apply` on two `bits` constants as `Option.map (.bits w) (o.ap a b)`.
+- **`lshr`** is `pre = []`, k = `shr`. Its value lemma needs the invariant on the FIRST operand as well as on the amount.
+  - `zx_lshr`: `zxW w (x >>> k) = rep ((x[w]) >>> k)` when x is zero-extended at w, by `toNat` (`x >>> k` stays below 2^w).
+  - On a word with a bit set at or above w, `shr` moves it into the low w bits, and `zx` does not remove it.
+- **The mutant, predicted before it is built.** `mutants/SimChk-lshrnocanon.lean`: `opSim_lshr`'s value fact does not use the
+  invariant on the first operand (it closes the equation by `rfl` for EVERY word). The sequence is not mutated.
+  - PREDICTED: red at `opSim_lshr` only, in one stage, at its value equation `rep ((x[w]) >>> b) = zxW w (shW .shr x b)`. That
+    equation is false at w = 8, x = 2^8, b = 1.
+  - `chkCode_shifts`, `shGuard_run`, `opSim_shift` and `opSim_shl` stay green, because no code changes.
+- **What would show this wrong:** `opSim_shl`'s statement text changing; `lshr` accepted with a value lemma that does not take the
+  invariant; a pre-shift run that is allowed to change rcx (the count) or the other registers.
