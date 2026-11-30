@@ -221,3 +221,44 @@ read here can steer a Lean S2 proof.
     from the per-item lines against the stored derivations.
   - The S1 modules in the pool take S1's M3 logs. `virc1_name` still reads 241/242 at that sha, so S2's receipt reads RED on
     `virc1_name` as S1's does.
+
+## Addendum 9 — S2's RESTATED scored sha and roots, fixed 2026-11-30 at the arm's S2 re-close, before the restated S2's MetaPRL count is read (104th vir head)
+Why S2 has a second sha:
+- The 11-29 sitting restated S2. His word on the restatement question was "I think we need to restate".
+- mojave posted the restatement COMPLETE OF RECORD on 11-29 at 18:49:16 PST (bus @115,754,932): virc2_w 309/309 at metaprl
+  `57c5f6c6b`, branch mojave/vir-s2r, LOCAL. Its cold-clone replay is clean: virc2_w 309/309, virc2_sub 6/6.
+- Before that, vir's non-author re-pass read the restated statements at `560770f9e`: three CONCUR WITH LIMITS and one HIGH. The
+  HIGH was fixed at `9101e8e70`. Three narrow reads followed, at `9101e8e70`, `317f8e629` and `254da16fb`.
+
+This addendum is written before `vircm` is run on `57c5f6c6b`. What was read to write it:
+- the arm's posts that name S2's rules: @115,221,120 (THEOREM S2 is the five roots plus seven rules), @115,410,709 (`s2_answer`),
+  @115,554,885 (`s2_answer_fits`) and @115,754,932 (the close);
+- the re-pass's synthesis.
+
+vir opened no MetaPRL source and read no proof text (`.prla`). The Lean half's S2 root was fixed on 11-25 and its proof is complete,
+so nothing read here can steer a Lean S2 proof.
+- **S2 scored sha: `57c5f6c6b`.** It replaces `069e523a2`. The reading at `069e523a2` stays sealed beside it, printed as "S2 as
+  first stated". It is a fact about the first statement, not about S2.
+- **`VIR_MK4M_ROOTS` S2 = `s2_iter,s2_step,s2_stop,s2_start,s2_terminal,s2_range_start,s2_range_step,s2_range_run,s2_fault,s2_ovf,witer_stop,s2_exit,s2_answer,s2_answer_fits`** (14).
+  - These are the five roots of Addendum 8, plus the seven rules the arm posted as THEOREM S2's (remedy 4: the three range rules;
+    remedy 3: `s2_fault`; remedy 1: `s2_ovf`, `witer_stop`, `s2_exit`), plus the two answer rules that entered S2 by the helm's
+    decisions on 11-29.
+  - The re-pass read the twelve, and the narrow reads read the two answer rules. Their inventory and the arm's posts name the same
+    fourteen.
+  - Support lemmas (`s2_ovf_x`, the range lemmas and the rest) count where the roots' closure reaches them, never as roots.
+  - There is still no root about compile1's output (Addendum 8, HIGH 2). That gap is DECLARED and priced for his word. If his word
+    adds such a rule to S2, a further addendum makes it a root before any S2 count is quoted.
+- **The pool is unchanged:** S2 = `virc1_,virc2_`. The count prints beside it whether each virc1 module at `57c5f6c6b` is S1's
+  blob at `3ba8a9b36`. A module that differs cannot take S1's replay logs, and its receipt reads RED.
+- **Statement identity, checked before the count.** A script compares each root's statement, and each definition in virc2_w, at
+  `57c5f6c6b` against `254da16fb`, the last sha a non-author read. It prints only EQUAL or DIFFER per name, and vir reads no text.
+  A DIFFER is posted as a finding before the count is quoted.
+- **The replay receipt (Addendum 5's rule):**
+  - virc2_w and virc2_sub take the arm's cold-clone status transcripts for `57c5f6c6b`. They are in the raw per-item form, which
+    the instrument has read since Addendum 8 (selftest ARM76).
+  - The virc1 modules take S1's M3 logs, as in Addendum 8. So the receipt is expected RED on `virc1_name` (241/242), as S1's is.
+- **MK2: S2's END moves to the re-close, 11-29 18:49:16 PST (@115,754,932).** This follows Addendum 3's ledger rule: a stage's end
+  is the LATEST time the arm posts for the stage's close.
+  - The start is unchanged: 11-27 09:13:37 PST.
+  - The time S2 was held, between the first close (11-28 23:03:36) and the restatement, is not subtracted, by the same rule. The
+    first close is listed in the source cell.

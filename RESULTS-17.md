@@ -23,13 +23,13 @@ Addendum 1 takes its four findings, and the cells marked "Add. 1" carry them. Ad
 ## Scores
 | id | prediction (short) | reading | verdict |
 |---|---|---|---|
-| MK1 | S1, S2, S3 each ONE ∀-program refinement theorem (C1 (a)); C1 (b) at 0 stages | S1 is proved in form (a), for every first-order program, with no per-program check. The arm's C1 (b) paragraph CONSIDERS (b) and keeps (a), adding a stage checkpoint for S2. No stage has taken (b). S2 and S3 are not reached. | **UNREACHED** (S2, S3) |
-| MK2 | X + X′ + S1 + S2 + S3 + driver < 4 seat-days | `count.py --arm mk2` on vir's ledger: X 27 min, X′ 29 min, S1 3,706 min (11-25 20:51 → 11-28 10:37, the latest posted close time); 3 of 6 stages; **7,837 milli-seat-days** (8 h unit), bound **OVER**, which the instrument reads as "OVER on a partial ledger means the six-stage total, if reached, cannot hold" (Add. 1). Beside: 24 h reading 2,612; union = sum. | **UNREACHED** (3/6), bound OVER: cannot hold (Add. 1). Add. 3: S1's end moves to 13:22:40 (`tn1_b`), S2 is posted (provisional), 4/6, 12,908 milli, still UNREACHED and OVER |
+| MK1 | S1, S2, S3 each ONE ∀-program refinement theorem (C1 (a)); C1 (b) at 0 stages | S1 is proved in form (a), for every first-order program, with no per-program check. The arm's C1 (b) paragraph CONSIDERS (b) and keeps (a), adding a stage checkpoint for S2. No stage has taken (b). S2 and S3 are not reached. Add. 4: S2 restated is read in form (a). HIGH 2 (roots not tied to compile1's output) goes to a checked compile by his 11-30 ruling. Whether the check is C1 (b) is read from the arm's own declaration, which is asked for and not yet read, so C1 (b) is at 0 stages by measure. If the arm records C1 (b), MK1 reads FALSIFIED at S2 when the check lands. MK7 extended through S2's re-close, HOLDS. | **UNREACHED** (S2, S3); Add. 4: S3 |
+| MK2 | X + X′ + S1 + S2 + S3 + driver < 4 seat-days | `count.py --arm mk2` on vir's ledger: X 27 min, X′ 29 min, S1 3,706 min (11-25 20:51 → 11-28 10:37, the latest posted close time); 3 of 6 stages; **7,837 milli-seat-days** (8 h unit), bound **OVER**, which the instrument reads as "OVER on a partial ledger means the six-stage total, if reached, cannot hold" (Add. 1). Beside: 24 h reading 2,612; union = sum. | **UNREACHED** (3/6), bound OVER: cannot hold (Add. 1). Add. 3: S1's end moves to 13:22:40 (`tn1_b`), S2 is posted (provisional), 4/6, 12,908 milli, still UNREACHED and OVER. Add. 4: S2's end moves to its re-close (11-29 18:49:16), S2 3,455 min, 15,379 milli on 4/6, UNREACHED and OVER; the S2 end is PROVISIONAL on the checked compile |
 | MK3 | the checkpoint does not fire (X + S1 within 2× price) | X+S1 on POSTED SPANS = ~~7.7 (MK2's ledger, 7,837 milli)~~ **7.8** (X 27 + S1 3,706 = 3,733 min = 7,777 milli; X + X′ + S1 = 7,837; Add. 1) against the 2× line of 6 (price 1.5–3). In the 24 h unit it reads 2.59, under 6: the 8 h unit was fixed after the arm's 24 h figures, against this seat's own prediction (Add. 1). The checkpoint fired, and the arm posted C1 (b) as considered, before S2's proofs. Add. 3: S1's end moves to its last close item, and X + S1 reads 8.1 (8,120 milli). | **FALSIFIED** |
-| MK4 | MetaPRL proof ≥ 3× the Lean proof at each of S1, S2, S3 (in-layer closure, C5 tokens) | S1: MetaPRL `vircm`, 7 roots, **2,150,722** (465 rules) against Lean `vircl`, **6,971** (47 blocks): **≈ 308×**. Beside: 6 roots 2,141,422 (seen first, Add. 6). The S1 replay receipt is HELD on anf, lem and sim and **RED on name** (241/242: `tn1_b` open), so the S1 figure is **UNRECEIPTED** (Add. 5). S2, S3 not reached. | **UNREACHED** (S2, S3); S1 reading UNRECEIPTED |
+| MK4 | MetaPRL proof ≥ 3× the Lean proof at each of S1, S2, S3 (in-layer closure, C5 tokens) | S1: MetaPRL `vircm`, 7 roots, **2,150,722** (465 rules) against Lean `vircl`, **6,971** (47 blocks): **≈ 308×**. Beside: 6 roots 2,141,422 (seen first, Add. 6). The S1 replay receipt is HELD on anf, lem and sim and **RED on name** (241/242: `tn1_b` open), so the S1 figure is **UNRECEIPTED** (Add. 5). S2, S3 not reached. Add. 4: S2 restated, MetaPRL 1,380,966 (387 rules, `57c5f6c6b`) against Lean 12,839 (73 blocks, sealed 11-28): **≈ 107.6×**, UNRECEIPTED (RED on `virc1_name`, as S1). | **UNREACHED** (S2, S3); S1 reading UNRECEIPTED. Add. 4: UNREACHED (S3); S1 and S2 readings UNRECEIPTED; the S2 reading PROVISIONAL on the checked compile |
 | MK5 | ≥ 20 % of S1–S3 rules are wf/typing obligations, by statement | read once at S3's close (Add. 2) | **UNREACHED** |
 | MK6 | the S3 emitter emits no push, pop or cmov | no `virc3_` module exists | **UNREACHED** (INFORMED: the stage-X model declares none of them) |
-| MK7 | the arm opens no file of the vir Lean compiler before scoring | scored at the arm's declaration with this file's read: the arm's transcript scan, 213 files, to 11-28 11:31 PST (Add. 2) | ~~**UNREACHED**~~ ~~**OWED**~~ **HOLDS** (Add. 2): no file of compiler/, s3/ or k7/ opened. Beside: one indirect exposure, the Lean arm's S1 build count (K1), via a vir working file, read after S1's close. Add. 3: one name-only listing (ten names, nine under `compiler/`, no file opened), declared by the arm, after S2 was of record |
+| MK7 | the arm opens no file of the vir Lean compiler before scoring | scored at the arm's declaration with this file's read: the arm's transcript scan, 213 files, to 11-28 11:31 PST (Add. 2) | ~~**UNREACHED**~~ ~~**OWED**~~ **HOLDS** (Add. 2): no file of compiler/, s3/ or k7/ opened. Beside: one indirect exposure, the Lean arm's S1 build count (K1), via a vir working file, read after S1's close. Add. 3: one name-only listing (ten names, nine under `compiler/`, no file opened), declared by the arm, after S2 was of record. Add. 4: the declaration is extended to 11-30 05:14 PST (two methods); no file opened through S2's re-close; HOLDS |
 
 ## How each figure was read
 - **MK2/MK3:** the ledger is kept seat-side until now and is transcribed from the arm's posts (CORRECT-NOT-VERIFIED). The instrument
@@ -141,3 +141,88 @@ a stage's end is the LATEST time the arm posts for its close. The arm's last S1 
   `compiler/`. It opened no file and printed no contents. MK7's letter is "opens no file", and that is met. Two of the names list stage
   declarations by title, and that knowledge is now with the arm. This came after S1's close and after S2 was of record, so no reading
   here can have used it.
+
+## Addendum 4 (2026-11-30, the 105th head; MK1 at S2 revised by the 106th under his ruling): S2 RESTATED, read; HIGH 2 to a checked compile
+**S2's two cells, which Addendum 3 left unread, are read here, and no verdict moves.** MK1, MK2 and MK4 stay UNREACHED: S3 and the
+driver are not reached. The 11-29 sitting restated S2. The arm posted it COMPLETE OF RECORD at 11-29 18:49:16 PST (bus
+@115,754,932), at metaprl `57c5f6c6b` (branch `mojave/vir-s2r`, LOCAL), with a clean cold-clone replay: virc2_w 309/309, virc2_sub
+6/6. DECLARATIONS-MK Addendum 9 fixed that sha and fourteen roots BEFORE the count.
+- **MK2: S2's end moves to the re-close.** `count.py --arm mk2` on vir's ledger:
+  - S2 = **3,455 min**, from 11-27 09:13:37 to 11-29 18:49:16 PST. The first close, 11-28 23:03:36, stays in the row's sources. By
+    Addendum 3's rule, the time S2 was held between its two closes is not subtracted.
+  - The posted sum is 7,382 min = **15,379 milli-seat-days** on 4 of 6 stages (was 12,908). The bound is OVER, and the verdict is
+    UNREACHED.
+  - Beside: the 24 h reading is 5,126; the union is 5,694 min; X + X′ + S1 is unchanged at 8,181.
+- **MK4 at S2: ≈ 107.6×, UNRECEIPTED.**
+  - **Lean half:** `count.py --arm vircl`, re-run at this branch, outputs sha256/16 `4ae5d8b8ed29e6d1`. That is the hash sealed at
+    8113ecd on 11-28, before any MetaPRL count, so the Lean S2 figure was fixed before either MetaPRL S2 reading. S2 = **12,839** C5
+    tokens over 73 blocks. Beside: roots alone 414; S2.lean 1,428.
+  - **MetaPRL half:** `vircm` at `57c5f6c6b`, with Addendum 9's fourteen roots over pool virc1_ + virc2_. It was sealed in the seat
+    record before this file read it. S2 = **1,380,966** tokens over 387 rules (roots alone 187,599), with the instrument's LIMIT: a
+    reduce use admits every pool reduce rule, fired or not.
+  - Before the count, a verdicts-only script compared the fourteen roots against `254da16fb`, the last sha a non-author read: EQUAL
+    14/14.
+  - Beside, "S2 as first stated" at `069e523a2` (Addendum 8's five roots): 990,720 tokens over 332 rules, ≈ 77.2×. It is a fact
+    about the first statement, not about S2.
+  - **Receipt:** HELD on virc2_w and virc2_sub, item by item, on the arm's cold-clone transcripts for `57c5f6c6b`. RED on
+    `virc1_name`, 241/242, on S1's M3 log, exactly as at S1. So the S2 reading is UNRECEIPTED for the same reason as S1's.
+  - The cross-syntax caveat in "How each figure was read" applies unchanged, and both halves' S2 closures reach S1 material.
+- **MK1 at S2: S2's theorem is in form (a). HIGH 2 goes to a checked compile by his 11-30 ruling. Whether that check is C1 (b)
+  is read from MK1's named instrument, the arm's own declaration, and that instrument has not read yet.**
+  - The arm's C1 (b) paragraph kept (a) for S2. The restatement added range, fault, overflow and answer rules, and no rule that checks
+    a single program.
+  - HIGH 2 rides beside it: S2's roots are not tied to compile1's output. For (fs, m) = compile1{e}, the start lemma needs `wfsok`,
+    `wcode`, `wlitfit` and `wfsfit`, and also `wmfit` on the START store, which the empty store meets (the arm's premise reply,
+    11-30 09:56:49 PST, @116,755,047: five premises, all closed booleans of a concrete (fs, m)). The arm's price (@115,221,121)
+    lists what is already proved (`flat_out` under S1's `sok`, `compile_inv`, `fo2ent`) and what is owed. The re-pass checked the
+    already-proved list at the source (synthesis blob `aea0cffb457f`).
+  - It went to him at the 11-30 sitting (pack ASK 5) with three arms: (a) prove it, 2–4 seat-days; (b) a checked compile that refuses
+    any program failing the four checks; (c) declare it. ~~The arm taken is (c), the ask's default: S2 says what it states, and
+    this limit rides with every citation of it, as S1's limit 3 does.~~ *(Drafted at `a52dcd8` under the default, before the
+    sitting; struck by the 106th head when his ruling arrived.)*
+  - **He ruled (b) at the 11-30 sitting (09:0x PST), on the arm's own recommendation (@115,221,121) and the pack's.** Each
+    compiled program carries a kernel-checked instance of S2's roots. The check is written so that it applies to any S1 program,
+    compiled or later translated, and it goes red first on a program that fails a root. The arm builds it, at about 0.5 seat-day.
+    (a) stays priced, after the fixed-width layer settles. His two routes to (a) are to prove the checker TOTAL on compile1's
+    output, or to prove (a) from scratch and retire (b).
+  - **Two honest readings of the check, and MK1's instrument decides between them.** amend-28 measures MK1 by "the arm's stage
+    theorems' statements; its declarations of any C1 (b)". OBJECT-COMPILER §C1 (lines 82–83), in full: "(b) TRANSLATION
+    VALIDATION: an untrusted compiler, with a checker run on each output (A.4's per-program proof, mechanised)".
+    - **Reading 1, that the check is C1 (b) at S2.** It was fixed before the ruling, in `a52dcd8` (05:17 PST), and posted at
+      05:25:38 (@116,452,434), before the 08:35 sitting: "Arm (b) would have put a per-program check at S2, against MK1's 'C1
+      (b) at 0 stages'." For it: §C1 makes (b) the declared FALLBACK for a ∀ proof past its price, and this check replaces a
+      2–4 seat-day ∀ proof.
+    - **Reading 2, that S2 stays (a), with its premises discharged by a check on each output.** For it: A.4's per-program proof
+      is a refinement proof, while the ruled check reads five closed booleans of the output (fs, m) and never reads the source.
+    - The 106th head's first revision (`661569c`) rejected reading 2. It argued that the guarantee for a compiled program holds
+      only if its check passes. A non-author read (evidence, @116,872,972) showed that this applies the falsifier's THEOREM clause
+      to the GUARANTEE, and that the test would make any premised ∀ theorem per-program. That rejection is WITHDRAWN.
+  - **The instrument has not read.** No post by the arm records C1 (b) at any stage, and the arm calls the check "a CHECKED
+    compile". vir asked the arm to record its form at S2 when it states the check.
+    - If it records C1 (b), MK1 reads FALSIFIED at S2 when the check lands. S2 is reached, and the falsifier is per stage, so
+      amend-28's "UNREACHED, never FALSIFIED" does not stand in the way.
+    - If it records (a) with a checked premise discharge, MK1 at S2 holds in form, and the check and both readings ride beside it.
+  - **So C1 (b) is at 0 stages TODAY by measure:** no check is built and none is declared. The verdict cell stays UNREACHED (S3).
+    Whatever the arm records, the cause rides with it: the check was taken on his ruling, on the arm's own recommendation.
+- **MK2 and MK4 at S2 are PROVISIONAL on the checked compile.** The check carries a soundness rule that ties S2's roots to
+  compile1's output. Addendum 9's own rule applies: "If his word adds such a rule to S2, a further addendum makes it a root before
+  any S2 count is quoted." When the arm states that rule, a DECLARATIONS-MK addendum decides whether it is an S2 root, before any
+  count.
+  - If it is a root, MK4's S2 count is re-read with it. MK2's S2 end then moves to the check's close, by Addendum 3's rule.
+  - Until then, 1,380,966 (≈ 107.6×) and the 11-29 re-close are PROVISIONAL. The check is treated the same way in all three rows
+    (evidence's MED-2).
+- **MK7 still HOLDS, through S2's re-close.** Its instrument, the arm's declaration, reached 11-28 11:31 PST (Addendum 2), and the
+  restated S2 was written after that. So MK1's and MK4's S2 entries were provisional on MK7 (Addendum 1's MED 3). vir asked the arm
+  to extend the declaration (bus @116,441,669), and the arm answered at 11-30 05:16 PST (@116,448,514). The receipt is in the arm's
+  tools tree, `s1b/MK7-EXT-233.md`, commit `2f1b0cf`.
+  - **Method 1** re-ran the same instrument to 11-30 05:14 PST: 239 transcripts and 68,399 tool inputs. Its controls rose from 8 to
+    13 and from 75 to 114. The two new direct hits are post text that names the paths.
+  - **Method 2** covers the added window only. It reads every tool input that names the vir repo at all, 13 of 5,715, each
+    classified by hand.
+  - **Verdict:** no file under `compiler/`, `s3/` or `k7/` was opened. In the window, the only file read from the vir repo is
+    `object-COMPILER/OBJECT-COMPILER.md`, the frozen object. The rest are directory names and the listing already declared at
+    11-28 23:14.
+  - **Limits, the arm's own:** it reads tool inputs only; the classification is by hand; and the one reader is the arm's author. As
+    in Addendum 2, vir does not re-drive the scan.
+  - The Lean half of MK4 was sealed on 11-28 and was never in question.
+- **MK3, MK5 and MK6 do not move.**
