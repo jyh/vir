@@ -289,3 +289,33 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
   Plus the two mutant runs.
   - Audit `ml-audit-016`: 207 rows (193 + 14), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
     src `d10be56e0634f5e5`.
+
+## `chk subNuw` and `chk addNuw` ACCEPTED (DECLARATIONS-S3 Addendum 27; row 507, the 109th head)
+- **`opSim_subNuw`.** Its run is `ldDC; cmp q rdx, rcx; jb FAULT; sub q rdx, rcx`.
+  - `rguard_run` is `guard_run` with a register operand.
+  - The jump is `cc_b_sub` read through `canon_toNat` on both operands.
+  - The value is `rep_subnuw` (core's `toNat_sub_of_le` on both sides).
+- **`opSim_addNuw`.** A shared prefix lemma covers `ld; ld; add`: rdx = x + y, and the flags are `Flags.add`.
+  - At w < 64, `nuwFit_run` follows. It is `fitc_run`, which is generic in the count, with the count fact `nuw_count` given as
+    its side condition.
+  - `fitc_run` uses the new `stepP_shr_imm` and `cc_ne_logic`, and `nuw_fit_iff` (`v >>> n = 0 ↔ v < 2^n`).
+  - The sum does not wrap below 2^33 (`width_lt64`: w < 64 → w ≤ 32).
+  - At w = 64, `jb` is the new `cc_b_add` (x86lean's `addCF`).
+  - The value is `rep_add_nowrap` in both cases.
+- `s3ok` accepts `.chk .subNuw _` and `.chk .addNuw _`: 7 of the 13 `chk` operators.
+- **Mutants, each exactly as predicted:**
+  - `Lower3-nuwfitw1` (`nuwFit`'s count w + 1), `logs/ml-mutant-nuwfitw1.log`, EXIT=1: exactly 1 error, `nuwFit_run`'s
+    `nuw_count` rewrite (588:65; target `shiftCount .q (ofNat 8 (w.n + 1)) = w.n`). The side condition is the count's equality,
+    from which `fitc_run` derives non-zero.
+  - `SimChk-subnuwnocanon` (`opSim_subNuw`'s value fact by `rfl`, without the invariant), `logs/ml-mutant-subnuwnocanon.log`,
+    EXIT=1: exactly 1 error, the value equation (515:69): `x - y` against `encW (.bits w (x[w] - y[w]))`.
+  - Lower3 and SimChk were restored (sha256/16 `e029b8110656ff3d` and `8636fe730b46e284`, equal before and after). The tree's
+    src hash `13acd2a9edc5887d` equals ml-049's.
+- **Builds:** `ml-047` red (13 errors):
+  - `width_lt64`'s `simp_all`;
+  - a `show` that changed only the first conjunct;
+  - a `;` that bound inside a `have … := by decide`;
+  - the zero normal form again (a hypothesis passed to simp).
+  `ml-048` red at one "no goals" `rfl`. `ml-049` green, with no warning in ModRep or SimChk. Plus the two mutant runs.
+  - Audit `ml-audit-017`: 221 rows (207 + 14), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
+    src `13acd2a9edc5887d`.

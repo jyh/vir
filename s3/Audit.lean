@@ -216,3 +216,18 @@ import S3
 #print axioms S3.opSim_divu
 #print axioms S3.opSim_udiv
 #print axioms S3.opSim_urem
+-- Row 507, the 109th head: subNuw and addNuw ACCEPTED (Addendum 27).
+#print axioms S3.rep_subnuw
+#print axioms S3.rep_add_nowrap
+#print axioms S3.nuw_fit_iff
+#print axioms S3.rguard_run
+#print axioms S3.opSim_subNuw
+#print axioms S3.stepP_shr_imm
+#print axioms S3.nuw_count
+#print axioms S3.cc_ne_logic
+#print axioms S3.cc_b_add
+#print axioms S3.fitc_run
+#print axioms S3.nuwFit_run
+#print axioms S3.width_lt64
+#print axioms S3.width_eq64
+#print axioms S3.opSim_addNuw

@@ -433,6 +433,269 @@ theorem opSim_urem (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.
       have hb : y.setWidth w.n ≠ 0 := fun h => hy0 ((canon_zero hy).mpr h)
       simp only [VIRL2.Chk.ap]; rw [if_neg hb], (rep_umod (width_le w) hx hy).symm⟩)
 
+/-! ## `subNuw` and `addNuw` (Addendum 27) -/
+
+/-- `cmp q r, r'; jcc cc FAULT`, from any state: two steps; flags and rip move, nothing else; at FAULT when cc holds. -/
+theorem rguard_run {C : Ctx3} {p : Program} {s : Cpu} {r r' : GPR} {cc : Cc} {rest : List AI}
+    (hs : s.stopped = false) (hF : canonical C.fault = true)
+    (hc : CodeAt C p s.rip (.op (.bin .cmp .q (.reg r) (.reg r')) :: .jccA cc C.fault :: rest)) :
+    (runP p 2 s).stopped = false ∧ (runP p 2 s).mem = s.mem ∧ (runP p 2 s).regs = s.regs ∧
+      (runP p 2 s).rip = if Cc.eval cc (Flags.sub .q (s.regs.get r) (s.regs.get r') s.flags) then C.fault
+        else s.rip + BitVec.ofNat 64 (bytes C [.op (.bin .cmp .q (.reg r) (.reg r')), .jccA cc C.fault]) := by
+  have e1 := stepP_cmp_rr hs hc
+  set s1 := stepP p s with hs1
+  have h1 : s1.stopped = false := by rw [e1]; exact hs
+  have c1 : CodeAt C p s1.rip (.jccA cc C.fault :: rest) := by rw [e1]; exact codeAt_tail hc
+  have e2 := stepP_jccA h1 c1 hF
+  have f1 : s1.flags = Flags.sub .q (s.regs.get r) (s.regs.get r') s.flags := by rw [e1]
+  have r1 : s1.rip = nxt C s.rip (.op (.bin .cmp .q (.reg r) (.reg r'))) := by rw [e1]
+  have hrun : runP p 2 s = stepP p s1 := rfl
+  rw [hrun, e2]
+  refine ⟨h1, by rw [e1], by rw [e1], ?_⟩
+  show (if Cc.eval cc s1.flags then C.fault else s1.rip + 6) = _
+  rw [f1, r1]
+  by_cases hb : Cc.eval cc (Flags.sub .q (s.regs.get r) (s.regs.get r') s.flags) = true
+  · rw [if_pos hb, if_pos hb]
+  · rw [if_neg hb, if_neg hb]
+    simp only [nxt, bytes_cons, bytes_nil, AI.size, ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+    all_goals rfl
+
+/-- **opSim_subNuw.** `ld rdx s0; ld rcx s1; cmp q rdx, rcx; jb FAULT; sub q rdx, rcx` computes `chk subNuw w` on zero-extended
+    operands: FAULT at a borrow, else the difference (`rep_subnuw`). -/
+theorem opSim_subNuw (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) :
+    OpSim C p (.chk .subNuw w) := by
+  intro xs cs u rest hd hcan hu hc hxs
+  obtain ⟨x, y, rfl, rfl⟩ := decWL_bin hd
+  simp only [List.map_cons, List.map_nil, encW, List.cons.injEq, and_true] at hcan
+  obtain ⟨hcx, hcy⟩ := hcan
+  have hx : rd u.mem (u.regs.get .r14 + slot 0) = x := by simpa using hxs 0 (by simp)
+  have hy : rd u.mem (u.regs.get .r14 + slot 1) = y := by simpa using hxs 1 (by simp)
+  have c0 : CodeAt C p u.rip (ld .rdx .r14 (slot 0) :: ld .rcx .r14 (slot 1) ::
+      .op (.bin .cmp .q (.reg .rdx) (.reg .rcx)) :: .jccA .b C.fault :: .op (.bin .sub .q (.reg .rdx) (.reg .rcx)) :: rest) := by
+    simpa [mopCode, chkCode, ldDC, binOp, List.append_assoc] using hc
+  have e1 := stepP_ld hu c0
+  set u1 := stepP p u
+  have h1 : u1.stopped = false := by rw [e1]; exact hu
+  have c1 : CodeAt C p u1.rip (ld .rcx .r14 (slot 1) ::
+      .op (.bin .cmp .q (.reg .rdx) (.reg .rcx)) :: .jccA .b C.fault :: .op (.bin .sub .q (.reg .rdx) (.reg .rcx)) :: rest) := by
+    rw [e1]; exact codeAt_tail c0
+  have e2 := stepP_ld h1 c1
+  set u2 := stepP p u1
+  have h2 : u2.stopped = false := by rw [e2]; exact h1
+  have c2 : CodeAt C p u2.rip (.op (.bin .cmp .q (.reg .rdx) (.reg .rcx)) :: .jccA .b C.fault ::
+      .op (.bin .sub .q (.reg .rdx) (.reg .rcx)) :: rest) := by rw [e2]; exact codeAt_tail c1
+  have rdx2 : u2.regs.get .rdx = x := by rw [e2, e1]; simp [hx]
+  have rcx2 : u2.regs.get .rcx = y := by rw [e2]; simp [e1, hy]
+  have mem2 : u2.mem = u.mem := by rw [e2, e1]
+  have reg2 : ∀ r, r ≠ .rcx → r ≠ .rdx → u2.regs.get r = u.regs.get r := by
+    intro r hc' hd'; rw [e2, e1]; simp [Regs.get_set_ne _ _ _ _ (Ne.symm hc'), Regs.get_set_ne _ _ _ _ (Ne.symm hd')]
+  obtain ⟨g1, g2, g3, g4⟩ := rguard_run h2 hF c2
+  have hrun : runP p 2 u = u2 := rfl
+  set u4 := runP p 2 u2 with hu4
+  rw [rdx2, rcx2, cc_b_sub, canon_toNat (width_le w) hcx, canon_toNat (width_le w) hcy] at g4
+  have hxs' : x = rep (x.setWidth w.n) := hcx.symm
+  have hys' : y = rep (y.setWidth w.n) := hcy.symm
+  by_cases hb : (y.setWidth w.n).toNat ≤ (x.setWidth w.n).toNat
+  · rw [if_neg (by simpa using hb)] at g4
+    have c4 : CodeAt C p u4.rip (.op (.bin .sub .q (.reg .rdx) (.reg .rcx)) :: rest) := by
+      rw [g4]; exact codeAt_right (a := [.op (.bin .cmp .q (.reg .rdx) (.reg .rcx)), .jccA .b C.fault]) c2
+    have e5 := stepP_sub_rr g1 c4
+    refine ⟨5, stepP p u4, rfl, by rw [e5]; exact g1, by rw [e5]; simp only; rw [g2, mem2], ?_, ?_⟩
+    · intro r ha hc' hd'; rw [e5]; simp only [Regs.get_set_ne _ _ _ _ (Ne.symm hd')]; rw [g3]; exact reg2 r hc' hd'
+    · simp only [apply_chk, VIRL2.Chk.ap, if_pos hb, Option.map_some]
+      refine ⟨?_, ?_⟩
+      · rw [e5]; simp only; rw [g4, e2, e1]
+        simp only [mopCode, chkCode, ldDC, binOp, nxt, ld, bytes_append, bytes_cons, bytes_nil, AI.size, ofNat_add64,
+          BitVec.add_assoc, Nat.add_zero]
+      · rw [e5]; simp only [Regs.get_set_same]; rw [g3, rdx2, rcx2, hxs', hys', rep_subnuw (width_le w) _ _ hb]
+        simp only [rep_setWidth (width_le w)]; rfl
+  · rw [if_pos (by simpa using hb)] at g4
+    refine ⟨2 + 2, u4, by rw [runP_add, hrun], g1, by rw [g2, mem2], ?_, ?_⟩
+    · intro r ha hc' hd'; rw [g3]; exact reg2 r hc' hd'
+    · simp only [apply_chk, VIRL2.Chk.ap, if_neg hb, Option.map_none]
+      exact g4
+
+/-- `shr q r, c` with a non-zero masked count (x86lean's `step_shift_reg_nonzero`). -/
+theorem stepP_shr_imm {C : Ctx3} {p : Program} {s : Cpu} {r : GPR} {c : BitVec 8} {l : List AI}
+    (hs : s.stopped = false) (hcnt : Flags.shiftCount .q c ≠ 0)
+    (hc : CodeAt C p s.rip (.op (.shift .shr .q (.reg r) (.imm8 c)) :: l)) :
+    ∃ f o, stepP p s = { s with regs := s.regs.set r (s.regs.get r >>> Flags.shiftCount .q c), flags := f, oracle := o, rip := nxt C s.rip (.op (.shift .shr .q (.reg r) (.imm8 c))) } := by
+  rw [stepP_of_at hs (codeAt_head hc)]
+  simp only [AI.toInstr]
+  rw [step_shift_reg_nonzero .shr .q r c (live_of hs) hcnt]
+  refine ⟨Flags.shiftFlags .shr .q (s.regs.get r) (s.regs.get r >>> Flags.shiftCount .q c) (Flags.shiftCount .q c)
+    (s.oracle.bits s.oracle.cursor) (s.oracle.bits (s.oracle.cursor + 1)) (s.oracle.bits (s.oracle.cursor + 2)) s.flags,
+    { s.oracle with cursor := s.oracle.cursor + 3 }, ?_⟩
+  simp [Value.writeView, Cpu.getReg, nxt, AI.size]
+
+/-- `nuwFit`'s count: the masked count of w is w mod 64. -/
+theorem nuw_count (w : VIRL2.Width) : Flags.shiftCount .q (BitVec.ofNat 8 w.n) = w.n % 64 := by cases w <;> decide
+
+/-- `.ne` after `test r, r`: the word is not zero. -/
+theorem cc_ne_logic (x : W) (af : Bool) (f : Flags) : Cc.eval .ne (Flags.logic .q (x &&& x) af f) = !decide (x = 0) := by
+  have := cc_e_logic x af f
+  simp only [Cc.eval] at this ⊢
+  rw [this]
+
+/-- `.b` after `add`: x86lean's CF is the unsigned carry out of 64 bits. -/
+theorem cc_b_add (x y : W) (f : Flags) : Cc.eval .b (Flags.add .q x y f) = decide (2 ^ 64 ≤ x.toNat + y.toNat) := by
+  simp only [Cc.eval, Flags.add, Flags.addCF, Value.uval, Value.trunc_q, Size.bits]
+
+/-- `mov q rax, rdx; shr q rax, c; test q rax, rax; jnz FAULT` with a count of w: at FAULT when rdx ≥ 2^w, else the next
+    instruction; only rax among the registers changes. -/
+theorem fitc_run {C : Ctx3} {p : Program} {s : Cpu} {w : VIRL2.Width} {c : BitVec 8} {rest : List AI}
+    (hs : s.stopped = false) (hF : canonical C.fault = true)
+    (hc : CodeAt C p s.rip (movr .rax .rdx :: .op (.shift .shr .q (.reg .rax) (.imm8 c)) ::
+      .op (.bin .test .q (.reg .rax) (.reg .rax)) :: .jccA .ne C.fault :: rest))
+    (hcount : Flags.shiftCount .q c = w.n) :
+    (runP p 4 s).stopped = false ∧ (runP p 4 s).mem = s.mem ∧ (∀ r, r ≠ .rax → (runP p 4 s).regs.get r = s.regs.get r) ∧
+      (runP p 4 s).rip = if (s.regs.get .rdx).toNat < 2 ^ w.n then
+        s.rip + BitVec.ofNat 64 (bytes C [movr .rax .rdx, .op (.shift .shr .q (.reg .rax) (.imm8 c)),
+          .op (.bin .test .q (.reg .rax) (.reg .rax)), .jccA .ne C.fault]) else C.fault := by
+  have e1 := stepP_mov_rr (r := .rax) (r' := .rdx) hs hc
+  set s1 := stepP p s with hs1
+  have h1 : s1.stopped = false := by rw [e1]; exact hs
+  have c1 : CodeAt C p s1.rip (.op (.shift .shr .q (.reg .rax) (.imm8 c)) ::
+      .op (.bin .test .q (.reg .rax) (.reg .rax)) :: .jccA .ne C.fault :: rest) := by rw [e1]; exact codeAt_tail hc
+  have hcnt : Flags.shiftCount .q c ≠ 0 := by rw [hcount]; exact Nat.pos_iff_ne_zero.mp (width_pos w)
+  obtain ⟨f2, o2, e2⟩ := stepP_shr_imm h1 hcnt c1
+  set s2 := stepP p s1 with hs2
+  have h2 : s2.stopped = false := by rw [e2]; exact h1
+  have c2 : CodeAt C p s2.rip (.op (.bin .test .q (.reg .rax) (.reg .rax)) :: .jccA .ne C.fault :: rest) := by
+    rw [e2]; exact codeAt_tail c1
+  obtain ⟨g1, g2, g3, g4⟩ := tguard_run h2 hF c2
+  have rax2 : s2.regs.get .rax = s.regs.get .rdx >>> w.n := by rw [e2, e1]; simp [hcount]
+  have hrun : runP p 4 s = runP p 2 s2 := rfl
+  rw [hrun]
+  refine ⟨g1, by rw [g2, e2, e1], fun r hr => by rw [g3, e2, e1]; simp [Regs.get_set_ne _ _ _ _ (Ne.symm hr)], ?_⟩
+  rw [g4, cc_ne_logic, rax2]
+  by_cases hb : (s.regs.get .rdx).toNat < 2 ^ w.n
+  · have h0 : s.regs.get .rdx >>> w.n = 0 := (nuw_fit_iff _ _).mpr hb
+    rw [if_neg (by simpa using h0), if_pos hb, e2, e1]
+    simp only [nxt, movr, bytes_cons, bytes_nil, AI.size, ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+  · have h0 : ¬ (s.regs.get .rdx >>> w.n = 0) := fun h => hb ((nuw_fit_iff _ _).mp h)
+    rw [if_pos (by simpa using h0), if_neg hb]
+
+/-- **nuwFit_run.** `nuwFit C w` at w < 64: at FAULT when rdx ≥ 2^w, else the next instruction; only rax changes. The count is
+    read through `nuw_count`. -/
+theorem nuwFit_run {C : Ctx3} {p : Program} {s : Cpu} {w : VIRL2.Width} {rest : List AI} (hs : s.stopped = false)
+    (hF : canonical C.fault = true) (hw : w.n < 64) (hc : CodeAt C p s.rip (nuwFit C w ++ rest)) :
+    (runP p 4 s).stopped = false ∧ (runP p 4 s).mem = s.mem ∧ (∀ r, r ≠ .rax → (runP p 4 s).regs.get r = s.regs.get r) ∧
+      (runP p 4 s).rip = if (s.regs.get .rdx).toNat < 2 ^ w.n then s.rip + BitVec.ofNat 64 (bytes C (nuwFit C w))
+        else C.fault := by
+  have hc' := hc
+  simp only [nuwFit, List.cons_append, List.nil_append] at hc'
+  obtain ⟨g1, g2, g3, g4⟩ := fitc_run (w := w) hs hF hc' (by rw [nuw_count, Nat.mod_eq_of_lt hw])
+  exact ⟨g1, g2, g3, by rw [g4]; rfl⟩
+
+theorem width_lt64 (w : VIRL2.Width) (hw : w.n < 64) : w.n ≤ 32 := by revert hw; cases w <;> decide
+
+theorem width_eq64 (w : VIRL2.Width) (hw : ¬ w.n < 64) : w.n = 64 := by have := width_le w; omega
+
+/-- **opSim_addNuw.** At w < 64: `ld rdx s0; ld rcx s1; add q rdx, rcx; nuwFit`; at w = 64: `…; add q rdx, rcx; jb FAULT`.
+    Each computes `chk addNuw w` on zero-extended operands (`rep_add_nowrap`). -/
+theorem opSim_addNuw (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) :
+    OpSim C p (.chk .addNuw w) := by
+  intro xs cs u rest hd hcan hu hc hxs
+  obtain ⟨x, y, rfl, rfl⟩ := decWL_bin hd
+  simp only [List.map_cons, List.map_nil, encW, List.cons.injEq, and_true] at hcan
+  obtain ⟨hcx, hcy⟩ := hcan
+  have hx : rd u.mem (u.regs.get .r14 + slot 0) = x := by simpa using hxs 0 (by simp)
+  have hy : rd u.mem (u.regs.get .r14 + slot 1) = y := by simpa using hxs 1 (by simp)
+  have hxs' : x = rep (x.setWidth w.n) := hcx.symm
+  have hys' : y = rep (y.setWidth w.n) := hcy.symm
+  have hxN := canon_toNat (width_le w) hcx
+  have hyN := canon_toNat (width_le w) hcy
+  -- the common prefix: ld rdx s0; ld rcx s1; add q rdx, rcx
+  have pre : ∀ tl : List AI, CodeAt C p u.rip (ld .rdx .r14 (slot 0) :: ld .rcx .r14 (slot 1) ::
+      .op (.bin .add .q (.reg .rdx) (.reg .rcx)) :: tl) →
+      CodeAt C p (runP p 3 u).rip tl ∧ (runP p 3 u).stopped = false ∧ (runP p 3 u).mem = u.mem ∧
+      (runP p 3 u).regs.get .rdx = x + y ∧
+      (runP p 3 u).flags = Flags.add .q x y (runP p 2 u).flags ∧
+      (∀ r, r ≠ .rcx → r ≠ .rdx → (runP p 3 u).regs.get r = u.regs.get r) ∧
+      (runP p 3 u).rip = u.rip + BitVec.ofNat 64 (bytes C [ld .rdx .r14 (slot 0), ld .rcx .r14 (slot 1),
+        .op (.bin .add .q (.reg .rdx) (.reg .rcx))]) := by
+    intro tl c0
+    have e1 := stepP_ld hu c0
+    have h1 : (stepP p u).stopped = false := by rw [e1]; exact hu
+    have c1 : CodeAt C p (stepP p u).rip (ld .rcx .r14 (slot 1) :: .op (.bin .add .q (.reg .rdx) (.reg .rcx)) :: tl) := by
+      rw [e1]; exact codeAt_tail c0
+    have e2 := stepP_ld h1 c1
+    have h2 : (stepP p (stepP p u)).stopped = false := by rw [e2]; exact h1
+    have c2 : CodeAt C p (stepP p (stepP p u)).rip (.op (.bin .add .q (.reg .rdx) (.reg .rcx)) :: tl) := by
+      rw [e2]; exact codeAt_tail c1
+    have e3 := stepP_add_rr h2 c2
+    have r2 : (stepP p (stepP p u)).regs.get .rdx = x ∧ (stepP p (stepP p u)).regs.get .rcx = y := by
+      rw [e2, e1]; simp [hx, hy]
+    have hr3 : runP p 3 u = stepP p (stepP p (stepP p u)) := rfl
+    have hr2 : runP p 2 u = stepP p (stepP p u) := rfl
+    rw [hr3, hr2]
+    refine ⟨by rw [e3]; exact codeAt_tail c2, by rw [e3]; exact h2, by rw [e3, e2, e1], ?_, by rw [e3, r2.1, r2.2],
+      ?_, ?_⟩
+    · rw [e3]; simp only [Regs.get_set_same]; rw [r2.1, r2.2]
+    · intro r hc' hd'; rw [e3, e2, e1]
+      simp [Regs.get_set_ne _ _ _ _ (Ne.symm hc'), Regs.get_set_ne _ _ _ _ (Ne.symm hd')]
+    · rw [e3, e2, e1]
+      simp only [nxt, ld, bytes_cons, bytes_nil, AI.size, ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+  by_cases hw : w.n < 64
+  · have c0 : CodeAt C p u.rip (ld .rdx .r14 (slot 0) :: ld .rcx .r14 (slot 1) ::
+        .op (.bin .add .q (.reg .rdx) (.reg .rcx)) :: (nuwFit C w ++ rest)) := by
+      simpa [mopCode, chkCode, hw, ldDC, binOp, List.append_assoc] using hc
+    obtain ⟨c3, s3, m3, rdx3, _, reg3, rip3⟩ := pre _ c0
+    obtain ⟨g1, g2, g3, g4⟩ := nuwFit_run s3 hF hw c3
+    have h32 := width_lt64 w hw
+    have hsum : (x + y).toNat = (x.setWidth w.n).toNat + (y.setWidth w.n).toNat := by
+      have ha := (x.setWidth w.n).isLt; have hb := (y.setWidth w.n).isLt
+      have hp : 2 ^ w.n ≤ 2 ^ 32 := Nat.pow_le_pow_right (by decide) h32
+      have h3264 : (2:Nat) ^ 32 * 2 ≤ 2 ^ 64 := by decide
+      rw [BitVec.toNat_add_of_lt (by rw [hxN, hyN]; omega), hxN, hyN]
+    rw [rdx3, hsum] at g4
+    by_cases hb : (x.setWidth w.n).toNat + (y.setWidth w.n).toNat < 2 ^ w.n
+    · rw [if_pos hb] at g4
+      refine ⟨3 + 4, runP p 4 (runP p 3 u), by rw [runP_add], g1, by rw [g2, m3], ?_, ?_⟩
+      · intro r ha hc' hd'; rw [g3 r ha]; exact reg3 r hc' hd'
+      · simp only [apply_chk, VIRL2.Chk.ap, if_pos hb, Option.map_some]
+        refine ⟨?_, ?_⟩
+        · rw [g4, rip3]
+          simp only [mopCode, chkCode, hw, if_true, ldDC, binOp, ld, bytes_append, bytes_cons, bytes_nil, ofNat_add64,
+            BitVec.add_assoc, Nat.add_zero]
+        · rw [g3 .rdx (by decide), rdx3, hxs', hys', rep_add_nowrap (width_le w) _ _ (by
+            simpa only [rep_setWidth (width_le w)] using hb)]
+          simp only [rep_setWidth (width_le w)]; rfl
+    · rw [if_neg hb] at g4
+      refine ⟨3 + 4, runP p 4 (runP p 3 u), by rw [runP_add], g1, by rw [g2, m3], ?_, ?_⟩
+      · intro r ha hc' hd'; rw [g3 r ha]; exact reg3 r hc' hd'
+      · simp only [apply_chk, VIRL2.Chk.ap, if_neg hb, Option.map_none]
+        exact g4
+  · have h64 := width_eq64 w hw
+    have c0 : CodeAt C p u.rip (ld .rdx .r14 (slot 0) :: ld .rcx .r14 (slot 1) ::
+        .op (.bin .add .q (.reg .rdx) (.reg .rcx)) :: .jccA .b C.fault :: rest) := by
+      simpa [mopCode, chkCode, hw, ldDC, binOp, List.append_assoc] using hc
+    obtain ⟨c3, s3, m3, rdx3, fl3, reg3, rip3⟩ := pre _ c0
+    have e4 := stepP_jccA s3 c3 hF
+    rw [fl3, cc_b_add, hxN, hyN] at e4
+    have hpow : (2 : Nat) ^ 64 = 2 ^ w.n := by rw [h64]
+    by_cases hb : (x.setWidth w.n).toNat + (y.setWidth w.n).toNat < 2 ^ w.n
+    · have hnb : ¬ (2 ^ 64 ≤ (x.setWidth w.n).toNat + (y.setWidth w.n).toNat) := by rw [hpow]; omega
+      refine ⟨3 + 1, stepP p (runP p 3 u), by rw [runP_add]; rfl, by rw [e4]; exact s3, by rw [e4]; exact m3, ?_, ?_⟩
+      · intro r ha hc' hd'; rw [e4]; exact reg3 r hc' hd'
+      · simp only [apply_chk, VIRL2.Chk.ap, if_pos hb, Option.map_some]
+        refine ⟨?_, ?_⟩
+        · rw [e4]; simp only [hnb, if_false, decide_false, Bool.false_eq_true]; rw [rip3]
+          simp only [mopCode, chkCode, hw, if_false, ldDC, binOp, ld, bytes_append, bytes_cons, bytes_nil, AI.size,
+            ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+          all_goals rfl
+        · rw [e4]; simp only; rw [rdx3, hxs', hys', rep_add_nowrap (width_le w) _ _ (by
+            simpa only [rep_setWidth (width_le w)] using hb)]
+          simp only [rep_setWidth (width_le w)]; rfl
+    · have hnb : 2 ^ 64 ≤ (x.setWidth w.n).toNat + (y.setWidth w.n).toNat := by rw [hpow]; omega
+      refine ⟨3 + 1, stepP p (runP p 3 u), by rw [runP_add]; rfl, by rw [e4]; exact s3, by rw [e4]; exact m3, ?_, ?_⟩
+      · intro r ha hc' hd'; rw [e4]; exact reg3 r hc' hd'
+      · simp only [apply_chk, VIRL2.Chk.ap, if_neg hb, Option.map_none]
+        rw [e4]
+        show (if _ then C.fault else _) = C.fault
+        rw [decide_eq_true hnb]; rfl
+
 /-! ## Every accepted class meets its contract -/
 
 /-- Every accepted class meets its contract (Addenda 18–23: `s3ok` names exactly the classes proved here and in SimMop). The
@@ -456,6 +719,8 @@ theorem opSim_of_s3ok (C : Ctx3) (p : Program) (hF : canonical C.fault = true) (
     | ashr => exact opSim_ashr C p w hF
     | udiv => exact opSim_udiv C p w hF
     | urem => exact opSim_urem C p w hF
+    | subNuw => exact opSim_subNuw C p w hF
+    | addNuw => exact opSim_addNuw C p w hF
     | _ => simp [s3ok] at hq
 
 end S3

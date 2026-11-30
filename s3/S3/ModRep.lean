@@ -273,6 +273,33 @@ theorem rep_umod {n : Nat} (h : n ≤ 64) {x y : W} (hx : (x.setWidth n).setWidt
   rw [rep_toNat h, BitVec.toNat_umod, BitVec.toNat_ofNat, canon_toNat h hx, canon_toNat h hy]
   exact Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (Nat.mod_le _ _) (Nat.lt_of_lt_of_le (BitVec.isLt _) (pow_le64 h)))
 
+/-! ## `nuw` (Addendum 27) -/
+
+/-- **rep_subnuw.** With no borrow, the word difference of two representations is the representation of the difference. -/
+theorem rep_subnuw {n : Nat} (h : n ≤ 64) (a b : BitVec n) (hab : b.toNat ≤ a.toNat) : rep a - rep b = rep (a - b) := by
+  apply BitVec.eq_of_toNat_eq
+  have h1 : rep b ≤ rep a := BitVec.le_def.mpr (by rw [rep_toNat h, rep_toNat h]; exact hab)
+  rw [BitVec.toNat_sub_of_le h1, rep_toNat h, rep_toNat h, rep_toNat h, BitVec.toNat_sub_of_le (BitVec.le_def.mpr hab)]
+
+/-- **rep_add_nowrap.** With no carry out of n bits, the word sum of two representations is the representation of the sum. -/
+theorem rep_add_nowrap {n : Nat} (h : n ≤ 64) (a b : BitVec n) (hab : a.toNat + b.toNat < 2 ^ n) :
+    rep a + rep b = rep (a + b) := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_add, rep_toNat h, rep_toNat h, rep_toNat h, BitVec.toNat_add_of_lt hab]
+  exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hab (pow_le64 h))
+
+/-- `nuwFit`'s test: a word shifted right by n is zero exactly when it is below 2^n. -/
+theorem nuw_fit_iff (v : W) (n : Nat) : v >>> n = 0 ↔ v.toNat < 2 ^ n := by
+  have hv : (v >>> n).toNat = v.toNat / 2 ^ n := by rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
+  constructor
+  · intro h
+    have h0 : (v >>> n).toNat = 0 := by rw [h]; rfl
+    rw [hv] at h0
+    exact Nat.lt_of_not_le (fun hc => by have := Nat.div_pos hc (Nat.two_pow_pos n); omega)
+  · intro h
+    apply BitVec.eq_of_toNat_eq
+    rw [hv, Nat.div_eq_of_lt h]; rfl
+
 /-- **zx_un.** The same for neg and not, on ANY word x. -/
 theorem zx_un {n : Nat} (h : n ≤ 64) (o : VIRL2.Un) (x : W) : zxW n (unW o x) = rep (o.ap (x.setWidth n)) := by
   rw [zxW_eq h]
