@@ -596,3 +596,32 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
     `rep (x[w] % y[w]) = (x % y as a word)`, and the given is the quotient's equation.
   - If the red lands at the tail argument instead, Addendum 26 was right and this refinement was wrong.
 - `divhi1` is built as Addendum 26 states it.
+
+## ADDENDUM 27 (2026-11-30, the 109th head, before any `nuw` proof): `subNuw` and `addNuw`
+- **`subNuw`** (every width): `ld rdx s0; ld rcx s1; cmp q rdx, rcx; jb FAULT; sub q rdx, rcx`. There is no `zx`: with no
+  borrow, the difference of two w-bit values is a w-bit value.
+  - `rguard_run`: `cmp q r, r'; jcc cc FAULT` from any state is 2 steps; only flags and rip move; it is at FAULT when cc holds
+    on `Flags.sub`. This is `guard_run` with a register operand.
+  - The jump is taken when x.toNat < y.toNat (`cc_b_sub`). With the invariant on both operands, that is exactly when §3's
+    condition `b ≤ a` fails.
+  - `rep_subnuw`: when b.toNat ≤ a.toNat, `rep a − rep b = rep (a − b)` (core's `toNat_sub_of_le`, on both sides).
+- **`addNuw`, w < 64**: `ldDC; add q rdx, rcx; nuwFit`, where `nuwFit` is `mov q rax, rdx; shr q rax, w; test q rax, rax;
+  jnz FAULT`.
+  - `nuwFit_run`: from a state with rdx = v, it is at FAULT when `v >>> w ≠ 0`, and otherwise reaches the next instruction. rdx
+    is kept; rax, flags and oracle change.
+  - The `shr` step is `stepP_shr_imm`, from x86lean's `step_shift_reg_nonzero`. Its count w is 8, 16 or 32 and never 0
+    (`nuw_count`).
+  - `.ne` after `test` is `cc_ne_logic`.
+  - On zero-extended words below 2^32, `(x + y).toNat = x.toNat + y.toNat`. `v >>> w = 0` exactly when `v.toNat < 2^w`.
+  - `rep_add_nowrap`: when a.toNat + b.toNat < 2^w, `rep a + rep b = rep (a + b)`.
+- **`addNuw`, w = 64**: `ldDC; add q rdx, rcx; jb FAULT`. `cc_b_add`: `.b` after `add` is `decide (2^64 ≤ x.toNat + y.toNat)`
+  (x86lean's `addCF`).
+- `s3ok` accepts `.chk .subNuw _` and `.chk .addNuw _`.
+- **The mutants, predicted before they are built.**
+  - `mutants/Lower3-nuwfitw1.lean`: `nuwFit`'s count w becomes w + 1, so a sum with bit w set and nothing above it does not
+    fault. `nuwFit_run` reads the code through `nuwFit`, and the count only through `nuw_count`.
+    - PREDICTED: red at `nuwFit_run` only, one stage, at the first rewrite by `nuw_count` (the count's non-zero side condition).
+  - `mutants/SimChk-subnuwnocanon.lean`: `opSim_subNuw`'s value fact closed by `rfl`, without the invariant.
+    - PREDICTED: red at `opSim_subNuw`'s value equation only, one stage.
+- **What would show this wrong:** a value lemma stated at one width; `nuwFit` accepted with its count read off the code by `rfl`
+  rather than through a lemma; an `addNuw` case at w = 64 that needs a `zx`.
