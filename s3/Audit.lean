@@ -134,3 +134,15 @@ import S3
 #print axioms S3.push_tail
 #print axioms S3.stepW_mop_mem
 #print axioms S3.sim_mop
+-- Row 507, the 108th head: trunc and ofInt ACCEPTED (Addendum 19), by one lemma for the one-operand classes.
+#print axioms S3.zx_trunc
+#print axioms S3.ofInt_setWidth64
+#print axioms S3.zx_ofInt
+#print axioms S3.tailRun_zx
+#print axioms S3.tailRun_nil
+#print axioms S3.decWL_one
+#print axioms S3.opSim_ld1
+#print axioms S3.apply_trunc
+#print axioms S3.opSim_trunc
+#print axioms S3.opSim_ofInt
+#print axioms S3.opSim_of_s3ok

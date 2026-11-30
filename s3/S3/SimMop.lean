@@ -185,11 +185,86 @@ theorem opSim_un (C : Ctx3) (p : Program) (o : VIRL2.Un) (w : VIRL2.Width) : OpS
       simp only [mopCode, nxt, ld, bytes_append, bytes_cons, bytes_nil, AI.size, ofNat_add64, BitVec.add_assoc, Nat.add_zero]
     · rw [hrdx3, hregs2, Regs.get_set_same, rdx1, zx_un (width_le w)]; rfl
 
-/-- Every accepted class meets its contract (Addendum 18: `s3ok` names exactly the classes proved here). -/
+/-! ## The one-operand classes (Addendum 19): `ld rdx s0`, then a tail that maps rdx by f -/
+
+/-- From ANY state, `tl` maps rdx to `f rdx`; memory untouched; registers but rax, rcx, rdx kept. -/
+def TailRun (C : Ctx3) (p : Program) (tl : List AI) (f : W → W) : Prop :=
+  ∀ (u : Cpu) (rest : List AI), u.stopped = false → CodeAt C p u.rip (tl ++ rest) →
+    ∃ n v, runP p n u = v ∧ v.stopped = false ∧ v.rip = u.rip + BitVec.ofNat 64 (bytes C tl) ∧ v.mem = u.mem ∧
+      v.regs.get .rdx = f (u.regs.get .rdx) ∧ ∀ r, r ≠ .rax → r ≠ .rcx → r ≠ .rdx → v.regs.get r = u.regs.get r
+
+theorem tailRun_zx (C : Ctx3) (p : Program) (w : VIRL2.Width) : TailRun C p (zx w) (zxW w.n) := by
+  intro u rest hu hc
+  obtain ⟨n, v, hr, hs, hrip, hm, hrdx, hreg⟩ := zx_run hu hc
+  exact ⟨n, v, hr, hs, hrip, hm, hrdx, fun r _ hc' hd' => hreg r hc' hd'⟩
+
+theorem tailRun_nil (C : Ctx3) (p : Program) : TailRun C p [] id := by
+  intro u rest hu _
+  exact ⟨0, u, rfl, hu, by simp [bytes_nil], rfl, rfl, fun _ _ _ _ => rfl⟩
+
+theorem decWL_one {b : VIRL2.BTy} {xs : List W} {cs : List VIRL2.Const} (h : decWL [b] xs = some cs) :
+    ∃ x c, xs = [x] ∧ cs = [c] ∧ decW b x = some c := by
+  match xs, h with
+  | [x], h =>
+    cases hb : decW b x with
+    | none => simp [decWL, hb] at h
+    | some c => simp [decWL, hb] at h; exact ⟨x, c, rfl, h.symm, hb⟩
+  | [], h => simp [decWL] at h
+  | x :: y :: ys, h => cases hb : decW b x <;> simp [decWL, hb] at h
+
+/-- **opSim_ld1.** A one-operand class whose code is `ld rdx s0` then a tail mapping rdx by f meets its contract when, for every
+    word S2 reads as its argument, the answer's word is f of it. -/
+theorem opSim_ld1 {C : Ctx3} {p : Program} {q : VIRL2.MOp} {b : VIRL2.BTy} {tl : List AI} {f : W → W} (hargs : q.args = [b])
+    (hcode : mopCode C q = ld .rdx .r14 (slot 0) :: tl) (ht : TailRun C p tl f)
+    (hap : ∀ x c, decW b x = some c → ∃ r, q.apply [c] = some r ∧ encW r = f x) : OpSim C p q := by
+  intro xs cs u rest hd hu hc hxs
+  rw [hargs] at hd
+  obtain ⟨x, c, rfl, rfl, hdec⟩ := decWL_one hd
+  have hx : rd u.mem (u.regs.get .r14 + slot 0) = x := by simpa using hxs 0 (by simp)
+  have c0 : CodeAt C p u.rip (ld .rdx .r14 (slot 0) :: (tl ++ rest)) := by rw [hcode] at hc; simpa using hc
+  have e1 := stepP_ld hu c0
+  set u1 := stepP p u
+  have h1 : u1.stopped = false := by rw [e1]; exact hu
+  have c1 : CodeAt C p u1.rip (tl ++ rest) := by rw [e1]; exact codeAt_tail c0
+  have rdx1 : u1.regs.get .rdx = x := by rw [e1]; simp [hx]
+  have mem1 : u1.mem = u.mem := by rw [e1]
+  have reg1 : ∀ r, r ≠ .rdx → u1.regs.get r = u.regs.get r := by
+    intro r hd'; rw [e1]; simp [Regs.get_set_ne _ _ _ _ (Ne.symm hd')]
+  obtain ⟨n2, u2, hr2, hs2, hrip2, hm2, hrdx2, hreg2⟩ := ht u1 rest h1 c1
+  obtain ⟨r, hr, henc⟩ := hap x c hdec
+  refine ⟨1 + n2, u2, by rw [runP_add, show runP p 1 u = u1 from rfl, hr2], hs2, by rw [hm2, mem1], ?_, ?_⟩
+  · intro r' ha hc' hd'; rw [hreg2 r' ha hc' hd']; exact reg1 r' hd'
+  · simp only [hr]
+    refine ⟨?_, ?_⟩
+    · rw [hrip2, e1, hcode]
+      simp only [nxt, ld, bytes_cons, AI.size, ofNat_add64, BitVec.add_assoc]
+    · rw [hrdx2, rdx1, henc]
+
+theorem WPair.lo_le (pr : VIRL2.WPair) : pr.lo.n ≤ pr.hi.n := by cases pr <;> decide
+
+theorem apply_trunc (pr : VIRL2.WPair) (a : BitVec pr.hi.n) :
+    (VIRL2.MOp.trunc pr).apply [.bits pr.hi a] = some (.bits pr.lo (a.setWidth pr.lo.n)) := by
+  simp [VIRL2.MOp.apply, VIRL2.Const.asBits]
+
+/-- **opSim_trunc.** `ld rdx s0; zx lo` computes `trunc p` on ANY operand word (`zx_trunc`). -/
+theorem opSim_trunc (C : Ctx3) (p : Program) (pr : VIRL2.WPair) : OpSim C p (.trunc pr) :=
+  opSim_ld1 rfl rfl (tailRun_zx C p pr.lo) (fun x c h => by
+    simp only [decW, Option.some.injEq] at h; subst h
+    exact ⟨_, apply_trunc pr _, (zx_trunc (WPair.lo_le pr) (width_le pr.hi) x).symm⟩)
+
+/-- **opSim_ofInt.** `ld rdx s0; zx w` computes `ofInt w` on ANY operand word (`zx_ofInt`). -/
+theorem opSim_ofInt (C : Ctx3) (p : Program) (w : VIRL2.Width) : OpSim C p (.ofInt w) :=
+  opSim_ld1 rfl rfl (tailRun_zx C p w) (fun x c h => by
+    simp only [decW, Option.some.injEq] at h; subst h
+    exact ⟨_, rfl, (zx_ofInt (width_le w) x).symm⟩)
+
+/-- Every accepted class meets its contract (Addenda 18–19: `s3ok` names exactly the classes proved here). -/
 theorem opSim_of_s3ok (C : Ctx3) (p : Program) (q : VIRL2.MOp) (hq : s3ok q = true) : OpSim C p q := by
   cases q with
   | bin o w => exact opSim_bin C p o w
   | un o w => exact opSim_un C p o w
+  | trunc pr => exact opSim_trunc C p pr
+  | ofInt w => exact opSim_ofInt C p w
   | _ => simp [s3ok] at hq
 
 /-! ## The operands are their concatenation -/

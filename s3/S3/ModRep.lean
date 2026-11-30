@@ -115,6 +115,24 @@ theorem zx_bin {n : Nat} (h : n ≤ 64) (o : VIRL2.Bin) (x y : W) :
   · rw [BitVec.setWidth_or]
   · rw [BitVec.setWidth_xor]
 
+/-! ## The one-operand classes that need no premise (Addendum 19): `trunc` and `ofInt`, by `zx`, on ANY word -/
+
+/-- `trunc p`: the load's low `hi` bits cut to `lo` are its low `lo` bits. -/
+theorem zx_trunc {lo hi : Nat} (hl : lo ≤ hi) (hh : hi ≤ 64) (x : W) : zxW lo x = rep ((x.setWidth hi).setWidth lo) := by
+  rw [zxW_eq (by omega), BitVec.setWidth_setWidth_of_le _ hl]; rfl
+
+/-- An integer read at n ≤ 64 bits is its 64-bit reading cut to n bits. -/
+theorem ofInt_setWidth64 {n : Nat} (h : n ≤ 64) (z : Int) : BitVec.ofInt n z = (BitVec.ofInt 64 z).setWidth n := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_ofInt, BitVec.toNat_setWidth, BitVec.toNat_ofInt]
+  have hd : ((2 ^ n : Nat) : Int) ∣ ((2 ^ 64 : Nat) : Int) := Int.natCast_dvd_natCast.mpr (Nat.pow_dvd_pow 2 h)
+  have h0 : (0 : Int) ≤ z % ((2 ^ 64 : Nat) : Int) := Int.emod_nonneg _ (by decide)
+  rw [← Int.emod_emod_of_dvd z hd, Int.toNat_emod h0 (by omega), Int.toNat_natCast]
+
+/-- `ofInt w`: S2 reads the word as the integer `toInt x`; `zx w` is that integer's w-bit representation. -/
+theorem zx_ofInt {n : Nat} (h : n ≤ 64) (x : W) : zxW n x = rep (BitVec.ofInt n x.toInt) := by
+  rw [zxW_eq h, ofInt_setWidth64 h, BitVec.ofInt_toInt]; rfl
+
 /-- **zx_un.** The same for neg and not, on ANY word x. -/
 theorem zx_un {n : Nat} (h : n ≤ 64) (o : VIRL2.Un) (x : W) : zxW n (unW o x) = rep (o.ap (x.setWidth n)) := by
   rw [zxW_eq h]

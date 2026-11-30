@@ -111,5 +111,25 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
 - **Next: the classes whose Add. 17 sequences are right ONLY on zero-extended words.** Those are `zext`, `toIntU`, `cmp`
   eq/ult/ule, the shift amount and `lshr`, `udiv`/`urem`, and `nuw`. S2's `decW` reads any word, so those need the
   representation invariant (a `bits w` operand word is `encW` of its value) as a premise. It belongs in `StepSem`, discharged
-  from S2's `SRel` in `stepSem_of_srel` (Sem3). That is Addendum 19, written before the first of them. `trunc`, `sext`,
-  `ofInt` and `toIntS` (zx or sx after the load) are right on any word and need no premise.
+  from S2's `SRel` in `stepSem_of_srel` (Sem3), declared in its own addendum before the first of them. (This line first said
+  "Addendum 19"; Addendum 19 went to `trunc` and `ofInt`, below.) `trunc`, `sext`, `ofInt` and `toIntS` (zx or sx after the
+  load) are right on any word and need no premise.
+
+## `trunc` and `ofInt` ACCEPTED (DECLARATIONS-S3 Addendum 19 and 19a; row 507, the 108th head)
+- **One lemma for the one-operand classes:** `opSim_ld1`. A class whose code is `ld rdx s0` followed by a tail that maps rdx by
+  f (`TailRun`) meets `OpSim` when every word S2 reads as its argument answers `encW r = f x`. `tailRun_zx` and `tailRun_nil`
+  are the first two tails.
+- **`opSim_trunc`** (`zx_trunc`) and **`opSim_ofInt`** (`zx_ofInt`, through `ofInt_setWidth64`: an integer read at n ≤ 64
+  bits is its 64-bit reading cut to n): both on ANY operand word. `s3ok` is now true for `bin`, `un`, `trunc` and `ofInt`.
+- **Mutant `Lower3-nozx2`** (`zx` dropped from both sequences), red in two stages, each predicted before its build:
+  - Stage 1, `logs/ml-mutant-nozx2.log`, EXIT=1: exactly 2 errors, at the `tailRun_zx` argument of each class (`TailRun C p []
+    ?f` expected). That is 19a's refined step. Add. 19's first wording (at the code-shape `rfl`) was wrong, because the `rfl`
+    fills the implicit tail.
+  - Stage 2, `mutants/SimMop-nozx2-thm.lean` with the same Lower3 mutant, `logs/ml-mutant-nozx2-thm.log`, EXIT=1: exactly 2
+    errors, at the value equations. The goals are `encW (.bits lo ((x[hi])[lo])) = id x` and
+    `encW (.bits w (ofInt w (toInt x))) = id x`, both false at width < 64.
+  - Both originals were restored from git's index (Lower3 sha256/16 `91bb60ca07ea649c`, SimMop `987a95fca1cd249c`, equal
+    before and after), and `ml-029` rebuilt green.
+- **Builds:** `ml-027` red (one slip in `decWL_one`, a `rfl` where `hb` was owed), then `ml-028` and `ml-029` green, plus the
+  two mutant runs. Audit `ml-audit-009`: 144 rows (133 + 11), each within propext · Classical.choice · Quot.sound. Its control
+  fires, and `axiom_gate` reads the triple OK at src `55f147672b66e723`.
