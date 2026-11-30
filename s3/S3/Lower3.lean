@@ -267,15 +267,17 @@ def sdivPre (C : Ctx3) (w : VIRL2.Width) : List AI :=
 def shGuard (C : Ctx3) (w : VIRL2.Width) : List AI :=
   [.op (.bin .cmp .q (.reg .rcx) (.imm (BitVec.ofNat 64 w.n))), .jccA .ae C.fault]
 
+/-- The unsigned division's shared part (Addendum 26): a zero divisor to FAULT; then rdx:rax / rcx with rdx = 0. -/
+def divPre (C : Ctx3) : List AI :=
+  [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault, movi .rdx 0, .op (.muldiv .div .q (.reg .rcx))]
+
 /-- §3's operators. -/
 def chkCode (C : Ctx3) (w : VIRL2.Width) : VIRL2.Chk → List AI
   | .shl => ldDC ++ shGuard C w ++ [.op (.shift .shl .q (.reg .rdx) .cl)] ++ zx w
   | .lshr => ldDC ++ shGuard C w ++ [.op (.shift .shr .q (.reg .rdx) .cl)] ++ zx w
   | .ashr => ldDC ++ shGuard C w ++ sx w .rdx ++ [.op (.shift .sar .q (.reg .rdx) .cl)] ++ zx w
-  | .udiv => ldAC ++ [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault, movi .rdx 0,
-      .op (.muldiv .div .q (.reg .rcx)), movr .rdx .rax]
-  | .urem => ldAC ++ [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault, movi .rdx 0,
-      .op (.muldiv .div .q (.reg .rcx))]
+  | .udiv => ldAC ++ divPre C ++ [movr .rdx .rax]
+  | .urem => ldAC ++ divPre C
   | .sdiv => sdivPre C w ++ [.op (.cext .cqo), .op (.muldiv .idiv .q (.reg .rcx)), movr .rdx .rax] ++ zx w
   | .srem => sdivPre C w ++ [.op (.cext .cqo), .op (.muldiv .idiv .q (.reg .rcx))] ++ zx w
   | .addNsw => nswCode C .add w
@@ -315,7 +317,7 @@ def evalArgs (C : Ctx3) (t : Nat) (os : List WOpd) : List AI := evalTo C t (catO
     by `opSim_zext` and `opSim_toIntU` (on the representation invariant `MopCanon`); Addendum 22: `cmp`, by `opSim_cmp`. -/
 def s3ok : VIRL2.MOp → Bool
   | .bin _ _ | .un _ _ | .trunc _ | .ofInt _ | .sext _ | .toIntS _ | .zext _ | .toIntU _ | .cmp _ _ => true
-  | .chk .shl _ | .chk .lshr _ | .chk .ashr _ => true
+  | .chk .shl _ | .chk .lshr _ | .chk .ashr _ | .chk .udiv _ | .chk .urem _ => true
   | _ => false
 
 /-- The layer step's BUF demand: its operands' slots, and at least one slot per argument (the operator reads them).

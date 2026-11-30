@@ -237,6 +237,202 @@ theorem opSim_ashr (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.
     (fun x b _ hb => ⟨(x.setWidth w.n).sshiftRight b.toNat, by simp [VIRL2.Chk.ap, hb],
       (zx_ashr (width_pos w) (width_le w) x b.toNat).symm⟩)
 
+/-! ## `udiv` and `urem` (Addendum 26) -/
+
+/-- `divPre` restates the shared part; the emitted lists are those at 766f987. -/
+theorem chkCode_divs (C : Ctx3) (w : VIRL2.Width) :
+    chkCode C w .udiv = ldAC ++ [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault, movi .rdx 0,
+      .op (.muldiv .div .q (.reg .rcx)), movr .rdx .rax] ∧
+    chkCode C w .urem = ldAC ++ [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault, movi .rdx 0,
+      .op (.muldiv .div .q (.reg .rcx))] := by
+  refine ⟨?_, ?_⟩ <;> simp [chkCode, divPre]
+
+/-- `.e` after `test r, r`: the word is zero. -/
+theorem cc_e_logic (x : W) (af : Bool) (f : Flags) : Cc.eval .e (Flags.logic .q (x &&& x) af f) = decide (x = 0) := by
+  simp [Cc.eval, Flags.logic, Flags.fromResult, Value.isZero]
+  rw [Bool.eq_iff_iff]; simp
+
+/-- `test q r, r; jcc cc FAULT`, from any state: two steps; flags, oracle and rip move, nothing else; at FAULT when cc holds. -/
+theorem tguard_run {C : Ctx3} {p : Program} {s : Cpu} {r : GPR} {cc : Cc} {rest : List AI}
+    (hs : s.stopped = false) (hF : canonical C.fault = true)
+    (hc : CodeAt C p s.rip (.op (.bin .test .q (.reg r) (.reg r)) :: .jccA cc C.fault :: rest)) :
+    (runP p 2 s).stopped = false ∧ (runP p 2 s).mem = s.mem ∧ (runP p 2 s).regs = s.regs ∧
+      (runP p 2 s).rip = if Cc.eval cc (Flags.logic .q (s.regs.get r &&& s.regs.get r) (s.oracle.bits s.oracle.cursor) s.flags)
+        then C.fault else s.rip + BitVec.ofNat 64 (bytes C [.op (.bin .test .q (.reg r) (.reg r)), .jccA cc C.fault]) := by
+  have e1 := stepP_test_rr hs hc
+  set s1 := stepP p s with hs1
+  have h1 : s1.stopped = false := by rw [e1]; exact hs
+  have c1 : CodeAt C p s1.rip (.jccA cc C.fault :: rest) := by rw [e1]; exact codeAt_tail hc
+  have e2 := stepP_jccA h1 c1 hF
+  have f1 : s1.flags = Flags.logic .q (s.regs.get r &&& s.regs.get r) (s.oracle.bits s.oracle.cursor) s.flags := by rw [e1]
+  have r1 : s1.rip = nxt C s.rip (.op (.bin .test .q (.reg r) (.reg r))) := by rw [e1]
+  have hrun : runP p 2 s = stepP p s1 := rfl
+  rw [hrun, e2]
+  refine ⟨h1, by rw [e1], by rw [e1], ?_⟩
+  show (if Cc.eval cc s1.flags then C.fault else s1.rip + 6) = _
+  rw [f1, r1]
+  by_cases hb : Cc.eval cc (Flags.logic .q (s.regs.get r &&& s.regs.get r) (s.oracle.bits s.oracle.cursor) s.flags) = true
+  · rw [if_pos hb, if_pos hb]
+  · rw [if_neg hb, if_neg hb]
+    simp only [nxt, bytes_cons, bytes_nil, AI.size, ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+    all_goals rfl
+
+/-- x86lean's `divPairU` at quadword width with a zero high half and a non-zero divisor answers. -/
+theorem divPairU_q (z x y : W) (hz : z = 0) (hy : y ≠ 0) :
+    Value.divPairU .q z x y = some (BitVec.ofNat 64 (x.toNat / y.toNat), BitVec.ofNat 64 (x.toNat % y.toNat)) := by
+  subst hz
+  have hy' : y.toNat ≠ 0 := fun e => hy (BitVec.eq_of_toNat_eq (by simpa using e))
+  have hq : x.toNat / y.toNat < 2 ^ 64 := Nat.lt_of_le_of_lt (Nat.div_le_self _ _) x.isLt
+  have hu : ∀ v : W, Value.uval .q v = v.toNat := fun v => by simp [Value.uval]
+  unfold Value.divPairU
+  simp only [Value.dividendU, hu]
+  split
+  · rename_i h; exact absurd (by simpa using h) hy'
+  · split
+    · rename_i h; exact absurd h (Nat.not_le.mpr (by simpa [Size.bits] using hq))
+    · simp
+
+/-- **stepP_div_q.** `div q rcx` with rdx = 0 and rcx ≠ 0: rax := the quotient, rdx := the remainder; memory untouched. x86lean
+    states only the refusal law and the refused frame for `div`; this is `step` unfolded where `divPairU` answers. -/
+theorem stepP_div_q {C : Ctx3} {p : Program} {s : Cpu} {l : List AI} (hs : s.stopped = false)
+    (hc : CodeAt C p s.rip (.op (.muldiv .div .q (.reg .rcx)) :: l)) (hz : s.regs.get .rdx = 0)
+    (hy : s.regs.get .rcx ≠ 0) :
+    (stepP p s).stopped = false ∧ (stepP p s).rip = nxt C s.rip (.op (.muldiv .div .q (.reg .rcx))) ∧
+      (stepP p s).mem = s.mem ∧
+      (stepP p s).regs = (s.regs.set .rax (BitVec.ofNat 64 ((s.regs.get .rax).toNat / (s.regs.get .rcx).toNat))).set .rdx
+        (BitVec.ofNat 64 ((s.regs.get .rax).toNat % (s.regs.get .rcx).toNat)) := by
+  have hL := live_of hs
+  have hd := divPairU_q (s.regs.get .rdx) (s.regs.get .rax) (s.regs.get .rcx) hz hy
+  rw [stepP_of_at hs (codeAt_head hc)]
+  simp only [AI.toInstr]
+  simp [step, hL, hd, Cpu.getReg, Cpu.readOperand, Cpu.mdHi, Cpu.undefBit, Oracle.draw, Cpu.setFlags,
+    Cpu.setMdPair, Cpu.setReg, Cpu.setRip, Value.writeView, nxt, AI.size, Cpu.stopped]
+
+/-- **divPre_run.** From any state with rax = x and rcx = y: at FAULT after 2 steps when y = 0, nothing changed but flags;
+    otherwise after 4 steps rax and rdx hold x / y and x % y, and every other register is kept. -/
+theorem divPre_run {C : Ctx3} {p : Program} {s : Cpu} {rest : List AI} (hs : s.stopped = false)
+    (hF : canonical C.fault = true) (hc : CodeAt C p s.rip (divPre C ++ rest)) :
+    ∃ n v, runP p n s = v ∧ v.stopped = false ∧ v.mem = s.mem ∧
+      (s.regs.get .rcx = 0 → v.rip = C.fault ∧ v.regs = s.regs) ∧
+      (s.regs.get .rcx ≠ 0 → v.rip = s.rip + BitVec.ofNat 64 (bytes C (divPre C)) ∧
+        v.regs.get .rax = BitVec.ofNat 64 ((s.regs.get .rax).toNat / (s.regs.get .rcx).toNat) ∧
+        v.regs.get .rdx = BitVec.ofNat 64 ((s.regs.get .rax).toNat % (s.regs.get .rcx).toNat) ∧
+        ∀ r, r ≠ .rax → r ≠ .rdx → v.regs.get r = s.regs.get r) := by
+  have hc' := hc
+  simp only [divPre, List.cons_append, List.nil_append] at hc'
+  obtain ⟨g1, g2, g3, g4⟩ := tguard_run hs hF hc'
+  rw [cc_e_logic] at g4
+  by_cases hy : s.regs.get .rcx = 0
+  · refine ⟨2, runP p 2 s, rfl, g1, g2, fun _ => ⟨?_, g3⟩, fun h => absurd hy h⟩
+    rw [g4, if_pos (by simpa using hy)]
+  · set u2 := runP p 2 s with hu2
+    have g4' : u2.rip = s.rip + BitVec.ofNat 64 (bytes C [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault]) := by
+      rw [g4, if_neg (by simpa using hy)]
+    have c2 := codeAt_right (a := [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault]) hc'
+    rw [← g4'] at c2
+    have e3 := stepP_movi g1 c2
+    set u3 := stepP p u2 with hu3
+    have h3 : u3.stopped = false := by rw [e3]; exact g1
+    -- Addendum 26: the dividend's high half is zero when the `div` runs.
+    have hz : u3.regs.get .rdx = 0 := by rw [e3]; simp
+    have rax3 : u3.regs.get .rax = s.regs.get .rax := by rw [e3]; simp [g3]
+    have rcx3 : u3.regs.get .rcx = s.regs.get .rcx := by rw [e3]; simp [g3]
+    have c3 : CodeAt C p u3.rip (.op (.muldiv .div .q (.reg .rcx)) :: rest) := by rw [e3]; exact codeAt_tail c2
+    obtain ⟨s4, rip4, m4, r4⟩ := stepP_div_q h3 c3 hz (by rw [rcx3]; exact hy)
+    refine ⟨4, stepP p u3, rfl, s4, by rw [m4, e3]; exact g2, fun h => absurd h hy, fun _ => ⟨?_, ?_, ?_, ?_⟩⟩
+    · rw [rip4, e3, g4']
+      simp only [divPre, nxt, movi, bytes_cons, bytes_nil, AI.size, ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+    · rw [r4]; simp [rax3, rcx3]
+    · rw [r4]; simp [rax3, rcx3]
+    · intro r ha hd
+      rw [r4, Regs.get_set_ne _ _ _ _ (Ne.symm hd), Regs.get_set_ne _ _ _ _ (Ne.symm ha), e3]
+      simp [Regs.get_set_ne _ _ _ _ (Ne.symm hd), g3]
+
+/-- From ANY state, `post` leaves `g rax rdx` in rdx and keeps every other register; memory untouched. -/
+def QRRun (C : Ctx3) (p : Program) (post : List AI) (g : W → W → W) : Prop :=
+  ∀ (u : Cpu) (rest : List AI), u.stopped = false → CodeAt C p u.rip (post ++ rest) →
+    ∃ n v, runP p n u = v ∧ v.stopped = false ∧ v.rip = u.rip + BitVec.ofNat 64 (bytes C post) ∧ v.mem = u.mem ∧
+      v.regs.get .rdx = g (u.regs.get .rax) (u.regs.get .rdx) ∧ ∀ r, r ≠ .rdx → v.regs.get r = u.regs.get r
+
+theorem qrRun_nil (C : Ctx3) (p : Program) : QRRun C p [] (fun _ r => r) :=
+  fun u _ hu _ => ⟨0, u, rfl, hu, by simp [bytes_nil], rfl, rfl, fun _ _ => rfl⟩
+
+theorem qrRun_mov (C : Ctx3) (p : Program) : QRRun C p [movr .rdx .rax] (fun q _ => q) := by
+  intro u rest hu hc
+  have e := stepP_mov_rr (r := .rdx) (r' := .rax) (l := rest) hu (by simpa [movr] using hc)
+  refine ⟨1, stepP p u, rfl, by rw [e]; exact hu, ?_, by rw [e], by rw [e]; simp, ?_⟩
+  · rw [e]; simp only [movr, nxt, bytes_cons, bytes_nil, Nat.add_zero]
+  · intro r hr; rw [e]; simp [Regs.get_set_ne _ _ _ _ (Ne.symm hr)]
+
+/-- **opSim_divu.** `ld rax s0; ld rcx s1; divPre; post` meets the contract of `chk o w` when `o.ap` faults at a zero divisor
+    and otherwise answers `g quotient remainder` on zero-extended operands. Both operands are read raw by the division, so the
+    invariant on both is used. -/
+theorem opSim_divu {C : Ctx3} {p : Program} {o : VIRL2.Chk} {w : VIRL2.Width} {post : List AI} {g : W → W → W}
+    (hF : canonical C.fault = true) (hcode : mopCode C (.chk o w) = ldAC ++ (divPre C ++ post)) (hpost : QRRun C p post g)
+    (hnone : ∀ a : BitVec w.n, o.ap a 0 = none)
+    (hsome : ∀ x y : W, (x.setWidth w.n).setWidth 64 = x → (y.setWidth w.n).setWidth 64 = y → y ≠ 0 →
+      ∃ r, o.ap (x.setWidth w.n) (y.setWidth w.n) = some r ∧
+        rep r = g (BitVec.ofNat 64 (x.toNat / y.toNat)) (BitVec.ofNat 64 (x.toNat % y.toNat))) :
+    OpSim C p (.chk o w) := by
+  intro xs cs u rest hd hcan hu hc hxs
+  obtain ⟨x, y, rfl, rfl⟩ := decWL_bin hd
+  simp only [List.map_cons, List.map_nil, encW, List.cons.injEq, and_true] at hcan
+  obtain ⟨hcx, hcy⟩ := hcan
+  have hx : rd u.mem (u.regs.get .r14 + slot 0) = x := by simpa using hxs 0 (by simp)
+  have hy : rd u.mem (u.regs.get .r14 + slot 1) = y := by simpa using hxs 1 (by simp)
+  have c0 : CodeAt C p u.rip (ld .rax .r14 (slot 0) :: ld .rcx .r14 (slot 1) :: (divPre C ++ (post ++ rest))) := by
+    rw [hcode] at hc; simpa [ldAC, List.append_assoc] using hc
+  have e1 := stepP_ld hu c0
+  set u1 := stepP p u
+  have h1 : u1.stopped = false := by rw [e1]; exact hu
+  have c1 : CodeAt C p u1.rip (ld .rcx .r14 (slot 1) :: (divPre C ++ (post ++ rest))) := by rw [e1]; exact codeAt_tail c0
+  have e2 := stepP_ld h1 c1
+  set u2 := stepP p u1
+  have h2 : u2.stopped = false := by rw [e2]; exact h1
+  have c2 : CodeAt C p u2.rip (divPre C ++ (post ++ rest)) := by rw [e2]; exact codeAt_tail c1
+  have rax2 : u2.regs.get .rax = x := by rw [e2, e1]; simp [hx]
+  have rcx2 : u2.regs.get .rcx = y := by rw [e2]; simp [e1, hy]
+  have mem2 : u2.mem = u.mem := by rw [e2, e1]
+  have reg2 : ∀ r, r ≠ .rax → r ≠ .rcx → u2.regs.get r = u.regs.get r := by
+    intro r ha hc'; rw [e2, e1]; simp [Regs.get_set_ne _ _ _ _ (Ne.symm ha), Regs.get_set_ne _ _ _ _ (Ne.symm hc')]
+  obtain ⟨n3, v3, hr3, hs3, hm3, hz3, hnz3⟩ := divPre_run h2 hF c2
+  have hrun2 : runP p 2 u = u2 := rfl
+  by_cases hy0 : y = 0
+  · obtain ⟨hrip3, hregs3⟩ := hz3 (by rw [rcx2]; exact hy0)
+    refine ⟨2 + n3, v3, by rw [runP_add, hrun2, hr3], hs3, by rw [hm3, mem2], ?_, ?_⟩
+    · intro r ha hc' _; rw [hregs3]; exact reg2 r ha hc'
+    · have hb0 : y.setWidth w.n = 0 := (canon_zero hcy).mp hy0
+      simp only [apply_chk, hb0, hnone, Option.map_none]
+      exact hrip3
+  · obtain ⟨hrip3, hrax3, hrdx3, hreg3⟩ := hnz3 (by rw [rcx2]; exact hy0)
+    have c3 : CodeAt C p v3.rip (post ++ rest) := by rw [hrip3]; exact codeAt_right c2
+    obtain ⟨n4, v4, hr4, hs4, hrip4, hm4, hrdx4, hreg4⟩ := hpost v3 rest hs3 c3
+    obtain ⟨r, hr, hrep⟩ := hsome x y hcx hcy hy0
+    refine ⟨2 + n3 + n4, v4, by rw [runP_add, runP_add, hrun2, hr3, hr4], hs4, by rw [hm4, hm3, mem2], ?_, ?_⟩
+    · intro r' ha hc' hd'; rw [hreg4 r' hd', hreg3 r' ha hd']; exact reg2 r' ha hc'
+    · simp only [apply_chk, hr, Option.map_some]
+      refine ⟨?_, ?_⟩
+      · rw [hrip4, hrip3, e2, e1, hcode]
+        simp only [ldAC, nxt, ld, bytes_append, bytes_cons, bytes_nil, AI.size, ofNat_add64, BitVec.add_assoc,
+          Nat.add_zero]
+      · rw [hrdx4, hrax3, hrdx3, rax2, rcx2, ← hrep]; rfl
+
+/-- **opSim_udiv.** `ld rax s0; ld rcx s1; divPre; mov q rdx, rax` computes `chk udiv w` on zero-extended operands. -/
+theorem opSim_udiv (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) : OpSim C p (.chk .udiv w) :=
+  opSim_divu (post := [movr .rdx .rax]) (g := fun q _ => q) hF (by simp [mopCode, chkCode, List.append_assoc])
+    (qrRun_mov C p) (fun a => by simp [VIRL2.Chk.ap])
+    (fun x y hx hy hy0 => ⟨(x.setWidth w.n) / (y.setWidth w.n), by
+      have hb : y.setWidth w.n ≠ 0 := fun h => hy0 ((canon_zero hy).mpr h)
+      simp only [VIRL2.Chk.ap]; rw [if_neg hb], (rep_udiv (width_le w) hx hy).symm⟩)
+
+/-- **opSim_urem.** `ld rax s0; ld rcx s1; divPre` computes `chk urem w` on zero-extended operands: the remainder is in rdx. -/
+theorem opSim_urem (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) : OpSim C p (.chk .urem w) :=
+  opSim_divu (post := []) (g := fun _ r => r) hF (by simp [mopCode, chkCode])
+    (qrRun_nil C p) (fun a => by simp [VIRL2.Chk.ap])
+    (fun x y hx hy hy0 => ⟨(x.setWidth w.n) % (y.setWidth w.n), by
+      have hb : y.setWidth w.n ≠ 0 := fun h => hy0 ((canon_zero hy).mpr h)
+      simp only [VIRL2.Chk.ap]; rw [if_neg hb], (rep_umod (width_le w) hx hy).symm⟩)
+
 /-! ## Every accepted class meets its contract -/
 
 /-- Every accepted class meets its contract (Addenda 18–23: `s3ok` names exactly the classes proved here and in SimMop). The
@@ -258,6 +454,8 @@ theorem opSim_of_s3ok (C : Ctx3) (p : Program) (hF : canonical C.fault = true) (
     | shl => exact opSim_shl C p w hF
     | lshr => exact opSim_lshr C p w hF
     | ashr => exact opSim_ashr C p w hF
+    | udiv => exact opSim_udiv C p w hF
+    | urem => exact opSim_urem C p w hF
     | _ => simp [s3ok] at hq
 
 end S3

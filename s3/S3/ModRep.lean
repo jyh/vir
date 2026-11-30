@@ -249,6 +249,30 @@ theorem zx_ashr {n : Nat} (hn : 0 < n) (h : n ≤ 64) (x : W) (k : Nat) :
         · simp [hin, hi, hkn, hk64, hi64, hni, h63]
   · simp [hin]
 
+/-! ## The unsigned division (Addendum 26): both operands zero-extended -/
+
+/-- A zero-extended word is 0 exactly when its low n bits are. -/
+theorem canon_zero {n : Nat} {y : W} (hy : (y.setWidth n).setWidth 64 = y) : y = 0 ↔ y.setWidth n = 0 := by
+  constructor
+  · intro h; rw [h]; simp
+  · intro h; rw [← hy, h]; simp
+
+/-- **rep_udiv.** `div`'s quotient word of two zero-extended words is the representation of the w-bit quotient. -/
+theorem rep_udiv {n : Nat} (h : n ≤ 64) {x y : W} (hx : (x.setWidth n).setWidth 64 = x)
+    (hy : (y.setWidth n).setWidth 64 = y) :
+    BitVec.ofNat 64 (x.toNat / y.toNat) = rep ((x.setWidth n) / (y.setWidth n)) := by
+  apply BitVec.eq_of_toNat_eq
+  rw [rep_toNat h, BitVec.toNat_udiv, BitVec.toNat_ofNat, canon_toNat h hx, canon_toNat h hy]
+  exact Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (Nat.div_le_self _ _) (Nat.lt_of_lt_of_le (BitVec.isLt _) (pow_le64 h)))
+
+/-- **rep_umod.** `div`'s remainder word of two zero-extended words is the representation of the w-bit remainder. -/
+theorem rep_umod {n : Nat} (h : n ≤ 64) {x y : W} (hx : (x.setWidth n).setWidth 64 = x)
+    (hy : (y.setWidth n).setWidth 64 = y) :
+    BitVec.ofNat 64 (x.toNat % y.toNat) = rep ((x.setWidth n) % (y.setWidth n)) := by
+  apply BitVec.eq_of_toNat_eq
+  rw [rep_toNat h, BitVec.toNat_umod, BitVec.toNat_ofNat, canon_toNat h hx, canon_toNat h hy]
+  exact Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (Nat.mod_le _ _) (Nat.lt_of_lt_of_le (BitVec.isLt _) (pow_le64 h)))
+
 /-- **zx_un.** The same for neg and not, on ANY word x. -/
 theorem zx_un {n : Nat} (h : n ≤ 64) (o : VIRL2.Un) (x : W) : zxW n (unW o x) = rep (o.ap (x.setWidth n)) := by
   rw [zxW_eq h]

@@ -201,3 +201,18 @@ import S3
 -- Row 507, the 109th head: ashr ACCEPTED, the three shifts done (Addendum 25).
 #print axioms S3.zx_ashr
 #print axioms S3.opSim_ashr
+-- Row 507, the 109th head: udiv and urem ACCEPTED (Addendum 26).
+#print axioms S3.canon_zero
+#print axioms S3.rep_udiv
+#print axioms S3.rep_umod
+#print axioms S3.chkCode_divs
+#print axioms S3.cc_e_logic
+#print axioms S3.tguard_run
+#print axioms S3.divPairU_q
+#print axioms S3.stepP_div_q
+#print axioms S3.divPre_run
+#print axioms S3.qrRun_nil
+#print axioms S3.qrRun_mov
+#print axioms S3.opSim_divu
+#print axioms S3.opSim_udiv
+#print axioms S3.opSim_urem

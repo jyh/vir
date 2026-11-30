@@ -261,3 +261,31 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
   with them removed. Plus the two mutant runs.
   - Audit `ml-audit-015`: 193 rows (191 + 2), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
     src `9ed70049159ef35a`.
+
+## `chk udiv` and `chk urem` ACCEPTED (DECLARATIONS-S3 Addendum 26 and 26a; row 507, the 109th head)
+- **`divPre C`** (`test q rcx, rcx; jz FAULT; movi rdx 0; div q rcx`) is now a definition. udiv adds `mov q rdx, rax`, and urem
+  adds nothing. `chkCode_divs` proves both lists equal to 766f987's.
+- **`divPre_run`, once for both.** At FAULT after 2 steps when rcx = 0; otherwise, after 4 steps, rax and rdx hold the quotient
+  and remainder words.
+  - The test is `tguard_run` (`test r, r; jcc cc FAULT` for any cc) with the new `cc_e_logic`.
+  - **`stepP_div_q`.** x86lean has no success equation for `div`. This one is `step` unfolded, with `divPairU_q` (rdx = 0 and
+    rcx ≠ 0 make `divPairU` answer). The six oracle draws for the flags are not stated.
+  - The step "rdx is 0 when the `div` runs" is its own line.
+- **`opSim_divu`, generic over the tail** (`QRRun`: `qrRun_mov` gives the quotient, `qrRun_nil` the remainder). The values need
+  the invariant on BOTH operands:
+  - `canon_zero`: the jump is taken exactly at §3's fault;
+  - `rep_udiv` and `rep_umod`: the quotient and remainder words are the representations of the w-bit quotient and remainder.
+- `s3ok` accepts `.chk .udiv _` and `.chk .urem _`: 5 of the 13 `chk` operators.
+- **Mutants, each exactly as predicted:**
+  - `Lower3-divhi1` (`movi rdx 1` in `divPre`), `logs/ml-mutant-divhi1.log`, EXIT=1: `chkCode_divs` (247:44) and
+    `divPre_run`'s rdx-is-0 step (337:38, goal `False`). Nothing else. Lower3 was restored (sha256/16 `da309f33e2c9d9cc`, equal).
+  - `SimChk-uremquot` (as refined by 26a: urem's value fact closed with `rep_udiv`), `logs/ml-mutant-uremquot.log`, EXIT=1:
+    exactly 1 error, `opSim_urem`'s value equation (439:48). Its expected type is `rep (x[w] % y[w]) = (x % y as a word)`, and
+    it was given the quotient's equation. SimChk was restored (sha256/16 `64b9ce7923d5581e`, equal).
+  - The tree's src hash `d10be56e0634f5e5` equals ml-046's.
+- **Builds:** `ml-044` red, with 6 errors. Their common cause: simp writes the goal's zero as `0#64` but does not rewrite a
+  hypothesis passed to it, so `hy`, `hb` and `hd` never fired. The fixes are `if_pos`/`if_neg` through `simpa`, and
+  `divPairU_q` generalised over the high half. `ml-045` green with three unused simp arguments, and `ml-046` green without them.
+  Plus the two mutant runs.
+  - Audit `ml-audit-016`: 207 rows (193 + 14), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
+    src `d10be56e0634f5e5`.
