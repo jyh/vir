@@ -404,3 +404,12 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
     `StepSem` conjunct, discharged from S2's `SRel` in `stepSem_of_srel`.
   - Its own addendum comes before the first of them.
   - `sext` and `toIntS` need `sx` (shl/sar) and come after this.
+
+### 19a (the same day, after ml-028 built the classes green and BEFORE the mutant's build; the text above is not edited)
+- **A refinement of stage 1's predicted STEP, from how `opSim_ld1 rfl rfl (tailRun_zx …)` elaborates.** The tail `tl` is
+  implicit, and the code-shape `rfl` FILLS it from the mutant's code (the empty tail), so that `rfl` succeeds.
+  - The mismatch then surfaces at the next argument: `tailRun_zx`, a `TailRun … (zx lo)` where `TailRun … []` is expected.
+  - REFINED PREDICTION: stage 1 is red at `opSim_trunc` and `opSim_ofInt` only, each at its `tailRun_zx` argument, not at
+    the `rfl`. If the error is at the `rfl`, Add. 19's wording was right and this refinement was wrong.
+- Stage 2's prediction and the declaration-level prediction are unchanged. `tailRun_nil` (`TailRun C p [] id`, needed by stage
+  2 and later by `zext`/`toIntU`) joins SimMop before the mutant runs.
