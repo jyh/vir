@@ -307,7 +307,7 @@ hb=$(grep -c '^logged-build: mode=build .*targets=VIR src=' "$E/logs/e2e-build.l
 if [ "$e0 $e1 $e2 $hb $ha" = "0 1 1 1 1" ]; then say "ARM17c axiom TRIPLE end to end OK (good=$e0 other-target=$e1 audit-alone=$e2; headers $hb/$ha)"
 else say "ARM17c axiom TRIPLE end to end FAIL (good=$e0 other-target=$e1 audit-alone=$e2 headers=$hb/$ha; want 0 1 1 1 1)"; head -2 "$E/logs/e2e-build.log" "$E/logs/e2e-audit.log"; fail=1; fi
 
-# (19) the per-run log rule (STATUS-vir row 65): lean/VIRB/logged-build.sh REFUSES a log name already used, so a
+# (19) the per-run log rule (vir's queue row 65): lean/VIRB/logged-build.sh REFUSES a log name already used, so a
 # second run can never overwrite the first and hide it from B.C6. A stub stands in for saltbuild; real logs untouched.
 LB="$F/lb"; mkdir -p "$LB/logs"
 printf '#!/bin/sh\necho "saltbuild EXIT=${STUBRC:-0}"; exit ${STUBRC:-0}\n' > "$LB/stub.sh"; chmod +x "$LB/stub.sh"
@@ -466,7 +466,7 @@ if cmp -s "$H/count.py" "$F/mutant26.py"; then say "ARM26 mutant NOT PLANTED"; f
 elif check26 "$F/mutant26.py"; then say "ARM26 mutant SURVIVED (itt_bar counted in W1)"; fail=1
 else say "ARM26 mutant KILLED"; fi
 
-# (27) W8 at L2 (amend-13 W8, amend-16 Y2 draft; STATUS-vir row 104): L1 DEFINITIONS edited between the L1-closed sha and the
+# (27) W8 at L2 (amend-13 W8, amend-16 Y2 draft; vir's queue row 104): L1 DEFINITIONS edited between the L1-closed sha and the
 # L2-closed sha. Base: inductive I, noncomputable def D, def A, theorem T in l1/VIRL1/S.lean. Ext edits I, D and T, and adds a
 # NEW file with def N. Want W8=2 (I and D: a theorem edit is BESIDE, a modifier must not hide D), thmEdited=1, newFiles=1.
 R7="$F/w8"; mkdir -p "$R7/l1/VIRL1"; git -C "$R7" init -q; git -C "$R7" config user.email t@t; git -C "$R7" config user.name t
@@ -573,7 +573,7 @@ sed "s/FIXI_RE = re.compile(r'(?<!\\[A-Za-z0-9_])fix_intro(?!\\[A-Za-z0-9_])')/F
 if cmp -s "$H/count.py" "$F/mutant32.py"; then say "ARM32 mutant NOT PLANTED"; fail=1
 elif check32 "$F/mutant32.py"; then say "ARM32 mutant SURVIVED (fix_intro2 read as fix_intro)"; fail=1
 else say "ARM32 mutant KILLED"; fi
-# (33) W3 on L1, MetaPRL (STATUS-vir row 98; mojave's category declaration 2026-11-03 06:38, before any extension commit): the
+# (33) W3 on L1, MetaPRL (vir's queue row 98; mojave's category declaration 2026-11-03 06:38, before any extension commit): the
 # DEFINE/DECLARE items of virl1_{sig,syntax} (syntax) · {eval,step} (step) · typing · den, keyed by the defined TERM, compared at
 # two shas with comments stripped. Σ-instance names (the nine prims and their _op, sig1, interp, pty, pty1) and the K programs
 # (lit*, k*) are not central. Fixture: E1 edits interp (Σ), adds declare l1_max, edits k1, changes only a COMMENT in aeval; E2
@@ -598,7 +598,7 @@ if cmp -s "$H/count.py" "$F/mutant33.py"; then say "ARM33 mutant NOT PLANTED"; f
 elif check33 "$F/mutant33.py"; then say "ARM33 mutant SURVIVED (a comment-only change counted as an edit)"; fail=1
 else say "ARM33 mutant KILLED"; fi
 
-# (34) W3b, MetaPRL (amend-17 (iii)b; STATUS-vir row 115): beside the category count, the RULES (interactive/prim) edited or added
+# (34) W3b, MetaPRL (amend-17 (iii)b; vir's queue row 115): beside the category count, the RULES (interactive/prim) edited or added
 # across theories/vir/*.ml, and the stored-proof archives (.prla) changed. Fixture: base has rule r1 and r2 in virl1_x.ml and
 # virl1_x.prla; ext edits r1, adds r3, leaves r2, changes virl1_x.prla, and adds a comment-only change above r2. Want
 # rulesEdited=1, rulesAdded=1, prlaChanged=1.
@@ -636,7 +636,7 @@ if cmp -s "$H/count.py" "$F/mutant35.py"; then say "ARM35 mutant NOT PLANTED"; f
 elif check35 "$F/mutant35.py"; then say "ARM35 mutant SURVIVED (a closure with a dead proof control was scored)"; fail=1
 else say "ARM35 mutant KILLED"; fi
 
-# (36) amend-16 Y5 (count.py --arm l2; STATUS-vir row 124): Y5.closed / Y5.open by name; Y5.fuelInStatement = fuel tokens
+# (36) amend-16 Y5 (count.py --arm l2; vir's queue row 124): Y5.closed / Y5.open by name; Y5.fuelInStatement = fuel tokens
 # (Nat · fuel · run · stepFn) in THOSE TWO statements (amend-16 Y5 is FALSIFIED if it cannot be stated without fuel);
 # Y5.boundsInTyping = bound premises (< · ≤ · InRegion · lookup) inside the ⊢₂ inductives (FALSIFIED under (ii) if ⊢₂ needs
 # one). Fixture C: both theorems, clean => 1 1 0 0. Fixture D: no y5_closed, y5_open's statement carries a Nat, HasType₂
@@ -829,7 +829,7 @@ if cmp -s "$H/count.py" "$F/mutant41.py"; then say "ARM41 mutant NOT PLANTED"; f
 elif check41 "$F/mutant41.py"; then say "ARM41 mutant SURVIVED (a name read inside a longer name)"; fail=1
 else say "ARM41 mutant KILLED"; fi
 
-# ARM42 (STATUS-vir 151): grammar carving by CONTENT. On X41 no carving predicate is defined: EMPTY, never a 0 that reads
+# ARM42 (vir's queue row 151): grammar carving by CONTENT. On X41 no carving predicate is defined: EMPTY, never a 0 that reads
 # as a pass. On X42: one define, two rules whose statement names wfs2{ (a wf rule, a hypothesis), one naming only wfs2x{ (a
 # longer name, NOT counted) and one naming none.
 c42() { python3 "$1" --arm metaprll2 --base "$B41" --ext "$2" "$R41" | awk -F'\t' -v c="$3" '$2==c{print $3 "\t" $4}'; }
@@ -849,7 +849,7 @@ if cmp -s "$H/count.py" "$F/mutant42.py"; then say "ARM42 mutant NOT PLANTED"; f
 elif check42 "$F/mutant42.py"; then say "ARM42 mutant SURVIVED (wfs2x read as wfs2)"; fail=1
 else say "ARM42 mutant KILLED"; fi
 
-# ARM43 (STATUS-vir 155, mojave's D9): the SCOPING carving (scoped2{n; Δ; e}, the object's §4 scoping in the arm's
+# ARM43 (vir's queue row 155, mojave's D9): the SCOPING carving (scoped2{n; Δ; e}, the object's §4 scoping in the arm's
 # placeholder encoding) on its OWN sub-line, so its cost is never read as grammar cost; a rule naming both predicates is
 # in both lines and counted once more on carvingOverlap. On X42 nothing names scoped2: EMPTY. On X43: one define, a rule
 # naming scoped2 alone, a rule naming scoped2 AND wfs2 (overlap 1), and one naming only scoped2x (NOT counted).
@@ -870,7 +870,7 @@ if cmp -s "$H/count.py" "$F/mutant43.py"; then say "ARM43 mutant NOT PLANTED"; f
 elif check43 "$F/mutant43.py"; then say "ARM43 mutant SURVIVED (scoping read from the wrong name)"; fail=1
 else say "ARM43 mutant KILLED"; fi
 
-# ARM44 (STATUS-vir 170, mojave's D10): the INDEX-FAULT departure (is_ifault given the let congruence, ruled (a)
+# ARM44 (vir's queue row 170, mojave's D10): the INDEX-FAULT departure (is_ifault given the let congruence, ruled (a)
 # @98,653,117) on its OWN sub-line, so its cost is counted in Y5's C5 and read beside it. On X43 nothing names is_ifault:
 # EMPTY. On X44: one define, a rule naming is_ifault (the regression lemma), a wf rule naming it, a rule naming only
 # ifault_op (a DIFFERENT predicate, NOT counted) and one naming is_ifaultx (a longer name, NOT counted).
@@ -891,7 +891,7 @@ if cmp -s "$H/count.py" "$F/mutant44.py"; then say "ARM44 mutant NOT PLANTED"; f
 elif check44 "$F/mutant44.py"; then say "ARM44 mutant SURVIVED (ifault_op read as the departure)"; fail=1
 else say "ARM44 mutant KILLED"; fi
 
-# ARM45 (STATUS-vir 170, mojave 517d086da): D10 as committed puts the let congruence in a SUPPORT term, ifault2, and
+# ARM45 (vir's queue row 170, mojave 517d086da): D10 as committed puts the let congruence in a SUPPORT term, ifault2, and
 # is_ifault is its spread; ifault2_wf (a bterm induction) is the bulk of D10's cost. A rule naming ONLY ifault2 is D10's
 # cost too, so it is read on the index-fault sub-line. On X45: X44 plus one define of ifault2 and one rule naming only it.
 printf 'define unfold_ifault2 : ifault2{\x27c} <--> \x27c\ninteractive if2_wf : sequent { <H> >- ifault2{\x27c} in bool }\n' > "$R41/theories/vir/virl2_ifault.ml"
@@ -909,7 +909,7 @@ if cmp -s "$H/count.py" "$F/mutant45.py"; then say "ARM45 mutant NOT PLANTED"; f
 elif check45 "$F/mutant45.py"; then say "ARM45 mutant SURVIVED (ifault2 not read as D10)"; fail=1
 else say "ARM45 mutant KILLED"; fi
 
-# ARM46 (STATUS-vir 147, amend-20 SL1-SL8 + amend-22 D1-D4): the SLang arm, built BEFORE the MetaPRL arm's SLang sha.
+# ARM46 (vir's queue row 147, amend-20 SL1-SL8 + amend-22 D1-D4): the SLang arm, built BEFORE the MetaPRL arm's SLang sha.
 # Base B46: an L1 signature (lam_op in core_ops, arrow_op in sig1), amend-19's l1_induction with two recognisers in its
 # premises (is_tyterm, wfs: the derived recogniser set, so the SL4 control is live) and one pre-existing rule old_r.
 # X46 (clean): a generic itt_slang (SLang, slang_ind, slang_wf) and an L1 instance virl1_slang (ssig1, L1SLang,
@@ -960,7 +960,7 @@ if cmp -s "$H/count.py" "$F/mutant46b.py"; then say "ARM46 mutant-b NOT PLANTED"
 elif check46 "$F/mutant46b.py"; then say "ARM46 mutant-b SURVIVED (an empty recogniser set read as SL4 HOLDS)"; fail=1
 else say "ARM46 mutant-b KILLED"; fi
 
-# ARM47 (STATUS-vir 174): SL3.binderOnly, BESIDE. At SLang act 1 (mojave 41de5e05d) SL3 read 1 on `kids`, which vir_slang uses only
+# ARM47 (vir's queue row 174): SL3.binderOnly, BESIDE. At SLang act 1 (mojave 41de5e05d) SL3 read 1 on `kids`, which vir_slang uses only
 # as a BOUND name; the reader is unchanged and this row says which hits are bound names only. X47 = X46 + itt_slang binding lam_op
 # (`spread{'x; lam_op, r. 'r}`, the comma-list form): hits 1, binderOnly 1. X47b = X47 + `lam_op :: nil` (a TERM, and a `::` that
 # must not read as a binder colon): hits 1, binderOnly 0. X46b (lam_op as a term only): binderOnly 0.
@@ -988,7 +988,7 @@ if cmp -s "$H/count.py" "$F/mutant47b.py"; then say "ARM47 mutant-b NOT PLANTED"
 elif check47 "$F/mutant47b.py"; then say "ARM47 mutant-b SURVIVED (a :: read as a binder colon, or the comma list missed)"; fail=1
 else say "ARM47 mutant-b KILLED"; fi
 
-# ARM48 (STATUS-vir 181): SL6 from the ARTIFACT. VIR_SLANG_SL6 names six rules in the order type-fwd, type-bwd, atom-fwd,
+# ARM48 (vir's queue row 181): SL6 from the ARTIFACT. VIR_SLANG_SL6 names six rules in the order type-fwd, type-bwd, atom-fwd,
 # atom-bwd, expr-fwd, expr-bwd. A slot counts toward SLM.SL6.directions only if its rule is an `interactive` in an L1-stage module
 # with a STORED derivation (>= 1 step) AND its statement names L1SLang and the slot's recogniser (is_tyterm for type, wfs for
 # atom and expression). Sort numbers are the arm's map (D-S2), so they are printed BESIDE for the hand read, never typed here.
@@ -1023,7 +1023,7 @@ if cmp -s "$H/count.py" "$F/mutant48b.py"; then say "ARM48 mutant-b NOT PLANTED"
 elif check48 "$F/mutant48b.py"; then say "ARM48 mutant-b SURVIVED (the slot's recogniser never checked)"; fail=1
 else say "ARM48 mutant-b KILLED"; fi
 
-# ARM49 (STATUS-vir 182): the SL6 STAGE. mojave puts SL6 in a NEW module (vir_l1sl6) so vir_l1slang stays byte-identical. amend-20
+# ARM49 (vir's queue row 182): the SL6 STAGE. mojave puts SL6 in a NEW module (vir_l1sl6) so vir_l1slang stays byte-identical. amend-20
 # SL5(a) prices "the per-form rule and everything L1-specific under it"; SL6 checks that stage and is not under the rule, so its
 # rules must count for SL6's slots and get their own SL8 line, NEVER enter SL5. Stage sl6 = a NEW module, neither fw nor l1, holding
 # the statement of a VIR_SLANG_SL6 rule. X49 = X46 + virl1_sl6.ml/.prla with the six rules: SL6 6/6, stage.sl6 1, SL8.sl6.rules 6,
@@ -1054,7 +1054,7 @@ if cmp -s "$H/count.py" "$F/mutant49b.py"; then say "ARM49 mutant-b NOT PLANTED"
 elif check49 "$F/mutant49b.py"; then say "ARM49 mutant-b SURVIVED (SL6's rules folded into the L1 stage and SL5)"; fail=1
 else say "ARM49 mutant-b KILLED"; fi
 
-# ARM50 (STATUS-vir 185): the MetaPRL L3 column (amend-18 Z1-Z9). A row's C5 is its IN-LAYER closure: the posted roots, every
+# ARM50 (vir's queue row 185): the MetaPRL L3 column (amend-18 Z1-Z9). A row's C5 is its IN-LAYER closure: the posted roots, every
 # virl3_* rule a closure text names as a whole identifier, and every virl3_* `{| reduce |}` rule when a text invokes reduceC.
 # Fixture: base = virl1/virl2 modules; ext adds virl3_prog (a `fix` only inside a comment) and virl3_typ, and touches a virl2 file
 # by a COMMENT only (files 1, items 0). R8's posted root has no derivation (a RED row, never a silent 0).
@@ -1100,7 +1100,7 @@ if cmp -s "$H/count.py" "$F/mutant50b.py"; then say "ARM50 mutant-b NOT PLANTED"
 elif check50 "$F/mutant50b.py"; then say "ARM50 mutant-b SURVIVED (a cite read inside a longer name)"; fail=1
 else say "ARM50 mutant-b KILLED"; fi
 
-# ARM51 (STATUS-vir 187, declared 2026-11-07 by the 40th head AFTER R1, R2 and R7 exist on the arm, BEFORE R3-R6/R8): two
+# ARM51 (vir's queue row 187, declared 2026-11-07 by the 40th head AFTER R1, R2 and R7 exist on the arm, BEFORE R3-R6/R8): two
 # corrections found at the R2 dry read. (a) Z3 "cites a triple" is read by the cited rule's STATEMENT (it mentions triple{ or
 # triple_i{), never by its module: virl2_rules holds iteration and wf lemmas too (iter2_succ, retv0_wf), and the module
 # reading read R2 FALSIFIED on four non-triple cites. The module reading stays BESIDE. (b) A rule declared {| intro |} is used
@@ -1132,7 +1132,7 @@ if cmp -s "$H/count.py" "$F/mutant51b.py"; then say "ARM51 mutant-b NOT PLANTED"
 elif check51 "$F/mutant51b.py"; then say "ARM51 mutant-b SURVIVED (Z3 read by module)"; fail=1
 else say "ARM51 mutant-b KILLED"; fi
 
-# ARM52 (STATUS-vir 189, the 41st head, 2026-11-08, after the MetaPRL arm's declared read of two Lean L3 files): VIR_L3M_FROZEN
+# ARM52 (vir's queue row 189, the 41st head, 2026-11-08, after the MetaPRL arm's declared read of two Lean L3 files): VIR_L3M_FROZEN
 # 'R7=<sha>' asserts that a row's roots were not touched after <sha>. L3M.R7.frozenSame = 1 iff each root's .ml statement and
 # stored derivation at ext equal those at <sha>; L3M.R7.frozenClosureEdited (BESIDE) counts closure rules present at <sha> whose
 # derivation differs. An unknown sha, or a root absent at <sha>, is a RED 0, never a silent pass.
@@ -1171,7 +1171,7 @@ if cmp -s "$H/count.py" "$F/mutant52b.py"; then say "ARM52 mutant-b NOT PLANTED"
 elif check52 "$F/mutant52b.py"; then say "ARM52 mutant-b SURVIVED (a root's statement edit reads frozen)"; fail=1
 else say "ARM52 mutant-b KILLED"; fi
 
-# ARM53 (STATUS-vir 194, the 42nd head, 2026-11-08: AFTER R1/R2/R3/R7 exist on the arm and BEFORE R4 does; written after reading
+# ARM53 (vir's queue row 194, the 42nd head, 2026-11-08: AFTER R1/R2/R3/R7 exist on the arm and BEFORE R4 does; written after reading
 # lines 1-20 of the arm's R4 plan, which says R4 reuses R3's path lemmas). amend-18 Z5 says "no step rule in its proof tree".
 # At the R3 export the old reader (every name of virl2_step) read R3's closure at 66, on unfold_effop and its helpers AND on
 # value encoders (unfold_capv, unfold_a_unit), while no step2_* appears in any text: those are reduce rules, fired by resource
@@ -1205,7 +1205,7 @@ if cmp -s "$H/count.py" "$F/mutant53b.py"; then say "ARM53 mutant-b NOT PLANTED"
 elif check53 "$F/mutant53b.py"; then say "ARM53 mutant-b SURVIVED (a step taken by resource is invisible)"; fail=1
 else say "ARM53 mutant-b KILLED"; fi
 
-# ARM55 (STATUS-vir 199, the 43rd head, 2026-11-08: AFTER R4/R5 exist on the arm; no verdict moves). L3M.Z5.stepInR4 prints a count
+# ARM55 (vir's queue row 199, the 43rd head, 2026-11-08: AFTER R4/R5 exist on the arm; no verdict moves). L3M.Z5.stepInR4 prints a count
 # only, and Z5's FALSIFIED clause is read by hand on the rules it counted. BESIDE: stepNames prints the distinct step rules and
 # unfolds, each with the closure rule that names it. Uses ARM53's fixture.
 check55() { o=$(r53 "$1" r4h) || return 1; l=$(printf '%s\n' "$o" | awk -F'\t' '$2=="L3M.Z5.stepNames"')
@@ -1218,7 +1218,7 @@ if cmp -s "$H/count.py" "$F/mutant55.py"; then say "ARM55 mutant NOT PLANTED"; f
 elif check55 "$F/mutant55.py"; then say "ARM55 mutant SURVIVED (the naming site is lost)"; fail=1
 else say "ARM55 mutant KILLED"; fi
 
-# ARM54 (STATUS-vir 195, the 42nd head, 2026-11-08: BEFORE R5 exists on the arm). Z6's localityCited matches virl2_* names
+# ARM54 (vir's queue row 195, the 42nd head, 2026-11-08: BEFORE R5 exists on the arm). Z6's localityCited matches virl2_* names
 # containing "local", and at 10b8ddbab no such name exists (population 0), so the row cannot fire. BESIDE: localityPop prints
 # that population, and unionStated names the virl2_* rules in R5's closure stated over st_union{ (the frame's own vocabulary),
 # so a locality lemma is at least visible to the hand read. localityCited and frameApps are unchanged.
@@ -1245,7 +1245,7 @@ if cmp -s "$H/count.py" "$F/mutant54b.py"; then say "ARM54 mutant-b NOT PLANTED"
 elif check54 "$F/mutant54b.py"; then say "ARM54 mutant-b SURVIVED (a union-stated lemma is invisible)"; fail=1
 else say "ARM54 mutant-b KILLED"; fi
 
-# ARM56 (STATUS-vir row 166; l4/DECLARATIONS-LEAN.md addendum 7): `--arm l4`, C5 of a row as the in-layer PROOF CLOSURE.
+# ARM56 (vir's queue row 166; l4/DECLARATIONS-LEAN.md addendum 7): `--arm l4`, C5 of a row as the in-layer PROOF CLOSURE.
 # Fixture K: a depth-2 private helper under par₄_rule (a one-pass closure misses it), a shared helper `go` reached by S and V
 # (counted once per side), a reference by last dotted component (Shared.go), a def reached only by V (withDefs only), one name
 # of an imported layer (l3), a comment inside a counted block, and an unrelated theorem kept out. Expectations are wc -w of the blocks.
@@ -1288,7 +1288,7 @@ sed 's/changed = True  # CLOSURE-FIXPOINT$/changed = False  # CLOSURE-FIXPOINT/'
 if cmp -s "$H/count.py" "$F/mutant56.py"; then say "ARM56 mutant NOT PLANTED"; fail=1
 elif check56 "$F/mutant56.py"; then say "ARM56 mutant SURVIVED (a depth-2 helper went unread: the closure stopped after one pass)"; fail=1
 else say "ARM56 mutant KILLED"; fi
-# ARM57 (STATUS-vir 209; amend-21 Q1-Q8 on the MetaPRL arm): `--arm metaprll4`. A row's C5 is its IN-LAYER closure, as in ARM50, over
+# ARM57 (vir's queue row 209; amend-21 Q1-Q8 on the MetaPRL arm): `--arm metaprll4`. A row's C5 is its IN-LAYER closure, as in ARM50, over
 # the roots the arm posts as VIR_L4M_ROOTS='Q3par=..;Q4S=..;Q4V=..;Q6=..;Q7=..;Q8=..'. Q5's rate is `[wf]` premise labels per RULE
 # (interactive + prim, never a rewrite): the arm's six named rules against L2's six of the same roles, the layers beside. Q1 widened at the pin to virl1/2/3.
 # Fixture: ext edits one virl3 define (Q1 defs 1), touches a framework file (Q2 beside 1), adds one prim, a `[wf]` inside a comment
@@ -1356,7 +1356,7 @@ if cmp -s "$H/count.py" "$F/mutant57c.py"; then say "ARM57 mutant-c NOT PLANTED"
 elif check57 "$F/mutant57c.py"; then say "ARM57 mutant-c SURVIVED (Q5's comparison reversed)"; fail=1
 else say "ARM57 mutant-c KILLED"; fi
 
-# ARM58 (STATUS-vir 293 (c) scored; amend-23 D5): `--arm deflate`, file-level C5 tokens of the canonical-code group (Huffman.lean +
+# ARM58 (vir's queue row 293 (c) scored; amend-23 D5): `--arm deflate`, file-level C5 tokens of the canonical-code group (Huffman.lean +
 # Kraft.lean, deflate/DECLARATIONS-DEFLATE.md "D5's file groups", fixed before the first file) against EVERY .lean of the arm.
 # Fixture D: both canonical files, two others, one of them NOT in the declared list (counted in the denominator and named BESIDE),
 # a line comment and a block comment that must not be counted. Expectations are wc -w of the stripped bodies.
@@ -1385,7 +1385,7 @@ if cmp -s "$H/count.py" "$F/mutant58.py"; then say "ARM58 mutant NOT PLANTED"; f
 elif check58 "$F/mutant58.py"; then say "ARM58 mutant SURVIVED (comments counted as tokens)"; fail=1
 else say "ARM58 mutant KILLED"; fi
 
-# ARM59 (STATUS-vir LV9; l5/DECLARATIONS-LEAN Addendum 6): `--arm lv9` reads the NEWEST l5 logs/lv9-NNN.log, refuses one without
+# ARM59 (vir's queue item LV9; l5/DECLARATIONS-LEAN Addendum 6): `--arm lv9` reads the NEWEST l5 logs/lv9-NNN.log, refuses one without
 # `saltbuild EXIT=0` or with an UNKNOWN routine, and computes removed = L2 - L5 itself, with its sign. Fixture: an OLDER green log
 # with different numbers (must not be read), the newest green log with a re-expressed mode, a lifted mode, the program totals; and a
 # second tree whose newest log is red (refused). Expectations are shell arithmetic over the fixture's own numbers.
@@ -1419,7 +1419,7 @@ if cmp -s "$H/count.py" "$F/mutant59.py"; then say "ARM59 mutant NOT PLANTED"; f
 elif check59 "$F/mutant59.py"; then say "ARM59 mutant SURVIVED (removed = L5 - L2)"; fail=1
 else say "ARM59 mutant KILLED"; fi
 
-# ARM60 (STATUS-vir 316; l5/DECLARATIONS-LEAN Addendum 7): `--arm l5`, LV4 per case (top-level arms of pres₅ and progress₅, C5 tokens
+# ARM60 (vir's queue row 316; l5/DECLARATIONS-LEAN Addendum 7): `--arm l5`, LV4 per case (top-level arms of pres₅ and progress₅, C5 tokens
 # after comment strip; a NESTED `|` stays in its arm; the fix case = the larger of appFix/appKFix ALONE) and LV2 from the newest
 # non-control audit log. Expectations are wc -w of the arm texts as built here.
 D60="$F/d60"; mkdir -p "$D60/VIRL5" "$D60/logs"
@@ -1458,7 +1458,7 @@ if cmp -s "$H/count.py" "$F/mutant60.py"; then say "ARM60 mutant NOT PLANTED"; f
 elif check60 "$F/mutant60.py"; then say "ARM60 mutant SURVIVED (a nested | read as a top-level arm)"; fail=1
 else say "ARM60 mutant KILLED"; fi
 
-# ARM61 (STATUS-vir LV5; l5/DECLARATIONS-LEAN Addendum 8): `--arm l5`, LV5 = CAST_RE hits over the thirteen declared L1′ files (comments
+# ARM61 (vir's queue item LV5; l5/DECLARATIONS-LEAN Addendum 8): `--arm l5`, LV5 = CAST_RE hits over the thirteen declared L1′ files (comments
 # stripped), the share inside pres₅/progress₅'s application arms. Fixture: hits placed by construction; a hit in a comment and three in a
 # NON-L1′ file (Logic5.lean) that must not count.
 D61="$F/d61"; mkdir -p "$D61/VIRL5"
@@ -1481,7 +1481,7 @@ if cmp -s "$H/count.py" "$F/mutant61.py"; then say "ARM61 mutant NOT PLANTED"; f
 elif check61 "$F/mutant61.py"; then say "ARM61 mutant SURVIVED (Logic5 counted as an L1′ file)"; fail=1
 else say "ARM61 mutant KILLED"; fi
 
-# ARM62 (STATUS-vir LV7; l5/DECLARATIONS-LEAN Addendum 9): `--arm l5`, LV7 = premises of each <r>R_spec naming a content variable
+# ARM62 (vir's queue item LV7; l5/DECLARATIONS-LEAN Addendum 9): `--arm l5`, LV7 = premises of each <r>R_spec naming a content variable
 # (a binder typed Int → Int). Fixture: a clean spec, a spec with ONE content premise, and a content variable that appears only in
 # RegionAt (not a premise).
 D62="$F/d62"; mkdir -p "$D62/VIRL5"
@@ -1501,7 +1501,7 @@ if cmp -s "$H/count.py" "$F/mutant62.py"; then say "ARM62 mutant NOT PLANTED"; f
 elif check62 "$F/mutant62.py"; then say "ARM62 mutant SURVIVED (content variables not recognised)"; fail=1
 else say "ARM62 mutant KILLED"; fi
 
-# ARM63 (STATUS-vir LV10; l5/DECLARATIONS-LEAN Addendum 10): `--arm lv10` reads the newest green logs/lv10-NNN.log; pairs among the
+# ARM63 (vir's queue item LV10; l5/DECLARATIONS-LEAN Addendum 10): `--arm lv10` reads the newest green logs/lv10-NNN.log; pairs among the
 # five LV7 names with equal shapes count, copyWithinR's pairs are BESIDE. Fixture: one equal pair among the five, one equal pair with
 # copyWithinR (beside), an older green log with different verdicts (not read), and a red newest log in a second tree (refused).
 D63="$F/d63"; mkdir -p "$D63/logs" "$F/d63r/logs"
@@ -1522,7 +1522,7 @@ if cmp -s "$H/count.py" "$F/mutant63.py"; then say "ARM63 mutant NOT PLANTED"; f
 elif check63 "$F/mutant63.py"; then say "ARM63 mutant SURVIVED (copyWithinR's pair counted in the verdict)"; fail=1
 else say "ARM63 mutant KILLED"; fi
 
-# ARM64 (STATUS-vir 334; l5/SCORING-METAPRL-L5.md): `--arm metaprll5 --base B --ext X CLONE`. Fixture: a git repo whose base has an L4
+# ARM64 (vir's queue row 334; l5/SCORING-METAPRL-L5.md): `--arm metaprll5 --base B --ext X CLONE`. Fixture: a git repo whose base has an L4
 # and an L2 module, and whose ext adds the L5 modules and one framework file. Every expected figure follows from the construction:
 # LV1 0 files; LV2 0 prims (one prim in a comment) and 1 framework file; LV6 4/2 against 6/6 (held); LV7 one content premise (scan),
 # FALSIFIED; LV10 fill = scan up to helper names, literals and bound names (1 duplicate), copy_self beside and distinct; LV4/LV8 0 files.
@@ -1585,7 +1585,7 @@ if cmp -s "$H/count.py" "$F/mutant64.py"; then say "ARM64 mutant NOT PLANTED"; f
 elif check64 "$F/mutant64.py"; then say "ARM64 mutant SURVIVED (shapes compared without renaming bound variables)"; fail=1
 else say "ARM64 mutant KILLED"; fi
 
-# ARM65 (STATUS-vir 403, amend-25 SU1–SU8): surfm, the surface-syntax arm's scorer. Fixture R65: base holds l1s_induction (its
+# ARM65 (vir's queue row 403, amend-25 SU1–SU8): surfm, the surface-syntax arm's scorer. Fixture R65: base holds l1s_induction (its
 # statement carries mk_bterm + bdepth: the SU2 control), and preservation/progress over tyok. X65 (clean) adds vir_l1surf: a
 # sort DEFINED with bdepth (SURFACE-E1: not in any statement, so not counted), the root with one binder case (one membership,
 # one HOAS premise) and one plain case, four safety statements derived through ONE bridge naming tyok, and the inlining as an
@@ -1664,7 +1664,7 @@ if cmp -s "$H/count.py" "$F/mutant65b.py"; then say "ARM65 mutant b NOT PLANTED"
 elif check65 "$F/mutant65b.py"; then say "ARM65 mutant b SURVIVED (membership hypotheses not classified)"; fail=1
 else say "ARM65 mutant b KILLED"; fi
 
-# ARM66 (STATUS-vir 409, errata SURFACE-E4): surfm's three reports BESIDE SU7 for §2 in the arm's own form (A). X66 (clean, on
+# ARM66 (vir's queue row 409, errata SURFACE-E4): surfm's three reports BESIDE SU7 for §2 in the arm's own form (A). X66 (clean, on
 # R65): vir_l1styp.ml DEFINES styp via tyok and states per-form rules for 14 of the 15 typable forms (e_eff left out), every binder
 # rule in HOAS form; surf_preservation's proof cites unfold_styp, so the closure holds a DEFINITIONAL bridge beside surf_bridge.
 # X66b (dirty): styp_e_let takes the token form (a_tvar), styp_e_app carries bdepth, and ssig1's file gains a tvar clause.
@@ -1722,7 +1722,7 @@ if cmp -s "$H/count.py" "$F/mutant66b.py"; then say "ARM66 mutant b NOT PLANTED"
 elif check66 "$F/mutant66b.py"; then say "ARM66 mutant b SURVIVED (a blind signature control let a 0 read MEASURED)"; fail=1
 else say "ARM66 mutant b KILLED"; fi
 
-# ARM67 (STATUS-vir 430/431, the 89th head, 2026-11-25): triple_drive.py's POPULATION is derived from tracked lakefiles, and a malformed
+# ARM67 (vir's queue rows 430/431, the 89th head, 2026-11-25): triple_drive.py's POPULATION is derived from tracked lakefiles, and a malformed
 # member is REFUSED (rc 2) before any build. Fixture R67: a git repo holding the script + build_header.py and four projects: good/
 # (well formed), nowrap/ (no logged-build.sh: compose's shape before row 428), noctl/ (no AuditControl.lean), twoctl/ (two in-file
 # controls). Every refusal must be named; with only good/ the dry run reads 1 project, 1 audit, rc 0. Mutant: the wrapper check blinded.
@@ -1752,7 +1752,7 @@ if cmp -s "$H/triple_drive.py" "$F/mutant67.py"; then say "ARM67 mutant NOT PLAN
 elif check67 "$F/mutant67.py"; then say "ARM67 mutant SURVIVED (a wrapperless project was not refused)"; fail=1
 else say "ARM67 mutant KILLED"; fi
 
-# ARM68 (STATUS-vir 433, the 89th head, 2026-11-25): k5/tools/replay_filter.py (used by k5 AND k7 logged-build.sh) must not fold an
+# ARM68 (vir's queue row 433, the 89th head, 2026-11-25): k5/tools/replay_filter.py (used by k5 AND k7 logged-build.sh) must not fold an
 # AUDIT's output into the last Replayed block. Since saltbuild 44f4f54 (desk AHM, 2026-11-25) an audit first runs `lake build` on its
 # imports, so lake's replayed warnings come straight before the `#print axioms` rows; the filter closed a block only at a lake/saltbuild
 # progress line, so drive-430 logged k5 (78 prints) and k7 (43) with ZERO rows and EXIT=0 (axiom_gate read EMPTY, rc 2). Fixture X68:
@@ -1776,7 +1776,7 @@ if cmp -s "$V68/k5/tools/replay_filter.py" "$F/mutant68.py"; then say "ARM68 mut
 elif check68 "$F/mutant68.py"; then say "ARM68 mutant SURVIVED (the old closers kept the rows)"; fail=1
 else say "ARM68 mutant KILLED"; fi
 
-# ARM69 (STATUS-vir 449; amend-28 MK4, the Lean half): `--arm vircl` reads each compiler stage's IN-LAYER proof closure. Fixture:
+# ARM69 (vir's queue row 449; amend-28 MK4, the Lean half): `--arm vircl` reads each compiler stage's IN-LAYER proof closure. Fixture:
 # S1 = s1_refines → a1 → a2 (unrelated stays out); S2 = s2_refines → b1; S3 = s3_refines → c1, which names VIRC's b1 (imported:
 # crossRefs 1, NOT followed); S3c = s3_refines_from_s2 → s3_refines → c1. Mutant: a ONE-PASS closure (a2, reached only through a1).
 R69="$F/vir69"; mkdir -p "$R69/compiler/VIRC" "$R69/s3/S3" "$R69/l1/VIRL1" "$R69/l2/VIRL2"
@@ -1798,7 +1798,7 @@ if cmp -s "$H/count.py" "$F/mutant69.py"; then say "ARM69 mutant NOT PLANTED"; f
 elif check69 "$F/mutant69.py"; then say "ARM69 mutant SURVIVED (a one-pass closure)"; fail=1
 else say "ARM69 mutant KILLED"; fi
 
-# ARM70 (STATUS-vir 450; amend-28 MK5): `--arm mk5` classifies the arm's interactive rules by the GOAL's CONCLUSION. Fixture in virc1_x
+# ARM70 (vir's queue row 450; amend-28 MK5): `--arm mk5` classifies the arm's interactive rules by the GOAL's CONCLUSION. Fixture in virc1_x
 # (a stage module): a_wf (member, wf) · b_typing ("type", wf) · c_eq (a = b in T: eq) · d_th (other) · g_wf (named wf, statement other)
 # · h_wf2 (named wf, statement other) · k_hyp (a membership in a HYPOTHESIS only: other) · e_rw (interactive_rw: beside) · a rule
 # commented out (not counted) · a wf rule in a NON-stage module (not counted). Population 7, wf 2 = 285 permille, held 1.
@@ -1826,7 +1826,7 @@ for mm in a b; do
   else say "ARM70 mutant $mm KILLED"; fi
 done
 
-# ARM71 (STATUS-vir 448; amend-28 MK4, the MetaPRL half): `--arm vircm` reads each stage's IN-LAYER proof closure over its POOL of
+# ARM71 (vir's queue row 448; amend-28 MK4, the MetaPRL half): `--arm vircm` reads each stage's IN-LAYER proof closure over its POOL of
 # module prefixes. Fixture: S1 (pool virc1_) r1 → a1 → a2, u1 stays out; S2 (pool virc1_,virc2_) r2 → a1 → a2, and reduceC admits hz
 # (virc1_'s reduce rule); S3 (pool virc3_) r3 → c1, which names virc1_'s a1 and virl2_'s lowx (crossRefs 2, NOT followed) and a1x
 # (a longer name, never a cite); S9's posted root has no derivation in its pool (RED, never a silent 0).
@@ -1882,7 +1882,7 @@ if cmp -s "$H/reproduce.sh" "$F/mutant72.sh"; then say "ARM72 mutant NOT PLANTED
 elif [ "$mu" = "2 1" ]; then say "ARM72 mutant KILLED (no trap: rc+left=$mu)"
 else say "ARM72 mutant SURVIVED (rc+left=$mu)"; fail=1; fi
 
-# ARM73 (STATUS-vir 459; the S1 refuter's MEDIUM): `--arm vircm` prints MK4.M.<stage>.replay, a receipt that EVERY pool module's replay
+# ARM73 (vir's queue row 459; the S1 refuter's MEDIUM): `--arm vircm` prints MK4.M.<stage>.replay, a receipt that EVERY pool module's replay
 # log ends on `status_all: n/n complete` with n = the module's stored derivations, counted from the fixture's .prla (one `rule` node
 # per derivation), never typed. On ARM71's fixture: S1 (virc1_a) a log whose first line is a NOSTAT 0/0 and whose LAST is n/n ⇒ HELD;
 # S2 (virc1_a + virc2_a) virc2_a's log reads 1/1 then 0/1 ⇒ RED (the last line rules); S3 (virc3_a) 0/0 only ⇒ RED; S5 (virc2_a) 3/3
@@ -1911,7 +1911,7 @@ for mm in a b; do
   else say "ARM73 mutant $mm KILLED"; fi
 done
 
-# ARM74 (STATUS-vir 461; amend-28 MK2; DECLARATIONS-MK Addendum 3): `--arm mk2 <ledger>` sums the arm's POSTED start and end per stage
+# ARM74 (vir's queue row 461; amend-28 MK2; DECLARATIONS-MK Addendum 3): `--arm mk2 <ledger>` sums the arm's POSTED start and end per stage
 # in the 8 h seat-day. Durations below are the fixture's construction, and every expected figure is derived from them, never typed.
 # Ledgers: (a) all six stages, total < 4 seat-days ⇒ HOLDS; (b) three of them ⇒ UNREACHED, bound UNDER; (c) three heavy rows reaching 4
 # ⇒ still UNREACHED (amend-28: "UNREACHED, never FALSIFIED"), bound OVER; (g) (c) plus the other three stages ⇒ FALSIFIED; (d) (a) with
@@ -1970,7 +1970,7 @@ for mm in a b c d; do
   else say "ARM74 mutant $mm KILLED"; fi
 done
 
-# ARM75 (STATUS-vir 462; amend-28 MK6; DECLARATIONS-MK Addendum 4): `--arm mk6 <tree>` reads the S3 emitter modules (VIR_MK6_PREFIXES)
+# ARM75 (vir's queue row 462; amend-28 MK6; DECLARATIONS-MK Addendum 4): `--arm mk6 <tree>` reads the S3 emitter modules (VIR_MK6_PREFIXES)
 # for any identifier with a push, pop or cmov* COMPONENT (split on `_` and camelCase, case folded), comments stripped; beside, the stage-X
 # model's declared operators (VIR_MK6_MODEL) and which of them the emitter names. Fixture: a model with MOPS + one `define`d operator and
 # a decoy `popcount_helper`; (a) an emitter naming EMIT, with a comment saying push/pop, decoys population/pushout_lemma/popcounter,
