@@ -470,3 +470,39 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   value, so the code-shape steps survive.
   - PREDICTED: red at `cmp_val` only, in its `slt` case (and its `sle` case, if Lean's bullet recovery reaches it). The eq, ult
     and ule cases and every other declaration stay green.
+
+## ADDENDUM 23 (2026-11-30, the 109th head, before any `chk` proof): the shifts' amount check, the CL count, and `shl`
+- **The run** (Addendum 17, as built): `ld rdx s0; ld rcx s1; cmp q rcx, w; jae FAULT; shl q rdx, cl; zx w`.
+- **The check as one definition.** `shGuard C w` is `cmp q rcx, imm w; jae FAULT`.
+  - `chkCode`'s three shift arms are restated through it. Each list is equal to the one at 766f987, so no instruction of S3's
+    code changes. Place3's `mopCode_er` unfolds it.
+  - The `chk` proofs go in a new module, s3/S3/SimChk.lean, which imports SimMop. `opSim_of_s3ok` moves there, and Step3
+    imports it.
+- **`shGuard_run`, proved once for the three shifts.** From any state whose rcx is a word y zero-extended at w, after 2 steps:
+  - rip is the instruction after the check when `(y[w]).toNat < w`, and `C.fault` otherwise;
+  - memory and every register are unchanged; only flags and rip move.
+  - The compare reads the RAW word y, so the invariant is used here: `canon_toNat` gives `y.toNat = (y[w]).toNat`.
+  - `.ae` after `cmp` is `cc_ae_sub`, the negation of `cc_b_sub` (x86lean's `subCF`).
+  - The jump needs `canonical C.fault`. `OpSim` does not change. `opSim_shl` takes `canonical C.fault = true` as a hypothesis,
+    and `opSim_of_s3ok` gains it as a parameter. Its one caller, Step3's `mop` case, passes `canon_of_codeAt E E.fault`, as
+    Sim3's load check does.
+  - No root's statement text changes (MI4). The nine accepted proofs are not edited.
+- **The CL count.** x86lean has shift equations for an imm8 count only (`step_shift_reg_zero`/`_nonzero`). It has none for CL.
+  Its `step` reads CL as `(getReg .b rcx).setWidth 8` and is otherwise the imm8 arm (X86/Semantics.lean, the `.shift` case).
+  - S3 states one reduction, `step_shift_cl`: the CL form's step equals the imm8 form's step with that byte as the count. It is
+    proved by unfolding `step`; the shift semantics is not re-proved.
+  - From it, `stepP_shift_cl` gives the register, memory, stopped and rip of one step for each kind, through `shW k`
+    (`<<<`, `>>>`, `sshiftRight`). It is split on a zero masked count, because an amount of 0 is legal here, so both of
+    x86lean's branches are used. In the zero branch the register is written with its own value.
+  - On the not-taken branch y < w ≤ 64, so the count's byte is y and the mod-64 mask never acts (`cl_count`).
+- **The value.** `zx_shl`: `zxW w (x <<< k) = rep ((x[w]) <<< k)`, on ANY word x and any k, bit by bit.
+- **`s3ok` grows one operator at a time.** `.chk .shl _` becomes true in the same commit as its proof. The other twelve `chk`
+  operators stay false, refused by `needMop` as before.
+- **The mutant, predicted before it is built.** `mutants/Lower3-shlja.lean`: `shGuard`'s `jae` becomes `ja`, so an amount equal
+  to w is shifted instead of faulting. No instruction's size changes (a jcc is 6 bytes whatever its condition).
+  - The proofs read the check only through `shGuard`, so no code-shape step sees the condition.
+  - PREDICTED: red at `shGuard_run` only, in a single stage, at its rip equation, where the jump's condition is rewritten by
+    `cc_ae_sub` and the condition is now `.a`. The claim is false there at y = w.
+  - `opSim_shl`, `opSim_of_s3ok` and everything downstream use `shGuard_run` as a black box, so they stay green.
+- **What would show this wrong:** a root whose statement text changed; an emitted list that differs from 766f987's; a CL equation
+  that re-proves x86lean's shift semantics instead of reducing to it; `shl` accepted without the check's fault branch proved.
