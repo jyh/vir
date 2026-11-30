@@ -625,3 +625,22 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
     - PREDICTED: red at `opSim_subNuw`'s value equation only, one stage.
 - **What would show this wrong:** a value lemma stated at one width; `nuwFit` accepted with its count read off the code by `rfl`
   rather than through a lemma; an `addNuw` case at w = 64 that needs a `zx`.
+
+## ADDENDUM 28 (2026-11-30, the 109th head, before any `mulNuw` proof): `mulNuw`
+- **w < 64**: `ldDC; imul q rdx, rcx; nuwFit`.
+  - The step is SimMop's `stepP_imul_rr` (rdx := the low 64 bits of x · y), then `nuwFit_run` (Addendum 27).
+  - On zero-extended operands below 2^32, the product is below 2^64 and does not wrap (core's `toNat_mul_of_lt`).
+  - `rep_mul_nowrap`: when a.toNat · b.toNat < 2^w, `rep a * rep b = rep (a * b)`.
+- **w = 64**: `ldAC; mul q rcx; jo FAULT; mov q rdx, rax`.
+  - **The multiply step.** x86lean has no success equation for the one-operand `mul`. S3 states `stepP_mul_q` by unfolding
+    `step`: rax := the low half of x.toNat · y.toNat, rdx := the high half, OF := (high half ≠ 0) (x86lean's `mulPair`,
+    `mulOverflow`, `mulFlags`). It draws four oracle bits; registers, memory, rip, stopped and `Cc.eval .o` are stated.
+  - `mul_hi_zero`: the high half's word is 0 exactly when the product is below 2^64. So `jo` is taken exactly at §3's fault,
+    and with no fault the low half is the word `x * y`.
+  - `jo` is `stepP_jccA` on that flag.
+- `s3ok` accepts `.chk .mulNuw _`.
+- **The mutant, predicted before it is built.** `mutants/SimChk-mulnuwnocanon.lean`: `opSim_mulNuw`'s w < 64 value fact closed
+  by `rfl`, without the invariant.
+  - PREDICTED: red at `opSim_mulNuw` only, one stage, at its w < 64 value equation.
+- **What would show this wrong:** a `mul` equation that does not reduce to x86lean's `step`; `mulNuw` at w = 64 accepted
+  without the `jo` branch; a w < 64 product claimed not to wrap without the invariant.
