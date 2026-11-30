@@ -9,7 +9,7 @@ Artifacts the LEAN arm leaves (lean/ in this tree, built only by ../saltbuild.sh
   out/axioms.txt    `#print axioms` output                                      -> C4
   VIR/**/*.lean     sources: theorems named aux_* are AUX RULES                 -> C3, C5
   logs/*.log        saltbuild logs, one per invocation (carry `saltbuild EXIT=`) -> C6
-The METAPRL arm's artifact names are fixed with mojave (STATUS-vir row 6); until then only C5 is read (*.ml / *.mli).
+The METAPRL arm's artifact names are fixed with mojave (vir's queue row 6); until then only C5 is read (*.ml / *.mli).
 C2 has no extractor on either side until mojave's census label is known: it prints UNMEASURED, never 0.
 """
 import argparse, datetime, os, re, subprocess, sys
@@ -222,7 +222,7 @@ FORM_UNFOLD_RE = re.compile(r'(?<![A-Za-z0-9_])unfold_(read_u32|vguard|guard|adv
 
 def metaprl(d, sfx=''):
     """d = the arm's root holding vir-metaprl/ (theory) and vir-arm-tools/ (scripts, driver runs).
-    The extractor names were agreed with mojave @[bus] (STATUS-vir row 6)."""
+    The extractor names were agreed with mojave @[bus] (vir's queue row 6)."""
     th = os.path.join(d, 'vir-metaprl', 'theories', 'vir', 'vir' + sfx + '.ml')
     tools = os.path.join(d, 'vir-arm-tools')
     if not os.path.isfile(th):
@@ -358,7 +358,7 @@ CC_LAYERS = {'layer0': ('AsWritten', 'Repaired'), 'layer1': ('Steps', 'Paths'), 
 
 
 def compiler(repo, sha, compose, compose_sha=None):
-    """STATUS-vir row 40 (exploratory, POST-PROOF, no prediction): the compiler application's proof size.
+    """vir's queue row 40 (exploratory, POST-PROOF, no prediction): the compiler application's proof size.
     repo = paris's spike, read AT `sha` by `git show` (the working tree moves); compose = vir's compose/ dir.
     Layers: layer0 the programs + concrete controls, layer1 per-address steps + exit paths, layer2 the
     abstraction bridge + the refinement. Units are C5's: non-blank lines (C5) and whitespace tokens (C5tok)."""
@@ -437,7 +437,7 @@ def leanbp(d):
     return rows
 
 
-# amend-10 (B′, the MetaPRL arm; STATUS-vir row 64). Read from a vir-metaprl checkout at mojave's PUBLIC B′ sha, whose
+# amend-10 (B′, the MetaPRL arm; vir's queue row 64). Read from a vir-metaprl checkout at mojave's PUBLIC B′ sha, whose
 # tools snapshot is theories/vir/vir-arm-tools. EXPLORATORY by amend-10 on the MetaPRL side; rows per program.
 # Rule boxes and primitive steps come from MetaPRL's status_all, which no file in the snapshot records: they stay Q.
 BPM = {'1': ('vir', 'router_fuse'), '2': ('vir2', 'router2_fuse'), '3': ('vir3', 'route_acl_safe')}
@@ -530,7 +530,7 @@ def metaprlbp(d):
     return rows
 
 
-# amend-11 (the VIR PROGRAM, STATUS-vir row 76). d = virp. Rows P.*: V1 (C4vir), V2a (binder lemmas by D1's frozen
+# amend-11 (the VIR PROGRAM, vir's queue row 76). d = virp. Rows P.*: V1 (C4vir), V2a (binder lemmas by D1's frozen
 # operator list), the `ins` lemmas reported BESIDE V2a (not on the list), V6 (fixpoints), the audit and C6.
 P_OPS = ('subst', 'shift', 'rename')     # D1; `lift`/`weaken` join only if VIRP DEFINES one (def/abbrev), never a theorem name
 
@@ -584,7 +584,7 @@ def leanp(d, sub='VIRP', tag='P'):
     rows.append((tag + '.C6', sum(len(re.findall(r'^saltbuild EXIT=\d+', read(p), re.M)) for p in logs), 'MEASURED'))
     return rows
 
-# amend-13 (layer L1, STATUS-vir row 94). d = l1. The leanp rows on VIRL1/ (W1 = L1.C4vir, W2a = L1.binder, W6 = L1.fix and
+# amend-13 (layer L1, vir's queue row 94). d = l1. The leanp rows on VIRL1/ (W1 = L1.C4vir, W2a = L1.binder, W6 = L1.fix and
 # the audit), plus W6's LEASTNESS uses (the fixpoint's approximation characterisation or its least-prefixed-point rule), W6b's
 # continuity theorems (a statement mentioning ωScottContinuous), and the mutants: a mutant log counts RED only if its LAST
 # `saltbuild EXIT=N` line has N != 0. A mutant log with no EXIT line is UNREAD, never red.
@@ -612,7 +612,7 @@ def leanl1(d):
     return rows
 
 
-# amend-16 (layer L2, STATUS-vir rows 105-106). d = l2. The leanp rows on VIRL2/ (Y1 = L2.C4vir, Y8 = L2.fix and the audit),
+# amend-16 (layer L2, vir's queue rows 105-106). d = l2. The leanp rows on VIRL2/ (Y1 = L2.C4vir, Y8 = L2.fix and the audit),
 # plus: Y4, the frame rule's explicit binder groups (`theorem frame`'s statement; the rule's own two are R and the triple, so
 # a side condition is any third group); Y3, the ⊢₂ family in the frame theorem's TRANSITIVE closure, read from the newest
 # logs/closure-NNN.log (l2/Closure.lean), REFUSED (row Y3.control = 0) unless the PROOF control's line reads typing2 > 0 in the
@@ -748,7 +748,7 @@ def leanl2(d):
     names = set(re.findall(r'^(?:theorem|lemma)\s+(\S+)', text, re.M))
     rows.append(('L2.Y6.theorems', sum(1 for n in Y6_NAMES if n in names), 'MEASURED:of%d' % len(Y6_NAMES)))
     rows.append(('L2.continuity', sum(1 for b in thms if re.search(r'ωScottContinuous', p_statement(b))), 'MEASURED'))
-    # amend-16 Y5 (STATUS-vir row 124; selftest ARM36): the two theorems by name; fuel tokens in THEIR statements (Y5 is
+    # amend-16 Y5 (vir's queue row 124; selftest ARM36): the two theorems by name; fuel tokens in THEIR statements (Y5 is
     # FALSIFIED if it cannot be stated without fuel); bound premises inside the ⊢₂ inductives (FALSIFIED under (ii) if ⊢₂
     # needs one; each block cut at its namespace's `end`). Y7 (EXPLORATORY): the C5 size of the nine route files.
     y5 = {}
@@ -771,7 +771,7 @@ def leanl2(d):
     return rows
 
 
-# amend-11 V3 (STATUS-vir row 87): how many of the CENTRAL DEFINITIONS one commit EDITS, as opposed to adds beside them.
+# amend-11 V3 (vir's queue row 87): how many of the CENTRAL DEFINITIONS one commit EDITS, as opposed to adds beside them.
 # Lean names fixed by amend-11 (term syntax, step relation, typing relation, denotation). A definition is EDITED iff its
 # declaration block exists at BOTH shas and its text differs. A block that only exists at `ext` is an ADDITION, and it is
 # reported beside the count, never in it. The MetaPRL extractor is owed when the arm's file and declaration names are posted.
@@ -867,7 +867,7 @@ def v3l1(repo, base, ext, prefix):
             ('W3.added', len(added), 'BESIDE'), ('W3.otherEdited', len(other), 'BESIDE')]
 
 
-# layer L1, the MetaPRL side (STATUS-vir row 99; amend-13 W1, amend-14's file rule). Read from a vir-metaprl checkout at the
+# layer L1, the MetaPRL side (vir's queue row 99; amend-13 W1, amend-14's file rule). Read from a vir-metaprl checkout at the
 # arm's sha (FINDINGS M-F6: at or after EVERY soundness repair, by ancestry; M-F5's e0f16ac71 alone is not enough). W1 = prims in virl1_* theories ALONE; itt_bar* is the
 # PARTIALITY THEORY column (NOT-AT-PIN), printed beside and never summed into W1. Groundedness comes from MetaPRL's check_all,
 # which no file records: it stays the arm's QUOTED figure.
@@ -971,7 +971,7 @@ def metaprll1_binders(root):
     return tot, rev, sub, per
 
 
-# W3 on L1, MetaPRL (ARM33; STATUS-vir row 98). The category map is the MetaPRL arm's OWN declaration (bus 2026-11-03 06:38,
+# W3 on L1, MetaPRL (ARM33; vir's queue row 98). The category map is the MetaPRL arm's OWN declaration (bus 2026-11-03 06:38,
 # before any extension commit): by declaration, never by file alone. A central item is a define/declare in the files below,
 # keyed by the TERM it defines; the Σ instance and the K programs are not central. The arm's stated alternative (interp, pty,
 # pty1 as central, which it says reads W3 (i) as 2) is printed beside as W3M.categories.altCentral.
@@ -1063,14 +1063,14 @@ def metaprll1_floor(repo):
             ('L1M.frameworkEdits', len(fe), 'BESIDE:' + (','.join(fe) or '-'))]
 
 
-# W8 at L2 (amend-13 W8, amend-16 Y2 draft; STATUS-vir row 104): how many L1 DEFINITIONS (def / inductive / structure /
+# W8 at L2 (amend-13 W8, amend-16 Y2 draft; vir's queue row 104): how many L1 DEFINITIONS (def / inductive / structure /
 # instance / abbrev, any modifier) differ between the arm's L1-closed sha (base) and its L2-closed sha (ext), over the files
 # under prefix that exist at BASE. A vanished definition is an edit. A theorem edit is printed BESIDE, never in W8. New files
 # are L2's own and are counted beside.
 ISTHM = re.compile(r'(?:@\[[^\]]*\]\s*)?' + MODS + r'(?:theorem|lemma)\b')
 
 
-# amend-19 on the MetaPRL arm (ARM40; STATUS-vir row 136). DIR is a clone of the arm's vir-l1 tree; --base the L1-closed sha,
+# amend-19 on the MetaPRL arm (ARM40; vir's queue row 136). DIR is a clone of the arm's vir-l1 tree; --base the L1-closed sha,
 # --ext the sha the arm named for its rule. Everything is read from git objects at those two shas.
 # A .prla is a hash-consed term DAG (P params · O ops · T terms · B bterms; N lines name each local op). A stored proof step is
 # Summary!ext_rule[text]{status; goal; subgoals; extras} (MetaPRL tactics/proof/proof_term_boot.ml, HeadRule): the
@@ -1245,7 +1245,7 @@ def mpl_refs(n, text, names):
     return {m for m in names if m != n and re.search(r"(?<![A-Za-z0-9_'])%s(?![A-Za-z0-9_'])" % re.escape(m), text)}  # REFS
 
 
-# The MetaPRL L2 column (ARM41; STATUS-vir rows 122/134). DIR is a clone of the arm's tree, --base its L1-closed sha
+# The MetaPRL L2 column (ARM41; vir's queue rows 122/134). DIR is a clone of the arm's tree, --base its L1-closed sha
 # (ec912bd80), --ext the sha it names when it posts L2 CLOSED. Its DECLARATIONS-L2-METAPRL D0 fixes the reading: every L2
 # module is `virl2_*`, ⊢₂ lives in `virl2_typing`, the frame rule is `triple_frame` (D6), and partiality's framework file
 # `itt_bar_list` sits beside Y1 (its D1), never in it.
@@ -1311,7 +1311,7 @@ def metaprll2(repo, base, ext):
                     else:
                         dedit += 1
     newl1 = sorted(os.path.basename(p) for p in le - lb if os.path.basename(p).startswith('virl1_') and p.endswith('.ml'))
-    # TRUSTED BASE (STATUS-vir 145): the prims L2 RESTS ON are those of every non-virl theories/vir module in the `extends`
+    # TRUSTED BASE (vir's queue row 145): the prims L2 RESTS ON are those of every non-virl theories/vir module in the `extends`
     # closure of the virl2_* modules (.ml and .mli), CHANGED OR NOT since base. A file unchanged since L1 but newly in L2's
     # ancestry (Itt_bar_bset via CONS clause 3 (ii)) is invisible to the added-or-changed row above.
     def ext_of(p):
@@ -1343,7 +1343,7 @@ def metaprll2(repo, base, ext):
                 k = b[:-5] + ':' + n
                 R[k] = v; mod[k] = b[:-5]; byname.setdefault(n, set()).add(k)
     names = set(byname)
-    # the reference graph, read ONCE (STATUS-vir 153: per-rule regex over every name took ~55 min on 934 rules). A name made
+    # the reference graph, read ONCE (vir's queue row 153: per-rule regex over every name took ~55 min on 934 rules). A name made
     # only of identifier characters is found as a whole token, which is what mpl_refs' boundary regex means; any other name
     # keeps the regex.
     plain = {m for m in names if re.fullmatch(r"[A-Za-z0-9_']+", m)}
@@ -1385,10 +1385,10 @@ def metaprll2(repo, base, ext):
              ('L2M.Y3.termControl', tctrl, 'BESIDE:non-typing rules whose statement names a typing term (0 = nothing outside %s consumes it yet)' % L2M_TYPING),
              ('L2M.Y3.limit', 0, 'LIMIT:a typing rule applied by resolution whose name and judgement appear in no closure statement or text is invisible to both axes'),
              ('L2M.Y4.framePremises', stmt.count('-->'), 'MEASURED:premises of %s as stated' % L2M_FRAME if stmt else 'EMPTY')]
-    # GRAMMAR CARVING (STATUS-vir 151, mojave's D8): the cost of carving grammar terms out of raw HOAS BTerm. Its predicates
+    # GRAMMAR CARVING (vir's queue row 151, mojave's D8): the cost of carving grammar terms out of raw HOAS BTerm. Its predicates
     # are what D8 names, read by CONTENT: a rule counts iff its STATEMENT names one (the definitions, their rewrites and wf
     # rules, preservation, and any motive or hypothesis that carries one). Counted in Y5's C5 too; this line is the beside.
-    # SCOPING (STATUS-vir 155, mojave's D9) is the same reading over L2M_SCOPE, on its OWN sub-line so the scoping cost is
+    # SCOPING (vir's queue row 155, mojave's D9) is the same reading over L2M_SCOPE, on its OWN sub-line so the scoping cost is
     # never read as grammar cost; a rule naming both is in both lines and named once more on carvingOverlap.
     def carve(names, pre, what):
         defs = sum(len(re.findall(r"^define\s+unfold_(?:%s)\b" % '|'.join(names), show(ext, p), re.M)) for p in l2)
@@ -1399,7 +1399,7 @@ def metaprll2(repo, base, ext):
                     (pre + 'C5tok', sum(R[k][1] for k in rs if k in R), ('BESIDE:stored-proof tokens of those rules (%d of %d stored)' % (len([k for k in rs if k in R]), len(rs))) if defs else 'EMPTY')]
     cv, crow = carve(L2M_CARVE, 'L2M.Y5.carving', 'carving')
     sv, srow = carve(L2M_SCOPE, 'L2M.Y5.scoping', 'scoping')
-    # INDEX FAULT (STATUS-vir 170, mojave's D10): is_ifault as departed toward OBJECT-L2 §2 (a let stuck at its head's index
+    # INDEX FAULT (vir's queue row 170, mojave's D10): is_ifault as departed toward OBJECT-L2 §2 (a let stuck at its head's index
     # fault is an index fault). Its own sub-line, the same reading; counted in Y5's C5 too, since it is part of triple_i.
     _, irow = carve(L2M_IFAULT, 'L2M.Y5.ifault', 'index-fault')
     ov = sorted(set(cv) & set(sv))
@@ -1412,7 +1412,7 @@ def metaprll2(repo, base, ext):
     return rows
 
 
-# The MetaPRL L3 column (amend-18 Z1-Z9; STATUS-vir 185). DIR is a clone of the arm's tree, --base its L2-closed sha (E3: the
+# The MetaPRL L3 column (amend-18 Z1-Z9; vir's queue row 185). DIR is a clone of the arm's tree, --base its L2-closed sha (E3: the
 # sha it named before its first virl3_* file), --ext the L3 sha it names. Its DECLARATIONS-L3-METAPRL fix the reading: every L3
 # module is `virl3_*` (E1), no virl1_/virl2_ file is edited (Z1), the programs are `define`s in virl3_prog (E2), R2/R3 in
 # virl3_eq, R4/R5/R8 in virl3_tri, R6 in virl3_run (planned; a split module is still virl3_*). A ROW's ROOTS are the rule names
@@ -1426,18 +1426,18 @@ def metaprll2(repo, base, ext):
 L3M_STEP, L3M_FRAME = 'virl2_step', 'triple_frame'
 L3M_TRIPLE = ('virl2_triple', 'virl2_rules')
 L3M_RES_RE = re.compile(r'(?<![A-Za-z0-9_])reduce[CT](?![A-Za-z0-9_])')
-# Addendum (STATUS-vir 194, the 42nd head, 2026-11-08: AFTER R1/R2/R3/R7 exist on the arm, BEFORE R4 does; written after reading
+# Addendum (vir's queue row 194, the 42nd head, 2026-11-08: AFTER R1/R2/R3/R7 exist on the arm, BEFORE R4 does; written after reading
 # lines 1-20 of the arm's R4 plan). amend-18 Z5: "no step rule in its proof tree". Z5's primary counts step rules (step2_*) and
 # the step's unfolds. A value encoder of the same module (unfold_capv) is not a step rule; the old reading stays BESIDE as
 # allNames. step2_* are reduce rules, fired by resource and named by no text, so stepStated (rules in the closure stated over
 # the step) is reported BESIDE: it is the only reading that sees a step taken that way.
 L3M_STEP_RULE_RE = re.compile(r'^(?:step2_\w+|unfold_(?:l2step|l2iter|l2run|reach|effop))$')
 L3M_STEP_STMT_RE = re.compile(r'(?<![A-Za-z0-9_])(l2step|l2iter|reach)\{')
-# Addendum (STATUS-vir 195, the 42nd head, 2026-11-08, before R5 exists on the arm): Z6's localityCited can match only virl2_*
+# Addendum (vir's queue row 195, the 42nd head, 2026-11-08, before R5 exists on the arm): Z6's localityCited can match only virl2_*
 # names containing "local", and at 10b8ddbab there are none. localityPop prints that population; unionStated (BESIDE) names the
 # virl2_* rules in R5's closure stated over st_union{, the frame's vocabulary, for the hand read.
 L3M_UNION_STMT_RE = re.compile(r'(?<![A-Za-z0-9_])st_union\{')
-# Addendum (STATUS-vir 187, the 40th head, 2026-11-07: AFTER R1/R2/R7 exist on the arm, BEFORE R3-R6/R8; found at the R2 dry
+# Addendum (vir's queue row 187, the 40th head, 2026-11-07: AFTER R1/R2/R7 exist on the arm, BEFORE R3-R6/R8; found at the R2 dry
 # read at d0a445140). (a) Z3's "cites a triple" is a cited L2 rule whose STATEMENT mentions triple{ or triple_i{ -- the Lean
 # reading counts `Triple` itself, never a module. The module reading (a rule of virl2_triple/virl2_rules) stays BESIDE:
 # those modules also hold iteration and wf lemmas (iter2_succ, retv0_wf, bterm0_bterm), and it read R2 at 10 on four
@@ -1540,7 +1540,7 @@ def metaprll3(repo, base, ext):
                  ('L3M.%s.C5tokIntro' % r, sum(R[k][1] for k in clos(rr[r], True)), 'BESIDE:the closure plus every virl3_* {| intro |} rule when a closure text invokes autoT/dT (%d intro rules in the layer; an upper bound)' % len(intro_rw)),
                  ('L3M.%s.rootTok' % r, sum(R[k][1] for n in rr[r] for k in byname[n]), 'BESIDE:roots only'),
                  ('L3M.%s.rootSteps' % r, sum(R[k][0] for n in rr[r] for k in byname[n]), 'BESIDE:refine steps of the roots\' own derivations')]
-    # Frozen rows (STATUS-vir 189, the 41st head, 2026-11-08): VIR_L3M_FROZEN='R7=<sha>;...' asserts a row's roots were not
+    # Frozen rows (vir's queue row 189, the 41st head, 2026-11-08): VIR_L3M_FROZEN='R7=<sha>;...' asserts a row's roots were not
     # touched after <sha> (the arm's declared read of Lean files, RESULTS-8 MetaPRL frame, BLINDNESS). frozenSame = 1 iff every
     # root's .ml statement and stored derivation at ext equal those at <sha>. A closure rule absent at <sha> is not an edit: a
     # reduce/intro use admits later rules, and those are read in the row's C5.
@@ -1625,7 +1625,7 @@ def metaprll3(repo, base, ext):
     return rows
 
 
-# The SLang arm (STATUS-vir 147; amend-20 SL1-SL8, amend-22 D1-D4). DIR is a clone of the MetaPRL arm's tree, --base the sha
+# The SLang arm (vir's queue row 147; amend-20 SL1-SL8, amend-22 D1-D4). DIR is a clone of the MetaPRL arm's tree, --base the sha
 # it names as its pre-SLang tip, --ext the sha it names when SLang lands. Stages are read from the ARTIFACT: the FRAMEWORK
 # stage is every new module that defines `SLang`, the L1 stage every new module that defines `L1SLang` or `ssig1`
 # (VIR_SLANG_FW / VIR_SLANG_L1, comma-separated module names, override when the arm declares other names). SL4's root is the
@@ -1676,7 +1676,7 @@ def slangm(repo, base, ext):
     fwm = env('VIR_SLANG_FW') or [mod(p) for p in newml if defs(p) & set(SLM_FW_DEFS)]
     l1m = env('VIR_SLANG_L1') or [mod(p) for p in newml if defs(p) & set(SLM_L1_DEFS) and mod(p) not in fwm]
     src = 'DECLARED' if env('VIR_SLANG_FW') or env('VIR_SLANG_L1') else 'MEASURED'
-    # the SL6 stage (STATUS-vir 182, ARM49): a NEW module, neither fw nor l1, holding the statement of a VIR_SLANG_SL6 rule. Its
+    # the SL6 stage (vir's queue row 182, ARM49): a NEW module, neither fw nor l1, holding the statement of a VIR_SLANG_SL6 rule. Its
     # rules count for SL6's slots and get their own SL8 line; they never enter SL5 (amend-20 SL5(a) prices the per-form rule and
     # what is under it, and SL6 is a check ON that stage). Declared before the arm's SL6 landed (mojave 14:13, vir_l1sl6).
     sl6 = env('VIR_SLANG_SL6')
@@ -1779,7 +1779,7 @@ def slangm(repo, base, ext):
              ('SLM.extras.C5tok', sum(R[n][3] for n in R), 'BESIDE:stale subtrees, NOT the proof'),
              ('SLM.SL7.setType', 0, 'Q:reported only if the arm states the rule over set types'),
              ('SLM.D4.tacticLine', 0, 'Q:the arm\'s ledger line for tactic building, NEVER folded into C5')]
-    # SL6 (STATUS-vir 181, ARM48): VIR_SLANG_SL6 = six rule names, slots type-fwd, type-bwd, atom-fwd, atom-bwd, expr-fwd,
+    # SL6 (vir's queue row 181, ARM48): VIR_SLANG_SL6 = six rule names, slots type-fwd, type-bwd, atom-fwd, atom-bwd, expr-fwd,
     # expr-bwd. A slot counts only with a STORED derivation in an L1-stage module AND a statement naming L1SLang and the slot's
     # recogniser. The sort arguments (the arm's map, D-S2) are printed BESIDE for the hand read; direction is read by hand too.
     if not sl6:
@@ -1809,7 +1809,7 @@ def slangm(repo, base, ext):
     return rows
 
 
-# The surface-syntax arm (OBJECT-SURFACE-L1, PREDICTIONS-amend-25 SU1–SU8; STATUS-vir 403). DIR is a clone of the MetaPRL arm's
+# The surface-syntax arm (OBJECT-SURFACE-L1, PREDICTIONS-amend-25 SU1–SU8; vir's queue row 403). DIR is a clone of the MetaPRL arm's
 # tree, --base its L5-closed sha (2d9a6c7f0, the object's base), --ext the sha it names when it posts the surface work. The arm
 # NAMES its rules, by env (the object fixes the targets, not the names): VIR_SURF_ROOT (§1's rule), VIR_SURF_SAFETY (§2's four,
 # comma-separated, order preservation,progress,safety,determinism), VIR_SURF_INLINE (§3's rule). Unset ⇒ that row is Q, never 0.
@@ -2052,7 +2052,7 @@ def w8(repo, base, ext, prefix):
             ('W8.newFiles', len([p for p in new if p not in old]), 'BESIDE')]
 
 
-# amend-21 Q3/Q4/Q7 on the Lean L4 arm (STATUS-vir row 166; l4/DECLARATIONS-LEAN.md addendum 7; selftest ARM56). DIR is the L4
+# amend-21 Q3/Q4/Q7 on the Lean L4 arm (vir's queue row 166; l4/DECLARATIONS-LEAN.md addendum 7; selftest ARM56). DIR is the L4
 # project (l4/); its siblings ../l1 ../l2 ../l3 are the imported layers. C5 of a row = the in-layer PROOF CLOSURE: theorem/lemma
 # blocks reachable by name from the roots, to a fixed point, each counted once; names of an imported layer are not followed.
 L4_DECL_RE = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|partial|unsafe)\s+)*'
@@ -2168,7 +2168,7 @@ def leanl4(d):
     return rows
 
 
-# amend-28 MK4, the LEAN half (STATUS-vir 449; selftest ARM69; compiler/DECLARATIONS-MK.md). The compiler's stage theorems' IN-LAYER
+# amend-28 MK4, the LEAN half (vir's queue row 449; selftest ARM69; compiler/DECLARATIONS-MK.md). The compiler's stage theorems' IN-LAYER
 # PROOF CLOSURE, l4/DECLARATIONS-LEAN Addendum 7's measure (l4_row): S1 = s1_refines and S2 = s2_refines over compiler/VIRC (S1's
 # closure never follows into S2 by construction: s1_refines names no S2 constant); S3 = s3_refines over s3/S3, with VIRC and lower
 # layers IMPORTED (named in crossRefs, not followed). BESIDE S3: s3_refines_from_s2 (the composed form). DIR is the vir repo root.
@@ -2190,7 +2190,7 @@ def vircl(d):
     return rows
 
 
-# amend-28 MK5 (STATUS-vir 450; selftest ARM70; compiler/DECLARATIONS-MK.md): the share of the MetaPRL arm's interactive rules that are
+# amend-28 MK5 (vir's queue row 450; selftest ARM70; compiler/DECLARATIONS-MK.md): the share of the MetaPRL arm's interactive rules that are
 # WELL-FORMEDNESS or TYPING obligations, classified by the GOAL's CONCLUSION (the text after the rule's LAST `>-`), never by name or
 # module (the 11-07 lesson). wf = a membership `X in T` with no `=` before its `in`, or a `type`/`Type` judgement. An equality
 # `a = b in T` is printed as eq (not wf). interactive_rw is printed beside, never in the population. DIR holds theories/vir;
@@ -2248,7 +2248,7 @@ def mk5(d):
     return rows
 
 
-# amend-28 MK2 (STATUS-vir 461; selftest ARM74; compiler/DECLARATIONS-MK.md Addendum 3). TIME: the arm's POSTED start and end per stage,
+# amend-28 MK2 (vir's queue row 461; selftest ARM74; compiler/DECLARATIONS-MK.md Addendum 3). TIME: the arm's POSTED start and end per stage,
 # summed, in the price brief's seat-day of 8 h (Addendum 2). LEDGER is a TSV, one row per stage:
 #   stage <TAB> posted start <TAB> posted end <TAB> source [<TAB> start sha <TAB> end sha]
 # stage is one of X, X', S1, S2, S3, driver (X′ is read as X'). Each time is ISO 8601 WITH its offset ('Z' or ±HH:MM); a naive time has
@@ -2339,7 +2339,7 @@ def mk2(ledger):
     return rows
 
 
-# amend-28 MK6 (STATUS-vir 462; selftest ARM75; compiler/DECLARATIONS-MK.md Addendum 4). INSTRUCTION SET: the arm's S3 emits no push, pop
+# amend-28 MK6 (vir's queue row 462; selftest ARM75; compiler/DECLARATIONS-MK.md Addendum 4). INSTRUCTION SET: the arm's S3 emits no push, pop
 # or cmov. DIR holds theories/vir at the scored sha; VIR_MK6_PREFIXES = the S3 emitter modules' filename prefixes (Addendum 2: virc3_).
 # PRIMARY: every identifier in those modules' text, comments stripped, whose COMPONENTS (split on `_` and camelCase, case folded) include
 # push or pop, or one starting cmov. FALSIFIED if any; HOLDS if none; UNREACHED with no such module. BESIDE: VIR_MK6_MODEL (files or dirs
@@ -2385,7 +2385,7 @@ def mk6(d):
              'from encoded bytes is not seen; the model\'s operators are printed so a misparse is visible')]
 
 
-# amend-28 MK4, the MetaPRL HALF (STATUS-vir 448; selftest ARM71; compiler/DECLARATIONS-MK.md Addendum 1). The arm's stage roots' IN-LAYER
+# amend-28 MK4, the MetaPRL HALF (vir's queue row 448; selftest ARM71; compiler/DECLARATIONS-MK.md Addendum 1). The arm's stage roots' IN-LAYER
 # PROOF CLOSURE in C5 tokens, metaprll4's reading (ARM57) over a working tree: a row's closure = its posted roots + every rule of the
 # stage's POOL that a closure text names as a whole identifier (fixpoint) + every pool `{| reduce |}` rule when a text invokes reduceC/T.
 # The POOL is the Lean half's parallel: S1/S2 share VIRC there, S3 imports it. VIR_MK4M_POOLS='S1=virc1_;S2=virc1_,virc2_;S3=virc3_'
@@ -2447,7 +2447,7 @@ def vircm(d):
     return rows
 
 
-# STATUS-vir 459 (selftest ARM73): the replay receipt beside a stage's closure (the S1 refuter's MEDIUM: no replay outside the working tree
+# vir's queue row 459 (selftest ARM73): the replay receipt beside a stage's closure (the S1 refuter's MEDIUM: no replay outside the working tree
 # that wrote the archive). VIR_MK4M_REPLAY='S1=virc1_anf:LOG,virc1_lem:LOG,...' maps EVERY pool module to a replay log; a module HOLDS when
 # the log's LAST `status_all: a/b complete` line has a == b == the module's stored derivations in its .prla (derived from the artifact,
 # never typed); a NOSTAT session's 0/0 fails it, since every pool module holds >= 1 derivation. Unset ⇒ UNREPLAYED (the count stands, unreceipted). LIMIT printed with the verdict.
@@ -2499,7 +2499,7 @@ def vircm_replay(st, mods, R, mod):
                (':BESIDE read item by item (no summary line):' + ','.join(rawm)) if rawm else '', lim))
 
 
-# amend-23 D5 on the DEFLATE arm (STATUS-vir 293 (c); selftest ARM58). DIR is deflate/ (it holds VIRDeflate/). FILE-LEVEL C5 tokens, as
+# amend-23 D5 on the DEFLATE arm (vir's queue row 293 (c); selftest ARM58). DIR is deflate/ (it holds VIRDeflate/). FILE-LEVEL C5 tokens, as
 # L4's syntax-copy row: comments stripped, whitespace-split. The canonical-code group is the one deflate/DECLARATIONS-DEFLATE.md fixed
 # before the arm's first file (Huffman.lean + Kraft.lean, "any later lemma about canonical codes goes in one of these two files"); the
 # denominator is EVERY .lean the arm has, so a file the declaration did not list is counted there and NAMED in D5.undeclared (BESIDE).
@@ -2526,7 +2526,7 @@ def deflate(d):
             ('D5.undeclared', len(und), 'BESIDE:' + (','.join(und) if und else 'none'))] + \
            [('D5.file.' + f, tok[f], 'BESIDE') for f in files]
 
-# amend-21 Q1-Q8 on the MetaPRL arm (STATUS-vir 209; selftest ARM57). DIR is a clone of the arm's tree, --base its L3-closed sha, --ext
+# amend-21 Q1-Q8 on the MetaPRL arm (vir's queue row 209; selftest ARM57). DIR is a clone of the arm's tree, --base its L3-closed sha, --ext
 # the sha scored. A row's C5 is its IN-LAYER closure, the reading of metaprll3 (ARM50): the posted roots, every virl4_* rule a closure
 # text names as a whole identifier, every virl4_* `{| reduce |}` rule when a text invokes reduceC. Roots are posted by the arm, as
 # VIR_L4M_ROOTS='Q3par=..;Q4S=..;Q4V=..;Q6=..;Q7=..;Q8=..'; a group's roots are unioned and counted once (the Lean arm's addendum 7).
