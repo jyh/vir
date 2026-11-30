@@ -341,3 +341,33 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   - `mop_refused` (s3/S3/Need3.lean) states it as a theorem.
   - No root's statement text changed: the device is in the definitions of `needW` and `StepOk`.
   - A class becomes `s3ok` in the same commit that proves its simulation case, red first on a mutant of its own sequence.
+
+## ADDENDUM 18 (2026-11-30, the 108th head, before any `mop` simulation proof): the first classes, `bin` and `un`
+- **The operands are ANY words.** S2 reads an operand word at `bits w` by `setWidth w` (`decW`), and nothing in S2's step says
+  the word is zero-extended. So the simulation cites the representation lemmas in their GENERAL form, still generic in w ≤ 64:
+  for any words x and y, `zx w (x OP y) = rep (x[w] OP y[w])`, where `x[w]` is `x.setWidth w` (ModRep `zx_bin`, `zx_un`).
+  Add. 17's forms on `rep a` and `rep b` are the special case, and they stay.
+- **Where the operands go (a code change, stated).** `evalArgs C t os` becomes `evalTo C t (catOf os)`. `catOf` nests the
+  operands as `cat`s ending in `imm []`.
+  - So operand i+1 goes at slot t plus the widths before it, as `cat` places its second part, and S2's `evalWL ρ os` is
+    `evalW ρ (catOf os)`. The operand run is then `evalTo_run`'s, with no new proof.
+  - When every operand is one word, the instructions are exactly Add. 17's (operand i at slot i).
+  - Otherwise Add. 17's code would have written a two-word first operand's second word under the second operand. S2 reads the
+    concatenation, so the new form is right for every shape, and it refuses none.
+  - An accepted class's `needMop` is `max |q.args| (need (catOf os))`.
+- **One simulation, with a contract per class.** `sim_mop` proves the step once, for every class, from `OpSim C p q`:
+  - from any state whose BUF slots 0… hold words xs that `decWL q.args` reads as cs, the operator's code reaches its end with
+    `encW r` in rdx when `q.apply cs = some r`, or reaches `C.fault` when it is `none`;
+  - memory is untouched, and registers other than rax, rcx and rdx are kept.
+  - Then `.load`'s push tail, as in `sim_load`. A class is accepted (`s3ok`) only with its `OpSim` proved.
+- **The first classes:** `bin` (add, sub, mul, and, or, xor) and `un` (neg, not), at every width, by the general lemmas.
+  - The x86 step equations they add: xor r,r; imul r,r into rdx; neg r; not r. Each is x86lean's own (`step_xor_reg_reg`,
+    `step_imulr`, `step_neg_reg`, `step_not_reg`), cited, never re-proved.
+  - `mop_refused` is restated for the classes not yet accepted (`s3ok q = false`).
+- **The mutant, predicted before it is built.** `s3/mutants/Lower3-nozx.lean` is Lower3.lean with ONE change: `zx w` is dropped
+  from the `bin` and `un` sequences. It is swapped in for one logged build, then Lower3.lean is restored from git and the tree
+  rebuilt green.
+  - PREDICTED: red at `opSim_bin` and at `opSim_un` (the rdx equation, false at w < 64), and at no other declaration.
+- **What would show this wrong:** a class `s3ok` without its `OpSim`; a `sim_mop` premise about operand shape that S2 does not
+  supply; the mutant green, or red anywhere but the two predicted places; a lemma stated only for zero-extended operands where
+  S2 supplies any word.
