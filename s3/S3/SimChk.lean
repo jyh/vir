@@ -696,6 +696,159 @@ theorem opSim_addNuw (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical 
         show (if _ then C.fault else _) = C.fault
         rw [decide_eq_true hnb]; rfl
 
+/-! ## `mulNuw` (Addendum 28) -/
+
+/-- **stepP_mul_q.** `mul q rcx`: rax := the low half of rax · rcx, rdx := the high half, OF := (high half ≠ 0); memory untouched.
+    x86lean has no success equation for the one-operand `mul`; this is `step` unfolded. -/
+theorem stepP_mul_q {C : Ctx3} {p : Program} {s : Cpu} {l : List AI} (hs : s.stopped = false)
+    (hc : CodeAt C p s.rip (.op (.muldiv .mul .q (.reg .rcx)) :: l)) :
+    (stepP p s).stopped = false ∧ (stepP p s).rip = nxt C s.rip (.op (.muldiv .mul .q (.reg .rcx))) ∧
+      (stepP p s).mem = s.mem ∧
+      (stepP p s).regs = (s.regs.set .rax (BitVec.ofNat 64 ((s.regs.get .rax).toNat * (s.regs.get .rcx).toNat % 2 ^ 64))).set
+        .rdx (BitVec.ofNat 64 ((s.regs.get .rax).toNat * (s.regs.get .rcx).toNat / 2 ^ 64)) ∧
+      Cc.eval .o (stepP p s).flags =
+        (BitVec.ofNat 64 ((s.regs.get .rax).toNat * (s.regs.get .rcx).toNat / 2 ^ 64) != 0) := by
+  have hL := live_of hs
+  rw [stepP_of_at hs (codeAt_head hc)]
+  simp only [AI.toInstr]
+  simp [step, hL, Cpu.getReg, Cpu.readOperand, Cpu.undefBit, Oracle.draw, Cpu.setFlags, Cpu.setMdPair, Cpu.setReg,
+    Cpu.setRip, Value.writeView, nxt, AI.size, Cpu.stopped, Value.mulPair, Value.mulOverflow, Value.uval, Size.bits,
+    Flags.mulFlags, Cc.eval]
+
+/-- The high half's word is 0 exactly when the product is below 2^64. -/
+theorem mul_hi_zero (x y : W) : BitVec.ofNat 64 (x.toNat * y.toNat / 2 ^ 64) = 0 ↔ x.toNat * y.toNat < 2 ^ 64 := by
+  have hp : x.toNat * y.toNat < 2 ^ 64 * 2 ^ 64 := Nat.mul_lt_mul'' x.isLt y.isLt
+  have hq : x.toNat * y.toNat / 2 ^ 64 < 2 ^ 64 := (Nat.div_lt_iff_lt_mul (Nat.two_pow_pos 64)).mpr hp
+  constructor
+  · intro h
+    have h0 := congrArg BitVec.toNat h
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hq] at h0
+    exact Nat.lt_of_not_le (fun hc => by have := Nat.div_pos hc (Nat.two_pow_pos 64); simp at h0; omega)
+  · intro h; rw [Nat.div_eq_of_lt h]; rfl
+
+/-- The low half's word is the word product. -/
+theorem mul_lo (x y : W) : BitVec.ofNat 64 (x.toNat * y.toNat % 2 ^ 64) = x * y := by
+  apply BitVec.eq_of_toNat_eq; simp [BitVec.toNat_mul]
+
+/-- **opSim_mulNuw.** At w < 64: `ld rdx s0; ld rcx s1; imul q rdx, rcx; nuwFit`; at w = 64: `ld rax s0; ld rcx s1; mul q rcx;
+    jo FAULT; mov q rdx, rax`. Each computes `chk mulNuw w` on zero-extended operands (`rep_mul_nowrap`). -/
+theorem opSim_mulNuw (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) :
+    OpSim C p (.chk .mulNuw w) := by
+  intro xs cs u rest hd hcan hu hc hxs
+  obtain ⟨x, y, rfl, rfl⟩ := decWL_bin hd
+  simp only [List.map_cons, List.map_nil, encW, List.cons.injEq, and_true] at hcan
+  obtain ⟨hcx, hcy⟩ := hcan
+  have hx : rd u.mem (u.regs.get .r14 + slot 0) = x := by simpa using hxs 0 (by simp)
+  have hy : rd u.mem (u.regs.get .r14 + slot 1) = y := by simpa using hxs 1 (by simp)
+  have hxs' : x = rep (x.setWidth w.n) := hcx.symm
+  have hys' : y = rep (y.setWidth w.n) := hcy.symm
+  have hxN := canon_toNat (width_le w) hcx
+  have hyN := canon_toNat (width_le w) hcy
+  by_cases hw : w.n < 64
+  · have c0 : CodeAt C p u.rip (ld .rdx .r14 (slot 0) :: ld .rcx .r14 (slot 1) ::
+        .op (.imulr .q .rdx (.reg .rcx) none) :: (nuwFit C w ++ rest)) := by
+      simpa [mopCode, chkCode, hw, ldDC, binOp, List.append_assoc] using hc
+    have e1 := stepP_ld hu c0
+    set u1 := stepP p u
+    have h1 : u1.stopped = false := by rw [e1]; exact hu
+    have c1 : CodeAt C p u1.rip (ld .rcx .r14 (slot 1) :: .op (.imulr .q .rdx (.reg .rcx) none) :: (nuwFit C w ++ rest)) := by
+      rw [e1]; exact codeAt_tail c0
+    have e2 := stepP_ld h1 c1
+    set u2 := stepP p u1
+    have h2 : u2.stopped = false := by rw [e2]; exact h1
+    have c2 : CodeAt C p u2.rip (.op (.imulr .q .rdx (.reg .rcx) none) :: (nuwFit C w ++ rest)) := by
+      rw [e2]; exact codeAt_tail c1
+    have rdx2 : u2.regs.get .rdx = x := by rw [e2, e1]; simp [hx]
+    have rcx2 : u2.regs.get .rcx = y := by rw [e2]; simp [e1, hy]
+    have e3 := stepP_imul_rr h2 c2
+    set u3 := stepP p u2
+    have h3 : u3.stopped = false := by rw [e3]; exact h2
+    have c3 : CodeAt C p u3.rip (nuwFit C w ++ rest) := by rw [e3]; exact codeAt_tail c2
+    have rdx3 : u3.regs.get .rdx = x * y := by rw [e3]; simp only [Regs.get_set_same]; rw [rdx2, rcx2]
+    obtain ⟨g1, g2, g3, g4⟩ := nuwFit_run h3 hF hw c3
+    have h32 := width_lt64 w hw
+    have hprod : (x * y).toNat = (x.setWidth w.n).toNat * (y.setWidth w.n).toNat := by
+      have ha := (x.setWidth w.n).isLt; have hb := (y.setWidth w.n).isLt
+      have hp : 2 ^ w.n ≤ 2 ^ 32 := Nat.pow_le_pow_right (by decide) h32
+      have hm : (x.setWidth w.n).toNat * (y.setWidth w.n).toNat < 2 ^ 32 * 2 ^ 32 :=
+        Nat.mul_lt_mul'' (Nat.lt_of_lt_of_le ha hp) (Nat.lt_of_lt_of_le hb hp)
+      have hk : (2 : Nat) ^ 32 * 2 ^ 32 = 2 ^ 64 := by decide
+      rw [BitVec.toNat_mul_of_lt (by rw [hxN, hyN, ← hk]; exact hm), hxN, hyN]
+    rw [rdx3, hprod] at g4
+    have reg3 : ∀ r, r ≠ .rcx → r ≠ .rdx → u3.regs.get r = u.regs.get r := by
+      intro r hc' hd'; rw [e3, e2, e1]
+      simp [Regs.get_set_ne _ _ _ _ (Ne.symm hc'), Regs.get_set_ne _ _ _ _ (Ne.symm hd')]
+    have hrun3 : runP p 3 u = u3 := rfl
+    by_cases hb : (x.setWidth w.n).toNat * (y.setWidth w.n).toNat < 2 ^ w.n
+    · rw [if_pos hb] at g4
+      refine ⟨3 + 4, runP p 4 u3, by rw [runP_add, hrun3], g1, by rw [g2, e3, e2, e1], ?_, ?_⟩
+      · intro r ha hc' hd'; rw [g3 r ha]; exact reg3 r hc' hd'
+      · simp only [apply_chk, VIRL2.Chk.ap, if_pos hb, Option.map_some]
+        refine ⟨?_, ?_⟩
+        · rw [g4, e3, e2, e1]
+          simp only [mopCode, chkCode, hw, if_true, ldDC, binOp, nxt, ld, bytes_append, bytes_cons, bytes_nil, AI.size,
+            ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+        · rw [g3 .rdx (by decide), rdx3, hxs', hys', rep_mul_nowrap (width_le w) _ _ (by
+            simpa only [rep_setWidth (width_le w)] using hb)]
+          simp only [rep_setWidth (width_le w)]; rfl
+    · rw [if_neg hb] at g4
+      refine ⟨3 + 4, runP p 4 u3, by rw [runP_add, hrun3], g1, by rw [g2, e3, e2, e1], ?_, ?_⟩
+      · intro r ha hc' hd'; rw [g3 r ha]; exact reg3 r hc' hd'
+      · simp only [apply_chk, VIRL2.Chk.ap, if_neg hb, Option.map_none]
+        exact g4
+  · have h64 := width_eq64 w hw
+    have c0 : CodeAt C p u.rip (ld .rax .r14 (slot 0) :: ld .rcx .r14 (slot 1) ::
+        .op (.muldiv .mul .q (.reg .rcx)) :: .jccA .o C.fault :: movr .rdx .rax :: rest) := by
+      simpa [mopCode, chkCode, hw, ldAC, List.append_assoc] using hc
+    have e1 := stepP_ld hu c0
+    set u1 := stepP p u
+    have h1 : u1.stopped = false := by rw [e1]; exact hu
+    have c1 : CodeAt C p u1.rip (ld .rcx .r14 (slot 1) :: .op (.muldiv .mul .q (.reg .rcx)) :: .jccA .o C.fault ::
+        movr .rdx .rax :: rest) := by rw [e1]; exact codeAt_tail c0
+    have e2 := stepP_ld h1 c1
+    set u2 := stepP p u1
+    have h2 : u2.stopped = false := by rw [e2]; exact h1
+    have c2 : CodeAt C p u2.rip (.op (.muldiv .mul .q (.reg .rcx)) :: .jccA .o C.fault :: movr .rdx .rax :: rest) := by
+      rw [e2]; exact codeAt_tail c1
+    have rax2 : u2.regs.get .rax = x := by rw [e2, e1]; simp [hx]
+    have rcx2 : u2.regs.get .rcx = y := by rw [e2]; simp [e1, hy]
+    obtain ⟨s3, rip3, m3, r3, o3⟩ := stepP_mul_q h2 c2
+    set u3 := stepP p u2 with hu3
+    have c3 : CodeAt C p u3.rip (.jccA .o C.fault :: movr .rdx .rax :: rest) := by rw [rip3]; exact codeAt_tail c2
+    have e4 := stepP_jccA s3 c3 hF
+    set u4 := stepP p u3 with hu4
+    rw [rax2, rcx2] at o3 r3
+    have reg3 : ∀ r, r ≠ .rax → r ≠ .rcx → r ≠ .rdx → u3.regs.get r = u.regs.get r := by
+      intro r ha hc' hd'; rw [r3, Regs.get_set_ne _ _ _ _ (Ne.symm hd'), Regs.get_set_ne _ _ _ _ (Ne.symm ha), e2, e1]
+      simp [Regs.get_set_ne _ _ _ _ (Ne.symm hc'), Regs.get_set_ne _ _ _ _ (Ne.symm ha)]
+    have hpow : (2 : Nat) ^ 64 = 2 ^ w.n := by rw [h64]
+    by_cases hb : (x.setWidth w.n).toNat * (y.setWidth w.n).toNat < 2 ^ w.n
+    · have hlt : x.toNat * y.toNat < 2 ^ 64 := by rw [hxN, hyN, hpow]; exact hb
+      have ho : Cc.eval .o u3.flags = false := by rw [o3, (mul_hi_zero x y).mpr hlt]; rfl
+      have rip4 : u4.rip = u3.rip + BitVec.ofNat 64 (AI.size C (.jccA .o C.fault)) := by
+        rw [e4, ho]; simp only [Bool.false_eq_true, if_false, AI.size]; rfl
+      have h4 : u4.stopped = false := by rw [e4]; exact s3
+      have c4 : CodeAt C p u4.rip (movr .rdx .rax :: rest) := by rw [rip4]; exact codeAt_tail c3
+      have e5 := stepP_mov_rr (s := u4) (r := .rdx) (r' := .rax) (l := rest) h4 c4
+      refine ⟨5, stepP p u4, rfl, by rw [e5]; exact h4, by rw [e5, e4, m3, e2, e1], ?_, ?_⟩
+      · intro r ha hc' hd'; rw [e5]; simp only [Regs.get_set_ne _ _ _ _ (Ne.symm hd')]; rw [e4]; exact reg3 r ha hc' hd'
+      · simp only [apply_chk, VIRL2.Chk.ap, if_pos hb, Option.map_some]
+        refine ⟨?_, ?_⟩
+        · rw [e5]; simp only; rw [rip4, rip3, e2, e1]
+          simp only [mopCode, chkCode, hw, if_false, ldAC, movr, nxt, ld, bytes_append, bytes_cons, bytes_nil, AI.size,
+            ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+        · rw [e5]; simp only [Regs.get_set_same]; rw [e4]; simp only; rw [r3]
+          simp only [Regs.get_set_ne _ _ _ _ (show GPR.rdx ≠ GPR.rax by decide), Regs.get_set_same]
+          rw [mul_lo, hxs', hys', rep_mul_nowrap (width_le w) _ _ (by simpa only [rep_setWidth (width_le w)] using hb)]
+          simp only [rep_setWidth (width_le w)]; rfl
+    · have hge : ¬ (x.toNat * y.toNat < 2 ^ 64) := by rw [hxN, hyN, hpow]; exact hb
+      have ho : Cc.eval .o u3.flags = true := by
+        rw [o3]; simpa using (fun h => hge ((mul_hi_zero x y).mp h))
+      refine ⟨4, u4, rfl, by rw [e4]; exact s3, by rw [e4, m3, e2, e1], ?_, ?_⟩
+      · intro r ha hc' hd'; rw [e4]; exact reg3 r ha hc' hd'
+      · simp only [apply_chk, VIRL2.Chk.ap, if_neg hb, Option.map_none]
+        rw [e4, ho]; rfl
+
 /-! ## Every accepted class meets its contract -/
 
 /-- Every accepted class meets its contract (Addenda 18–23: `s3ok` names exactly the classes proved here and in SimMop). The
@@ -721,6 +874,7 @@ theorem opSim_of_s3ok (C : Ctx3) (p : Program) (hF : canonical C.fault = true) (
     | urem => exact opSim_urem C p w hF
     | subNuw => exact opSim_subNuw C p w hF
     | addNuw => exact opSim_addNuw C p w hF
+    | mulNuw => exact opSim_mulNuw C p w hF
     | _ => simp [s3ok] at hq
 
 end S3

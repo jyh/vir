@@ -288,6 +288,14 @@ theorem rep_add_nowrap {n : Nat} (h : n ≤ 64) (a b : BitVec n) (hab : a.toNat 
   rw [BitVec.toNat_add, rep_toNat h, rep_toNat h, rep_toNat h, BitVec.toNat_add_of_lt hab]
   exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hab (pow_le64 h))
 
+/-- **rep_mul_nowrap** (Addendum 28). With no carry out of n bits, the word product of two representations is the representation
+    of the product. -/
+theorem rep_mul_nowrap {n : Nat} (h : n ≤ 64) (a b : BitVec n) (hab : a.toNat * b.toNat < 2 ^ n) :
+    rep a * rep b = rep (a * b) := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_mul, rep_toNat h, rep_toNat h, rep_toNat h, BitVec.toNat_mul_of_lt hab]
+  exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hab (pow_le64 h))
+
 /-- `nuwFit`'s test: a word shifted right by n is zero exactly when it is below 2^n. -/
 theorem nuw_fit_iff (v : W) (n : Nat) : v >>> n = 0 ↔ v.toNat < 2 ^ n := by
   have hv : (v >>> n).toNat = v.toNat / 2 ^ n := by rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]

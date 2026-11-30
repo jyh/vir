@@ -231,3 +231,9 @@ import S3
 #print axioms S3.width_lt64
 #print axioms S3.width_eq64
 #print axioms S3.opSim_addNuw
+-- Row 507, the 109th head: mulNuw ACCEPTED (Addendum 28).
+#print axioms S3.rep_mul_nowrap
+#print axioms S3.stepP_mul_q
+#print axioms S3.mul_hi_zero
+#print axioms S3.mul_lo
+#print axioms S3.opSim_mulNuw

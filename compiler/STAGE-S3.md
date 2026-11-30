@@ -319,3 +319,27 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
   `ml-048` red at one "no goals" `rfl`. `ml-049` green, with no warning in ModRep or SimChk. Plus the two mutant runs.
   - Audit `ml-audit-017`: 221 rows (207 + 14), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
     src `13acd2a9edc5887d`.
+
+## `chk mulNuw` ACCEPTED (DECLARATIONS-S3 Addendum 28; row 507, the 109th head)
+- **w < 64.** `ldDC; imul q rdx, rcx; nuwFit`, through SimMop's `stepP_imul_rr` and `nuwFit_run`. Operands below 2^32 give a
+  product below 2^64 (`Nat.mul_lt_mul''`, core's `toNat_mul_of_lt`), and the value is the new `rep_mul_nowrap`.
+- **w = 64.** `ldAC; mul q rcx; jo FAULT; mov q rdx, rax`.
+  - **`stepP_mul_q`.** x86lean has no one-operand `mul` success equation; this is `step` unfolded. rax and rdx get the low and
+    high halves, and OF is (high ≠ 0).
+  - `mul_hi_zero`: the high half's word is 0 exactly when the product is below 2^64. `mul_lo`: the low half's word is `x * y`.
+- `s3ok` accepts `.chk .mulNuw _`: 8 of the 13 `chk` operators.
+- **Mutant `SimChk-mulnuwnocanon`** (the w < 64 value fact by `rfl`, without the invariant), `logs/ml-mutant-mulnuwnocanon.log`,
+  EXIT=1. Exactly 1 error, `opSim_mulNuw`'s w < 64 value equation (796:42): `x * y` against `encW (.bits w (x[w] * y[w]))`,
+  as predicted. SimChk was restored (sha256/16 `56354040b33eca9c`, equal before and after). The tree's src hash
+  `9adf84bd8efa864e` equals ml-054's.
+- **Builds:**
+  - `ml-050` red. omega rejects a product of two variables, and heartbeat timeouts followed.
+  - `ml-051` red, still timing out at the raised budget. The cause was found: `exact codeAt_tail c3` had to equate
+    `u3.rip + 6` with `u3.rip + ofNat (AI.size …)`, and the unifier unfolded `u3` (a `set` of `stepP p u2`) instead.
+  - `ml-052` red at the one remaining goal, `u3.rip + 6 = u3.rip + 6#64`.
+  - `ml-053` green with the raised budget. `ml-054` green WITHOUT it, so no `maxHeartbeats` option is left in SimChk.
+  - Plus the mutant run.
+  - Audit `ml-audit-018`: 226 rows (221 + 5), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
+    src `9adf84bd8efa864e`.
+- **Lesson, for the next proofs:** state a jcc's not-taken rip in `codeAt_tail`'s own form
+  (`pc + ofNat (AI.size C (.jccA …))`). Never use `+ 6` where `codeAt_tail` must match it through a `set` variable.

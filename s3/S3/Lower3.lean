@@ -317,7 +317,8 @@ def evalArgs (C : Ctx3) (t : Nat) (os : List WOpd) : List AI := evalTo C t (catO
     by `opSim_zext` and `opSim_toIntU` (on the representation invariant `MopCanon`); Addendum 22: `cmp`, by `opSim_cmp`. -/
 def s3ok : VIRL2.MOp → Bool
   | .bin _ _ | .un _ _ | .trunc _ | .ofInt _ | .sext _ | .toIntS _ | .zext _ | .toIntU _ | .cmp _ _ => true
-  | .chk .shl _ | .chk .lshr _ | .chk .ashr _ | .chk .udiv _ | .chk .urem _ | .chk .subNuw _ | .chk .addNuw _ => true
+  | .chk .shl _ | .chk .lshr _ | .chk .ashr _ | .chk .udiv _ | .chk .urem _ | .chk .subNuw _ | .chk .addNuw _
+  | .chk .mulNuw _ => true
   | _ => false
 
 /-- The layer step's BUF demand: its operands' slots, and at least one slot per argument (the operator reads them).
