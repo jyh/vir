@@ -186,6 +186,21 @@ theorem rep_toIntU {n : Nat} (x : W) (hx : (x.setWidth n).setWidth 64 = x) :
     BitVec.ofInt 64 ((x.setWidth n).toNat : Int) = x := by
   rw [BitVec.ofInt_natCast, BitVec.ofNat_toNat]; exact hx
 
+/-! ## `cmp` (Addendum 22): the raw comparisons on zero-extended words; the signed ones on `sx`'d words -/
+
+theorem canon_toNat {n : Nat} (h : n ≤ 64) {x : W} (hx : (x.setWidth n).setWidth 64 = x) : x.toNat = (x.setWidth n).toNat := by
+  conv => lhs; rw [← hx]
+  exact rep_toNat h _
+
+theorem canon_eq {n : Nat} {x y : W} (hx : (x.setWidth n).setWidth 64 = x) (hy : (y.setWidth n).setWidth 64 = y) :
+    (x = y) ↔ (x.setWidth n = y.setWidth n) := by
+  constructor
+  · intro h; rw [h]
+  · intro h; rw [← hx, ← hy, h]
+
+theorem sx_toInt {n : Nat} (h : n ≤ 64) (hn : 0 < n) (x : W) : (sxW n x).toInt = (x.setWidth n).toInt := by
+  rw [sxW_eq h hn, BitVec.toInt_signExtend_of_le h]
+
 /-- **zx_un.** The same for neg and not, on ANY word x. -/
 theorem zx_un {n : Nat} (h : n ≤ 64) (o : VIRL2.Un) (x : W) : zxW n (unW o x) = rep (o.ap (x.setWidth n)) := by
   rw [zxW_eq h]

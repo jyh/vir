@@ -376,7 +376,130 @@ theorem opSim_toIntU (C : Ctx3) (p : Program) (v : VIRL2.Narrow) : OpSim C p (.t
     simp only [decW, Option.some.injEq] at h; subst h
     exact ⟨_, apply_toIntU v _, rep_toIntU x hcx⟩)
 
-/-- Every accepted class meets its contract (Addenda 18–21: `s3ok` names exactly the classes proved here). -/
+/-! ## `cmp` (Addendum 22) -/
+
+/-- `.b` after `cmp`: x86lean's CF is the unsigned borrow. -/
+theorem cc_b_sub (x y : W) (f : Flags) : Cc.eval .b (Flags.sub .q x y f) = decide (x.toNat < y.toNat) := by
+  simp only [Cc.eval, Flags.sub, Flags.subCF, Value.uval, Value.trunc_q]
+
+theorem cc_be_sub (x y : W) (f : Flags) : Cc.eval .be (Flags.sub .q x y f) = decide (x.toNat ≤ y.toNat) := by
+  simp only [Cc.eval, Flags.sub, Flags.fromResult, Flags.subCF, Value.uval, Value.trunc_q, sub_zero_iff]
+  by_cases h : x = y
+  · subst h; simp
+  · have hne : x.toNat ≠ y.toNat := fun e => h (BitVec.eq_of_toNat_eq e)
+    simp only [h, decide_false, Bool.or_false, decide_eq_decide]
+    constructor <;> intro <;> omega
+
+/-- `setcc` into a zeroed rdx leaves `boolW` of the condition. -/
+theorem writeView_b_bool (b : Bool) : Value.writeView .b 0 (if b then 1 else 0) = boolW b := by cases b <;> decide
+
+theorem apply_cmp (o : VIRL2.Cmp) (w : VIRL2.Width) (a b : BitVec w.n) :
+    (VIRL2.MOp.cmp o w).apply [.bits w a, .bits w b] = some (.bool (o.ap a b)) := by
+  simp [VIRL2.MOp.apply, VIRL2.Const.asBits]
+
+/-- **cmp_val.** The flag `setcc` reads, after the run's `cmp` on rax and rcx, is `cmp o w`'s answer: on zero-extended words for
+    eq/ult/ule (the invariant), and on ANY words through `sx` for slt/sle. -/
+theorem cmp_val (o : VIRL2.Cmp) (w : VIRL2.Width) (x y : W) (hx : (x.setWidth w.n).setWidth 64 = x)
+    (hy : (y.setWidth w.n).setWidth 64 = y) (f : Flags) :
+    boolW (Cc.eval (cmpCc o) (Flags.sub .q (if cmpSigned o then sxW w.n x else x) (if cmpSigned o then sxW w.n y else y) f)) =
+      encW (.bool (o.ap (x.setWidth w.n) (y.setWidth w.n))) := by
+  have hw := width_le w
+  have hp := width_pos w
+  cases o
+  · simp only [cmpCc, cmpSigned, Bool.false_eq_true, ↓reduceIte, cc_e_sub, VIRL2.Cmp.ap, encW]
+    rw [decide_eq_decide.mpr (canon_eq hx hy)]
+  · simp only [cmpCc, cmpSigned, ↓reduceIte, cc_l_sub, VIRL2.Cmp.ap, encW, BitVec.slt_eq_decide, sx_toInt hw hp]
+  · simp only [cmpCc, cmpSigned, ↓reduceIte, cc_le_sub, VIRL2.Cmp.ap, encW, BitVec.sle_eq_decide, sx_toInt hw hp]
+  · simp only [cmpCc, cmpSigned, Bool.false_eq_true, ↓reduceIte, cc_b_sub, VIRL2.Cmp.ap, encW, BitVec.ult_eq_decide,
+      canon_toNat hw hx, canon_toNat hw hy]
+  · simp only [cmpCc, cmpSigned, Bool.false_eq_true, ↓reduceIte, cc_be_sub, VIRL2.Cmp.ap, encW, BitVec.ule_eq_decide,
+      canon_toNat hw hx, canon_toNat hw hy]
+
+/-- **opSim_cmp.** `movi rdx 0; ld rax s0; ld rcx s1; [sx w rax; sx w rcx]; cmp q rax, rcx; setcc cc dl` computes `cmp o w`
+    (`cmp_val`). The run reads the sequence through `cmpSigned o`, whatever its value. -/
+theorem opSim_cmp (C : Ctx3) (p : Program) (o : VIRL2.Cmp) (w : VIRL2.Width) : OpSim C p (.cmp o w) := by
+  intro xs cs u rest hd hcan hu hc hxs
+  obtain ⟨x, y, rfl, rfl⟩ := decWL_bin hd
+  simp only [List.map_cons, List.map_nil, encW, List.cons.injEq, and_true] at hcan
+  obtain ⟨hcx, hcy⟩ := hcan
+  have hx : rd u.mem (u.regs.get .r14 + slot 0) = x := by simpa using hxs 0 (by simp)
+  have hy : rd u.mem (u.regs.get .r14 + slot 1) = y := by simpa using hxs 1 (by simp)
+  set mid : List AI := (if cmpSigned o then sx w .rax ++ sx w .rcx else []) with hmid
+  have c0 : CodeAt C p u.rip (movi .rdx 0 :: ld .rax .r14 (slot 0) :: ld .rcx .r14 (slot 1) :: (mid ++
+      (.op (.bin .cmp .q (.reg .rax) (.reg .rcx)) :: .op (.setcc (cmpCc o) (.reg .rdx)) :: rest))) := by
+    simpa [mopCode, ldAC, hmid, List.append_assoc] using hc
+  have e1 := stepP_movi hu c0
+  set u1 := stepP p u
+  have h1 : u1.stopped = false := by rw [e1]; exact hu
+  have c1 : CodeAt C p u1.rip (ld .rax .r14 (slot 0) :: ld .rcx .r14 (slot 1) :: (mid ++
+      (.op (.bin .cmp .q (.reg .rax) (.reg .rcx)) :: .op (.setcc (cmpCc o) (.reg .rdx)) :: rest))) := by
+    rw [e1]; exact codeAt_tail c0
+  have e2 := stepP_ld h1 c1
+  set u2 := stepP p u1
+  have h2 : u2.stopped = false := by rw [e2]; exact h1
+  have c2 : CodeAt C p u2.rip (ld .rcx .r14 (slot 1) :: (mid ++
+      (.op (.bin .cmp .q (.reg .rax) (.reg .rcx)) :: .op (.setcc (cmpCc o) (.reg .rdx)) :: rest))) := by
+    rw [e2]; exact codeAt_tail c1
+  have e3 := stepP_ld h2 c2
+  set u3 := stepP p u2
+  have h3 : u3.stopped = false := by rw [e3]; exact h2
+  have c3 : CodeAt C p u3.rip (mid ++
+      (.op (.bin .cmp .q (.reg .rax) (.reg .rcx)) :: .op (.setcc (cmpCc o) (.reg .rdx)) :: rest)) := by
+    rw [e3]; exact codeAt_tail c2
+  have rax3 : u3.regs.get .rax = x := by rw [e3, e2, e1]; simp [hx]
+  have rcx3 : u3.regs.get .rcx = y := by rw [e3]; simp [e2, e1, hy]
+  have rdx3 : u3.regs.get .rdx = 0 := by rw [e3, e2, e1]; simp
+  have mem3 : u3.mem = u.mem := by rw [e3, e2, e1]
+  have reg3 : ∀ r, r ≠ .rax → r ≠ .rcx → r ≠ .rdx → u3.regs.get r = u.regs.get r := by
+    intro r ha hc' hd'; rw [e3, e2, e1]
+    simp [Regs.get_set_ne _ _ _ _ (Ne.symm ha), Regs.get_set_ne _ _ _ _ (Ne.symm hc'), Regs.get_set_ne _ _ _ _ (Ne.symm hd')]
+  have hB : ∃ n v, runP p n u3 = v ∧ v.stopped = false ∧ v.rip = u3.rip + BitVec.ofNat 64 (bytes C mid) ∧ v.mem = u3.mem ∧
+      v.regs.get .rax = (if cmpSigned o then sxW w.n x else x) ∧ v.regs.get .rcx = (if cmpSigned o then sxW w.n y else y) ∧
+      ∀ r, r ≠ .rax → r ≠ .rcx → v.regs.get r = u3.regs.get r := by
+    by_cases hs : cmpSigned o = true
+    · have cm : CodeAt C p u3.rip (sx w .rax ++ (sx w .rcx ++
+          (.op (.bin .cmp .q (.reg .rax) (.reg .rcx)) :: .op (.setcc (cmpCc o) (.reg .rdx)) :: rest))) := by
+        simpa [hmid, hs, List.append_assoc] using c3
+      obtain ⟨n1, v1, hr1, hs1, hrip1, hm1, hrax1, hreg1⟩ := sx_run h3 cm
+      obtain ⟨n2, v2, hr2, hs2, hrip2, hm2, hrcx2, hreg2⟩ := sx_run hs1 (by rw [hrip1]; exact codeAt_right cm)
+      refine ⟨n1 + n2, v2, by rw [runP_add, hr1, hr2], hs2, ?_, by rw [hm2, hm1], ?_, ?_, ?_⟩
+      · rw [hrip2, hrip1, hmid, if_pos hs]; simp only [bytes_append, ofNat_add64, BitVec.add_assoc]
+      · rw [if_pos hs, hreg2 .rax (by decide), hrax1, rax3]
+      · rw [if_pos hs, hrcx2, hreg1 .rcx (by decide), rcx3]
+      · intro r ha hc'; rw [hreg2 r hc', hreg1 r ha]
+    · have hs' : cmpSigned o = false := by simpa using hs
+      exact ⟨0, u3, rfl, h3, by simp [hmid, hs', bytes_nil], rfl, by simp [hs', rax3], by simp [hs', rcx3],
+        fun _ _ _ => rfl⟩
+  obtain ⟨nB, v, hrB, hsB, hripB, hmB, hraxB, hrcxB, hregB⟩ := hB
+  have cv : CodeAt C p v.rip (.op (.bin .cmp .q (.reg .rax) (.reg .rcx)) :: .op (.setcc (cmpCc o) (.reg .rdx)) :: rest) := by
+    rw [hripB]; exact codeAt_right c3
+  have e4 := stepP_cmp_rr hsB cv
+  set v1 := stepP p v
+  have hv1 : v1.stopped = false := by rw [e4]; exact hsB
+  have cv1 : CodeAt C p v1.rip (.op (.setcc (cmpCc o) (.reg .rdx)) :: rest) := by rw [e4]; exact codeAt_tail cv
+  have e5 := stepP_setcc hv1 cv1
+  set v2 := stepP p v1
+  have rg1 : v1.regs = v.regs := by rw [e4]
+  have fl1 : v1.flags = Flags.sub .q (v.regs.get .rax) (v.regs.get .rcx) v.flags := by rw [e4]
+  have mv2 : v2.mem = v.mem := by rw [e5, e4]
+  refine ⟨3 + nB + 2, v2, ?_, by rw [e5]; exact hv1, by rw [mv2, hmB, mem3], ?_, ?_⟩
+  · rw [runP_add, runP_add, show runP p 3 u = u3 from rfl, hrB]; rfl
+  · intro r ha hc' hd'
+    rw [e5]; simp only [Regs.get_set_ne _ _ _ _ (Ne.symm hd')]
+    rw [rg1, hregB r ha hc', reg3 r ha hc' hd']
+  · simp only [apply_cmp]
+    refine ⟨?_, ?_⟩
+    · rw [show v2.rip = nxt C v1.rip (.op (.setcc (cmpCc o) (.reg .rdx))) by rw [e5],
+        show v1.rip = nxt C v.rip (.op (.bin .cmp .q (.reg .rax) (.reg .rcx))) by rw [e4], hripB, e3, e2, e1]
+      simp only [mopCode, ldAC, hmid, nxt, movi, ld, bytes_append, bytes_cons, bytes_nil, AI.size, ofNat_add64,
+        BitVec.add_assoc, Nat.add_zero]
+    · have rdx1 : v1.regs.get .rdx = 0 := by rw [rg1, hregB .rdx (by decide) (by decide), rdx3]
+      have hv2 : v2.regs.get .rdx = Value.writeView .b 0 (if (cmpCc o).eval v1.flags then 1 else 0) := by
+        rw [e5]; simp only [Regs.get_set_same]; rw [rdx1]
+      rw [hv2, fl1, hraxB, hrcxB, writeView_b_bool]
+      exact cmp_val o w x y hcx hcy _
+
+/-- Every accepted class meets its contract (Addenda 18–22: `s3ok` names exactly the classes proved here). -/
 theorem opSim_of_s3ok (C : Ctx3) (p : Program) (q : VIRL2.MOp) (hq : s3ok q = true) : OpSim C p q := by
   cases q with
   | bin o w => exact opSim_bin C p o w
@@ -387,6 +510,7 @@ theorem opSim_of_s3ok (C : Ctx3) (p : Program) (q : VIRL2.MOp) (hq : s3ok q = tr
   | toIntS w => exact opSim_toIntS C p w
   | zext pr => exact opSim_zext C p pr
   | toIntU v => exact opSim_toIntU C p v
+  | cmp o w => exact opSim_cmp C p o w
   | _ => simp [s3ok] at hq
 
 /-! ## The operands are their concatenation -/

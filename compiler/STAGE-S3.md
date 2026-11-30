@@ -172,4 +172,22 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
   run. Audit `ml-audit-011`: 167 rows (158 + 9), each within the three. Its control fires, and `axiom_gate` reads the triple OK
   at src `4711d83cc46bff49`.
 - **Owed with the next class's build:** `s3ok`'s docstring in Lower3 names the classes through Addendum 20 only. It was not
-  edited after the audit, so the audit's source receipt stands.
+  edited after the audit, so the audit's source receipt stands. (Discharged in the `cmp` commit below, before `ml-035`.)
+
+## `cmp` ACCEPTED (DECLARATIONS-S3 Addendum 22; row 507, the 108th head)
+- **`opSim_cmp`.** The run is `movi rdx 0; ld rax s0; ld rcx s1`, then `sx w rax; sx w rcx` when `cmpSigned o`, then
+  `cmp q rax, rcx; setcc cc dl`. It reads the sequence through `cmpSigned o`, whatever its value. `setcc` into the zeroed rdx is
+  `boolW` (`writeView_b_bool`).
+- **`cmp_val`, by cases:**
+  - eq is `cc_e_sub` with `canon_eq`; ult and ule are the new `cc_b_sub` and `cc_be_sub` (x86lean's `subCF`) with
+    `canon_toNat`. All three are on the representation invariant.
+  - slt and sle are `cc_l_sub` and `cc_le_sub` with `sx_toInt` (core's `toInt_signExtend_of_le`), on ANY word.
+- `s3ok` is now true for 9 of the 10 constructors. Only `chk` (13 operators) remains, and `s3ok` can accept it operator by
+  operator.
+- **Mutant `Lower3-cmpunsigned`** (`cmpSigned` false for every comparison), `logs/ml-mutant-cmpunsigned.log`, EXIT=1: exactly
+  2 errors, `cmp_val`'s slt and sle cases, as predicted (Lean's bullet recovery reached sle). eq, ult, ule and `opSim_cmp`
+  stayed green. The goals compare the zero-extended words signed against the w-bit signed values, which is false at
+  x = 2^(w−1), y = 0. Lower3 was restored from git's index (sha256/16 `3b5ed00000d531c1`, equal before and after).
+- **Builds:** `ml-035` green at its first run, then `ml-036` green after the restore, plus the mutant run. Audit
+  `ml-audit-012`: 176 rows (167 + 9), each within the three. Its control fires, and `axiom_gate` reads the triple OK at src
+  `591e8b102c4bbbfc`.

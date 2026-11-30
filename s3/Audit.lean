@@ -171,3 +171,13 @@ import S3
 #print axioms S3.wout_word_enc
 #print axioms S3.mop_args_enc
 #print axioms S3.mopCanon_of
+-- Row 507, the 108th head: cmp ACCEPTED (Addendum 22).
+#print axioms S3.canon_toNat
+#print axioms S3.canon_eq
+#print axioms S3.sx_toInt
+#print axioms S3.cc_b_sub
+#print axioms S3.cc_be_sub
+#print axioms S3.writeView_b_bool
+#print axioms S3.apply_cmp
+#print axioms S3.cmp_val
+#print axioms S3.opSim_cmp
