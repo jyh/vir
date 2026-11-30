@@ -644,3 +644,38 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   - PREDICTED: red at `opSim_mulNuw` only, one stage, at its w < 64 value equation.
 - **What would show this wrong:** a `mul` equation that does not reduce to x86lean's `step`; `mulNuw` at w = 64 accepted
   without the `jo` branch; a w < 64 product claimed not to wrap without the invariant.
+
+## ADDENDUM 29 (2026-11-30, the 110th head, before any `nsw` proof): `addNsw`, `subNsw`, `mulNsw`
+- **The code** (Addendum 17, as built): `nswCode C o w`, with o = add, sub or mul.
+  - w < 64: `ldDC; sx w rdx; sx w rcx; OP q rdx, rcx; mov q rax, rdx; sx w rax; cmp q rax, rdx; jne FAULT; zx w`.
+  - w = 64: `ldDC; OP q rdx, rcx; jo FAULT`.
+- **No invariant.** The operands are read through `sx` (on any word) or, at 64, as the words themselves. `opSim_nsw` does not
+  use the representation invariant, as `bin` does not.
+- **`opSim_nsw`, once for the three.** It is generic over o, with `nswOp o` (add, sub or mul) and the exact integer operation
+  `nswZ o` (+, −, ×). §3's meaning is its hypothesis `hap`: `c.ap a b = if fitsS w (nswZ o a.toInt b.toInt) then some (o.ap a b)
+  else none`. o is read from the code argument.
+- **w < 64.**
+  - The operand runs are SimMop's `sx_run`. By `sx_toInt`, the sign-extended word reads as the integer a[w].toInt.
+  - The op step is `stepP_nsw` (new): `stepP_add_rr`, `stepP_sub_rr` or `stepP_imul_rr`, with rdx := `binW o`.
+  - **Exactness** (`nsw_exact`, new, at w ≤ 32): the 64-bit result r reads as the integer `nswZ o a.toInt b.toInt`.
+    - The bounds are core's `le_toInt` and `toInt_lt` for add and sub, and `le_toInt_mul_toInt` and `toInt_mul_toInt_le` for
+      mul (2^(2w−2) ≤ 2^62). So nothing overflows 64 signed bits.
+    - Then core's `toInt_add_of_not_saddOverflow`, `toInt_sub_of_not_ssubOverflow` and `toInt_mul_of_not_smulOverflow`.
+  - **The fit test** (`sx_fit`, new, generic in 0 < n ≤ 64): `sxW n r = r ↔ fitsS n r.toInt`. The reading of `sxW n r` is
+    `r.toInt.bmod 2^n` (core's `toInt_setWidth` and `bmod_bmod_of_dvd`), and `bmod`'s range gives both directions.
+  - The test is `rguard_run` with `.ne` (`cc_ne_sub`, exists): at FAULT exactly when `sxW w r ≠ r`.
+  - The value: `zx_run`, then `zx_bin` on the sign-extended words, with `sx_setWidth` (new): `(sxW n x)[n] = x[n]`.
+- **w = 64.**
+  - The op step's OF is `!fitsS 64 (nswZ o x.toInt y.toInt)`. This uses Sim3's `eval_o_add` and `eval_o_sub`, imul's
+    `mulFlags (smulOverflow …)` from SimMop's `stepP_imul_rr`, and `fitsS 64 = inRange` with `inRange_iff`.
+  - `jo` is `stepP_jccA`. x[64] is x itself, and the value is `zx_bin`, with `zxW 64` the identity.
+- `s3ok` accepts `.chk .addNsw _`, `.chk .subNsw _` and `.chk .mulNsw _`: 11 of the 13 `chk` operators.
+- **The mutant, predicted before it is built.** `mutants/Lower3-nswsub.lean` changes `chkCode`'s addNsw arm to
+  `nswCode C .sub w`.
+  - `opSim_addNsw` reads the code through o, an implicit that its code argument `rfl` fills. So o becomes sub, `nswOp o` still
+    holds, and the run is proved for sub.
+  - PREDICTED: red at `opSim_addNsw` only, one stage, at its `hap` argument. That argument compares addNsw's meaning with sub's:
+    `a + b` against `a − b`, and the sum's fit against the difference's. It is false at w = 8, a = b = 1.
+  - Nothing else goes red. Place3's `mopCode_er` is generic in the operator.
+- **What would show this wrong:** an exactness lemma stated at one width; the fit test proved with the invariant (it needs
+  none); a w = 64 case that needs a `zx`.
