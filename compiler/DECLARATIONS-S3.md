@@ -453,3 +453,20 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
     x has a bit set at or above lo.
 - **What would show this wrong:** a root whose statement text changed; `stepSem_of_srel`'s `mop` case needing anything S2 does
   not already give; a premise class accepted without the premise in its proof.
+
+## ADDENDUM 22 (2026-11-30, the 108th head, before any `cmp` proof): the comparisons
+- **The run.** `movi rdx 0; ld rax s0; ld rcx s1`, then (slt/sle only) `sx w rax; sx w rcx`, then `cmp q rax, rcx;
+  setcc cc dl`. `setcc` writes the low byte of an rdx that is zero, so rdx is `boolW` of the condition (`writeView_b_bool`).
+- **The conditions.** These are x86lean's `Cc.eval` on `Flags.sub`: `.e` (`cc_e_sub`, exists), `.l` and `.le` (`cc_l_sub`,
+  `cc_le_sub`, exist), and two new ones from x86lean's `subCF` (`decide (uval a < uval b)`): `.b` (`cc_b_sub`) and `.be`
+  (`cc_be_sub`).
+- **The values** (`cmp_val`, one lemma for all five, by cases):
+  - eq, ult, ule compare the RAW words, so they need the representation invariant: on zero-extended words, `x = y ↔ x[w] =
+    y[w]` and `x.toNat = (x[w]).toNat`.
+  - slt and sle compare the `sx`'d words, right on ANY word: `(sxW w x).toInt = (x[w]).toInt` (core's
+    `toInt_signExtend_of_le`).
+- **The mutant, predicted before it is built.** `mutants/Lower3-cmpunsigned.lean`: `cmpSigned` is false for every comparison,
+  so slt and sle compare unsign-extended words. `opSim_cmp` reads the sequence through `cmpSigned o` and does not depend on its
+  value, so the code-shape steps survive.
+  - PREDICTED: red at `cmp_val` only, in its `slt` case (and its `sle` case, if Lean's bullet recovery reaches it). The eq, ult
+    and ule cases and every other declaration stay green.
