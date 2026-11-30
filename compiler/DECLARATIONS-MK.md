@@ -262,3 +262,29 @@ so nothing read here can steer a Lean S2 proof.
   - The start is unchanged: 11-27 09:13:37 PST.
   - The time S2 was held, between the first close (11-28 23:03:36) and the restatement, is not subtracted, by the same rule. The
     first close is listed in the source cell.
+
+## Addendum 10 — the checked compile's rules join S2's roots, fixed 2026-11-30 BEFORE any proof of them and before any count (106th vir head)
+Addendum 9 decided the principle: "If his word adds such a rule to S2, a further addendum makes it a root before any S2 count is
+quoted." His word came at the 11-30 sitting: ASK 5, (b), a checked compile, under which each compiled program carries a
+kernel-checked instance of S2's roots. The arm STATED the check before any proof at 11-30 11:11:20 PST (bus @116,969,781), at
+metaprl `b0dd3a4f5`, LOCAL, in a NEW module `virc2_chk` that extends Virc2_w. virc2_w is unchanged, at its 309 of record.
+What was read to write this: that post only. vir opened no MetaPRL source and no proof text. The Lean half is unchanged: sealed
+11-28, outside S2's MetaPRL roots, and steered by nothing here.
+- **The arm's FORM at S2, MK1's instrument:** "C1 (a) at S2, with a checked premise discharge". RESULTS-17 Addendum 5 reads it.
+- **`VIR_MK4M_ROOTS` S2 gains five, to 19:**
+  - `s2chk_sound` is the rule that ties S2's roots to compile1's output, by the arm's own naming.
+  - `s2chk_iter`, `s2chk_exit`, `s2chk_range` and `s2chk_answer` are the instances at the start configuration. They are what a
+    compiled program carries.
+  - Support is counted where the roots' closure reaches it, never as a root: `s2chk_wf`, `wmfit_st0`, `witer_wok`, and the
+    s2chk_* helpers.
+- **The pool:** S2 = `virc1_,virc2_`. `virc2_chk` falls under the `virc2_` prefix, so the pool string is unchanged. The count
+  prints the new module's item total beside the others.
+- **The scored sha is NOT fixed here.** It is the sha at which the arm posts the check's proofs COMPLETE OF RECORD, red first on
+  its named plants. A further addendum fixes that sha, by this one's rule, before `vircm` runs. Until then, the S2 count stays the
+  provisional 1,380,966 at `57c5f6c6b` with 14 roots (RESULTS-17 Addendum 4).
+- **MK2: S2's END moves to the check's close**, the latest time the arm posts for S2's close (Addendum 3's rule). The time from the
+  11-29 re-close to the check's close is S2 time.
+- **Noted, not scored:** the arm's own FINDING in the same post. No S2 root carries `wok` along a run, and `s2_answer` asks for
+  it, so a run's answer is not an instance of the roots as stated. The arm states `witer_wok` as support. If the check's proofs
+  change any of the 14 roots' statements, the statement-identity check of Addendum 9 is re-run before the count, and a DIFFER is
+  posted as a finding.
