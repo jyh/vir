@@ -263,14 +263,15 @@ def sdivPre (C : Ctx3) (w : VIRL2.Width) : List AI :=
      .op (.un .not .q (.reg .rcx)), .op (.bin .or .q (.reg .rdx) (.reg .rcx)), .op (.un .not .q (.reg .rcx)),
      .op (.bin .test .q (.reg .rdx) (.reg .rdx)), .jccA .e C.fault]
 
+/-- The shifts' amount check (Addendum 23): the raw amount word in rcx against w, unsigned; to FAULT unless it is below w. -/
+def shGuard (C : Ctx3) (w : VIRL2.Width) : List AI :=
+  [.op (.bin .cmp .q (.reg .rcx) (.imm (BitVec.ofNat 64 w.n))), .jccA .ae C.fault]
+
 /-- §3's operators. -/
 def chkCode (C : Ctx3) (w : VIRL2.Width) : VIRL2.Chk → List AI
-  | .shl => ldDC ++ [.op (.bin .cmp .q (.reg .rcx) (.imm (BitVec.ofNat 64 w.n))), .jccA .ae C.fault,
-      .op (.shift .shl .q (.reg .rdx) .cl)] ++ zx w
-  | .lshr => ldDC ++ [.op (.bin .cmp .q (.reg .rcx) (.imm (BitVec.ofNat 64 w.n))), .jccA .ae C.fault,
-      .op (.shift .shr .q (.reg .rdx) .cl)] ++ zx w
-  | .ashr => ldDC ++ [.op (.bin .cmp .q (.reg .rcx) (.imm (BitVec.ofNat 64 w.n))), .jccA .ae C.fault] ++ sx w .rdx ++
-      [.op (.shift .sar .q (.reg .rdx) .cl)] ++ zx w
+  | .shl => ldDC ++ shGuard C w ++ [.op (.shift .shl .q (.reg .rdx) .cl)] ++ zx w
+  | .lshr => ldDC ++ shGuard C w ++ [.op (.shift .shr .q (.reg .rdx) .cl)] ++ zx w
+  | .ashr => ldDC ++ shGuard C w ++ sx w .rdx ++ [.op (.shift .sar .q (.reg .rdx) .cl)] ++ zx w
   | .udiv => ldAC ++ [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault, movi .rdx 0,
       .op (.muldiv .div .q (.reg .rcx)), movr .rdx .rax]
   | .urem => ldAC ++ [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault, movi .rdx 0,
@@ -314,6 +315,7 @@ def evalArgs (C : Ctx3) (t : Nat) (os : List WOpd) : List AI := evalTo C t (catO
     by `opSim_zext` and `opSim_toIntU` (on the representation invariant `MopCanon`); Addendum 22: `cmp`, by `opSim_cmp`. -/
 def s3ok : VIRL2.MOp → Bool
   | .bin _ _ | .un _ _ | .trunc _ | .ofInt _ | .sext _ | .toIntS _ | .zext _ | .toIntU _ | .cmp _ _ => true
+  | .chk .shl _ => true
   | _ => false
 
 /-- The layer step's BUF demand: its operands' slots, and at least one slot per argument (the operator reads them).

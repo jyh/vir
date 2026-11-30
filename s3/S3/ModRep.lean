@@ -201,6 +201,22 @@ theorem canon_eq {n : Nat} {x y : W} (hx : (x.setWidth n).setWidth 64 = x) (hy :
 theorem sx_toInt {n : Nat} (h : n ≤ 64) (hn : 0 < n) (x : W) : (sxW n x).toInt = (x.setWidth n).toInt := by
   rw [sxW_eq h hn, BitVec.toInt_signExtend_of_le h]
 
+/-! ## The shifts (Addendum 23) -/
+
+/-- **zx_shl.** `shl` by any k, then `zx n`, is the representation of the low n bits shifted left by k, on ANY word x. -/
+theorem zx_shl {n : Nat} (h : n ≤ 64) (x : W) (k : Nat) : zxW n (x <<< k) = rep ((x.setWidth n) <<< k) := by
+  rw [zxW_eq h]
+  simp only [rep]
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_setWidth, BitVec.getLsbD_shiftLeft]
+  by_cases hin : i < n
+  · by_cases hik : i < k
+    · simp [hin, hik, hi]
+    · have h1 : i - k < n := by omega
+      simp [hin, hik, hi, h1]
+  · simp [hin]
+
 /-- **zx_un.** The same for neg and not, on ANY word x. -/
 theorem zx_un {n : Nat} (h : n ≤ 64) (o : VIRL2.Un) (x : W) : zxW n (unW o x) = rep (o.ap (x.setWidth n)) := by
   rw [zxW_eq h]

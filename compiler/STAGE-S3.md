@@ -191,3 +191,34 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
 - **Builds:** `ml-035` green at its first run, then `ml-036` green after the restore, plus the mutant run. Audit
   `ml-audit-012`: 176 rows (167 + 9), each within the three. Its control fires, and `axiom_gate` reads the triple OK at src
   `591e8b102c4bbbfc`.
+
+## `chk shl` ACCEPTED, the first faulting operator (DECLARATIONS-S3 Addendum 23 and 23a; row 507, the 109th head)
+- **The check, once for the three shifts.** `shGuard C w` (`cmp q rcx, imm w; jae FAULT`) is now a definition, and `chkCode`'s
+  three shift arms read through it. `chkCode_shifts` proves each list equal to the one at 766f987, so no instruction changed.
+  - `guard_run` covers `cmp r, imm; jcc cc FAULT` for any condition: 2 steps, only flags and rip move, at FAULT when cc holds.
+  - `shGuard_run` reads it for `.ae` (the new `cc_ae_sub`) on an amount word zero-extended at w, through `canon_toNat`. It
+    reaches the next instruction when `(y[w]).toNat < w`, and `C.fault` otherwise.
+- **The CL count.** x86lean has no equation for a CL count. `step_shift_cl` reduces the CL form to x86lean's imm8 step with the
+  low byte of rcx as the count, by `rfl` (the definitional unfolding of `step`).
+  - `stepP_shift_cl` gives one step for each kind (`shW`) on both of x86lean's count branches. The zero branch is reached at
+    amount 0.
+  - `cl_count`: below 64, the masked count is rcx itself.
+- **`opSim_shl`.** Its run is `ldDC; shGuard; shl q rdx, cl; zx w`.
+  - FAULT branch: OpSim's `none` case, after 4 steps.
+  - Otherwise `zx_shl` (on ANY word x, bit by bit) gives the value.
+  - It takes `canonical C.fault` as a hypothesis. `opSim_of_s3ok` moved to the new s3/S3/SimChk.lean with that parameter, and
+    Step3's one call passes `canon_of_codeAt E E.fault`. `OpSim` and the nine accepted proofs are unchanged. No root's statement
+    text changed.
+- `s3ok` accepts `.chk .shl _`. The other twelve `chk` operators are still refused by `needMop`.
+- **Mutant `Lower3-shlja`** (`shGuard`'s `jae` → `ja`), `logs/ml-mutant-shlja.log`, EXIT=1, 2 errors:
+  - `shGuard_run` at SimChk.lean:110:10, the `cc_ae_sub` rewrite in its rip equation ("did not find … `Cc.ae.eval`", target
+    `Cc.a.eval`). This is the predicted step, in one stage.
+  - `chkCode_shifts` at 20:69, NOT predicted (23a). It is the receipt that pins the emitted lists to 766f987's, and the mutant
+    changes one.
+  - `opSim_shl`, `opSim_of_s3ok` and everything downstream stayed green.
+  - Lower3 was restored from git's index (sha256/16 `c563594f8a17141e`, equal before and after). The restored tree's src hash
+    `94e8e20641219c77` equals ml-039's; the mutant's was `3d8113943ce3720a`.
+- **Builds:** `ml-037` red (4 errors: `Cpu.stopped` is not a field, so simp left it; a `hb` simp did not normalise). `ml-038`
+  green with one "rfl does nothing" warning, and `ml-039` green with no warning. Plus the mutant run.
+  - Audit `ml-audit-013`: 186 rows (176 + 10), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
+    src `94e8e20641219c77`.

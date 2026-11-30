@@ -22,3 +22,4 @@ import S3.ReadOnly
 import S3.Entry
 import S3.ModRep
 import S3.SimMop
+import S3.SimChk

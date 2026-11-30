@@ -3,7 +3,7 @@
   (`s3_run`): from an R3 state, the machine reaches R3 at the run's end in at least as many steps, or returns RES at a reached
   state whose `ResWhy` holds (ENV or STACK outgrown, a measure of that state).
 -/
-import S3.SimMop
+import S3.SimChk
 
 namespace S3
 open VIRC X86
@@ -143,7 +143,7 @@ theorem sim_step {C : Ctx3} {p : Program} {L : Lay3} (E : StepEnv C p L) {tbl : 
       | true =>
         -- Addendum 18: an accepted class meets its contract, and `sim_mop` simulates the step from it.
         have hn : need (catOf os) ≤ L.bufN := by have h1 := hok.1; simp [needMop, hq] at h1; omega
-        obtain ⟨n, hn', h | ⟨h1, h2, h3⟩⟩ := sim_mop E hR (opSim_of_s3ok C p q hq) hn hok.2 hstep
+        obtain ⟨n, hn', h | ⟨h1, h2, h3⟩⟩ := sim_mop E hR (opSim_of_s3ok C p (canon_of_codeAt E E.fault) q hq) hn hok.2 hstep
         · exact ⟨n, hn', Or.inl h⟩
         · exact ⟨n, hn', Or.inr ⟨h1, by rw [stepW_mop_mem hstep]; exact h2, Or.inl h3⟩⟩
       | false =>

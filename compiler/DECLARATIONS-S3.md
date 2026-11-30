@@ -506,3 +506,12 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   - `opSim_shl`, `opSim_of_s3ok` and everything downstream use `shGuard_run` as a black box, so they stay green.
 - **What would show this wrong:** a root whose statement text changed; an emitted list that differs from 766f987's; a CL equation
   that re-proves x86lean's shift semantics instead of reducing to it; `shl` accepted without the check's fault branch proved.
+
+### 23a (the same day, after `ml-mutant-shlja`; the text above is not edited)
+- **The prediction missed one location.** Addendum 23 predicted red at `shGuard_run` only. The run went red there, at the
+  predicted step (the `cc_ae_sub` rewrite in its rip equation). It also went red at `chkCode_shifts`.
+  - `chkCode_shifts` is the receipt that the restated lists equal 766f987's. It pins the condition `.ae`, so ANY mutant of the
+    check's code reds it.
+  - Its absence from the prediction is the author's miss, not the theorem's.
+- **For the next shift mutants:** a mutant of the shared check reds `chkCode_shifts` too. A mutant of one arm's own code (for
+  example a shift's kind or its `sx`) reds that arm's conjunct of it.

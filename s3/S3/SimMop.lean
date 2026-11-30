@@ -499,19 +499,7 @@ theorem opSim_cmp (C : Ctx3) (p : Program) (o : VIRL2.Cmp) (w : VIRL2.Width) : O
       rw [hv2, fl1, hraxB, hrcxB, writeView_b_bool]
       exact cmp_val o w x y hcx hcy _
 
-/-- Every accepted class meets its contract (Addenda 18–22: `s3ok` names exactly the classes proved here). -/
-theorem opSim_of_s3ok (C : Ctx3) (p : Program) (q : VIRL2.MOp) (hq : s3ok q = true) : OpSim C p q := by
-  cases q with
-  | bin o w => exact opSim_bin C p o w
-  | un o w => exact opSim_un C p o w
-  | trunc pr => exact opSim_trunc C p pr
-  | ofInt w => exact opSim_ofInt C p w
-  | sext pr => exact opSim_sext C p pr
-  | toIntS w => exact opSim_toIntS C p w
-  | zext pr => exact opSim_zext C p pr
-  | toIntU v => exact opSim_toIntU C p v
-  | cmp o w => exact opSim_cmp C p o w
-  | _ => simp [s3ok] at hq
+-- `opSim_of_s3ok` moved to SimChk.lean (Addendum 23), where the faulting operators are proved.
 
 /-! ## The operands are their concatenation -/
 

@@ -181,3 +181,14 @@ import S3
 #print axioms S3.apply_cmp
 #print axioms S3.cmp_val
 #print axioms S3.opSim_cmp
+-- Row 507, the 109th head: shl ACCEPTED (Addendum 23).
+#print axioms S3.zx_shl
+#print axioms S3.chkCode_shifts
+#print axioms S3.step_shift_cl
+#print axioms S3.stepP_shift_cl
+#print axioms S3.cl_count
+#print axioms S3.cc_ae_sub
+#print axioms S3.guard_run
+#print axioms S3.shGuard_run
+#print axioms S3.apply_shl
+#print axioms S3.opSim_shl
