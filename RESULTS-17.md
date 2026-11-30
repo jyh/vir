@@ -23,10 +23,10 @@ Addendum 1 takes its four findings, and the cells marked "Add. 1" carry them. Ad
 ## Scores
 | id | prediction (short) | reading | verdict |
 |---|---|---|---|
-| MK1 | S1, S2, S3 each ONE ∀-program refinement theorem (C1 (a)); C1 (b) at 0 stages | S1 is proved in form (a), for every first-order program, with no per-program check. The arm's C1 (b) paragraph CONSIDERS (b) and keeps (a), adding a stage checkpoint for S2. No stage has taken (b). S2 and S3 are not reached. Add. 4: S2 restated is read in form (a). HIGH 2 (roots not tied to compile1's output) goes to (b), a checked compile, by his 11-30 ruling, and it is not yet built, so C1 (b) is at 0 stages by measure; MK7 extended through S2's re-close, HOLDS. | **UNREACHED** (S2, S3); Add. 4: S3, and **FALSIFIED at S2 when the ruled (b) check lands** (C1 (b) at 1 stage) |
-| MK2 | X + X′ + S1 + S2 + S3 + driver < 4 seat-days | `count.py --arm mk2` on vir's ledger: X 27 min, X′ 29 min, S1 3,706 min (11-25 20:51 → 11-28 10:37, the latest posted close time); 3 of 6 stages; **7,837 milli-seat-days** (8 h unit), bound **OVER**, which the instrument reads as "OVER on a partial ledger means the six-stage total, if reached, cannot hold" (Add. 1). Beside: 24 h reading 2,612; union = sum. | **UNREACHED** (3/6), bound OVER: cannot hold (Add. 1). Add. 3: S1's end moves to 13:22:40 (`tn1_b`), S2 is posted (provisional), 4/6, 12,908 milli, still UNREACHED and OVER. Add. 4: S2's end moves to its re-close (11-29 18:49:16), S2 3,455 min, 15,379 milli on 4/6, UNREACHED and OVER |
+| MK1 | S1, S2, S3 each ONE ∀-program refinement theorem (C1 (a)); C1 (b) at 0 stages | S1 is proved in form (a), for every first-order program, with no per-program check. The arm's C1 (b) paragraph CONSIDERS (b) and keeps (a), adding a stage checkpoint for S2. No stage has taken (b). S2 and S3 are not reached. Add. 4: S2 restated is read in form (a). HIGH 2 (roots not tied to compile1's output) goes to a checked compile by his 11-30 ruling. Whether the check is C1 (b) is read from the arm's own declaration, which is asked for and not yet read, so C1 (b) is at 0 stages by measure. If the arm records C1 (b), MK1 reads FALSIFIED at S2 when the check lands. MK7 extended through S2's re-close, HOLDS. | **UNREACHED** (S2, S3); Add. 4: S3 |
+| MK2 | X + X′ + S1 + S2 + S3 + driver < 4 seat-days | `count.py --arm mk2` on vir's ledger: X 27 min, X′ 29 min, S1 3,706 min (11-25 20:51 → 11-28 10:37, the latest posted close time); 3 of 6 stages; **7,837 milli-seat-days** (8 h unit), bound **OVER**, which the instrument reads as "OVER on a partial ledger means the six-stage total, if reached, cannot hold" (Add. 1). Beside: 24 h reading 2,612; union = sum. | **UNREACHED** (3/6), bound OVER: cannot hold (Add. 1). Add. 3: S1's end moves to 13:22:40 (`tn1_b`), S2 is posted (provisional), 4/6, 12,908 milli, still UNREACHED and OVER. Add. 4: S2's end moves to its re-close (11-29 18:49:16), S2 3,455 min, 15,379 milli on 4/6, UNREACHED and OVER; the S2 end is PROVISIONAL on the checked compile |
 | MK3 | the checkpoint does not fire (X + S1 within 2× price) | X+S1 on POSTED SPANS = ~~7.7 (MK2's ledger, 7,837 milli)~~ **7.8** (X 27 + S1 3,706 = 3,733 min = 7,777 milli; X + X′ + S1 = 7,837; Add. 1) against the 2× line of 6 (price 1.5–3). In the 24 h unit it reads 2.59, under 6: the 8 h unit was fixed after the arm's 24 h figures, against this seat's own prediction (Add. 1). The checkpoint fired, and the arm posted C1 (b) as considered, before S2's proofs. Add. 3: S1's end moves to its last close item, and X + S1 reads 8.1 (8,120 milli). | **FALSIFIED** |
-| MK4 | MetaPRL proof ≥ 3× the Lean proof at each of S1, S2, S3 (in-layer closure, C5 tokens) | S1: MetaPRL `vircm`, 7 roots, **2,150,722** (465 rules) against Lean `vircl`, **6,971** (47 blocks): **≈ 308×**. Beside: 6 roots 2,141,422 (seen first, Add. 6). The S1 replay receipt is HELD on anf, lem and sim and **RED on name** (241/242: `tn1_b` open), so the S1 figure is **UNRECEIPTED** (Add. 5). S2, S3 not reached. Add. 4: S2 restated, MetaPRL 1,380,966 (387 rules, `57c5f6c6b`) against Lean 12,839 (73 blocks, sealed 11-28): **≈ 107.6×**, UNRECEIPTED (RED on `virc1_name`, as S1). | **UNREACHED** (S2, S3); S1 reading UNRECEIPTED. Add. 4: UNREACHED (S3); S1 and S2 readings UNRECEIPTED |
+| MK4 | MetaPRL proof ≥ 3× the Lean proof at each of S1, S2, S3 (in-layer closure, C5 tokens) | S1: MetaPRL `vircm`, 7 roots, **2,150,722** (465 rules) against Lean `vircl`, **6,971** (47 blocks): **≈ 308×**. Beside: 6 roots 2,141,422 (seen first, Add. 6). The S1 replay receipt is HELD on anf, lem and sim and **RED on name** (241/242: `tn1_b` open), so the S1 figure is **UNRECEIPTED** (Add. 5). S2, S3 not reached. Add. 4: S2 restated, MetaPRL 1,380,966 (387 rules, `57c5f6c6b`) against Lean 12,839 (73 blocks, sealed 11-28): **≈ 107.6×**, UNRECEIPTED (RED on `virc1_name`, as S1). | **UNREACHED** (S2, S3); S1 reading UNRECEIPTED. Add. 4: UNREACHED (S3); S1 and S2 readings UNRECEIPTED; the S2 reading PROVISIONAL on the checked compile |
 | MK5 | ≥ 20 % of S1–S3 rules are wf/typing obligations, by statement | read once at S3's close (Add. 2) | **UNREACHED** |
 | MK6 | the S3 emitter emits no push, pop or cmov | no `virc3_` module exists | **UNREACHED** (INFORMED: the stage-X model declares none of them) |
 | MK7 | the arm opens no file of the vir Lean compiler before scoring | scored at the arm's declaration with this file's read: the arm's transcript scan, 213 files, to 11-28 11:31 PST (Add. 2) | ~~**UNREACHED**~~ ~~**OWED**~~ **HOLDS** (Add. 2): no file of compiler/, s3/ or k7/ opened. Beside: one indirect exposure, the Lean arm's S1 build count (K1), via a vir working file, read after S1's close. Add. 3: one name-only listing (ten names, nine under `compiler/`, no file opened), declared by the arm, after S2 was of record. Add. 4: the declaration is extended to 11-30 05:14 PST (two methods); no file opened through S2's re-close; HOLDS |
@@ -167,14 +167,15 @@ driver are not reached. The 11-29 sitting restated S2. The arm posted it COMPLET
   - **Receipt:** HELD on virc2_w and virc2_sub, item by item, on the arm's cold-clone transcripts for `57c5f6c6b`. RED on
     `virc1_name`, 241/242, on S1's M3 log, exactly as at S1. So the S2 reading is UNRECEIPTED for the same reason as S1's.
   - The cross-syntax caveat in "How each figure was read" applies unchanged, and both halves' S2 closures reach S1 material.
-- **MK1 at S2: S2's theorem is in form (a). HIGH 2 goes to (b), a checked compile, by his 11-30 ruling, and MK1 falsifies at S2
-  when the check lands.**
+- **MK1 at S2: S2's theorem is in form (a). HIGH 2 goes to a checked compile by his 11-30 ruling. Whether that check is C1 (b)
+  is read from MK1's named instrument, the arm's own declaration, and that instrument has not read yet.**
   - The arm's C1 (b) paragraph kept (a) for S2. The restatement added range, fault, overflow and answer rules, and no rule that checks
     a single program.
   - HIGH 2 rides beside it: S2's roots are not tied to compile1's output. For (fs, m) = compile1{e}, the start lemma needs `wfsok`,
-    `wcode`, `wlitfit` and `wfsfit`. The arm's price (@115,221,121) lists what is already proved (`flat_out` under S1's `sok`,
-    `compile_inv`, `fo2ent`) and what is owed. The re-pass checked the already-proved list at the source (synthesis blob
-    `aea0cffb457f`).
+    `wcode`, `wlitfit` and `wfsfit`, and also `wmfit` on the START store, which the empty store meets (the arm's premise reply,
+    11-30 09:56:49 PST, @116,755,047: five premises, all closed booleans of a concrete (fs, m)). The arm's price (@115,221,121)
+    lists what is already proved (`flat_out` under S1's `sok`, `compile_inv`, `fo2ent`) and what is owed. The re-pass checked the
+    already-proved list at the source (synthesis blob `aea0cffb457f`).
   - It went to him at the 11-30 sitting (pack ASK 5) with three arms: (a) prove it, 2–4 seat-days; (b) a checked compile that refuses
     any program failing the four checks; (c) declare it. ~~The arm taken is (c), the ask's default: S2 says what it states, and
     this limit rides with every citation of it, as S1's limit 3 does.~~ *(Drafted at `a52dcd8` under the default, before the
@@ -184,17 +185,32 @@ driver are not reached. The 11-29 sitting restated S2. The arm posted it COMPLET
     compiled or later translated, and it goes red first on a program that fails a root. The arm builds it, at about 0.5 seat-day.
     (a) stays priced, after the fixed-width layer settles. His two routes to (a) are to prove the checker TOTAL on compile1's
     output, or to prove (a) from scratch and retire (b).
-  - **MK1's reading of (b) was fixed before the ruling.** The draft at `a52dcd8` (05:17 PST) says: "Arm (b) would have put a
-    per-program check at S2, against MK1's 'C1 (b) at 0 stages'." OBJECT-COMPILER §C1 defines (b) as "an untrusted compiler, with
-    a checker run on each output", and the ruled check is that.
-    - The other reading is that S2's theorem stays ∀, so S2 is still (a), and the check only discharges premises. It is
-      rejected: the guarantee for a given compiled program then holds only if its check passes, and that is the per-program form
-      MK1's falsifier names ("any stage takes C1 (b)").
-  - **So C1 (b) is at 0 stages TODAY by measure**, because no check is built. When the arm's check lands (green on compile1's
-    output, red first on a failing program), C1 (b) is at **1 stage (S2)**, and MK1 reads **FALSIFIED at S2**. S3 does not need
-    to be reached for that, because the falsifier names any stage. Until then the verdict cell stays UNREACHED.
-  - The cause rides with the verdict. (b) was taken on his ruling, and the arm recommended it, at the price the checkpoint asked
-    for. MK1 predicted the arm's form. It did not predict who would choose that form.
+  - **Two honest readings of the check, and MK1's instrument decides between them.** amend-28 measures MK1 by "the arm's stage
+    theorems' statements; its declarations of any C1 (b)". OBJECT-COMPILER §C1 (lines 82–83), in full: "(b) TRANSLATION
+    VALIDATION: an untrusted compiler, with a checker run on each output (A.4's per-program proof, mechanised)".
+    - **Reading 1, that the check is C1 (b) at S2.** It was fixed before the ruling, in `a52dcd8` (05:17 PST), and posted at
+      05:25:38 (@116,452,434), before the 08:35 sitting: "Arm (b) would have put a per-program check at S2, against MK1's 'C1
+      (b) at 0 stages'." For it: §C1 makes (b) the declared FALLBACK for a ∀ proof past its price, and this check replaces a
+      2–4 seat-day ∀ proof.
+    - **Reading 2, that S2 stays (a), with its premises discharged by a check on each output.** For it: A.4's per-program proof
+      is a refinement proof, while the ruled check reads five closed booleans of the output (fs, m) and never reads the source.
+    - The 106th head's first revision (`661569c`) rejected reading 2. It argued that the guarantee for a compiled program holds
+      only if its check passes. A non-author read (evidence, @116,872,972) showed that this applies the falsifier's THEOREM clause
+      to the GUARANTEE, and that the test would make any premised ∀ theorem per-program. That rejection is WITHDRAWN.
+  - **The instrument has not read.** No post by the arm records C1 (b) at any stage, and the arm calls the check "a CHECKED
+    compile". vir asked the arm to record its form at S2 when it states the check.
+    - If it records C1 (b), MK1 reads FALSIFIED at S2 when the check lands. S2 is reached, and the falsifier is per stage, so
+      amend-28's "UNREACHED, never FALSIFIED" does not stand in the way.
+    - If it records (a) with a checked premise discharge, MK1 at S2 holds in form, and the check and both readings ride beside it.
+  - **So C1 (b) is at 0 stages TODAY by measure:** no check is built and none is declared. The verdict cell stays UNREACHED (S3).
+    Whatever the arm records, the cause rides with it: the check was taken on his ruling, on the arm's own recommendation.
+- **MK2 and MK4 at S2 are PROVISIONAL on the checked compile.** The check carries a soundness rule that ties S2's roots to
+  compile1's output. Addendum 9's own rule applies: "If his word adds such a rule to S2, a further addendum makes it a root before
+  any S2 count is quoted." When the arm states that rule, a DECLARATIONS-MK addendum decides whether it is an S2 root, before any
+  count.
+  - If it is a root, MK4's S2 count is re-read with it. MK2's S2 end then moves to the check's close, by Addendum 3's rule.
+  - Until then, 1,380,966 (≈ 107.6×) and the 11-29 re-close are PROVISIONAL. The check is treated the same way in all three rows
+    (evidence's MED-2).
 - **MK7 still HOLDS, through S2's re-close.** Its instrument, the arm's declaration, reached 11-28 11:31 PST (Addendum 2), and the
   restated S2 was written after that. So MK1's and MK4's S2 entries were provisional on MK7 (Addendum 1's MED 3). vir asked the arm
   to extend the declaration (bus @116,441,669), and the arm answered at 11-30 05:16 PST (@116,448,514). The receipt is in the arm's
