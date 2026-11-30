@@ -536,3 +536,22 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   - `chkCode_shifts`, `shGuard_run`, `opSim_shift` and `opSim_shl` stay green, because no code changes.
 - **What would show this wrong:** `opSim_shl`'s statement text changing; `lshr` accepted with a value lemma that does not take the
   invariant; a pre-shift run that is allowed to change rcx (the count) or the other registers.
+
+## ADDENDUM 25 (2026-11-30, the 109th head, before any `ashr` proof): `ashr`, the last shift
+- **The run** is `ldDC; shGuard; sx w rdx; sar q rdx, cl; zx w`. It is `opSim_shift` with `pre = sx w rdx` (`rdxRun_sx`,
+  f = `sxW w`) and k = `sar`.
+- **`zx_ashr`**, on ANY word x and any k: `zxW w ((sxW w x).sshiftRight k) = rep ((x[w]).sshiftRight k)`, through `sxW_eq`
+  bit by bit.
+  - Below w, a bit of the left side is bit k+i of x[w] while k+i < w, and the sign of x[w] after that, including past 64.
+  - The amount's invariant is used by `opSim_shift` (the check and the count), not by the value.
+- **The mutant, predicted before it is built.** `mutants/Lower3-ashrnosx.lean` drops `sx w rdx` from the `ashr` arm, so `sar`
+  shifts the zero-extended word and the sign of x[w] is not copied. Following 23a, a mutant of one arm's code reds that arm's
+  conjunct of `chkCode_shifts`.
+  - Stage 1 PREDICTED: red at `chkCode_shifts` (its `ashr` conjunct) and at `opSim_ashr`'s code argument (`hcode`, whose
+    `simp` cannot equate the mutated list with one that has `sx`). Nothing else.
+  - Stage 2 (`mutants/SimChk-ashrnosx-thm.lean`, with Lower3's mutant still in; `opSim_ashr` reads the mutated code with
+    `pre = []` and f = `id`) PREDICTED: red at `chkCode_shifts` again, and at `opSim_ashr`'s value equation. That equation is
+    `rep ((x[w]).sshiftRight b) = zxW w (x.sshiftRight b)` on a zero-extended x, false at w = 8, x = 2^7, b = 1. Nothing else.
+- **What would show this wrong:** `ashr` accepted with a value lemma stated for one width; an `sx` that changes rcx (the count);
+  the guard read before the operand is sign-extended. That last is harmless here, because `sx` touches only rdx, but it is
+  stated.
