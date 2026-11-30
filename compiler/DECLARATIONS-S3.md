@@ -427,3 +427,29 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   - Stage 1 PREDICTED: red at `opSim_sext` and `opSim_toIntS` only, each at its tail argument (19a's mechanism).
   - Stage 2 (`mutants/SimMop-nosx-thm.lean`, tails `zx hi` and `[]`) PREDICTED: red at the same two declarations only, at the
     value equation, which is false whenever the operand's sign bit at the source width is set.
+
+## ADDENDUM 21 (2026-11-30, the 108th head, before any `zext` or `toIntU` proof): the representation invariant as a premise
+- **The invariant.** `MopCanon q os ρ` says: whenever the operands evaluate to words xs and `decWL q.args` reads them as
+  constants cs, then `cs.map encW = xs`. Each operand word is the encoding of the constant S2 reads it as.
+  - For `int` this holds of every word. For `bits w` it is exactly "the word is zero-extended" (OBJECT-MODINT §5's
+    representation).
+- **Where it lives.**
+  - `StepSem`'s `mop` case becomes `MopCanon` (it was `True`), so `StepOk`'s `mop` case gains it beside the BUF bound.
+  - `OpSim` and `opSim_ld1` take it as a hypothesis. The six accepted classes do not use it.
+  - No root's statement text changes (MI4). The roots already take `StepSem` along the run (`hsem`); only `StepSem`'s
+    definition grows.
+- **Where it is discharged.** In `stepSem_of_srel`'s new `mop` case:
+  - S2's `opdL_sim` gives the operands' outcomes;
+  - `wout_word_enc` (`wout_word` with `encW c = x` added, re-proved in S3 from `wout_int` and VRel's `bits` case; compiler/ is
+    not edited) and `mop_args_enc` carry it to the list;
+  - `evalWL` and `decWL` are functions, so the premise's xs and cs are those.
+- **The classes it opens now:**
+  - `zext p` (tail empty): `rep ((x[lo])[hi]) = x` when x is zero-extended at lo.
+  - `toIntU v` (tail empty): `ofInt 64 (x[w]).toNat = x` when x is zero-extended at w ≤ 32.
+- **The mutant, predicted before it is built.** `mutants/SimMop-nocanon.lean` drops the premise from `opSim_zext`'s use (it
+  states the value equation for every word). The sequence is not mutated: the claim fails without the invariant, not because
+  the code changed.
+  - PREDICTED: red at `opSim_zext` only, at the value equation `encW (.bits hi ((x[lo])[hi])) = x`, which is false whenever
+    x has a bit set at or above lo.
+- **What would show this wrong:** a root whose statement text changed; `stepSem_of_srel`'s `mop` case needing anything S2 does
+  not already give; a premise class accepted without the premise in its proof.
