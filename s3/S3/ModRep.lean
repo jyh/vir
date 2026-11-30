@@ -1,0 +1,88 @@
+/-
+  O95, the fixed-width layer at S3 (DECLARATIONS-S3 Addendum 17): the REPRESENTATION lemmas for the `bin` and `un` classes, each
+  GENERIC in the width n ≤ 64, never per width. A `bits n` value is held ZERO-EXTENDED in one 64-bit word (`rep`, S2's `encW`).
+  `zxW n` is what Addendum 17's `zx` leaves in rdx: the and-mask with 2ⁿ − 1, and nothing at 64. Each lemma says that the 64-bit
+  operation S3 emits, followed by `zx`, computes the representation of the source operation.
+  Lean core only. No `bv_decide`: its SAT path rests on a native axiom (the spike's finding, row 499).
+-/
+import S3.Lower3
+
+namespace S3
+open VIRC
+
+/-- A width-n value in one word, zero-extended. -/
+def rep {n : Nat} (a : BitVec n) : W := a.setWidth 64
+
+/-- `zx`'s effect on rdx: the low n bits by the and-mask for n < 64, the word itself at 64. -/
+def zxW (n : Nat) (x : W) : W := if n < 64 then x &&& BitVec.ofNat 64 (2 ^ n - 1) else x
+
+theorem pow_le64 {n : Nat} (h : n ≤ 64) : 2 ^ n ≤ 2 ^ 64 := Nat.pow_le_pow_right (by decide) h
+
+theorem rep_toNat {n : Nat} (h : n ≤ 64) (a : BitVec n) : (rep a).toNat = a.toNat := by
+  have := a.isLt; have := pow_le64 h
+  simp only [rep, BitVec.toNat_setWidth]; exact Nat.mod_eq_of_lt (by omega)
+
+theorem rep_setWidth {n : Nat} (h : n ≤ 64) (a : BitVec n) : (rep a).setWidth n = a := by
+  simp only [rep, BitVec.setWidth_setWidth_of_le _ h, BitVec.setWidth_eq]
+
+theorem zxW_toNat {n : Nat} (h : n ≤ 64) (x : W) : (zxW n x).toNat = x.toNat % 2 ^ n := by
+  unfold zxW
+  split
+  · rename_i hn
+    have h1 : 2 ^ n - 1 < 2 ^ 64 := by have := Nat.pow_lt_pow_right (by decide : 1 < 2) hn; omega
+    rw [BitVec.toNat_and, BitVec.toNat_ofNat, Nat.mod_eq_of_lt h1, Nat.and_two_pow_sub_one_eq_mod]
+  · have : n = 64 := by omega
+    subst this; exact (Nat.mod_eq_of_lt x.isLt).symm
+
+/-- The and-mask is truncation to n bits, read back zero-extended. -/
+theorem zxW_eq {n : Nat} (h : n ≤ 64) (x : W) : zxW n x = (x.setWidth n).setWidth 64 := by
+  apply BitVec.eq_of_toNat_eq
+  rw [zxW_toNat h, BitVec.toNat_setWidth, BitVec.toNat_setWidth]
+  have := Nat.mod_lt x.toNat (Nat.two_pow_pos n); have := pow_le64 h
+  rw [Nat.mod_eq_of_lt (a := x.toNat % 2 ^ n) (by omega)]
+
+theorem zx_rep {n : Nat} (h : n ≤ 64) (a : BitVec n) : zxW n (rep a) = rep a := by
+  rw [zxW_eq h, rep_setWidth h]; rfl
+
+/-! ## `bin`: add, sub, mul (imul's low 64 bits), and, or, xor -/
+theorem zx_add {n : Nat} (h : n ≤ 64) (a b : BitVec n) : zxW n (rep a + rep b) = rep (a + b) := by
+  rw [zxW_eq h, BitVec.setWidth_add _ _ h, rep_setWidth h, rep_setWidth h]; rfl
+
+theorem zx_mul {n : Nat} (h : n ≤ 64) (a b : BitVec n) : zxW n (rep a * rep b) = rep (a * b) := by
+  rw [zxW_eq h, BitVec.setWidth_mul _ _ h, rep_setWidth h, rep_setWidth h]; rfl
+
+theorem zx_and {n : Nat} (h : n ≤ 64) (a b : BitVec n) : zxW n (rep a &&& rep b) = rep (a &&& b) := by
+  rw [zxW_eq h, BitVec.setWidth_and, rep_setWidth h, rep_setWidth h]; rfl
+
+theorem zx_or {n : Nat} (h : n ≤ 64) (a b : BitVec n) : zxW n (rep a ||| rep b) = rep (a ||| b) := by
+  rw [zxW_eq h, BitVec.setWidth_or, rep_setWidth h, rep_setWidth h]; rfl
+
+theorem zx_xor {n : Nat} (h : n ≤ 64) (a b : BitVec n) : zxW n (rep a ^^^ rep b) = rep (a ^^^ b) := by
+  rw [zxW_eq h, BitVec.setWidth_xor, rep_setWidth h, rep_setWidth h]; rfl
+
+/-- The wrap below 2⁶⁴ is invisible below 2ⁿ: 2ⁿ divides 2⁶⁴ − 2ⁿ. -/
+theorem mod_sub_pow {n : Nat} (h : n ≤ 64) (a b : Nat) (hb : b < 2 ^ n) :
+    (2 ^ 64 - b + a) % 2 ^ n = (2 ^ n - b + a) % 2 ^ n := by
+  have hQ : 2 ^ n * 2 ^ (64 - n) = 2 ^ 64 := by rw [← Nat.pow_add]; congr 1; omega
+  have hk : 2 ^ n * (2 ^ (64 - n) - 1) = 2 ^ 64 - 2 ^ n := by rw [Nat.mul_sub_one, hQ]
+  have := pow_le64 h
+  rw [show 2 ^ 64 - b + a = (2 ^ n - b + a) + 2 ^ n * (2 ^ (64 - n) - 1) by rw [hk]; omega,
+    Nat.add_mul_mod_self_left]
+
+theorem zx_sub {n : Nat} (h : n ≤ 64) (a b : BitVec n) : zxW n (rep a - rep b) = rep (a - b) := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [zxW_toNat h, rep_toNat h, BitVec.toNat_sub]
+  rw [Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 h)]
+  exact mod_sub_pow h _ _ b.isLt
+
+/-! ## `un`: neg, not -/
+theorem zx_neg {n : Nat} (h : n ≤ 64) (a : BitVec n) : zxW n (-rep a) = rep (-a) := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [zxW_toNat h, rep_toNat h, BitVec.toNat_neg]
+  rw [Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 h)]
+  simpa using mod_sub_pow h 0 a.toNat a.isLt
+
+theorem zx_not {n : Nat} (h : n ≤ 64) (a : BitVec n) : zxW n (~~~rep a) = rep (~~~a) := by
+  rw [zxW_eq h, BitVec.setWidth_not h, rep_setWidth h]; rfl
+
+end S3
