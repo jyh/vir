@@ -329,7 +329,16 @@ def translate(text, poison=False, layer=False, nodefault=False):
                 raise Reject('read of slot %%%s in block %s, which is undefined on some path into it' % (lm.group(1), lab))
     ptr_slots = [s for s in slots if slot_ty[s] == 'ptr']
     regions = ptr_params + [a for a, _ in arrays]
-    layout = [('param', n) for n in val_params] + [('slot', s) for s in int_slots] + [('cap', r) for r in regions]
+    # row 516 (PREDICTIONS-T-PHI): an `i1` phi (clang -O0's short-circuit merge) is a STATE slot, last in the layout, written by
+    # each incoming edge's jump from that predecessor's operand. No phi, no slot: a phi-free term is unchanged.
+    phi_in = {}         # (block, phi name) -> {predecessor: operand token}
+    for lab, ins in blocks:
+        for s_, _ in ins:
+            pm = re.match(r'%([\w.]+) = phi i1 (.+)$', s_)
+            if pm:
+                phi_in[(lab, pm.group(1))] = {p: v for v, p in re.findall(r'\[ (\S+), %([\w.]+) \]', pm.group(2))}
+    layout = [('param', n) for n in val_params] + [('slot', s) for s in int_slots] + [('cap', r) for r in regions] + \
+        [('phi', n) for _, n in phi_in]
     region_ty = {a: None for a in ptr_params}   # row 474: ONE element type per region (no punning)
     region_ty.update(arr_ty)
 
@@ -351,10 +360,15 @@ def translate(text, poison=False, layer=False, nodefault=False):
     promoted_undef = set()
     table = []          # (path, line, col, instr)
 
-    def jump(target, st):
+    def jump(target, st, src=None, env=None):
         vals = []
         for kind, n in layout:
-            if kind == 'param':
+            if kind == 'phi':   # row 516: the target's own phi takes this edge's incoming value; any other phi passes through
+                inc = phi_in.get((target, n))
+                if inc is not None and src not in inc:
+                    raise Reject('phi %%%s in %s has no incoming value from %s' % (n, target, src))
+                vals.append(val(operand(inc[src], env)) if inc is not None else st['phi'][n])
+            elif kind == 'param':
                 vals.append(st['param'][n])
             elif kind == 'slot':
                 v = st['slot'].get(n)
@@ -366,7 +380,7 @@ def translate(text, poison=False, layer=False, nodefault=False):
         return ('app', ('var', 'self'), ('pair', ('int', tag[target]), tup(vals)))
 
     def block(lab, ins):
-        st = {'param': {}, 'slot': {}, 'cap': {}}
+        st = {'param': {}, 'slot': {}, 'cap': {}, 'phi': {}}
         S = ('snd', ('var', 'x'))
         for k, (kind, n) in enumerate(layout):
             st[kind if kind != 'param' else 'param'][n] = proj(S, k)
@@ -380,6 +394,9 @@ def translate(text, poison=False, layer=False, nodefault=False):
             env[r] = ('ptr', r, ('int', 0))
         for a, _ in arrays:
             env[a] = ('ptr', a, ('int', 0))
+        for (b, n) in phi_in:   # row 516: this block's phis read their slot (the incoming edge wrote it)
+            if b == lab:
+                env[n] = st['phi'][n]
         return go(ins, 0, env, st, lab)
 
     def val(o):
@@ -520,6 +537,9 @@ def translate(text, poison=False, layer=False, nodefault=False):
         s, dbg = ins[i]
         loc = locs.get(dbg, (0, 0)) if dbg else (0, 0)
         table.append((lab, i, loc[0], loc[1], s))
+        pm = re.match(r'%([\w.]+) = phi i1 ', s)
+        if pm and (lab, pm.group(1)) in phi_in:   # row 516: bound from the state at the block's entry; no code
+            return go(ins, i + 1, env, st, lab)
         if layer:
             r = go_layer(s, ins, i, env, st, lab)
             if r is not None:
@@ -659,10 +679,10 @@ def translate(text, poison=False, layer=False, nodefault=False):
         m = re.match(r'br i1 (\S+), label %([\w.]+), label %([\w.]+)$', s)
         if m:
             c, a, b = m.groups()
-            return ('ite', val(operand(c, env)), jump(a, st), jump(b, st))
+            return ('ite', val(operand(c, env)), jump(a, st, lab, env), jump(b, st, lab, env))
         m = re.match(r'br label %([\w.]+)$', s)
         if m:
-            return jump(m.group(1), st)
+            return jump(m.group(1), st, lab, env)
         m = re.match(r'ret (\S+) (\S+)$', s)
         if m:
             v = val(operand(m.group(2), env))
@@ -689,6 +709,8 @@ def translate(text, poison=False, layer=False, nodefault=False):
                 init.append(('var', 'ARG_' + n))
         elif kind == 'slot':
             init.append(zero_of(n))
+        elif kind == 'phi':
+            init.append(('bool', False))   # row 516: never read before its edge writes it (a phi is defined on every edge in)
         elif n in ptr_params:
             init.append(('cap', 'ARG_' + n))
         else:
@@ -1037,6 +1059,20 @@ def selftest():
             expect(r[0] == 'done' and r[1] == ('int', int(want)), 'A13 sx8 b=%s n=%s must return %s: %r' % (b_, n_, want, r[:2]))
     except Reject as e:
         expect(False, 'A13 sx8 rejected: %s' % e)
+    # A14 (row 516, PREDICTIONS-T-PHI): probes/int/land.c and lor.c are C's && and ||, which clang -O0 merges with an i1 phi. In
+    # both modes T must accept them, and the interpreter must answer C's rule, computed here from the inputs (1 or 0, as an int32).
+    C_RULE = {'land': lambda a, b: int(a > 0 and b > 0), 'lor': lambda a, b: int(a > 0 or b > 0)}
+    for nm, rule in C_RULE.items():
+        for lay in (False, True):
+            try:
+                pp = translate(open(os.path.join(here, '..', 'probes', 'int', nm + '.O0.ll')).read(), layer=lay)[0]
+            except Reject as e:
+                expect(False, 'A14 %s (layer=%s) rejected: %s' % (nm, lay, e))
+                continue
+            for a, b in [(1, 1), (1, 0), (0, 1), (-1, -1), (-5, 7), (7, -5)]:
+                r = interp(pp, {'a': a, 'b': b}, {'H': {}, 'R': {}})
+                want = ('bits', 32, rule(a, b)) if lay else ('int', rule(a, b))
+                expect(r[0] == 'done' and r[1] == want, 'A14 %s(%d, %d) layer=%s must be %r: %r' % (nm, a, b, lay, want, r[:2]))
     # A4 the reference interpreter: the green program sums; plant_R1 faults at n=16 with a 16-cell src
     st = {'H': {j: j + 1 for j in range(16)}, 'R': {0: 16}}
     r = interp(prog, {'src': ('cap', 0), 'n': 5}, st)

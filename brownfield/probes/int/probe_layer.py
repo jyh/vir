@@ -29,6 +29,9 @@ SCALAR = [
     ('and64', ['s64', 's64'], 's64', [[0, 0], [-1, 5], [2 ** 63 - 1, -1], [-2 ** 63, -1], [-2 ** 63, 2 ** 63 - 1]]),
     # row 511 (STATUS-vir, after item 2's close): C bools, read back by `trunc i8 to i1`, negated by `xor i1 x, true`
     ('bool_logic', ['s32', 's32'], 's32', [[0, 1], [1, 0], [7, 8], [7, 7], [8, 7], [-1, 7], [7, -2 ** 31]]),
+    # row 516 (PREDICTIONS-T-PHI): C's && and ||, an i1 phi at the merge; inputs reach both edges of each phi
+    ('land', ['s32', 's32'], 's32', [[1, 1], [1, 0], [0, 1], [-1, -1], [2 ** 31 - 1, 2 ** 31 - 1], [-2 ** 31, 5]]),
+    ('lor', ['s32', 's32'], 's32', [[1, 1], [1, 0], [0, 1], [-1, -1], [2 ** 31 - 1, -2 ** 31], [-2 ** 31, 5]]),
 ]
 # name, element C type, inputs (n, 16 bytes): the (const T *src, int32_t n) probes
 POINTER = [
