@@ -48,3 +48,14 @@ Written by tools/mk_unesc_v2_reds.py (refuses a line whose old text differs); ea
 |---|---|---|
 | R13 | :22, hOf's success arm made `put ua A fu` (the value without its trailing NUL; one line, the spec) | **ONE error, at :106** (the claim's U < D arm: `refine jU (u0V vT (put ua (allU ++ [0]) fu) …)` no longer meets the post). Not inside block 13, as UW6(a) worded it: a spec mutant reds where the spec meets the proof, and u13T states its own value. The D ≤ U arm is untouched. |
 | R14 | :20, :22 and :104, the split moved to U ≤ D in vOf, hOf AND the proof's `by_cases` (three lines, so the proof is the natural one for the mutated claim) | **ONE error, at :115**: the second `by omega` (t < D for block 11's success arm) fails at t = U = D. Every other step still closes: H9V is still vacuous (U > D contradicts U ≤ D), and the NULL arm's H11V is vacuous (U > D with t = U ≤ D). |
+
+## Row 548 D6 safety (PREDICTIONS-SUDO-D6-SAFE SD5), pinned AFTER the green (bf-167) and BEFORE any run
+Written by tools/mk_unesc_d6_reds.py (refuses a line whose old text differs); each is Brownfield/GreenUnescD6.lean at the green
+with ONE line changed, built as one audit at P2. **The names R6–R8 are SD5's as pinned at 11aa951; they are NOT stage 3's R6–R8
+above** (a name clash in this register, the 122nd head's, disclosed in RESULTS).
+
+| red | the line | expected |
+|---|---|---|
+| R6 | d10 :132, `clear hsz;` before block 12 (the copy) | **ONE error, at :133** (`exact jD (H3 htl _)`). `vrunV` stops at block 12's first user_args access: t < D comes from the room check, and only hsz links D to Lu. 0 errors in any other declaration (d10's callers take it as stated). |
+| R7 | d17 :101, `clear h1;` before the `by_cases` (block 17 without 1 ≤ t) | **ONE error, at :105**, the t ≠ 1 arm's `exact jD (d18 …)`. With 1 ≤ t gone, t ≤ 0 is allowed there. `vrunV` stops at that arm's first access needing t ≥ 2: to's movechk probe at t − 2, which comes BEFORE the store at t − 1 (SD5 named the store). The t = 1 arm (:103) still closes: its store at 0 needs only 1 ≤ D ≤ Lu. |
+| R8 | d3 :153, `have hoL : o < Lf := by omega` replaced by `clear hzL` | **ONE error, at :155** (`refine ite_cases …` after block 3). `vrunV` stops at block 3's load of `*from`: ldL needs o < Lf, and with z < Lf gone nothing bounds o by Lf. The rest of that step is not elaborated, so hoL's later uses by name are never reached. A `skip` in place of the `have` (stage 1's R3 form) is expected NOT to be semantic here (read, not run): o ≤ z and z < Lf are both in scope, so the stepper's own omega would derive o < Lf, and the only errors would name hoL. |
