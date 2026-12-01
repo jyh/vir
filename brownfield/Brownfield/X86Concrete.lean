@@ -4,8 +4,8 @@
   - `ilen15`: a PADDED encoding (every non-branch op is 15 bytes, x86's maximum length); it is not x86lean's encoder;
   - `base0 = 0x400000`, and `layU`: ENV, STACK, BUF and CB in ascending, disjoint ranges below 2^31, no live L2 cell;
   - `layU_ok` (`Lay3.Ok`'s 18 fields), `canonical_of_lt` and `asm_at_le` (general), hcanon from them and the byte count.
-  `u32_add_x86_concrete5` is the instance a = 5, every premise by `decide`; `u32_add_x86_concrete` is every a in range, the
-  sizes by `rfl` at a free a. The red came first: attempts/TargetB2Mut.lean (two declared defects).
+  `u32_add_x86_concrete5` is the instance a = 5, every premise by `decide`. The every-a theorem is NOT here: the code's byte
+  count at a free a did not close (attempts/ConcreteEveryA.lean). The red came first: attempts/TargetB2Mut.lean.
 -/
 import Brownfield.X86Live
 
@@ -170,20 +170,10 @@ theorem u32_add_x86_concrete5 {lay : Int → W} {m : WMem} {s : X86.Cpu}
     (L := layU) rfl rfl (fun _ => (by decide : 1 ≤ 15)) (by rw [bytes5]; decide) needMain5 needTbl5 layU_ok
     (hcanon_u 5 bytes5) retc stub5 hD hrip hs hev
 
-/-! ### every a: the sizes by `rfl` at a free a -/
+/-! ### every a: what closes by `rfl` at a free a (TB5)
 
--- bf-066: `bytes_u … = 1274 := rfl` reached maxRecDepth at the default limits; bf-067: with maxRecDepth 200000 it reached the
--- BOUNDED heartbeat cap (4,000,000). TB5 is falsified as written. The equation sends the elaborator into lazy-delta search
--- against a literal. Asking for `Nat.beq … 1274 = true` instead makes it EVALUATE the byte count by whnf, which is the path
--- `decide` took at a = 5 (a declared follow-up, not a re-score of TB5).
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-theorem bytes_u_beq (a : Int) :
-    Nat.beq (S3.bytes (Cu a) (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1)) 1274 = true := rfl
-
-theorem bytes_u (a : Int) :
-    S3.bytes (Cu a) (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1) = 1274 :=
-  Nat.eq_of_beq_eq_true (bytes_u_beq a)
+The byte count of the CODE at a free a did not close in three builds (bf-066 to bf-068); that attempt and the every-a theorem
+it would give are kept in attempts/ConcreteEveryA.lean. The three facts below did close at a free a. -/
 
 theorem needMain_u (a : Int) : S3.needW (lower2T [] (eU a) []).1 = 5 := rfl
 
@@ -191,28 +181,14 @@ theorem needTbl_u (a : Int) : ((lower2T [] (eU a) []).2.all fun x => decide (S3.
 
 theorem stubBytes_u (a : Int) : S3.bytes (Cu a) (S3.stubHead (Cu a)) = 35 := rfl
 
-/-- **u32_add_x86_concrete.** For every a in range: `u32_add_x86_proved'` on `layU`, ilen15 and base0, keeping only the caller's
-state and the source run. -/
-theorem u32_add_x86_concrete (a : Int) (ha : inRange a = true) {lay : Int → W} {m : WMem} {s : X86.Cpu}
-    (hD : S3.DriverCall layU [] m s) (hrip : s.rip = base0)
-    {aR : Atom₂} {σ' : Store} {w : Atom₂}
-    (hs : Steps₂ (eU a, Store.empty) (.ret aR, σ')) (hev : Atom.eval aR = some w) :
-    w = .const (.bits .w32 (BitVec.ofInt 32 a + 1 : BitVec 32)) ∧ ∃ mm,
-      (∃ W', S3.R3 (Cu a) (Pu a) layU W' (X86.runP (Pu a) mm s) ∧
-        ((∃ ws m', W' = (.done ws, m') ∧ VRel (lower2T [] (eU a) []).2 lay σ' b32T (valOf w) ws) ∨ W'.1 = .ovf)) ∨
-      (∃ j Wr, WN (lower2T [] (eU a) []).2 j (.run (lower2T [] (eU a) []).1 [] [], m) Wr ∧
-        S3.ResWhy layU Wr.1 ∧ S3.ResExit layU (X86.runP (Pu a) mm s)) :=
-  u32_add_x86_proved' a ha (lay := lay) (m := m) (ilen := ilen15) (base := base0) (C := Cu a) (P := Pu a)
-    (L := layU) rfl rfl (fun _ => (by decide : 1 ≤ 15)) (by rw [bytes_u]; decide) (by rw [needMain_u]; decide)
-    (fun x hx => of_decide_eq_true (List.all_eq_true.mp (needTbl_u a) x hx)) layU_ok (hcanon_u a (bytes_u a)) retc
-    (by rw [stubBytes_u]; decide) hD hrip hs hev
-
 end Brownfield
 
 #check @Brownfield.u32_add_x86_concrete5
-#check @Brownfield.u32_add_x86_concrete
 #print axioms Brownfield.layU_ok
 #print axioms Brownfield.canonical_of_lt
 #print axioms Brownfield.asm_at_le
+#print axioms Brownfield.hcanon_u
 #print axioms Brownfield.u32_add_x86_concrete5
-#print axioms Brownfield.u32_add_x86_concrete
+#print axioms Brownfield.needMain_u
+#print axioms Brownfield.needTbl_u
+#print axioms Brownfield.stubBytes_u
