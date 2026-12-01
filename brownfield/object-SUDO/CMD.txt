@@ -1,0 +1,7 @@
+source (vulnerable): sudo-project/sudo tag SUDO_1_9_5p1, commit 8a0373679a24306a2dc57677dbc6d87d1611c8bc, plugins/sudoers/sudoers.c blob d6eddd000d764c66541da7b24ba530d9c73af145 (git hash-object agrees), fetched 2026-12-01 by gh api (raw) by the 119th vir head; kept whole as sudoers.c.SUDO_1_9_5p1.upstream
+source (fixed): tag SUDO_1_9_5p2, commit 0ce657ca6ded62b93c75e8cde992a210bf90fa51, the same path, blob 20f760bc6ef2e41c31634b65ecc83ea15142b8c6 (git hash-object agrees); kept whole as sudoers.c.SUDO_1_9_5p2.upstream
+licence: ISC (SPDX header in the file); the notice, lines 1-21, is kept in both extracted files
+extract: python3 -I extract.py sudoers.c.SUDO_1_9_5p1.upstream sudoers.c.SUDO_1_9_5p2.upstream .   (writes unescape.c and unescape_fixed.c; refuses any other blob; D1-D3 in its docstring)
+front end: Apple clang version 21.0.0 (clang-2100.4.1.1)
+O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o <f>.O0.ll <f>.c   (PWD = this directory; strlcpy's command, object-STRLCPY/CMD.txt)
+T: python3 -I ../tools/t_modes.py ../tools/llvm2s1.py <f>.O0.ll > T-<f>.out   (T at 3359825; 16 runs each, all REJECTED at the same place)
