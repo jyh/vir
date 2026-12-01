@@ -109,8 +109,8 @@ theorem layU_ok : layU.Ok where
 theorem canonical_of_lt {v : W} (h : v.toNat < 2 ^ 47) : X86.canonical v = true := by
   have h0 : v >>> 47 = 0 := by
     apply BitVec.eq_of_toNat_eq
-    rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, BitVec.toNat_zero]
-    exact Nat.div_eq_of_lt h
+    rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow, Nat.div_eq_of_lt h]
+    rfl
   simp [X86.canonical, h0]
 
 /-- Every address a placed list defines lies in [pc, pc + its bytes], when that does not wrap. -/
@@ -172,6 +172,10 @@ theorem u32_add_x86_concrete5 {lay : Int → W} {m : WMem} {s : X86.Cpu}
 
 /-! ### every a: the sizes by `rfl` at a free a -/
 
+-- bf-066: at the default limits this `rfl` reached maxRecDepth (and the heartbeat cap). The same limits as bytes5's `decide`,
+-- with the heartbeats BOUNDED (20x the default), not unlimited.
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 4000000 in
 theorem bytes_u (a : Int) :
     S3.bytes (Cu a) (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1) = 1274 := rfl
 
