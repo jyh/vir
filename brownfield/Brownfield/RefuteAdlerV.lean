@@ -72,7 +72,8 @@ theorem adler_value_refuted :
   subst hs
   obtain ⟨w, σ', heq, hw⟩ := hval m _ hm (by simp [stepIR])
   subst hw
-  simp [valOf, bv] at heq
+  have hx := congrArg (fun t : St × Store => match t.1 with | .done (.const (.bits _ y)) => y.toNat | _ => 0) heq
+  simp [valOf, bv, Width.n] at hx
 
 end Brownfield
 
