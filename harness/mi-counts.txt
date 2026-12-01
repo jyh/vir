@@ -1,0 +1,95 @@
+mi_counts: base 859bce8bf head bba971464 K-M2 range from 6217def91
+== ml- logs at bba97146456e51307cd62fe91dd6b86b9a48bcd9: 136 (at base 859bce8bf202e4cff3c77cf103d21f443955cb04: 0)
+   coverage: 136 new at head; 136 with an adding commit in range; uncovered 0
+
+== MI1 (a BUILD = an ml-NNN log with a `saltbuild EXIT=N` line)
+   compiler  builds   9  green   4  red   5
+   l2        builds   6  green   1  red   5
+   s3        builds  48  green  30  red  18
+   MI1 = 63   logs with no EXIT line (not builds): 1 ml-060 (s3)   logs with >1 EXIT line: 0 
+   ml-NNN logs outside l2/compiler/bridge/s3: none
+   beside: audit          22  in bridge,compiler,l2,s3
+   beside: audit-control  22  in bridge,compiler,l2,s3
+   beside: mutant         22  in compiler,s3
+   beside: pin             6  in deflate,k5,k7,l3,l4,l5  EXIT: ml-pin-deflate=0 ml-pin-k5=0 ml-pin-k7=0 ml-pin-l3=0 ml-pin-l4=0 ml-pin-l5=0
+   beside: other           0  in -
+
+== MI2 (distinct [h<N>] on non-merge commits in range that ADD an ml- log)
+   99b3df858 h106  ml-NNN  6  any ml- 12
+   cec2727f6 h106  ml-NNN  6  any ml-  8
+   d1c2ebdcb h107  ml-NNN  1  any ml-  3
+   d0647f4b2 h107  ml-NNN  5  any ml-  7
+   ec175ba09 h107  ml-NNN  1  any ml-  1
+   59101b3b7 h107  ml-NNN  1  any ml-  5
+   2ca62af05 h107  ml-NNN  1  any ml-  1
+   876449f9e h107  ml-NNN  3  any ml-  3
+   766f9874e h108  ml-NNN  2  any ml-  5
+   a57dd14b4 h108  ml-NNN  2  any ml-  5
+   d9ede1bf4 h108  ml-NNN  3  any ml-  7
+   729e96d7a h108  ml-NNN  3  any ml-  7
+   34451945e h108  ml-NNN  2  any ml-  6
+   008748408 h109  ml-NNN  5  any ml-  8
+   adf429bb0 h109  ml-NNN  3  any ml-  7
+   f5e8ef3db h109  ml-NNN  3  any ml-  7
+   2d3587830 h109  ml-NNN  2  any ml-  6
+   c3a865a2f h109  ml-NNN  2  any ml-  5
+   1e0f08294 h109  ml-NNN  3  any ml-  6
+   f59746403 h110  ml-NNN  2  any ml-  5
+   1edd362cc h110  ml-NNN  3  any ml-  6
+   343a54bbb h111  ml-NNN  0  any ml-  6
+   300d56dab h111  ml-NNN  5  any ml- 10
+   MI2 (ml-NNN) = 6 ['h106', 'h107', 'h108', 'h109', 'h110', 'h111']   (any ml-) = 6 ['h106', 'h107', 'h108', 'h109', 'h110', 'h111']   untagged adding commits: 0 
+
+== MI3 (MI1 builds by part; a log whose adding commit touches another project's .lean is printed with both)
+   ml-007 (compiler) commit 99b3df858 touches .lean in ['compiler', 's3']: S1+S2 or S3
+   ml-008 (compiler) commit 99b3df858 touches .lean in ['compiler', 's3']: S1+S2 or S3
+   ml-009 (compiler) commit 99b3df858 touches .lean in ['compiler', 's3']: S1+S2 or S3
+   ml-010 (compiler) commit 99b3df858 touches .lean in ['compiler', 's3']: S1+S2 or S3
+   ml-011 (s3) commit 99b3df858 touches .lean in ['compiler', 's3']: S3 or S1+S2
+   ml-012 (s3) commit 99b3df858 touches .lean in ['compiler', 's3']: S3 or S1+S2
+   S1+S2    at least   5  at most  11
+   S3       at least  46  at most  52
+   layer    at least   6  at most   6
+   MI3: S3 at least 46 vs every other part at most 11: S3 takes the most under every attribution
+
+== MI5 (MI1 builds added by a commit in 6217def91f71ad359f9d5f08ed6639f17e5c285e^..bba97146456e51307cd62fe91dd6b86b9a48bcd9)
+   MI5 = 4 ml-061 ml-062 ml-063 ml-064   beside: ml-pin in range 6
+
+== MI4 (statement text of every theorem/lemma at 859bce8bf202e4cff3c77cf103d21f443955cb04, read at bba97146456e51307cd62fe91dd6b86b9a48bcd9)
+   files: base 81, head 88; declarations at base: 664; by status: {'SAME': 663, 'DIFFER': 1}
+   audit roots at base: 345; matched to a base declaration: 345; unmatched 0 (a def or an instance is printed by an audit too)
+   DIFFER     ROOT VIRL2.progress_rt  (l2/VIRL2/Progress.lean)
+   MI4: changed or missing 1; of them audit roots 1
+
+== MI6 (every instruction form in a reach of s3/S3/Lower3.lean at bba97146456e51307cd62fe91dd6b86b9a48bcd9; sizes from x86lean 6f85116b1)
+   mopCode (VERDICT): 22 defs, 47 form occurrences, 20 distinct (form, size)
+     bin add/q×1 · bin and/q×2 · bin cmp/q×4 · bin or/q×2 · bin sub/q×1 · bin test/q×4 · bin xor/q×2 · cext cqo/q×2 · imulr/q×1 · jccA/-×10 · mov/q×3 · muldiv div/q×1 · muldiv idiv/q×2 · muldiv mul/q×1 · setcc/b×1 · shift sar/q×2 · shift shl/q×2 · shift shr/q×2 · un neg/q×1 · un not/q×3
+     narrow (8/16/32): [('setcc', 'b')]   narrow excluding setcc: none   UNREAD: none
+   MI6: a narrow form IS in mopCode reach
+   mopPre (beside): 30 defs, 70 form occurrences, 22 distinct (form, size)
+     bin add/q×2 · bin and/q×3 · bin cmp/q×9 · bin or/q×3 · bin sub/q×4 · bin test/q×4 · bin xor/q×2 · cext cqo/q×2 · cmov/q×1 · imulr/q×2 · jccA/-×14 · lea/q×1 · mov/q×5 · muldiv div/q×1 · muldiv idiv/q×2 · muldiv mul/q×1 · setcc/b×4 · shift sar/q×2 · shift shl/q×2 · shift shr/q×2 · un neg/q×1 · un not/q×3
+     narrow (8/16/32): [('setcc', 'b')]   narrow excluding setcc: none   UNREAD: none
+   whole emitter (beside): 88 defs, 141 form occurrences, 27 distinct (form, size)
+     bin add/q×3 · bin and/q×3 · bin cmp/q×23 · bin or/q×3 · bin sub/q×7 · bin test/q×6 · bin xor/q×2 · callA/-×4 · cext cqo/q×2 · cmov/q×1 · imulr/q×2 · jccA/-×30 · jmpA/-×5 · lea/q×12 · mov/q×9 · muldiv div/q×1 · muldiv idiv/q×2 · muldiv mul/q×1 · pop/q×4 · push/q×3 · ret/-×4 · setcc/b×4 · shift sar/q×2 · shift shl/q×2 · shift shr/q×2 · un neg/q×1 · un not/q×3
+     narrow (8/16/32): [('setcc', 'b')]   narrow excluding setcc: none   UNREAD: none
+
+LIMITS: MI4 reads statement TEXT only, and its roots are a superset taken from the audits; MI6 reads Lower3's written forms, and a size variable would read UNREAD.
+== MI7 (bvc-001.log: saltbuild EXIT=0; 16 axiom prints)
+   tie   sxW_8                within the three
+   tie   zxW_32               within the three
+   tie   rep_32               within the three
+   fact  sxW_eq_8             NOT CLOSED [propext, sorryAx]
+   fact  sxW_eq_16            NOT CLOSED [propext, sorryAx]
+   fact  sxW_eq_32            NOT CLOSED [propext, sorryAx]
+   fact  zxW_eq_8             SAT        [propext, Classical.choice, Quot.sound, BvControl.zxW_eq_8._native.bv_decide.ax_1_5]
+   fact  zxW_eq_16            SAT        [propext, Classical.choice, Quot.sound, BvControl.zxW_eq_16._native.bv_decide.ax_1_5]
+   fact  zxW_eq_32            SAT        [propext, Classical.choice, Quot.sound, BvControl.zxW_eq_32._native.bv_decide.ax_1_5]
+   fact  zx_add_32            SAT        [propext, Classical.choice, Quot.sound, BvControl.zx_add_32._native.bv_decide.ax_1_5]
+   fact  zx_sub_32            NOT CLOSED [propext, sorryAx, Quot.sound]
+   fact  zx_neg_32            NOT CLOSED [propext, sorryAx, Quot.sound]
+   fact  zx_not_32            SAT        [propext, Classical.choice, Quot.sound, BvControl.zx_not_32._native.bv_decide.ax_1_5]
+   fact  sx_setWidth_32       NOT CLOSED [propext, sorryAx]
+   fact  sdiv_guard_zero_64   NOT CLOSED [propext, sorryAx, Quot.sound]
+   ctrl  ctl_norm             NORMALISER [propext, Classical.choice, Quot.sound]
+   facts by path: {'NOT CLOSED': 7, 'SAT': 5}; normaliser control: NORMALISER
+   MI7 by Addendum 32's rule: HOLDS
