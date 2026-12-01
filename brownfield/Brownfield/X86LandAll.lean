@@ -51,9 +51,9 @@ theorem gszMain_l (a b : Int) : S3.gsz (Cl 0 0) (lower2T [] (eL a b) []).1 = 949
   rw [sizesMain_l a b]
   decide
 
-/-- The closed rest: the four fixed pieces, main's sum and the table's `gsz`, all at a = b = 0. -/
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 4000000 in
+/-- The closed rest: the four fixed pieces, main's sum and the table's `gsz`, all at a = b = 0. -/
 theorem rest_l : S3.bytes (Cl 0 0) (S3.entryStub 0) + S3.bytes (Cl 0 0) (S3.exitCode S3.stFault) +
     S3.bytes (Cl 0 0) (S3.exitCode S3.stOvf) + S3.bytes (Cl 0 0) (S3.exitCode S3.stRes) + 949 +
     ((lower2T [] (eL 0 0) []).2.map fun p => S3.gsz (Cl 0 0) p.2).sum = 13280 := by
