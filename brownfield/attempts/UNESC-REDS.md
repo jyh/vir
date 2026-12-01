@@ -10,3 +10,11 @@ Each mutant is Brownfield/GreenUnesc1.lean at the green with ONE line changed (`
 | R3 | u1 :139, hoL not derived (`skip`) | **ONE error, at :141** (`refine ite_cases …` after block 1). `vrunV` stops at block 1's load of `*from` (`ldL` needs o < Lf, which only hnul with NoZ gives), and the rest of that step is not elaborated. |
 
 SU5 as pinned names the steps. These are the lines they map to.
+
+## Stage 2 (PREDICTIONS-SUDO-TRIPLE-2 SM5), pinned AFTER the green (bf-153) and BEFORE any run
+Each is Brownfield/GreenUnesc2.lean at the green with ONE line changed.
+
+| red | the line | expected |
+|---|---|---|
+| R4 | w1 :80, the sizing weakened to `hkU : k0 ≤ Lu` | **TWO errors.** (a) **:129**, block 1's exit into block 9: the `by omega` for t < Lu fails, because t = k0 = Lu is now allowed. That is the trailing `' '` one past user_args, W3's shape. (b) **:136**, w0's call: hzc still gives `k0 + 1 ≤ Lu`, the mutated statement's type. That one is the statement change itself, not a semantic stop. The copies' bounds still close (t ≤ o < k0 ≤ Lu). |
+| R5 | w1 :86, `clear hto` (t ≤ o not carried) | **FIVE errors, all in w1**, each a nested `by omega`: **:102** (block 8's t < Lu on H8o's arrival), **:103** (the next trip's t + 1 ≤ o + 1), **:115** (block 8's t < Lu on H7's arrival), **:116** (t + 1 ≤ o + 2), and **:129** (block 9's t < Lu). So every write bound in m2 rests on t ≤ o. |
