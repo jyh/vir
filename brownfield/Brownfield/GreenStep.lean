@@ -44,6 +44,7 @@ theorem loop_st (p pb n0 m : Int) (L : Nat) (f : Int → Int) (hmL : m ≤ L) (h
   | succ k ih =>
     intro i s g hk hi0 him hs hs0 hs1
     have hfi := hf (p + (0 + i))
+    have hfi' := hf (p + i)
     refine go 3 rfl rfl rfl ?_; vrun Fat_subst
     refine go 4 rfl rfl rfl ?_; vrun Fat_subst
     refine go 5 rfl rfl rfl ?_; vrun Fat_subst

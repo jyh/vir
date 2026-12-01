@@ -114,7 +114,9 @@ macro_rules
 /-- One in-block step. It FAILS, and so ends `vrun`, at a jump, an alloc, a ret, a branch `omega` cannot decide from the
   context, and a load, store or free whose bound `omega` cannot prove. The region rules are Green.lean's.
   Every side condition is a TACTIC after `refine`, never a nested `by`: a nested `by` that fails is logged and replaced by
-  `sorry`, so `refine` succeeds and `first` commits to that branch (bf-088, RESULTS-STEPPER). The last alternative is `fail`. -/
+  `sorry`, so `refine` succeeds and `first` commits to that branch (bf-088, RESULTS-STEPPER). The last alternative is `fail`.
+  A branch's condition reaches `omega` in `simp`'s normal form (`0 + i` becomes `i`), so a fact about an opaque atom such as
+  `f (p + (0 + i))` must also be in context as `f (p + i)` (bf-090; Green.lean:163 carries the same `hfi'`). -/
 macro "vstep" : tactic => `(tactic| first
   | refine letRet_rule rfl ?_
   | (refine ite_true_rule rfl ?_ ?_; (simp [S₂, Const.toBool, Const.ofL1] <;> omega))

@@ -33,3 +33,25 @@ A failure is then a tactic exception, which `first` backtracks. The last alterna
 bf-089 is an audit build of the UNCHANGED attempts/GreenStepMut.lean, which rebuilds Stepper.lean first.
 **Predicted (blind):** Stepper.lean builds with 0 errors. GreenStepMut.lean has exactly 1 error, at :50 (the tag-5 entry), and
 none at :40, :41, :68 or :69. The score is written below this line after bf-089.
+**Scored (bf-089 EXIT=1):** Stepper.lean rebuilt with 0 errors (4.2 s; the same five axiom lines). GreenStepMut.lean has exactly
+1 error, at :50:20 (the tag-5 entry), and none at :40, :41, :68 or :69. **Add. 1 HOLDS:** the fixed vstep fails over at a false
+branch. Data fell 19,309,356 → 18,052,688 KiB across bf-089's window, but the build's own new files total 1.5 MB
+(`find .lake/build -newer`). An `com.apple.os.update-MSUPrepareUpdate` local snapshot is listed and softwareupdated is running,
+so the writer is not this build.
+
+## Addendum 2: bf-090, the green, 1 error, and what it says about the red
+**bf-090 EXIT=1:** exactly 1 error, GreenStep.lean:49:20, the tag-5 entry. That is the same line as the red's. So vrun stops in
+block 4 in the GREEN file too, and **the red's error at :50 did not discriminate its mechanism.** ST6's location match was not
+evidence that the src load's bound stopped it. This is disclosed against my own red: the control did not reach its axis.
+**Diagnosis, read from the code, NOT measured:** block 4's last in-block step is the nsw branch on `s + f (p + (0 + i))`. vstep
+sends a branch's condition through the default `simp`, which rewrites `0 + i` to `i`. omega then meets the atom `f (p + i)`,
+and the context bounds only `f (p + (0 + i))` (`hfi`). Green.lean:163 carries `hfi' := hf (p + i)` for this reason.
+**The fix:** one line, `have hfi' := hf (p + i)`, in GreenStep's succ case (80 lines now). Stepper.lean's vstep doc says
+so; its code is unchanged. The red is re-derived from the FIXED green by the same one-line sed, as attempts/GreenStepMut2.lean;
+the old red stays as built.
+**Predicted (blind), before bf-091 and bf-092:**
+- bf-091 (`Brownfield.GreenStep`): 0 errors; `loop_st` and `green_st` on [propext, Classical.choice, Quot.sound]; the
+  `type_of%` identity line holds.
+- bf-092 (attempts/GreenStepMut2.lean): exactly 1 error, at :51 (its tag-5 entry). With bf-091 green, the two files differ in
+  hmL alone, and the only step in block 4 that reads hmL is the src load's bound. So this red DOES discriminate.
+- If both hold, the row is 6 builds (bf-087 … bf-092), ST7's bound exactly.
