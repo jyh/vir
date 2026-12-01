@@ -28,8 +28,21 @@ runs = {
     'c5_diff': [({'n': n}, H5, min(n, 5)) for n in (0, 3, 5, 9, 16)],
 }
 refuse = {'c5_cross': 'two regions', 'c5_wide': 'i32'}
+
+
+def steps(h, k, n):
+    """c5_mid's C value: p = base + k; q = p; p steps while n > 0 && *p; return p - q."""
+    c = 0
+    while c < n and h[k + c] != 0:
+        c += 1
+    return c
+
+
+# ADDENDUM arm (RESULTS-T-STRLCPY Add. 1, after SL5's pinned mutant proved non-discriminating: strlcpy and c5_diff copy at offset
+# 0, so C5's RIGHT operand was never nonzero): c5_mid copies q at offset k, so p - q differs from p's offset whenever k != 0.
+runs['c5_mid'] = [({'k': k, 'n': n}, H5, steps(H5, k, n)) for k, n in ((0, 3), (2, 9), (6, 4), (7, 0))]
 bad = 0
-for nm in ('c4_copy', 'c5_diff', 'c5_cross', 'c5_wide'):
+for nm in ('c4_copy', 'c5_diff', 'c5_cross', 'c5_wide', 'c5_mid'):
     ll = open(os.path.join(pd, nm + '.O0.ll')).read()
     for mode in itertools.product((False, True), repeat=3):
         try:
