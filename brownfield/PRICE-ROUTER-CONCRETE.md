@@ -51,9 +51,11 @@ memory holds 87 symbolic word writes, and no `decide` sees through it. The defau
 ## Finding 4: the home is k7 on a branch of the MAIN tree, not brownfield
 - k7 pins compiler, l3, k5 and s3 at 859bce8 by git (ERRATA-MODINT E1), and brownfield takes compiler and s3 by path. Requiring
   k7 from brownfield would put two sources of `compiler` in one workspace, which Lake rejects.
-- k7 is built in the main tree (~/projects/claude/vir/k7/.lake, last built at the E1 re-pin, ml-pin-k7). One new file there is
-  an incremental build in an existing built tree: the helm's BRAKE of 02:25 allows it (@118,225,163). A fresh k7 build in the
-  brownfield worktree is a new worktree build, which the BRAKE holds.
+- ~~k7 is built in the main tree, so one new file there is an incremental build.~~ **CORRECTED the same hour, by measurement:**
+  the main tree's k7/.lake/packages holds NO clone of its four pinned deps (compiler, l3, k5, s3 at 859bce8), and no vir
+  worktree does (`git worktree list`, five trees). ml-pin-k7's log shows them CLONED at that build (3,144 jobs). So any k7
+  build now is a PIN build: four clones and about 3,144 jobs. The helm's BRAKE of 02:25 (@118,225,163) holds exactly that.
+  **R1–R3 are HELD until Data reads ≥ 25 GiB or his word.** Writing the Lean is not held; building it is.
 - The file `k7/K7/RouterConcrete.lean` imports `K7.RouterProved` and restates the four generic lemmas it needs from
   brownfield (`region_toNat`, `canonical_of_lt`, `asm_at_le`, `hcanon_base0`; about 40 lines, no program named). Nothing on
   the frozen object is edited. The branch stays local until row 523's push question is ruled.
@@ -65,7 +67,7 @@ memory holds 87 symbolic word writes, and no `decide` sees through it. The defau
 | R2 | the witness `cpuR p f` and `driverCall_r`: a fold lemma for `rep`, frame reads for the five words | ~100 | 3–5 |
 | R3 | closed size facts (bytes, need, stub) by `decide`; `hcanon` by `hcanon_base0`; `router_x86_run` at cpuR | ~40 | 1–2 |
 | red | one mutant before R2's library build (a driver word at the wrong address, as row 521's W1) | — | 1 |
-| | **total** | **~200** | **7–10, at P2** |
+| | **total** | **~200** | **7–10, at P2, plus ONE k7 pin build first (held by the BRAKE)** |
 
 **The one unmeasured line is R2's elaborator cost:** reading a concrete address through five concrete writes over 87 symbolic
 ones. A probe of ONE read (ret0 at rsp0) and ONE cell read comes first, before R2's predictions are pinned.
