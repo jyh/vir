@@ -21,7 +21,8 @@ T = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(T)
 pd = os.path.join(here, '..', 'probes', 'strlcpy')
 H = {j: (37 * j + 11) % 256 for j in range(16)}
-H5 = dict(H, **{5: 0})
+H5 = dict(H)
+H5[5] = 0
 runs = {
     'c4_copy': [({'n': n}, H, 2 * H[n]) for n in (0, 3, 15)],
     'c5_diff': [({'n': n}, H5, min(n, 5)) for n in (0, 3, 5, 9, 16)],
