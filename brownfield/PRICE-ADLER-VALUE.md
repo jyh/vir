@@ -45,5 +45,7 @@ Read from blocks 1-5, the `len == 1` path. It subtracts 65521 from adler at most
 and b0 ≤ 65535 (an arbitrary masked input), b0 + a1 can reach 65535 + 65520 = 131,055. One subtraction then leaves 65,534 ≥ 65521,
 and the result is NOT `B mod 65521`. So the claim above is FALSE for arbitrary 64-bit `adler`. It must assume what zlib's interface
 documents: `adler` is a valid Adler-32 value (a0 < 65521 and b0 < 65521, and nothing above bit 31), as returned by a previous call
-or the initial 1. That precondition joins the claim. Stage 5's red becomes this case: a concrete run at a0 = b0 = 65535,
-len = 1, buf[0] = 0, whose result differs from the unconditional spec.
+or the initial 1. That precondition joins the claim. Stage 5's red becomes this case: a concrete run at a0 = 65520, b0 = 65535,
+len = 1, buf[0] = 0. The code's sum2 ends at 65,534, and the unconditional spec's B mod 65521 is 13.
+[CORRECTED the same hour, before any quote: this line first named a0 = b0 = 65535, where the code and the spec AGREE (14 and 28).
+Both cases were checked by a script.]
