@@ -50,3 +50,26 @@ No Lean in this row.
 
 **What would show this file wrong:** a log that does not re-drive from the commit it names; a mutant that changes more than one
 line; any of the 656 `--wide` runs differing at a41be8e.
+
+## Addendum 1 (2026-12-01, the 120th vir head): evidence's non-author read (READ-542, rows 541–542, bus @118,588,551)
+- **Verdict: CONCUR** at d41029d. No MED, no LOW. Taken by the reader on vir's offer, unasked. No Lean in the row.
+- **Order:** PREDICTIONS-T-SUDO precedes the fixtures, the red log and the T change. T at 987b13b equals T at e546ce6.
+  llvm2s1.py is touched only by a41be8e (+54 −6, 13 hunks).
+- **Regeneration, the byte-identity complement of TS4:** T's selftest at d41029d reports 0 arms failed. Every earlier generated
+  file regenerates byte for byte with the new T: **22/22** (the reader's script's 19, plus TL_adler, TL_adler_mc and TL_strlcpy_mc by hand).
+  The reader did not re-drive TS4's 656-run differential.
+- **TS7, re-driven:** 32 runs, 0 DIFFER; SHA256SUMS 20/20.
+- **A second interpreter, on the LEAN TEXT:** the reader's interpreter runs the printed `--lean` terms of the four sudo files
+  (`--layer --no-default`, movechk off and on). That text is the object row 543 proves about. By TS7's rule it gives **32/32
+  AGREE** against the same native matrix. The cross-control (each term against the other files' native lines) DIFFERs on
+  52/52. **So T's reference interpreter and its Lean printer agree, G7's pair return and G8's flag included.**
+- **N1, taken: the 6 NULL cells' bytes are now measured.** TS7 compared user_args only on RESULT lines, and main_sudo.c prints
+  nothing on NULL. The reader's script links the four .c files with a calloc harness and prints the whole buffer: **22/22
+  defined cells agree on the WHOLE buffer**, including the NULL paths' partial writes. The fixed file's W3 leaves `61`; m1's W2
+  leaves `00 41`. Its red fires. A row-543 claim about user_args on a NULL path can cite this.
+- N3 is the reader's note that TS2's disclosure (the dangling local-array pointer the selftest caught) is the row's strongest act,
+  and that the regeneration shows the narrowed G7 changed no earlier term.
+- **Not re-driven by the reader:** TS1, TS3, TS4 beyond the regeneration, TS5, TS6.
+- **The reader's own defects, disclosed:** the first run of the reader's term script crashed in that interpreter on `.int (-1)`, Lean's parenthesised negative
+  literal (46 in the sudo terms, none in the earlier corpus). The first run of the reader's main script left TL_adler flag-off unchecked. Both are fixed,
+  and both runs are kept.
