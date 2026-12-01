@@ -6,11 +6,17 @@ defaultTargets = ["K5"]
 # manifest written by edit; never a bare lake update.
 [[require]]
 name = "compiler"
-path = "../compiler"
+# ERRATA-MODINT E1: was `path = "../compiler"`; pinned to the pre-layer sha, so this project builds the sources it built before.
+git = "https://github.com/jyh/vir"
+rev = "859bce8bf202e4cff3c77cf103d21f443955cb04"
+subDir = "compiler"
 
 [[require]]
 name = "deflate"
-path = "../deflate"
+# ERRATA-MODINT E1: was `path = "../deflate"`; pinned to the pre-layer sha, so this project builds the sources it built before.
+git = "https://github.com/jyh/vir"
+rev = "859bce8bf202e4cff3c77cf103d21f443955cb04"
+subDir = "deflate"
 
 [[lean_lib]]
 name = "K5"
