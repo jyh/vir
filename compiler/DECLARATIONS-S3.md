@@ -782,3 +782,14 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   - Every later lemma cites `primW_noOvf`'s statement and stays green.
 - **What would show this wrong:** a premise on values or on typing in `wn_noovf`; an OVF alternative closed by `SrcInRange`; a
   root's statement edited (MI4); a per-program proof.
+
+### 31a (the same day, after ml-063 built K-M2 green and BEFORE the mutant's build; the text above is not edited)
+- **The prediction missed a location, found before the build.** `noArith_rejects_mul`, Addendum 31's negative witness, decides
+  `Tm.noArith` of a `mul` program to be `false`. Under the mutant, `Tm.noArith` admits `mul`, so the witness's `decide` reads
+  `true`, and the witness goes red too.
+- **REFINED PREDICTION, in file order and in one stage (NoArith.lean is the only module that changes):**
+  - `noArith_rejects_mul`, at its `decide`;
+  - `primW_noOvf`, in its `mul` case, at the goal `(WOpd.arith .mul a b).noOvf = true`.
+  - Nothing else. `noArith_accepts_cmp_max` stays green, and so does every later lemma, because each cites `primW_noOvf`'s
+    statement.
+- If either location stays green, or a third goes red, this refinement was wrong.
