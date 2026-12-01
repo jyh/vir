@@ -74,7 +74,7 @@ theorem app_fix_rule_gen {P : Assn} {τ₁ τ₂ : Ty₂} {D : Tm₂} {a v : Ato
 theorem binAdd32 (x y : BitVec 32) : (MOp.bin .add .w32).apply [.bits .w32 x, .bits .w32 y] = some (.bits .w32 (x + y)) := rfl
 
 theorem eU_triple (a : Int) :
-    Triple emp (eU a) (fun v σ => v = .const (.bits .w32 (BitVec.ofInt 32 a + 1)) ∧ emp σ) := by
+    Triple emp (eU a) (fun v σ => v = .const (.bits .w32 (BitVec.ofInt 32 a + 1 : BitVec 32)) ∧ emp σ) := by
   unfold eU
   refine mopR (vs := [.const (.int a)]) (c := .bits .w32 (BitVec.ofInt 32 a)) rfl
     (by rw [constsOf_one, Option.bind_some]; exact ofIntW .w32 a) ?_
@@ -83,7 +83,7 @@ theorem eU_triple (a : Int) :
   refine app_fix_rule_gen rfl ?_
   simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
   refine mopR (vs := [.const (.bits .w32 (BitVec.ofInt 32 a)), .const (.bits .w32 (BitVec.ofNat Width.w32.n 1))])
-    (c := .bits .w32 (BitVec.ofInt 32 a + 1)) rfl
+    (c := .bits .w32 (BitVec.ofInt 32 a + 1 : BitVec 32)) rfl
     (by rw [constsOf_two, Option.bind_some]; exact binAdd32 _ _) ?_
   simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
   exact ret_rule' rfl (fun σ hσ => ⟨rfl, hσ⟩)
