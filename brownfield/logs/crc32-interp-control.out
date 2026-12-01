@@ -1,0 +1,6 @@
+poly (crc_table[128]) = 0xedb88320; reference crc32(0, "123456789") = 0xcbf43926
+CONTROL table[1]^1: 252 runs, 196 equal to the reference, 56 not
+  n=1 ff crc=0x1: T ('done', ('bits', 64, 2282172567)), reference 0x88073096
+  n=2 ff crc=0x1: T ('done', ('bits', 64, 2447573463)), reference 0xe6e43141
+  n=3 ff crc=0x1: T ('done', ('bits', 64, 3878069366)), reference 0xfe3d9537
+VERDICT: HOLDS
