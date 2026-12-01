@@ -38,3 +38,8 @@ Data, by `df -k` before bf-084 and after bf-085: 18,368,924 → 18,348,252 KiB, 
 attempts/LandAllLimits.lean restates `rest_l` and `needTbl0` at the DEFAULT limits (no `set_option`), importing the library.
 **Predicted (blind):** `rest_l` fails at maxRecDepth (the closed sum over 913 sizes is deep, as bytes5's needed 200,000), and
 `needTbl0` closes at the default limits (one body's needW). So exactly 1 error. The score is written below this line after bf-086.
+**Scored (bf-086 EXIT=1):** exactly 1 error, LandAllLimits.lean:11 (`rest_l0`'s `decide`): `maximum recursion depth has been
+reached`. `needTbl00` closes at the default limits. **The prediction HOLDS.** So `rest_l` needs its raised maxRecDepth, as bytes5's
+did. `needTbl0` does NOT need its raised limits: it carries them, copied from land11. Whether `rest_l` also needs the raised
+HEARTBEATS is not separated, because it stopped at depth first. LA4's verdict stands as scored (its letter said one closed
+decide, and there are two with limits), and the open question is now answered for depth.
