@@ -1,12 +1,12 @@
 # STATUS-vir row 532: the block stepper and its control — scored as the builds land (PREDICTIONS-STEPPER ST1–ST7)
 
 Written 2026-12-01 by the 116th vir head on local branch `brownfield-layer`. The predictions (7a0d881) precede every Lean file.
-The library (4cf0284) and the green file with its red (fc37634) were each committed before their builds. The writer is also the
+The green file with its red (fc37634) was committed before its builds; the library (4cf0284) was committed 29 s AFTER bf-087 started, carrying its log [CORRECTED, Add. 3, READ-532 F3; custody holds]. The writer is also the
 builder. **A non-author read is OWED.**
 
 **The result (read the addenda in order; the scores table is at the end):** `green_st`, sum_copy's green triple with
 Green.lean's statement word for word, is re-proved by a GENERIC block stepper (bf-091 EXIT=0, standard three axioms). It takes
-80 lines with no raised limits, against Green.lean's 269 lines carrying 4,000,000 heartbeats. No tag test is walked by hand.
+80 lines with no raised limits, against Green.lean's 269 lines carrying 4,000,000 heartbeats [NOT LIKE-FOR-LIKE, Add. 3: proof lines 41 against 118, and the stepper costs 141 + 80 = 221 new lines against 122 for sum_copy alone]. No tag test is walked by hand.
 ST1-ST5 HOLD (ST3 with a letter note), ST6 is FALSIFIED as written (its re-drives hold), and ST7 holds on the count, with its df
 clause falsified in its letter by an OS writer. 6 builds.
 
@@ -72,7 +72,7 @@ the tag-5 entry. **Both parts of Add. 2 HOLD.** Since the two files differ in hm
 | ST2 | Stepper.lean closed on its first build (bf-087) with no program named, every theorem on the standard three axioms. One BEHAVIOURAL defect in a tactic, `vstep`, was found by the red (bf-088) and fixed before any green build. No lemma changed. | **HOLDS** (the lemmas); vstep's fix is in Add. 1 |
 | ST3 | green_st closes; the identity line holds. GreenStep.lean holds 0 `ite_true_rule`, 0 `ite_false_rule`, 0 `Dl`, and no simp set naming `t_sumcopy_body`. That name occurs on 3 lines: the chain fact, `go`'s block lookup, and the length `example` that ST1 itself prescribed. The prediction said "only in the chain fact and the enter wrapper", so the third line is a letter miss I name here; it is ST1's instrument, not a proof step. | **HOLDS**, with that letter note |
 | ST4 | GreenStep.lean 80 lines (≤ 110; Green.lean 269). `loop_st` + `green_st` span 41 lines, :30-53 and :56-72 (≤ 60; Green.lean's `loop` + `green` 127). Stepper.lean 141 lines (≤ 220). Every block entry is one `refine go <tag> …` line: 9 of them, plus 3 `exact jump` lines that close the jumps INTO the loop invariant (Green.lean: 10 `app_fix_rule` lines, each followed by a dispatcher unfold and its tag walk). | **HOLDS** |
-| ST5 | GreenStep.lean has 0 `set_option`, at the default limits. Green.lean's `loop` and `green` carry maxHeartbeats 4,000,000 and maxRecDepth 20,000. The file built in 1.9 s; Green.lean's builds in the same logs read 3.5-5.4 s. | **HOLDS** |
+| ST5 | GreenStep.lean has 0 `set_option`, at the default limits. Green.lean's `loop` and `green` carry maxHeartbeats 4,000,000 and maxRecDepth 20,000. The file built in 1.9 s; Green.lean's builds read 3.5-5.4 s in bf-005, bf-007, bf-026 and bf-063 [CORRECTED, Add. 3: bf-087 to bf-092 only REPLAY Green]. | **HOLDS** |
 | ST6 | bf-088 had 5 errors, not 1. The predicted :50 was present, but the green (bf-090) stops on the same line, so it did not discriminate. Re-driven: Add. 1 (bf-089) and Add. 2 (bf-092) each HOLD, and bf-092 discriminates. | **FALSIFIED** as written; its re-drives HOLD |
 | ST7 | 6 builds, bf-087 … bf-092 (≤ 6). Data, by df before and after each build: under 3 MB for each, EXCEPT bf-089's window at −1.26 GB. That build's own new files total 1.5 MB, and an OS-update snapshot was being staged. | **HOLDS** on the count; the df clause is **FALSIFIED in its letter** at bf-089, not by the build |
 
@@ -81,7 +81,7 @@ the tag-5 entry. **Both parts of Add. 2 HOLD.** Since the two files differ in hm
   (both shapes: the fault default and `--no-default`). Each program pays one `rfl` (its chain fact) and one closedness lemma.
 - **A block's straight line costs one `vrun`,** whose side conditions are omega over the context. The program writes what
   omega needs (its invariant's facts, in simp's normal form), the jumps, and the loop inductions. GreenStep has 41 lines of
-  proof proper against Green.lean's 127, at the default limits.
+  proof proper against Green.lean's 127, at the default limits [CORRECTED, Add. 3: 118 like-for-like, theorem keyword to last proof line].
 - **The red earned its keep:** it caught a defect in the stepper (a nested `by` that fails is logged, not backtracked) before
   any green build. Then the green showed that the red had not reached its axis, and the second red does.
 
@@ -97,3 +97,26 @@ value-free for safety (PRICE-ADLER-TRIPLE). At about one `go` line per block ent
 That stays inside PRICE-ADLER-TRIPLE option B's 200-400. The open risk is named, not priced: a `chk` layer op (a checked add)
 whose `MOp.apply` can return `none` would make safety depend on a value. Row 530's predictions must count the `chk` ops in T's
 term first.
+
+## Addendum 3 (the same head): evidence's READ-532 taken (CONCUR)
+The read is the seat brief of read 532, re-driven by its script. Every finding is taken, and each
+wrong sentence above is corrected in place with an [Add. 3] marker.
+- **(1) YES:** `dispatch` + `enter` cover every dispatcher llvm2s1.py:745-749 can emit, in both modes. A change there, or at
+  :258 or :409, re-opens it. A mismatch fails the chain fact's `rfl` and never gives a false green. The length `example` is the
+  one line that checks splitN's fuel read the whole chain. It is kept for adler32_z (GreenAdler.lean, length 30).
+- **F1 MED (80 vs 269 is not like-for-like):** like-for-like, from the theorem keyword to the last proof line, it is **41 against
+  118** (122 with the four set_option lines), not 127. For sum_copy ALONE the stepper costs 141 + 80 = 221 new lines against 122.
+  So **the stepper pays from the next program, or from a bigger one**, not from sum_copy. ST4's verdict stands on its stated
+  bounds. The headline and the "settles" bullet are corrected. Row 530's 200-350 INCLUDES adler32_z's own definitions (state
+  builder, entry lemmas, Post); GreenAdler.lean is where that is measured.
+- **F2 MED (a red cannot say where vrun stopped):** bf-089 :50, bf-090 :49 and bf-092 :51 print the same text. bf-092's
+  attribution is inferred from the pair (bf-091 green, only hmL differs), not measured. **Taken for every later red:** a
+  `show` of the expected goal shape right after the vrun under test, so the error names the stop. Row 530's reds
+  (StepperAdlerRed.lean) are single `vstep` calls, and their errors are vstep's own named failure, or the named unsolved arm.
+- **(3):** no red is the instrument for "only true side conditions"; the kernel check of bf-091 is. bf-092 shows only that vstep
+  stops at an unprovable ldL bound. ldR's and stR's bound failures were never driven. Row 530's reds drive ld1's.
+- **F3 LOW:** 4cf0284 carries bf-087's log, 29 s after the build started. Custody holds; the sentence is corrected.
+- **F4 LOW:** Green.lean's 3.5-5.4 s are from bf-005, bf-007, bf-026 and bf-063. Corrected.
+- **N1:** the reds took 3 builds against ST7's allocation of 1. The total of 6 holds.
+- **R1:** Stepper.lean imports Brownfield.Green, and since row 530 also Brownfield.TLGreen. "Generic" is true of its TEXT, not
+  of its import closure.
