@@ -3,7 +3,7 @@
 Scored 2026-11-30 by the 112th vir head on local branch `brownfield-layer`. The predictions (7454f78) were committed before any
 proof of this row. The writer is also the builder. **A non-author read is OWED.**
 
-## What is proved (kernel-checked; each reads `[propext, Classical.choice, Quot.sound]`)
+## What is proved (kernel-checked; each reads `[propext, Classical.choice, Quot.sound]`) *(corrected in Addendum 2, F2: within the three)*
 - `mop_at` (Mop.lean): ONE `OpTriple` for every layer operator.
 - Six bricks (TLOps.lean), one per operator of the loop: `cmp_slt32`, `addNsw32`, `sext32_64`, `toIntS64`, `zext8_32`, `toIntU8`.
 - `loopL` (TLGreen.lean): the trip-count induction over the layer term, with 14 layer steps per iteration.
@@ -28,9 +28,9 @@ proof of this row. The writer is also the builder. **A non-author read is OWED.*
    - It was bisected with `sorry` in three builds, and no bisect state was committed.
    - Rewriting `Option.bind_some` first makes the goal syntactically the brick's, and the kernel then checks it by name.
    - That is the one idiom every later layer step uses.
-2. **Heartbeats are per declaration.** 14 layer steps per iteration outgrew Green.lean's 4M budget: bf-041 timed out at the 4→5
+2. *(Corrected in Addendum 2, F1: the budget bf-041 outgrew was 8M.)* **Heartbeats are per declaration.** 14 layer steps per iteration outgrew Green.lean's 4M budget: bf-041 timed out at the 4→5
    app. `loopL` takes 50M, and its elaboration is about 12 min. TLGreen2 is kept apart so that `loopL` is not re-elaborated.
-3. **No Mathlib and no `bv_decide`.** The bricks use core lemmas only (`toInt_ofInt`, `Int.bmod_eq_of_le`,
+3. *(Addendum 2, F4: Mathlib is in the import closure; "core lemmas only" holds.)* **No Mathlib and no `bv_decide`.** The bricks use core lemmas only (`toInt_ofInt`, `Int.bmod_eq_of_le`,
    `toInt_signExtend`, `toNat_ofInt`, `ofInt_add`).
 
 ## What this does NOT claim
@@ -59,4 +59,27 @@ that verdict, not in place of it.
 - **Finding: the planned cost was wrong.** bank 112 planned G4 as a `mopR` walk with ~12-min builds. The refutation needs one
   concrete run, and `decide` evaluates the layer operators on CONCRETE BitVecs in seconds. Finding 1's kernel wall is on SYMBOLIC ones.
 - **Non-author read: OWED.** It is added to the read of this file already asked of evidence.
-- **Not claimed:** plant_R2 under the layer term; any input other than G4's.
+- **Not claimed:** plant_R2 under the layer term; any input other than G4's. *(plant_R2: RESULTS-R2-DUAL, row 514.)*
+
+## Addendum 2 (2026-11-30, the 113th vir head): evidence's non-author read
+evidence read 514a503 → 1d1924c (record seat brief of the read at 3b519fe1e5; bus @118,006,871).
+Its verdict is **CONCUR**: G1–G3 HOLD, G4 is UNREACHED of record and HOLDS as measured, and row 511's Add. 2 is read the same way.
+On G4's three questions it found:
+- greenL_false_R1 is greenL's statement, hypothesis for hypothesis.
+- The red reaches the axis: the two layer terms differ in one token (`.slt` → `.sle`).
+- TLRefute's axioms are the three.
+
+Its findings are taken here. None of them moves a verdict.
+- **F1 (LOW), taken.** Finding 2 named the wrong budget. bf-041.log:577 reads 8,000,000: loopL was written at 8M (bc40eed), not
+  at Green.lean's 4M, and then raised to 50M. Read Finding 2 as: "14 layer steps per iteration outgrew loopL's first budget of 8M
+  (Green.lean's loop runs at 4M)".
+- **F2 (LOW), taken.** The heading's "each reads `[propext, Classical.choice, Quot.sound]`" is wrong for four bricks, which read
+  `[propext, Quot.sound]`. Read it as **within the three**. Addendum 1's "each" covers only TLRefute's four theorems, and bf-046's
+  log prints exactly the three for each of them.
+- **F3 (note), recorded.** G3's "exactly 2 sites" was fixed by the term before the predictions: TL_sum_copy carries exactly two
+  `.chk` tokens (3feedc5, before 7454f78). G3's content is its bound clause, and that holds.
+- **F4 (note), recorded.** "No Mathlib" in Finding 3's heading is too strong. Mathlib is in the import closure (VIRL1 and VIRL2
+  import it). The body's "core lemmas only" holds: all 10 names resolve in the toolchain's Init.
+
+The census for copies of the F1 and F2 sentences found only this file: STATUS-vir row 513, bank 112 and the bus posts say
+"within the three" and "50M".
