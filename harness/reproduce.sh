@@ -98,7 +98,14 @@ echo "  PINNED   l3/ at its counts commit ${L3SHA:0:12}"
 chk "$V/l3/out/counts-l3.tsv" --arm l3 "$M/l3at/l3"
 chk2 "$V/l3/out/counts-z1.tsv" "python3 '$C' --arm w8 --base dc95b53 --ext 037dddc --prefix l2/VIRL2 '$V' && python3 '$C' --arm w8 --base dc95b53 --ext 037dddc --prefix l1/VIRL1 '$V' | sed 's/\tW8\./\tW8.l1./'"
 # the Lean L4 column (STATUS 168), at the sealed Lean tip's files; W8 from L3-closed to L4-closed on each lower layer
-chk "$V/l4/out/counts-l4.tsv" --arm l4 "$V/l4"
+# PINNED 2026-11-30 (RESULTS-18 finding 7): `--arm l4` follows names into the lower layers' sources, and the fixed-width layer
+# extended l2 IN PLACE, so a working-tree read moved at bba9714 (rc 1 since #115) while l3/ and l4/'s own sources did not. ERRATA-
+# MODINT E1 pinned the six downstream builds; this pins their harness read the same way, at l4's counts commit.
+L4SHA=$(git -C "$V" log -1 --format=%H -- l4/out/counts-l4.tsv)
+mkdir -p "$M/l4at" && git -C "$V" archive "$L4SHA" l1 l2 l3 l4 | tar -x -C "$M/l4at" \
+  || { echo "REPRODUCE MISSING-INPUT l1-l4/ at $L4SHA"; exit 2; }
+echo "  PINNED   l1-l4/ at l4's counts commit ${L4SHA:0:12}"
+chk "$V/l4/out/counts-l4.tsv" --arm l4 "$M/l4at/l4"
 chk2 "$V/l4/out/counts-q1.tsv" "for p in l1:VIRL1 l2:VIRL2 l3:VIRL3; do d=\${p%%:*}; python3 '$C' --arm w8 --base 7f82f94 --ext 4017931 --prefix \$d/\${p##*:} '$V' | sed \"s/\tW8\./\tQ1.\$d.W8./\"; done"
 # amend-24 LV9 (STATUS-vir 333; l5/DECLARATIONS-LEAN Addendum 6): the Lean arm's LV9 rows, read from l5/ AT THEIR COUNTS COMMIT
 # (a later lv9 log must not move them; the sha is DERIVED from git, as L1-L3).
@@ -153,6 +160,12 @@ done
 # lines, dF's instruction counts) re-derived from the committed logs and captures by harness/ne_counts.py. Its two triple
 # receipts (s3 ne-020/021/022, k7 ne-r-008/009/010) are gated in the loop above.
 chk2 "$V/harness/ne-counts.tsv" "python3 -I '$V/harness/ne_counts.py' '$V'"
+# RESULTS-18 (2026-11-30): amend-29 MI1–MI6 re-derived from git objects at bba9714, and MI7 from the control's log, by
+# harness/mi_counts.py (DECLARATIONS-S3 Addendum 32). MI6 reads x86lean at s3's pin from s3/.lake/packages/x86lean; a clone
+# without it prints UNREADABLE and this check reads DIFF. The instrument's own selftest must read rc 0 beside it.
+chk2 "$V/harness/mi-counts.txt" "python3 -I '$V/harness/mi_counts.py' all; python3 -I '$V/harness/mi_counts.py' mi7 '$V/s3/logs/bvc-001.log'"
+n=$((n+1)); python3 -I "$V/harness/mi_counts.py" --selftest > "$M/mi-self.out" 2>&1; r=$?
+grep -F 'selftest:' "$M/mi-self.out" | sed 's/^/  /'; [ $r -eq 0 ] || fail=1
 # row 432 (2026-11-25): the triple's POPULATION, with no Lean run. harness/triple_drive.py --dry-run derives every lake project and
 # audit from the tracked tree and refuses (rc 2) any project that could not issue a triple receipt (no wrapper, no AuditControl.lean,
 # two in-file controls). No count is typed here: the script prints the population it found. The real drive (it builds) is
