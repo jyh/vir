@@ -243,8 +243,48 @@ ICMP.update({'ult': _ult, 'ugt': lambda a, b: _ult(b, a),
 
 
 def cap_var(prog, info):
-    # row 564 (PREDICTIONS-T-CAPVAR): the STUB, committed with arm A22 before the pass (red first). It changes nothing.
-    return prog, info
+    # row 564 (PREDICTIONS-T-CAPVAR): (i) each cap constant ('cap', 'ARG_n') becomes the Γ₀ VARIABLE ('var', 'CAP_n'); (ii) every
+    # memory op whose cap operand is not a variable binds it first: letE (ret opd) cv_k (letOp op [var cv_k, …] …). T's AST is NAMED,
+    # so no other operand moves. info['capvar'] lists the caps in first-seen order; lean_file makes them Γ₀.
+    caps, k = [], [0]
+
+    def opd(o):
+        t = o[0]
+        if t == 'cap' and isinstance(o[1], str):
+            if o[1] not in caps:
+                caps.append(o[1])
+            return ('var', 'CAP_' + o[1][4:])
+        if t == 'code':
+            return ('code', o[1], o[2], code(o[3]))
+        if t == 'pair':
+            return ('pair', opd(o[1]), opd(o[2]))
+        if t in ('fst', 'snd'):
+            return (t, opd(o[1]))
+        if t == 'prim':
+            return ('prim', o[1], [opd(a) for a in o[2]])
+        return o
+
+    def code(c):
+        t = c[0]
+        if t == 'ret':
+            return ('ret', opd(c[1]))
+        if t == 'letE':
+            return ('letE', code(c[1]), c[2], code(c[3]))
+        if t == 'letOp':
+            args = [opd(a) for a in c[2]]
+            rest = code(c[4])
+            if c[1] in ('load', 'store', 'free') and args[0][0] != 'var':
+                nm = 'cv%d' % k[0]
+                k[0] += 1
+                return ('letE', ('ret', args[0]), nm, ('letOp', c[1], [('var', nm)] + args[1:], c[3], rest))
+            return ('letOp', c[1], args, c[3], rest)
+        if t == 'app':
+            return ('app', opd(c[1]), opd(c[2]))
+        if t == 'ite':
+            return ('ite', opd(c[1]), code(c[2]), code(c[3]))
+        raise Reject('capvar: no rule for code %r' % (t,))
+    out = code(prog)
+    return out, dict(info, capvar=caps)
 
 
 def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False):
@@ -932,7 +972,9 @@ def lean_file(prog, info, name):
             return [splice(x) for x in o]
         return o
     sp = splice(prog)                      # ('app', ('code', True, ['x','self'], disp), init), in layer mode under D2's ofInt chain
-    pre, sc = [], []
+    cv = info.get('capvar')                # row 564: Γ₀ = the caps, the FIRST-seen cap outermost (the highest index)
+    g0 = ['CAP_' + c[4:] for c in reversed(cv)] if cv else []
+    pre, sc = [], list(g0)
     while sp[0] == 'letOp':
         pre.append('(.letOp (.m %s) [%s] ' % (q_lean(sp[1][1]), ', '.join(lean_opd(a, sc) for a in sp[2])))
         sc = [sp[3]] + sc
@@ -940,7 +982,7 @@ def lean_file(prog, info, name):
     assert sp[0] == 'app' and sp[1][0] == 'code' and sp[1][1] is True
     body = lean_code(sp[1][3], list(sp[1][2]))
     init = lean_opd(sp[2], sc)
-    args = ' '.join('(%s : Int)' % ('ARG_' + n) for t, n in info['params'])
+    args = ' '.join('(%s : Int)' % ('ARG_' + n) for t, n in info['params'] if not (cv and ('ARG_' + n) in cv))
     nn = info.get('assumed_nonnull')   # row 531 Add. 1 (evidence READ-531 Q2): a folded null compare is named where the term is read
     nnl = ('/- ASSUMED NON-NULL by T (C2): ' + ', '.join(nn) + '. A proof about this term must take each as a precondition. -/\n'
            if nn else '')
@@ -953,11 +995,15 @@ def lean_file(prog, info, name):
         nnl += ('/- RETURNS A POINTER (row 542): `pair (bool true) o` for offset o into region %s%s. -/\n'
                 % (info['ret_region'], '; NULL is `pair (bool false) 0` (nullable: %s)' % ', '.join(info['nullable'])
                    if info.get('nullable') else ''))
+    if cv:   # row 564: absent unless --cap-var, so every other output is unchanged
+        nnl += ('/- CAP-VAR (row 564): the caps are Γ₀ VARIABLES, not parameters: Γ₀ = [%s] (index 0 first), each `tcap`, owned. Every '
+                'memory op\'s cap operand is a variable (a letE binds it first). -/\n' % ', '.join(g0))
     gtext = ''
     for g, gty, vals in info.get('globals', []):   # row 557: absent unless a global was entered, so every other output is unchanged
-        nnl += ('/- READ-ONLY GLOBAL (row 557): @%s is the trailing argument ARG_%s, ASSUMED INITIALISED (C3): its %d cells hold '
+        where_ = ('the Γ₀ variable CAP_%s' % g) if (cv and ('ARG_' + g) in cv) else ('the trailing argument ARG_%s' % g)   # row 564
+        nnl += ('/- READ-ONLY GLOBAL (row 557): @%s is %s, ASSUMED INITIALISED (C3): its %d cells hold '
                 '`%s_%s_init` (%s cells as T writes them, toInt_u %s). A proof about this term must take that as a precondition; '
-                'T refuses any store into it. -/\n' % (g, g, len(vals), name, g, gty, gty[1:]))
+                'T refuses any store into it. -/\n' % (g, where_, len(vals), name, g, gty, gty[1:]))
         gtext += 'def %s_%s_init : List Int := [%s]\n\n' % (name, g, ', '.join(str(v) for v in vals))
     return ('/- GENERATED by brownfield/tools/llvm2s1.py (T, mechanical, UNTRUSTED). Do not edit; regenerate.\n'
             '  `%s_body` is the dispatcher (scope: index 0 = pair(tag, state), index 1 = itself). -/\n'
@@ -981,6 +1027,8 @@ def interp(prog, args, store, fuel=100000):
             for nm, v in rho:
                 if nm == n:
                     return v
+            if isinstance(n, str) and n.startswith('CAP_') and n[4:] in args:   # row 564: a Γ₀ cap (capvar), after every local
+                return args[n[4:]]
             return None
         if t == 'int':
             return ('int', o[1])
