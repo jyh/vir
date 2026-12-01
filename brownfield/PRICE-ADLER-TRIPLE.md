@@ -41,3 +41,16 @@ Row 532 is the stepper, with sum_copy as its control, predictions first and red 
 follows. A planted red arm (an off-by-one on `len`) is refuted at L2 as BF6 was.
 **What would show this note wrong:** a safety obligation in adler32_z that needs a VALUE of `adler` or `sum2` (then safety is not
 value-free and the invariants above are incomplete).
+
+## Addendum 1 (115th head, the same hour): where the hand method's lines go, read from Green.lean
+- Every block is entered by re-entering T's dispatcher, an `ite` chain on the tag. Green.lean walks that chain one rule at a
+  time: `refine ite_false_rule rfl (by decide) ?_` per earlier block, then `ite_true_rule` (`loop`, Green.lean:127–150). sum_copy
+  has few blocks. adler32_z has 31, so dispatch alone costs up to 30 steps per block entry: it grows with the SQUARE of the
+  block count.
+- So row 532's stepper is two lemmas, not one:
+  - **(i) DISPATCH:** for T's dispatcher shape, entering at tag k is the Triple of block k's body. It is proved ONCE, by
+    induction on the chain (T emits the chain from a list of blocks, so the shape is fixed).
+  - **(ii) STRAIGHT LINE:** a block's `letOp`s and pure steps, each side condition by `simp`/`decide` as now, wrapped in one
+    tactic, so a block costs its own length.
+  Loops stay inductions on their remaining length, as `loop` is.
+- The control is unchanged: sum_copy's green triple re-proved by (i) and (ii), its line count beside Green.lean's 269.
