@@ -39,3 +39,24 @@ and no probe exercises it.
 - A phi of any type but `i1`, or a phi whose incoming value is not a constant or a register of its predecessor.
 - -O1 code, which has many phis. T reads -O0 only (object/CMD.txt).
 - That T is correct. The probes agree with native on their inputs, and nothing more is claimed.
+
+## Addendum 1 (2026-12-01, the 113th vir head): evidence's non-author read
+evidence read 3a9348b → aa564ce from git-archive copies (record seat brief of read 516 at
+455bb48cbc, with its scripts and outputs; bus @118,090,179). Its verdict is **CONCUR**: PH1–PH6 HOLD.
+- What it reproduced: PH1 4/4; PH2 0 of 69; PH3 (including OWNER-TRUE's 12 failures); PH5; PH6 = 34.
+- Its own probes, nested `&&`/`||` with 1–2 phis, read 0 of 162 wrong in both modes.
+
+Its findings are taken here.
+- **The pass-through is UNOBSERVABLE, and a mutant is declared EQUIVALENT.** evidence's PASS-CONST mutant (non-owner edges write
+  `true` instead of passing the slot through) survives: the selftest reads 0 failed, and its probes read 0 of 162 wrong. OWNER-TRUE
+  reads 112 of 162 wrong on the same probes, so the suite is not blind. The passed value has no reader, for three reasons:
+  - each edge builds its tuple from its own predecessor's env;
+  - a phi name is bound only in its owner block;
+  - a use outside the owner is REJECTED (its plant: "use of %2 with no value in this block").
+  So **PASS-CONST is EQUIVALENT**, with those three facts as the argument.
+- **F1 (LOW), taken.** PH3's predicted "15" was stale WHEN WRITTEN. TL_u32_add_nd.lean was committed at fa49b3f, before the prediction
+  3a9348b. So the row's "the population grew by one since the prediction" does not hold: the population was already 16. evidence's
+  header-derived census reads 16/16 at d2371f8 and 18/18 at aa564ce. regen_cmp lives only in a session scratch dir, so a committed
+  header-derived regen tool would let a prediction cite a count rather than type one.
+- **Its custody note:** bf-054's source hash includes TypedProbeX86.lean, which was written but uncommitted at that build.
+  TLLiftPhi does not import it.

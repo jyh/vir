@@ -59,3 +59,17 @@ function.
 - Anything about clang's own binary for u32_add. The square's bottom edge, the equivalence with clang's bytes, is not attempted.
 - Any function with memory. The plants fail `hok` and `hty`, as rows 515 and 517's stage A record.
 - Termination. Clause (1) is about finishing runs. Clause (3), the step bound, is not restated here.
+
+## Addendum 1 (2026-12-01, the 113th vir head): evidence's non-author read
+evidence read ede3f67 → aa564ce from git-archive copies (record seat brief of read 517B at
+455bb48cbc; bus @118,090,179). Its verdict is **CONCUR**: TB1–TB4 HOLD.
+- What it checked: custody by the reader's script; TB3, one error; the instantiation, argument by argument; and that `eU_table`'s `rfl`
+  is checked at a free a.
+
+Its findings are taken here. Neither moves a verdict.
+- **F1 (LOW), taken.** Finding 1 named 19 rebuilt modules. bf-053's 25 `Built ` lines also hold **6 VIRC modules**: Compose,
+  Layout, Lower2, S2, Sim2 and Table. The sources are identical. Read Finding 1 as "VIRBridge.Mem, 18 S3 and 6 VIRC modules".
+- **F2 (LOW), taken.** `hlive` is dischargeable. `VIRBridge.Live σ lay a` needs `σ.R.lookup p = some n` (bridge/VIRBridge/Mem.lean:90),
+  and that is False on `Store.empty`. That is the same vacuity as `layout_empty`. TB2 HOLDS as pinned, because the predictions
+  class liveness as target-side. Discharging it is queued as a one-lemma follow-up (STATUS-vir row 520's first act).
+- **Its note:** `hNm` and `hNt` stay generic. The router closes them through F_need to one `k ≤ L.bufN`.
