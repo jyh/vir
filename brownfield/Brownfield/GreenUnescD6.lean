@@ -7,12 +7,11 @@
   zero z. The outer loop runs by induction on k.addr's value.
 -/
 import Brownfield.GreenUnesc1
-import Brownfield.GreenStrlcpyV2
 import Brownfield.TL_unesc_packed_fixed_mc
 
 namespace Brownfield.SD
 open VIRC VIRL1 VIRL2
-open Brownfield.SL (sext8_ne not_dec_true not_dec_false post_ex)
+open Brownfield.SL (sext8_ne not_dec_true post_ex)
 open Brownfield.SU (PostU bv room_lt)
 
 def DlD : Tm₂ := raiseT tl_unesc_packed_fixed_mc_body
@@ -63,7 +62,7 @@ def Args (fr : Int) (Lf : Nat) (ff : Int → Int) : Int → Nat → Prop
   | _, 0 => True
   | o, n + 1 => ∃ z : Int, o ≤ z ∧ z < (Lf : Int) ∧ BitVec.ofInt 8 (ff (fr + z)) = 0 ∧ Args fr Lf ff (z + 1) n
 
-/-- Helper 1 of 2: Args is monotone in its start offset. -/
+/-- The one new helper: Args is monotone in its start offset. (k.addr's decrement is Stepper's `toNat_dec64`, row 530.) -/
 theorem args_mono {fr : Int} {Lf : Nat} {ff : Int → Int} {o o' : Int} (h : o' ≤ o) :
     ∀ {n : Nat}, Args fr Lf ff o n → Args fr Lf ff o' n := by
   intro n hn
@@ -72,14 +71,6 @@ theorem args_mono {fr : Int} {Lf : Nat} {ff : Int → Int} {o o' : Int} (h : o' 
   | succ n =>
     obtain ⟨z, hz, hzL, hz0, ht⟩ := hn
     exact ⟨z, by omega, hzL, hz0, ht⟩
-
-/-- Helper 2 of 2: k.addr's decrement, `+ 0xFFFF_FFFF_FFFF_FFFF`, is exact when k.addr ≠ 0. -/
-theorem dec_toNat {x : BitVec 64} (h : x ≠ 0) :
-    (x + BitVec.ofNat 64 18446744073709551615).toNat = x.toNat - 1 := by
-  have h1 : x.toNat ≠ 0 := fun h0 => h (BitVec.eq_of_toNat_eq (by rw [h0]; rfl))
-  have hlt := x.isLt
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat] at hlt ⊢
-  omega
 
 section
 variable (fr ua : Int) (Lf Lu : Nat) (ff : Int → Int)
@@ -208,24 +199,19 @@ theorem d1 (sz kk sa : BitVec 64) (hsz : sa.toNat ≤ Lu) (r : Int) (fl : Bool) 
   induction j with
   | zero =>
     intro ka t o g hj ho _ ht0 htD h1
+    -- the stepper decides `k.addr = 0` from hj (the card's shape: no ite is left for `ite_cases`)
     unfold TD; refine goD 1 rfl rfl rfl ?_; vrunV FatD_subst
-    refine ite_cases rfl rfl (fun hc => ?_) (fun _ => ?_)
-    · exact absurd (show ka = (0 : BitVec 64) from BitVec.eq_of_toNat_eq (by rw [hj]; rfl)) (not_dec_true hc)
-    · exact jD (d17 fr ua Lf Lu ff _ _ _ _ hsz t o r fl g (h1 rfl) htD) rfl rfl
+    exact jD (d17 fr ua Lf Lu ff _ _ _ _ hsz t o r fl g (h1 rfl) htD) rfl rfl
   | succ n ih =>
     intro ka t o g hj ho ha ht0 htD _
     obtain ⟨z, hoz, hzL, hz0, hrest⟩ := ha
     unfold TD; refine goD 1 rfl rfl rfl ?_; vrunV FatD_subst
-    refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
-    · have hk : ka ≠ 0 := not_dec_true hc
-      refine goD 2 rfl rfl rfl ?_; vrunV FatD_subst
-      exact jD (d3 fr ua Lf Lu ff sz kk sa ka hsz z hzL hz0 r fl
-        (fun t' o' g' h0' ht' ho' hoz' => d13 fr ua Lf Lu ff sz kk sa ka hsz t' o' r fl g' h0' ht' ho' (by omega)
-          (fun htl g'' => ih _ (t' + 1) (o' + 1) g'' (by rw [dec_toNat hk]; omega) (by omega)
-            (args_mono (by omega) hrest) (by omega) (by omega) (fun _ => by omega)))
-        _ t o g rfl ho hoz ht0 htD) rfl rfl
-    · have hk0 : ka = 0 := not_dec_false hc
-      rw [hk0] at hj; simp at hj
+    refine goD 2 rfl rfl rfl ?_; vrunV FatD_subst
+    exact jD (d3 fr ua Lf Lu ff sz kk sa ka hsz z hzL hz0 r fl
+      (fun t' o' g' h0' ht' ho' hoz' => d13 fr ua Lf Lu ff sz kk sa ka hsz t' o' r fl g' h0' ht' ho' (by omega)
+        (fun htl g'' => ih _ (t' + 1) (o' + 1) g'' (by rw [toNat_dec64 ka (by omega)]; omega) (by omega)
+          (args_mono (by omega) hrest) (by omega) (by omega) (fun _ => by omega)))
+      _ t o g rfl ho hoz ht0 htD) rfl rfl
 
 /-- Block 0: size.addr := size, k.addr := k, to := user_args (offset 0), from.addr := from (offset 0), then the outer loop. -/
 theorem d0 (sa ka : BitVec 64) (size k : Int) (hsz : (BitVec.ofInt 64 size).toNat ≤ Lu) (hk : BitVec.ofInt 64 k ≠ 0)
