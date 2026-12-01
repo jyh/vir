@@ -64,8 +64,9 @@ is not the one-line sed named.
 - **NOTES taken:**
   - N1: on adler32_z each probe re-reads a cell its own block loads. So the row adds the STATEMENT READ-530 F1 asked for, not a
     new fault on this object. Kept as the reading of "What this does NOT claim".
-  - N2: the term doubles per probe on a path inside a block. **Measured before row 537's proof** (T at 3359825): TL_strlcpy_mc
-    is 21,558 B against the flag-off term's 14,072 B (1.53×). Block 3 (`*dst++ = *src++`, two probes) carries its tail 4×:
+  - N2: the term doubles per probe on a path inside a block. **Measured before row 537's proof** (T at 3359825, both terms under
+    `--name tl_strlcpy_mc`): TL_strlcpy_mc is 21,558 B against the flag-off term's 14,072 B (1.53×). Under `--name tl_strlcpy`
+    the same tool reads 14,060 → 21,546 B (RESULTS-T-STRLCPY Add. 2 reconciles this with READ-535 N3). Block 3 (`*dst++ = *src++`, two probes) carries its tail 4×:
     stores 2 → 5, loads 2 → 8 and sext 1 → 4 over the whole term. The stepper walks one decided path per probe test, so a
     trip still steps one load, one store and two probes. Recorded in row 537's RESULTS.
   - N3 (the probe covers every stored move by induction over the pre-pass refusal, which C4 widens) is evidence's, in READ-535.
