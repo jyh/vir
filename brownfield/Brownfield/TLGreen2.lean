@@ -18,7 +18,7 @@ theorem eSumL_eq (p n : Int) : raiseT (tl_sum_copy p n) = .letOp (.m (.ofInt .w3
 /-- The dispatcher is closed, so substitution leaves it alone (C2's well-formedness, read by `rfl`). -/
 theorem FatL_subst (k : Nat) (v : Atom₂) : FatL.subst k v = FatL := Atom.subst_wfB FatL (n := 0) v rfl (Nat.zero_le k)
 
-/-- The loop's exit for any i ≥ m on the i32 range (n < 0 included): tag 3's compare is false, tag 6 frees buf, returns s. -/
+/- The loop's exit for any i ≥ m on the i32 range (n < 0 included): tag 3's compare is false, tag 6 frees buf, returns s. -/
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 20000 in
 theorem loopL_exit2 (p pb n0 m s i : Int) (L : Nat) (f : Int → Int) (g : Int → Int)
@@ -61,7 +61,12 @@ theorem fromTag3 (p pb n0 m : Int) (L : Nat) (f : Int → Int) (g : Int → Int)
       simp [sumTo, this, sumN]
     exact loopL_exit2 p pb n0 m 0 0 L f g hm1 (by omega) (by omega) (by omega) (by omega) hz.symm
 
-/-- BF5 over the layer term, from the program's own entry. -/
+/- BF5 over the layer term, from the program's own entry. -/
+
+/-- The initial state after the ofInt entry: tag 0, n, three zeros, src, and the tail. -/
+def st0L (n p : Int) : Atom₂ :=
+  .pair (.const (.int 0)) (.pair (b32 n) (.pair (b32 0) (.pair (b32 0) (.pair (b32 0)
+    (.pair (.const (.cap p)) (.pair (.const (.int 0)) (.const (.int 0))))))))
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 20000 in
 theorem greenL (p n : Int) (L : Nat) (f : Int → Int) (hn1 : -2147483648 ≤ n) (hn2 : n < 2147483648)
@@ -72,8 +77,7 @@ theorem greenL (p n : Int) (L : Nat) (f : Int → Int) (hn1 : -2147483648 ≤ n)
     (by rw [constsOf_one, Option.bind_some]; exact ofIntW .w32 n) ?_
   simp only [Tm.subst, Atom.subst, Atom.substL, FatL_subst, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
     Nat.reduceEqDiff]
-  refine app_fix_ruleL (v := .pair (.const (.int 0)) (.pair (b32 n) (.pair (b32 0) (.pair (b32 0) (.pair (b32 0)
-    (.pair (.const (.cap p)) (.pair (.const (.int 0)) (.const (.int 0)))))))) rfl ?_
+  refine app_fix_ruleL (v := st0L n p) rfl ?_
   simp only [DlL, tl_sum_copy_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
     Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
   refine ite_true_rule rfl (by decide) ?_
