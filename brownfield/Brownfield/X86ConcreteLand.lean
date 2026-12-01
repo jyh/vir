@@ -13,6 +13,10 @@ open VIRC VIRL1 VIRL2
 def Cl (a b : Int) : S3.Ctx3 := S3.ctxOfU ilen15 (lower2T [] (eL a b) []).2 (lower2T [] (eL a b) []).1 base0
 def Pl (a b : Int) : X86.Program := S3.lower3u ilen15 (lower2T [] (eL a b) []).2 (lower2T [] (eL a b) []).1 base0
 
+-- bf-079: at the default limits these three facts reached maxRecDepth and the heartbeat cap. land's code is 913 instructions,
+-- about 10x u32_add's 94, and the list's depth is its length. The limits are raised and BOUNDED: depth 100000, heartbeats 2,000,000.
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 2000000 in
 theorem sizes_l (a b : Int) :
     (S3.allCode (Cl a b) (lower2T [] (eL a b) []).2 (lower2T [] (eL a b) []).1).map (S3.AI.size (Cl a b)) =
     [
@@ -48,6 +52,8 @@ theorem sizes_l (a b : Int) :
       15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
       15, 15, 6, 15, 15, 15, 1, 15, 6, 15, 15, 15, 1] := rfl
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 2000000 in
 theorem bytes_l (a b : Int) :
     S3.bytes (Cl a b) (S3.allCode (Cl a b) (lower2T [] (eL a b) []).2 (lower2T [] (eL a b) []).1) = 13280 := by
   unfold S3.bytes
@@ -56,6 +62,8 @@ theorem bytes_l (a b : Int) :
 
 theorem needMain_l (a b : Int) : S3.needW (lower2T [] (eL a b) []).1 = 8 := rfl
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 2000000 in
 theorem needTbl_l (a b : Int) : ((lower2T [] (eL a b) []).2.all fun x => decide (S3.needW x.2 ≤ 16)) = true := rfl
 
 theorem stubBytes_l (a b : Int) : S3.bytes (Cl a b) (S3.stubHead (Cl a b)) = 35 := rfl
