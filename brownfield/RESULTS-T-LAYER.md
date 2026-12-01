@@ -54,3 +54,10 @@ It reads CONCUR on all six rows. What it re-ran:
 - TL4's falsifier ("any needs a hand proof, or fails") does not fire if that template counts as no hand step. So TL4 stays HOLDS,
   and the cell is read with this sentence beside it.
 Limit carried from the read: probe_layer.py matches a fault to native's report by INPUT, not by kind (run_diff matches by kind).
+
+## Addendum 2 (2026-11-30, the 112th head): STATUS-vir row 511, after the close; the i1 rejections retired
+- `trunc iN to i1` becomes `bin and N [x, 1]`, then `cmp eq N [_, 0]`, then `not`. `xor`, `and` and `or` on i1, and `icmp eq/ne` on i1, become L1's `and`/`or`/`not` atoms (L1's `eq` is int-only).
+- **Red first:** the probe `bool_logic` (C bools, read back by `trunc i8 to i1`, negated by `xor i1 x, true`) was REJECTED by T before the change ("xor on i1"). After it, the probe is ACCEPTED and reads 7 of 7 AGREE with native (ASan + UBSan). probe_layer.py now reads 0 of 57 over 11 probes. A mutant of `bool_xor` reads 7 DISAGREE.
+- T's interpreter took `eq` on two bools, which L1 refuses (`.eq, [.int a, .int b]` only). It is now int-only. Default T never emitted that form: the selftest reads 0 failed, and the default mode is byte-identical on the 3 plants.
+- **S1:** TL_bool_logic.lean, with three TLLift theorems. bf-029: saltbuild EXIT=0, 0 errors in either order, 0 sorryAx, and `tl_s1_bool_logic` reads [propext].
+- **Limit:** `and`/`or` on i1 and `icmp eq/ne` on i1 have no -O0 C witness here, because clang emits branches or i32 operations for C's `&&`, `||` and `==`. `&&` brings a `phi`, which T still rejects (cross-block SSA).
