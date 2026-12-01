@@ -42,7 +42,7 @@ variable (s d : Int) (Ls Ld : Nat) (fs : Int → Int)
 theorem y15 (hLs : Ls < 2 ^ 63) (ds da nl : BitVec 64) (o o2 : Int) (g : Int → Int) (h1 : 1 ≤ o) (h2 : o ≤ Ls) :
     TS s d Ls Ld fs 15 ds da nl 0 o o2 g := by
   unfold TS; refine goR rfl rfl ?_; unfold slRet; vrunV FatS_subst
-  refine mopR rfl ?_ ?_
+  refine mopR (c := .bits .w64 (BitVec.ofInt 64 (o - 0) - BitVec.ofNat 64 1)) rfl ?_ ?_
   · rw [constsOf_two, Option.bind_some]; exact subNsw64 (by omega) (by omega)
   vnorm FatS_subst
   exact ret_rule' rfl (fun _ h => post_ex h)
