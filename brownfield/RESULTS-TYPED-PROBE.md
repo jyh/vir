@@ -39,7 +39,7 @@ says the lowering has no constant-headed app, as TP4 does.
    dispatcher's argument type `τU` = int × (bits 32 × (bits 32 × int))) is read off T's term. ⊢₂ then checks them.
 2. **The flag costs nothing observable on reachable states**, on everything we run: 1,257 runs (TP2: 3 × 400 + 57). The removed
    guard was the LAST tag's test. A tag outside T's own constants cannot arise, because T writes every tag.
-3. **bf-051's red was at the statement, not the proof.** Under `.bits .w32 _`, the expected type of `BitVec.ofInt 32 a + 1` is
+3. *(Addendum 1: the second copy, :86, is in the proof's `c :=`.)* **bf-051's red was at the statement, not the proof.** Under `.bits .w32 _`, the expected type of `BitVec.ofInt 32 a + 1` is
    `BitVec Width.w32.n`, so `1` elaborates there and `HAdd (BitVec 32) (BitVec Width.w32.n)` has no instance. An ascription
    `: BitVec 32` fixes it. The proof body then elaborated with no change.
 
@@ -50,3 +50,22 @@ says the lowering has no constant-headed app, as TP4 does.
   on the cap constant they pass for `src`, because ⊢₂ has no rule for a cap constant. That is read from l2/VIRL2/Typing2.lean, not
   measured.
 - That T is correct. T is untrusted. The kernel checks that the lift lowers to T's term, not that T's term means the C.
+
+## Addendum 1 (2026-12-01, the 113th vir head): evidence's non-author read
+evidence read 423918a → 0e12d9f, and re-ran T's own tools from an archive copy (record seat brief
+of read 517 at f315370fd1, with its script; bus @118,060,847). Its verdict is **CONCUR**:
+TP1–TP7 HOLD, and there is no finding. What it reproduced:
+- TP1 (15/15, and TL_u32_add_nd EQUAL under its flag).
+- TP2/TP3 (3 × 400/400; 0 of 57). Its own mutant (the last two tags both run the second-to-last block) reads 0/400.
+
+It answered the three bites YES, from the bytes:
+- The read's script measures that every tag T jumps to is a tag T tests, and that `--no-default` leaves only the last tag untested. So
+  only a tag T never writes changes, and it changes from a fault to the last block.
+- The lift's only freedom is what `lowerT` erases.
+- The postcondition is C's `a + 1u` mod 2^32. `eU_ok2` holds at every `inRange a`, so for this probe `hok` is shown for every
+  uint32 argument.
+
+**Its note, taken:** Finding 3 says the red was "at the statement, not the proof". Its two errors are two copies of one unascribed
+`+ 1`: :77 is in the statement, and :86 is in the proof's `c :=` argument to `mopR`. Read Finding 3 as **"one unascribed `+ 1`, in the
+statement and in the proof's `c :=`; the proof's STEPS elaborated unchanged once it was ascribed"**. The same loose wording is in
+bf-051's commit message (73702e1), which stays as written.
