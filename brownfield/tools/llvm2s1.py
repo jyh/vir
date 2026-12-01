@@ -242,7 +242,21 @@ ICMP.update({'ult': _ult, 'ugt': lambda a, b: _ult(b, a),
              'uge': lambda a, b: ('prim', 'or', [_ult(b, a), ('prim', 'eq', [a, b])])})
 
 
-def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False):
+def cap_var(prog, info):
+    # row 564 (PREDICTIONS-T-CAPVAR): the STUB, committed with arm A22 before the pass (red first). It changes nothing.
+    return prog, info
+
+
+def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False):
+    # capvar (row 564, PREDICTIONS-T-CAPVAR): every cap enters as a Γ₀ VARIABLE and every memory op's cap operand is a variable, the
+    # shape S2's compiler lowers (CENSUS-S2B). Off by default: every other output is unchanged.
+    prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join)
+    if capvar:
+        prog, info = cap_var(prog, info)
+    return prog, info, table
+
+
+def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False):
     # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
     # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
     movechk = movechk or movechk_join
@@ -1096,7 +1110,7 @@ def main(argv):
     try:
         prog, info, table = translate(open(f).read(), poison='--poison' in argv, layer='--layer' in argv,
                                       nodefault='--no-default' in argv, movechk='--movechk' in argv,
-                                      movechk_join='--movechk-join' in argv)
+                                      movechk_join='--movechk-join' in argv, capvar='--cap-var' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
@@ -1413,6 +1427,40 @@ def selftest():
                                {'H': H_, 'R': {0: n_, 1000: 256}})
                     v_ = r[1][-1] if r[0] == 'done' and isinstance(r[1], tuple) else (r[1] if r[0] == 'done' else None)
                     expect(v_ == crc_ref(c_, data), 'A21 crc32_z_V1 join n=%d crc=%#x: %r, reference %#x' % (n_, c_, r[:2], crc_ref(c_, data)))
+    # A22 (row 564, PREDICTIONS-T-CAPVAR TC2-TC4): under capvar, crc32_z's and crc32_z_V1's layer terms carry NO cap constant and NO
+    # memory op whose cap operand is not a variable, and V1's capvar term computes the bitwise CRC-32 on A21's 42 inputs.
+    def cv_count(o, acc):
+        if isinstance(o, tuple):
+            if len(o) >= 2 and o[0] == 'cap' and isinstance(o[1], str):
+                acc[0] += 1
+            if len(o) == 5 and o[0] == 'letOp' and o[1] in ('load', 'store', 'free') and not (
+                    isinstance(o[2][0], tuple) and o[2][0][0] == 'var'):
+                acc[1] += 1
+            for x_ in o:
+                cv_count(x_, acc)
+        elif isinstance(o, list):
+            for x_ in o:
+                cv_count(x_, acc)
+        return acc
+    for f_, src_ in (('crc32_z_V1', v1src), ('crc32_z', orig)):
+        for mj_ in (False, True):
+            try:
+                pc, ic, _ = translate(src_, layer=True, nodefault=True, movechk_join=mj_, capvar=True)
+            except Exception as e:
+                expect(False, 'A22 %s join=%s: %s: %s' % (f_, mj_, type(e).__name__, e))
+                continue
+            cc_, nv_ = cv_count(pc, [0, 0])
+            expect(cc_ == 0 and nv_ == 0, 'A22 %s join=%s: %d cap constants, %d non-variable cap operands' % (f_, mj_, cc_, nv_))
+            if f_ == 'crc32_z_V1':
+                for n_ in range(0, 21):
+                    for c_ in (0, 0xffffffff):
+                        data = [(37 * i_ + 11) % 256 for i_ in range(n_)]
+                        H_ = {j_: data[j_] for j_ in range(n_)}
+                        H_.update({1000 + j_: ztab[j_] for j_ in range(256)})
+                        r = interp(pc, {'crc': c_, 'buf': ('cap', 0), 'len': n_, 'crc_table': ('cap', 1000)},
+                                   {'H': H_, 'R': {0: n_, 1000: 256}})
+                        v_ = r[1][-1] if r[0] == 'done' and isinstance(r[1], tuple) else (r[1] if r[0] == 'done' else None)
+                        expect(v_ == crc_ref(c_, data), 'A22 crc32_z_V1 capvar join=%s n=%d crc=%#x: %r' % (mj_, n_, c_, r[:2]))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
