@@ -59,3 +59,12 @@ above** (a name clash in this register, the 122nd head's, disclosed in RESULTS).
 | R6 | d10 :132, `clear hsz;` before block 12 (the copy) | **ONE error, at :133** (`exact jD (H3 htl _)`). `vrunV` stops at block 12's first user_args access: t < D comes from the room check, and only hsz links D to Lu. 0 errors in any other declaration (d10's callers take it as stated). |
 | R7 | d17 :101, `clear h1;` before the `by_cases` (block 17 without 1 ≤ t) | **ONE error, at :105**, the t ≠ 1 arm's `exact jD (d18 …)`. With 1 ≤ t gone, t ≤ 0 is allowed there. `vrunV` stops at that arm's first access needing t ≥ 2: to's movechk probe at t − 2, which comes BEFORE the store at t − 1 (SD5 named the store). The t = 1 arm (:103) still closes: its store at 0 needs only 1 ≤ D ≤ Lu. |
 | R8 | d3 :153, `have hoL : o < Lf := by omega` replaced by `clear hzL` | **ONE error, at :155** (`refine ite_cases …` after block 3). `vrunV` stops at block 3's load of `*from`: ldL needs o < Lf, and with z < Lf gone nothing bounds o by Lf. The rest of that step is not elaborated, so hoL's later uses by name are never reached. A `skip` in place of the `have` (stage 1's R3 form) is expected NOT to be semantic here (read, not run): o ≤ z and z < Lf are both in scope, so the stepper's own omega would derive o < Lf, and the only errors would name hoL. |
+
+## Row 548 D6 value DV1 (PREDICTIONS-SUDO-D6-VALUE-1 DW5), pinned AFTER the green (bf-171) and BEFORE any run
+Written by tools/mk_unesc_d6v1_reds.py (refuses a line whose old text differs); each is Brownfield/GreenUnescD6V1.lean at the green
+with ONE line changed, built as one audit at P2.
+
+| red | the line | expected |
+|---|---|---|
+| A | d3V :83, H10o's hypothesis without `++ R` (R dropped from the copy's next-trip invariant) | **FOUR errors, at :87, :117, :143 and :150**, each a place that hands H10o, or receives from it, the R-carrying form. :87 is the next trip's invariant inside H10o (`exact h` lacks R). :117 is H10s: `← List.cons_append` finds no `++` to fold. :143 is the `from[1] = 0` case's `exact hall` (hall carries R). :150 is the kept byte's `exact hall`. The escape path (H9, :109/:113) does not pass through H10o and stays green. |
+| B | d3V :138, the `from[1] = 0` case closed by `exact absurd h (by omega)` (NoZr unused) | **ONE error, at :138**: omega cannot exclude o + 1 < z without NoZr, which says no zero in [s, z). |
