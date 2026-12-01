@@ -2,6 +2,8 @@
   O95 compiler, stage S2: the S2 predicate, checked. S2-A (a): no `alloc` or `free` (regions come from the caller). C4 (b):
   every integer CONSTANT is in [−2⁶³, 2⁶³). Constants outside it are REJECTED at compile time, never wrapped. Like C2, it
   is a `Bool` that the compiler evaluates.
+  The fixed-width layer (OBJECT-MODINT): a layer operator (`Op.m`) and a `bits` constant are ACCEPTED. S2 lowers each one
+  (`WCode.mop`, one zero-extended word), and `s2_refines` covers them.
 -/
 import VIRC.Flatten
 

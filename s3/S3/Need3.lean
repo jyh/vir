@@ -16,17 +16,19 @@ def needW : WCode → Nat
   | .app f x => need x + need f
   | .ite o c₁ c₂ => max (need o) (max (needW c₁) (needW c₂))
   | .case o _ _ c₁ c₂ => max (need o) (max (needW c₁) (needW c₂))
+  | .mop q os k => max (needMop q os) (needW k)
 
 /-- The current code and every pending continuation's code demand at most N BUF slots. -/
 def NeedOk (N : Nat) : WSt → Prop
   | .run c _ k => needW c ≤ N ∧ ∀ e ∈ k, needW e.1 ≤ N
   | _ => True
 
-/-- StepOk's semantic half (from S2's `SRel`, Addendum 14). -/
+/-- StepOk's semantic half (from S2's `SRel`, Addendum 14; the `mop` case, Addendum 21). -/
 def StepSem (L : Lay3) : WSt → Prop
   | .run (.load off _ _) ρ _ => CapLive L ρ off
   | .run (.store off idx _ _) ρ _ => CapLive L ρ off ∧ evalW ρ idx ≠ .bad
   | .run (.app f _) ρ _ => evalW ρ f ≠ .bad
+  | .run (.mop q os _) ρ _ => MopCanon q os ρ
   | _ => True
 
 theorem stepOk_of {L : Lay3} {w : WSt} (hn : NeedOk L.bufN w) (hs : StepSem L w) : StepOk L w := by
@@ -108,5 +110,14 @@ theorem s3_refines_lower3_staticB {b : Bool} {ilen : Op → Nat} {tbl : Table} {
         Common L Wr'.2 (runP p m s)) :=
   s3_refines_lower3 hCdef hp hC hb hT64 hL hcanon hretc hstub hD hrip hrun
     (fun k W₁ hk => stepOk_of (needOk_run hNt hk ⟨hNm, by simp⟩) (hsem k W₁ hk)) hnf
+
+/-- **mop_refused** (DECLARATIONS-S3 Addendum 17, staged by class; restated by Addendum 18): for a class not yet `s3ok`, no
+    layout satisfying the layout premise admits it under the roots' BUF premise. So S3 claims nothing about a program that uses
+    one. -/
+theorem mop_refused {L : Lay3} (hL : L.Ok) (q : VIRL2.MOp) (hq : s3ok q = false) (os : List WOpd) (k : WCode) :
+    ¬ needW (.mop q os k) ≤ L.bufN := by
+  have hb := hL.buf_nowrap
+  simp only [needW, needMop, hq, Bool.false_eq_true, ↓reduceIte]
+  omega
 
 end S3

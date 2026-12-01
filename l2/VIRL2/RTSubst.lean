@@ -25,6 +25,8 @@ theorem RT.substV : ∀ {Γ₁ Γ : Ctx S₂} {Δ₁ Δ : List Bool} {Ω e τ τ
     exact RT.substV (Γ₁ := τ₁ :: Γ₁) (Δ₁ := _ :: B₁) (by simp [hB, hl]) h₂ hv
   | Γ₁, Γ, Δ₁, Δ, _, .letOp .alloc [a] _ e, _, _, _, hl, .alloc ha h, hv =>
     .alloc (substA₂ ha hv) (RT.substV (Γ₁ := tcap :: Γ₁) (Δ₁ := true :: Δ₁) (by simp [hl]) h hv)
+  | Γ₁, Γ, Δ₁, Δ, _, .letOp (.m q) as _ e, _, _, _, hl, .mop ha h, hv =>
+    .mop (substL₂ ha hv) (RT.substV (Γ₁ := .base q.res :: Γ₁) (Δ₁ := false :: Δ₁) (by simp [hl]) h hv)
   | Γ₁, Γ, Δ₁, Δ, _, .letOp .load [.var n, a] _ e, _, _, _, hl, .load hΓ hΔ ha h, hv => by
     have hn := mask_true_ne hΔ; rw [hl] at hn
     show RT _ _ _ (.letOp .load [(Atom.var n).subst Γ₁.length _, _] _ _) _
@@ -105,6 +107,7 @@ theorem RT.perm : ∀ {Γ Δ Ω Ω' e τ}, Ω.Perm Ω' → RT Γ Δ Ω e τ → 
   | _, _, _, _, _, _, hp, .retCapC hΔ => by rw [List.perm_singleton.1 hp.symm]; exact .retCapC hΔ
   | _, _, _, _, _, _, hp, .letE hs hp' hc h₁ h₂ => .letE hs (hp.symm.trans hp') hc h₁ h₂
   | _, _, _, _, _, _, hp, .alloc ha h => .alloc ha (RT.perm hp h)
+  | _, _, _, _, _, _, hp, .mop ha h => .mop ha (RT.perm hp h)
   | _, _, _, _, _, _, hp, .load hΓ hΔ ha h => .load hΓ hΔ ha (RT.perm hp h)
   | _, _, _, _, _, _, hp, .loadC hm ha h => .loadC (hp.subset hm) ha (RT.perm hp h)
   | _, _, _, _, _, _, hp, .store hΓ hΔ h₁ h₂ h => .store hΓ hΔ h₁ h₂ (RT.perm hp h)
@@ -147,6 +150,8 @@ theorem RT.substC : ∀ {Γ₁ Γ : Ctx S₂} {Δ₁ Δ : List Bool} {Ω e τ'} 
       exact RT.substC (Γ₁ := τ₁ :: Γ₁) (Δ₁ := _ :: B₁) p (by simp [hB, hl]) h₂
   | Γ₁, Γ, Δ₁, Δ, _, .letOp .alloc [a] _ e, _, p, hl, .alloc ha h =>
     .alloc (substA₂ ha (fits_cap p)) (RT.substC (Γ₁ := tcap :: Γ₁) (Δ₁ := true :: Δ₁) p (by simp [hl]) h)
+  | Γ₁, Γ, Δ₁, Δ, _, .letOp (.m q) as _ e, _, p, hl, .mop ha h =>
+    .mop (substL₂ ha (fits_cap p)) (RT.substC (Γ₁ := .base q.res :: Γ₁) (Δ₁ := false :: Δ₁) p (by simp [hl]) h)
   | Γ₁, Γ, Δ₁, Δ, _, .letOp .load [.var n, a] _ e, _, p, hl, .load hΓ hΔ ha h => by
     by_cases hn : n = Γ₁.length
     · subst hn

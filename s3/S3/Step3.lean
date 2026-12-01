@@ -3,7 +3,7 @@
   (`s3_run`): from an R3 state, the machine reaches R3 at the run's end in at least as many steps, or returns RES at a reached
   state whose `ResWhy` holds (ENV or STACK outgrown, a measure of that state).
 -/
-import S3.SimApp
+import S3.SimChk
 
 namespace S3
 open VIRC X86
@@ -17,6 +17,7 @@ def StepOk (L : Lay3) : WSt → Prop
   | .run (.app f x) ρ _ => need x + need f ≤ L.bufN ∧ evalW ρ f ≠ .bad
   | .run (.ite o _ _) _ _ => need o ≤ L.bufN
   | .run (.case o _ _ _ _) _ _ => need o ≤ L.bufN
+  | .run (.mop q os _) ρ _ => needMop q os ≤ L.bufN ∧ MopCanon q os ρ
   | _ => True
 
 /-- A step's static prepend bound (Addendum 12). -/
@@ -28,6 +29,7 @@ def grow : WCode → Nat
   | .app _ x => wid x + 1
   | .ite _ _ _ => 0
   | .case o _ _ _ _ => wid o
+  | .mop _ _ _ => 1
 
 /-- Why RES may be reached from a state: ENV outgrown with the step's prepend, or STACK outgrown with one more frame. -/
 def ResWhy (L : Lay3) : WSt → Prop
@@ -135,6 +137,21 @@ theorem sim_step {C : Ctx3} {p : Program} {L : Lay3} (E : StepEnv C p L) {tbl : 
       obtain ⟨n, hn, h | ⟨h1, h2, m, hm, h3⟩⟩ := sim_case E hR hok hstep
       · exact ⟨n, hn, Or.inl h⟩
       · exact ⟨n, hn, Or.inr ⟨h1, by rw [stepW_case_mem hstep]; exact h2, Or.inl (envOver_mono h3 hm)⟩⟩
+    | mop q os c =>
+      simp only [StepOk] at hok
+      cases hq : s3ok q with
+      | true =>
+        -- Addendum 18: an accepted class meets its contract, and `sim_mop` simulates the step from it.
+        have hn : need (catOf os) ≤ L.bufN := by have h1 := hok.1; simp [needMop, hq] at h1; omega
+        obtain ⟨n, hn', h | ⟨h1, h2, h3⟩⟩ := sim_mop E hR (opSim_of_s3ok C p (canon_of_codeAt E E.fault) q hq) hn hok.2 hstep
+        · exact ⟨n, hn', Or.inl h⟩
+        · exact ⟨n, hn', Or.inr ⟨h1, by rw [stepW_mop_mem hstep]; exact h2, Or.inl h3⟩⟩
+      | false =>
+        -- Addendum 17, staged by class: a class not yet `s3ok` demands 2⁶¹ BUF words, which contradicts the layout.
+        have hb := E.ok.buf_nowrap
+        have h1 := hok.1
+        simp [needMop, hq] at h1
+        omega
 
 /-- **s3_run.** A word run from an R3 state, with `StepOk` at every state it reaches, is matched: the machine reaches R3 at the
     run's end in at least as many steps, or returns RES at a reached state whose `ResWhy` holds. -/

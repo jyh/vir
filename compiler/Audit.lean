@@ -28,3 +28,15 @@ import VIRC
 #print axioms VIRC.inRangeRun_of_src
 #print axioms VIRC.compile_noovf
 #print axioms VIRC.compile_refines_noovf
+-- OBJECT-MODINT at S2 (row 507, the 107th head): the layer operator's step, its OVERFLOW-free answers, and the run checks.
+#print axioms VIRC.step_mop
+#print axioms VIRC.mop_res
+#print axioms VIRC.inRange_of_apply
+#print axioms VIRC.heads_mop
+#print axioms VIRC.accepts_mop
+#print axioms VIRC.run_mop_wrap
+#print axioms VIRC.run_mop_div
+#print axioms VIRC.run_mop_div0
+#print axioms VIRC.run_mop_nsw
+#print axioms VIRC.run_mop_nsw_fault
+#print axioms VIRC.run_mop_toIntS

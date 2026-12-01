@@ -200,6 +200,150 @@ def stChk (C : Ctx3) (off : Nat) : List AI :=
         .op (.lea .q .rax { base := some .rcx, index := some .rax, scale := .s8 }), ld .rdx .r14 (slot 1), st .rax 0 .rdx]
 
 
+/-! ## The fixed-width layer (DECLARATIONS-S3 Addendum 17; OBJECT-MODINT §5). A `bits w` value is one zero-extended word. The
+operator's code reads its operands from BUF slots 0 and 1, leaves the answer in rdx, and jumps to FAULT at its §3 condition.
+Every form is a 64-bit register form. -/
+/-- `zx w`: keep rdx's low w bits, by the and-mask (a full 64-bit immediate in rcx). Empty at w = 64. Clobbers rcx. -/
+def zx (w : VIRL2.Width) : List AI :=
+  if w.n < 64 then [movi .rcx (BitVec.ofNat 64 (2 ^ w.n - 1)), .op (.bin .and .q (.reg .rdx) (.reg .rcx))] else []
+
+/-- `sx w r`: sign-extend r's low w bits to 64, by `shl` then `sar` by 64 − w. Empty at w = 64. -/
+def sx (w : VIRL2.Width) (r : GPR) : List AI :=
+  if w.n < 64 then [.op (.shift .shl .q (.reg r) (.imm8 (BitVec.ofNat 8 (64 - w.n)))),
+    .op (.shift .sar .q (.reg r) (.imm8 (BitVec.ofNat 8 (64 - w.n))))] else []
+
+def movr (d s : GPR) : AI := .op (.mov .q (.reg d) (.reg s))
+/-- The two operands: a in rdx, b in rcx. -/
+def ldDC : List AI := [ld .rdx .r14 (slot 0), ld .rcx .r14 (slot 1)]
+/-- The two operands: a in rax, b in rcx. -/
+def ldAC : List AI := [ld .rax .r14 (slot 0), ld .rcx .r14 (slot 1)]
+
+/-- §2's binary operators on rdx, rcx (the low 64 bits; `zx` then cuts to w). -/
+def binOp : VIRL2.Bin → Op
+  | .add => .bin .add .q (.reg .rdx) (.reg .rcx)
+  | .sub => .bin .sub .q (.reg .rdx) (.reg .rcx)
+  | .mul => .imulr .q .rdx (.reg .rcx) none
+  | .and => .bin .and .q (.reg .rdx) (.reg .rcx)
+  | .or => .bin .or .q (.reg .rdx) (.reg .rcx)
+  | .xor => .bin .xor .q (.reg .rdx) (.reg .rcx)
+
+def unOp : VIRL2.Un → Op
+  | .neg => .un .neg .q (.reg .rdx)
+  | .not => .un .not .q (.reg .rdx)
+
+def cmpCc : VIRL2.Cmp → Cc
+  | .eq => .e
+  | .ult => .b
+  | .ule => .be
+  | .slt => .l
+  | .sle => .le
+
+def cmpSigned : VIRL2.Cmp → Bool
+  | .slt | .sle => true
+  | _ => false
+
+/-- `nuw`'s fit test at w < 64: the answer's bits at w and above are zero, else FAULT. Clobbers rax. -/
+def nuwFit (C : Ctx3) (w : VIRL2.Width) : List AI :=
+  [movr .rax .rdx, .op (.shift .shr .q (.reg .rax) (.imm8 (BitVec.ofNat 8 w.n))),
+    .op (.bin .test .q (.reg .rax) (.reg .rax)), .jccA .ne C.fault]
+
+/-- `nsw` (Addendum 17): at w < 64 the 64-bit op on sign-extended operands is exact, then the fit test; at 64, `jo`. -/
+def nswCode (C : Ctx3) (o : VIRL2.Bin) (w : VIRL2.Width) : List AI :=
+  if w.n < 64 then
+    ldDC ++ sx w .rdx ++ sx w .rcx ++ [.op (binOp o), movr .rax .rdx] ++ sx w .rax ++
+      [.op (.bin .cmp .q (.reg .rax) (.reg .rdx)), .jccA .ne C.fault] ++ zx w
+  else ldDC ++ [.op (binOp o), .jccA .o C.fault]
+
+/-- INT_MIN at w, as the 64-bit immediate the guard compares the sign-extended dividend with (Addendum 30). -/
+def intMinW (w : VIRL2.Width) : W := BitVec.ofInt 64 (-(2 ^ (w.n - 1)))
+
+/-- `sdiv`/`srem`'s guard after the operands (Addendum 30): a zero divisor, then M / −1 by one test with no local branch. -/
+def sdivGuard (C : Ctx3) (M : W) : List AI :=
+  [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault,
+   movi .rdx M, .op (.bin .xor .q (.reg .rdx) (.reg .rax)),
+   .op (.un .not .q (.reg .rcx)), .op (.bin .or .q (.reg .rdx) (.reg .rcx)), .op (.un .not .q (.reg .rcx)),
+   .op (.bin .test .q (.reg .rdx) (.reg .rdx)), .jccA .e C.fault]
+
+/-- `sdiv`/`srem`'s guards on sign-extended operands: a zero divisor, then INT_MIN_w / −1 by one test with no local branch
+(rdx = (a XOR INT_MIN) OR (NOT b) is zero exactly then; the second `not` restores b). -/
+def sdivPre (C : Ctx3) (w : VIRL2.Width) : List AI :=
+  ldAC ++ sx w .rax ++ sx w .rcx ++ sdivGuard C (intMinW w)
+
+/-- The shifts' amount check (Addendum 23): the raw amount word in rcx against w, unsigned; to FAULT unless it is below w. -/
+def shGuard (C : Ctx3) (w : VIRL2.Width) : List AI :=
+  [.op (.bin .cmp .q (.reg .rcx) (.imm (BitVec.ofNat 64 w.n))), .jccA .ae C.fault]
+
+/-- The unsigned division's shared part (Addendum 26): a zero divisor to FAULT; then rdx:rax / rcx with rdx = 0. -/
+def divPre (C : Ctx3) : List AI :=
+  [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault, movi .rdx 0, .op (.muldiv .div .q (.reg .rcx))]
+
+/-- §3's operators. -/
+def chkCode (C : Ctx3) (w : VIRL2.Width) : VIRL2.Chk → List AI
+  | .shl => ldDC ++ shGuard C w ++ [.op (.shift .shl .q (.reg .rdx) .cl)] ++ zx w
+  | .lshr => ldDC ++ shGuard C w ++ [.op (.shift .shr .q (.reg .rdx) .cl)] ++ zx w
+  | .ashr => ldDC ++ shGuard C w ++ sx w .rdx ++ [.op (.shift .sar .q (.reg .rdx) .cl)] ++ zx w
+  | .udiv => ldAC ++ divPre C ++ [movr .rdx .rax]
+  | .urem => ldAC ++ divPre C
+  | .sdiv => sdivPre C w ++ [.op (.cext .cqo), .op (.muldiv .idiv .q (.reg .rcx)), movr .rdx .rax] ++ zx w
+  | .srem => sdivPre C w ++ [.op (.cext .cqo), .op (.muldiv .idiv .q (.reg .rcx))] ++ zx w
+  | .addNsw => nswCode C .add w
+  | .subNsw => nswCode C .sub w
+  | .mulNsw => nswCode C .mul w
+  | .addNuw => if w.n < 64 then ldDC ++ [.op (binOp .add)] ++ nuwFit C w else ldDC ++ [.op (binOp .add), .jccA .b C.fault]
+  | .subNuw => ldDC ++ [.op (.bin .cmp .q (.reg .rdx) (.reg .rcx)), .jccA .b C.fault, .op (binOp .sub)]
+  | .mulNuw => if w.n < 64 then ldDC ++ [.op (binOp .mul)] ++ nuwFit C w
+      else ldAC ++ [.op (.muldiv .mul .q (.reg .rcx)), .jccA .o C.fault, movr .rdx .rax]
+
+/-- The operator's code: operands at BUF slots 0 and 1, the answer in rdx. -/
+def mopCode (C : Ctx3) : VIRL2.MOp → List AI
+  | .bin o w => ldDC ++ [.op (binOp o)] ++ zx w
+  | .un o w => [ld .rdx .r14 (slot 0), .op (unOp o)] ++ zx w
+  | .cmp o w => [movi .rdx 0] ++ ldAC ++ (if cmpSigned o then sx w .rax ++ sx w .rcx else []) ++
+      [.op (.bin .cmp .q (.reg .rax) (.reg .rcx)), .op (.setcc (cmpCc o) (.reg .rdx))]
+  | .zext _ => [ld .rdx .r14 (slot 0)]
+  | .sext p => [ld .rdx .r14 (slot 0)] ++ sx p.lo .rdx ++ zx p.hi
+  | .trunc p => [ld .rdx .r14 (slot 0)] ++ zx p.lo
+  | .ofInt w => [ld .rdx .r14 (slot 0)] ++ zx w
+  | .toIntS w => [ld .rdx .r14 (slot 0)] ++ sx w .rdx
+  | .toIntU _ => [ld .rdx .r14 (slot 0)]
+  | .chk o w => chkCode C w o
+
+/-- The operands as ONE operand, their concatenation, which is how S2's `evalWL` reads them (Addendum 18). -/
+def catOf : List WOpd → WOpd
+  | [] => .imm []
+  | o :: os => .cat o (catOf os)
+
+/-- The operands at BUF slots t, t + 1, …: the code of their concatenation, so each one follows the widths before it, as `cat`
+    places its second part (Addendum 18). With one-word operands, operand i is at slot t + i (Add. 17's code). -/
+def evalArgs (C : Ctx3) (t : Nat) (os : List WOpd) : List AI := evalTo C t (catOf os)
+
+/-- DECLARATIONS-S3 Addendum 17, STAGED BY CLASS: a class is `s3ok` only once its simulation case is proved. Addendum 18:
+    `bin` and `un`, by `opSim_bin` and `opSim_un`; Addendum 19: `trunc` and `ofInt`, by `opSim_trunc` and `opSim_ofInt`
+    (S3/SimMop.lean); Addendum 20: `sext` and `toIntS`, by `opSim_sext` and `opSim_toIntS`; Addendum 21: `zext` and `toIntU`,
+    by `opSim_zext` and `opSim_toIntU` (on the representation invariant `MopCanon`); Addendum 22: `cmp`, by `opSim_cmp`.
+    Addenda 23–30: the 13 `chk` operators (S3/SimChk.lean). Since Addendum 30 every class is accepted, so the refusal below
+    refuses none. -/
+def s3ok : VIRL2.MOp → Bool
+  | .bin _ _ | .un _ _ | .trunc _ | .ofInt _ | .sext _ | .toIntS _ | .zext _ | .toIntU _ | .cmp _ _ => true
+  | .chk .shl _ | .chk .lshr _ | .chk .ashr _ | .chk .udiv _ | .chk .urem _ | .chk .subNuw _ | .chk .addNuw _
+  | .chk .mulNuw _ | .chk .addNsw _ | .chk .subNsw _ | .chk .mulNsw _ | .chk .sdiv _ | .chk .srem _ => true
+
+/-- The layer step's BUF demand: its operands' slots, and at least one slot per argument (the operator reads them).
+    THE REFUSAL, stated: a class that is not `s3ok` demands 2⁶¹ words, more than any layout's BUF holds (`Lay3.Ok.buf_nowrap`).
+    So every premise that bounds BUF demand (`needW main ≤ L.bufN`, `Fragment3.ok`, `StepOk`) refuses a program that uses it,
+    and S3 claims nothing about such a program. No root's statement changes. -/
+def needMop (q : VIRL2.MOp) (os : List WOpd) : Nat := if s3ok q then max q.args.length (need (catOf os)) else 2 ^ 61
+
+/-- The representation invariant at a layer step (Addendum 21): each operand word is the encoding of the constant S2 reads it as
+    (for `bits w`: the word is zero-extended). `StepSem`'s `mop` case; discharged from S2's relation in `stepSem_of_srel`. -/
+def MopCanon (q : VIRL2.MOp) (os : List WOpd) (ρ : List W) : Prop :=
+  ∀ xs cs, evalWL ρ os = .ok xs → decWL q.args xs = some cs → cs.map encW = xs
+
+/-- The whole layer step before its continuation: operands, operator, and `.load`'s push of rdx. -/
+def mopPre (C : Ctx3) (q : VIRL2.MOp) (os : List WOpd) : List AI :=
+  evalArgs C 0 os ++ mopCode C q ++
+    envRoom C 1 ++ [.op (.lea .q .r12 { base := some .r12, disp := -(slot 1) }), st .r12 0 .rdx]
+
 /-- **gen C pc c**: the code for `c` placed at `pc`, its out-of-line parts included and contiguous (S3-L). -/
 def gen (C : Ctx3) : W → WCode → List AI
   | _, .ret o => evalTo C 0 o ++ [movi .r13 (BitVec.ofNat 64 (wid o)), .op .ret]
@@ -241,6 +385,9 @@ def gen (C : Ctx3) : W → WCode → List AI
     let l₂ := p₁ + BitVec.ofNat 64 (bytes C g₁)
     let mid := [.op (.bin .cmp .q (.reg .rax) (.imm 1)), .jccA .ne C.fault] ++ prependBuf C 1 (min n₂ w)
     pre ++ [.jccA .ne l₂] ++ pb₁ ++ g₁ ++ mid ++ gen C (l₂ + BitVec.ofNat 64 (bytes C mid)) c₂
+  | pc, .mop q os k =>
+    let pre := mopPre C q os
+    pre ++ gen C (pc + BitVec.ofNat 64 (bytes C pre)) k
 
 /-! ## The program -/
 
@@ -352,6 +499,7 @@ def gsz (C : Ctx3) : WCode → Nat
   | .case o n₁ n₂ c₁ c₂ => bytes C (evalTo C 0 o ++ [ld .rax .r14 (slot 0), .op (.bin .cmp .q (.reg .rax) (.imm 0))]) + 6 +
       bytes C (prependBuf C 1 (min n₁ (wid o - 1))) + gsz C c₁ +
       bytes C ([.op (.bin .cmp .q (.reg .rax) (.imm 1)), .jccA .ne C.fault] ++ prependBuf C 1 (min n₂ (wid o - 1))) + gsz C c₂
+  | .mop q os k => bytes C (mopPre C q os) + gsz C k
 
 /-- **bytes_gen.** The code for `c` at any address has size `gsz C c`. -/
 theorem bytes_gen (C : Ctx3) : ∀ (c : WCode) (pc : W), bytes C (gen C pc c) = gsz C c
@@ -365,6 +513,7 @@ theorem bytes_gen (C : Ctx3) : ∀ (c : WCode) (pc : W), bytes C (gen C pc c) = 
       simp only [gen, gsz, bytes_append, bytes_gen C c₁, bytes_gen C c₂, bytes_cons, bytes_nil, AI.size]
   | .case o n₁ n₂ c₁ c₂, pc => by
       simp only [gen, gsz, bytes_append, bytes_gen C c₁, bytes_gen C c₂, bytes_cons, bytes_nil, AI.size]
+  | .mop q os k, pc => by simp only [gen, gsz, bytes_append, bytes_gen C k]
 
 /-! ## Placement: every instruction of a piece is fetched at its address -/
 

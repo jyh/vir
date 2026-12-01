@@ -46,6 +46,7 @@ theorem substA₂ : ∀ {Γ₁ Γ : Ctx S₂} {a τ τ' v}, HasTypeA₂ (Γ₁ +
   | _, _, _, _, _, _, .int, _ => .int
   | _, _, _, _, _, _, .bool, _ => .bool
   | _, _, _, _, _, _, .unit, _ => .unit
+  | _, _, _, _, _, _, .bits, _ => .bits
   | _, _, .prim p as, _, _, _, .prim h, hv => .prim (substL₂ h hv)
   | Γ₁, Γ, .lam τ₁ e, _, _, _, .lam h₁ h₂ hΔ hl h, hv => by
     have hs := empty_split hΔ (Γ₁.length + 1) Γ.length (by simp at hl; omega)
@@ -83,6 +84,8 @@ theorem subst₂ : ∀ {Γ₁ Γ : Ctx S₂} {Δ₁ Δ : List Bool} {e τ τ' v}
     exact subst₂ (Γ₁ := τ₁ :: Γ₁) (Δ₁ := _ :: B₁) (by simp [hB, hl]) h₂ hv
   | Γ₁, Γ, Δ₁, Δ, .letOp .alloc [a] _ e, _, _, _, hl, .alloc ha h, hv =>
     .alloc (substA₂ ha hv) (subst₂ (Γ₁ := tcap :: Γ₁) (Δ₁ := true :: Δ₁) (by simp [hl]) h hv)
+  | Γ₁, Γ, Δ₁, Δ, .letOp (.m q) as _ e, _, _, _, hl, .mop ha h, hv =>
+    .mop (substL₂ ha hv) (subst₂ (Γ₁ := .base q.res :: Γ₁) (Δ₁ := false :: Δ₁) (by simp [hl]) h hv)
   | Γ₁, Γ, Δ₁, Δ, .letOp .load [.var n, a] _ e, _, _, _, hl, .load hΓ hΔ ha h, hv => by
     have hn := mask_true_ne hΔ; rw [hl] at hn
     show HasType₂ _ _ (.letOp .load [(Atom.var n).subst Γ₁.length _, _] _ _) _

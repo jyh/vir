@@ -116,3 +116,36 @@ finished value**. The declaration is left as written, and this is the record of 
   the word machine steps to `fault` or `ovf`.
 - **S2 theorem**: the four clauses with the correction above. Then compose with `s1_refines`/`s1_converse` into one statement
   about the source term.
+
+## The fixed-width layer at S2 (OBJECT-MODINT §5; ERRATA-MODINT E2; row 507, the 107th head)
+`s2_refines` keeps its statement, and it now covers layer programs, because `Fragment2.ok` accepts `Op.m` and `bits` constants.
+- **Representation:** a `bits w` value is ONE word, zero-extended (`VRel.bits`: the word is `k.setWidth 64`).
+- **The instruction:** `WCode.mop q os k`.
+  - It reads each operand's word at q's argument type: `decW` reads an int word by `toInt`, and a `bits w` word by `setWidth w`.
+  - It answers through L2's own `MOp.apply`, so S2 cannot disagree with ⟶₂ about the layer.
+  - It pushes one word (`encW`).
+  - A §3 fault takes the FAULT exit, as an out-of-range index does.
+  - Instruction selection for the operators (the x86 forms, and S3's re-normalisation) is S3's, not S2's.
+- **The step:** `step_mop`, modelled on `step_load` and generic in q. `sim2_step`'s `mop` case is that lemma.
+- **No OVERFLOW from the layer:** its int answers (`toIntS`, and `toIntU` for w ≤ 32) are in range (`inRange_of_apply`), so
+  K5-1a's `s2_noovf` extends through `heads_mop`. The operands' own arithmetic is unchanged.
+- **Run checks** (`Lower2`, kernel-reduced), a witness on each side of each class:
+  - add8 wraps: `run_mop_wrap`;
+  - udiv8 answers (`run_mop_div`) and faults on a zero divisor (`run_mop_div0`);
+  - add_nsw8 answers (`run_mop_nsw`) and faults past 127 (`run_mop_nsw_fault`, RULED);
+  - toInt_s8 gives −56 (`run_mop_toIntS`);
+  - S2 accepts a layer program (`accepts_mop`).
+- **Mutant, red twice** (`mutants/Word-fault0.lean`: a §3 fault ANSWERS 0 and runs on, Lean's total convention, which §3 rejects):
+  - Built alone, it fails at exactly the two fault witnesses, `run_mop_div0` and `run_mop_nsw_fault`
+    (`logs/ml-mutant-fault0.log`, EXIT=1). The four answering checks stay green.
+  - With those two removed, so that the build reaches the theorem, it fails in `step_mop`'s fault branch, with the goal `False`
+    (`logs/ml-mutant-fault0-thm.log`, EXIT=1). Under the mutant, clause (2) of `s2_refines` is false, not merely unproved: a
+    stuck IR run is matched by a word run that runs on.
+  - Both originals were restored, and `ml-017` rebuilt the tree green.
+- **Builds:** `ml-013` and `ml-014` were red; `ml-015` (the lowering), `ml-016` (the run checks) and `ml-017` (the restore) are
+  green, plus the two mutant runs. Audit `ml-audit-005`: 40 rows, each within propext · Classical.choice · Quot.sound. Its
+  control `ml-audit-control-005` fires (sorryAx; Lean.trustCompiler). `harness/axiom_gate.py` reads the triple OK at src
+  `697958df96fe0a9f`.
+- **Not yet:** S3. Its functions over `WCode` (`Lower3`, `Need3`, `Place3`, `ReadOnly`, `ResFree`, …) have no `mop` case. So
+  `s3/` is EXPECTED not to build against this compiler until S3's lowering lands (the and-mask or shl/sar re-normalisation, and
+  the idiv guard). That is not yet measured: no s3 build has run since 876449f.
