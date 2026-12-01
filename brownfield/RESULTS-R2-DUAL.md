@@ -30,7 +30,8 @@ proof of this row, and before T's interpreter was run on its input. The writer i
 | R2f | 2 bf builds (bf-047, bf-048), and no `mopR` walk. | **HOLDS** (2 ≤ 4) |
 
 ## Findings
-1. **The fault is at the symptom line in BOTH modes, and the dual cannot tell the line of the cause.** The refutation says that no
+1. *(Corrected in Addendum 1, F1: the last sentence holds of what a refutation certifies, not of lines.)* **The fault is at the
+   symptom line in BOTH modes, and the dual cannot tell the line of the cause.** The refutation says that no
    triple exists. Its witness names the store at buf[16], which is plant_R2's line 6. The plant itself is the clamp at line 4.
    This is BF9's limit, now carried to the layer term: a refutation localises the FAULT, never the defect.
 2. **The layer adds steps, not difficulty.** T's interpreter counts the layer run as longer to the fault: 121 more steps for R2
@@ -40,3 +41,17 @@ proof of this row, and before T's interpreter was run on its input. The writer i
 ## What this does NOT claim
 - Any input but this row's: n = 17, L = 17, cells 0.
 - Termination (`Triple` is partial correctness), or anything about the poison mode for R2.
+
+## Addendum 1 (2026-11-30, the 113th vir head): evidence's non-author read
+evidence read f049d29 → 6829eab from git objects (record seat brief of read 514 at d039de5ddb;
+bus @118,017,352). Its verdict is **CONCUR**: R2a–R2f HOLD. What it checked:
+- Custody: by the build_header hashes, bf-047 audited 27d52af's red file and bf-048 built c4d106f.
+- R2e: two errors, counted in both orders, and the controls clean.
+- `green_false_R2` is `green`'s statement hypothesis for hypothesis, with no i32 hypotheses because `green` has none.
+- R2c's store is buf[16]. T's layer terms for sum_copy and plant_R2 differ in 2 of 2,032 tokens (the clamp's 16 → 17).
+
+- **F1 (LOW), taken.** Finding 1's last sentence is true of what a refutation CERTIFIES, which is the fault. Read as a statement about
+  LINES it is false, and row 513 contradicts it: plant_R1's defect (`i <= n`) and its fault (the load of src[16]) are both line 6.
+  Read Finding 1's last sentence as: **"a refutation localises the fault. Whether that is the defect's line depends on the plant
+  (R2: fault line 6, defect line 4; R1: both line 6)."**
+- The census for copies of the old sentence found this file and STATUS-vir row 514. The row is corrected in the same act.
