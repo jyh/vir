@@ -54,8 +54,8 @@ theorem loopL_exit (p pb n0 m s i : Int) (L : Nat) (f : Int → Int) (g : Int �
   refine ite_false_rule rfl (by decide) ?_
   refine ite_false_rule rfl (by decide) ?_
   refine ite_true_rule rfl (by decide) ?_
-  refine mopR (c := .bool (decide (i < m))) rfl
-    (by rw [constsOf_two]; exact cmp_slt32 (by omega) (by omega) (by omega) (by omega)) ?_
+  refine mopR (vs := [b32 i, b32 m]) (c := .bool (decide (i < m))) rfl
+    (by rw [b32, b32, constsOf_two, Option.bind_some]; exact cmp_slt32 (by omega) (by omega) (by omega) (by omega)) ?_
   simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
   refine ite_false_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hge]) ?_
   refine app_fix_ruleL (v := stL 6 n0 m s i p pb) rfl ?_
