@@ -42,7 +42,9 @@ with tempfile.TemporaryDirectory() as td:
         out = subprocess.run([exe], input='\n'.join(' '.join(map(str, l)) for l in lines) + '\n', capture_output=True, text=True, check=True).stdout
         nat = [int(x) for x in out.split()]
 layer = '--layer' in args   # O111 item 2 (PREDICTIONS-T-LAYER TL2): T's layer mode; a `bits 32` answer is read signed (int32_t)
-prog, _, _ = T.translate(open(os.path.join(obj, fname + '.O0.ll')).read(), poison='--poison' in args, layer=layer)
+nodefault = '--no-default' in args   # row 517 (PREDICTIONS-TYPED-PROBE TP2): T's dispatcher with its last tag unguarded
+prog, _, _ = T.translate(open(os.path.join(obj, fname + '.O0.ll')).read(), poison='--poison' in args, layer=layer,
+                         **({'nodefault': True} if nodefault else {}))
 faults = 0
 bad = 0
 for l, want in zip(lines, nat):
@@ -57,6 +59,7 @@ for l, want in zip(lines, nat):
         ok = r[0] == 'done' and got == ('int', want)
     if not ok:
         bad += 1
-print('run_diff: %d agree, %d differ, of %d (seed %d, file %s, %s, faults %d, T=%s)' % (len(nat) - bad, bad, len(nat), seed, fname,
-      'asan' if asan else 'plain', faults, os.path.relpath(tpath, here)))
+print('run_diff: %d agree, %d differ, of %d (seed %d, file %s, %s, faults %d, T=%s%s%s)' % (len(nat) - bad, bad, len(nat), seed,
+      fname, 'asan' if asan else 'plain', faults, os.path.relpath(tpath, here), ', layer' if layer else '',
+      ', no-default (term has %d canonical-fault apps)' % repr(prog).count(repr(T.FAULT)) if nodefault else ''))
 sys.exit(1 if bad or len(nat) != N else 0)

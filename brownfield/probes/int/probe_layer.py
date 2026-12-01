@@ -89,9 +89,19 @@ def agree(t, n):
     return t[0] == 'fault' and n in ('UB', 'ASAN')
 
 
+NODEF = {'nodefault': True} if '--no-default' in args else {}   # row 517 (TP2): T's dispatcher with its last tag unguarded
+if NODEF:
+    print('probe_layer: --no-default (T dispatchers end with their last block, not the canonical fault)')
+
+
 def verdict(name):
     try:
-        prog, _, _ = T.translate(open(os.path.join(here, name + '.O0.ll')).read(), layer=True)
+        prog, _, _ = T.translate(open(os.path.join(here, name + '.O0.ll')).read(), layer=True, **NODEF)
+        if NODEF:   # the flag binds iff it removed exactly the one default (another canonical-fault app may stay legitimately)
+            p0, _, _ = T.translate(open(os.path.join(here, name + '.O0.ll')).read(), layer=True)
+            k0, k1 = repr(p0).count(repr(T.FAULT)), repr(prog).count(repr(T.FAULT))
+            if k1 != k0 - 1:
+                return None, 'REFUSED: --no-default did not bind (canonical-fault apps %d -> %d)' % (k0, k1)
         return prog, 'ACCEPTED'
     except T.Reject as e:
         return None, 'REJECTED: %s' % e

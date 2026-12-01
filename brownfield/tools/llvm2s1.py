@@ -242,7 +242,10 @@ ICMP.update({'ult': _ult, 'ugt': lambda a, b: _ult(b, a),
              'uge': lambda a, b: ('prim', 'or', [_ult(b, a), ('prim', 'eq', [a, b])])})
 
 
-def translate(text, poison=False, layer=False):
+def translate(text, poison=False, layer=False, nodefault=False):
+    # nodefault (row 517, PREDICTIONS-TYPED-PROBE): the dispatcher's tag chain ends with the LAST block's body instead of the
+    # canonical fault, so the term has no constant-headed app (row 515's ⊢₂ obstacle). Tags are T's own constants, so every reachable
+    # tag runs the same block. Off by default: the default term is unchanged.
     # layer (O111 item 2, PREDICTIONS-T-LAYER): an iN value is a VIR `bits N` (D1); parameters enter by `ofInt N` before the
     # dispatcher (D2); cells stay `int`, written by `toInt_u N` (N <= 32) or `toInt_s 64` and read by `ofInt N` (D3); a GEP index is
     # read by `toInt_s N` (D4); arithmetic, compares and casts are layer operators (D5-D7). Off by default: the default term is
@@ -671,8 +674,8 @@ def translate(text, poison=False, layer=False):
 
     # the dispatcher: blocks chained by tag, the last else is the fault
     bodies = [(lab, block(lab, ins)) for lab, ins in blocks]   # program order: the first rejection is the first in the file
-    disp = FAULT
-    for lab, b in reversed(bodies):
+    disp = bodies[-1][1] if nodefault else FAULT
+    for lab, b in reversed(bodies[:-1] if nodefault else bodies):
         disp = ('ite', ('prim', 'eq', [('fst', ('var', 'x')), ('int', tag[lab])]), b, disp)
     D = ('code', True, ['x', 'self'], disp)
     init, entry = [], []
@@ -867,7 +870,8 @@ def main(argv):
         return 2
     f = argv[1]
     try:
-        prog, info, table = translate(open(f).read(), poison='--poison' in argv, layer='--layer' in argv)
+        prog, info, table = translate(open(f).read(), poison='--poison' in argv, layer='--layer' in argv,
+                                      nodefault='--no-default' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
