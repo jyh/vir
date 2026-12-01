@@ -399,6 +399,7 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
         if c_ not in pslot_region:
             raise Reject('ptr slot %s copies %s, whose region is unknown' % (d_, c_))
     promoted_undef = set()
+    probed = []         # row 538: the slots a --movechk probe was emitted for (self-moves only; a copy is never probed)
     table = []          # (path, line, col, instr)
 
     def jump(target, st, src=None, env=None):
@@ -645,6 +646,8 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
                         # row 536 (PREDICTIONS-T-MOVECHK): the stored offset o' must lie in [0, R] (C's one-past-the-end rule). A probe
                         # load at o' - 1 when o' != 0 faults exactly outside it; its value is never read, and the rest runs in both arms.
                         o2 = pv[2]
+                        if p not in probed:   # row 538: info and the header name only the slots actually probed
+                            probed.append(p)
                         return ('ite', ('prim', 'eq', [o2, ('int', 0)]), rest,
                                 ('letOp', 'load', [st['cap'][pv[1]], ('prim', 'sub', [o2, ('int', 1)])],
                                  'mc%d_%s' % (i, lab.replace('.', '_')), rest))
@@ -816,8 +819,8 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
             'ptr_slots': pslot_region, 'undef_passed': sorted(promoted_undef), 'labels': labels, 'layer': layer}
     if assumed_nonnull:   # only when T folded one, so an output without a null compare is byte-identical to row 531's
         info['assumed_nonnull'] = assumed_nonnull
-    if movechk and moving:   # row 536: named only when a probe was emitted, so every other output is unchanged
-        info['movechk'] = moving
+    if movechk and probed:   # row 536: named only when a probe was emitted, so every other output is unchanged (row 538: probed only)
+        info['movechk'] = probed
     return prog, info, table
 
 

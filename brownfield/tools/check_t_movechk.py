@@ -8,8 +8,8 @@ with movechk=True; an older T runs its default term and says so. The expected ou
 from T: the moves `p += K;` / `p -= K;` are walked over a 16-cell region by C's rule (a pointer must stay in [0, 16], one past the
 end included), so the first move that leaves it is a FAULT at the probe index o' - 1; otherwise the result is the cell `*p` reads,
 whose value is (37 j + 11) mod 256.
---census (MC4): every .ll under object/, object-ADLER/ and probes/ x 8 modes, movechk on against off. They must differ EXACTLY on
-the accepted pairs whose layout holds a moving slot ('off').
+--census (MC4; row 538): every .ll under object/, object-ADLER/ and probes/ x 8 modes, movechk on against off. Their TERMS must differ EXACTLY on
+the accepted pairs for which T reports a probe emitted (info['movechk']; row 536 read an 'off' slot, which a C4 copy also has).
 --adler (MC5): adler32_z in --layer --no-default, movechk on against off, block by block; prints the tags that differ.
 """
 import glob
@@ -80,16 +80,16 @@ if '--census' in sys.argv:
         for mode in MODES:
             n += 1
             res = []
-            for mc in (False, True):
+            for mc in (False, True):   # row 538: the TERM only (a label in info is not a probe)
                 try:
-                    res.append(('ok', repr(tr(text, mode, mc))))
+                    res.append(('ok', repr(tr(text, mode, mc)[0])))
                 except T.Reject as e:
                     res.append(('rej', str(e)))
             d = res[0] != res[1]
             mv = False
             if res[0][0] == 'ok':
                 acc += 1
-                mv = any(k == 'off' for k, _ in tr(text, mode, False)[1]['layout'])
+                mv = 'movechk' in tr(text, mode, True)[1]   # row 538: T reports a probe emitted (was: any `off` slot)
             moving += mv
             diff += d
             if d != mv:
