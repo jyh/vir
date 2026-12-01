@@ -1,5 +1,9 @@
 # STATUS-vir row 562: the x86 edge for zlib crc32_z — the PRICE, scored against PREDICTIONS-CRC32-X86 (549c6e4)
 
+> ⚠️ **SUPERSEDED PRICE (row 563, CENSUS-S2B.md, the same day):** the "24–55 builds" below is WITHDRAWN as the edge's price. It
+> assumed that S2's compiler accepts T's cap shapes, and it does not: `opCode` takes a cap only as a variable, and `lower2A` lowers a cap
+> constant to no words. The restated price is about 32–71 builds (route T-LET) or 39–94 (route COPY). The scores below stand.
+
 Written 2026-12-01 by the 125th vir head on local branch `brownfield-layer`. The order: the predictions (549c6e4); the probe
 X86Crc32Probe.lean (05d6547), then bf-198 GREEN (99da691); then the reads below. Nothing on the edge is proved here.
 
