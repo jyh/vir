@@ -40,3 +40,11 @@ whose old text differs). Each is built as one audit at P2.
 |---|---|---|
 | R11 | :28, unesc's third equation made `b :: unesc (c :: r)` (every backslash kept) | **ONE error, at :38** (unesc_esc's `by`: the goal `92 :: unesc (c :: r) = c :: unesc r` is left unsolved). 0 elsewhere: the trips use unesc_esc as stated, so the red lands in the spec lemma, not at block 7's trip (UV6(a)'s wording). |
 | R12 | :162, block 10's put lemma taken at t := P.length by `rfl` (hP not used) | **ONE error, at :163** (`exact jU H rfl rfl`): the store is at ua + t, and only hP makes that the put's next cell ua + P.length. |
+
+## Row 546 stage V2 (PREDICTIONS-SUDO-VALUE-2 UW6), pinned AFTER the green (bf-163) and BEFORE any run
+Written by tools/mk_unesc_v2_reds.py (refuses a line whose old text differs); each built as one audit at P2.
+
+| red | the lines | expected |
+|---|---|---|
+| R13 | :22, hOf's success arm made `put ua A fu` (the value without its trailing NUL; one line, the spec) | **ONE error, at :106** (the claim's U < D arm: `refine jU (u0V vT (put ua (allU ++ [0]) fu) …)` no longer meets the post). Not inside block 13, as UW6(a) worded it: a spec mutant reds where the spec meets the proof, and u13T states its own value. The D ≤ U arm is untouched. |
+| R14 | :20, :22 and :104, the split moved to U ≤ D in vOf, hOf AND the proof's `by_cases` (three lines, so the proof is the natural one for the mutated claim) | **ONE error, at :115**: the second `by omega` (t < D for block 11's success arm) fails at t = U = D. Every other step still closes: H9V is still vacuous (U > D contradicts U ≤ D), and the NULL arm's H11V is vacuous (U > D with t = U ≤ D). |
