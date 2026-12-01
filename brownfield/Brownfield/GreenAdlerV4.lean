@@ -117,8 +117,8 @@ theorem x0 (A B len : Nat) (h16 : 16 ≤ len) (hL : len ≤ L) (a l rv ad la s2 
   refine goA 6 rfl rfl rfl ?_; vrunV FatA_subst
   refine goA 8 rfl rfl rfl ?_; vrunV FatA_subst
   refine goA 15 rfl rfl rfl ?_; vrunV FatA_subst
-  refine jA (x16 b L f A B len hL (a.toNat % 65536) (a.toNat / 65536 % 65536) a l rv
-    (fun ad' la' s2' n' o' j' h1 h2 h3 h4 h5 => y21 b L f A B len _ _ hL hA hB a l rv ad' la' s2' n' o' j' h1 h2 h3 h4 h5)
+  refine jA (x16 b L f A B len hL (a.toNat % 65536) (a.toNat / 65536 % 65536) a l _
+    (fun ad' la' s2' n' o' j' h1 h2 h3 h4 h5 => y21 b L f A B len _ _ hL hA hB a l _ ad' la' s2' n' o' j' h1 h2 h3 h4 h5)
     len _ _ _ _ _ 0 ?_ ?_ ?_ ?_ ?_) rfl rfl
   · show len = l.toNat; omega
   · show (0 : Int) = ((0 : Nat) : Int); rfl
