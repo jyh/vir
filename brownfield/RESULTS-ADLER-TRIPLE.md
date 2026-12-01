@@ -48,3 +48,16 @@ exactly 3 errors, at :23, :33 and :42 (as in bf-094), and none at :37.
 **Scored (bf-095 EXIT=1): Add. 1 HOLDS.** Exactly 3 errors, at :23, :33 and :42. Control (3) at :37 is green, so a decided `bits`
 branch takes its one arm. GreenStep rebuilt green (1.8 s). **AD2 HOLDS after one fix:** the three additions are generic, +23
 lines (≤ 60), and each new alternative's red fails where its side condition is false, beside a green control.
+
+## The proof's builds (GreenAdler.lean, bottom-up, one lemma per block entry)
+- **bf-096 EXIT=0 (4.7 s), stage 1 green on its first build:** blocks 1-5, 12-14 and 28-30.
+  - The len==1 path's load, by `ld1`.
+  - The three VALUE branches (`65521 ≤ adler` and `65521 ≤ sum2`), each split by `ite_both`, with both arms proved.
+  - `return` by `enter_default`.
+  - Every value slot is universally quantified.
+- **bf-097 EXIT=1, stage 2 (the five loops, the join blocks, block 0, adler_safe):** 9 errors, and none of them in a `vrun`, a
+  load bound or a branch decision.
+  - **8 are in the IH applications' arithmetic.** omega meets `(la + 18446744073709551615#64).toNat` (and the `- 16`, `- 5552` and
+    32-bit `n` forms) as an opaque atom, so `vomega` could not relate it to `la.toNat - 1`. **Fix:** Stepper gains `toNat_dec64`,
+    `toNat_dec32` and `toNat_sub64` (generic). Each loop states its step's `toNat` in one `have` before its IH.
+  - **1 is a slip:** an extra `)` in `eAdler_eq`, found by a paren count.
