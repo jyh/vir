@@ -1,0 +1,136 @@
+/-
+  STATUS-vir row 532 (PREDICTIONS-STEPPER): a BLOCK STEPPER for T's dispatcher. GENERIC: no program is named in this file.
+  T (tools/llvm2s1.py:746-749) emits a function's blocks as ONE chain of tag tests, `ite (eq (fst x) k) body_k REST`, in program
+  order, with REST ending in T's fault or, under `--no-default`, in the last block's body. `chain` is that shape and `splitN`
+  reads a chain back, so a program states `D = chain 0 (splitN N D).1 (splitN N D).2` once, by `rfl`.
+  `dispatch` is proved ONCE, by induction on the block list: from a value whose tag is k + j, the chain runs block j. So a block
+  entry costs one `enter` line, not a walk of every test before it (Green.lean's method; PRICE-ADLER-TRIPLE Add. 1).
+  `jump_congr` lets a loop invariant be stated AT a jump. The tactics: `vnorm h` normalises a block (h is the program's
+  closedness lemma for its fix atom, GreenP's `FatP_subst` shape); `vstep` takes one in-block step and FAILS at a jump, an alloc,
+  a ret, a branch `omega` cannot decide, or an access whose bound `omega` cannot prove; `vrun h` repeats it.
+-/
+import Brownfield.Green
+
+namespace Brownfield
+open VIRC VIRL1 VIRL2
+
+/-- T's dispatcher shape: the blocks `bs` tested by tag from k, in order, then the default d. -/
+def chain : Nat → List Code → Code → Code
+  | _, [], d => d
+  | k, b :: bs, d => .ite (.prim .eq [.fst (.var 0), .const (.int k)]) b (chain (k + 1) bs d)
+
+/-- A chain read back into its blocks and its default, by fuel. The tags are checked by the `rfl` that uses it. -/
+def splitN : Nat → Code → List Code × Code
+  | n + 1, .ite (.prim .eq [.fst (.var 0), .const (.int _)]) b rest => (b :: (splitN n rest).1, (splitN n rest).2)
+  | _, c => ([], c)
+
+/-- A Triple is inherited ALONG a pure step (the converse direction of `pure_step_rule`). -/
+theorem step_back {P : Assn} {e e' : Tm₂} {Q : Atom₂ → Assn} (hstep : Step e e') (h : Triple P e Q) : Triple P e' Q := by
+  intro σ σf hP hd hwf
+  obtain ⟨hs, hp⟩ := h σ σf hP hd hwf
+  exact ⟨fun c hc => hs c (.step (.pure hstep) hc), fun a σ' hc => hp a σ' (.step (.pure hstep) hc)⟩
+
+/-- Two arguments with the same value make the same jump, so a loop invariant stated AT a jump closes every jump to it. -/
+theorem jump_congr {P : Assn} {Q : Atom₂ → Assn} {e : Tm₂} {a a' v : Atom₂}
+    (h : Triple P (.app (.fix tunit tunit e) a') Q) (ha : Atom.eval a = some v) (ha' : Atom.eval a' = some v) :
+    Triple P (.app (.fix tunit tunit e) a) Q :=
+  pure_step_rule (.appFix rfl ha) (det_app (.appFix rfl ha)) (step_back (.appFix rfl ha') h)
+
+/-- `chain`'s tag test, after the dispatcher's two substitutions, from a value whose tag is t. -/
+theorem tag_eval {F v : Atom₂} {t : Nat} (hv : Atom.eval (.fst (Atom.subst v 0 F)) = some (.const (.int t))) (k : Nat) :
+    Atom.eval (.prim .eq [.fst (Atom.subst v 0 F), .const (.int k)] : Atom₂) =
+      some (.const (.bool (decide ((t : Int) = k)))) := by
+  have hL : Atom.evalL [Atom.fst (Atom.subst v 0 F), (.const (.int k) : Atom₂)] =
+      some [.const (.int t), .const (.int k)] := by
+    simp only [Atom.evalL, hv]; rfl
+  simp only [Atom.eval, hL]; rfl
+
+/-- DISPATCH, proved once: from a value whose tag is k + j, the chain from k runs block j. -/
+theorem dispatch {P : Assn} {Q : Atom₂ → Assn} {F v : Atom₂} {t : Nat}
+    (hv : Atom.eval (.fst (Atom.subst v 0 F)) = some (.const (.int t))) :
+    ∀ (bs : List Code) (k j : Nat) (d b : Code), bs[j]? = some b → t = k + j →
+      Triple P (((raiseT b).subst 0 v).subst 0 F) Q →
+      Triple P (((raiseT (chain k bs d)).subst 0 v).subst 0 F) Q := by
+  intro bs
+  induction bs with
+  | nil => intro k j d b hb; simp at hb
+  | cons b₀ bs ih =>
+    intro k j d b hb ht h
+    show Triple P (.ite (.prim .eq [.fst (Atom.subst v 0 F), .const (.int k)])
+      (((raiseT b₀).subst 0 v).subst 0 F) (((raiseT (chain (k + 1) bs d)).subst 0 v).subst 0 F)) Q
+    cases j with
+    | zero =>
+      simp at hb
+      subst hb
+      exact ite_true_rule (tag_eval hv k) (by simp [S₂, Const.toBool]; omega) h
+    | succ j =>
+      simp at hb
+      exact ite_false_rule (tag_eval hv k) (by simp [S₂, Const.toBool]; omega) (ih (k + 1) j d b hb (by omega) h)
+
+/-- The same for the default: a tag past every test runs d (the `--no-default` shape). -/
+theorem dispatch_default {P : Assn} {Q : Atom₂ → Assn} {F v : Atom₂} {t : Nat}
+    (hv : Atom.eval (.fst (Atom.subst v 0 F)) = some (.const (.int t))) :
+    ∀ (bs : List Code) (k : Nat) (d : Code), t = k + bs.length →
+      Triple P (((raiseT d).subst 0 v).subst 0 F) Q →
+      Triple P (((raiseT (chain k bs d)).subst 0 v).subst 0 F) Q := by
+  intro bs
+  induction bs with
+  | nil => intro k d _ h; exact h
+  | cons b₀ bs ih =>
+    intro k d ht h
+    simp only [List.length_cons] at ht
+    show Triple P (.ite (.prim .eq [.fst (Atom.subst v 0 F), .const (.int k)])
+      (((raiseT b₀).subst 0 v).subst 0 F) (((raiseT (chain (k + 1) bs d)).subst 0 v).subst 0 F)) Q
+    exact ite_false_rule (tag_eval hv k) (by simp [S₂, Const.toBool]; omega) (ih (k + 1) d (by omega) h)
+
+/-- ENTER block t: one application of the dispatcher's fix atom, then `dispatch`. -/
+theorem enter {P : Assn} {Q : Atom₂ → Assn} {D d : Code} {bs : List Code} {a v : Atom₂} {b : Code} (t : Nat)
+    (hD : D = chain 0 bs d) (ha : Atom.eval a = some v)
+    (hv : Atom.eval (.fst (Atom.subst v 0 (.fix tunit tunit (raiseT D)))) = some (.const (.int t)))
+    (hb : bs[t]? = some b)
+    (h : Triple P (((raiseT b).subst 0 v).subst 0 (.fix tunit tunit (raiseT D))) Q) :
+    Triple P (.app (.fix tunit tunit (raiseT D)) a) Q := by
+  have h' := dispatch hv bs 0 t d b hb (by omega) h
+  rw [← hD] at h'
+  exact pure_step_rule (.appFix rfl ha) (det_app (.appFix rfl ha)) h'
+
+/-- ENTER the default: the tag is the block list's length. -/
+theorem enter_default {P : Assn} {Q : Atom₂ → Assn} {D d : Code} {bs : List Code} {a v : Atom₂} (t : Nat)
+    (hD : D = chain 0 bs d) (ha : Atom.eval a = some v)
+    (hv : Atom.eval (.fst (Atom.subst v 0 (.fix tunit tunit (raiseT D)))) = some (.const (.int t)))
+    (ht : t = bs.length)
+    (h : Triple P (((raiseT d).subst 0 v).subst 0 (.fix tunit tunit (raiseT D))) Q) :
+    Triple P (.app (.fix tunit tunit (raiseT D)) a) Q := by
+  have h' := dispatch_default hv bs 0 d (by omega) h
+  rw [← hD] at h'
+  exact pure_step_rule (.appFix rfl ha) (det_app (.appFix rfl ha)) h'
+
+/-- Normalise a block's term: lift, substitute, clean constants. `h` is the program's closedness lemma for its fix atom. -/
+syntax "vnorm " ident : tactic
+macro_rules
+  | `(tactic| vnorm $h) => `(tactic| simp only [raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, Const.ofL1,
+      Function.update_self, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, $h:ident])
+
+/-- One in-block step. It FAILS, and so ends `vrun`, at a jump, an alloc, a ret, a branch `omega` cannot decide from the
+  context, and a load, store or free whose bound `omega` cannot prove. The region rules are Green.lean's. -/
+macro "vstep" : tactic => `(tactic| first
+  | refine letRet_rule rfl ?_
+  | refine ite_true_rule rfl (by simp [S₂, Const.toBool, Const.ofL1] <;> omega) ?_
+  | refine ite_false_rule rfl (by simp [S₂, Const.toBool, Const.ofL1] <;> omega) ?_
+  | refine ldL rfl ⟨by omega, by omega⟩ ?_
+  | refine ldR rfl ⟨by omega, by omega⟩ ?_
+  | refine stR rfl ⟨by omega, by omega⟩ ?_
+  | refine freeR rfl ?_)
+
+/-- A block's straight line: normalise, then step until a step fails. -/
+syntax "vrun " ident : tactic
+macro_rules
+  | `(tactic| vrun $h) => `(tactic| ((try vnorm $h); repeat (vstep; try vnorm $h)))
+
+end Brownfield
+
+#print axioms Brownfield.dispatch
+#print axioms Brownfield.dispatch_default
+#print axioms Brownfield.enter
+#print axioms Brownfield.enter_default
+#print axioms Brownfield.jump_congr
