@@ -50,44 +50,51 @@ theorem inv_mod {f : Int → Int} {b : Int} {a0 b0 js j : Nat} {ad s2 : BitVec 6
 section
 variable (b : Int) (L : Nat) (f : Int → Int)
 
-/-- NMAX's inner `do` (blocks 18, 19, 16 loads a trip; exit 20 → 16), in an NMAX block that began at js bytes. `H` is the outer
-  loop's triple at block 16 for this la. -/
+/-- ONE DO16 trip (block 18): 16 loads at o+0 … o+15 and `buf += 16`, into block 19 with the invariant 16 bytes on. Its own
+  declaration: x18 with two trips inline exceeded the default heartbeats (bf-115). -/
+theorem x18body (A B a0 b0 js j : Nat) (a l rv la ad s2 : BitVec 64) (n : BitVec 32) (hjs : js ≤ j)
+    (hm : j + 16 ≤ js + 5552) (hL16 : j + 16 ≤ L) (hI : InvV f b a0 b0 js j ad s2)
+    (H19 : ∀ (ad' s2' : BitVec 64) (o' : Int), o' = ((j + 16 : Nat) : Int) → InvV f b a0 b0 js (j + 16) ad' s2' →
+      TV b L f (packV A B) 19 a l rv ad' la s2' n o') :
+    TV b L f (packV A B) 18 a l rv ad la s2 n j := by
+  unfold TV; refine goA 18 rfl rfl rfl ?_; vrunV FatA_subst
+  refine jA (H19 _ _ _ ?_ ?_) rfl rfl
+  · show (j : Int) + 16 = ((j + 16 : Nat) : Int)
+    omega
+  · repeat (refine inv_step _ (by omega) (by omega) (by omega) ?_)
+    exact hI
+
+/-- NMAX's inner `do` (blocks 18, 19; exit 20 → 16), in an NMAX block that began at js bytes. `H` is the outer loop's triple at
+  block 16 for this la. -/
 theorem x18 (A B len : Nat) (hL : len ≤ L) (a0 b0 js : Nat) (a l rv la : BitVec 64)
     (H : ∀ (ad s2 : BitVec 64) (n : BitVec 32) (o : Int) (j : Nat), o = j → j + la.toNat = len →
       InvV f b a0 b0 j j ad s2 → ad.toNat < 65521 → s2.toNat < 65521 → TV b L f (packV A B) 16 a l rv ad la s2 n o) :
     ∀ (k : Nat) (ad s2 : BitVec 64) (n : BitVec 32) (o : Int) (j : Nat), k + 1 = n.toNat → o = j →
-      j + 16 * n.toNat + la.toNat = len → j + 16 * n.toNat = js + 5552 → InvV f b a0 b0 js j ad s2 →
+      j + 16 * n.toNat + la.toNat = len → j + 16 * n.toNat = js + 5552 → js ≤ j → InvV f b a0 b0 js j ad s2 →
       TV b L f (packV A B) 18 a l rv ad la s2 n o := by
   intro k
   induction k with
   | zero =>
-    intro ad s2 n o j hk hoj hinv hjs hI
+    intro ad s2 n o j hk hoj hinv hjs hjj hI
     subst hoj
-    unfold TV; refine goA 18 rfl rfl rfl ?_; vrunV FatA_subst
-    refine goA 19 rfl rfl rfl ?_; vrunV FatA_subst
+    refine x18body b L f A B a0 b0 js j a l rv la ad s2 n (by omega) (by omega) (by omega) hI
+      (fun ad' s2' o' ho' hI' => ?_)
+    unfold TV; refine goA 19 rfl rfl rfl ?_; vrunV FatA_subst
     refine goA 20 rfl rfl rfl ?_; vrunV FatA_subst
-    refine jA (H _ _ _ _ (j + 16) ?_ ?_ (inv_mod (js := js) ?_) (umod_lt _) (umod_lt _)) rfl rfl
-    · show (j : Int) + 16 = ((j + 16 : Nat) : Int)
-      omega
-    · omega
-    · repeat (refine inv_step _ (by omega) (by omega) (by omega) ?_)
-      exact hI
+    exact jA (H _ _ _ _ (j + 16) ho' (by omega) (inv_mod hI') (umod_lt _) (umod_lt _)) rfl rfl
   | succ k ih =>
-    intro ad s2 n o j hk hoj hinv hjs hI
+    intro ad s2 n o j hk hoj hinv hjs hjj hI
     subst hoj
-    unfold TV; refine goA 18 rfl rfl rfl ?_; vrunV FatA_subst
-    refine goA 19 rfl rfl rfl ?_; vrunV FatA_subst
-    refine jA (ih _ _ _ _ (j + 16) ?_ ?_ ?_ ?_ ?_) rfl rfl
+    refine x18body b L f A B a0 b0 js j a l rv la ad s2 n (by omega) (by omega) (by omega) hI
+      (fun ad' s2' o' ho' hI' => ?_)
+    unfold TV; refine goA 19 rfl rfl rfl ?_; vrunV FatA_subst
+    refine jA (ih _ _ _ _ (j + 16) ?_ ho' ?_ ?_ (by omega) hI') rfl rfl
     · show k + 1 = (n + 4294967295#32).toNat
       rw [toNat_dec32 n (by omega)]; omega
-    · show (j : Int) + 16 = ((j + 16 : Nat) : Int)
-      omega
     · show j + 16 + 16 * (n + 4294967295#32).toNat + la.toNat = len
       rw [toNat_dec32 n (by omega)]; omega
     · show j + 16 + 16 * (n + 4294967295#32).toNat = js + 5552
       rw [toNat_dec32 n (by omega)]; omega
-    · repeat (refine inv_step _ (by omega) (by omega) (by omega) ?_)
-      exact hI
 
 /-- NMAX's outer `while (len >= NMAX)` (blocks 16, 17; exit 21), with block 21's triple as a premise. At block 16 the invariant
   has just restarted (js = j), and the values are reduced unless no NMAX block has run yet (and then la ≥ 16). -/
@@ -111,7 +118,7 @@ theorem x16 (A B len : Nat) (hL : len ≤ L) (a0 b0 : Nat) (a l rv : BitVec 64)
       refine jA (x18 b L f A B len hL a0 b0 j a l rv (la - 5552#64)
         (fun ad' s2' n' o' j' h1 h2 h3 h4 h5 =>
           ih _ (by rw [hd]; omega) ad' (la - 5552#64) s2' n' o' j' rfl h1 h2 h3 (Or.inl ⟨h4, h5⟩))
-        346 _ _ _ _ j (by decide) hoj ?_ ?_ hI) rfl rfl
+        346 _ _ _ _ j (by decide) hoj ?_ ?_ (Nat.le_refl j) hI) rfl rfl
       · show j + 16 * (347#32 : BitVec 32).toNat + (la - 5552#64).toNat = len
         omega
       · show j + 16 * (347#32 : BitVec 32).toNat = j + 5552
