@@ -31,3 +31,12 @@ refuse, each a one-line `example … := by decide`, built as one audit at P2. Th
 | R8 | :17, p1 on W1 at fuel 10 claimed `stuckB` | the fuel binds: at 10 the run still has a step | ONE error at :17 |
 | R9 | :20, p1 on W0 claimed `stuckB` | the witness store matters (T finishes p1 on W0 at its step 167) | ONE error at :20 |
 | R10 | :23, W1's writes claimed to equal `byteF [93, 0]` | the bytes check reads the bytes | ONE error at :23 |
+
+## Row 546 stage V1 (PREDICTIONS-SUDO-VALUE-1 UV6), pinned AFTER the green (bf-159) and BEFORE any run
+Each is Brownfield/GreenUnescV1.lean at the green with ONE line changed, written by tools/mk_unesc_v1_reds.py (which refuses a line
+whose old text differs). Each is built as one audit at P2.
+
+| red | the line | expected |
+|---|---|---|
+| R11 | :28, unesc's third equation made `b :: unesc (c :: r)` (every backslash kept) | **ONE error, at :38** (unesc_esc's `by`: the goal `92 :: unesc (c :: r) = c :: unesc r` is left unsolved). 0 elsewhere: the trips use unesc_esc as stated, so the red lands in the spec lemma, not at block 7's trip (UV6(a)'s wording). |
+| R12 | :162, block 10's put lemma taken at t := P.length by `rfl` (hP not used) | **ONE error, at :163** (`exact jU H rfl rfl`): the store is at ua + t, and only hP makes that the put's next cell ua + P.length. |
