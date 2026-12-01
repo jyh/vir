@@ -13,3 +13,9 @@ Written by the 124th vir head after the green (bf-187, crc32_v1_value) and befor
 | red | object | pinned outcome |
 |---|---|---|
 | CM5 | attempts/Crc32MCMutB.lean, written by tools/mk_crc32mc_reds.py: crc32_mcj_safe's hlen weakened to `≤ Lb + 1` (buf's region one cell short of len) | `saltbuild EXIT=1` with **ONE error, at :146** (the omega that discharges m0's `len ≤ Lb`), and no other. |
+
+## Row 561 CM2's red, pinned by the 125th head after the green (bf-195) and before its run
+
+| red | object | pinned outcome |
+|---|---|---|
+| CM2-R | Brownfield/RefuteCrc32MC.lean: RefuteCrc32V's route over the PROBED term. `zrunM` is T's S1 run of `tl_crc32_mcj 0 0 1 1` on `wst [0] 256` (buf one cell 0 at cap 0, the table 256 zeros at cap 1). Its fuel, 300, is stated from T's interpreter: this input finishes in 91 steps (V1's 87 plus the tail's one probe), with 0xff000000 at the zero table and 0xd202ef8d at crc32.h's (a scratch run of llvm2s1.py's `interp`, `--layer --no-default --movechk-join`). Then `crc32_mcj_value_refuted_zero_table`, `mcj_value_noinit_false` (CM2's statement with hinit dropped), and the control: CM2's instance under hinit returns 0xd202ef8d. | **GREEN**: `saltbuild EXIT=0`, 0 errors in both orders, no sorry. `zrunM` finishes with **0xff000000** at fuel 300. zrunM, the refutation and mcj_value_noinit_false are each on axioms within propext · Classical.choice · Quot.sound. |
