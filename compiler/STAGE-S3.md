@@ -4,6 +4,8 @@
 artifact it was read from and how, so it can be re-read without asking. The declarations are compiler/DECLARATIONS-S3.md (main
 text + Addenda 1–15, each written before its file); the project is s3/ (lib S3; x86lean by git at paris/c3-effects 4f08f91;
 compiler and bridge by path).
+**The fixed-width layer at S3** (row 507, Addenda 17–30) is summarised in one place in the last section, "SUMMARY: the fixed-width
+layer at S3".
 
 ## The theorems
 - **`S3.s3_refines_from_s2`** (s3/S3/Sem3.lean): for `lower3 ilen tbl main base`, every word run of S2's machine from main's
@@ -403,3 +405,51 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
   - MI1 is now 59 (l2 6 · compiler 9 · s3 44). One mutant run beside them.
   - Audit `ml-audit-020`: 261 rows (243 + 18), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
     src `a963a1f29666f09c`.
+
+## SUMMARY: the fixed-width layer at S3, every class accepted (row 507's S3 close, step 1; the 111th head)
+One place for the whole S3 stage of the layer. Each line points to the section above that holds its evidence. Counts were derived
+from s3/logs, compiler/logs and l2/logs at f597464 (`ls … | grep -E '^ml-[0-9]{3}\.log$'`, and one `saltbuild EXIT=` line read from
+each log), not copied from the sections.
+
+- **Constructors: 10 of 10.** Each class is `s3ok`, and its `sim_mop` case is proved through `OpSim`.
+  - On ANY operand word: `bin` and `un` (Add. 18) · `trunc` and `ofInt` (19) · `sext` and `toIntS` (20).
+  - On the representation invariant `MopCanon` (21): `zext` and `toIntU` (21). `cmp` (22) uses it for eq/ult/ule; slt and sle go
+    through `sx`, on any word.
+  - `chk`: all 13 operators, listed next.
+- **`chk`: 13 of 13.** Each faults exactly at §3's condition (OpSim's `none` branch), and answers otherwise.
+  - The shifts, through `shGuard` and the CL count. The guard reads the amount through the invariant. `shl` (23), `lshr` (24, which
+    also needs the first operand zero-extended), and `ashr` (25, on any first operand). One run serves all three: `opSim_shift`.
+  - `udiv` and `urem` (26): `divPre`, with the invariant on both operands, and one run, `opSim_divu`.
+  - `subNuw` and `addNuw` (27), `mulNuw` (28): the invariant on both operands. At w = 64, x86lean's `addCF` and OF.
+  - `addNsw`, `subNsw` and `mulNsw` (29): no invariant, one run, `opSim_nsw`. Below 64, `nsw_exact` and `sx_fit`. At 64,
+    OF = !fitsS 64.
+  - `sdiv` and `srem` (30): no invariant, no case on w, one run, `opSim_divs`. The guard is `sdivBad`, and the quotient's range is
+    derived from core's `toInt_sdiv_of_ne_or_ne`.
+- **The staging device is inert.** `s3ok` has no `| _ => false` arm. `needMop`'s 2⁶¹ refusal and `mop_refused` stay, and they
+  refuse no class. No root's statement text was changed by any section. That is each section's own reading; MI4's diff against
+  the pre-layer sha 859bce8 is RESULTS-18's.
+- **x86 forms:** the 39 forms of Add. 17's sequences are all TESTED in x86lean's roster at 6f85116 (17a). Later sections restated
+  those lists through definitions (`shGuard`, `divPre`, `sdivGuard`), each pinned to the earlier list by an `rfl` receipt
+  (`chkCode_shifts`, `chkCode_divs`, `chkCode_sdivs`), so no form was added. A limit that predates the layer stands: the roster has no register column (r12–r14, `setcc` outside al, and a backward `jcc rel32` were never run
+  differentially). It is S3's limit, not the layer's.
+- **Mutants:** 15 in s3/, with 19 runs: four of them took two stages (nozx, nozx2, nosx, ashrnosx). All 19 read `saltbuild EXIT=1`.
+  compiler/ has 1 more (S2's `fault0`, 2 runs, both EXIT=1). Each original was restored from git's index, and its sha256/16 was
+  equal before and after.
+  - **Misses observed AFTER the build, each in its own sub-addendum written after the run:**
+    - 18a: the location inside the declaration. The code-shape step went red, not the rdx equation, and a second stage reached the
+      claim.
+    - 23a: one location was not predicted, the receipt `chkCode_shifts`.
+    - 30a: the module order. The receipt `chkCode_sdivs` was not reached, because SimChk imports ModRep.
+  - **Corrected BEFORE the build, each held as refined:** 19a (an implicit filled by `rfl` moves the error to the next argument)
+    and 26a (`uremquot` as first written could not go red at the value fact).
+  - Every other mutant went red exactly where its addendum predicted.
+- **Builds (MI1's instrument, counted beside it, not scored here):**
+  - By project: **l2 6 (1 green, 5 red) · compiler 9 (4, 5) · bridge 0 · s3 44 (27, 17) = 59**.
+  - Audits and mutant runs are outside that count. s3 has 18 audits, each with a control. The last is `ml-audit-020`, which
+    `axiom_gate` reads (re-run by this head) as OK, rows=261, src a963a1f29666f09c.
+  - **Attribution, declared for RESULTS-18 and not ruled here:** two s3 logs, ml-011 and ml-012, were added by 99b3df8, which also
+    edits S2's Lean files (compiler/VIRC). Under the "file its commit touches" clause, S3 reads 42–44 and compiler/ (S1 + S2)
+    9–11. No other s3 log's commit touches a Lean file outside s3/; they touch compiler/'s .md records only. compiler/'s count
+    does not split into S1 and S2 by project. MI3 ("S3 takes the most") reads the same under every split, since 42 > 11.
+- **Left for row 507's close:** K-M2 (OBJECT-MODINT §5, ruled as one theorem; MI5 counts its builds), E1's six re-pins
+  (`ml-pin-<p>`, beside MI1), then the layer's first code PR.
