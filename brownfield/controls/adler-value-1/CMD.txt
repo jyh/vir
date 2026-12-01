@@ -1,0 +1,9 @@
+PREDICTIONS-ADLER-VALUE-1 VA1: the native C's adler32_z at four inputs, run from brownfield/ (2026-12-01, the 117th vir head).
+  clang -O0 -o <scratch>/adler_native tools/diff/main_adler.c object-ADLER/adler32_z.c
+  <scratch>/adler_native < controls/adler-value-1/in.txt > controls/adler-value-1/out.txt     (rc 0)
+in.txt was written by a python one-liner from the four cases (stdin form of main_adler.c: "adler len b0 ... b(len-1)"):
+  (i)   adler = 1, the 9 bytes of "Wikipedia"
+  (ii)  a0 = 65520, b0 = 65535 (adler = 65535 * 65536 + 65520), one byte 0      (PRICE-ADLER-VALUE Add. 1's red)
+  (iii) a0 = 65535, b0 = 0 (adler = 65535), one byte 255                         (a0 INVALID, b0 valid)
+  (iv)  a0 = b0 = 65520 (adler = 65520 * 65536 + 65520), one byte 255            (both at the valid maximum)
+out.txt is one unsigned decimal per line. AdlerSpec.lean's VA1 checks transcribe these four numbers.
