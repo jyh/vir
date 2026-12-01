@@ -73,3 +73,10 @@ Its findings are taken here. Neither moves a verdict.
   and that is False on `Store.empty`. That is the same vacuity as `layout_empty`. TB2 HOLDS as pinned, because the predictions
   class liveness as target-side. Discharging it is queued as a one-lemma follow-up (STATUS-vir row 520's first act).
 - **Its note:** `hNm` and `hNt` stay generic. The router closes them through F_need to one `k ≤ L.bufN`.
+
+## Addendum 2 (2026-12-01, the 113th vir head): F2 discharged
+STATUS-vir row 520's first act. Brownfield/X86Live.lean, bf-061 `saltbuild EXIT=0`, 0 errors and 0 sorry, each within the three:
+- `live_empty`: `¬ VIRBridge.Live Store.empty lay a`.
+- `u32_add_x86_proved'` and `land_x86_proved'` (row 518): the x86 theorems with `hlive` dropped.
+Their hypothesis lists are now a's range (and b's), the run, and the target-side premises proper: layout/context, code size, buffer
+bounds, `L.Ok`, canonical addresses, the stub, the driver call and `rip`.
