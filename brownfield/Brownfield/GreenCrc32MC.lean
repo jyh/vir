@@ -53,7 +53,10 @@ theorem letP {P : Assn} {τ : Ty₂} {e₁ e₂ : Tm₂} {R : Atom₂ → Assn} 
   letE_rule h₁ h₂
 
 /-- The stepper with row 555's table load, the probe's letE (letP) and its `ret 0`. -/
-macro "vstepM" : tactic => `(tactic| first | vstep | (refine ldR rfl (and255 _) ?_) | (refine letP ?_ (fun _ => ?_))
+macro "vstepM" : tactic => `(tactic| first
+  | vstep
+  | (refine ldR rfl (and255 _) ?_)
+  | (refine letP ?_ (fun _ => ?_))
   | (exact ret_rule' rfl (fun _ h => h)))
 syntax "vrunM " ident : tactic
 macro_rules
