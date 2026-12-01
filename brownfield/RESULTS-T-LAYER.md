@@ -17,7 +17,7 @@ change to T. The writer is also the builder. **A non-author read is OWED** befor
 | TL1 | `probes/int/probe_layer.py`: u32_add, trunc8, shl32, udiv32 and and64 are all ACCEPTED in layer mode (5 of 5). | **HOLDS** |
 | TL2 | The probe driver reads **0 DISAGREE of 50 runs over 10 probes**. Native is built with ASan + UBSan (`-fno-sanitize-recover=undefined`), and every T fault sits where native reports UB (s32_ovf at INT32_MAX; shl32 at k = 32 and 33; udiv32 at b = 0) or an ASan READ (copy_len at n = −1). `tools/diff/run_diff.py --layer --asan` reads **400 of 400** for each plant: sum_copy (0 faults), plant_R1 (88) and plant_R2 (75), each by the same access. | **HOLDS** |
 | TL3 | s32_ovf's T fault set over its five inputs is exactly {INT32_MAX} (`chk addNsw 32`), and every other input answers a + 1. | **HOLDS** |
-| TL4 | bf-028: saltbuild EXIT=0, 0 errors in either order, 0 `sorryAx`. For all 8 `TL_*.lean`, `tl_frag_*` and `tl_lift_*` hold by `rfl`, and `tl_s1_*` by Lift.lean's one-line `simp`. Each `tl_s1_*` reads `[propext]`. | **HOLDS** |
+| TL4 | bf-028: saltbuild EXIT=0, 0 errors in either order, 0 `sorryAx`. For all 8 `TL_*.lean`, `tl_frag_*` and `tl_lift_*` hold by `rfl`, and `tl_s1_*` by Lift.lean's one-line `simp`. Each `tl_s1_*` reads `[propext]`. | **HOLDS** (Addendum 1: the rfl/decide clause is met for Fragment.ok and the lift; compileS1 closes by the one-line simp) |
 | TL5 | 1 bf build after the repair (bf-028), against ≤ 12. | **HOLDS** |
 | TL7 | `git diff --name-status fd975f4..3feedc5 -- brownfield/Brownfield/`: 9 files added, and 1 modified, `TemporalRun.lean` (+4 lines: the declared case and its comment). | **HOLDS** |
 
