@@ -418,4 +418,71 @@ theorem nsw_exact {n : Nat} (h : n ≤ 32) {o : VIRL2.Bin} (ho : nswOp o = true)
 theorem toInt_setWidth_of_eq {n : Nat} (h : n = 64) (x : W) : (x.setWidth n).toInt = x.toInt := by
   subst h; rw [BitVec.setWidth_eq]
 
+/-! ## The signed division (Addendum 30): the guard is `sdivBad`; the values -/
+
+/-- **sx_eq_iff.** `sx n` of any word equals V exactly when the low n bits equal c, whenever V and c read as one integer. -/
+theorem sx_eq_iff {n : Nat} (h : n ≤ 64) (hn : 0 < n) (x V : W) (c : BitVec n) (hc : V.toInt = c.toInt) :
+    sxW n x = V ↔ x.setWidth n = c := by
+  rw [← BitVec.toInt_inj, ← BitVec.toInt_inj, sx_toInt h hn, hc]
+
+/-- The guard's zero test: `(M XOR A) OR (NOT B)` is zero exactly when A = M and B is all ones. -/
+theorem sdiv_guard_zero (M A B : W) : (M ^^^ A) ||| ~~~B = 0 ↔ A = M ∧ B = BitVec.allOnes 64 := by
+  constructor
+  · intro h0
+    obtain ⟨h1, h2⟩ := BitVec.or_eq_zero_iff.mp h0
+    refine ⟨(BitVec.xor_eq_zero_iff.mp h1).symm, ?_⟩
+    have h3 := congrArg (fun v : W => ~~~v) h2
+    simpa using h3
+  · rintro ⟨rfl, rfl⟩
+    simp
+
+/-- **intMinW_toInt.** The guard's constant reads as INT_MIN at w: −2^(w−1). -/
+theorem intMinW_toInt (w : VIRL2.Width) : (intMinW w).toInt = -(2 ^ (w.n - 1)) := by
+  have hw : w.n ≤ 64 := by cases w <;> decide
+  have h1 := int_two_pow_le (show w.n - 1 ≤ 63 by omega)
+  have h2 : (0 : Int) < 2 ^ (w.n - 1) := by
+    show ((0 : Nat) : Int) < ((2 ^ (w.n - 1) : Nat) : Int)
+    exact Int.ofNat_lt.mpr (Nat.two_pow_pos _)
+  have h7 : (2 : Int) ^ (64 - 1) = 2 ^ 63 := rfl
+  unfold intMinW
+  exact BitVec.toInt_ofInt_eq_self (by decide) (by omega) (by omega)
+
+/-- `zx n` of the 64-bit reading of an integer is the representation of its n-bit reading. -/
+theorem zx_ofInt64 {n : Nat} (h : n ≤ 64) (z : Int) : zxW n (BitVec.ofInt 64 z) = rep (BitVec.ofInt n z) := by
+  rw [zxW_eq h, ← ofInt_setWidth64 h]; rfl
+
+/-- §3's `sdivBad` is false: a non-zero divisor, and not INT_MIN / −1. -/
+theorem sdivBad_false {n : Nat} {a b : BitVec n} (h : VIRL2.sdivBad a b = false) :
+    b ≠ 0 ∧ ¬ (a = BitVec.intMin n ∧ b = BitVec.allOnes n) := by
+  simp only [VIRL2.sdivBad, Bool.or_eq_false_iff, Bool.and_eq_false_iff, decide_eq_false_iff_not] at h
+  exact ⟨h.1, fun ⟨ha, hb⟩ => h.2.elim (fun h' => h' ha) (fun h' => h' hb)⟩
+
+/-- Not INT_MIN / −1, in core's form. -/
+theorem sdiv_ne_or_ne {n : Nat} {a b : BitVec n} (hb : ¬ (a = BitVec.intMin n ∧ b = BitVec.allOnes n)) :
+    a ≠ BitVec.intMin n ∨ b ≠ -1#n := by
+  rw [BitVec.neg_one_eq_allOnes]
+  by_cases ha : a = BitVec.intMin n
+  · exact Or.inr (fun hb' => hb ⟨ha, hb'⟩)
+  · exact Or.inl ha
+
+/-- **rep_sdiv.** Away from INT_MIN / −1, the w-bit signed quotient is the n-bit reading of the truncated integer quotient. -/
+theorem rep_sdiv {n : Nat} (h : n ≤ 64) (a b : BitVec n) (hb : ¬ (a = BitVec.intMin n ∧ b = BitVec.allOnes n)) :
+    rep (a.sdiv b) = zxW n (BitVec.ofInt 64 (a.toInt.tdiv b.toInt)) := by
+  rw [zx_ofInt64 h, ← BitVec.toInt_sdiv_of_ne_or_ne a b (sdiv_ne_or_ne hb), BitVec.ofInt_toInt]
+
+/-- **rep_srem.** The w-bit signed remainder is the n-bit reading of the truncated integer remainder. -/
+theorem rep_srem {n : Nat} (h : n ≤ 64) (a b : BitVec n) :
+    rep (a.srem b) = zxW n (BitVec.ofInt 64 (a.toInt.tmod b.toInt)) := by
+  rw [zx_ofInt64 h, ← BitVec.toInt_srem, BitVec.ofInt_toInt]
+
+/-- x86lean writes a quotient as `ofNat 64 ((z % 2^64).toNat)`: that is `ofInt 64 z`. -/
+theorem ofNat_emod_toNat (z : Int) : BitVec.ofNat 64 ((z % (2 ^ 64 : Int)).toNat) = BitVec.ofInt 64 z := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_ofNat, BitVec.toNat_ofInt]
+  have h0 : 0 ≤ z % (2 ^ 64 : Int) := Int.emod_nonneg _ (by decide)
+  have h1 : z % (2 ^ 64 : Int) < 2 ^ 64 := Int.emod_lt_of_pos _ (by decide)
+  have e : (((z % (2 ^ 64 : Int)).toNat : Nat) : Int) = z % (2 ^ 64 : Int) := Int.toNat_of_nonneg h0
+  show (z % (2 ^ 64 : Int)).toNat % 2 ^ 64 = (z % (2 ^ 64 : Int)).toNat
+  exact Nat.mod_eq_of_lt (by omega)
+
 end S3

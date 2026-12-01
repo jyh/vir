@@ -727,3 +727,14 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
     no longer reads as −2^(w−1)). One stage. Nothing else: `mopCode_er` sees the same constant on both sides.
 - **What would show this wrong:** an `idiv` equation that does not reduce to x86lean's `step`; a guard proved with the
   invariant; a quotient whose range is assumed rather than derived from the guard; a case split on w.
+
+### 30a (the same day, AFTER `ml-mutant-intminoff`; the text above is not edited): the prediction missed the module order
+- **Observed:** red at `intMinW_toInt` only, with 2 errors at ModRep 448. `toInt_ofInt_eq_self`'s conclusion cannot meet
+  `−2^(w−1) + 1`, and omega fails on its bound.
+- **The miss:** `chkCode_sdivs` is in SimChk, which imports ModRep. ModRep failed, so the build never reached SimChk, and the
+  receipt was not exercised. Addendum 30 predicted two locations in ONE stage without checking the import order. The location
+  that did fire is the semantic one.
+- **Not run:** a stage 2 to reach the receipt. `chkCode_sdivs` is `rfl` against 0087484's literal list, as 23a's and 26's receipts
+  are, so it reds on any change to the emitted constant by construction.
+- **For the next prediction:** when a mutant's predicted locations span modules, list them in import order and say which stage
+  reaches each.

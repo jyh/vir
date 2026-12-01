@@ -73,7 +73,7 @@ theorem mopCode_er (q : VIRL2.MOp) : (mopCode C q).map AI.er = (mopCode C' q).ma
   cases q
   case chk o w =>
     by_cases hw : w.n < 64 <;> cases o <;>
-      simp [mopCode, chkCode, shGuard, divPre, nswCode, sdivPre, nuwFit, zx, sx, ldDC, ldAC, movr, ld, movi, hw]
+      simp [mopCode, chkCode, shGuard, divPre, nswCode, sdivPre, sdivGuard, nuwFit, zx, sx, ldDC, ldAC, movr, ld, movi, hw]
   all_goals rfl
 theorem gen_er (hf : C.fix = C'.fix) (ht : C.tblLen = C'.tblLen) (hk : C.chk = C'.chk) :
     ∀ (c : WCode) (pc pc' : W), (gen C pc c).map AI.er = (gen C' pc' c).map AI.er

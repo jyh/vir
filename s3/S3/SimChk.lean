@@ -1042,6 +1042,292 @@ theorem opSim_mulNsw (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical 
     OpSim C p (.chk .mulNsw w) :=
   opSim_nsw hF rfl (by decide) (fun a b => by simp only [VIRL2.Chk.ap, nswZ, VIRL2.Bin.ap])
 
+/-! ## `sdiv` and `srem` (Addendum 30) -/
+
+/-- `intMinW` and `sdivGuard` restate the guard; the emitted list is that at 0087484. -/
+theorem chkCode_sdivs (C : Ctx3) (w : VIRL2.Width) :
+    sdivPre C w = ldAC ++ sx w .rax ++ sx w .rcx ++
+      [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault,
+       movi .rdx (BitVec.ofInt 64 (-(2 ^ (w.n - 1)))), .op (.bin .xor .q (.reg .rdx) (.reg .rax)),
+       .op (.un .not .q (.reg .rcx)), .op (.bin .or .q (.reg .rdx) (.reg .rcx)), .op (.un .not .q (.reg .rcx)),
+       .op (.bin .test .q (.reg .rdx) (.reg .rdx)), .jccA .e C.fault] := rfl
+
+/-- **stepP_cqo.** `cqo`: rdx := the sign word of rax (x86lean's `step_cqto`). -/
+theorem stepP_cqo {C : Ctx3} {p : Program} {s : Cpu} {l : List AI} (hs : s.stopped = false)
+    (hc : CodeAt C p s.rip (.op (.cext .cqo) :: l)) :
+    stepP p s = { s with regs := s.regs.set .rdx (if Value.msb .q (s.regs.get .rax) then Size.mask .q else 0), rip := nxt C s.rip (.op (.cext .cqo)) } := by
+  rw [stepP_of_at hs (codeAt_head hc)]
+  simp only [AI.toInstr]
+  rw [step_cqto (live_of hs)]
+  simp [nxt, AI.size]
+
+/-- The signed dividend of rdx:rax, with rdx the sign word of rax, is rax's signed reading. -/
+theorem dividendS_sign (x z : W) (hz : z = if Value.msb .q x then Size.mask .q else 0) :
+    Value.dividendS .q z x = x.toInt := by
+  subst hz
+  have hu : ∀ v : W, Value.uval .q v = v.toNat := fun v => by simp [Value.uval]
+  have hm1 : (Size.mask .q).msb = true := by decide
+  have hm2 : (Size.mask .q).toNat = 2 ^ 64 - 1 := by decide
+  have hlt := x.isLt
+  unfold Value.dividendS Value.dividendU
+  rw [BitVec.toInt_eq_msb_cond]
+  simp only [hu, msb_q, Size.bits]
+  cases hm : x.msb
+  · simp
+  · simp [hm1, hm2]; omega
+
+/-- x86lean's `divPairS` at quadword width answers when rdx is rax's sign word, the divisor is non-zero, and the truncated
+    quotient fits 64 signed bits. -/
+theorem divPairS_q (z x y : W) (hz : z = if Value.msb .q x then Size.mask .q else 0) (hy : y ≠ 0)
+    (hq1 : -2 ^ 63 ≤ x.toInt.tdiv y.toInt) (hq2 : x.toInt.tdiv y.toInt < 2 ^ 63) :
+    Value.divPairS .q z x y = some (BitVec.ofInt 64 (x.toInt.tdiv y.toInt), BitVec.ofInt 64 (x.toInt.tmod y.toInt)) := by
+  have hn := dividendS_sign x z hz
+  have hy' : y.toInt ≠ 0 := fun e => hy (BitVec.eq_of_toInt_eq (by simpa using e))
+  have h7 : (2 : Int) ^ (64 - 1) = 2 ^ 63 := rfl
+  unfold Value.divPairS
+  simp only [sval_q, hn]
+  split
+  · rename_i h; exact absurd (by simpa using h) hy'
+  · split
+    · rename_i h
+      simp only [Size.bits, Bool.or_eq_true, decide_eq_true_eq] at h
+      omega
+    · simp only [Size.bits, ofNat_emod_toNat]
+
+/-- **stepP_idiv_q.** `idiv q rcx` with rdx the sign word of rax, rcx ≠ 0 and the truncated quotient in range: rax := the
+    quotient, rdx := the remainder (as `ofInt 64`); memory untouched. x86lean states only the refusal law for `idiv`; this is
+    `step` unfolded where `divPairS` answers, as `stepP_div_q` is for `div`. -/
+theorem stepP_idiv_q {C : Ctx3} {p : Program} {s : Cpu} {l : List AI} (hs : s.stopped = false)
+    (hc : CodeAt C p s.rip (.op (.muldiv .idiv .q (.reg .rcx)) :: l))
+    (hz : s.regs.get .rdx = if Value.msb .q (s.regs.get .rax) then Size.mask .q else 0)
+    (hy : s.regs.get .rcx ≠ 0)
+    (hq1 : -2 ^ 63 ≤ (s.regs.get .rax).toInt.tdiv (s.regs.get .rcx).toInt)
+    (hq2 : (s.regs.get .rax).toInt.tdiv (s.regs.get .rcx).toInt < 2 ^ 63) :
+    (stepP p s).stopped = false ∧ (stepP p s).rip = nxt C s.rip (.op (.muldiv .idiv .q (.reg .rcx))) ∧
+      (stepP p s).mem = s.mem ∧
+      (stepP p s).regs = (s.regs.set .rax (BitVec.ofInt 64 ((s.regs.get .rax).toInt.tdiv (s.regs.get .rcx).toInt))).set
+        .rdx (BitVec.ofInt 64 ((s.regs.get .rax).toInt.tmod (s.regs.get .rcx).toInt)) := by
+  have hL := live_of hs
+  have hd := divPairS_q (s.regs.get .rdx) (s.regs.get .rax) (s.regs.get .rcx) hz hy hq1 hq2
+  rw [stepP_of_at hs (codeAt_head hc)]
+  simp only [AI.toInstr]
+  simp [step, hL, hd, Cpu.getReg, Cpu.readOperand, Cpu.mdHi, Cpu.undefBit, Oracle.draw, Cpu.setFlags,
+    Cpu.setMdPair, Cpu.setReg, Cpu.setRip, Value.writeView, nxt, AI.size, Cpu.stopped]
+
+/-- **sdivGuard_run** (Addendum 30). From any state with rax = A and rcx = B: at FAULT after 2 steps when B = 0, and after 9
+    when A = M and B is all ones; otherwise at the next instruction after 9 steps. Only rdx changes among the registers. -/
+theorem sdivGuard_run {C : Ctx3} {p : Program} {s : Cpu} {M : W} {rest : List AI} (hs : s.stopped = false)
+    (hF : canonical C.fault = true) (hc : CodeAt C p s.rip (sdivGuard C M ++ rest)) :
+    ∃ n v, runP p n s = v ∧ v.stopped = false ∧ v.mem = s.mem ∧ (∀ r, r ≠ .rdx → v.regs.get r = s.regs.get r) ∧
+      ((s.regs.get .rcx = 0 ∨ (s.regs.get .rax = M ∧ s.regs.get .rcx = BitVec.allOnes 64)) → v.rip = C.fault) ∧
+      (¬ (s.regs.get .rcx = 0 ∨ (s.regs.get .rax = M ∧ s.regs.get .rcx = BitVec.allOnes 64)) →
+        v.rip = s.rip + BitVec.ofNat 64 (bytes C (sdivGuard C M))) := by
+  have hc' := hc
+  simp only [sdivGuard, List.cons_append, List.nil_append] at hc'
+  obtain ⟨g1, g2, g3, g4⟩ := tguard_run hs hF hc'
+  rw [cc_e_logic] at g4
+  by_cases hy : s.regs.get .rcx = 0
+  · refine ⟨2, runP p 2 s, rfl, g1, g2, fun r _ => by rw [g3], fun _ => ?_, fun h => absurd (Or.inl hy) h⟩
+    rw [g4, if_pos (by simpa using hy)]
+  · set u2 := runP p 2 s with hu2
+    have g4' : u2.rip = s.rip + BitVec.ofNat 64 (bytes C [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault]) := by
+      rw [g4, if_neg (by simpa using hy)]
+    have c2 := codeAt_right (a := [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault]) hc'
+    rw [← g4'] at c2
+    -- movi rdx M
+    have e3 := stepP_movi g1 c2
+    set u3 := stepP p u2 with hu3
+    have h3 : u3.stopped = false := by rw [e3]; exact g1
+    have c3 : CodeAt C p u3.rip (.op (.bin .xor .q (.reg .rdx) (.reg .rax)) :: .op (.un .not .q (.reg .rcx)) ::
+        .op (.bin .or .q (.reg .rdx) (.reg .rcx)) :: .op (.un .not .q (.reg .rcx)) ::
+        .op (.bin .test .q (.reg .rdx) (.reg .rdx)) :: .jccA .e C.fault :: rest) := by rw [e3]; exact codeAt_tail c2
+    -- xor rdx, rax
+    obtain ⟨f4, o4, e4⟩ := stepP_xor_rr h3 c3
+    set u4 := stepP p u3 with hu4
+    have h4 : u4.stopped = false := by rw [e4]; exact h3
+    have c4 : CodeAt C p u4.rip (.op (.un .not .q (.reg .rcx)) :: .op (.bin .or .q (.reg .rdx) (.reg .rcx)) ::
+        .op (.un .not .q (.reg .rcx)) :: .op (.bin .test .q (.reg .rdx) (.reg .rdx)) :: .jccA .e C.fault :: rest) := by
+      rw [e4]; exact codeAt_tail c3
+    -- not rcx
+    have e5 := stepP_not h4 c4
+    set u5 := stepP p u4 with hu5
+    have h5 : u5.stopped = false := by rw [e5]; exact h4
+    have c5 : CodeAt C p u5.rip (.op (.bin .or .q (.reg .rdx) (.reg .rcx)) :: .op (.un .not .q (.reg .rcx)) ::
+        .op (.bin .test .q (.reg .rdx) (.reg .rdx)) :: .jccA .e C.fault :: rest) := by rw [e5]; exact codeAt_tail c4
+    -- or rdx, rcx
+    obtain ⟨f6, o6, e6⟩ := stepP_or_rr h5 c5
+    set u6 := stepP p u5 with hu6
+    have h6 : u6.stopped = false := by rw [e6]; exact h5
+    have c6 : CodeAt C p u6.rip (.op (.un .not .q (.reg .rcx)) :: .op (.bin .test .q (.reg .rdx) (.reg .rdx)) ::
+        .jccA .e C.fault :: rest) := by rw [e6]; exact codeAt_tail c5
+    -- not rcx
+    have e7 := stepP_not h6 c6
+    set u7 := stepP p u6 with hu7
+    have h7 : u7.stopped = false := by rw [e7]; exact h6
+    have c7 : CodeAt C p u7.rip (.op (.bin .test .q (.reg .rdx) (.reg .rdx)) :: .jccA .e C.fault :: rest) := by
+      rw [e7]; exact codeAt_tail c6
+    have r3 : u3.regs = s.regs.set .rdx M := by rw [e3, g3]
+    have r4 : u4.regs = u3.regs.set .rdx (u3.regs.get .rdx ^^^ u3.regs.get .rax) := by rw [e4]
+    have r5 : u5.regs = u4.regs.set .rcx (~~~u4.regs.get .rcx) := by rw [e5]
+    have r6 : u6.regs = u5.regs.set .rdx (u5.regs.get .rdx ||| u5.regs.get .rcx) := by rw [e6]
+    have r7 : u7.regs = u6.regs.set .rcx (~~~u6.regs.get .rcx) := by rw [e7]
+    have rdx7 : u7.regs.get .rdx = (M ^^^ s.regs.get .rax) ||| ~~~(s.regs.get .rcx) := by simp [r7, r6, r5, r4, r3]
+    have fr7 : ∀ r, r ≠ .rdx → u7.regs.get r = s.regs.get r := by
+      intro r hr
+      by_cases hrc : r = .rcx
+      · subst hrc; simp [r7, r6, r5, r4, r3]
+      · simp [r7, r6, r5, r4, r3, Regs.get_set_ne _ _ _ _ (Ne.symm hrc), Regs.get_set_ne _ _ _ _ (Ne.symm hr)]
+    have m7 : u7.mem = s.mem := by rw [e7, e6, e5, e4, e3]; exact g2
+    -- test rdx, rdx; je FAULT
+    obtain ⟨k1, k2, k3, k4⟩ := tguard_run h7 hF c7
+    rw [cc_e_logic, rdx7] at k4
+    set u9 := runP p 2 u7 with hu9
+    have hrun : runP p (2 + 1 + 1 + 1 + 1 + 1 + 2) s = u9 := by
+      rw [runP_add, runP_add, runP_add, runP_add, runP_add, runP_add, ← hu2, show runP p 1 u2 = u3 from rfl,
+        show runP p 1 u3 = u4 from rfl, show runP p 1 u4 = u5 from rfl, show runP p 1 u5 = u6 from rfl,
+        show runP p 1 u6 = u7 from rfl, ← hu9]
+    refine ⟨2 + 1 + 1 + 1 + 1 + 1 + 2, u9, hrun, k1, by rw [k2, m7], fun r hr => by rw [k3, fr7 r hr], ?_, ?_⟩
+    · intro hG
+      have hz : (M ^^^ s.regs.get .rax) ||| ~~~(s.regs.get .rcx) = 0 :=
+        (sdiv_guard_zero M _ _).mpr ((or_iff_right hy).mp hG)
+      rw [k4, if_pos (decide_eq_true hz)]
+    · intro hG
+      have hz : ¬ ((M ^^^ s.regs.get .rax) ||| ~~~(s.regs.get .rcx) = 0) :=
+        fun h => hG (Or.inr ((sdiv_guard_zero M _ _).mp h))
+      rw [k4, if_neg (fun h => hz (of_decide_eq_true h)), e7, e6, e5, e4, e3, g4']
+      simp only [sdivGuard, nxt, movi, bytes_cons, bytes_nil, AI.size, ofNat_add64, BitVec.add_assoc, Nat.add_zero]
+
+/-- **opSim_divs.** `ld rax s0; ld rcx s1; sx w rax; sx w rcx; sdivGuard; cqo; idiv q rcx; post; zx w` meets the contract of
+    `chk o w` when `o.ap` faults exactly at `sdivBad` and otherwise answers `zx w (g quotient remainder)`. On ANY operand words
+    (no invariant), with no case on w. -/
+theorem opSim_divs {C : Ctx3} {p : Program} {o : VIRL2.Chk} {w : VIRL2.Width} {post : List AI} {g : W → W → W}
+    (hF : canonical C.fault = true)
+    (hcode : mopCode C (.chk o w) = ldAC ++ (sx w .rax ++ (sx w .rcx ++ (sdivGuard C (intMinW w) ++
+      (.op (.cext .cqo) :: .op (.muldiv .idiv .q (.reg .rcx)) :: (post ++ zx w))))))
+    (hpost : QRRun C p post g)
+    (hnone : ∀ a b : BitVec w.n, VIRL2.sdivBad a b = true → o.ap a b = none)
+    (hsome : ∀ a b : BitVec w.n, VIRL2.sdivBad a b = false → ∃ r, o.ap a b = some r ∧
+      rep r = zxW w.n (g (BitVec.ofInt 64 (a.toInt.tdiv b.toInt)) (BitVec.ofInt 64 (a.toInt.tmod b.toInt)))) :
+    OpSim C p (.chk o w) := by
+  intro xs cs u rest hd _ hu hc hxs
+  obtain ⟨x, y, rfl, rfl⟩ := decWL_bin hd
+  have hx : rd u.mem (u.regs.get .r14 + slot 0) = x := by simpa using hxs 0 (by simp)
+  have hy : rd u.mem (u.regs.get .r14 + slot 1) = y := by simpa using hxs 1 (by simp)
+  have hn := width_le w
+  have hp := width_pos w
+  have c0 : CodeAt C p u.rip (ld .rax .r14 (slot 0) :: ld .rcx .r14 (slot 1) :: (sx w .rax ++ (sx w .rcx ++
+      (sdivGuard C (intMinW w) ++ (.op (.cext .cqo) :: .op (.muldiv .idiv .q (.reg .rcx)) :: (post ++ (zx w ++ rest))))))) := by
+    rw [hcode] at hc; simpa [ldAC, List.append_assoc] using hc
+  -- the two loads
+  have e1 := stepP_ld hu c0
+  set u1 := stepP p u
+  have h1 : u1.stopped = false := by rw [e1]; exact hu
+  have c1 : CodeAt C p u1.rip (ld .rcx .r14 (slot 1) :: (sx w .rax ++ (sx w .rcx ++ (sdivGuard C (intMinW w) ++
+      (.op (.cext .cqo) :: .op (.muldiv .idiv .q (.reg .rcx)) :: (post ++ (zx w ++ rest))))))) := by
+    rw [e1]; exact codeAt_tail c0
+  have e2 := stepP_ld h1 c1
+  set u2 := stepP p u1
+  have h2 : u2.stopped = false := by rw [e2]; exact h1
+  have c2 : CodeAt C p u2.rip (sx w .rax ++ (sx w .rcx ++ (sdivGuard C (intMinW w) ++
+      (.op (.cext .cqo) :: .op (.muldiv .idiv .q (.reg .rcx)) :: (post ++ (zx w ++ rest)))))) := by
+    rw [e2]; exact codeAt_tail c1
+  have rax2 : u2.regs.get .rax = x := by rw [e2, e1]; simp [hx]
+  have rcx2 : u2.regs.get .rcx = y := by rw [e2]; simp [e1, hy]
+  have mem2 : u2.mem = u.mem := by rw [e2, e1]
+  have reg2 : ∀ r, r ≠ .rax → r ≠ .rcx → u2.regs.get r = u.regs.get r := by
+    intro r ha hc'; rw [e2, e1]; simp [Regs.get_set_ne _ _ _ _ (Ne.symm ha), Regs.get_set_ne _ _ _ _ (Ne.symm hc')]
+  have hrun2 : runP p 2 u = u2 := rfl
+  -- sx w rax; sx w rcx
+  obtain ⟨n3, u3, hr3, s3, rip3, m3, rax3, reg3⟩ := sx_run h2 c2
+  have c3 : CodeAt C p u3.rip (sx w .rcx ++ (sdivGuard C (intMinW w) ++
+      (.op (.cext .cqo) :: .op (.muldiv .idiv .q (.reg .rcx)) :: (post ++ (zx w ++ rest))))) := by
+    rw [rip3]; exact codeAt_right c2
+  obtain ⟨n4, u4, hr4, s4, rip4, m4, rcx4, reg4⟩ := sx_run s3 c3
+  have c4 : CodeAt C p u4.rip (sdivGuard C (intMinW w) ++
+      (.op (.cext .cqo) :: .op (.muldiv .idiv .q (.reg .rcx)) :: (post ++ (zx w ++ rest)))) := by
+    rw [rip4]; exact codeAt_right c3
+  have rax4 : u4.regs.get .rax = sxW w.n x := by rw [reg4 .rax (by decide), rax3, rax2]
+  have rcx4' : u4.regs.get .rcx = sxW w.n y := by rw [rcx4, reg3 .rcx (by decide), rcx2]
+  -- the guard, and that it is §3's sdivBad
+  obtain ⟨n5, u5, hr5, s5, m5, fr5, hbad5, hok5⟩ := sdivGuard_run s4 hF c4
+  rw [rax4, rcx4'] at hbad5 hok5
+  have hB0 := sx_eq_iff hn hp y 0 (0 : BitVec w.n) (by simp)
+  have hAM := sx_eq_iff hn hp x (intMinW w) (BitVec.intMin w.n) (by rw [intMinW_toInt, BitVec.toInt_intMin_of_pos hp])
+  have hB1 := sx_eq_iff hn hp y (BitVec.allOnes 64) (BitVec.allOnes w.n) (by simp [BitVec.toInt_allOnes, hp])
+  have hG : (sxW w.n y = 0 ∨ (sxW w.n x = intMinW w ∧ sxW w.n y = BitVec.allOnes 64)) ↔
+      VIRL2.sdivBad (x.setWidth w.n) (y.setWidth w.n) = true := by
+    rw [hB0, hAM, hB1]; simp [VIRL2.sdivBad]
+  have frame5 : ∀ r, r ≠ .rax → r ≠ .rcx → r ≠ .rdx → u5.regs.get r = u.regs.get r := by
+    intro r ha hc' hd'; rw [fr5 r hd', reg4 r hc', reg3 r ha, reg2 r ha hc']
+  by_cases hb : VIRL2.sdivBad (x.setWidth w.n) (y.setWidth w.n) = true
+  · refine ⟨2 + n3 + n4 + n5, u5, by rw [runP_add, runP_add, runP_add, hrun2, hr3, hr4, hr5], s5,
+      by rw [m5, m4, m3, mem2], frame5, ?_⟩
+    simp only [apply_chk, hnone _ _ hb, Option.map_none]
+    exact hbad5 (hG.mpr hb)
+  · have hb' : VIRL2.sdivBad (x.setWidth w.n) (y.setWidth w.n) = false := by simpa using hb
+    have hng : ¬ (sxW w.n y = 0 ∨ (sxW w.n x = intMinW w ∧ sxW w.n y = BitVec.allOnes 64)) := fun h => hb (hG.mp h)
+    have rip5 := hok5 hng
+    have c5 : CodeAt C p u5.rip (.op (.cext .cqo) :: .op (.muldiv .idiv .q (.reg .rcx)) :: (post ++ (zx w ++ rest))) := by
+      rw [rip5]; exact codeAt_right c4
+    have rax5 : u5.regs.get .rax = sxW w.n x := by rw [fr5 .rax (by decide), rax4]
+    have rcx5 : u5.regs.get .rcx = sxW w.n y := by rw [fr5 .rcx (by decide), rcx4']
+    -- cqo
+    have e6 := stepP_cqo s5 c5
+    set u6 := stepP p u5 with hu6
+    have s6 : u6.stopped = false := by rw [e6]; exact s5
+    have c6 : CodeAt C p u6.rip (.op (.muldiv .idiv .q (.reg .rcx)) :: (post ++ (zx w ++ rest))) := by
+      rw [e6]; exact codeAt_tail c5
+    have rax6 : u6.regs.get .rax = sxW w.n x := by rw [e6]; simp [rax5]
+    have rcx6 : u6.regs.get .rcx = sxW w.n y := by rw [e6]; simp [rcx5]
+    have rdx6 : u6.regs.get .rdx = if Value.msb .q (u6.regs.get .rax) then Size.mask .q else 0 := by
+      rw [rax6, e6]; simp [rax5]
+    -- idiv: the quotient's range comes from the guard
+    obtain ⟨hy0, hnm⟩ := sdivBad_false hb'
+    have hq : (sxW w.n x).toInt.tdiv (sxW w.n y).toInt = ((x.setWidth w.n).sdiv (y.setWidth w.n)).toInt := by
+      rw [sx_toInt hn hp, sx_toInt hn hp, BitVec.toInt_sdiv_of_ne_or_ne _ _ (sdiv_ne_or_ne hnm)]
+    have hq1 := BitVec.le_toInt ((x.setWidth w.n).sdiv (y.setWidth w.n))
+    have hq2 := BitVec.toInt_lt (x := (x.setWidth w.n).sdiv (y.setWidth w.n))
+    have hpw := int_two_pow_le (show w.n - 1 ≤ 63 by omega)
+    have hyne : sxW w.n y ≠ 0 := fun h => hy0 (hB0.mp h)
+    obtain ⟨s7, rip7, m7, regs7⟩ := stepP_idiv_q s6 c6 rdx6 (by rw [rcx6]; exact hyne)
+      (by rw [rax6, rcx6, hq]; omega) (by rw [rax6, rcx6, hq]; omega)
+    set u7 := stepP p u6 with hu7
+    have c7 : CodeAt C p u7.rip (post ++ (zx w ++ rest)) := by rw [rip7]; exact codeAt_tail c6
+    obtain ⟨n8, u8, hr8, s8, rip8, m8, rdx8, reg8⟩ := hpost u7 (zx w ++ rest) s7 c7
+    have c8 : CodeAt C p u8.rip (zx w ++ rest) := by rw [rip8]; exact codeAt_right c7
+    obtain ⟨n9, u9, hr9, s9, rip9, m9, rdx9, reg9⟩ := zx_run s8 c8
+    obtain ⟨r, hr, hrep⟩ := hsome _ _ hb'
+    refine ⟨2 + n3 + n4 + n5 + 1 + 1 + n8 + n9, u9, ?_, s9, ?_, ?_, ?_⟩
+    · rw [runP_add, runP_add, runP_add, runP_add, runP_add, runP_add, runP_add, hrun2, hr3, hr4, hr5,
+        show runP p 1 u5 = u6 from rfl, show runP p 1 u6 = u7 from rfl, hr8, hr9]
+    · rw [m9, m8, m7, show u6.mem = u5.mem by rw [e6], m5, m4, m3, mem2]
+    · intro r' ha hc' hd'
+      rw [reg9 r' hc' hd', reg8 r' hd', regs7, Regs.get_set_ne _ _ _ _ (Ne.symm hd'),
+        Regs.get_set_ne _ _ _ _ (Ne.symm ha), e6]
+      simp only [Regs.get_set_ne _ _ _ _ (Ne.symm hd')]
+      exact frame5 r' ha hc' hd'
+    · simp only [apply_chk, hr, Option.map_some]
+      refine ⟨?_, ?_⟩
+      · rw [rip9, rip8, rip7, e6, rip5, rip4, rip3, e2, e1, hcode]
+        simp only [ldAC, nxt, ld, bytes_append, bytes_cons, bytes_nil, AI.size, ofNat_add64, BitVec.add_assoc,
+          Nat.add_zero]
+      · rw [rdx9, rdx8, regs7, Regs.get_set_same, Regs.get_set_ne _ _ _ _ (by decide : GPR.rdx ≠ GPR.rax),
+          Regs.get_set_same, rax6, rcx6, sx_toInt hn hp, sx_toInt hn hp, ← hrep]; rfl
+
+/-- **opSim_sdiv.** `sdivPre; cqo; idiv q rcx; mov q rdx, rax; zx w` computes `chk sdiv w` (`rep_sdiv`). -/
+theorem opSim_sdiv (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) : OpSim C p (.chk .sdiv w) :=
+  opSim_divs (post := [movr .rdx .rax]) (g := fun q _ => q) hF
+    (by simp [mopCode, chkCode, sdivPre, List.append_assoc]) (qrRun_mov C p)
+    (fun a b h => by simp [VIRL2.Chk.ap, h])
+    (fun a b h => ⟨a.sdiv b, by simp [VIRL2.Chk.ap, h], rep_sdiv (width_le w) a b (sdivBad_false h).2⟩)
+
+/-- **opSim_srem.** `sdivPre; cqo; idiv q rcx; zx w` computes `chk srem w` (`rep_srem`): the remainder is in rdx. -/
+theorem opSim_srem (C : Ctx3) (p : Program) (w : VIRL2.Width) (hF : canonical C.fault = true) : OpSim C p (.chk .srem w) :=
+  opSim_divs (post := []) (g := fun _ r => r) hF
+    (by simp [mopCode, chkCode, sdivPre, List.append_assoc]) (qrRun_nil C p)
+    (fun a b h => by simp [VIRL2.Chk.ap, h])
+    (fun a b h => ⟨a.srem b, by simp [VIRL2.Chk.ap, h], rep_srem (width_le w) a b⟩)
+
 /-! ## Every accepted class meets its contract -/
 
 /-- Every accepted class meets its contract (Addenda 18–23: `s3ok` names exactly the classes proved here and in SimMop). The
@@ -1071,6 +1357,7 @@ theorem opSim_of_s3ok (C : Ctx3) (p : Program) (hF : canonical C.fault = true) (
     | addNsw => exact opSim_addNsw C p w hF
     | subNsw => exact opSim_subNsw C p w hF
     | mulNsw => exact opSim_mulNsw C p w hF
-    | _ => simp [s3ok] at hq
+    | sdiv => exact opSim_sdiv C p w hF
+    | srem => exact opSim_srem C p w hF
 
 end S3

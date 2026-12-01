@@ -372,3 +372,34 @@ rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the
   - MI1 is now 57 (l2 6 · compiler 9 · s3 42). One mutant run beside them.
   - Audit `ml-audit-019`: 243 rows (226 + 17), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
     src `63446411a17a32d8`.
+
+## `chk sdiv` and `chk srem` ACCEPTED: all 13 `chk` operators, every layer class (DECLARATIONS-S3 Addendum 30 and 30a; row 507, the 110th head)
+- **`opSim_divs`, once for both**, over `QRRun` (sdiv `[mov q rdx, rax]`, srem `[]`). It uses no invariant and has no case on w.
+- **The guard.** Lower3 restates `sdivPre` through `intMinW` and `sdivGuard`; `chkCode_sdivs` (`rfl`) pins 0087484's list, and
+  Place3's `mopCode_er` unfolds `sdivGuard`.
+  - `sdivGuard_run` runs the 9 instructions: FAULT at B = 0 (2 steps) or at A = M ∧ B = allOnes (9 steps), else through, with only
+    rdx changed.
+  - `sdiv_guard_zero` is the zero test.
+  - `sx_eq_iff`, `intMinW_toInt`, core's `toInt_intMin_of_pos` and `toInt_allOnes` make the guard §3's `sdivBad`.
+- **cqo and idiv.**
+  - `stepP_cqo` is from x86lean's `step_cqto`.
+  - `stepP_idiv_q` is `step` unfolded through `divPairS_q`, with `dividendS_sign` (rdx:rax reads as rax's signed value) and
+    `ofNat_emod_toNat`.
+  - The quotient's range is derived, never assumed: q = `(a.sdiv b).toInt` by core's `toInt_sdiv_of_ne_or_ne`, which lies in w
+    signed bits.
+- **The values:** `rep_sdiv` and `rep_srem`, through `zx_ofInt64` and core's `toInt_sdiv_of_ne_or_ne` and `toInt_srem`.
+- **`s3ok` now accepts every class.** Its `| _ => false` arm and `opSim_of_s3ok`'s wildcard are removed. `needMop`'s 2⁶¹ refusal
+  and `mop_refused` stay; they refuse no class now. No root's statement changed.
+- **Mutant `Lower3-intminoff`** (`intMinW w = ofInt 64 (−2^(w−1) + 1)`), `logs/ml-mutant-intminoff.log`, EXIT=1.
+  - 2 errors, both in `intMinW_toInt` (ModRep 448): the semantic location.
+  - The predicted receipt `chkCode_sdivs` was NOT reached, because SimChk imports ModRep. 30a records the miss.
+  - Lower3 was restored from the index (sha256/16 `2e249141a9e0d119`, equal before and after). The tree's src hash
+    `a963a1f29666f09c` equals ml-059's.
+- **Builds:**
+  - `ml-058` red, 3 errors from 1 cause: `stepP_cqo`'s `{ s with … }` broke across a line at a lower column, so the instance ended
+    after `regs` and e6 read `rip := u5.rip`.
+  - `ml-059` green. No warning in the new code; the Lower3 and Place3 warnings are the same set as ml-057's.
+  - Both builds queued 10–25 min on the fleet lock behind mojave's r28 and its export. They were registered as executors.
+  - MI1 is now 59 (l2 6 · compiler 9 · s3 44). One mutant run beside them.
+  - Audit `ml-audit-020`: 261 rows (243 + 18), each within the three. Its control fires, and `axiom_gate` reads the triple OK at
+    src `a963a1f29666f09c`.

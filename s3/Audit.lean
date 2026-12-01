@@ -255,3 +255,22 @@ import S3
 #print axioms S3.opSim_addNsw
 #print axioms S3.opSim_subNsw
 #print axioms S3.opSim_mulNsw
+-- Row 507, the 110th head: sdiv and srem ACCEPTED (Addendum 30); s3ok accepts every class.
+#print axioms S3.sx_eq_iff
+#print axioms S3.sdiv_guard_zero
+#print axioms S3.intMinW_toInt
+#print axioms S3.zx_ofInt64
+#print axioms S3.sdivBad_false
+#print axioms S3.sdiv_ne_or_ne
+#print axioms S3.rep_sdiv
+#print axioms S3.rep_srem
+#print axioms S3.ofNat_emod_toNat
+#print axioms S3.chkCode_sdivs
+#print axioms S3.stepP_cqo
+#print axioms S3.dividendS_sign
+#print axioms S3.divPairS_q
+#print axioms S3.stepP_idiv_q
+#print axioms S3.sdivGuard_run
+#print axioms S3.opSim_divs
+#print axioms S3.opSim_sdiv
+#print axioms S3.opSim_srem

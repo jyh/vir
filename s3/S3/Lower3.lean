@@ -254,14 +254,20 @@ def nswCode (C : Ctx3) (o : VIRL2.Bin) (w : VIRL2.Width) : List AI :=
       [.op (.bin .cmp .q (.reg .rax) (.reg .rdx)), .jccA .ne C.fault] ++ zx w
   else ldDC ++ [.op (binOp o), .jccA .o C.fault]
 
+/-- INT_MIN at w, as the 64-bit immediate the guard compares the sign-extended dividend with (Addendum 30). -/
+def intMinW (w : VIRL2.Width) : W := BitVec.ofInt 64 (-(2 ^ (w.n - 1)))
+
+/-- `sdiv`/`srem`'s guard after the operands (Addendum 30): a zero divisor, then M / −1 by one test with no local branch. -/
+def sdivGuard (C : Ctx3) (M : W) : List AI :=
+  [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault,
+   movi .rdx M, .op (.bin .xor .q (.reg .rdx) (.reg .rax)),
+   .op (.un .not .q (.reg .rcx)), .op (.bin .or .q (.reg .rdx) (.reg .rcx)), .op (.un .not .q (.reg .rcx)),
+   .op (.bin .test .q (.reg .rdx) (.reg .rdx)), .jccA .e C.fault]
+
 /-- `sdiv`/`srem`'s guards on sign-extended operands: a zero divisor, then INT_MIN_w / −1 by one test with no local branch
 (rdx = (a XOR INT_MIN) OR (NOT b) is zero exactly then; the second `not` restores b). -/
 def sdivPre (C : Ctx3) (w : VIRL2.Width) : List AI :=
-  ldAC ++ sx w .rax ++ sx w .rcx ++
-    [.op (.bin .test .q (.reg .rcx) (.reg .rcx)), .jccA .e C.fault,
-     movi .rdx (BitVec.ofInt 64 (-(2 ^ (w.n - 1)))), .op (.bin .xor .q (.reg .rdx) (.reg .rax)),
-     .op (.un .not .q (.reg .rcx)), .op (.bin .or .q (.reg .rdx) (.reg .rcx)), .op (.un .not .q (.reg .rcx)),
-     .op (.bin .test .q (.reg .rdx) (.reg .rdx)), .jccA .e C.fault]
+  ldAC ++ sx w .rax ++ sx w .rcx ++ sdivGuard C (intMinW w)
 
 /-- The shifts' amount check (Addendum 23): the raw amount word in rcx against w, unsigned; to FAULT unless it is below w. -/
 def shGuard (C : Ctx3) (w : VIRL2.Width) : List AI :=
@@ -314,12 +320,13 @@ def evalArgs (C : Ctx3) (t : Nat) (os : List WOpd) : List AI := evalTo C t (catO
 /-- DECLARATIONS-S3 Addendum 17, STAGED BY CLASS: a class is `s3ok` only once its simulation case is proved. Addendum 18:
     `bin` and `un`, by `opSim_bin` and `opSim_un`; Addendum 19: `trunc` and `ofInt`, by `opSim_trunc` and `opSim_ofInt`
     (S3/SimMop.lean); Addendum 20: `sext` and `toIntS`, by `opSim_sext` and `opSim_toIntS`; Addendum 21: `zext` and `toIntU`,
-    by `opSim_zext` and `opSim_toIntU` (on the representation invariant `MopCanon`); Addendum 22: `cmp`, by `opSim_cmp`. -/
+    by `opSim_zext` and `opSim_toIntU` (on the representation invariant `MopCanon`); Addendum 22: `cmp`, by `opSim_cmp`.
+    Addenda 23–30: the 13 `chk` operators (S3/SimChk.lean). Since Addendum 30 every class is accepted, so the refusal below
+    refuses none. -/
 def s3ok : VIRL2.MOp → Bool
   | .bin _ _ | .un _ _ | .trunc _ | .ofInt _ | .sext _ | .toIntS _ | .zext _ | .toIntU _ | .cmp _ _ => true
   | .chk .shl _ | .chk .lshr _ | .chk .ashr _ | .chk .udiv _ | .chk .urem _ | .chk .subNuw _ | .chk .addNuw _
-  | .chk .mulNuw _ | .chk .addNsw _ | .chk .subNsw _ | .chk .mulNsw _ => true
-  | _ => false
+  | .chk .mulNuw _ | .chk .addNsw _ | .chk .subNsw _ | .chk .mulNsw _ | .chk .sdiv _ | .chk .srem _ => true
 
 /-- The layer step's BUF demand: its operands' slots, and at least one slot per argument (the operator reads them).
     THE REFUSAL, stated: a class that is not `s3ok` demands 2⁶¹ words, more than any layout's BUF holds (`Lay3.Ok.buf_nowrap`).
