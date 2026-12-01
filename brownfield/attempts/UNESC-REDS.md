@@ -78,3 +78,12 @@ meets the proof, and every proof step that names the old syntax reds too (a seat
 |---|---|---|
 | A | hOfP :34, the success arm made `put ua S fu` (S kept whole: the trailing space NOT overwritten by NUL, put_last's fact gone) | **ONE error, at :145**, d1V's zero case `exact jD (d17V …)`: block 17's store gives `put ua (P.dropLast ++ [0]) fu`, and the mutated post asks for `put ua P fu`. 0 errors elsewhere: nullV uses only the NULL arm, and d17V states its own value. |
 | B | vOfP :32, the result's split moved to `S.length < D` (hOfP unchanged) | **TWO errors.** (1) **:145**, the same `exact jD (d17V …)`: at \|S\| = D the term returns user_args, and the mutated claim says NULL there (`if_pos hle` at :143 no longer rewrites vOfP, so the goal keeps the `if`). This one is SEMANTIC: the zero case has only \|S\| ≤ D. (2) **:86**, nullV's `exact hn _`: `if_neg hlt` at :85 names `≤`, so vOfP's `if` stays. This one is a NAMING red: the NULL arm is still true under the mutant (D < \|S\| gives ¬ \|S\| < D). |
+
+## Row 548 D6 reds (PREDICTIONS-SUDO-D6-REDS DR6), pinned AFTER the green (bf-177) and BEFORE any run
+Written by tools/mk_refute_d6_reds.py (refuses a line whose old text differs); each is Brownfield/RefuteUnescD6.lean at the green
+with ONE line changed, built as one audit at P2.
+
+| red | the line | expected |
+|---|---|---|
+| C | p1V2 :38, the stuck index moved to 3 (`stuckAt bV2.length 3`) | **ONE error, at :39** (p1V2's `decide`): the kernel run sticks at user_args[4], so `stuckLoadAt 9 3` is false. 0 elsewhere: p1_refuted_V2 takes only the `stuckB` half, which still holds. |
+| D | controls :52, p2 on V2 claimed `stuckB` instead of `doneB` | **ONE error, at :55** (controls' `decide`): p2's run on V2 finishes, so the conjunction is false. 0 elsewhere: nothing uses `controls`. |
