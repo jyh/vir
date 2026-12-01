@@ -137,7 +137,7 @@ def eCrcV1 (crc b len t : Int) : Tm₂ := raiseT (tl_crc32_v1 crc b len t)
 
 /-- The entry with the dispatcher's fix atom FOLDED as `FatC` (spliced by tools/splice_entry.py, never typed). -/
 theorem eCrcV1_eq (crc b len t : Int) : eCrcV1 crc b len t =
-    .letOp (.m (.ofInt .w64)) [(.const (.int crc))] tunit (.letOp (.m (.ofInt .w64)) [(.const (.int len))] tunit (.app FatC (.pair (.const (.int 0)) (.pair (.var 1) (.pair (.var 0) (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.int 0)) (.pair (.const (.cap b)) (.pair (.const (.cap t)) (.const (.int 0)))))))))))) := rfl
+    .letOp (.m (.ofInt .w64)) [(.const (.int crc))] tunit (.letOp (.m (.ofInt .w64)) [(.const (.int len))] tunit (.app FatC (.pair (.const (.int 0)) (.pair (.var 1) (.pair (.var 0) (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.int 0)) (.pair (.const (.cap b)) (.pair (.const (.cap t)) (.const (.int 0))))))))))))) := rfl
 
 /-- CS1: crc32_z_V1 (zlib's crc32_z without W, the table a parameter) is memory-safe at L2 over T's term. From buf's region (at least
   len's size_t reading of cells) and the table's (256 cells), no run faults and both regions are unchanged. No hypothesis on any
