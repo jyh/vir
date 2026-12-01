@@ -35,3 +35,15 @@ ConcreteEveryA3 (ddbda81); B7's (9cf7009) precede the library content they predi
 ## Builds
 Step 3 used bf-070 to bf-075, 6 builds; row 521 used bf-062 to bf-075. Each was judged by its `saltbuild EXIT=` line, and each
 log was redacted and gated on zero home-path hits before its commit.
+
+## Addendum 1 (2026-12-01, the 114th vir head): evidence's non-author read
+evidence read 760e513 and b68fb05 cold from git objects (evidence's non-author read, bus @118,198,498). Its verdict is
+**CONCUR** on every score. It re-derived `sizes_u`'s list from bf-071 token for token; a bumped-element control reads DIFFER.
+Taken:
+- **The generating scripts are now in the tree:** tools/gen_sizes.py (u32_add) and tools/gen_sizes2.py (land; every
+  expectation read from the log). FL1's refusals can be re-run by a reader. In any case `sizes_u` is `rfl`, so the kernel
+  checked the list.
+- **FS4 failed by its TEXT, not its column.** The falsifier column says "more than 2", and 2 builds were used. The clause that
+  failed is "then one that moves it into the library green": bf-074 was red.
+- **The headline omits a premise.** "runs … to C's answer or a declared exit" is for every FINISHING source run `hs`. This is
+  partial correctness, as RESULTS-TARGET-B5 says.

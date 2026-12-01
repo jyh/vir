@@ -38,3 +38,15 @@ A method that does not ask the elaborator to equate the whole count with 1274. T
   turns the count into fixed pieces plus `gsz` of main and of the one table body. Then close each piece by `rfl` at a SMALL
   value, as needW closed, and add them with `omega`.
 - **Another head.** By the idiom law, after this many same-direction failures a non-author should try it.
+
+## Addendum 1 (2026-12-01, the 114th vir head): evidence's non-author read
+evidence read 760e513 and b68fb05 cold from git objects (evidence's non-author read, bus @118,198,498). Its verdict is
+**CONCUR**, with one overreach repaired here:
+- **"Nothing in the byte count inspects a" holds AT ILEN 15, by definition.**
+  - `blen0` gives jcc 6, jmp/call rel 5 and ret 1, and `ilen o` for every other op.
+  - `ilen15 = fun _ => 15` ignores its operand, so no size can see an immediate made from a.
+  - What the probe adds is that the op SHAPE (94 instructions, which of them are branches) does not depend on a.
+  - A `#reduce` shows no residual dependence in a normal form. It does not show that no code path examines a.
+  - The measured fact is the kernel theorem `sizes_u` (RESULTS-TARGET-B4), and that is what to cite.
+- For row 525 (x86lean's real encoder): its `ilen` reads the operands, so the free-a size list is expected NOT to be constant,
+  and the `sizes_u` route will not carry over as is.
