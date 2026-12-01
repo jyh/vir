@@ -606,7 +606,7 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
                         if pslot_region.setdefault(p, pv[1]) != pv[1]:
                             raise Reject('ptr slot %s holds two regions' % p)
                         rest = go(ins, i + 1, env, dict(st, off=dict(st['off'], **{p: pv[2]})), lab)
-                        if not movechk:
+                        if not movechk or not self_move(v[1:], p):   # the base store sets 0, in [0, R]: no probe (MC5 at 6bd65f9)
                             return rest
                         # row 536 (PREDICTIONS-T-MOVECHK): the stored offset o' must lie in [0, R] (C's one-past-the-end rule). A probe
                         # load at o' - 1 when o' != 0 faults exactly outside it; its value is never read, and the rest runs in both arms.
