@@ -48,3 +48,25 @@ T change and proof of this row. The writer is also the builder. **A non-author r
 
 **What would show this file wrong:** a figure that does not re-drive from the committed tools at the shas named, or a mutant that
 is not the one-line sed named.
+
+## Addendum 1 (2026-12-01, the 119th vir head): evidence's non-author read (READ-536, bus @118,528,367)
+- **Verdict: CONCUR** on row 536 at f66750d. No MED, no LOW. Read cold from git objects; no Lean built by the reader. MC1–MC10
+  re-drive as scored.
+- The three asks:
+  - (1) **YES**, read at the Lean text, not through T. Tags 11, 18, 24 and 27, and only those, carry one probe each; the probe's
+    value is never read; unwrapping each gives the old block byte for byte. Both TL files regenerate byte for byte at 9ee0d7d.
+  - (2) **YES, with one limit.** bf-130's 4 errors are b26, b10, b23 and b18body, each at `refine jA … rfl rfl`, and the
+    mutant differs from the green input only at the four probe atoms. LIMIT: the log prints no stuck goal, so "stopped at the
+    probe" is a difference argument, not a goal display.
+  - (3) **NO** proof read a 6bd65f9 term. The unprobed path is closed by the pre-pass's "not a region base" refusal, not by
+    `self_move`: a gep of the parameter stored into the slot is REFUSED in all 8 modes, and ACCEPTED (reading cell 6, no
+    fault) when that one refusal is mutated.
+- **NOTES taken:**
+  - N1: on adler32_z each probe re-reads a cell its own block loads. So the row adds the STATEMENT READ-530 F1 asked for, not a
+    new fault on this object. Kept as the reading of "What this does NOT claim".
+  - N2: the term doubles per probe on a path inside a block. **Measured before row 537's proof** (T at 3359825): TL_strlcpy_mc
+    is 21,558 B against the flag-off term's 14,072 B (1.53×). Block 3 (`*dst++ = *src++`, two probes) carries its tail 4×:
+    stores 2 → 5, loads 2 → 8 and sext 1 → 4 over the whole term. The stepper walks one decided path per probe test, so a
+    trip still steps one load, one store and two probes. Recorded in row 537's RESULTS.
+  - N3 (the probe covers every stored move by induction over the pre-pass refusal, which C4 widens) is evidence's, in READ-535.
+  - N4: no row-536 object changed after f66750d.
