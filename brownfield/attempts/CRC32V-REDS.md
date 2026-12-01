@@ -1,0 +1,8 @@
+# STATUS-vir row 556: CV8's reds, pinned BEFORE their runs
+
+Written by the 124th vir head after the green (bf-187, crc32_v1_value) and before either red ran.
+
+| red | object | pinned outcome |
+|---|---|---|
+| (a) the table mutant | attempts/CrcSpecMutA.lean, written by tools/mk_crc32v_reds.py: CrcSpec.lean with the generated table inlined and crc_table[1] 0x77073096 → 0x77073097 (row 553's control entry) | `saltbuild EXIT=1` with **ONE error, at :166** (`theorem table_ok`, the kernel decide over Fin 256), and no other. The catalogue checks (CV2) and the round lemma (CV4) do not read the table, so they stay green. |
+| (b) the zero-table refutation | Brownfield/RefuteCrc32V.lean: `zrun` (T's S1 run on `wst [0] 256`, fuel 300, stated before the run from T's interpreter's 87 steps), `crc32_value_refuted_zero_table`, `value_notab_false`, and the controls `spec0` and the green instance under htab | **GREEN** (`saltbuild EXIT=0`, 0 errors in both orders, no sorry); zrun, the refutation and value_notab_false each on axioms within propext · Classical.choice · Quot.sound. |
