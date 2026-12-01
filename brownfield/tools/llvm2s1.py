@@ -242,7 +242,10 @@ ICMP.update({'ult': _ult, 'ugt': lambda a, b: _ult(b, a),
              'uge': lambda a, b: ('prim', 'or', [_ult(b, a), ('prim', 'eq', [a, b])])})
 
 
-def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False):
+    # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
+    # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
+    movechk = movechk or movechk_join
     # movechk (row 536, PREDICTIONS-T-MOVECHK): a store into a MOVING slot (row 531's C1) probes its new offset; see the store below.
     # Off by default: the default term is unchanged.
     # nodefault (row 517, PREDICTIONS-TYPED-PROBE): the dispatcher's tag chain ends with the LAST block's body instead of the
@@ -692,6 +695,11 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
                         o2 = pv[2]
                         if p not in probed:   # row 538: info and the header name only the slots actually probed
                             probed.append(p)
+                        if movechk_join:   # row 558: the probe as a statement before ONE copy of the rest (no copy per probe)
+                            lab_ = 'mc%d_%s' % (i, lab.replace('.', '_'))
+                            return ('letE', ('ite', ('prim', 'eq', [o2, ('int', 0)]), ('ret', ('int', 0)),
+                                             ('letOp', 'load', [st['cap'][pv[1]], ('prim', 'sub', [o2, ('int', 1)])], lab_,
+                                              ('ret', ('int', 0)))), 'pj_' + lab_, rest)
                         return ('ite', ('prim', 'eq', [o2, ('int', 0)]), rest,
                                 ('letOp', 'load', [st['cap'][pv[1]], ('prim', 'sub', [o2, ('int', 1)])],
                                  'mc%d_%s' % (i, lab.replace('.', '_')), rest))
@@ -886,6 +894,8 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
         info['assumed_nonnull'] = assumed_nonnull
     if movechk and probed:   # row 536: named only when a probe was emitted, so every other output is unchanged (row 538: probed only)
         info['movechk'] = probed
+        if movechk_join:   # row 558
+            info['movechk_join'] = True
     if nullable:   # row 542 G8 and G7: named only when present, so every other output is unchanged
         info['nullable'] = nullable
     if ret_region:
@@ -923,6 +933,8 @@ def lean_file(prog, info, name):
     if info.get('movechk'):   # row 536
         nnl += ('/- MOVECHK (row 536): every store into a moving slot (%s) probes (cap, o\' - 1) when its new offset o\' != 0. -/\n'
                 % ', '.join(info['movechk']))
+        if info.get('movechk_join'):   # row 558
+            nnl += '/- MOVECHK-JOIN (row 558): each probe is a statement (letE) before ONE copy of the rest, never a copy per arm. -/\n'
     if info.get('ret_region'):   # row 542
         nnl += ('/- RETURNS A POINTER (row 542): `pair (bool true) o` for offset o into region %s%s. -/\n'
                 % (info['ret_region'], '; NULL is `pair (bool false) 0` (nullable: %s)' % ', '.join(info['nullable'])
@@ -1083,7 +1095,8 @@ def main(argv):
     f = argv[1]
     try:
         prog, info, table = translate(open(f).read(), poison='--poison' in argv, layer='--layer' in argv,
-                                      nodefault='--no-default' in argv, movechk='--movechk' in argv)
+                                      nodefault='--no-default' in argv, movechk='--movechk' in argv,
+                                      movechk_join='--movechk-join' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
@@ -1360,6 +1373,46 @@ def selftest():
             expect(False, 'A20 %s accepted; must be refused (%s)' % (nm, why))
         except Reject as e:
             expect(why in str(e), 'A20 %s refused for another reason: %s' % (nm, e))
+    # A21 (row 558, PREDICTIONS-T-MOVECHK-DUP TJ2-TJ3): movechk_join emits each moving-slot probe BEFORE one copy of the rest. On every
+    # A18 fixture and mode its outcome equals movechk's (the same done value, or stuck at the same probe). crc32_z_V1's and the
+    # original crc32_z's join terms are at most twice their non-movechk terms, and V1's join term computes the bitwise CRC-32.
+    for nm in ('mc_out', 'mc_neg', 'mc_edge'):
+        ll = open(os.path.join(pm, nm + '.O0.ll')).read()
+        for mode in itertools.product((False, True), repeat=3):
+            try:
+                rj = interp(translate(ll, *mode, movechk_join=True)[0], {'p': ('cap', 0)}, {'H': dict(Hs), 'R': {0: 16}})
+                rm = interp(translate(ll, *mode, movechk=True)[0], {'p': ('cap', 0)}, {'H': dict(Hs), 'R': {0: 16}})
+            except Exception as e:
+                expect(False, 'A21 %s %r: %s: %s' % (nm, mode, type(e).__name__, e))
+                continue
+            expect(rj[:2] == rm[:2], 'A21 %s %r: join %r, movechk %r' % (nm, mode, rj[:2], rm[:2]))
+
+    def crc_ref(c, data):
+        c = (~c) & 0xffffffff
+        for b_ in data:
+            c ^= b_
+            for _ in range(8):
+                c = (c >> 1) ^ (ztab[128] if c & 1 else 0)
+        return c ^ 0xffffffff
+    for f_, src_ in (('crc32_z_V1', v1src), ('crc32_z', orig)):
+        try:
+            p0, i0, _ = translate(src_, layer=True, nodefault=True)
+            pj, ij, _ = translate(src_, layer=True, nodefault=True, movechk_join=True)
+        except Exception as e:
+            expect(False, 'A21 %s: %s: %s' % (f_, type(e).__name__, e))
+            continue
+        base, sz = len(lean_file(p0, i0, 'X')), len(lean_file(pj, ij, 'X'))
+        expect(sz <= 2 * base, 'A21 %s: the join term is %d B > 2 x %d B' % (f_, sz, base))
+        if f_ == 'crc32_z_V1':
+            for n_ in range(0, 21):
+                for c_ in (0, 0xffffffff):
+                    data = [(37 * i_ + 11) % 256 for i_ in range(n_)]
+                    H_ = {j_: data[j_] for j_ in range(n_)}
+                    H_.update({1000 + j_: ztab[j_] for j_ in range(256)})
+                    r = interp(pj, {'crc': c_, 'buf': ('cap', 0), 'len': n_, 'crc_table': ('cap', 1000)},
+                               {'H': H_, 'R': {0: n_, 1000: 256}})
+                    v_ = r[1][-1] if r[0] == 'done' and isinstance(r[1], tuple) else (r[1] if r[0] == 'done' else None)
+                    expect(v_ == crc_ref(c_, data), 'A21 crc32_z_V1 join n=%d crc=%#x: %r, reference %#x' % (n_, c_, r[:2], crc_ref(c_, data)))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
