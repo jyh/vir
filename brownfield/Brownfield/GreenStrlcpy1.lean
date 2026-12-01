@@ -153,7 +153,7 @@ theorem eStrlcpy_eq (d s dsize : Int) : eStrlcpy d s dsize =
     .letOp (.m (.ofInt .w64)) [.const (.int dsize)] tunit
       (.app FatS (.pair (.const (.int 0)) (.pair (.var 0) (.pair (bv 0) (.pair (bv 0) (.pair (.const (.int 0))
         (.pair (.const (.int 0)) (.pair (.const (.int 0)) (.pair (.const (.cap d)) (.pair (.const (.cap s))
-          (.const (.int 0))))))))))) := rfl
+          (.const (.int 0)))))))))))) := rfl
 
 /-- Stage 1's result: strlcpy's triple from its entry, given block 8's (`H8T`, stage 2's to prove). -/
 theorem strlcpy_of_b8 (d s dsize : Int) (Ls Ld : Nat) (fs g : Int → Int) (hds : 0 ≤ dsize ∧ dsize ≤ Ld)
