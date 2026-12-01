@@ -125,8 +125,11 @@ theorem b26 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) :
     intro ad la s2 o hk ho hinv
     unfold TA; refine goA 26 rfl rfl rfl ?_; vrun FatA_subst
     refine goA 27 rfl rfl rfl ?_; vrun FatA_subst
-    have hd := toNat_dec64 la (by omega)
-    exact jA (ih _ _ _ _ (by vomega) (by omega) (by vomega)) rfl rfl
+    refine jA (ih _ _ _ _ ?_ (by omega) ?_) rfl rfl
+    · show k = (la + 18446744073709551615#64).toNat
+      rw [toNat_dec64 la (by omega)]; omega
+    · show o + 1 + ((la + 18446744073709551615#64).toNat : Int) = len
+      rw [toNat_dec64 la (by omega)]; omega
 
 /-- The short path's `while (len--)` (blocks 10, 11): o + la = len. -/
 theorem b10 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) :
@@ -142,8 +145,11 @@ theorem b10 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) :
     intro ad la s2 o hk ho hinv
     unfold TA; refine goA 10 rfl rfl rfl ?_; vrun FatA_subst
     refine goA 11 rfl rfl rfl ?_; vrun FatA_subst
-    have hd := toNat_dec64 la (by omega)
-    exact jA (ih _ _ _ _ (by vomega) (by omega) (by vomega)) rfl rfl
+    refine jA (ih _ _ _ _ ?_ (by omega) ?_) rfl rfl
+    · show k = (la + 18446744073709551615#64).toNat
+      rw [toNat_dec64 la (by omega)]; omega
+    · show o + 1 + ((la + 18446744073709551615#64).toNat : Int) = len
+      rw [toNat_dec64 la (by omega)]; omega
 
 /-- The tail's `while (len >= 16)` (blocks 23, 24, 16 loads a trip; exit 25 → 26): o + la = len. -/
 theorem b23 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) :
@@ -157,8 +163,11 @@ theorem b23 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) :
     by_cases h16 : 16 ≤ la.toNat
     · vrun FatA_subst
       refine goA 24 rfl rfl rfl ?_; vrun FatA_subst
-      have hd := toNat_sub64 la 16 (by norm_num) h16
-      exact jA (ih _ (by vomega) _ _ _ _ rfl (by omega) (by vomega)) rfl rfl
+      refine jA (ih _ ?_ _ _ _ _ rfl (by omega) ?_) rfl rfl
+      · show (la - 16#64).toNat < k
+        rw [toNat_sub64 la 16 (by omega) h16]; omega
+      · show o + 16 + ((la - 16#64).toNat : Int) = len
+        rw [toNat_sub64 la 16 (by omega) h16]; omega
     · vrun FatA_subst
       refine goA 25 rfl rfl rfl ?_; vrun FatA_subst
       exact jA (b26 b L f len hL _ _ _ _ _ _ _ _ _ rfl (by omega) (by omega)) rfl rfl
@@ -192,8 +201,11 @@ theorem b18 (len : Int) (hL : len ≤ L) (a l rv la : BitVec 64)
     intro ad s2 n o hk ho hinv
     unfold TA; refine goA 18 rfl rfl rfl ?_; vrun FatA_subst
     refine goA 19 rfl rfl rfl ?_; vrun FatA_subst
-    have hd := toNat_dec32 n (by omega)
-    exact jA (ih _ _ _ _ (by vomega) (by omega) (by vomega)) rfl rfl
+    refine jA (ih _ _ _ _ ?_ (by omega) ?_) rfl rfl
+    · show k + 1 = (n + 4294967295#32).toNat
+      rw [toNat_dec32 n (by omega)]; omega
+    · show o + 16 + 16 * ((n + 4294967295#32).toNat : Int) + (la.toNat : Int) = len
+      rw [toNat_dec32 n (by omega)]; omega
 
 /-- NMAX's outer `while (len >= NMAX)` (blocks 16, 17; exit 21): o + la = len. -/
 theorem b16 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) :
@@ -207,11 +219,13 @@ theorem b16 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) :
     by_cases h : 5552 ≤ la.toNat
     · vrun FatA_subst
       refine goA 17 rfl rfl rfl ?_; vrun FatA_subst
-      have hd := toNat_sub64 la 5552 (by norm_num) h
+      have hd := toNat_sub64 la 5552 (by omega) h
       have h347 : (347#32 : BitVec 32).toNat = 347 := by decide
-      exact jA (b18 b L f len hL a l rv (la - 5552#64)
-        (fun ad' s2' n' o' h1 h2 => ih _ (by vomega) ad' (la - 5552#64) s2' n' o' rfl h1 h2)
-        346 _ _ _ _ (by decide) (by omega) (by vomega)) rfl rfl
+      refine jA (b18 b L f len hL a l rv (la - 5552#64)
+        (fun ad' s2' n' o' h1 h2 => ih _ (by rw [hd]; omega) ad' (la - 5552#64) s2' n' o' rfl h1 h2)
+        346 _ _ _ _ (by decide) (by omega) ?_) rfl rfl
+      show o + 16 * ((347#32 : BitVec 32).toNat : Int) + ((la - 5552#64).toNat : Int) = len
+      rw [h347, hd]; omega
     · vrun FatA_subst
       exact jA (b21 b L f len hL _ _ _ _ _ _ _ _ ho hinv) rfl rfl
 
