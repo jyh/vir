@@ -8,6 +8,9 @@ len in {0, 2, …, 15}, EVERY 64-bit adler (no precondition on either half) and 
 len cells at buf, adler32_z does not fault, and every finishing run returns zlib's Adler-32 of the len cells continued from
 adler (AdlerSpec's `adlerVal`) and leaves the region unchanged. The loop carries the value with the spec's sums as opaque atoms.
 **VB1–VB7 all HOLD**, VB5 with a note on M3's manner.
+**buf is NON-NULL here** (it holds a capability; this is T's ASSUMED NON-NULL, C2: block 6's `buf == Z_NULL` test is folded to
+false). At buf = Z_NULL the C returns 1 (zlib's initial-value call, `adler32(0L, Z_NULL, 0)`), and this theorem says nothing
+there. [ADDED 2026-12-01, evidence READ-534-2 F1: the statement and its docstring did not say it.]
 
 ## The statement, as printed (bf-114, attempts/AdlerV2Statement.lean)
 ```
@@ -38,7 +41,7 @@ Brownfield.adler_value_short : ∀ (adler b : ℤ) (L : ℕ) (f : ℤ → ℤ),
   - w13: `adler -= BASE`.
   - w12: block 12's value branch, the stage's one `ite_cases`.
   - w0: blocks 0 → 6 → 8 → 9, each decided by the stepper from `l.toNat = len`.
-- **The loop, w10 (42 lines):** induction on the remaining count. At j bytes read the invariant is
+- **The loop, w10 (40 lines; [CORRECTED, READ-534-2 N1: first "42"]):** induction on the remaining count. At j bytes read the invariant is
   `ad = a0 + sumA f b j`, `s2 = b0 + sumB a0 f b j`, `ad ≤ 65535 + 255 j`, `s2 ≤ 65535 + 70000 j`, `o = j` and `j + la = len`.
   - The successor step is a `show` of the spec's own unfolding (`sumA f b (j + 1)` ≡ `sumA f b j + byteN (f (b + j))`), then omega.
   - No lemma bounds the sums by induction. The bounds are invariant conjuncts.
@@ -66,3 +69,13 @@ Brownfield.adler_value_short : ∀ (adler b : ℤ) (L : ℕ) (f : ℤ → ℤ),
 
 **What would show this file wrong:** a score that does not re-drive from the four logs, or a mutant that is not a one-line sed of
 GreenAdlerV2 at 2713ff5.
+
+## Addendum 1 (2026-12-01, the 117th head): evidence READ-534-2 (seat d37eb64b93, @118,464,700), CONCUR, findings taken
+- **F1 (MED), taken:** the result line above now says buf is non-null (T's C2 fold) and that at Z_NULL the C returns 1 and the
+  theorem says nothing there. The same sentence is owed by stage 1 and by the assembled claim. The assembled `adler_value`
+  (stage 4) carries it in its docstring from the start. GreenAdlerV1's and V2's docstrings get it after stage 4 is scored, because
+  PREDICTIONS-ADLER-VALUE-4 VD2 pins those files unchanged until then. A hypothesis on b is not added: the model has no null to
+  name, and the precondition's capability IS the assumption.
+- **N1:** w10 is 40 lines, corrected. **N2:** M3 shows that the proof is not vacuous, not that the len + 1 postcondition is false.
+  **N4:** stage 3's `InvV` carries its own s2 bound (2,000,000 per byte since the last reduction).
+- The READ-534 census copy (RESULTS-ADLER-VALUE-2:59-61) was corrected at 493bfd5.
