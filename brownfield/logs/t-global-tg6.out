@@ -1,0 +1,49 @@
+== --wide (no plant)
+diff_t_versions: 41 files x 16 modes = 656 runs (424 accepted by the old T); 0 differ
+rc=0
+== --wide --plant object-CRC32/crc32_z.O0.ll
+DIFFER object-CRC32/crc32_z.O0.ll mode=(True, True, True, True): old rej / new ok
+diff_t_versions: 42 files x 16 modes = 672 runs (424 accepted by the old T); 8 differ
+rc=1
+== --wide --plant object-CRC32/crc32_z_V1.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (432 accepted by the old T); 0 differ
+rc=0
+== --wide --plant object-SUDO/unescape.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (424 accepted by the old T); 0 differ
+rc=0
+== --wide --plant object-SUDO/unescape_fixed.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (424 accepted by the old T); 0 differ
+rc=0
+== --wide --plant object-SUDO/unescape_one.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (440 accepted by the old T); 0 differ
+rc=0
+== --wide --plant object-SUDO/unescape_one_fixed.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (432 accepted by the old T); 0 differ
+rc=0
+== --wide --plant object-SUDO/unescape_one_m1.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (432 accepted by the old T); 0 differ
+rc=0
+== --wide --plant object-SUDO/unescape_one_m2.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (440 accepted by the old T); 0 differ
+rc=0
+== --wide --plant object-SUDO/unescape_packed.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (432 accepted by the old T); 0 differ
+rc=0
+== --wide --plant object-SUDO/unescape_packed_fixed.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (432 accepted by the old T); 0 differ
+rc=0
+== --wide --plant probes/sudo/g6a_diff.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (440 accepted by the old T); 0 differ
+rc=0
+== --wide --plant probes/sudo/g6a_wide.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (424 accepted by the old T); 0 differ
+rc=0
+== --wide --plant probes/sudo/g7_ret.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (440 accepted by the old T); 0 differ
+rc=0
+== --wide --plant probes/sudo/g8_deref.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (424 accepted by the old T); 0 differ
+rc=0
+== --wide --plant probes/sudo/g8_null.O0.ll
+diff_t_versions: 42 files x 16 modes = 672 runs (440 accepted by the old T); 0 differ
+rc=0

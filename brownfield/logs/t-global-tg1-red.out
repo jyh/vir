@@ -1,0 +1,14 @@
+<scratch>/tg1/tools/llvm2s1.py:1319: DeprecationWarning: 'count' is passed as positional argument
+  plant_st = re.sub(r'(%arrayidx = getelementptr [^\n]*@crc_table[^\n]*\n)', r'\1  store i32 0, ptr %arrayidx, align 4\n', orig, 1)
+llvm2s1 selftest: 11 arms failed
+  FAIL A20 crc32_z (False, True, False) movechk=False rejected: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+  FAIL A20 crc32_z (False, True, False) movechk=True rejected: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+  FAIL A20 crc32_z (False, True, True) movechk=False rejected: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+  FAIL A20 crc32_z (False, True, True) movechk=True rejected: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+  FAIL A20 crc32_z (True, True, False) movechk=False rejected: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+  FAIL A20 crc32_z (True, True, False) movechk=True rejected: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+  FAIL A20 crc32_z (True, True, True) movechk=False rejected: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+  FAIL A20 crc32_z (True, True, True) movechk=True rejected: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+  FAIL A20 a store into the global refused for another reason: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+  FAIL A20 a mutable global refused for another reason: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+  FAIL A20 a name clash refused for another reason: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
