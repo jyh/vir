@@ -33,3 +33,8 @@ Data, by `df -k` before bf-084 and after bf-085: 18,368,924 → 18,348,252 KiB, 
 - That the method's cost does not grow at all. Main's `rfl` grows with main, and the closed `decide` grows with the whole code.
   The claim is that no `rfl` or `decide` sees a free variable over more than main's own code.
 - That the raised limits are needed (LA4's failed clause).
+
+## Addendum 1 (115th head, the same hour): LA4's open clause, measured — prediction pinned BEFORE the build
+attempts/LandAllLimits.lean restates `rest_l` and `needTbl0` at the DEFAULT limits (no `set_option`), importing the library.
+**Predicted (blind):** `rest_l` fails at maxRecDepth (the closed sum over 913 sizes is deep, as bytes5's needed 200,000), and
+`needTbl0` closes at the default limits (one body's needW). So exactly 1 error. The score is written below this line after bf-086.
