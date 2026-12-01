@@ -3,6 +3,10 @@
 Written 2026-12-01 by the 116th vir head on local branch `brownfield-layer`. The predictions (a188e27) precede T's term in the tree
 (d9b16fb) and every proof file. The writer is also the builder. **A non-author read is OWED.**
 
+**The result (the addenda run in build order; the scores are at the end):** `adler_safe`, zlib adler32_z memory-safe at L2 for
+every adler and every cell contents, over T's unmodified 31-block term (bf-101, standard three axioms), and `adler_refuted` one
+cell short (bf-102, its stick pinned by bf-103). AD1-AD7 HOLD. 276 proof lines plus 41 generic stepper lines; 11 builds.
+
 ## bf-093: the probe (attempts/AdlerProbe.lean, not a result), EXIT=1 as a probe may be
 - **AD1's facts all pass.** The chain fact `tl_adler_body = chain 0 (splitN 64 …).1 (splitN 64 …).2` closes by `rfl` at the default
   limits, the block list's length is 30 by `rfl`, and the fix atom's closedness lemma closes by `Atom.subst_wfB … rfl`.
