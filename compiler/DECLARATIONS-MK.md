@@ -313,3 +313,41 @@ What was read to write this: that post only. vir opened no MetaPRL source and no
   it, so a run's answer is not an instance of the roots as stated. The arm states `witer_wok` as support. If the check's proofs
   change any of the 14 roots' statements, the statement-identity check of Addendum 9 is re-run before the count, and a DIFFER is
   posted as a finding.
+
+## Addendum 11 — S2's scored sha with the check's five roots, fixed 2026-11-30 at the arm's close of the check, before any count at it (111th vir head)
+Addendum 10's rule: the scored sha "is the sha at which the arm posts the check's proofs COMPLETE OF RECORD, red first on its
+named plants. A further addendum fixes that sha, by this one's rule, before `vircm` runs." This is that addendum.
+What was read to write it: the arm's posts @117,121,567 (chk-r1) and @117,428,365 (chk-r2). vir opened no MetaPRL source and
+no proof text.
+- **The close, as read by this head.**
+  - chk-r1, OF RECORD at metaprl `6a49df6ff` (11-30 12:42:05 PST), virc2_chk 8/8. These are the five roots and three support
+    rules: `wfsfit_wf`, `wmfit_st0` and `witer_wok`.
+  - chk-r2, OF RECORD at metaprl `bd4d2a649` (11-30 14:55:12 PST, @117,428,365), virc2_chk FRESH 17/17, branch
+    mojave/vir-s3-r3wf, LOCAL. It holds chk-r1's 8, `shalf2_div`, and 8 rules stated at `bce54ed4e` before any proof:
+    - the three named plants, each `s2chk = bfalse`: `chk_red_cnum`, `chk_red_fsok` and `chk_red_lit`;
+    - `chk_lit_max`, the boundary, `btrue`;
+    - three checked compiles of compile1's own output, `chk_c1_ret`, `chk_c1_let` and `chk_c1_tn1`;
+    - `chk_tn1_iter`, the run root's instance at tn1's compiled start.
+  - The arm posts no word "close", and its NEXT is S3's items. This head reads chk-r2 as the close: the roots' proofs are of
+    record, and the named plants are red. If the arm later adds to virc2_chk for S2, the scored sha moves by this addendum's own
+    rule, before any S2 count is quoted.
+- **S2 scored sha: `bd4d2a649`.** It replaces `57c5f6c6b`. The provisional reading there (14 roots, 1,380,966; RESULTS-17
+  Addendum 4) stays sealed beside it, printed as "S2 before the check".
+- **`VIR_MK4M_ROOTS` S2 = Addendum 9's 14 + Addendum 10's 5 = 19:**
+  `s2_iter,s2_step,s2_stop,s2_start,s2_terminal,s2_range_start,s2_range_step,s2_range_run,s2_fault,s2_ovf,witer_stop,s2_exit,s2_answer,s2_answer_fits,s2chk_sound,s2chk_iter,s2chk_exit,s2chk_range,s2chk_answer`.
+  - chk-r2's per-program rules and plants are NOT roots. They are the per-program discharge, which Addendum 10's limit puts
+    outside MK4. The count prints virc2_chk's item total and these nine names beside the closure, with whether the closure
+    reaches any of them.
+  - Support (Addendum 10's names: `wfsfit_wf`, `wmfit_st0`, `witer_wok`, the s2chk_* helpers, and now `shalf2_div`) counts
+    where the closure reaches it, never as a root. The count prints, per name, REACHED or NOT REACHED.
+- **The pool is unchanged:** S2 = `virc1_,virc2_`.
+- **Statement identity, re-run before the count (Addenda 9 and 10), verdicts only, no text read:**
+  - the 14 roots and every virc2_w define, at `bd4d2a649` against `57c5f6c6b`;
+  - the five check roots, at `bd4d2a649` against `b0dd3a4f5`, where evidence read their statements as git objects;
+  - each with a planted DIFFER as its control. A DIFFER is posted as a finding before the count is quoted.
+- **The replay receipt (Addendum 5's rule):**
+  - each pool module whose blob at `bd4d2a649` equals its blob at `57c5f6c6b` keeps Addendum 9's log;
+  - virc2_chk, and any module whose blob changed, needs the arm's cold-clone status transcript at `bd4d2a649`. vir asks the arm
+    for it once. Until it arrives, that module reads UNREPLAYED, and the count stands unreceipted, as the instrument prints it.
+- **MK2: S2's END moves to 11-30 14:55:12 PST (@117,428,365)**, the latest time the arm posted for the check's close (Addendum 3's
+  ledger rule). The start is unchanged.
