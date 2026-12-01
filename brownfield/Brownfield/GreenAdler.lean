@@ -108,6 +108,149 @@ theorem b1 (a l rv ad la s2 : BitVec 64) (n : BitVec 32) (o : Int) (ho : 0 ≤ o
   · exact jA (b2 b L f _ _ _ _ _ _ _ _) rfl rfl
   · exact jA (b3 b L f _ _ _ _ _ _ _ _) rfl rfl
 
+/-! The loops. Each invariant is linear in the offset o, the remaining length la (`toNat`) and n, and carries F1's `0 ≤ o` with
+  `o + … = len ≤ L` (so `o ≤ len`). adler and sum2 stay universally quantified. -/
+
+/-- The tail's `while (len--)` (blocks 26, 27): o + la = len. -/
+theorem b26 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) :
+    ∀ (k : Nat) (ad la s2 : BitVec 64) (o : Int), k = la.toNat → 0 ≤ o → o + la.toNat = len →
+      TA b L f 26 a l rv ad la s2 n o := by
+  intro k
+  induction k with
+  | zero =>
+    intro ad la s2 o hk ho hinv
+    unfold TA; refine goA 26 rfl rfl rfl ?_; vrun FatA_subst
+    exact jA (b28 b L f _ _ _ _ _ _ _ _) rfl rfl
+  | succ k ih =>
+    intro ad la s2 o hk ho hinv
+    unfold TA; refine goA 26 rfl rfl rfl ?_; vrun FatA_subst
+    refine goA 27 rfl rfl rfl ?_; vrun FatA_subst
+    exact jA (ih _ _ _ _ (by vomega) (by omega) (by vomega)) rfl rfl
+
+/-- The short path's `while (len--)` (blocks 10, 11): o + la = len. -/
+theorem b10 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) :
+    ∀ (k : Nat) (ad la s2 : BitVec 64) (o : Int), k = la.toNat → 0 ≤ o → o + la.toNat = len →
+      TA b L f 10 a l rv ad la s2 n o := by
+  intro k
+  induction k with
+  | zero =>
+    intro ad la s2 o hk ho hinv
+    unfold TA; refine goA 10 rfl rfl rfl ?_; vrun FatA_subst
+    exact jA (b12 b L f _ _ _ _ _ _ _ _) rfl rfl
+  | succ k ih =>
+    intro ad la s2 o hk ho hinv
+    unfold TA; refine goA 10 rfl rfl rfl ?_; vrun FatA_subst
+    refine goA 11 rfl rfl rfl ?_; vrun FatA_subst
+    exact jA (ih _ _ _ _ (by vomega) (by omega) (by vomega)) rfl rfl
+
+/-- The tail's `while (len >= 16)` (blocks 23, 24, 16 loads a trip; exit 25 → 26): o + la = len. -/
+theorem b23 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) :
+    ∀ (k : Nat) (ad la s2 : BitVec 64) (o : Int), k = la.toNat → 0 ≤ o → o + la.toNat = len →
+      TA b L f 23 a l rv ad la s2 n o := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    intro ad la s2 o hk ho hinv
+    unfold TA; refine goA 23 rfl rfl rfl ?_
+    by_cases h16 : 16 ≤ la.toNat
+    · vrun FatA_subst
+      refine goA 24 rfl rfl rfl ?_; vrun FatA_subst
+      exact jA (ih _ (by vomega) _ _ _ _ rfl (by omega) (by vomega)) rfl rfl
+    · vrun FatA_subst
+      refine goA 25 rfl rfl rfl ?_; vrun FatA_subst
+      exact jA (b26 b L f len hL _ _ _ _ _ _ _ _ _ rfl (by omega) (by omega)) rfl rfl
+
+/-- `if (len)` before the tail (blocks 21, 22). -/
+theorem b21 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) (ad la s2 : BitVec 64) (o : Int)
+    (ho : 0 ≤ o) (hinv : o + la.toNat = len) : TA b L f 21 a l rv ad la s2 n o := by
+  unfold TA; refine goA 21 rfl rfl rfl ?_
+  by_cases h0 : la.toNat = 0
+  · vrun FatA_subst
+    exact jA (b29 b L f _ _ _ _ _ _ _ _) rfl rfl
+  · vrun FatA_subst
+    refine goA 22 rfl rfl rfl ?_; vrun FatA_subst
+    exact jA (b23 b L f len hL _ _ _ _ _ _ _ _ _ rfl (by omega) (by omega)) rfl rfl
+
+/-- NMAX's inner `do` (blocks 18, 19, 16 loads a trip; exit 20 → 16): o + 16·n + la = len, with n ≥ 1 at entry. `H` is the
+  outer loop's triple at block 16 for this la. -/
+theorem b18 (len : Int) (hL : len ≤ L) (a l rv la : BitVec 64)
+    (H : ∀ (ad s2 : BitVec 64) (n : BitVec 32) (o : Int), 0 ≤ o → o + la.toNat = len → TA b L f 16 a l rv ad la s2 n o) :
+    ∀ (k : Nat) (ad s2 : BitVec 64) (n : BitVec 32) (o : Int), k + 1 = n.toNat → 0 ≤ o →
+      o + 16 * n.toNat + la.toNat = len → TA b L f 18 a l rv ad la s2 n o := by
+  intro k
+  induction k with
+  | zero =>
+    intro ad s2 n o hk ho hinv
+    unfold TA; refine goA 18 rfl rfl rfl ?_; vrun FatA_subst
+    refine goA 19 rfl rfl rfl ?_; vrun FatA_subst
+    refine goA 20 rfl rfl rfl ?_; vrun FatA_subst
+    exact jA (H _ _ _ _ (by omega) (by omega)) rfl rfl
+  | succ k ih =>
+    intro ad s2 n o hk ho hinv
+    unfold TA; refine goA 18 rfl rfl rfl ?_; vrun FatA_subst
+    refine goA 19 rfl rfl rfl ?_; vrun FatA_subst
+    exact jA (ih _ _ _ _ (by vomega) (by omega) (by vomega)) rfl rfl
+
+/-- NMAX's outer `while (len >= NMAX)` (blocks 16, 17; exit 21): o + la = len. -/
+theorem b16 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) :
+    ∀ (k : Nat) (ad la s2 : BitVec 64) (n : BitVec 32) (o : Int), k = la.toNat → 0 ≤ o → o + la.toNat = len →
+      TA b L f 16 a l rv ad la s2 n o := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    intro ad la s2 n o hk ho hinv
+    unfold TA; refine goA 16 rfl rfl rfl ?_
+    by_cases h : 5552 ≤ la.toNat
+    · vrun FatA_subst
+      refine goA 17 rfl rfl rfl ?_; vrun FatA_subst
+      exact jA (b18 b L f len hL a l rv (la - 5552#64)
+        (fun ad' s2' n' o' h1 h2 => ih _ (by vomega) ad' (la - 5552#64) s2' n' o' rfl h1 h2)
+        346 _ _ _ _ (by decide) (by omega) (by vomega)) rfl rfl
+    · vrun FatA_subst
+      exact jA (b21 b L f len hL _ _ _ _ _ _ _ _ ho hinv) rfl rfl
+
+/-- Block 0, then `len == 1` (block 1), or the folded null test (6) and `len < 16` (8): the short loop (9 → 10) or NMAX (15 → 16). -/
+theorem b0 (len : Int) (hL : len ≤ L) (a l rv ad la s2 : BitVec 64) (n : BitVec 32) (o : Int)
+    (hl : (l.toNat : Int) = len) : TA b L f 0 a l rv ad la s2 n o := by
+  unfold TA; refine goA 0 rfl rfl rfl ?_
+  by_cases h1 : l.toNat = 1
+  · vrun FatA_subst
+    exact jA (b1 b L f _ _ _ _ _ _ _ _ (by omega) (by omega)) rfl rfl
+  · vrun FatA_subst
+    refine goA 6 rfl rfl rfl ?_; vrun FatA_subst
+    refine goA 8 rfl rfl rfl ?_
+    by_cases h16 : l.toNat < 16
+    · vrun FatA_subst
+      refine goA 9 rfl rfl rfl ?_; vrun FatA_subst
+      exact jA (b10 b L f len hL _ _ _ _ _ _ _ _ _ rfl (by omega) (by omega)) rfl rfl
+    · vrun FatA_subst
+      refine goA 15 rfl rfl rfl ?_; vrun FatA_subst
+      exact jA (b16 b L f len hL _ _ _ _ _ _ _ _ _ rfl (by omega) (by omega)) rfl rfl
+
 end
 
+/-- The lifted program: T's term for `adler32_z(adler, buf, len)`, with buf's capability at b. -/
+def eAdler (adler b len : Int) : Tm₂ := raiseT (tl_adler adler b len)
+
+/-- The entry with the dispatcher's fix atom FOLDED as `FatA`, so no substitution ever walks its body (GreenP's whnf trap). -/
+theorem eAdler_eq (adler b len : Int) : eAdler adler b len =
+    .letOp (.m (.ofInt .w64)) [.const (.int adler)] tunit (.letOp (.m (.ofInt .w64)) [.const (.int len)] tunit
+      (.app FatA (.pair (.const (.int 0)) (.pair (.var 1) (.pair (.var 0) (.pair (bv 0) (.pair (bv 0) (.pair (bv 0)
+        (.pair (bv 0) (.pair (.const (.bits .w32 0)) (.pair (.const (.int 0)) (.pair (.const (.cap b))
+          (.const (.int 0))))))))))))))) := rfl
+
+/-- adler32_z is memory-safe at L2 for EVERY adler and every cell contents f: from a region of L ≥ len cells at buf, no run
+  faults, and every finishing run leaves the region unchanged. C2's assumption (`%14 at if.end11:45`, buf ≠ null) is carried by
+  the precondition, which gives buf a capability. -/
+theorem adler_safe (adler b len : Int) (L : Nat) (f : Int → Int) (hlen : 0 ≤ len ∧ len < 2 ^ 64) (hL : len ≤ L) :
+    Triple (RegionAt b L f) (eAdler adler b len) (PostA b L f) := by
+  have hl : ((BitVec.ofInt 64 len).toNat : Int) = len := by
+    rw [BitVec.toNat_ofInt, Int.emod_eq_of_lt hlen.1 (by exact_mod_cast hlen.2), Int.toNat_of_nonneg hlen.1]
+  rw [eAdler_eq]
+  vrun FatA_subst
+  exact jA (b0 b L f len hL _ _ _ _ _ _ _ _ hl) rfl rfl
+
 end Brownfield
+
+#print axioms Brownfield.b16
+#print axioms Brownfield.adler_safe
