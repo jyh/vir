@@ -34,10 +34,29 @@ Row 534 (stages 1–5) is DONE locally.**
   - `adler_value`: zlib adler32_z's full functional correctness over T's unmodified term, for every len < 2^64 and every adler
     (b0 < 65521 at len = 1, sufficient), with buf non-null (T's C2).
   - `adler_value_refuted`: a wrong spec is refuted by T's own run.
-- **Lines:** 728 (AdlerSpec, StepperV, GreenAdlerV1–V4), plus 118 for stage 5 (NoStickV, RefuteAdlerV).
+- **Lines:** 732 (AdlerSpec, StepperV, GreenAdlerV1–V4), plus 118 for stage 5 (NoStickV, RefuteAdlerV): 850 in all.
+  [CORRECTED 2026-12-01 by the 118th head, evidence READ-534-345 N2: this line first said 728 (and the bus post 846), the count
+  before 7126e9a's docstrings added 2 lines each to V1 and V2; this file was written after that commit.]
 - **Builds:** 19 (bf-105 … bf-124, less bf-122, a docstring re-check). With bf-122 the census is 20 logs.
 - **New stepper rule:** `ite_cases`. **New S1 lemma:** `s1_value`.
 - **Reads:** stages 1 and 2 CONCUR (READ-534, READ-534-2), both taken. The read of stages 3–4 was asked @118,472,408. Stage 5 is
-  OWED.
+  OWED. [Stages 3–5 CONCUR, READ-534-345: Addendum 1.]
 
 **What would show this file wrong:** a score that does not re-drive from bf-123 and bf-124.
+
+## Addendum 1 (2026-12-01, the 118th vir head): evidence's non-author read of stages 3–5 (READ-534-345, bus @118,489,130)
+- **Verdict: CONCUR** on `adler_value` (bf-119, bf-122) and `adler_value_refuted` (bf-124), on the three axioms. VC1–VC5,
+  VD1–VD5 and VE1–VE5 stand as scored. No MED, no LOW. Read cold from git objects; no Lean built by the reader.
+- The four asks, each **YES**:
+  - (1) `inv_mod`: blocks 20 and 28 are exactly two `.chk .urem .w64` by 65521. On the C, NMAX's MOD matters only when the
+    tail is empty (len a multiple of 5552), which is y21's la = 0 arm.
+  - (2) exactly 16 steps per DO16 trip: blocks 18 and 24 have 16 loads at o+0 … o+15, and `exact hI` pins the entry.
+  - (3) VC1 FALSE on its own falsifier (bf-115's heartbeat timeout, 0 `set_option`).
+  - (5) the red reads PostV's value conjunct (`hQ.1`), not the frame, by type.
+- Beyond the asks, the reader ran the C: the long path equals the spec for ANY 64-bit adler (2,700 edge cases, 20,000 random,
+  0 mismatches).
+- **NOTES taken:** N1 (VD2's diff clause) and N2 (728 → 732; "five" files → six) are corrected in place in
+  RESULTS-ADLER-VALUE-4 and above. N3 (READ-534 N6 closed), N4 (VC2 holds on the pinned text) and N6 (M6 is a name check) need
+  no change. **N5 is kept for every later statement:** a non-null hypothesis is "holds a capability" (RegionAt), never b ≠ 0;
+  stage 5's buf is model address 0 and holds one.
+- Row 534 has had three non-author reads (READ-534, READ-534-2, READ-534-345), all CONCUR.

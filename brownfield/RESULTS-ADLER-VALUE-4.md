@@ -11,7 +11,9 @@ through T's unmodified term), on [propext, Classical.choice, Quot.sound] (bf-119
   update);
 - every finishing run leaves the region unchanged.
 **buf is NON-NULL** (it holds a capability; T's C2 fold). At Z_NULL the C returns 1, and the theorem says nothing there; its
-docstring says so. The five value files total 728 lines, inside the price's 550–800. **VD1–VD5 all HOLD.**
+docstring says so. The six value files total 728 lines at ebac06c (this file's scoring commit), inside the price's 550–800. **VD1–VD5 all HOLD.**
+[CORRECTED 2026-12-01 by the 118th head, evidence READ-534-345 N2: "five" was a miscount (AdlerSpec, StepperV, V1–V4 are six),
+and the total is 732 at 7126e9a and since, after READ-534-2's non-null docstrings added 2 lines each to V1 (143) and V2 (138).]
 
 ## The statement, as printed (bf-121, attempts/AdlerV4Statement.lean)
 ```
@@ -51,13 +53,13 @@ Brownfield.adler_value : ∀ (adler b : ℤ) (L : ℕ) (f : ℤ → ℤ),
 | id | result | verdict |
 |---|---|---|
 | VD1 | The statement prints as predicted, with no other hypothesis on adler or f, on the three axioms. | **HOLDS** |
-| VD2 | The tail-16 loop closes through the per-trip `y24body` by the same `repeat (refine inv_step …)`, and the byte loop with one inv_step a trip. 0 `set_option`. StepperV and stages 1–3's files are unchanged since 1a59d45 (`git diff --stat` empty). | **HOLDS** |
-| VD3 | GreenAdlerV4 has 172 lines (≤ 250). AdlerSpec 58, StepperV 87, V1 141, V2 136, V3 134 and V4 172 total **728** (≤ 800). | **HOLDS** |
+| VD2 | The tail-16 loop closes through the per-trip `y24body` by the same `repeat (refine inv_step …)`, and the byte loop with one inv_step a trip. 0 `set_option`. StepperV and stages 1–3's files are unchanged since 1a59d45 (`git diff --stat` empty) at the scoring commit, ebac06c; 7126e9a then changed V1's and V2's docstrings only (comment lines, re-built green as bf-122; READ-534-345 N1). | **HOLDS** |
+| VD3 | GreenAdlerV4 has 172 lines (≤ 250). AdlerSpec 58, StepperV 87, V1 141, V2 136, V3 134 and V4 172 total **728** (≤ 800) at ebac06c; **732** at 7126e9a and since (V1 143, V2 138; READ-534-345 N2). | **HOLDS** |
 | VD4 | M6 has one error, at the len = 1 case. | **HOLDS** (a use check) |
 | VD5 | 4 builds (bf-118 … bf-121) ≤ 12, all `ticket P2`, each on committed sources (c1abe37, aa251e6, then the M6 commit). | **HOLDS** |
 
 ## Row 534 across its four stages (the price was 550–800 lines and 10–25 builds)
-- **Lines:** 728, against row 530's 276-line safety proof (about 2.6×). The price said "about 2×", plus the spec and no-wrap lemmas.
+- **Lines:** 728 (732 after 7126e9a's docstrings, READ-534-345 N2), against row 530's 276-line safety proof (about 2.6×). The price said "about 2×", plus the spec and no-wrap lemmas.
 - **Builds:** 17 (bf-105 … bf-121; 6 + 4 + 3 + 4 by stage): 4 green builds (bf-107, 111, 116, 119), 4 red builds of the green
   (bf-105, 106, 115, 118; each fixed without a raised limit), 6 mutants and 3 statement prints. [CORRECTED before any quote:
   this line first said "21" and "7 were red", typed from memory; the log census reads 17.]
