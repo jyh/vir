@@ -453,3 +453,42 @@ each log), not copied from the sections.
     does not split into S1 and S2 by project. MI3 ("S3 takes the most") reads the same under every split, since 42 > 11.
 - **Left for row 507's close:** K-M2 (OBJECT-MODINT §5, ruled as one theorem; MI5 counts its builds), E1's six re-pins
   (`ml-pin-<p>`, beside MI1), then the layer's first code PR.
+
+## K-M2: no `int` arithmetic ⇒ no OVERFLOW check and no OVERFLOW ending (DECLARATIONS-S3 Addendum 31 and 31a; row 507, the 111th head)
+- **The theorem, `S3.compile_x86_noarith`** (s3/S3/NoArith.lean, a new file; S3.lean gains the import; no other file edited). It
+  takes `compile_x86`'s hypotheses plus `Tm.noArith e = true` and concludes:
+  - (0) for every x and pc, `gen` of main and of every table entry is the same under `C.withOvf x`. The code never names the
+    OVERFLOW exit's address.
+  - (1)–(3) `compile_x86`'s clauses with every OVF disjunct removed; RES with `ResWhy` stays the other exit.
+  - It names no program. It uses no `SrcInRange`, and K5's `compile_noovf` is untouched.
+- **S2, with no typing, layout or value premise:**
+  - `lower2T_noOvf` (with `lower2A_noOvf` and `lower2L_noOvf`, by Table.lean's recursion). The `inferA`-dependent arms (fst, snd,
+    inl, inr, case) are decided by `cases` on `inferA` before the equation unfolds.
+  - `evalW_ne_ovf` holds in any environment.
+  - `stepW_keeps` keeps the invariant `NoOvfSt`, whose continuation clause is the opaque `KOk` with `KOk_cons`. Its not-`.ovf` half
+    is VIRC's existing `stepW_noovf`.
+  - `wn_noovf` extends it to every run, and `lower_noovf` gives K-M2 at S2 from any environment and memory.
+- **S3:** `evalTo_ovf` and `gen_ovf` by induction, with one-line `rfl` lemmas for the generators that never read `ovf`.
+  `dispatch_ovf` goes by induction on the fuel. `arithCode_ovf` covers the unchecked operators.
+- **Witnesses:** `noArith_rejects_mul` (`run_ovf`'s program reads `false`) and `noArith_accepts_cmp_max` (`true`), by `decide`.
+- **Mutant `NoArith-mulok`** (`Prim.isArith .mul` false), `logs/ml-mutant-mulok.log`, EXIT=1. It went red exactly as 31a
+  refined it, with 2 errors, both in S3.NoArith, in file order:
+  - `noArith_rejects_mul`'s `decide` (53:2);
+  - `primW_noOvf`'s `mul` arm (111:38, `case h_3`, the goal reduced to `False`).
+  - Addendum 31's first wording named only `primW_noOvf`. 31a added the witness before the build.
+  - NoArith was restored from git's index (sha256/16 `a1309ffd2010eeae`, equal before and after). The restored tree's src hash
+    `4ae26b2739c890bb` equals ml-063's and ml-064's.
+- **Builds:**
+  - `ml-060` was queued and then stopped before it took the lock: it has no EXIT line, so it is not a build. It was stopped
+    because the proof was being edited while it waited, and its header's src hash would have named sources it did not compile.
+  - `ml-061` red, 1 error: `stepW_keeps`. simp_all rewrote the continuation clause into a pair-binder form it could not use, and
+    its partial progress kept `first` from trying the next arm. The fix is `KOk`.
+  - `ml-062` green with 2 lint warnings. `ml-063` green with none.
+  - `ml-064` is the rebuild after the mutant restore, the audit's receipt. `ml-audit-021`'s gate read FAIL, correctly, because the
+    mutant ran between ml-063 and the audit.
+  - **MI5: the commit range that adds K-M2 (6217def onwards) carries 4 builds, ml-061 to ml-064** (each a log with a
+    `saltbuild EXIT=` line; ≤ 20 predicted; scored at RESULTS-18). MI1 is now 63 (l2 6 · compiler 9 · s3 48).
+- **Audit `ml-audit-022`**: 297 rows (261 + the 36 theorems of NoArith, the list derived from the file by `grep ^theorem`), each
+  within the three; `compile_x86_noarith` reads `[propext, Classical.choice, Quot.sound]`. Its control `ml-audit-control-022`
+  fires (sorryAx; Lean.trustCompiler), and `axiom_gate` reads the triple OK at src `4ae26b2739c890bb` (re-run after the logs'
+  redaction).
