@@ -221,3 +221,133 @@ read here can steer a Lean S2 proof.
     from the per-item lines against the stored derivations.
   - The S1 modules in the pool take S1's M3 logs. `virc1_name` still reads 241/242 at that sha, so S2's receipt reads RED on
     `virc1_name` as S1's does.
+
+## Addendum 9 — S2's RESTATED scored sha and roots, fixed 2026-11-30 at the arm's S2 re-close, before the restated S2's MetaPRL count is read (104th vir head)
+Why S2 has a second sha:
+- The 11-29 sitting restated S2. His word on the restatement question was "I think we need to restate".
+- mojave posted the restatement COMPLETE OF RECORD on 11-29 at 18:49:16 PST (bus @115,754,932): virc2_w 309/309 at metaprl
+  `57c5f6c6b`, branch mojave/vir-s2r, LOCAL. Its cold-clone replay is clean: virc2_w 309/309, virc2_sub 6/6.
+- Before that, vir's non-author re-pass read the restated statements at `560770f9e`: three CONCUR WITH LIMITS and one HIGH. The
+  HIGH was fixed at `9101e8e70`. Three narrow reads followed, at `9101e8e70`, `317f8e629` and `254da16fb`.
+
+This addendum is written before `vircm` is run on `57c5f6c6b`. What was read to write it:
+- the arm's posts that name S2's rules: @115,221,120 (THEOREM S2 is the five roots plus seven rules), @115,410,709 (`s2_answer`),
+  @115,554,885 (`s2_answer_fits`) and @115,754,932 (the close);
+- the re-pass's synthesis.
+
+vir opened no MetaPRL source and read no proof text (`.prla`). The Lean half's S2 root was fixed on 11-25 and its proof is complete,
+so nothing read here can steer a Lean S2 proof.
+- **S2 scored sha: `57c5f6c6b`.** It replaces `069e523a2`. The reading at `069e523a2` stays sealed beside it, printed as "S2 as
+  first stated". It is a fact about the first statement, not about S2.
+- **`VIR_MK4M_ROOTS` S2 = `s2_iter,s2_step,s2_stop,s2_start,s2_terminal,s2_range_start,s2_range_step,s2_range_run,s2_fault,s2_ovf,witer_stop,s2_exit,s2_answer,s2_answer_fits`** (14).
+  - These are the five roots of Addendum 8, plus the seven rules the arm posted as THEOREM S2's (remedy 4: the three range rules;
+    remedy 3: `s2_fault`; remedy 1: `s2_ovf`, `witer_stop`, `s2_exit`), plus the two answer rules that entered S2 by the helm's
+    decisions on 11-29.
+  - The re-pass read the twelve, and the narrow reads read the two answer rules. Their inventory and the arm's posts name the same
+    fourteen.
+  - Support lemmas (`s2_ovf_x`, the range lemmas and the rest) count where the roots' closure reaches them, never as roots.
+  - There is still no root about compile1's output (Addendum 8, HIGH 2). That gap is DECLARED and priced for his word. If his word
+    adds such a rule to S2, a further addendum makes it a root before any S2 count is quoted.
+- **The pool is unchanged:** S2 = `virc1_,virc2_`. The count prints beside it whether each virc1 module at `57c5f6c6b` is S1's
+  blob at `3ba8a9b36`. A module that differs cannot take S1's replay logs, and its receipt reads RED.
+- **Statement identity, checked before the count.** A script compares each root's statement, and each definition in virc2_w, at
+  `57c5f6c6b` against `254da16fb`, the last sha a non-author read. It prints only EQUAL or DIFFER per name, and vir reads no text.
+  A DIFFER is posted as a finding before the count is quoted.
+- **The replay receipt (Addendum 5's rule):**
+  - virc2_w and virc2_sub take the arm's cold-clone status transcripts for `57c5f6c6b`. They are in the raw per-item form, which
+    the instrument has read since Addendum 8 (selftest ARM76).
+  - The virc1 modules take S1's M3 logs, as in Addendum 8. So the receipt is expected RED on `virc1_name` (241/242), as S1's is.
+- **MK2: S2's END moves to the re-close, 11-29 18:49:16 PST (@115,754,932).** This follows Addendum 3's ledger rule: a stage's end
+  is the LATEST time the arm posts for the stage's close.
+  - The start is unchanged: 11-27 09:13:37 PST.
+  - The time S2 was held, between the first close (11-28 23:03:36) and the restatement, is not subtracted, by the same rule. The
+    first close is listed in the source cell.
+
+## Addendum 10 — the checked compile's rules join S2's roots, fixed 2026-11-30 BEFORE any proof of them and before any count (106th vir head)
+**Amended 2026-11-30, before this addendum was first pushed (107th head), on evidence's non-author read (bus @117,031,539),
+taken whole (MED-1, LOW-1).** The roots, the pool, MK2's end and the rule that fixes the scored sha are UNCHANGED from the first
+writing. Four things changed:
+- the reason the five join (the first bullet under the roots);
+- Addendum 8's gap, restated beside S2's MK1 and MK4 rows;
+- one limit beside MK4's S2 row;
+- the support names, after the arm's restatement.
+
+Before this amendment the arm had posted its eight rules COMPLETE IN PROBES (@117,017,934). Nothing here moves a root, so nothing
+read can steer one.
+
+Addendum 9's "such a rule" was a rule about compile1's OUTPUT: "If his word adds such a rule to S2, a further addendum makes it a
+root before any S2 count is quoted." His word came at the 11-30 sitting: ASK 5, (b), a checked compile, under which each compiled
+program carries a kernel-checked instance of S2's roots. The arm STATED the check before any proof at 11-30 11:11:20 PST (bus @116,969,781), at
+metaprl `b0dd3a4f5`, LOCAL, in a NEW module `virc2_chk` that extends Virc2_w. virc2_w is unchanged, at its 309 of record.
+What was read to write this: that post only. vir opened no MetaPRL source and no proof text. The Lean half is unchanged: sealed
+11-28, outside S2's MetaPRL roots, and steered by nothing here.
+- **The arm's FORM at S2, MK1's instrument:** "C1 (a) at S2, with a checked premise discharge". RESULTS-17 Addendum 5 reads it.
+- **`VIR_MK4M_ROOTS` S2 gains five, to 19:**
+  - **They join by THIS addendum's decision: the check that ASK 5 (b) commissioned is rooted.** They are NOT Addendum 9's "such a
+    rule". `compile1` occurs in none of the five statements. `s2chk_sound` and the four instances quantify over ANY S1 program fs
+    and store m with `s2chk = btrue`, as the arm's header says: s2chk "applies to ANY S1 program, whoever produced it"
+    (evidence's read of the statements at metaprl `b0dd3a4f5`, as git objects). *(The first writing said `s2chk_sound` "ties S2's
+    roots to compile1's output, by the arm's own naming". That is true of the arm's naming, and the statement does not carry it.)*
+  - `s2chk_sound` is the check's soundness rule. `s2chk_iter`, `s2chk_exit`, `s2chk_range` and `s2chk_answer` are its instances
+    at the start configuration, each a closed chain from well-formedness and `s2chk = btrue`. They are what a compiled program
+    carries.
+  - Support is counted where the roots' closure reaches it, never as a root: `wfsfit_wf`, `wmfit_st0`, `witer_wok`, and the
+    s2chk_* helpers. *(`s2chk_wf`, named in the first writing, was struck by the arm's restatement before any proof, at metaprl
+    `0513dfdaa`, and `wfsfit_wf` was stated (@117,017,934).)* The scored-sha addendum prints, for each support item named here,
+    whether the roots' closure reaches it.
+- **Addendum 8's gap STANDS at S2, restated, and is printed beside S2's MK1 and MK4 rows:** the tie to compile1's output is PER
+  PROGRAM, by the check. The kernel reduces `s2chk` of compile1's output for one concrete e. That is a computation, outside every
+  closure MK4 counts. No root states the tie, and MK4 does not count it.
+- **A limit printed beside MK4's S2 row at the scored sha:** MK4 at S2 prices the GENERAL check (its rules' closure), not the
+  per-program discharge. "Each compiled program carries a kernel-checked instance" has a per-program cost that no figure of record
+  contains. The arm's finding of 11-30 bears on that cost, and is noted, not scored: a literal's canonicity check is O(value) as
+  first stated, and the arm proceeds on a support lemma that makes it O(bits) (@117,017,934).
+- **The pool:** S2 = `virc1_,virc2_`. `virc2_chk` falls under the `virc2_` prefix, so the pool string is unchanged. The count
+  prints the new module's item total beside the others.
+- **The scored sha is NOT fixed here.** It is the sha at which the arm posts the check's proofs COMPLETE OF RECORD, red first on
+  its named plants. A further addendum fixes that sha, by this one's rule, before `vircm` runs. Until then, the S2 count stays the
+  provisional 1,380,966 at `57c5f6c6b` with 14 roots (RESULTS-17 Addendum 4).
+- **MK2: S2's END moves to the check's close**, the latest time the arm posts for S2's close (Addendum 3's rule). The time from the
+  11-29 re-close to the check's close is S2 time.
+- **Noted, not scored:** the arm's own FINDING in the same post. No S2 root carries `wok` along a run, and `s2_answer` asks for
+  it, so a run's answer is not an instance of the roots as stated. The arm states `witer_wok` as support. If the check's proofs
+  change any of the 14 roots' statements, the statement-identity check of Addendum 9 is re-run before the count, and a DIFFER is
+  posted as a finding.
+
+## Addendum 11 — S2's scored sha with the check's five roots, fixed 2026-11-30 at the arm's close of the check, before any count at it (111th vir head)
+Addendum 10's rule: the scored sha "is the sha at which the arm posts the check's proofs COMPLETE OF RECORD, red first on its
+named plants. A further addendum fixes that sha, by this one's rule, before `vircm` runs." This is that addendum.
+What was read to write it: the arm's posts @117,121,567 (chk-r1) and @117,428,365 (chk-r2). vir opened no MetaPRL source and
+no proof text.
+- **The close, as read by this head.**
+  - chk-r1, OF RECORD at metaprl `6a49df6ff` (11-30 12:42:05 PST), virc2_chk 8/8. These are the five roots and three support
+    rules: `wfsfit_wf`, `wmfit_st0` and `witer_wok`.
+  - chk-r2, OF RECORD at metaprl `bd4d2a649` (11-30 14:55:12 PST, @117,428,365), virc2_chk FRESH 17/17, branch
+    mojave/vir-s3-r3wf, LOCAL. It holds chk-r1's 8, `shalf2_div`, and 8 rules stated at `bce54ed4e` before any proof:
+    - the three named plants, each `s2chk = bfalse`: `chk_red_cnum`, `chk_red_fsok` and `chk_red_lit`;
+    - `chk_lit_max`, the boundary, `btrue`;
+    - three checked compiles of compile1's own output, `chk_c1_ret`, `chk_c1_let` and `chk_c1_tn1`;
+    - `chk_tn1_iter`, the run root's instance at tn1's compiled start.
+  - The arm posts no word "close", and its NEXT is S3's items. This head reads chk-r2 as the close: the roots' proofs are of
+    record, and the named plants are red. If the arm later adds to virc2_chk for S2, the scored sha moves by this addendum's own
+    rule, before any S2 count is quoted.
+- **S2 scored sha: `bd4d2a649`.** It replaces `57c5f6c6b`. The provisional reading there (14 roots, 1,380,966; RESULTS-17
+  Addendum 4) stays sealed beside it, printed as "S2 before the check".
+- **`VIR_MK4M_ROOTS` S2 = Addendum 9's 14 + Addendum 10's 5 = 19:**
+  `s2_iter,s2_step,s2_stop,s2_start,s2_terminal,s2_range_start,s2_range_step,s2_range_run,s2_fault,s2_ovf,witer_stop,s2_exit,s2_answer,s2_answer_fits,s2chk_sound,s2chk_iter,s2chk_exit,s2chk_range,s2chk_answer`.
+  - chk-r2's per-program rules and plants are NOT roots. They are the per-program discharge, which Addendum 10's limit puts
+    outside MK4. The count prints virc2_chk's item total and these nine names beside the closure, with whether the closure
+    reaches any of them.
+  - Support (Addendum 10's names: `wfsfit_wf`, `wmfit_st0`, `witer_wok`, the s2chk_* helpers, and now `shalf2_div`) counts
+    where the closure reaches it, never as a root. The count prints, per name, REACHED or NOT REACHED.
+- **The pool is unchanged:** S2 = `virc1_,virc2_`.
+- **Statement identity, re-run before the count (Addenda 9 and 10), verdicts only, no text read:**
+  - the 14 roots and every virc2_w define, at `bd4d2a649` against `57c5f6c6b`;
+  - the five check roots, at `bd4d2a649` against `b0dd3a4f5`, where evidence read their statements as git objects;
+  - each with a planted DIFFER as its control. A DIFFER is posted as a finding before the count is quoted.
+- **The replay receipt (Addendum 5's rule):**
+  - each pool module whose blob at `bd4d2a649` equals its blob at `57c5f6c6b` keeps Addendum 9's log;
+  - virc2_chk, and any module whose blob changed, needs the arm's cold-clone status transcript at `bd4d2a649`. vir asks the arm
+    for it once. Until it arrives, that module reads UNREPLAYED, and the count stands unreceipted, as the instrument prints it.
+- **MK2: S2's END moves to 11-30 14:55:12 PST (@117,428,365)**, the latest time the arm posted for the check's close (Addendum 3's
+  ledger rule). The start is unchanged.
