@@ -65,6 +65,10 @@ theorem ft_subst : ∀ (e : Tm₂) (k : Nat) (v : Atom₂), Tm.ft e = true → A
   | .letOp .store as _ e, k, v, h, hv => by
       simp [Tm.ft] at h; simp only [Tm.subst]; simp only [Tm.ft, Bool.and_eq_true]
       exact ⟨ftL_subst as k v h.1 hv, ft_subst e (k + 1) v h.2 hv⟩
+  -- O111 item 2's base (PREDICTIONS-T-LAYER, bf-026): the fixed-width layer's `Op.m`, the `load` case's body.
+  | .letOp (.m _) as _ e, k, v, h, hv => by
+      simp [Tm.ft] at h; simp only [Tm.subst]; simp only [Tm.ft, Bool.and_eq_true]
+      exact ⟨ftL_subst as k v h.1 hv, ft_subst e (k + 1) v h.2 hv⟩
   | .app a₁ a₂, k, v, h, hv => by
       simp only [Tm.ft, Bool.and_eq_true] at h; simp only [Tm.subst, Tm.ft, Bool.and_eq_true]
       exact ⟨ftA_subst a₁ k v h.1 hv, ftA_subst a₂ k v h.2 hv⟩
