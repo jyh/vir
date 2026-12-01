@@ -54,3 +54,14 @@ T was unchanged throughout: `git diff 17d563d HEAD -- tools/llvm2s1.py` is empty
 
 **What would show this file wrong:** a T output that differs from its committed .out on re-drive at the same T, an ASan line that
 differs in its classification on re-drive, or a narrowed file that is not what extract.py writes from the pinned blobs.
+
+## Addendum 1 (2026-12-01, the 120th vir head): SI3's tail, scored when T changed (row 542, RESULTS-T-SUDO, a41be8e)
+- **SI3's tail HOLDS on counts and modes, and is FALSE as written on m1's SSA name.** With G6a, G7 and G8:
+  - p1 and m2 are ACCEPTED in all 16 runs;
+  - p2 and m1 are ACCEPTED in the 8 layer runs, and refused in the 8 non-layer runs at the wrapping `sub`, `sub without nsw/nuw`.
+- The pinned text names `%14` for both. m1's names `%12`: m1 lacks the `from[1] != '\0'` load pair, so its numbering shifts by
+  two (object-SUDO/T542-unescape_one_m1.out).
+- **The order SI3 read is confirmed by the mutants** (RESULTS-T-SUDO TS6). With G8 undone and the other two kept, p2 and m1 are
+  refused at `operand 'null'` in the layer runs. So G8 is the next refusal after G6a, as read.
+- **SI5 and SI6's term half:** T's reference interpreter now runs the term on W0–W3 and agrees with every native cell (TS7). The
+  Lean triples are row 543's.
