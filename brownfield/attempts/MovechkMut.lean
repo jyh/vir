@@ -194,8 +194,6 @@ theorem b21 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) (a
     refine goA 22 rfl rfl rfl ?_; vrun FatA_subst
     exact jA (b23 b L f len hL _ _ _ _ _ _ _ _ _ rfl (by omega) (by omega)) rfl rfl
 
-/-- NMAX's inner `do` (blocks 18, 19, 16 loads a trip; exit 20 → 16): o + 16·n + la = len, with n ≥ 1 at entry. `H` is the
-  outer loop's triple at block 16 for this la. -/
 /-- ONE trip of block 18 (16 loads and `buf += 16`, now with its probe), into block 19 at o + 16. Its own declaration (row 536,
   bf-125): with the probe, b18's two trips inline exceeded the default heartbeats, as V3's x18 did (bf-115). -/
 theorem b18body (a l rv la ad s2 : BitVec 64) (n : BitVec 32) (o : Int) (ho : 0 ≤ o) (hoL : o + 16 ≤ L)
@@ -205,6 +203,8 @@ theorem b18body (a l rv la ad s2 : BitVec 64) (n : BitVec 32) (o : Int) (ho : 0 
   refine jA (H19 _ _ _ ?_) rfl rfl
   omega
 
+/-- NMAX's inner `do` (blocks 18, 19, 16 loads a trip; exit 20 → 16): o + 16·n + la = len, with n ≥ 1 at entry. `H` is the
+  outer loop's triple at block 16 for this la. -/
 theorem b18 (len : Int) (hL : len ≤ L) (a l rv la : BitVec 64)
     (H : ∀ (ad s2 : BitVec 64) (n : BitVec 32) (o : Int), 0 ≤ o → o + la.toNat = len → TA b L f 16 a l rv ad la s2 n o) :
     ∀ (k : Nat) (ad s2 : BitVec 64) (n : BitVec 32) (o : Int), k + 1 = n.toNat → 0 ≤ o →
