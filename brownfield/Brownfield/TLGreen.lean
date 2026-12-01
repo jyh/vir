@@ -75,7 +75,7 @@ theorem loopL_exit (p pb n0 m s i : Int) (L : Nat) (f : Int → Int) (g : Int �
 
 /-! The loop: T's dispatcher entered at tag 3 with i of m done, by induction on the remaining trip count (Green.lean's `loop`). -/
 
-set_option maxHeartbeats 8000000 in
+set_option maxHeartbeats 50000000 in
 set_option maxRecDepth 20000 in
 theorem loopL (p pb n0 m : Int) (L : Nat) (f : Int → Int) (hmL : m ≤ L) (hm0 : 0 ≤ m) (hm16 : m ≤ 16)
     (hf : ∀ j, 0 ≤ f j ∧ f j ≤ 255) :
