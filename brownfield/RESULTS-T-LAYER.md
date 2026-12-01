@@ -1,0 +1,37 @@
+# O111 item 2: T emits the fixed-width layer — scored at its close (PREDICTIONS-T-LAYER TL1–TL5, TL7)
+
+Scored 2026-11-30 by the 112th vir head on local branch `brownfield-layer`. The predictions (176754a) were committed before any
+change to T. The writer is also the builder. **A non-author read is OWED** before any of this leaves the local branch.
+
+## Order of the record
+1. **b654254**: master bba9714 (the layer) merged in.
+2. **176754a**: PREDICTIONS-T-LAYER. Its "base" section records bf-026's EXIT=1 (one missing `Op.m` case in TemporalRun's
+   `ft_subst`), read before the commit, and declares the repair.
+3. **103f703**: the repair, built by **bf-027**: saltbuild EXIT=0, 0 errors, 0 `sorryAx` (fa21dbf).
+4. **3feedc5**: T's layer mode, the probes, the driver and the generated files.
+5. **bf-028** builds `Brownfield.TLLift`.
+
+## Scores
+| id | measured | verdict |
+|---|---|---|
+| TL1 | `probes/int/probe_layer.py`: u32_add, trunc8, shl32, udiv32 and and64 are all ACCEPTED in layer mode (5 of 5). | **HOLDS** |
+| TL2 | The probe driver reads **0 DISAGREE of 50 runs over 10 probes**. Native is built with ASan + UBSan (`-fno-sanitize-recover=undefined`), and every T fault sits where native reports UB (s32_ovf at INT32_MAX; shl32 at k = 32 and 33; udiv32 at b = 0) or an ASan READ (copy_len at n = −1). `tools/diff/run_diff.py --layer --asan` reads **400 of 400** for each plant: sum_copy (0 faults), plant_R1 (88) and plant_R2 (75), each by the same access. | **HOLDS** |
+| TL3 | s32_ovf's T fault set over its five inputs is exactly {INT32_MAX} (`chk addNsw 32`), and every other input answers a + 1. | **HOLDS** |
+| TL4 | bf-028: saltbuild EXIT=0, 0 errors in either order, 0 `sorryAx`. For all 8 `TL_*.lean`, `tl_frag_*` and `tl_lift_*` hold by `rfl`, and `tl_s1_*` by Lift.lean's one-line `simp`. Each `tl_s1_*` reads `[propext]`. | **HOLDS** |
+| TL5 | 1 bf build after the repair (bf-028), against ≤ 12. | **HOLDS** |
+| TL7 | `git diff --name-status fd975f4..3feedc5 -- brownfield/Brownfield/`: 9 files added, and 1 modified, `TemporalRun.lean` (+4 lines: the declared case and its comment). | **HOLDS** |
+
+**Six of six HOLD.** TL6 was removed before the file's commit, and it is never scored.
+
+## Instrument checks
+- **The driver can fail.** A mutant of T (`ult` read as `slt`) makes it read 3 DISAGREE on `ucmp`.
+- **D8: the default mode is unchanged.**
+  - T's selftest reads 0 arms failed.
+  - The default-mode Lean of the three plants is byte-identical to T-at-fd975f4's.
+  - `run_diff --asan` in default mode still reads 400 of 400 on each plant.
+
+## What this does NOT claim
+- No green, temporal or refutation theorem over the `TL_*` terms. TL4 is S1 acceptance only, as Lift.lean was for the spike.
+- The probes are small. The integer constructs still REJECTED in layer mode are named: `exact`; `nsw`/`nuw` on `shl`; cast flags;
+  `trunc` to i1; `and`/`or`/`xor`/`icmp` on i1; widths outside {8, 16, 32, 64}.
+- Item 4 (the first open-source function) is not reached.
