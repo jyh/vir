@@ -492,3 +492,8 @@ each log), not copied from the sections.
   within the three; `compile_x86_noarith` reads `[propext, Classical.choice, Quot.sound]`. Its control `ml-audit-control-022`
   fires (sorryAx; Lean.trustCompiler), and `axiom_gate` reads the triple OK at src `4ae26b2739c890bb` (re-run after the logs'
   redaction).
+
+## NOTE (2026-11-30, the 112th head): the SUMMARY's attribution, corrected by RESULTS-18 (the text above is not edited)
+The SUMMARY's builds line reads "S3 reads 42–44 and compiler/ (S1 + S2) 9–11", and it names only ml-011 and ml-012 as ambiguous.
+`harness/mi_counts.py` (RESULTS-18, MI3) finds that ml-007 to ml-010 (compiler/logs) were added by the same commit, 99b3df8, which
+touches s3's Lean too. At bba9714 the ranges are S1+S2 **5 to 11** and S3 **46 to 52**. MI3 reads the same under both.
