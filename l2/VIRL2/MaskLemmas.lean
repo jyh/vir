@@ -132,6 +132,7 @@ theorem weakA₂ : ∀ {Γ a τ} (Γ' : Ctx S₂), HasTypeA₂ Γ a τ → HasTy
   | _, _, _, _, .int => .int
   | _, _, _, _, .bool => .bool
   | _, _, _, _, .unit => .unit
+  | _, _, _, _, .bits => .bits
   | _, _, _, Γ', .prim h => .prim (weakL₂ Γ' h)
   | _, _, _, Γ', .lam h₁ h₂ hΔ hl h => .lam h₁ h₂ (mask_empty_pad Γ'.length hΔ) (by simp [hl]; omega) (weak₂ Γ' h)
   | _, _, _, Γ', .fix h₁ h₂ hΔ hl h => .fix h₁ h₂ (mask_empty_pad Γ'.length hΔ) (by simp [hl]; omega) (weak₂ Γ' h)
@@ -162,6 +163,7 @@ theorem weak₂ : ∀ {Γ Δ e τ} (Γ' : Ctx S₂), HasType₂ Γ Δ e τ →
       have hl : _ < _ := (List.getElem?_eq_some_iff.1 hΓ).1
       rw [List.getElem?_append_left hl]; exact hΓ) (get_pad hΔ)
       (by rw [set_pad hΔ]; exact weak₂ Γ' h)
+  | _, _, _, _, Γ', .mop ha h => .mop (weakL₂ Γ' ha) (weak₂ Γ' h)
   | _, _, _, _, Γ', .app hΔ h₁ h₂ => .app (mask_empty_pad _ hΔ) (weakA₂ Γ' h₁) (weakA₂ Γ' h₂)
   | _, _, _, _, Γ', .ite h h₁ h₂ => .ite (weakA₂ Γ' h) (weak₂ Γ' h₁) (weak₂ Γ' h₂)
   | _, _, _, _, Γ', .case h h₁ h₂ => .case (weakA₂ Γ' h) (weak₂ Γ' h₁) (weak₂ Γ' h₂)

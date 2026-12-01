@@ -16,6 +16,7 @@ def storeFree : WCode → Bool
   | .app _ _ => true
   | .ite _ c₁ c₂ => storeFree c₁ && storeFree c₂
   | .case _ _ _ c₁ c₂ => storeFree c₁ && storeFree c₂
+  | .mop _ _ k => storeFree k
 
 /-- The decider's predicate (OBJECT-NOCHECK-ENTRY NE-D): main and every table body are store-free. -/
 def ReadOnlyW (tbl : Table) (main : WCode) : Bool := storeFree main && tbl.all fun e => storeFree e.2
@@ -69,6 +70,11 @@ theorem sf_step {tbl : Table} (ht : ∀ e ∈ tbl, storeFree e.2 = true) {s s' :
       simp only [stepW] at h
       split at h <;> (try split at h) <;> (try split at h) <;> (try simp only [Option.some.injEq, reduceCtorEq] at h) <;>
         (try subst h) <;> first | exact ⟨trivial, rfl⟩ | exact ⟨⟨hc.1, hk⟩, rfl⟩ | exact ⟨⟨hc.2, hk⟩, rfl⟩ | simp at h
+    | mop q os c =>
+      simp only [storeFree] at hc
+      simp only [stepW] at h
+      split at h <;> (try split at h) <;> (try split at h) <;> (try simp only [Option.some.injEq, reduceCtorEq] at h) <;>
+        (try subst h) <;> first | exact ⟨trivial, rfl⟩ | exact ⟨⟨hc, hk⟩, rfl⟩ | simp at h
 
 /-- **readOnly_mem.** A run of a read-only word program never changes word memory. -/
 theorem readOnly_mem {tbl : Table} {main : WCode} (hro : ReadOnlyW tbl main = true) {ρ : List W} {m : WMem} :

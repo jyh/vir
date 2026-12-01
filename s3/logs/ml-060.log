@@ -1,0 +1,3 @@
+logged-build: mode=build project=s3 root=2898cea3e44a targets=S3 (default) src=65e727f999c1775f srcfiles=282 start=1796085981960
+saltqueue: ticket P1 seat=root pid=64729
+Terminated: 15

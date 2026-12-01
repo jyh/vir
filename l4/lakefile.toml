@@ -11,7 +11,10 @@ rev = "v4.32.0-rc1"
 
 [[require]]
 name = "l3"
-path = "../l3"
+# ERRATA-MODINT E1: was `path = "../l3"`; pinned to the pre-layer sha, so this project builds the sources it built before.
+git = "https://github.com/jyh/vir"
+rev = "859bce8bf202e4cff3c77cf103d21f443955cb04"
+subDir = "l3"
 
 [[lean_lib]]
 name = "VIRL4"

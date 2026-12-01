@@ -16,10 +16,11 @@ open VIRL1
 theorem Store.union_empty (σ : Store) : σ ⊎ Store.empty = σ := by
   simp [Store.empty, Store.union, Finmap.union_empty]
 
-/-- `{P} e {v. Q}` up to INDEX faults (errata L2-E1, L2-E2). -/
+/-- `{P} e {v. Q}` up to INDEX faults (errata L2-E1, L2-E2) and, since the fixed-width layer, ARITHMETIC faults (OBJECT-MODINT
+  §4 M2: a layer operator at its stated condition). A program with no layer operator never reaches an arithmetic fault. -/
 def TripleIF (P : Assn) (e : Tm₂) (Q : Atom₂ → Assn) : Prop :=
   ∀ σ σf, P σ → Store.Disj σ σf → Store.WF (σ ⊎ σf) →
-    (∀ c, Steps₂ (e, σ ⊎ σf) c → ¬ (Faults c ∧ ¬ IndexFault c)) ∧
+    (∀ c, Steps₂ (e, σ ⊎ σf) c → ¬ (Faults c ∧ ¬ IndexFault c ∧ ¬ ArithFault c)) ∧
     (∀ a σ', Steps₂ (e, σ ⊎ σf) (.ret a, σ') →
       ∃ v σq, a.eval = some v ∧ Store.Disj σq σf ∧ σ' = σq ⊎ σf ∧ Store.WF σ' ∧ Q v σq)
 
@@ -52,11 +53,12 @@ theorem rt_triple {Ω : List Int} {e : Tm₂} {τ : Ty₂} (ht : RT [] [] Ω e �
   · obtain ⟨Ω', σq', ht', ho', -, hσ', hwf'⟩ := steps_rt hc ht ho hd hwf rfl
     dsimp only at ht' hσ'
     subst hσ'
-    rintro ⟨⟨hnt, hns⟩, hnif⟩
-    rcases progress_rt ht' hwf' (fun p hp => ho'.live hp σf) with h | ⟨c', hs⟩ | h
+    rintro ⟨⟨hnt, hns⟩, hnif, hnaf⟩
+    rcases progress_rt ht' hwf' (fun p hp => ho'.live hp σf) with h | ⟨c', hs⟩ | h | h
     · exact hnt h
     · exact hns c' hs
     · exact hnif h
+    · exact hnaf h
   · obtain ⟨Ω', σq', ht', ho', hd', hσ', hwf'⟩ := steps_rt hc ht ho hd hwf rfl
     dsimp only at ht' hσ'
     subst hσ'

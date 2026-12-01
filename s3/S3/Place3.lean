@@ -66,6 +66,15 @@ theorem ldChk_er (hk : C.chk = C'.chk) (off : Nat) : (ldChk C off).map AI.er = (
   simp only [ldChk, hk]; split <;> simp [ld]
 theorem stChk_er (hk : C.chk = C'.chk) (off : Nat) : (stChk C off).map AI.er = (stChk C' off).map AI.er := by
   simp only [stChk, hk]; split <;> simp [ld, st]
+theorem evalArgs_er (t : Nat) (os : List WOpd) : (evalArgs C t os).map AI.er = (evalArgs C' t os).map AI.er := by
+  simp only [evalArgs]; exact evalTo_er trivial t _
+/-- The layer operator's code differs between contexts only in its FAULT targets, which `er` erases. -/
+theorem mopCode_er (q : VIRL2.MOp) : (mopCode C q).map AI.er = (mopCode C' q).map AI.er := by
+  cases q
+  case chk o w =>
+    by_cases hw : w.n < 64 <;> cases o <;>
+      simp [mopCode, chkCode, shGuard, divPre, nswCode, sdivPre, sdivGuard, nuwFit, zx, sx, ldDC, ldAC, movr, ld, movi, hw]
+  all_goals rfl
 theorem gen_er (hf : C.fix = C'.fix) (ht : C.tblLen = C'.tblLen) (hk : C.chk = C'.chk) :
     ∀ (c : WCode) (pc pc' : W), (gen C pc c).map AI.er = (gen C' pc' c).map AI.er
   | .ret o, pc, pc' => by
@@ -103,6 +112,10 @@ theorem gen_er (hf : C.fix = C'.fix) (ht : C.tblLen = C'.tblLen) (hk : C.chk = C
       repeat' (first | (refine congrArg₂ (· ++ ·) ?_ ?_) | exact gen_er hf ht hk _ _ _ | exact evalTo_er trivial _ _ | exact ldChk_er hk _ | exact stChk_er hk _ |
         exact prependLoop_er _ _ | exact prependBuf_er _ _ | (rw [ht]; exact dispatch_er hf _ _ _ _ _) |
         (simp [stackRoom, envRoom, ld, st, movi]; done))
+  | .mop q os k, pc, pc' => by
+      simp only [gen, mopPre, List.map_append, List.append_assoc]
+      repeat' (first | (refine congrArg₂ (· ++ ·) ?_ ?_) | exact gen_er hf ht hk _ _ _ | exact evalArgs_er _ _ |
+        exact mopCode_er _ | (simp [stackRoom, envRoom, ld, st, movi]; done))
 
 /-- **gsz_congr.** Code size depends on the context only through `ilen`, the fix flags and the table length. -/
 theorem gsz_congr (hi : C.ilen = C'.ilen) (hf : C.fix = C'.fix) (ht : C.tblLen = C'.tblLen) (hk : C.chk = C'.chk) (c : WCode) : gsz C c = gsz C' c := by

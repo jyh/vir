@@ -9,6 +9,7 @@
 import VIRL2.OwnAll
 import VIRL2.Progress
 import VIRL2.RTSubst
+import VIRL2.ModIntFacts
 
 namespace VIRL2
 open VIRL1
@@ -160,6 +161,16 @@ theorem pres_rt : ∀ {c c' : Config}, Step₂ c c' → ∀ {Ω τ σq σf}, RT 
       obtain ⟨u, -, hu⟩ := hop
       cases hu
       exact ⟨Ω, σq, RT.substV (Γ₁ := []) (Δ₁ := []) rfl ht (.inl .int), hown, hd, rfl, hwf⟩
+    | @mop _ _ _ q _ _ _ ha ht =>
+      obtain ⟨cs, hcs, -⟩ := evalL_total₂ _ ha
+      rw [hcs] at hvs; cases hvs
+      simp only [opStep, Option.map_eq_some_iff, Prod.mk.injEq] at hop
+      obtain ⟨c, hc, rfl, rfl⟩ := hop
+      rw [constsOf_map, Option.bind_some] at hc
+      have hct := MOp.apply_ty hc
+      have hne : Const.ty c ≠ BTy.cap := by rw [hct]; cases q <;> simp [MOp.res]
+      have hty : HasTypeA₂ [] (.const c) (.base q.res) := by rw [← hct]; exact const_typed hne
+      exact ⟨Ω, σq, RT.substV (Γ₁ := []) (Δ₁ := []) rfl ht (.inl hty), hown, hd, rfl, hwf⟩
     | store hΓ _ _ _ _ => simp at hΓ
     | storeC hp h₁ h₂ ht =>
       obtain ⟨w₁, hw₁, hv₁, ht₁⟩ := eval_total₂ _ h₁

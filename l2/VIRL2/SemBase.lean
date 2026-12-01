@@ -14,6 +14,7 @@ theorem atom_noCap : ∀ {Γ a τ}, HasTypeA₂ Γ a τ → hasCap τ = false
   | _, _, _, .int => rfl
   | _, _, _, .bool => rfl
   | _, _, _, .unit => rfl
+  | _, _, _, .bits => by simp [hasCap]
   | _, _, _, .prim (p := p) _ => by cases p <;> rfl
   | _, _, _, .lam h₁ h₂ _ _ _ => by simp [hasCap, h₁, h₂]
   | _, _, _, .fix h₁ h₂ _ _ _ => by simp [hasCap, h₁, h₂]
@@ -30,11 +31,12 @@ theorem const_typed {Γ : Ctx S₂} {c : Const} (hc : Const.ty c ≠ BTy.cap) : 
   | bool => exact .bool
   | unit => exact .unit
   | cap => exact absurd rfl hc
+  | bits => exact .bits
 
 theorem canon_base₂ {v : Atom₂} {b} (hv : v.IsValue) (h : HasTypeA₂ [] v (.base b)) :
     ∃ c, v = .const c ∧ Const.ty c = b ∧ b ≠ BTy.cap := by
   cases v <;> simp [Atom.IsValue] at hv <;> cases h
-  all_goals first | exact ⟨_, rfl, rfl, by decide⟩ | (rename_i h; simp at h)
+  all_goals first | exact ⟨_, rfl, rfl, by decide⟩ | exact ⟨_, rfl, rfl, fun h => by cases h⟩ | (rename_i h; simp at h)
 
 theorem canon_arr₂ {v : Atom₂} {τ₁ τ₂} (hv : v.IsValue) (h : HasTypeA₂ [] v (.arr τ₁ τ₂)) :
     (∃ e Δ, v = .lam τ₁ e ∧ Mask.empty Δ ∧ HasType₂ [τ₁] Δ e τ₂) ∨
@@ -58,6 +60,7 @@ theorem eval_total₂ : ∀ (a : Atom₂) {τ}, HasTypeA₂ [] a τ → ∃ v, a
   | .const _, _, .int => ⟨_, rfl, trivial, .int⟩
   | .const _, _, .bool => ⟨_, rfl, trivial, .bool⟩
   | .const _, _, .unit => ⟨_, rfl, trivial, .unit⟩
+  | .const _, _, .bits => ⟨_, rfl, trivial, .bits⟩
   | .prim p as, _, .prim h => by
       obtain ⟨cs, hcs, hty⟩ := evalL_total₂ as h
       obtain ⟨c, hc, hct⟩ := lawful.pTotal p cs hty

@@ -111,12 +111,15 @@
    "configFile": "lakefile.toml"
   },
   {
-   "type": "path",
+   "url": "https://github.com/jyh/vir",
+   "type": "git",
+   "subDir": "l3",
    "scope": "",
+   "rev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "name": "l3",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "inherited": false,
-   "dir": "../l3",
    "configFile": "lakefile.toml"
   },
   {
@@ -125,7 +128,7 @@
    "name": "l2",
    "manifestFile": "lake-manifest.json",
    "inherited": true,
-   "dir": "../l3/../l2",
+   "dir": ".lake/packages/l3/l3/../l2",
    "configFile": "lakefile.toml"
   },
   {
@@ -134,7 +137,7 @@
    "name": "l1",
    "manifestFile": "lake-manifest.json",
    "inherited": true,
-   "dir": "../l3/../l2/../l1",
+   "dir": ".lake/packages/l3/l3/../l2/../l1",
    "configFile": "lakefile.toml"
   }
  ],

@@ -331,10 +331,24 @@ theorem ARelL.eval : ∀ {vs os as}, ARelL 0 vs os as → Good vs →
 end
 
 /-! ## The store operations agree. -/
+theorem constsOf_eq_some : ∀ {vs : List Atom₂} {cs : List VIRL2.Const}, VIRL1.constsOf vs = some cs → vs = cs.map Atom.const
+  | [], _, h => by simp [VIRL1.constsOf] at h; subst h; rfl
+  | .const c :: vs, cs, h => by
+    simp only [VIRL1.constsOf, Option.map_eq_some_iff] at h
+    obtain ⟨cs', h', rfl⟩ := h
+    simp [constsOf_eq_some h']
+  | .var _ :: _, _, h | .prim _ _ :: _, _, h | .lam _ _ :: _, _, h | .fix _ _ _ :: _, _, h | .pair _ _ :: _, _, h
+  | .fst _ :: _, _, h | .snd _ :: _, _, h | .inl _ _ :: _, _, h | .inr _ _ :: _, _, h => by simp [VIRL1.constsOf] at h
+
 theorem opStep_consts {o : VIRL2.Op} {vs : List Atom₂} {σ r} (h : opStep o vs σ = some r) :
     ∃ cs : List VIRL2.Const, vs = cs.map Atom.const := by
   unfold opStep at h
-  split at h <;> first | exact ⟨[_], rfl⟩ | exact ⟨[_, _], rfl⟩ | exact ⟨[_, _, _], rfl⟩ | simp at h
+  split at h <;> first
+    | exact ⟨[_], rfl⟩ | exact ⟨[_, _], rfl⟩ | exact ⟨[_, _, _], rfl⟩
+    | (simp at h; done)
+    | (obtain ⟨c, hc, -⟩ := Option.map_eq_some_iff.1 h
+       obtain ⟨cs, hcs, -⟩ := Option.bind_eq_some_iff.1 hc
+       exact ⟨cs, constsOf_eq_some hcs⟩)
 
 theorem opStep_res {o : VIRL2.Op} {vs : List Atom₂} {σ a σ'} (h : opStep o vs σ = some (a, σ')) :
     ∃ c, a = .const c := by

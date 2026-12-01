@@ -260,3 +260,536 @@ caller values, `EnvRel`, `Layout`, `MemRel`, table < 2⁶⁴), and S3's (layout 
   theorem, because x86lean's `Instr` carries the displacement already sign-extended to 64 bits (X86/Syntax.lean:55); it is an
   ENCODING fact that S4 (bytes) owes, and this Bool does not claim it; (c) the main text's dispatch-chain clause is subsumed by
   `tbl.length < 2⁶⁴` and the code-size bound (Place3). The main text is not edited; this addendum records the change.
+
+## ADDENDUM 17 (2026-11-30, the 107th head, before any S3 layer file): the fixed-width layer's S3 lowering (OBJECT-MODINT §5)
+Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE any S3 file has a `mop` case. ml-018 measured that
+`s3/` does not build against that compiler: Lower3 (3 matches) and ReadOnly (2) lack the case, and nothing downstream was reached.
+- **Shape.** `gen C pc (.mop q os k)` follows `.load`:
+  - evaluate operand i into BUF slot i (`evalTo C i oᵢ`, at most two operands);
+  - run the operator's code, which reads the slots into `rax`/`rcx`, leaves the answer in `rdx`, and jumps to `C.fault` at its
+    §3 condition;
+  - push `rdx` with `.load`'s tail (`envRoom C 1`, `lea r12`, `st r12 0 rdx`);
+  - then `gen` k.
+  No new register, status word or exit is introduced.
+- **The two re-normalisations (§5, as written).** A `bits w` value is held zero-extended.
+  - `zx w` is the and-mask: `movi rcx (2^w − 1); and rdx, rcx`. The mask is a full 64-bit immediate, so w = 32 needs no special
+    case (an imm32 `and` would sign-extend 2³² − 1 to all ones).
+  - `sx w r` is `shl r, 64 − w; sar r, 64 − w`.
+  - At w = 64 both are empty.
+- **Per class** (the operand values are the zero-extended words; every form is a 64-bit register form):
+  - `bin add/sub/and/or/xor`: `ld rdx s0; ld rcx s1; OP q rdx, rcx`, then `zx w`. `mul`: `imul q rdx, rcx`, then `zx w`.
+  - `un neg/not`: `ld rdx s0; OP q rdx`, then `zx w`.
+  - `cmp eq/ult/ule`: `movi rdx 0; ld rax s0; ld rcx s1; cmp q rax, rcx; setcc (e/b/be) dl`. `slt/sle`: the same after
+    `sx w rax; sx w rcx`, with `setcc (l/le)`.
+  - `zext p`: `ld rdx s0` (the word is already the answer). `trunc p`: `ld rdx s0`, then `zx lo`. `sext p`: `ld rdx s0`, then
+    `sx lo rdx`, then `zx hi`.
+  - `ofInt w`: `ld rdx s0`, then `zx w`. `toIntS w`: `ld rdx s0`, then `sx w rdx`. `toIntU v`: `ld rdx s0`.
+  - `chk shl/lshr/ashr`: `ld rdx s0; ld rcx s1; cmp q rcx, w; jae FAULT`. For ashr add `sx w rdx`. Then `shl/shr/sar q rdx, cl`,
+    then `zx w`. The amount is checked below w ≤ 64 first, so the machine's count mask never acts.
+  - `udiv/urem`: `ld rax s0; ld rcx s1; test q rcx, rcx; jz FAULT; movi rdx 0; div q rcx`. The quotient is moved to rdx
+    (`mov q rdx, rax`) for udiv; the remainder is already in rdx for urem.
+  - `sdiv/srem`: `sx w rax; sx w rcx; test; jz FAULT`. Then INT_MIN_w / −1: `cmp q rcx, −1; jne +; movi rdx (INT_MIN_w as 64
+    bits); cmp q rax, rdx; je FAULT`. Then `cqo; idiv q rcx`, the answer to rdx, then `zx w`. At w = 64 the guard is what stops
+    the machine's `#DE`; at w < 64 it implements §3's fault, which the 64-bit `idiv` alone would not take.
+  - `nsw` at w < 64: `sx w` on both operands; the 64-bit op cannot overflow at w ≤ 32 (a product of two 32-bit signed values
+    stays within ±2⁶²); then the fit test `mov q rax, rdx; sx w rax; cmp q rax, rdx; jne FAULT`; then `zx w`. At w = 64: the op,
+    then `jo FAULT`.
+  - `nuw` add/mul at w < 64: the op on the zero-extended words; then `mov q rax, rdx; shr q rax, w; test q rax, rax; jnz FAULT`.
+    At w = 64: add then `jb FAULT`; mul as `mov q rax, rdx; mul q rcx; jo FAULT; mov q rdx, rax`. `subNuw`: `cmp q rdx, rcx;
+    jb FAULT` before the sub, at every width.
+- **The x86 forms, all 64-bit:**
+  - mov r,m · m,r · r,r · r,imm;
+  - add/sub/and/or/xor r,r · cmp r,r · cmp r,imm · test r,r;
+  - imul r,r · neg r · not r;
+  - shl/shr/sar r,imm · r,cl;
+  - setcc r8;
+  - jcc rel32 (o, b, ae, e, ne, z, nz);
+  - mul r · div r · idiv r;
+  - cqo.
+  - No 8-, 16- or 32-bit form is used, so §5's per-operator record of narrow forms is EMPTY. Every row is in x86lean's K
+    roster at s3's pin (`p1/roster.tsv`, by mnemonic, shape and width; my reading). Whether each row is in the DIFFERENTIALLY
+    TESTED set is x86lean's instrument to say (`scripts/claimed_forms.py` over its built diff binary), and it is asked of its
+    seat.
+  - **DEFAULT** while that answer is out: build on this list. Any form reported untested is declared OUT and replaced before
+    its class is built, never emulated in silence.
+- **Representation lemmas**, each GENERIC in w (w ≤ 64), never per width:
+  - `zx w (rep a OP rep b) = rep (a OP b)` for add, sub, mul, and, or, xor, neg and not;
+  - `sx w (rep a)` is `a.toInt` as a 64-bit word;
+  - the compare, shift, division and fit-test equivalences on those words.
+  - `bv_decide` is not used: the spike's finding stands (row 499); its SAT path rests on a native axiom.
+- **Staged by class.** `Fragment3.ok` gains `MOp.s3ok q` over every `mop` in the code. A class is accepted only once its
+  simulation case is proved. So `s3_refines` never claims a class whose case is open, and each class lands red-first on a
+  mutant of its own sequence. Until the first class lands, `s3ok` is false everywhere, and every `mop` case in S3's functions is
+  total and claims nothing.
+- **What would show this wrong:** a form outside the roster, or a narrow form; a lemma stated for one width only where the
+  generic one exists; an S3 theorem that covers a class whose case is not proved; `bv_decide` in a scored file.
+
+### 17a (the same day, appended after its ask was answered and the staging was built; the text above is not edited)
+- **The forms, answered by x86lean's own instrument** (its seat, bus @117,160,514): all 39 forms are TESTED at `6f85116`.
+  - The method: `claimed_forms.py` over the built diff binary (504 of 525 rows). Then each vector's BYTES were classified, so
+    every form has a 64-bit witness id, and each witness exists byte-identically at the pin.
+  - No form is OUT.
+- **A LIMIT, which predates the layer:** the roster has no register column.
+  - The integer vectors name only rax, rcx, rdx, rbx and rsp. So S3's `r12`–`r14` operands, a `setcc` into a register other than
+    al, and a backward `jcc rel32` were never run differentially. S3's jumps to FAULT are backward, because FAULT is placed
+    before main.
+  - This holds of S3's existing code too, so it is S3's limit, not the layer's. x86lean's seat is adding those vectors (its D413).
+- **The staging, as built:**
+  - `s3ok q` is false for every class.
+  - An unaccepted class's BUF demand (`needMop`) is 2⁶¹ words, which no layout satisfying `Lay3.Ok.buf_nowrap` can hold.
+  - So the roots' BUF premise refuses every layer program, and `sim_step`'s `mop` case closes by that contradiction.
+  - `mop_refused` (s3/S3/Need3.lean) states it as a theorem.
+  - No root's statement text changed: the device is in the definitions of `needW` and `StepOk`.
+  - A class becomes `s3ok` in the same commit that proves its simulation case, red first on a mutant of its own sequence.
+
+## ADDENDUM 18 (2026-11-30, the 108th head, before any `mop` simulation proof): the first classes, `bin` and `un`
+- **The operands are ANY words.** S2 reads an operand word at `bits w` by `setWidth w` (`decW`), and nothing in S2's step says
+  the word is zero-extended. So the simulation cites the representation lemmas in their GENERAL form, still generic in w ≤ 64:
+  for any words x and y, `zx w (x OP y) = rep (x[w] OP y[w])`, where `x[w]` is `x.setWidth w` (ModRep `zx_bin`, `zx_un`).
+  Add. 17's forms on `rep a` and `rep b` are the special case, and they stay.
+- **Where the operands go (a code change, stated).** `evalArgs C t os` becomes `evalTo C t (catOf os)`. `catOf` nests the
+  operands as `cat`s ending in `imm []`.
+  - So operand i+1 goes at slot t plus the widths before it, as `cat` places its second part, and S2's `evalWL ρ os` is
+    `evalW ρ (catOf os)`. The operand run is then `evalTo_run`'s, with no new proof.
+  - When every operand is one word, the instructions are exactly Add. 17's (operand i at slot i).
+  - Otherwise Add. 17's code would have written a two-word first operand's second word under the second operand. S2 reads the
+    concatenation, so the new form is right for every shape, and it refuses none.
+  - An accepted class's `needMop` is `max |q.args| (need (catOf os))`.
+- **One simulation, with a contract per class.** `sim_mop` proves the step once, for every class, from `OpSim C p q`:
+  - from any state whose BUF slots 0… hold words xs that `decWL q.args` reads as cs, the operator's code reaches its end with
+    `encW r` in rdx when `q.apply cs = some r`, or reaches `C.fault` when it is `none`;
+  - memory is untouched, and registers other than rax, rcx and rdx are kept.
+  - Then `.load`'s push tail, as in `sim_load`. A class is accepted (`s3ok`) only with its `OpSim` proved.
+- **The first classes:** `bin` (add, sub, mul, and, or, xor) and `un` (neg, not), at every width, by the general lemmas.
+  - The x86 step equations they add: xor r,r; imul r,r into rdx; neg r; not r. Each is x86lean's own (`step_xor_reg_reg`,
+    `step_imulr`, `step_neg_reg`, `step_not_reg`), cited, never re-proved.
+  - `mop_refused` is restated for the classes not yet accepted (`s3ok q = false`).
+- **The mutant, predicted before it is built.** `s3/mutants/Lower3-nozx.lean` is Lower3.lean with ONE change: `zx w` is dropped
+  from the `bin` and `un` sequences. It is swapped in for one logged build, then Lower3.lean is restored from git and the tree
+  rebuilt green.
+  - PREDICTED: red at `opSim_bin` and at `opSim_un` (the rdx equation, false at w < 64), and at no other declaration.
+- **What would show this wrong:** a class `s3ok` without its `OpSim`; a `sim_mop` premise about operand shape that S2 does not
+  supply; the mutant green, or red anywhere but the two predicted places; a lemma stated only for zero-extended operands where
+  S2 supplies any word.
+
+### 18a (the same day, appended after the mutant ran; the text above is not edited)
+- **The mutant's declarations were as predicted; its location inside them was NOT.** `ml-mutant-nozx` (EXIT=1) is red at
+  `opSim_bin` and `opSim_un` and nowhere else (4 errors, all in SimMop; nothing downstream of it was built). But each proof failed
+  first where it READS the sequence (the code-shape step, then the end address), not at the rdx equation the parenthesis named.
+  A failure there would also fire on a harmless rewrite of the sequence, so it shows only that the proof is tied to the code.
+- **So a second stage, in the S2 precedent's form:** `mutants/SimMop-nozx-thm.lean` re-reads both proofs against the mutant
+  sequence, so the build reaches the one claim left. `ml-mutant-nozx-thm` (EXIT=1) has exactly 2 errors, the rdx `rfl` in each,
+  with the goals `binW o x y = encW (.bits w (o.ap …))` and `unW o x = encW (.bits w (o.ap …))`. That stage's prediction was
+  written before its build, and it held. Under the mutant the claim is false at w < 64, not merely unproved.
+- **For the classes still to come:** predict the mutant's first failing STEP inside the declaration, not only the declaration.
+
+## ADDENDUM 19 (2026-11-30, the 108th head, before any `trunc` or `ofInt` proof): the one-operand classes that need no premise
+- **One lemma for every one-operand class whose code is `ld rdx s0` followed by a tail.**
+  - `TailRun C p tl f` says that from ANY state, `tl` maps rdx to `f rdx`, leaves memory untouched, and keeps every register but
+    rax, rcx and rdx.
+  - `opSim_ld1` proves `OpSim` for a class q from four facts: `q.args = [b]`; `mopCode C q = ld rdx s0 :: tl`;
+    `TailRun C p tl f`; and, for every word x that `decW b` reads as c, `q.apply [c] = some r` with `encW r = f x`.
+- **`trunc p`** has tail `zx lo` and f = `zxW lo`. The lemma is `zx_trunc`: `zxW lo x = rep ((x[hi])[lo])`, because lo ≤ hi.
+- **`ofInt w`** has tail `zx w` and f = `zxW w`. The lemma is `zx_ofInt`: `zxW w x = rep (ofInt w (toInt x))`. Its proof is
+  `ofInt n z = (ofInt 64 z)[n]` for n ≤ 64, by core's `Int.emod_emod_of_dvd` and `Int.toNat_emod`.
+- Both are right on ANY operand word, so they need no premise. Both become `s3ok` in the same commit as their proofs.
+- **The mutant, predicted before it is built.** `mutants/Lower3-nozx2.lean` drops `zx` from the `trunc` and `ofInt` sequences.
+  - Stage 1 is the mutant alone. PREDICTED: red at `opSim_trunc` and `opSim_ofInt` and nowhere else. The first failing step is
+    the code-shape argument (`mopCode … = ld … :: zx …` by `rfl`).
+  - Stage 2 is `mutants/SimMop-nozx2-thm.lean`, which re-reads both against the mutant (empty tail, f = id). PREDICTED: red at
+    the same two declarations and nowhere else, at the value equation `encW r = x`, which is false at w < 64.
+- **Not here: the classes Add. 17 sequences correctly ONLY on zero-extended words.** Those are `zext`, `toIntU`, `cmp`
+  eq/ult/ule, the shift amount and `lshr`, `udiv`/`urem`, and `nuw`.
+  - The default for them is that the representation invariant (each `bits w` operand word is `encW` of its value) becomes a
+    `StepSem` conjunct, discharged from S2's `SRel` in `stepSem_of_srel`.
+  - Its own addendum comes before the first of them.
+  - `sext` and `toIntS` need `sx` (shl/sar) and come after this.
+
+### 19a (the same day, after ml-028 built the classes green and BEFORE the mutant's build; the text above is not edited)
+- **A refinement of stage 1's predicted STEP, from how `opSim_ld1 rfl rfl (tailRun_zx …)` elaborates.** The tail `tl` is
+  implicit, and the code-shape `rfl` FILLS it from the mutant's code (the empty tail), so that `rfl` succeeds.
+  - The mismatch then surfaces at the next argument: `tailRun_zx`, a `TailRun … (zx lo)` where `TailRun … []` is expected.
+  - REFINED PREDICTION: stage 1 is red at `opSim_trunc` and `opSim_ofInt` only, each at its `tailRun_zx` argument, not at
+    the `rfl`. If the error is at the `rfl`, Add. 19's wording was right and this refinement was wrong.
+- Stage 2's prediction and the declaration-level prediction are unchanged. `tailRun_nil` (`TailRun C p [] id`, needed by stage
+  2 and later by `zext`/`toIntU`) joins SimMop before the mutant runs.
+
+## ADDENDUM 20 (2026-11-30, the 108th head, before any `sx` proof): `sext` and `toIntS`, by `sx`, on any word
+- **`sx w r` at w < 64** is `shl q r, 64 − w; sar q r, 64 − w`. Each step is x86lean's `step_shift_reg_nonzero`, because the
+  masked count 64 − w is 56, 48 or 32 and never 0. `sar` at q is `sshiftRight` (`sar_q`: `signExt .q` is the identity).
+- **`sxW n x`** is the word `sx` leaves. `sxW_eq` proves, bit by bit for 0 < n ≤ 64, that it equals `(x[n]).signExtend 64`.
+  Core's `signExtend v a` is `ofInt v (toInt a)`, so:
+  - **`toIntS w`** (tail `sx w rdx`): the answer `encW (.int (x[w]).toInt)` is `ofInt 64 (x[w]).toInt`, which is `sxW w x`.
+  - **`sext p`** (tail `sx lo rdx ++ zx hi`): `zxW hi (sxW lo x) = rep ((x[lo]).signExtend hi)`, by `ofInt_setWidth64`.
+  - Both are right on ANY operand word and need no premise. A tail is a composition (`tailRun_append`, f₂ ∘ f₁).
+- **The mutant, predicted before it is built.** `mutants/Lower3-nosx.lean` drops `sx` from the `sext` and `toIntS` sequences
+  (sext keeps its `zx hi`).
+  - Stage 1 PREDICTED: red at `opSim_sext` and `opSim_toIntS` only, each at its tail argument (19a's mechanism).
+  - Stage 2 (`mutants/SimMop-nosx-thm.lean`, tails `zx hi` and `[]`) PREDICTED: red at the same two declarations only, at the
+    value equation, which is false whenever the operand's sign bit at the source width is set.
+
+## ADDENDUM 21 (2026-11-30, the 108th head, before any `zext` or `toIntU` proof): the representation invariant as a premise
+- **The invariant.** `MopCanon q os ρ` says: whenever the operands evaluate to words xs and `decWL q.args` reads them as
+  constants cs, then `cs.map encW = xs`. Each operand word is the encoding of the constant S2 reads it as.
+  - For `int` this holds of every word. For `bits w` it is exactly "the word is zero-extended" (OBJECT-MODINT §5's
+    representation).
+- **Where it lives.**
+  - `StepSem`'s `mop` case becomes `MopCanon` (it was `True`), so `StepOk`'s `mop` case gains it beside the BUF bound.
+  - `OpSim` and `opSim_ld1` take it as a hypothesis. The six accepted classes do not use it.
+  - No root's statement text changes (MI4). The roots already take `StepSem` along the run (`hsem`); only `StepSem`'s
+    definition grows.
+- **Where it is discharged.** In `stepSem_of_srel`'s new `mop` case:
+  - S2's `opdL_sim` gives the operands' outcomes;
+  - `wout_word_enc` (`wout_word` with `encW c = x` added, re-proved in S3 from `wout_int` and VRel's `bits` case; compiler/ is
+    not edited) and `mop_args_enc` carry it to the list;
+  - `evalWL` and `decWL` are functions, so the premise's xs and cs are those.
+- **The classes it opens now:**
+  - `zext p` (tail empty): `rep ((x[lo])[hi]) = x` when x is zero-extended at lo.
+  - `toIntU v` (tail empty): `ofInt 64 (x[w]).toNat = x` when x is zero-extended at w ≤ 32.
+- **The mutant, predicted before it is built.** `mutants/SimMop-nocanon.lean` drops the premise from `opSim_zext`'s use (it
+  states the value equation for every word). The sequence is not mutated: the claim fails without the invariant, not because
+  the code changed.
+  - PREDICTED: red at `opSim_zext` only, at the value equation `encW (.bits hi ((x[lo])[hi])) = x`, which is false whenever
+    x has a bit set at or above lo.
+- **What would show this wrong:** a root whose statement text changed; `stepSem_of_srel`'s `mop` case needing anything S2 does
+  not already give; a premise class accepted without the premise in its proof.
+
+## ADDENDUM 22 (2026-11-30, the 108th head, before any `cmp` proof): the comparisons
+- **The run.** `movi rdx 0; ld rax s0; ld rcx s1`, then (slt/sle only) `sx w rax; sx w rcx`, then `cmp q rax, rcx;
+  setcc cc dl`. `setcc` writes the low byte of an rdx that is zero, so rdx is `boolW` of the condition (`writeView_b_bool`).
+- **The conditions.** These are x86lean's `Cc.eval` on `Flags.sub`: `.e` (`cc_e_sub`, exists), `.l` and `.le` (`cc_l_sub`,
+  `cc_le_sub`, exist), and two new ones from x86lean's `subCF` (`decide (uval a < uval b)`): `.b` (`cc_b_sub`) and `.be`
+  (`cc_be_sub`).
+- **The values** (`cmp_val`, one lemma for all five, by cases):
+  - eq, ult, ule compare the RAW words, so they need the representation invariant: on zero-extended words, `x = y ↔ x[w] =
+    y[w]` and `x.toNat = (x[w]).toNat`.
+  - slt and sle compare the `sx`'d words, right on ANY word: `(sxW w x).toInt = (x[w]).toInt` (core's
+    `toInt_signExtend_of_le`).
+- **The mutant, predicted before it is built.** `mutants/Lower3-cmpunsigned.lean`: `cmpSigned` is false for every comparison,
+  so slt and sle compare unsign-extended words. `opSim_cmp` reads the sequence through `cmpSigned o` and does not depend on its
+  value, so the code-shape steps survive.
+  - PREDICTED: red at `cmp_val` only, in its `slt` case (and its `sle` case, if Lean's bullet recovery reaches it). The eq, ult
+    and ule cases and every other declaration stay green.
+
+## ADDENDUM 23 (2026-11-30, the 109th head, before any `chk` proof): the shifts' amount check, the CL count, and `shl`
+- **The run** (Addendum 17, as built): `ld rdx s0; ld rcx s1; cmp q rcx, w; jae FAULT; shl q rdx, cl; zx w`.
+- **The check as one definition.** `shGuard C w` is `cmp q rcx, imm w; jae FAULT`.
+  - `chkCode`'s three shift arms are restated through it. Each list is equal to the one at 766f987, so no instruction of S3's
+    code changes. Place3's `mopCode_er` unfolds it.
+  - The `chk` proofs go in a new module, s3/S3/SimChk.lean, which imports SimMop. `opSim_of_s3ok` moves there, and Step3
+    imports it.
+- **`shGuard_run`, proved once for the three shifts.** From any state whose rcx is a word y zero-extended at w, after 2 steps:
+  - rip is the instruction after the check when `(y[w]).toNat < w`, and `C.fault` otherwise;
+  - memory and every register are unchanged; only flags and rip move.
+  - The compare reads the RAW word y, so the invariant is used here: `canon_toNat` gives `y.toNat = (y[w]).toNat`.
+  - `.ae` after `cmp` is `cc_ae_sub`, the negation of `cc_b_sub` (x86lean's `subCF`).
+  - The jump needs `canonical C.fault`. `OpSim` does not change. `opSim_shl` takes `canonical C.fault = true` as a hypothesis,
+    and `opSim_of_s3ok` gains it as a parameter. Its one caller, Step3's `mop` case, passes `canon_of_codeAt E E.fault`, as
+    Sim3's load check does.
+  - No root's statement text changes (MI4). The nine accepted proofs are not edited.
+- **The CL count.** x86lean has shift equations for an imm8 count only (`step_shift_reg_zero`/`_nonzero`). It has none for CL.
+  Its `step` reads CL as `(getReg .b rcx).setWidth 8` and is otherwise the imm8 arm (X86/Semantics.lean, the `.shift` case).
+  - S3 states one reduction, `step_shift_cl`: the CL form's step equals the imm8 form's step with that byte as the count. It is
+    proved by unfolding `step`; the shift semantics is not re-proved.
+  - From it, `stepP_shift_cl` gives the register, memory, stopped and rip of one step for each kind, through `shW k`
+    (`<<<`, `>>>`, `sshiftRight`). It is split on a zero masked count, because an amount of 0 is legal here, so both of
+    x86lean's branches are used. In the zero branch the register is written with its own value.
+  - On the not-taken branch y < w ≤ 64, so the count's byte is y and the mod-64 mask never acts (`cl_count`).
+- **The value.** `zx_shl`: `zxW w (x <<< k) = rep ((x[w]) <<< k)`, on ANY word x and any k, bit by bit.
+- **`s3ok` grows one operator at a time.** `.chk .shl _` becomes true in the same commit as its proof. The other twelve `chk`
+  operators stay false, refused by `needMop` as before.
+- **The mutant, predicted before it is built.** `mutants/Lower3-shlja.lean`: `shGuard`'s `jae` becomes `ja`, so an amount equal
+  to w is shifted instead of faulting. No instruction's size changes (a jcc is 6 bytes whatever its condition).
+  - The proofs read the check only through `shGuard`, so no code-shape step sees the condition.
+  - PREDICTED: red at `shGuard_run` only, in a single stage, at its rip equation, where the jump's condition is rewritten by
+    `cc_ae_sub` and the condition is now `.a`. The claim is false there at y = w.
+  - `opSim_shl`, `opSim_of_s3ok` and everything downstream use `shGuard_run` as a black box, so they stay green.
+- **What would show this wrong:** a root whose statement text changed; an emitted list that differs from 766f987's; a CL equation
+  that re-proves x86lean's shift semantics instead of reducing to it; `shl` accepted without the check's fault branch proved.
+
+### 23a (the same day, after `ml-mutant-shlja`; the text above is not edited)
+- **The prediction missed one location.** Addendum 23 predicted red at `shGuard_run` only. The run went red there, at the
+  predicted step (the `cc_ae_sub` rewrite in its rip equation). It also went red at `chkCode_shifts`.
+  - `chkCode_shifts` is the receipt that the restated lists equal 766f987's. It pins the condition `.ae`, so ANY mutant of the
+    check's code reds it.
+  - Its absence from the prediction is the author's miss, not the theorem's.
+- **For the next shift mutants:** a mutant of the shared check reds `chkCode_shifts` too. A mutant of one arm's own code (for
+  example a shift's kind or its `sx`) reds that arm's conjunct of it.
+
+## ADDENDUM 24 (2026-11-30, the 109th head, before any `lshr` proof): one shift run for the three, and `lshr`
+- **`opSim_shift`, generic over the three shifts.** Its parameters:
+  - the shift kind k;
+  - a pre-shift run `pre` on rdx, which keeps every other register (`RdxRun C p pre f`): `[]` with `id`, or `sx w rdx` with
+    `sxW w` (`sx_run` already gives it);
+  - the operator's two facts: `ap` is `none` when the amount is not below w; when it is below w and the first operand is
+    zero-extended, `ap` is some r with `rep r = zxW w (shW k (f x) amount)`.
+  - The run is `ldDC; shGuard; pre; shift k q rdx, cl; zx w`. It is `shl`'s proof made generic.
+  - `opSim_shl` is re-derived from it. Its statement is unchanged, and so is `shGuard_run` (the `shlja` mutant's red location).
+  - `apply_chk` states `chk`'s `apply` on two `bits` constants as `Option.map (.bits w) (o.ap a b)`.
+- **`lshr`** is `pre = []`, k = `shr`. Its value lemma needs the invariant on the FIRST operand as well as on the amount.
+  - `zx_lshr`: `zxW w (x >>> k) = rep ((x[w]) >>> k)` when x is zero-extended at w, by `toNat` (`x >>> k` stays below 2^w).
+  - On a word with a bit set at or above w, `shr` moves it into the low w bits, and `zx` does not remove it.
+- **The mutant, predicted before it is built.** `mutants/SimChk-lshrnocanon.lean`: `opSim_lshr`'s value fact does not use the
+  invariant on the first operand (it closes the equation by `rfl` for EVERY word). The sequence is not mutated.
+  - PREDICTED: red at `opSim_lshr` only, in one stage, at its value equation `rep ((x[w]) >>> b) = zxW w (shW .shr x b)`. That
+    equation is false at w = 8, x = 2^8, b = 1.
+  - `chkCode_shifts`, `shGuard_run`, `opSim_shift` and `opSim_shl` stay green, because no code changes.
+- **What would show this wrong:** `opSim_shl`'s statement text changing; `lshr` accepted with a value lemma that does not take the
+  invariant; a pre-shift run that is allowed to change rcx (the count) or the other registers.
+
+## ADDENDUM 25 (2026-11-30, the 109th head, before any `ashr` proof): `ashr`, the last shift
+- **The run** is `ldDC; shGuard; sx w rdx; sar q rdx, cl; zx w`. It is `opSim_shift` with `pre = sx w rdx` (`rdxRun_sx`,
+  f = `sxW w`) and k = `sar`.
+- **`zx_ashr`**, on ANY word x and any k: `zxW w ((sxW w x).sshiftRight k) = rep ((x[w]).sshiftRight k)`, through `sxW_eq`
+  bit by bit.
+  - Below w, a bit of the left side is bit k+i of x[w] while k+i < w, and the sign of x[w] after that, including past 64.
+  - The amount's invariant is used by `opSim_shift` (the check and the count), not by the value.
+- **The mutant, predicted before it is built.** `mutants/Lower3-ashrnosx.lean` drops `sx w rdx` from the `ashr` arm, so `sar`
+  shifts the zero-extended word and the sign of x[w] is not copied. Following 23a, a mutant of one arm's code reds that arm's
+  conjunct of `chkCode_shifts`.
+  - Stage 1 PREDICTED: red at `chkCode_shifts` (its `ashr` conjunct) and at `opSim_ashr`'s code argument (`hcode`, whose
+    `simp` cannot equate the mutated list with one that has `sx`). Nothing else.
+  - Stage 2 (`mutants/SimChk-ashrnosx-thm.lean`, with Lower3's mutant still in; `opSim_ashr` reads the mutated code with
+    `pre = []` and f = `id`) PREDICTED: red at `chkCode_shifts` again, and at `opSim_ashr`'s value equation. That equation is
+    `rep ((x[w]).sshiftRight b) = zxW w (x.sshiftRight b)` on a zero-extended x, false at w = 8, x = 2^7, b = 1. Nothing else.
+- **What would show this wrong:** `ashr` accepted with a value lemma stated for one width; an `sx` that changes rcx (the count);
+  the guard read before the operand is sign-extended. That last is harmless here, because `sx` touches only rdx, but it is
+  stated.
+
+## ADDENDUM 26 (2026-11-30, the 109th head, before any `udiv`/`urem` proof): the unsigned division and remainder
+- **The runs** (Addendum 17, as built): `ld rax s0; ld rcx s1; test q rcx, rcx; jz FAULT; movi rdx 0; div q rcx`. Then
+  `mov q rdx, rax` for udiv; urem's remainder is already in rdx. No `zx`: a quotient or remainder of two w-bit values is below
+  2^w.
+- **The shared part as one definition.** `divPre C` is `test q rcx, rcx; jz FAULT; movi rdx 0; div q rcx`.
+  - `chkCode`'s udiv and urem arms are restated through it, and Place3's `mopCode_er` unfolds it.
+  - `chkCode_divs` proves both lists equal to 766f987's (23a's receipt, for these two arms).
+- **`divPre_run`, once for both.** From any state with rax = x and rcx = y:
+  - when y = 0, it is at `C.fault` after 2 steps, and memory and every register are unchanged;
+  - otherwise, after 4 steps, rax = x.toNat / y.toNat and rdx = x.toNat % y.toNat (as words), with memory and every register but
+    rax and rdx unchanged.
+  - The test is `stepP_test_rr` (exists) with `cc_e_logic` (new): `.e` after `test r, r` is `decide (x = 0)`.
+  - **The division step.** x86lean states the refusal law and the refused frame for `div`, and no success equation. S3 states
+    `stepP_div_q` by unfolding `step` at rdx = 0 and rcx ≠ 0. There, `divPairU`'s quotient is below 2^64, so it answers. The
+    step draws six oracle bits for the flags; only the registers, memory, rip and stopped are stated.
+  - The proof states, as its own step, that rdx is 0 when the `div` runs.
+- **`opSim_divu`, generic over the tail** (`QRRun`: after the division, the tail leaves `g rax rdx` in rdx and keeps every
+  other register): udiv is `[mov q rdx, rax]` with `g q r = q`; urem is `[]` with `g q r = r`.
+- **The values need the invariant on BOTH operands** (the division reads the raw words):
+  - `canon_zero`: a zero-extended y is 0 exactly when y[w] is 0, so the jump is taken exactly at §3's fault;
+  - `rep_udiv` and `rep_umod`: the quotient and remainder words of zero-extended x and y are `rep (x[w] / y[w])` and
+    `rep (x[w] % y[w])`.
+- **The mutants, predicted before they are built.**
+  - `mutants/Lower3-divhi1.lean`: `divPre`'s `movi rdx 0` becomes `movi rdx 1`, so the dividend's high half is 1. PREDICTED:
+    red at `chkCode_divs`, and at `divPre_run`'s step stating that rdx is 0 when the `div` runs. Nothing else (one stage).
+  - `mutants/SimChk-uremquot.lean`: `opSim_urem` claims the quotient (`g q r = q`) over urem's code. PREDICTED: red at
+    `opSim_urem`'s value fact only, `rep (x[w] % y[w]) = (x / y as a word)`, which is false at w = 8, x = 5, y = 2. One stage.
+- **What would show this wrong:** a success equation for `div` that does not reduce to x86lean's `step`; a division accepted
+  without the invariant on both operands; a quotient or remainder that needs a `zx` the code does not have.
+
+### 26a (the same day, after the code and BEFORE either mutant is built; the text above is not edited)
+- **`uremquot` is refined before its build.** As written, it changes `opSim_urem`'s tail function to the quotient. But the tail
+  fact `qrRun_nil` has a type that fixes `g q r = r`, so that argument would go red BEFORE the value fact. The prediction
+  "value fact only" could not hold.
+- **The mutant as it will be built:** urem's tail and run are unchanged, and the witness stays the remainder `x[w] % y[w]`. Its
+  equation is closed with udiv's lemma (`rep_udiv`) instead of `rep_umod`, so the value fact claims the quotient's word.
+  - PREDICTED: red at `opSim_urem` only, one stage, at the value fact's equation. The expected type is
+    `rep (x[w] % y[w]) = (x % y as a word)`, and the given is the quotient's equation.
+  - If the red lands at the tail argument instead, Addendum 26 was right and this refinement was wrong.
+- `divhi1` is built as Addendum 26 states it.
+
+## ADDENDUM 27 (2026-11-30, the 109th head, before any `nuw` proof): `subNuw` and `addNuw`
+- **`subNuw`** (every width): `ld rdx s0; ld rcx s1; cmp q rdx, rcx; jb FAULT; sub q rdx, rcx`. There is no `zx`: with no
+  borrow, the difference of two w-bit values is a w-bit value.
+  - `rguard_run`: `cmp q r, r'; jcc cc FAULT` from any state is 2 steps; only flags and rip move; it is at FAULT when cc holds
+    on `Flags.sub`. This is `guard_run` with a register operand.
+  - The jump is taken when x.toNat < y.toNat (`cc_b_sub`). With the invariant on both operands, that is exactly when §3's
+    condition `b ≤ a` fails.
+  - `rep_subnuw`: when b.toNat ≤ a.toNat, `rep a − rep b = rep (a − b)` (core's `toNat_sub_of_le`, on both sides).
+- **`addNuw`, w < 64**: `ldDC; add q rdx, rcx; nuwFit`, where `nuwFit` is `mov q rax, rdx; shr q rax, w; test q rax, rax;
+  jnz FAULT`.
+  - `nuwFit_run`: from a state with rdx = v, it is at FAULT when `v >>> w ≠ 0`, and otherwise reaches the next instruction. rdx
+    is kept; rax, flags and oracle change.
+  - The `shr` step is `stepP_shr_imm`, from x86lean's `step_shift_reg_nonzero`. Its count w is 8, 16 or 32 and never 0
+    (`nuw_count`).
+  - `.ne` after `test` is `cc_ne_logic`.
+  - On zero-extended words below 2^32, `(x + y).toNat = x.toNat + y.toNat`. `v >>> w = 0` exactly when `v.toNat < 2^w`.
+  - `rep_add_nowrap`: when a.toNat + b.toNat < 2^w, `rep a + rep b = rep (a + b)`.
+- **`addNuw`, w = 64**: `ldDC; add q rdx, rcx; jb FAULT`. `cc_b_add`: `.b` after `add` is `decide (2^64 ≤ x.toNat + y.toNat)`
+  (x86lean's `addCF`).
+- `s3ok` accepts `.chk .subNuw _` and `.chk .addNuw _`.
+- **The mutants, predicted before they are built.**
+  - `mutants/Lower3-nuwfitw1.lean`: `nuwFit`'s count w becomes w + 1, so a sum with bit w set and nothing above it does not
+    fault. `nuwFit_run` reads the code through `nuwFit`, and the count only through `nuw_count`.
+    - PREDICTED: red at `nuwFit_run` only, one stage, at the first rewrite by `nuw_count` (the count's non-zero side condition).
+  - `mutants/SimChk-subnuwnocanon.lean`: `opSim_subNuw`'s value fact closed by `rfl`, without the invariant.
+    - PREDICTED: red at `opSim_subNuw`'s value equation only, one stage.
+- **What would show this wrong:** a value lemma stated at one width; `nuwFit` accepted with its count read off the code by `rfl`
+  rather than through a lemma; an `addNuw` case at w = 64 that needs a `zx`.
+
+## ADDENDUM 28 (2026-11-30, the 109th head, before any `mulNuw` proof): `mulNuw`
+- **w < 64**: `ldDC; imul q rdx, rcx; nuwFit`.
+  - The step is SimMop's `stepP_imul_rr` (rdx := the low 64 bits of x · y), then `nuwFit_run` (Addendum 27).
+  - On zero-extended operands below 2^32, the product is below 2^64 and does not wrap (core's `toNat_mul_of_lt`).
+  - `rep_mul_nowrap`: when a.toNat · b.toNat < 2^w, `rep a * rep b = rep (a * b)`.
+- **w = 64**: `ldAC; mul q rcx; jo FAULT; mov q rdx, rax`.
+  - **The multiply step.** x86lean has no success equation for the one-operand `mul`. S3 states `stepP_mul_q` by unfolding
+    `step`: rax := the low half of x.toNat · y.toNat, rdx := the high half, OF := (high half ≠ 0) (x86lean's `mulPair`,
+    `mulOverflow`, `mulFlags`). It draws four oracle bits; registers, memory, rip, stopped and `Cc.eval .o` are stated.
+  - `mul_hi_zero`: the high half's word is 0 exactly when the product is below 2^64. So `jo` is taken exactly at §3's fault,
+    and with no fault the low half is the word `x * y`.
+  - `jo` is `stepP_jccA` on that flag.
+- `s3ok` accepts `.chk .mulNuw _`.
+- **The mutant, predicted before it is built.** `mutants/SimChk-mulnuwnocanon.lean`: `opSim_mulNuw`'s w < 64 value fact closed
+  by `rfl`, without the invariant.
+  - PREDICTED: red at `opSim_mulNuw` only, one stage, at its w < 64 value equation.
+- **What would show this wrong:** a `mul` equation that does not reduce to x86lean's `step`; `mulNuw` at w = 64 accepted
+  without the `jo` branch; a w < 64 product claimed not to wrap without the invariant.
+
+## ADDENDUM 29 (2026-11-30, the 110th head, before any `nsw` proof): `addNsw`, `subNsw`, `mulNsw`
+- **The code** (Addendum 17, as built): `nswCode C o w`, with o = add, sub or mul.
+  - w < 64: `ldDC; sx w rdx; sx w rcx; OP q rdx, rcx; mov q rax, rdx; sx w rax; cmp q rax, rdx; jne FAULT; zx w`.
+  - w = 64: `ldDC; OP q rdx, rcx; jo FAULT`.
+- **No invariant.** The operands are read through `sx` (on any word) or, at 64, as the words themselves. `opSim_nsw` does not
+  use the representation invariant, as `bin` does not.
+- **`opSim_nsw`, once for the three.** It is generic over o, with `nswOp o` (add, sub or mul) and the exact integer operation
+  `nswZ o` (+, −, ×). §3's meaning is its hypothesis `hap`: `c.ap a b = if fitsS w (nswZ o a.toInt b.toInt) then some (o.ap a b)
+  else none`. o is read from the code argument.
+- **w < 64.**
+  - The operand runs are SimMop's `sx_run`. By `sx_toInt`, the sign-extended word reads as the integer a[w].toInt.
+  - The op step is `stepP_nsw` (new): `stepP_add_rr`, `stepP_sub_rr` or `stepP_imul_rr`, with rdx := `binW o`.
+  - **Exactness** (`nsw_exact`, new, at w ≤ 32): the 64-bit result r reads as the integer `nswZ o a.toInt b.toInt`.
+    - The bounds are core's `le_toInt` and `toInt_lt` for add and sub, and `le_toInt_mul_toInt` and `toInt_mul_toInt_le` for
+      mul (2^(2w−2) ≤ 2^62). So nothing overflows 64 signed bits.
+    - Then core's `toInt_add_of_not_saddOverflow`, `toInt_sub_of_not_ssubOverflow` and `toInt_mul_of_not_smulOverflow`.
+  - **The fit test** (`sx_fit`, new, generic in 0 < n ≤ 64): `sxW n r = r ↔ fitsS n r.toInt`. The reading of `sxW n r` is
+    `r.toInt.bmod 2^n` (core's `toInt_setWidth` and `bmod_bmod_of_dvd`), and `bmod`'s range gives both directions.
+  - The test is `rguard_run` with `.ne` (`cc_ne_sub`, exists): at FAULT exactly when `sxW w r ≠ r`.
+  - The value: `zx_run`, then `zx_bin` on the sign-extended words, with `sx_setWidth` (new): `(sxW n x)[n] = x[n]`.
+- **w = 64.**
+  - The op step's OF is `!fitsS 64 (nswZ o x.toInt y.toInt)`. This uses Sim3's `eval_o_add` and `eval_o_sub`, imul's
+    `mulFlags (smulOverflow …)` from SimMop's `stepP_imul_rr`, and `fitsS 64 = inRange` with `inRange_iff`.
+  - `jo` is `stepP_jccA`. x[64] is x itself, and the value is `zx_bin`, with `zxW 64` the identity.
+- `s3ok` accepts `.chk .addNsw _`, `.chk .subNsw _` and `.chk .mulNsw _`: 11 of the 13 `chk` operators.
+- **The mutant, predicted before it is built.** `mutants/Lower3-nswsub.lean` changes `chkCode`'s addNsw arm to
+  `nswCode C .sub w`.
+  - `opSim_addNsw` reads the code through o, an implicit that its code argument `rfl` fills. So o becomes sub, `nswOp o` still
+    holds, and the run is proved for sub.
+  - PREDICTED: red at `opSim_addNsw` only, one stage, at its `hap` argument. That argument compares addNsw's meaning with sub's:
+    `a + b` against `a − b`, and the sum's fit against the difference's. It is false at w = 8, a = b = 1.
+  - Nothing else goes red. Place3's `mopCode_er` is generic in the operator.
+- **What would show this wrong:** an exactness lemma stated at one width; the fit test proved with the invariant (it needs
+  none); a w = 64 case that needs a `zx`.
+
+## ADDENDUM 30 (2026-11-30, the 110th head, before any `sdiv`/`srem` proof): the signed division and remainder, the last two
+- **The code** (Addendum 17, as built): `sdivPre C w; cqo; idiv q rcx; [mov q rdx, rax]; zx w`. sdiv has the `mov`; srem's
+  remainder is already in rdx. `sdivPre` is `ldAC; sx w rax; sx w rcx` and then the guard: `test rcx, rcx; je FAULT;
+  movi rdx M; xor rdx, rax; not rcx; or rdx, rcx; not rcx; test rdx, rdx; je FAULT`, where M = `ofInt 64 (−2^(w−1))`.
+- **The guard as one definition.** Lower3 restates `sdivPre` through `intMinW w` (the constant M) and `sdivGuard C M` (the
+  nine instructions).
+  - `chkCode_sdivs` proves the list equal to 0087484's, as 23a's receipt does for the shifts.
+  - Place3's `mopCode_er` unfolds `sdivGuard`.
+- **No invariant, and no case on w.** The operands are read through `sx` on any word, and `sx` and `zx` are empty at 64.
+- **`opSim_divs`, once for both**, generic over the tail (`QRRun`, Addendum 26). sdiv is `[mov q rdx, rax]` with g q r = q;
+  srem is `[]` with g q r = r.
+- **`sdivGuard_run`** (new), from any state with rax = A and rcx = B:
+  - at FAULT after 2 steps when B = 0;
+  - at FAULT after 9 steps when A = M and B = allOnes;
+  - otherwise at the next instruction after 9 steps, with only rdx changed among the registers. The two `not`s cancel (core's
+    `not_not`).
+  - The steps are `tguard_run` with `cc_e_logic`, `stepP_movi`, `stepP_xor_rr`, `stepP_not` and `stepP_or_rr` (all exist).
+  - The zero test is `sdiv_guard_zero` (new): `(M ^^^ A) ||| ~~~B = 0 ↔ A = M ∧ B = allOnes`. It uses core's `or_eq_zero_iff`,
+    `xor_eq_zero_iff`, `not_not`, `not_zero` and `not_allOnes`.
+- **The guard is §3's `sdivBad`.** `sx_eq_iff` (new): `sxW n x = V ↔ x[n] = c` whenever V and c read as the same integer. So:
+  - B = 0 ↔ b = 0;
+  - A = M ↔ a = intMin w (`intMinW_toInt`, new, by core's `toInt_ofInt_eq_self`; and core's `toInt_intMin_of_pos`);
+  - B = allOnes ↔ b = allOnes w (core's `toInt_allOnes`).
+- **`cqo`** is `stepP_cqo` (new), from x86lean's `step_cqto`: rdx := the sign word of rax.
+- **`idiv`.** x86lean states only the refusal law for `idiv`. `stepP_idiv_q` (new) is `step` unfolded where `divPairS`
+  answers, as `stepP_div_q` is for `div`.
+  - It goes through `divPairS_q` (new). With rdx the sign word of rax, rcx ≠ 0, and the truncated quotient in [−2^63, 2^63),
+    `divPairS .q` answers `(ofInt 64 (A.toInt.tdiv B.toInt), ofInt 64 (A.toInt.tmod B.toInt))`.
+  - The dividend reads as A.toInt (`dividendS_sign`, new). x86lean's `ofNat 64 ((z % 2^64).toNat)` is `ofInt 64 z`
+    (`ofNat_emod_toNat`, new).
+  - **The quotient's range.** When the guard passes, q is `(a.sdiv b).toInt` (core's `toInt_sdiv_of_ne_or_ne`). That lies in w
+    signed bits, so `idiv` never refuses here.
+- **The values** (`rep_sdiv`, `rep_srem`, new):
+  - `zx_run`, then `zx_ofInt64` (new, from `zxW_eq` and `ofInt_setWidth64`): rdx = `rep (ofInt w q)` and `rep (ofInt w r)`.
+  - With core's `toInt_sdiv_of_ne_or_ne` and `toInt_srem`, and `ofInt_toInt`: `a.sdiv b = ofInt w (a.toInt.tdiv b.toInt)` and
+    `a.srem b = ofInt w (a.toInt.tmod b.toInt)`.
+- **`s3ok` accepts `.chk .sdiv _` and `.chk .srem _`: all 13 `chk` operators, so every layer class.**
+  - Its `| _ => false` arm and `opSim_of_s3ok`'s wildcard become redundant and are removed.
+  - The staged refusal (Addendum 17: `needMop`'s 2⁶¹ words, and `mop_refused`) stays in the tree. It no longer refuses any
+    class. No root's statement changes.
+- **The mutant, predicted before it is built.** `mutants/Lower3-intminoff.lean` makes `intMinW w` equal to `ofInt 64 (−2^(w−1) + 1)`.
+  The guard then lets INT_MIN_w / −1 through and faults at (INT_MIN_w + 1) / −1 instead.
+  - `opSim_divs` reads M only through `intMinW_toInt`.
+  - PREDICTED: red at `chkCode_sdivs` (the receipt; its `rfl` meets the changed constant) and at `intMinW_toInt` (the constant
+    no longer reads as −2^(w−1)). One stage. Nothing else: `mopCode_er` sees the same constant on both sides.
+- **What would show this wrong:** an `idiv` equation that does not reduce to x86lean's `step`; a guard proved with the
+  invariant; a quotient whose range is assumed rather than derived from the guard; a case split on w.
+
+### 30a (the same day, AFTER `ml-mutant-intminoff`; the text above is not edited): the prediction missed the module order
+- **Observed:** red at `intMinW_toInt` only, with 2 errors at ModRep 448. `toInt_ofInt_eq_self`'s conclusion cannot meet
+  `−2^(w−1) + 1`, and omega fails on its bound.
+- **The miss:** `chkCode_sdivs` is in SimChk, which imports ModRep. ModRep failed, so the build never reached SimChk, and the
+  receipt was not exercised. Addendum 30 predicted two locations in ONE stage without checking the import order. The location
+  that did fire is the semantic one.
+- **Not run:** a stage 2 to reach the receipt. `chkCode_sdivs` is `rfl` against 0087484's literal list, as 23a's and 26's receipts
+  are, so it reds on any change to the emitted constant by construction.
+- **For the next prediction:** when a mutant's predicted locations span modules, list them in import order and say which stage
+  reaches each.
+
+## ADDENDUM 31 (2026-11-30, the 111th head, before any K-M2 file): K-M2, no `int` arithmetic ⇒ no OVERFLOW check, no OVERFLOW ending
+- **The object.** OBJECT-MODINT §5 K-M2, RULED as one compiler theorem: a program with no `int`-typed arithmetic compiles to code
+  with no OVERFLOW check, and so it has no OVERFLOW ending.
+  - "`int`-typed arithmetic" means L1's `Prim.add`, `.sub` and `.mul`.
+  - The proof goes by induction over the lowering, never program by program. MI5 counts the builds of the commit range that adds it.
+- **Where OVERFLOW comes from, read from the tree at f597464:**
+  - S2: only `AOp.apply`'s `chk` for `.add`, `.sub` and `.mul` answers `.ovf`. Every other `evalW` case answers `.ok`, or `.bad`,
+    or passes on an operand's outcome. `stepW` reaches `.ovf` only from an operand's `.ovf`.
+  - `primW` emits `.arith .add`, `.sub` or `.mul` only for `Prim.add`, `.sub` or `.mul`. A layer operator FAULTS and never
+    overflows (§3, ruled).
+  - S3: `C.ovf` appears only in `arithCode .add`, `.sub` and `.mul` (`jccA .o C.ovf`, Lower3 lines 82–86). No other generator
+    names it. (`nswCode` and `mulNuw`'s `jo` go to `C.fault`.)
+- **The source predicate `Tm.noArith`** is a `Bool`, mutual over `Atom₂` and `Tm₂`, in `Tm.ok2`'s shape. It is false exactly at a
+  `.prim p _` with `Prim.isArith p` (add, sub, mul), anywhere, including inside λ and fix bodies.
+  - Literals, `toInt_s`, `toInt_u`, comparisons, `max`, `and`, `or`, `not`, memory and the layer all pass. Literal fit is already
+    `Tm.ok2`'s static check, which is a premise.
+  - Two evaluation witnesses: `Tm.noArith` is false on `run_ovf`'s program and true on a program built from compares and `max`.
+- **The word predicate.** `WOpd.noOvf` and `WCode.noOvf` (Bool) are false exactly at an `.arith .add`, `.sub` or `.mul`. A table
+  is ok when every entry's code is.
+- **New lemmas, in s3/S3/NoArith.lean.** It is a new file. No existing file is edited except S3.lean, which gains the import.
+  - `lower2A_noOvf`, `lower2L_noOvf` and `lower2T_noOvf` follow Table.lean's `lower2*_keeps` recursion: a `noArith` source with an
+    ok table in gives `noOvf` code and an ok table out. They use `primW_noOvf`, `opCode_noOvf`, `placeholder` and `List.set`.
+  - `evalW_ne_ovf` and `evalWL_ne_ovf`: a `noOvf` operand never evaluates to `.ovf`, in ANY environment.
+  - `stepW_noovf` and `wn_noovf`, over the state invariant `NoOvfSt`:
+    - for `run`, the code and every continuation's code are `noOvf`; for `done` and `fault`, True; for `ovf`, False;
+    - `stepW` keeps it under an ok table, and so every word run from it stays in it.
+    - They take no typing, no layout and no value premise.
+  - `evalTo_ovf` and `gen_ovf`: for `noOvf` code, `evalTo {C with ovf := x} t o = evalTo C t o` and
+    `gen {C with ovf := x} pc c = gen C pc c`. That is what "no OVERFLOW check" means at x86: the code never names the OVERFLOW
+    exit's address. The proofs go by induction on o and on c, generalising pc. The helpers that never read `ovf` (`mopCode`,
+    `ldChk`, `stChk`, `envRoom`, `stackRoom`, `prependLoop`, `prependBuf`, `dispatch`) each get a one-line lemma.
+- **The theorem: `S3.compile_x86_noarith` (K-M2).** It takes `compile_x86`'s hypotheses plus `Tm.noArith e = true`, and concludes:
+  - (0) for every x and pc, `gen` of main and of every table entry is the same under `{C with ovf := x}`;
+  - (1)–(3) `compile_x86`'s three clauses, with every `W'.1 = .ovf` disjunct removed. RES with `ResWhy` stays the other exit.
+  - The proof is `compile_x86`'s own: each OVF alternative is refuted by `wn_noovf` at the run `compile_refines` returns. It
+    names no program. It neither uses nor replaces K5's semantic `compile_noovf` (`SrcInRange`).
+- **The mutant, predicted before it is built.** `mutants/NoArith-mulok.lean` makes `Prim.isArith .mul` false, so the source
+  predicate admits `mul`.
+  - PREDICTED: red at `primW_noOvf` only, in its `mul` case, where the goal is `(WOpd.arith .mul a b).noOvf = true`. One stage:
+    NoArith.lean is the only module that changes, and S3.lean is the only module that imports it.
+  - Every later lemma cites `primW_noOvf`'s statement and stays green.
+- **What would show this wrong:** a premise on values or on typing in `wn_noovf`; an OVF alternative closed by `SrcInRange`; a
+  root's statement edited (MI4); a per-program proof.
+
+### 31a (the same day, after ml-063 built K-M2 green and BEFORE the mutant's build; the text above is not edited)
+- **The prediction missed a location, found before the build.** `noArith_rejects_mul`, Addendum 31's negative witness, decides
+  `Tm.noArith` of a `mul` program to be `false`. Under the mutant, `Tm.noArith` admits `mul`, so the witness's `decide` reads
+  `true`, and the witness goes red too.
+- **REFINED PREDICTION, in file order and in one stage (NoArith.lean is the only module that changes):**
+  - `noArith_rejects_mul`, at its `decide`;
+  - `primW_noOvf`, in its `mul` case, at the goal `(WOpd.arith .mul a b).noOvf = true`.
+  - Nothing else. `noArith_accepts_cmp_max` stays green, and so does every later lemma, because each cites `primW_noOvf`'s
+    statement.
+- If either location stays green, or a third goes red, this refinement was wrong.

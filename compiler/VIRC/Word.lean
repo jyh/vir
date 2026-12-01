@@ -3,7 +3,8 @@
   L2 type (S2-R (a)). The environment is ONE flat word list, innermost binder first, so a variable is a SLICE (offset, length).
   A capability is two words, base address and length in cells (S2-C), and a cell is one 8-byte word at `base + 8·i` (S2-M (a)).
   Memory is word-granular (`W → W`, read at cell addresses). S3 reads each word as 8 bytes of x86lean's byte memory.
-  THREE ENDINGS: `done`; `fault` (an index out of its region's bounds: the ONE fault exit); `ovf` (an int left
+  THREE ENDINGS: `done`; `fault` (an index out of its region's bounds, or a layer operator at its OBJECT-MODINT §3 fault
+  condition: the ONE fault exit); `ovf` (an int left
   [−2⁶³, 2⁶³): C4 (b)'s second exit). Code values are LABELS into a code table, which is S3's address assignment in miniature.
 -/
 import VIRC.Infer
@@ -33,6 +34,7 @@ inductive WCode where
   | app (f x : WOpd)
   | ite (o : WOpd) (c₁ c₂ : WCode)
   | case (o : WOpd) (n₁ n₂ : Nat) (c₁ c₂ : WCode)
+  | mop (q : VIRL2.MOp) (os : List WOpd) (k : WCode)   -- OBJECT-MODINT: one layer operator, its result pushed as one word
 
 /-- The result of evaluating an operand: words, an OVERFLOW, or BAD (a shape no compiled typed program produces). -/
 inductive WRes | ok (ws : List W) | ovf | bad
@@ -73,6 +75,33 @@ def evalW (ρ : List W) : WOpd → WRes
   | .take n a => (evalW ρ a).bind fun xs => .ok (xs.take n)
   | .drop n a => (evalW ρ a).bind fun xs => .ok (xs.drop n)
   | .tag t pad a => (evalW ρ a).bind fun xs => .ok (t :: xs ++ List.replicate pad 0)
+
+/-- A list of operands, evaluated left to right, their words concatenated. -/
+def evalWL (ρ : List W) : List WOpd → WRes
+  | [] => .ok []
+  | o :: os => (evalW ρ o).bind fun xs => (evalWL ρ os).bind fun ys => .ok (xs ++ ys)
+
+/-! ## The fixed-width layer (OBJECT-MODINT §5): a `bits w` value is ONE word, ZERO-EXTENDED. An operator's arguments are read
+from their words at its argument types (`decW`), it answers through L2's own `MOp.apply` (so S2 cannot disagree with ⟶₂ about
+the layer), and its result is written back as one word (`encW`). A §3 fault is the FAULT exit, as an out-of-range index is. -/
+/-- A word read as a constant of base type b; `none` at a base type with no one-word reading here, or at a non-canonical word. -/
+def decW : VIRL2.BTy → W → Option VIRL2.Const
+  | .int, x => some (.int x.toInt)
+  | .bool, x => if x = 1 then some (.bool true) else if x = 0 then some (.bool false) else none
+  | .bits w, x => some (.bits w (x.setWidth w.n))
+  | _, _ => none
+
+def decWL : List VIRL2.BTy → List W → Option (List VIRL2.Const)
+  | [], [] => some []
+  | b :: bs, x :: xs => (decW b x).bind fun c => (decWL bs xs).map (c :: ·)
+  | _, _ => none
+
+/-- A layer result as one word. -/
+def encW : VIRL2.Const → W
+  | .int n => BitVec.ofInt 64 n
+  | .bool b => boolW b
+  | .bits _ k => k.setWidth 64
+  | _ => 0
 
 /-- Word memory: the word at each cell address. -/
 abbrev WMem := W → W
@@ -128,6 +157,14 @@ def stepW (tbl : Table) : WSt × WMem → Option (WSt × WMem)
         else if t = 1 then some (.run c₂ (ws.take n₂ ++ ρ) k, m) else none
     | .ovf => some (.ovf, m)
     | _ => none
+  | (.run (.mop q os c) ρ k, m) => match evalWL ρ os with
+    | .ok xs => match decWL q.args xs with
+      | some cs => match q.apply cs with
+        | some r => some (.run c (encW r :: ρ) k, m)
+        | none => some (.fault, m)
+      | none => none
+    | .ovf => some (.ovf, m)
+    | .bad => none
   | (.done _, _) | (.fault, _) | (.ovf, _) => none
 
 /-- n word-machine steps. -/

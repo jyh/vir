@@ -3,21 +3,27 @@
  "packagesDir": ".lake/packages",
  "packages": [
   {
-   "type": "path",
+   "url": "https://github.com/jyh/vir",
+   "type": "git",
+   "subDir": "compiler",
    "scope": "",
+   "rev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "name": "compiler",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "inherited": false,
-   "dir": "../compiler",
    "configFile": "lakefile.toml"
   },
   {
-   "type": "path",
+   "url": "https://github.com/jyh/vir",
+   "type": "git",
+   "subDir": "deflate",
    "scope": "",
+   "rev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "name": "deflate",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "inherited": false,
-   "dir": "../deflate",
    "configFile": "lakefile.toml"
   },
   {
@@ -134,7 +140,7 @@
    "name": "l2",
    "manifestFile": "lake-manifest.json",
    "inherited": true,
-   "dir": "../compiler/../l2",
+   "dir": ".lake/packages/compiler/compiler/../l2",
    "configFile": "lakefile.toml"
   },
   {
@@ -143,7 +149,7 @@
    "name": "l1",
    "manifestFile": "lake-manifest.json",
    "inherited": true,
-   "dir": "../compiler/../l2/../l1",
+   "dir": ".lake/packages/compiler/compiler/../l2/../l1",
    "configFile": "lakefile.toml"
   }
  ],

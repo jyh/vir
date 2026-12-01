@@ -6,15 +6,24 @@ defaultTargets = ["K7"]
 # written by edit; never a bare lake update.
 [[require]]
 name = "compiler"
-path = "../compiler"
+# ERRATA-MODINT E1: was `path = "../compiler"`; pinned to the pre-layer sha, so this project builds the sources it built before.
+git = "https://github.com/jyh/vir"
+rev = "859bce8bf202e4cff3c77cf103d21f443955cb04"
+subDir = "compiler"
 
 [[require]]
 name = "l3"
-path = "../l3"
+# ERRATA-MODINT E1: was `path = "../l3"`; pinned to the pre-layer sha, so this project builds the sources it built before.
+git = "https://github.com/jyh/vir"
+rev = "859bce8bf202e4cff3c77cf103d21f443955cb04"
+subDir = "l3"
 
 [[require]]
 name = "k5"
-path = "../k5"
+# ERRATA-MODINT E1: was `path = "../k5"`; pinned to the pre-layer sha, so this project builds the sources it built before.
+git = "https://github.com/jyh/vir"
+rev = "859bce8bf202e4cff3c77cf103d21f443955cb04"
+subDir = "k5"
 
 [[lean_lib]]
 name = "K7"
@@ -22,4 +31,7 @@ name = "K7"
 # K7-b (DECLARATIONS-K7 Addendum 1): S3 by path, for compile_x86 (x86lean arrives through s3, APFS-cloned from s3/.lake).
 [[require]]
 name = "s3"
-path = "../s3"
+# ERRATA-MODINT E1: was `path = "../s3"`; pinned to the pre-layer sha, so this project builds the sources it built before.
+git = "https://github.com/jyh/vir"
+rev = "859bce8bf202e4cff3c77cf103d21f443955cb04"
+subDir = "s3"

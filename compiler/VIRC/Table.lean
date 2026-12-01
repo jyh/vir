@@ -29,6 +29,7 @@ theorem lower2A_keeps : ∀ (Γ : Ctx S₂) (a : Atom₂) (t : Table), Keeps t (
   | _, .const (.bool _), t => Keeps.refl t
   | _, .const .unit, t => Keeps.refl t
   | _, .const (.cap _), t => Keeps.refl t
+  | _, .const (.bits _ _), t => Keeps.refl t
   | Γ, .prim _ as, t => by simp only [lower2A]; exact lower2L_keeps Γ as t
   | _, .lam τ e, t => by simp only [lower2A]; exact Keeps.reserve t _ _ _ (lower2T_keeps _ e _)
   | _, .fix τ₁ τ₂ e, t => by simp only [lower2A]; exact Keeps.reserve t _ _ _ (lower2T_keeps _ e _)

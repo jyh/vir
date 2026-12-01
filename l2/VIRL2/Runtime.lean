@@ -30,6 +30,8 @@ inductive RT : Ctx S₂ → List Bool → List Int → Tm₂ → Ty₂ → Prop 
       RT (tunit :: Γ) (false :: Δ.set n false) Ω e τ → RT Γ Δ Ω (.letOp .free [.var n] tunit e) τ
   | freeC {Γ Δ Ω p e τ} : p ∈ Ω → RT (tunit :: Γ) (false :: Δ) (Ω.erase p) e τ →
       RT Γ Δ Ω (.letOp .free [.const (.cap p)] tunit e) τ
+  | mop {Γ Δ Ω q as e τ} : HasTypeL₂ Γ as (q.args.map Ty.base) →
+      RT (.base q.res :: Γ) (false :: Δ) Ω e τ → RT Γ Δ Ω (.letOp (.m q) as (.base q.res) e) τ
   | app {Γ Δ a₁ a₂ τ₁ τ₂} : Mask.empty Δ → HasTypeA₂ Γ a₁ (.arr τ₁ τ₂) → HasTypeA₂ Γ a₂ τ₁ → RT Γ Δ [] (.app a₁ a₂) τ₂
   | ite {Γ Δ Ω a e₁ e₂ τ} : HasTypeA₂ Γ a tbool → RT Γ Δ Ω e₁ τ → RT Γ Δ Ω e₂ τ → RT Γ Δ Ω (.ite a e₁ e₂) τ
   | case {Γ Δ Ω a e₁ e₂ τ₁ τ₂ τ} : HasTypeA₂ Γ a (.sum τ₁ τ₂) → RT (τ₁ :: Γ) (false :: Δ) Ω e₁ τ →
@@ -44,6 +46,7 @@ theorem RT.ofTyped : ∀ {Γ Δ e τ}, HasType₂ Γ Δ e τ → RT Γ Δ [] e �
   | _, _, _, _, .load hΓ hΔ ha h => .load hΓ hΔ ha (RT.ofTyped h)
   | _, _, _, _, .store hΓ hΔ h₁ h₂ h => .store hΓ hΔ h₁ h₂ (RT.ofTyped h)
   | _, _, _, _, .free hΓ hΔ h => .free hΓ hΔ (RT.ofTyped h)
+  | _, _, _, _, .mop ha h => .mop ha (RT.ofTyped h)
   | _, _, _, _, .app hΔ h₁ h₂ => .app hΔ h₁ h₂
   | _, _, _, _, .ite h h₁ h₂ => .ite h (RT.ofTyped h₁) (RT.ofTyped h₂)
   | _, _, _, _, .case h h₁ h₂ => .case h (RT.ofTyped h₁) (RT.ofTyped h₂)
@@ -57,5 +60,12 @@ inductive IndexFault : Config → Prop where
       IndexFault (.letOp .store [.const (.cap p), a₁, a₂] τ e, σ)
   | alloc {a k τ e σ} : Atom.eval (S := S₂) a = some (.const (Const.int k)) → k ≤ 0 → IndexFault (.letOp .alloc [a] τ e, σ)
   | letE {τ e₁ e₂ σ} : IndexFault (e₁, σ) → IndexFault (.letE τ e₁ e₂, σ)
+
+/-- An ARITHMETIC fault (OBJECT-MODINT §4 M2): stuck at a layer operator whose arguments are values and whose meaning is
+  `none` (a §3 operator at its stated condition, `Chk.ap_eq_none_iff`); or such a fault in a `let`'s head. -/
+inductive ArithFault : Config → Prop where
+  | mop {q as vs τ e σ} : Atom.evalL (S := S₂) as = some vs → (VIRL1.constsOf vs).bind q.apply = none →
+      ArithFault (.letOp (.m q) as τ e, σ)
+  | letE {τ e₁ e₂ σ} : ArithFault (e₁, σ) → ArithFault (.letE τ e₁ e₂, σ)
 
 end VIRL2

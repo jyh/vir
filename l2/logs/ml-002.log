@@ -1,0 +1,293 @@
+logged-build: mode=build project=l2 root=2898cea3e44a targets=VIRL2 (default) src=194d84063be05c96 srcfiles=277 start=1796063035185
+saltqueue: ticket P1 seat=root pid=77412
+saltqueue: QUEUED behind 1 ticket(s) — waiting (no timeout, by ruling)
+saltqueue: still queued (300s) —
+  CLASS  AGE        SEAT         PID
+  P1     531s       mojave       46089
+  P1     303s       root         77412
+  P2     1129s      root         61297
+saltqueue: still queued (600s) —
+  CLASS  AGE        SEAT         PID
+  P1     835s       mojave       46089
+  P1     606s       root         77412
+  P2     1432s      root         61297
+saltqueue: still queued (900s) —
+  CLASS  AGE        SEAT         PID
+  P1     1138s      mojave       46089
+  P1     909s       root         77412
+  P2     1735s      root         61297
+saltqueue: still queued (1200s) —
+  CLASS  AGE        SEAT         PID
+  P1     1441s      mojave       46089
+  P1     1212s      root         77412
+  P2     2038s      root         61297
+saltqueue: HEAD OF QUEUE after 1430s — attempting acquisition
+⚠ [4/208] Replayed VIRL1.Semantics
+warning: VIRL1/Semantics.lean:61:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [620/665] Replayed VIRL1.L1
+warning: VIRL1/L1.lean:71:83: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [624/665] Replayed VIRL2.Sig2
+warning: VIRL2/Sig2.lean:136:46: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [728/753] Built VIRL2.Store (4.1s)
+✖ [729/753] Building VIRL2.ModIntFacts (4.9s)
+trace: .> LEAN_PATH=~/fleet/vir/l2/.lake/packages/Cli/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/batteries/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/Qq/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/aesop/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/proofwidgets/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/importGraph/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/LeanSearchClient/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/plausible/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/mathlib/.lake/build/lib/lean:~/fleet/vir/l1/.lake/build/lib/lean:~/fleet/vir/l2/.lake/build/lib/lean ~/.elan/toolchains/leanprover--lean4---v4.32.0-rc1/bin/lean ~/fleet/vir/l2/VIRL2/ModIntFacts.lean -o ~/fleet/vir/l2/.lake/build/lib/lean/VIRL2/ModIntFacts.olean -i ~/fleet/vir/l2/.lake/build/lib/lean/VIRL2/ModIntFacts.ilean -c ~/fleet/vir/l2/.lake/build/ir/VIRL2/ModIntFacts.c --setup ~/fleet/vir/l2/.lake/build/ir/VIRL2/ModIntFacts.setup.json --json
+error: VIRL2/ModIntFacts.lean:45:4: Missing cases:
+(List.cons _ []), _
+(List.cons _ (List.cons _ (List.cons (Const.int (Int.ofNat _)) _))), _
+(List.cons _ (List.cons _ (List.cons (Const.int (Int.negSucc _)) _))), _
+(List.cons _ (List.cons _ (List.cons (Const.bool false) _))), _
+(List.cons _ (List.cons _ (List.cons (Const.bool true) _))), _
+(further cases omitted, increase `set_option match.maxCounterExamples 5` to see more)
+error: VIRL2/ModIntFacts.lean:50:16: unsolved goals
+cs : List Const
+o : Bin
+w : Width
+hq : (bin o w).total = true
+h✝ : List.map Const.ty cs = (bin o w).args
+k₁ k₂ : BitVec w.n
+h : (Const.bits w k₁).ty = BTy.bits w ∧ (Const.bits w k₂).ty = BTy.bits w
+⊢ Const.bits w (o.ap k₁ k₂) = ?m.246
+error: VIRL2/ModIntFacts.lean:52:4: Missing cases:
+(List.cons _ []), _
+(List.cons _ (List.cons _ (List.cons (Const.int (Int.ofNat _)) _))), _
+(List.cons _ (List.cons _ (List.cons (Const.int (Int.negSucc _)) _))), _
+(List.cons _ (List.cons _ (List.cons (Const.bool false) _))), _
+(List.cons _ (List.cons _ (List.cons (Const.bool true) _))), _
+(further cases omitted, increase `set_option match.maxCounterExamples 5` to see more)
+error: VIRL2/ModIntFacts.lean:57:16: unsolved goals
+cs : List Const
+o : Cmp
+w : Width
+hq : (cmp o w).total = true
+h✝ : List.map Const.ty cs = (cmp o w).args
+k₁ k₂ : BitVec w.n
+h : (Const.bits w k₁).ty = BTy.bits w ∧ (Const.bits w k₂).ty = BTy.bits w
+⊢ Const.bool (o.ap k₁ k₂) = ?m.452
+error: VIRL2/ModIntFacts.lean:59:4: Missing cases:
+(List.cons _ (List.cons (Const.int (Int.ofNat _)) _)), _
+(List.cons _ (List.cons (Const.int (Int.negSucc _)) _)), _
+(List.cons _ (List.cons (Const.bool false) _)), _
+(List.cons _ (List.cons (Const.bool true) _)), _
+(List.cons _ (List.cons Const.unit _)), _
+(further cases omitted, increase `set_option match.maxCounterExamples 5` to see more)
+error: VIRL2/ModIntFacts.lean:63:16: unsolved goals
+cs : List Const
+o : Un
+w : Width
+hq : (un o w).total = true
+h✝ : List.map Const.ty cs = (un o w).args
+k : BitVec w.n
+h : (Const.bits w k).ty = BTy.bits w
+⊢ Const.bits w (o.ap k) = ?m.617
+error: VIRL2/ModIntFacts.lean:65:4: Missing cases:
+(List.cons _ (List.cons (Const.int (Int.ofNat _)) _)), _
+(List.cons _ (List.cons (Const.int (Int.negSucc _)) _)), _
+(List.cons _ (List.cons (Const.bool false) _)), _
+(List.cons _ (List.cons (Const.bool true) _)), _
+(List.cons _ (List.cons Const.unit _)), _
+(further cases omitted, increase `set_option match.maxCounterExamples 5` to see more)
+error: VIRL2/ModIntFacts.lean:69:16: unsolved goals
+cs : List Const
+p : WPair
+hq : (zext p).total = true
+h✝ : List.map Const.ty cs = (zext p).args
+k : BitVec p.lo.n
+h : (Const.bits p.lo k).ty = BTy.bits p.lo
+⊢ Const.bits p.hi (BitVec.setWidth p.hi.n k) = ?m.782
+error: VIRL2/ModIntFacts.lean:71:4: Missing cases:
+(List.cons _ (List.cons (Const.int (Int.ofNat _)) _)), _
+(List.cons _ (List.cons (Const.int (Int.negSucc _)) _)), _
+(List.cons _ (List.cons (Const.bool false) _)), _
+(List.cons _ (List.cons (Const.bool true) _)), _
+(List.cons _ (List.cons Const.unit _)), _
+(further cases omitted, increase `set_option match.maxCounterExamples 5` to see more)
+error: VIRL2/ModIntFacts.lean:75:16: unsolved goals
+cs : List Const
+p : WPair
+hq : (sext p).total = true
+h✝ : List.map Const.ty cs = (sext p).args
+k : BitVec p.lo.n
+h : (Const.bits p.lo k).ty = BTy.bits p.lo
+⊢ Const.bits p.hi (BitVec.signExtend p.hi.n k) = ?m.947
+error: VIRL2/ModIntFacts.lean:77:4: Missing cases:
+(List.cons _ (List.cons (Const.int (Int.ofNat _)) _)), _
+(List.cons _ (List.cons (Const.int (Int.negSucc _)) _)), _
+(List.cons _ (List.cons (Const.bool false) _)), _
+(List.cons _ (List.cons (Const.bool true) _)), _
+(List.cons _ (List.cons Const.unit _)), _
+(further cases omitted, increase `set_option match.maxCounterExamples 5` to see more)
+error: VIRL2/ModIntFacts.lean:81:16: unsolved goals
+cs : List Const
+p : WPair
+hq : (trunc p).total = true
+h✝ : List.map Const.ty cs = (trunc p).args
+k : BitVec p.hi.n
+h : (Const.bits p.hi k).ty = BTy.bits p.hi
+⊢ Const.bits p.lo (BitVec.setWidth p.lo.n k) = ?m.1112
+error: VIRL2/ModIntFacts.lean:83:4: Missing cases:
+(List.cons _ (List.cons (Const.int (Int.ofNat _)) _)), _
+(List.cons _ (List.cons (Const.int (Int.negSucc _)) _)), _
+(List.cons _ (List.cons (Const.bool false) _)), _
+(List.cons _ (List.cons (Const.bool true) _)), _
+(List.cons _ (List.cons Const.unit _)), _
+(further cases omitted, increase `set_option match.maxCounterExamples 5` to see more)
+error: VIRL2/ModIntFacts.lean:87:16: unsolved goals
+cs : List Const
+w : Width
+hq : (ofInt w).total = true
+h✝ : List.map Const.ty cs = (ofInt w).args
+z : ℤ
+h : (Const.int z).ty = BTy.int
+⊢ Const.bits w (BitVec.ofInt w.n z) = ?m.1276
+error: VIRL2/ModIntFacts.lean:89:4: Missing cases:
+(List.cons _ (List.cons (Const.int (Int.ofNat _)) _)), _
+(List.cons _ (List.cons (Const.int (Int.negSucc _)) _)), _
+(List.cons _ (List.cons (Const.bool false) _)), _
+(List.cons _ (List.cons (Const.bool true) _)), _
+(List.cons _ (List.cons Const.unit _)), _
+(further cases omitted, increase `set_option match.maxCounterExamples 5` to see more)
+error: VIRL2/ModIntFacts.lean:93:16: unsolved goals
+cs : List Const
+w : Width
+hq : (toIntS w).total = true
+h✝ : List.map Const.ty cs = (toIntS w).args
+k : BitVec w.n
+h : (Const.bits w k).ty = BTy.bits w
+⊢ Const.int k.toInt = ?m.1441
+error: VIRL2/ModIntFacts.lean:95:4: Missing cases:
+(List.cons _ (List.cons (Const.int (Int.ofNat _)) _)), _
+(List.cons _ (List.cons (Const.int (Int.negSucc _)) _)), _
+(List.cons _ (List.cons (Const.bool false) _)), _
+(List.cons _ (List.cons (Const.bool true) _)), _
+(List.cons _ (List.cons Const.unit _)), _
+(further cases omitted, increase `set_option match.maxCounterExamples 5` to see more)
+error: VIRL2/ModIntFacts.lean:99:16: unsolved goals
+cs : List Const
+v : Narrow
+hq : (toIntU v).total = true
+h✝ : List.map Const.ty cs = (toIntU v).args
+k : BitVec v.w.n
+h : (Const.bits v.w k).ty = BTy.bits v.w
+⊢ Const.int ↑k.toNat = ?m.1606
+error: VIRL2/ModIntFacts.lean:113:48: unsolved goals
+case sdiv
+n : ℕ
+a b : BitVec n
+⊢ ¬b = 0#n → a = BitVec.intMin n ∧ b = BitVec.allOnes n ↔ b = 0#n ∨ a = BitVec.intMin n ∧ b = BitVec.allOnes n
+
+case srem
+n : ℕ
+a b : BitVec n
+⊢ ¬b = 0#n → a = BitVec.intMin n ∧ b = BitVec.allOnes n ↔ b = 0#n ∨ a = BitVec.intMin n ∧ b = BitVec.allOnes n
+error: Lean exited with code 1
+⚠ [730/753] Built VIRL2.Step2 (1.1s)
+warning: VIRL2/Step2.lean:30:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [731/753] Built VIRL2.Typing2 (1.2s)
+⚠ [732/753] Built VIRL2.Denot2 (1.1s)
+warning: VIRL2/Denot2.lean:43:58: This simp argument is unused:
+  hvs
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵v̵s̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Denot2.lean:45:65: This simp argument is unused:
+  hop
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵o̵p̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [733/753] Built VIRL2.Programs (1.3s)
+⚠ [734/753] Built VIRL2.Adequacy2 (1.5s)
+warning: VIRL2/Adequacy2.lean:62:10: 'simp [head] at hh' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/Adequacy2.lean:62:10: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+✖ [735/753] Building VIRL2.SemBase (1.5s)
+trace: .> LEAN_PATH=~/fleet/vir/l2/.lake/packages/Cli/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/batteries/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/Qq/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/aesop/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/proofwidgets/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/importGraph/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/LeanSearchClient/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/plausible/.lake/build/lib/lean:~/fleet/vir/l2/.lake/packages/mathlib/.lake/build/lib/lean:~/fleet/vir/l1/.lake/build/lib/lean:~/fleet/vir/l2/.lake/build/lib/lean ~/.elan/toolchains/leanprover--lean4---v4.32.0-rc1/bin/lean ~/fleet/vir/l2/VIRL2/SemBase.lean -o ~/fleet/vir/l2/.lake/build/lib/lean/VIRL2/SemBase.olean -i ~/fleet/vir/l2/.lake/build/lib/lean/VIRL2/SemBase.ilean -c ~/fleet/vir/l2/.lake/build/ir/VIRL2/SemBase.c --setup ~/fleet/vir/l2/.lake/build/ir/VIRL2/SemBase.setup.json --json
+error: VIRL2/SemBase.lean:39:66: `simp` made no progress
+error: Lean exited with code 1
+⚠ [736/753] Built VIRL2.MaskLemmas (1.7s)
+warning: VIRL2/MaskLemmas.lean:18:63: This simp argument is unused:
+  show Δ₁.length + 1 + m - 1 - Δ₁.length = m by omega
+
+Hint: Omit it from the simp argument list.
+  simp [show Δ₁.length + 1 + m - Δ₁.length = m + 1 by omega,̵ ̵s̵h̵o̵w̵ ̵Δ̵₁̵.̵l̵e̵n̵g̵t̵h̵ ̵+̵ ̵1̵ ̵+̵ ̵m̵ ̵-̵ ̵1̵ ̵-̵ ̵Δ̵₁̵.̵l̵e̵n̵g̵t̵h̵ ̵=̵ ̵m̵ ̵b̵y̵ ̵o̵m̵e̵g̵a̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/MaskLemmas.lean:25:60: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/MaskLemmas.lean:25:60: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/MaskLemmas.lean:94:95: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRL2/MaskLemmas.lean:107:97: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [741/753] Built VIRL2.Logic (1.2s)
+⚠ [742/753] Built VIRL2.Conservative (2.1s)
+warning: VIRL2/Conservative.lean:114:19: This simp argument is unused:
+  Option.map_some
+
+Hint: Omit it from the simp argument list.
+  simp only [Option.m̵a̵p̵_̵s̵o̵m̵e̵,̵ ̵O̵p̵t̵i̵o̵n̵.̵bind_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Conservative.lean:383:63: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [743/753] Built VIRL2.Axioms (1.3s)
+warning: VIRL2/Axioms.lean:78:76: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+✔ [744/753] Built VIRL2.Rules (1.1s)
+✔ [745/753] Built VIRL2.Regions (1.1s)
+⚠ [746/753] Built VIRL2.Triples (1.2s)
+warning: VIRL2/Triples.lean:26:23: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Triples.lean:93:33: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Triples.lean:96:33: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [747/753] Built VIRL2.M5 (1.1s)
+✔ [748/753] Built VIRL2.Meanings (1.2s)
+✔ [749/753] Built VIRL2.OwnAll (1.2s)
+Some required targets logged failures:
+- VIRL2.ModIntFacts
+- VIRL2.SemBase
+error: build failed
+saltbuild EXIT=1
+logged-build: end=1796064499259

@@ -3,39 +3,51 @@
  "packagesDir": ".lake/packages",
  "packages": [
   {
-   "type": "path",
+   "url": "https://github.com/jyh/vir",
+   "type": "git",
+   "subDir": "compiler",
    "scope": "",
+   "rev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "name": "compiler",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "inherited": false,
-   "dir": "../compiler",
    "configFile": "lakefile.toml"
   },
   {
-   "type": "path",
+   "url": "https://github.com/jyh/vir",
+   "type": "git",
+   "subDir": "l3",
    "scope": "",
+   "rev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "name": "l3",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "inherited": false,
-   "dir": "../l3",
    "configFile": "lakefile.toml"
   },
   {
-   "type": "path",
+   "url": "https://github.com/jyh/vir",
+   "type": "git",
+   "subDir": "k5",
    "scope": "",
+   "rev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "name": "k5",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "inherited": false,
-   "dir": "../k5",
    "configFile": "lakefile.toml"
   },
   {
-   "type": "path",
+   "url": "https://github.com/jyh/vir",
+   "type": "git",
+   "subDir": "s3",
    "scope": "",
+   "rev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "name": "s3",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "859bce8bf202e4cff3c77cf103d21f443955cb04",
    "inherited": false,
-   "dir": "../s3",
    "configFile": "lakefile.toml"
   },
   {
@@ -164,7 +176,7 @@
    "name": "l2",
    "manifestFile": "lake-manifest.json",
    "inherited": true,
-   "dir": "../compiler/../l2",
+   "dir": ".lake/packages/compiler/compiler/../l2",
    "configFile": "lakefile.toml"
   },
   {
@@ -173,7 +185,7 @@
    "name": "l1",
    "manifestFile": "lake-manifest.json",
    "inherited": true,
-   "dir": "../compiler/../l2/../l1",
+   "dir": ".lake/packages/compiler/compiler/../l2/../l1",
    "configFile": "lakefile.toml"
   },
   {
@@ -182,7 +194,7 @@
    "name": "deflate",
    "manifestFile": "lake-manifest.json",
    "inherited": true,
-   "dir": "../k5/../deflate",
+   "dir": ".lake/packages/k5/k5/../deflate",
    "configFile": "lakefile.toml"
   },
   {
@@ -191,7 +203,7 @@
    "name": "bridge",
    "manifestFile": "lake-manifest.json",
    "inherited": true,
-   "dir": "../s3/../bridge",
+   "dir": ".lake/packages/s3/s3/../bridge",
    "configFile": "lakefile.toml"
   }
  ],
