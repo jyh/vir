@@ -1,0 +1,1 @@
+ACCEPTED adler32_z_V2.nonuw.ll: fn=adler32_z blocks=29 layout=['adler', 'len', 'retval', 'adler.addr', 'len.addr', 'sum2', 'n', 'o', 'buf'] promoted=['retval', 'adler.addr', 'buf.addr', 'len.addr', 'sum2', 'n', 'o'] arrays=[] ptr_slots={'buf.addr': 'buf'} undef_passed=[('if.end11', 'n'), ('if.end11', 'retval'), ('if.then', 'n'), ('if.then', 'retval')]
