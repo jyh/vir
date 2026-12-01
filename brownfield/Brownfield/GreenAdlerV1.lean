@@ -116,7 +116,9 @@ end
 
 /-- adler32_z's VALUE at len = 1: for every running checksum whose high half b0 is below 65521 (a0 is free) and every cell
   contents f, from a region of at least one cell at buf, no run faults, and every finishing run returns the Adler-32 of buf[0]
-  continued from adler (AdlerSpec's `adlerVal`, zlib's definition) and leaves the region unchanged. -/
+  continued from adler (AdlerSpec's `adlerVal`, zlib's definition) and leaves the region unchanged. b0 < 65521 is sufficient,
+  not exact (READ-534 F1). buf is NON-NULL: it holds a capability (T's ASSUMED NON-NULL, C2); the theorem says nothing at
+  buf = Z_NULL. -/
 theorem adler_value1 (adler b : Int) (L : Nat) (f : Int → Int) (hL : 1 ≤ L)
     (hb0 : (BitVec.ofInt 64 adler).toNat / 65536 % 65536 < 65521) :
     Triple (RegionAt b L f) (eAdler adler b 1)

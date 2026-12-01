@@ -6,7 +6,8 @@ mutant file in the tree. The writer is also the builder. **A non-author read is 
 **The result:** `adler_value1`, over T's unmodified term (bf-107, standard three axioms). For every 64-bit `adler` whose high half
 b0 is below 65521, and every cell contents f, from a region of at least one cell at buf, adler32_z(adler, buf, 1) does not fault,
 and every finishing run returns zlib's Adler-32 of buf[0] continued from adler (AdlerSpec's `adlerVal`) and leaves the region
-unchanged. **a0 is unconstrained.** Both mutants go red where the arithmetic says. VA1, VA3, VA4 and VA6 HOLD; VA2 is FALSE on its
+unchanged. **a0 is unconstrained.** **buf is NON-NULL** (it holds a capability, T's C2 fold; the theorem says nothing at
+Z_NULL) [ADDED 2026-12-01, READ-534-2 F1(c)]. Both mutants go red where the arithmetic says. VA1, VA3, VA4 and VA6 HOLD; VA2 is FALSE on its
 line bound; VA5 is FALSE by its own falsifier. [CORRECTED 2026-12-01, READ-534 F2: this line first said "PARTLY FALSE (one
 clause)".]
 

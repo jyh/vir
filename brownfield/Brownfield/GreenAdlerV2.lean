@@ -112,7 +112,9 @@ end
 
 /-- adler32_z's VALUE on the short path (len = 0, 2 … 15): for EVERY 64-bit adler (no precondition on either half) and every
   cell contents f, from a region of at least len cells at buf, no run faults, and every finishing run returns zlib's Adler-32 of
-  the len cells continued from adler (AdlerSpec's `adlerVal`) and leaves the region unchanged. -/
+  the len cells continued from adler (AdlerSpec's `adlerVal`) and leaves the region unchanged. buf is NON-NULL: it holds a
+  capability (T's ASSUMED NON-NULL, C2: block 6's `buf == Z_NULL` test is folded to false). At buf = Z_NULL the C returns 1
+  (zlib's initial-value call), and this theorem says nothing there (READ-534-2 F1). -/
 theorem adler_value_short (adler b : Int) (L : Nat) (f : Int → Int) (len : Nat) (hlen : len < 16) (hl1 : len ≠ 1)
     (hL : len ≤ L) :
     Triple (RegionAt b L f) (eAdler adler b len)
