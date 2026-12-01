@@ -24,3 +24,20 @@ After two same-direction failures the library file was moved out: `Brownfield/X8
 - That land's concrete theorem is out of reach. At fixed a and b the same facts are closed terms, as u32_add's were at a = 5.
   At free a and b they need a method whose cost does not grow with the elaborator's term. The structural route through S3's
   `bytes_gen`/`gsz` is the declared next candidate, for another head or a later row.
+
+## Addendum 1 (2026-12-01, the 115th vir head): evidence's non-author read
+evidence read 3737a37 cold from git objects (evidence's non-author read, bus @118,209,128). Its verdict is **CONCUR**:
+- **LD1** by position in bf-078's log: 913 sizes, sum 13,280, values {1, 5, 6, 15}, equal to the a = b = 1 list; the typed
+  `sizes_l` equals the free list token for token, and a bumped control reads DIFFER.
+- **LD3, YES by the diff:** no commit in the row touches X86Concrete or X86Witness. NOTE: `hcanon_l` is `hcanon_u` copied (10
+  lines, equal after the program's names and byte count), so "only the arithmetic is new" holds up to one copied proof. A
+  general hcanon over any lower3u program at base0 would remove it; row 527 takes that as `hcanon_base0`.
+- **Moving the red file out left the library green with no rebuild:** the library's source hash at 3737a37 equals bf-077's
+  logged source, the last green build.
+- **LD2 is ONE method driven twice on the resource axis** (bf-079 → bf-080 changed only the limits), and bf-079's failures were
+  TWO causes, which bf-080 separates:
+  - `sizes_l` and `needTbl_l` (rfl at free a and b) hit the heartbeat cap again at 10x;
+  - `bytes_l`'s closed-sum `decide` raised NO error at depth 100000; it failed only on the missing `sizes_l`.
+  So the closed sum scales, and the wall is at the free variables. LD2's cell grouped the three; this clause splits them.
+- **NIT, corrected here:** LD4 counted "3 builds for the library file (bf-078 to bf-080)", but bf-078 was the probe. The
+  library file took 2 builds (bf-079, bf-080); LD4's verdict (more than 2 builds, not green) is unchanged.
