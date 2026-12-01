@@ -21,9 +21,9 @@ theorem su_chain : tl_unesc_fixed_mc_body =
 example : (splitN 64 tl_unesc_fixed_mc_body).1.length = 14 := rfl
 
 /-- Block 14, `return`, is the chain's default: the nullable retval, NULL as `pair false 0`, else `pair true o`. -/
-def uRet : Code := .ite (.fst (.snd (.snd (.snd (.snd (.snd (.snd (.snd (.snd (.var 0)))))))))
+def uRet : Code := (.ite (.fst (.snd (.snd (.snd (.snd (.snd (.snd (.snd (.snd (.var 0))))))))))
   (.ret (.pair (.const (.bool false)) (.const (.int 0))))
-  (.ret (.pair (.const (.bool true)) (.fst (.snd (.snd (.snd (.snd (.snd (.var 0)))))))))
+  (.ret (.pair (.const (.bool true)) (.fst (.snd (.snd (.snd (.snd (.snd (.var 0))))))))))
 theorem su_default : (splitN 64 tl_unesc_fixed_mc_body).2 = uRet := rfl
 
 theorem FatU_subst (k : Nat) (v : Atom₂) : Atom.subst FatU k v = FatU :=
@@ -67,7 +67,7 @@ theorem room_lt {x : BitVec 64} {t : Int} (h0 : 0 ≤ t) (ht : t ≤ x.toNat)
     (hb : BitVec.ult (x - BitVec.ofInt 64 (t - 0)) (BitVec.ofNat 64 1) = false) : t < x.toNat := by
   have hlt := x.isLt
   have htn : (BitVec.ofInt 64 (t - 0)).toNat = t.toNat := by
-    rw [BitVec.toNat_ofInt, Int.sub_zero, Int.emod_eq_of_lt h0 (by omega)]; rfl
+    rw [BitVec.toNat_ofInt, Int.sub_zero, Int.emod_eq_of_lt h0 (by omega)]
   simp only [BitVec.ult, BitVec.toNat_sub, htn, BitVec.toNat_ofNat, decide_eq_false_iff_not] at hb
   omega
 
@@ -187,8 +187,8 @@ theorem u0 (sa : BitVec 64) (size : Int) (hsz : (BitVec.ofInt 64 size).toNat ≤
     (t o r : Int) (fl : Bool) (g : Int → Int) : TU fr ua Lf Lu ff 0 (BitVec.ofInt 64 size) sa t o r fl g := by
   obtain ⟨k0, hk0, hkL, hkz⟩ := hnul
   unfold TU; refine goU 0 rfl rfl rfl ?_; vrunV FatU_subst
-  exact jU (u1 fr ua Lf Lu ff _ _ hsz k0 hk0 hkL hkz r fl _ 0 0 g rfl (Int.le_refl 0) (noz_zero fr ff) (Int.le_refl 0)
-    (by omega)) rfl rfl
+  exact jU (u1 fr ua Lf Lu ff (BitVec.ofInt 64 size) (BitVec.ofInt 64 size) hsz k0 hk0 hkL hkz 0 false _ 0 0 g rfl
+    (Int.le_refl 0) (noz_zero fr ff) (Int.le_refl 0) (by omega)) rfl rfl
 
 end
 
@@ -197,10 +197,10 @@ def eUnescFixed (ua size fr : Int) : Tm₂ := raiseT (tl_unesc_fixed_mc ua size 
 
 /-- The entry with the dispatcher's fix atom FOLDED as `FatU`. -/
 theorem eUnescFixed_eq (ua size fr : Int) : eUnescFixed ua size fr =
-    .letOp (.m (.ofInt .w64)) [.const (.int size)] tunit
-      (.app FatU (.pair (.const (.int 0)) (.pair (.var 0) (.pair (bv 0) (.pair (.const (.int 0)) (.pair (.const (.int 0))
+    .letOp (.m (.ofInt .w64)) [(.const (.int size))] tunit (.app FatU (.pair (.const (.int 0)) (.pair (.var 0)
+      (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.int 0)) (.pair (.const (.int 0))
         (.pair (.const (.int 0)) (.pair (.const (.cap ua)) (.pair (.const (.cap fr)) (.pair (.const (.bool false))
-          (.const (.int 0))))))))))) := rfl
+          (.const (.int 0)))))))))))) := rfl
 
 /-- SU1: the FIXED narrowed unescape loop is memory-safe at L2 over T's `--movechk` term. From from's region (holding a zero byte
   in the term's own reading) and user_args's (at least size's size_t reading of cells), no run faults, every stored pointer stays
