@@ -26,6 +26,8 @@ here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.join(here, '..')
 files = sorted(glob.glob(os.path.join(root, 'object', '*.ll')) + glob.glob(os.path.join(root, 'probes', '**', '*.ll'), recursive=True))
 files = [f for f in files if os.sep + 'adler' + os.sep not in f]
+# row 535 (PREDICTIONS-T-STRLCPY SL4): probes/strlcpy holds that row's own fixtures, which the old T refuses, as probes/adler did
+files = [f for f in files if os.sep + 'strlcpy' + os.sep not in f]
 # row 531 Add. 1 (evidence READ-531 Q1): object-ADLER's V2.nonuw is the one row-529 file the old T accepts, so it belongs here
 files.append(os.path.join(root, 'object-ADLER', 'adler32_z_V2.nonuw.ll'))
 if '--plant' in sys.argv:
