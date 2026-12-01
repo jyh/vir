@@ -56,3 +56,19 @@ proof.
 
 **What would show this file wrong:** a figure that does not re-drive from bf-162–bf-165 and the shas named, a red that is not its
 stated line diff, or a statement that differs from the source at 43852a3.
+
+## Addendum 1 (121st head, row 549): the claim on a second axis, the cell values, before any reader
+The price note's check (24,920 runs) used 7 symbols, none at or above 128. tools/sudo_value_check_wide.py → logs/sudo-value-check-wide.out
+runs the same comparison in the TERM's reading (byte = cell mod 256, stored as that byte). Every cell value 0–255 appears, plus four
+cells outside 0–255 that the term reads by `ofInt 8`: 348 and −164 (a backslash) and 256 and −256 (a zero).
+- **The population:**
+  - every two-cell from over those 260 values whose reading holds a zero: 1,551 froms;
+  - every [e, c, z] with e a backslash reading (92 or 348), c any of the 260, and z in {0, 256, −256, 65} where the reading holds
+    a zero: 1,566 froms;
+  - every Lu in 1–3, and every D in 0–Lu.
+- **3,117 froms and 28,053 runs: all match, 0 mismatch.** The counts equal the population's arithmetic: 260² − 257² = 1,551;
+  2·260·3 + 2·3 = 1,566; then × 9.
+- **Positive controls:** the two spec mutants, 8,982 and 6,978 mismatches.
+- **The cap binds first:** the plant `CHECK_PLANT_CAP=1` exits 7 at run 1. The real run's max RSS was 18 MB.
+- **Limits:** this is T's interpreter, not the kernel, and the froms are at most 3 cells. The proof already covers every cell value;
+  this axis checks that the CLAIM, as the price wrote it, reads bytes the way the term does.
