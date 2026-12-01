@@ -33,8 +33,8 @@ theorem tblLen_l (a b : Int) : (Cl a b).tblLen = (Cl 0 0).tblLen := by
   rw [tbl_l a b]
 
 theorem fix_l (a b : Int) : (Cl a b).fix = (Cl 0 0).fix := by
-  show (fun i => (((lower2T [] (eL a b) []).2)[i]?.map (·.1)).getD false) =
-    (fun i => (((lower2T [] (eL 0 0) []).2)[i]?.map (·.1)).getD false)
+  show (fun i : Nat => (((lower2T [] (eL a b) []).2)[i]?.map (fun x : Bool × WCode => x.1)).getD false) =
+    (fun i : Nat => (((lower2T [] (eL 0 0) []).2)[i]?.map (fun x : Bool × WCode => x.1)).getD false)
   rw [tbl_l a b]
 
 /-- main's code sizes at free a and b, in the context at a = b = 0. Written by tools/gen_sizes3.py from bf-083's log. -/
