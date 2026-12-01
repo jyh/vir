@@ -28,8 +28,11 @@ when the store holds the router's 87-cell region, and it prices the work. The wr
 ## Finding 2: the region needs a placement window, which becomes a NEW explicit hypothesis
 The scaled loader puts cell i of the region at byte 8·(p + i). The four `_live` clauses (ENV, STACK, BUF and CB against live)
 need those 696 bytes to avoid [0x10000000, 0x40000020). `Placed` gives only 0 ≤ p and p + 87 ≤ 2^60. The default adds
-`0x0A000000 ≤ p` (so 8·p ≥ 0x50000000) as a premise of the concrete theorem. It restricts WHERE the caller's region sits,
-never its contents, and the statement says so.
+`p + 87 ≤ 0x2000000` (so the region's last byte is below envLo = 0x10000000) as a premise of the concrete theorem. It
+restricts WHERE the caller's region sits, never its contents, and the statement says so.
+- It INCLUDES p = 0, the placement every existing k7 router result uses (RouterR4, RouterExits, and RouterDriver's `RInv`: one
+  87-cell region at 0). So the concrete theorem can be read beside them.
+- Amended before any predictions (the first cut chose a window above CB, `0x0A000000 ≤ p`, which excludes p = 0).
 - The alternative (driver regions above 2^63, where no placed cell can reach) needs no hypothesis but puts the stack in the
   non-user half of the address space. Rejected: a concrete layout should look like a user process.
 
@@ -42,7 +45,7 @@ memory holds 87 symbolic word writes, and no `decide` sees through it. The defau
 - `ret`, `cb16`, `cb24` and `words` then read the TOP writes. Each is a read at a written address, with a frame over the
   other top writes, which sit at concrete, distinct addresses.
 - `rep` is an induction over the cell writes with `VIRBridge.Rep.store` (which exists), then a frame through the top writes
-  (they sit below 0x40000020, the cells above 0x50000000). Finally `scaleMem σ (8(p + i)) = ofInt (f (p + i))` from `RegionAt`.
+  (they sit at 0x10000000 or above, the cells below it). Finally `scaleMem σ (8(p + i)) = ofInt (f (p + i))` from `RegionAt`.
 - `stopped`, the four registers, `hi` and `stk` are `rfl` or `decide`, as for cpuU.
 
 ## Finding 4: the home is k7 on a branch of the MAIN tree, not brownfield
