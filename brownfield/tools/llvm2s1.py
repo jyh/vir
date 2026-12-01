@@ -345,11 +345,15 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
 
     def self_move(v, slot):
         return ld_slot.get(gep_base.get(v)) == slot
+
+    def copy_of(v):   # row 535 C4 (PREDICTIONS-T-STRLCPY): a pointer LOADED from a ptr slot (`q = p`); the slot it came from
+        return ld_slot.get(v)
     moving = []
     for lab, ins in blocks:
         for s_, _ in ins:
             sm_ = re.match(r'store ptr %([\w.]+), ptr %([\w.]+)$', s_)
-            if sm_ and sm_.group(2) in ptr_slots and self_move(sm_.group(1), sm_.group(2)) and sm_.group(2) not in moving:
+            if sm_ and sm_.group(2) in ptr_slots and (self_move(sm_.group(1), sm_.group(2)) or copy_of(sm_.group(1))) \
+                    and sm_.group(2) not in moving:
                 moving.append(sm_.group(2))
     slot_ptrs = set()   # SSA names loaded from a MOVING slot: a gep on one of them is one index from (region, offset), not a GEP of a GEP
     assumed_nonnull = []   # row 531 Add. 1: every null compare T folded (C2), named in the info and the GENERATED header
@@ -372,6 +376,7 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
         elif region_ty[r] != ty:
             raise Reject('%s: %s on a region of %s (one element type per region; width and scale must match)' % (what, ty, region_ty[r]))
     pslot_region = {}   # a promoted ptr slot holds one region's base, fixed for the whole function: a PRE-PASS, so no block order matters
+    copies = []         # row 535 C4: (slot, the slot it copies)
     for lab, ins in blocks:
         for s_, _ in ins:
             sm = re.match(r'store ptr %([\w.]+), ptr %([\w.]+)$', s_)
@@ -379,10 +384,20 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
                 r = sm.group(1)
                 if sm.group(2) in moving and self_move(r, sm.group(2)):
                     continue   # row 531 C1: a move of the slot's own pointer; its region is the base store's
+                if sm.group(2) in moving and copy_of(r):
+                    copies.append((sm.group(2), copy_of(r)))
+                    continue   # row 535 C4: its region is the source slot's, resolved below
                 if r not in regions:
                     raise Reject('ptr slot %s holds %s, which is not a region base' % (sm.group(2), r))
                 if pslot_region.setdefault(sm.group(2), r) != r:
                     raise Reject('ptr slot %s holds two regions' % sm.group(2))
+    for _ in copies:   # row 535 C4: a copy takes its source's one region (a chain of copies resolves in at most len(copies) rounds)
+        for d_, c_ in copies:
+            if c_ in pslot_region and pslot_region.setdefault(d_, pslot_region[c_]) != pslot_region[c_]:
+                raise Reject('ptr slot %s holds two regions' % d_)
+    for d_, c_ in copies:
+        if c_ not in pslot_region:
+            raise Reject('ptr slot %s copies %s, whose region is unknown' % (d_, c_))
     promoted_undef = set()
     table = []          # (path, line, col, instr)
 
@@ -433,7 +448,7 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
         return go(ins, 0, env, st, lab)
 
     def val(o):
-        if o[0] == 'ptr':
+        if o[0] in ('ptr', 'ptrint'):   # row 535 C5: a ptrtoint value has no other use
             raise Reject('a pointer used as a value')
         return o
 
@@ -579,6 +594,25 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
                 raise Reject('icmp with null on a non-pointer: %s' % s)
             assumed_nonnull.append('%%%s at %s:%d' % (cm.group(3), lab, loc[0]))
             return go(ins, i + 1, dict(env, **{cm.group(1): ('bool', cm.group(2) == 'ne')}), st, lab)
+        pm = re.match(r'%([\w.]+) = ptrtoint ptr %([\w.]+) to i64$', s)
+        if pm:   # row 535 C5 (PREDICTIONS-T-STRLCPY): a pointer's (region, offset), for a difference within one region; no code
+            pv = operand('%' + pm.group(2), env)
+            if pv[0] != 'ptr':
+                raise Reject('ptrtoint of a non-pointer: %s' % s)
+            return go(ins, i + 1, dict(env, **{pm.group(1): ('ptrint', pv[1], pv[2])}), st, lab)
+        dm = re.match(r'%([\w.]+) = sub i64 %([\w.]+), %([\w.]+)$', s)
+        if dm and 'ptrint' in (env.get(dm.group(2), ('',))[0], env.get(dm.group(3), ('',))[0]):
+            a_, b_ = env.get(dm.group(2), ('',)), env.get(dm.group(3), ('',))
+            if a_[0] != 'ptrint' or b_[0] != 'ptrint':
+                raise Reject('a pointer used as a value: %s' % s)
+            if a_[1] != b_[1]:
+                raise Reject('pointer difference across two regions (C defines p - q only within one object): %s' % s)
+            if region_ty.get(a_[1]) != 'i8':
+                raise Reject('pointer difference on a region of %s (only i8 cells, where a byte is an element): %s' % (region_ty.get(a_[1]), s))
+            d = ('prim', 'sub', [a_[2], b_[2]])
+            if layer:
+                return ('letOp', ('m', ('ofInt', 64)), [d], dm.group(1), go(ins, i + 1, dict(env, **{dm.group(1): ('var', dm.group(1))}), st, lab))
+            return go(ins, i + 1, dict(env, **{dm.group(1): d}), st, lab)
         if layer:
             r = go_layer(s, ins, i, env, st, lab)
             if r is not None:
@@ -1191,6 +1225,26 @@ def selftest():
                     expect(r[0] == 'stuck' and 'load index fault p=0 i=%d' % fault in r[1], 'A18 %s %r must fault at %d: %r' % (nm, mode, fault, r[:2]))
                 else:
                     expect(r[0] == 'done' and r[1][-1] == Hs[o_], 'A18 %s %r movechk=%s must read cell %d: %r' % (nm, mode, mc, o_, r[:2]))
+    # A19 (row 535, PREDICTIONS-T-STRLCPY SL2): probes/strlcpy. C4: c4_copy (p moves n times; q = p; p = q; *q + *p) gives
+    # 2 * cell[n]. C5: c5_diff (cell 5 = 0; p steps while n > 0 && *p; p - q) gives min(n, 5). A difference across two regions
+    # (c5_cross) and one on i32 cells (c5_wide) are REFUSED. Every mode.
+    ps = os.path.join(here, '..', 'probes', 'strlcpy')
+    H5 = dict(Hs)
+    H5[5] = 0
+    for nm, h_, cases, why in (('c4_copy', Hs, [(n_, 2 * Hs[n_]) for n_ in (0, 3, 15)], None),
+                               ('c5_diff', H5, [(n_, min(n_, 5)) for n_ in (0, 3, 5, 9, 16)], None),
+                               ('c5_cross', Hs, [], 'two regions'), ('c5_wide', Hs, [], 'i32')):
+        ll = open(os.path.join(ps, nm + '.O0.ll')).read()
+        for mode in itertools.product((False, True), repeat=3):
+            try:
+                pp = translate(ll, *mode)[0]
+            except Reject as e:
+                expect(why is not None and why in str(e), 'A19 %s %r rejected: %s' % (nm, mode, e))
+                continue
+            expect(why is None, 'A19 %s %r accepted; must be refused (%s)' % (nm, mode, why))
+            for n_, want in cases:
+                r = interp(pp, {'p': ('cap', 0), 'n': n_}, {'H': dict(h_), 'R': {0: 16}})
+                expect(r[0] == 'done' and r[1][-1] == want, 'A19 %s %r n=%d must be %d: %r' % (nm, mode, n_, want, r[:2]))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
