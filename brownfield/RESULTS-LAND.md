@@ -53,3 +53,19 @@ writer is also the builder. **A non-author read is OWED.**
 - The target-side premises, discharged. They are hypotheses, as in rows 517 and the router.
 - Anything outside the i32 range. a and b are C `int32_t`s, so that is their whole range.
 - The square's bottom edge (clang's own bytes).
+
+## Addendum 1 (2026-12-01, the 114th vir head): evidence's non-author read
+evidence read edcbcbc from a git-archive copy (record seat brief of read 518 at e8f3871efa; bus
+@118,121,990). Its verdict is **CONCUR**: L1–L6 HOLD. What it checked:
+- **Custody.** L5's correction (5169bb0) lands before the first generated file (a919cd3). The truth tables bear it out: the a ≤ 0
+  branch never splits on b.
+- **L5.** bf-057 has 2 errors in one order and 0 in the other. L4 and L6 were recounted from the logs.
+- **The printed statement.** `eL_triple`'s statement, read from the kernel's print, is C's `(a > 0) && (b > 0)` on int32, from
+  the real `Assn.emp`.
+- **The two theorems differ in exactly two hunks.** `land_x86_proved` and `u32_add_x86_proved` differ only in the head and the
+  answer, so `hlive` is carried as row 520 discharges it.
+- **F1 (LOW), taken.** The bf-060 audit read 21 theorems, a selection. Its remedy was `autoImplicit = false` in the lib's
+  leanOptions, with TypedProbe.lean:77 as the positive control. It is done and scored in RESULTS-AUTOIMPLICIT:
+  - bf-063 failed exactly at :77 (twice, once for each `emp`);
+  - bf-064 is green over all 42 files with one declared exemption.
+  So no name in the library is auto-bound except `eU_triple`'s `emp`.
