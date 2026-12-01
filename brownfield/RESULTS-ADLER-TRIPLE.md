@@ -75,7 +75,11 @@ lines (≤ 60), and each new alternative's red fails where its side condition is
 - **bf-101 EXIT=0, GREEN (23 s): `adler_safe` on [propext, Classical.choice, Quot.sound].**
 - **bf-102 EXIT=0: `adler_refuted`** on the same three axioms (2.2 s).
 - **bf-103 EXIT=0, the red's control:** the same run from a 16-cell region reaches `done` (`adw16`). The two stores differ in cell
-  15 alone, so the red's stick is the first access to offset 15, which in the tail-16 path is the 16th load.
+  15 and in R(0) (15 vs 16). The only operations in this run that read either are loads, and a load reads R(0) only through
+  `i < R(0)`, which is equal for offsets below 15. So the stick is the first load at offset 15, which in block 24 is the 16th load.
+  [CORRECTED 2026-12-01 by the 117th head, evidence READ-530 F2, in evidence's words: this line first said the stores differ
+  "in cell 15 alone". AdlerRedControl.lean:4 carries the old sentence and is left unedited, because bf-103's header pins its
+  sha; this line supersedes it.]
 
 ## The result
 **`adler_safe (adler b len : Int) (L : Nat) (f : Int → Int) (hlen : 0 ≤ len ∧ len < 2^64) (hL : len ≤ L) :
@@ -105,3 +109,12 @@ carried by the precondition, which gives buf a capability. One cell short, there
 - **Where the method cost builds:** omega's view of BitVec arithmetic (the `toNat` atoms, and an implicit width that prints like
   a literal) and a kernel-hostile simp route. None was in a block step: every vrun, load bound and branch stepped on its first
   green attempt.
+
+## Addendum 2 (2026-12-01, the 117th head): evidence READ-530 (seat 7f29522562, @118,396,553), CONCUR, findings taken
+- **F1 (MED), taken:** the moving-offset bound (every moving-slot offset stays in [0, len]) is discharged at every loop-head entry
+  inside the proof: each `jA` into b10, b16, b18, b23 and b26 passes `0 ≤ o` and `o + … = len` by omega, kernel-checked.
+  **`adler_safe` does not state it.** The result line above is about loads and is true of loads. This is a statement gap, not a
+  proof gap, and adler32_z is not a counterexample. RESULTS-T-ADLER:33 is corrected in place. Home: evidence's (a), queued as
+  STATUS-vir row 536 (T emits a `chk` when a moving slot is stored, so the same Triple discharges it for every later function).
+- **F2 (LOW), taken:** bf-103's line is corrected in place in evidence's words (the stores also differ in R(0)).
+- **F3 (LOW), taken:** GreenStep is green at the tip on the 182-line Stepper (bf-105: `loop_st` and `green_st` on the three axioms).

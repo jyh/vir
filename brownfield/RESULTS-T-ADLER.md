@@ -31,6 +31,9 @@ Its own C1 mutant gives 35/400 exactly. TA3's "never read" was re-read at the IR
   The shape is `p += 20; p -= 19; return *p` on 16 bytes: the new T accepts it and reads cell 1, where the C is UB. Before C1,
   an out-of-bounds gep could fault only at its own load. adler32_z's moves stay in [0, len], so it is not affected. **Row 530
   states the bound beside "every load in [0, len)": every moving-slot offset stays in [0, len].** Its loop invariant implies it.
+  [CORRECTED 2026-12-01 by the 117th head, evidence READ-530 F1 (MED): row 530 did NOT state it. The moving-offset bound is
+  discharged at every loop-head entry inside the proof (each `jA` passes `0 ≤ o` and `o + … = len` by omega, kernel-checked),
+  and `adler_safe` does not state it. The home is STATUS-vir row 536 (T emits a check when a moving slot is stored).]
 - **Q2 (REC LOW), taken:** T now NAMES each folded null compare. `info['assumed_nonnull']` and the ACCEPTED line carry it
   (adler32_z: `%14 at if.end11:45`, the source's `if (buf == Z_NULL)`), and so does a line under the GENERATED header. All three
   appear only when T folded one, so every other output is unchanged. Re-measured:
