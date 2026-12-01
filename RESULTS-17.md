@@ -259,3 +259,42 @@ reached.** Addendum 4 left MK1 at S2 to its named instrument, "the arm's stage t
   answer is not an instance of `s2_answer` as the roots state it. The arm states `witer_wok` as support. Addendum 10 re-runs the
   statement-identity check if any of the 14 roots' statements change.
 - MK3, MK5, MK6 and MK7 do not move.
+
+## Addendum 6 (2026-11-30, the 111th head): S2 with the check, read; MK2 and MK4 at S2 no longer provisional; no verdict moves
+**MK1, MK2 and MK4 stay UNREACHED: S3 and the driver are not reached.** Addendum 4 left MK2 and MK4 at S2 PROVISIONAL on the
+checked compile. The arm posted the check's round chk-r2 OF RECORD at 11-30 14:55:12 PST (bus @117,428,365): virc2_chk FRESH 17/17
+at metaprl `bd4d2a649` (branch `mojave/vir-s3-r3wf`, LOCAL), with its three named plants red. DECLARATIONS-MK Addendum 11 fixed that
+sha and nineteen roots (Addendum 9's fourteen and Addendum 10's five) BEFORE the count.
+- **Before the count, the statement identity (verdicts only; vir read no MetaPRL text; each run has a planted control that moves
+  its root off EQUAL):**
+  - virc2_w, `57c5f6c6b` → `bd4d2a649`: the fourteen roots are EQUAL 14/14, and 64 of 64 defines are EQUAL. virc2_chk is the only S2
+    pool module whose blob moved.
+  - virc2_chk, `b0dd3a4f5` (the sha evidence read) → `bd4d2a649`: the five check roots are EQUAL 5/5. The define `s2chk` DIFFERS,
+    first at `0513dfdaa`, the arm's restatement before any proof.
+  - That DIFFER was posted as a finding (@117,639,271). A non-author read it (evidence, @117,642,723): it is the same check, with its
+    four conjuncts permuted, and `= btrue` admits exactly the same (fs, m).
+- **MK2: S2's end moves to the check's close.** `count.py --arm mk2` on vir's ledger:
+  - S2 = **4,661 min**, from 11-27 09:13:37 to 11-30 14:55:12 PST. The posted sum is 8,588 min = **17,891 milli-seat-days** on 4
+    of 6 stages (was 15,379). The bound is OVER, and the verdict is UNREACHED.
+  - Beside: the 24 h reading is 5,963; the union is 6,900 min; X + X′ + S1 is unchanged at 8,181.
+- **MK4 at S2: ≈ 108.3×, UNRECEIPTED.**
+  - **Lean half:** `count.py --arm vircl`, re-run on this branch, outputs sha256/16 `4ae5d8b8ed29e6d1`, the hash sealed on 11-28
+    before any MetaPRL count. S2 = **12,839** C5 tokens over 73 blocks.
+  - **MetaPRL half:** `vircm` at `bd4d2a649`, with Addendum 11's nineteen roots over pool virc1_ + virc2_. It was sealed in the seat
+    record before this file read it. S2 = **1,391,035** tokens over 394 rules (roots alone 189,382), with the instrument's LIMIT: a
+    reduce use admits every pool reduce rule, fired or not.
+  - **Addendum 11's print.** REACHED by the closure: the five check roots, `wmfit_st0` and `witer_wok`. NOT REACHED: `wfsfit_wf`,
+    `shalf2_div`, and the eight per-program rules and plants (`chk_c1_ret`, `chk_c1_let`, `chk_c1_tn1`, `chk_tn1_iter`,
+    `chk_red_cnum`, `chk_red_fsok`, `chk_red_lit`, `chk_lit_max`).
+  - Beside, "S2 before the check" at `57c5f6c6b`: 1,380,966 over 387 rules (≈ 107.6×, Addendum 4). The check adds 7 rules and
+    10,069 tokens.
+  - **Receipt:** HELD on virc2_w and virc2_sub (the arm's cold-clone transcripts for `57c5f6c6b`, their blobs unchanged), and on
+    virc2_chk (the arm's cold-clone raw at `bd4d2a649`, `status_all` 17/17; @117,664,025). RED on `virc1_name`, 241/242, on S1's M3
+    log, exactly as at S1. So the S2 reading is UNRECEIPTED for the same reason as S1's.
+  - **Two limits ride beside this row (Addendum 10):**
+    - The tie to compile1's output is PER PROGRAM, by the check. No root states it, and MK4 does not count it.
+    - MK4 at S2 prices the GENERAL check, not the per-program discharge. The per-program rules above are outside the closure, as
+      the print shows.
+- **MK1 at S2 is unchanged:** it HOLDS in form, read from the arm's declaration (Addendum 5), "C1 (a) at S2, with a checked premise
+  discharge". chk-r2 is that declaration's per-program half.
+- **MK3, MK5, MK6 and MK7 do not move.**
