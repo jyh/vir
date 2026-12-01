@@ -172,12 +172,18 @@ theorem u32_add_x86_concrete5 {lay : Int → W} {m : WMem} {s : X86.Cpu}
 
 /-! ### every a: the sizes by `rfl` at a free a -/
 
--- bf-066: at the default limits this `rfl` reached maxRecDepth (and the heartbeat cap). The same limits as bytes5's `decide`,
--- with the heartbeats BOUNDED (20x the default), not unlimited.
+-- bf-066: `bytes_u … = 1274 := rfl` reached maxRecDepth at the default limits; bf-067: with maxRecDepth 200000 it reached the
+-- BOUNDED heartbeat cap (4,000,000). TB5 is falsified as written. The equation sends the elaborator into lazy-delta search
+-- against a literal. Asking for `Nat.beq … 1274 = true` instead makes it EVALUATE the byte count by whnf, which is the path
+-- `decide` took at a = 5 (a declared follow-up, not a re-score of TB5).
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 4000000 in
+theorem bytes_u_beq (a : Int) :
+    Nat.beq (S3.bytes (Cu a) (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1)) 1274 = true := rfl
+
 theorem bytes_u (a : Int) :
-    S3.bytes (Cu a) (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1) = 1274 := rfl
+    S3.bytes (Cu a) (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1) = 1274 :=
+  Nat.eq_of_beq_eq_true (bytes_u_beq a)
 
 theorem needMain_u (a : Int) : S3.needW (lower2T [] (eU a) []).1 = 5 := rfl
 
