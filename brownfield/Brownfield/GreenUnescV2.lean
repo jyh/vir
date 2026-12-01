@@ -56,31 +56,27 @@ theorem u13T (sz sa : BitVec 64) (hsz : sa.toNat ≤ Lu) (t o r : Int) (fl : Boo
     obtain ⟨σ1, σ2, hd, he, h1, h2⟩ := h
     refine ⟨σ1, σ2, hd, he, h1, ?_⟩
     rw [hput]
-    convert h2 using 2
+    convert h2 using 1
     funext a; simp only [Function.update_apply]; split_ifs <;> first | rfl | omega
   · vrunV FatU_subst
     refine jU (pre_conseq (fun σ h => ?_) (u14T (put ua (P ++ [0]) fu) sz sa _ _)) rfl rfl
     obtain ⟨σ1, σ2, hd, he, h1, h2⟩ := h
     refine ⟨σ1, σ2, hd, he, h1, ?_⟩
     rw [hput]
-    convert h2 using 2
+    convert h2 using 1
     funext a; simp only [Function.update_apply]; split_ifs <;> first | rfl | omega
 
-/-- Block 11 when U < D: the room check passes (its NULL arm is the contradiction t = D), then block 13. -/
+/-- Block 11 when U < D: the stepper decides the room check from t < D (vstepV's `ite_false_rule`), then block 13. -/
 theorem u11T (sz sa : BitVec 64) (hsz : sa.toNat ≤ Lu) (t o r : Int) (fl : Bool) (P : List Nat) (hP : (P.length : Int) = t)
     (h0 : 0 ≤ t) (ht : t < sa.toNat) : TV fr ua Lf Lu ff vT (put ua (P ++ [0]) fu) 11 sz sa t o r fl (put ua P fu) := by
   unfold TV; refine goU 11 rfl rfl rfl ?_; vrunV FatU_subst
-  refine ite_cases rfl rfl (fun hc => ?_) (fun _ => ?_)
-  · exfalso; have := room_ge h0 (by omega) hc; omega
-  · exact jU (u13T sz sa hsz t o r fl P hP h0 ht) rfl rfl
+  exact jU (u13T sz sa hsz t o r fl P hP h0 ht) rfl rfl
 
-/-- Block 11 when t = D: the room check fails (its success arm is the contradiction t < D), then block 12, NULL. -/
+/-- Block 11 when t = D: the stepper decides the room check from t = D, then block 12, NULL. -/
 theorem u11F (g : Int → Int) (sz sa : BitVec 64) (t o r : Int) (fl : Bool) (h0 : 0 ≤ t) (ht : t = sa.toNat) :
     TV fr ua Lf Lu ff vF g 11 sz sa t o r fl g := by
   unfold TV; refine goU 11 rfl rfl rfl ?_; vrunV FatU_subst
-  refine ite_cases rfl rfl (fun _ => ?_) (fun hc => ?_)
-  · exact jU (u12F g sz sa _ _ _ _) rfl rfl
-  · exfalso; have := room_lt h0 (by omega) hc; omega
+  exact jU (u12F g sz sa _ _ _ _) rfl rfl
 
 /-- Block 0: size.addr := size, to := user_args, from.addr := from, then V1's loop at (0, 0, []). -/
 theorem u0V (v0 : Atom₂) (hU : Int → Int) (size : Int) (hsz : (BitVec.ofInt 64 size).toNat ≤ Lu) (hL0 : 0 ≤ L)
