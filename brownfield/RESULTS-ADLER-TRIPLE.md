@@ -30,3 +30,18 @@ Stepper.lean goes from 141 to 164 lines (+23):
   - :21, urem by 0: no rule applies;
   - :31, a load one cell past the region: no rule applies;
   - :41, an undecided branch: it splits, and the faulting arm stays as an unsolved goal.
+**Scored (bf-094 EXIT=1): FALSIFIED, 4 errors, not 3.** Stepper.lean built (3.1 s), and GreenStep.lean rebuilt GREEN (1.9 s),
+so the regression check holds. The three reds failed exactly where predicted:
+- :23 and :33, each with `vstep: no in-block rule applies`;
+- :42, the faulting arm as an unsolved goal.
+
+**But control (3) failed too, at :37.** Its unsolved goal is the `stuck0` arm. So the closer did NOT decide
+`Cmp.ult.ap x 3#64` from `hx : x.toNat < 3`, and the branch split. `BitVec.ult` stays folded after the closer's `simp`, so
+neither `omega` nor `bv_omega` meets a `toNat` comparison. The red at :42 still holds (an undecided branch splits, and a
+faulting arm stays open). But a decided `bits` branch must take its one arm, and this one did not.
+
+## Addendum 1: the closer unfolds `BitVec.ult`/`BitVec.ule`, and the reds are re-driven (bf-095)
+vstep's two branch closers add `BitVec.ult, BitVec.ule` to their `simp` set (one sed line, the same in both). Nothing else
+changes.
+**Predicted (blind), bf-095 (the unchanged attempts/StepperAdlerRed.lean):** GreenStep green again; the three controls green;
+exactly 3 errors, at :23, :33 and :42 (as in bf-094), and none at :37.

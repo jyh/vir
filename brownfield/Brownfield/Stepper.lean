@@ -140,8 +140,8 @@ macro_rules
 macro "vstep" : tactic => `(tactic| first
   | refine letRet_rule rfl ?_
   | refine mopR rfl rfl ?_
-  | (refine ite_true_rule rfl ?_ ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n] <;> vomega))
-  | (refine ite_false_rule rfl ?_ ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n] <;> vomega))
+  | (refine ite_true_rule rfl ?_ ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
+  | (refine ite_false_rule rfl ?_ ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
   | (refine ld1 rfl ⟨?_, ?_⟩ ?_; omega; omega)
   | (refine ldL rfl ⟨?_, ?_⟩ ?_; omega; omega)
   | (refine ldR rfl ⟨?_, ?_⟩ ?_; omega; omega)
