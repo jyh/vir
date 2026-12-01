@@ -136,6 +136,36 @@
    "inherited": true,
    "dir": "../compiler/../l2/../l1",
    "configFile": "lakefile.toml"
+  },
+  {
+   "type": "path",
+   "scope": "",
+   "name": "s3",
+   "manifestFile": "lake-manifest.json",
+   "inherited": false,
+   "dir": "../s3",
+   "configFile": "lakefile.toml"
+  },
+  {
+   "url": "https://github.com/jyh/x86lean",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "6f85116b138d435ce3e9d971427e6fe9c95ea982",
+   "name": "x86lean",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "6f85116b138d435ce3e9d971427e6fe9c95ea982",
+   "inherited": true,
+   "configFile": "lakefile.toml"
+  },
+  {
+   "type": "path",
+   "scope": "",
+   "name": "bridge",
+   "manifestFile": "lake-manifest.json",
+   "inherited": true,
+   "dir": "../s3/../bridge",
+   "configFile": "lakefile.toml"
   }
  ],
  "name": "brownfield",

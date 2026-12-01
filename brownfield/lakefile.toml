@@ -13,5 +13,12 @@ rev = "v4.32.0-rc1"
 name = "compiler"
 path = "../compiler"
 
+# STATUS-vir row 517 stage B (PREDICTIONS-TYPED-PROBE-B): s3, for `S3.compile_x86_proved`. By path, never edited. Its inherited
+# x86lean (s3's pin 6f85116) and bridge are written into the manifest BY HAND; x86lean's package dir and s3's/bridge's builds are
+# APFS clones of the main tree's (the same sources).
+[[require]]
+name = "s3"
+path = "../s3"
+
 [[lean_lib]]
 name = "Brownfield"
