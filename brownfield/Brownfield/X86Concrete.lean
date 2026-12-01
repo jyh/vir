@@ -5,7 +5,7 @@
   - `base0 = 0x400000`, and `layU`: ENV, STACK, BUF and CB in ascending, disjoint ranges below 2^31, no live L2 cell;
   - `layU_ok` (`Lay3.Ok`'s 18 fields), `canonical_of_lt` and `asm_at_le` (general), hcanon from them and the byte count.
   `u32_add_x86_concrete5` is the instance a = 5, every premise by `decide`. `u32_add_x86_concrete` is every a in range, from a
-  BOUND on the code's bytes (the exact count at a free a did not close; RESULTS-TARGET-B3). The red came first:
+  LIST of the code's 94 instruction sizes at a free a (RESULTS-TARGET-B3: the count itself did not close). The red came first:
   attempts/TargetB2Mut.lean.
 -/
 import Brownfield.X86Live
@@ -173,55 +173,26 @@ theorem u32_add_x86_concrete5 {lay : Int → W} {m : WMem} {s : X86.Cpu}
 
 /-! ### every a (RESULTS-TARGET-B3, PREDICTIONS-TARGET-B6)
 
-The EXACT byte count at a free a did not close by any of five methods. Each asked the elaborator to equate it with 1274
-(attempts/ConcreteEveryA.lean, -A2.lean). The premises need only a BOUND: at ilen 15 every instruction is at most 15 bytes,
-and the code has 94 instructions (`rfl` at a free a), so bytes ≤ 1410. -/
-
--- bf-073: `split` over the match on x86lean's 113-constructor `Op` reached the default maxRecDepth (the only error there).
-set_option maxRecDepth 100000 in
-theorem blen0_le15 (o : X86.Op) : S3.blen0 ilen15 o ≤ 15 := by
-  unfold S3.blen0
-  split <;> simp [ilen15]
-
-/-- At ilen 15 every instruction is at most 15 bytes. -/
-theorem size_le15 (C : S3.Ctx3) (hC : C.ilen = ilen15) (i : S3.AI) : S3.AI.size C i ≤ 15 := by
-  cases i with
-  | op o =>
-    show max 1 (S3.blen0 C.ilen o) ≤ 15
-    rw [hC]
-    exact Nat.max_le.mpr ⟨by decide, blen0_le15 o⟩
-  | jccA _ _ => show 6 ≤ 15; decide
-  | jmpA _ => show 5 ≤ 15; decide
-  | callA _ => show 5 ≤ 15; decide
-
-theorem bytes_le15 (C : S3.Ctx3) (hC : C.ilen = ilen15) : ∀ l : List S3.AI, S3.bytes C l ≤ 15 * l.length
-  | [] => by rw [S3.bytes_nil]; exact Nat.zero_le _
-  | i :: l => by
-    rw [S3.bytes_cons, List.length_cons]
-    have h1 := size_le15 C hC i
-    have h2 := bytes_le15 C hC l
-    omega
-
-theorem Cu_ilen (a : Int) : (Cu a).ilen = ilen15 := rfl
+The exact byte count at a free a did not close when the elaborator was asked to equate it with 1274. Five methods tried that
+(attempts/ConcreteEveryA.lean, -A2.lean). The bound route failed at one lemma about x86lean's 113-constructor `Op`
+(attempts/ConcreteEveryA3.lean). This route asks instead for the LIST of the 94 sizes, a list of small numerals, at a free a,
+and then sums a closed list. The list was written by a script from bf-071's log (PREDICTIONS-TARGET-B7). -/
 
 theorem len_u (a : Int) : (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1).length = 94 := rfl
 
-theorem bytes_u_le (a : Int) :
-    S3.bytes (Cu a) (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1) ≤ 1410 := by
-  have h := bytes_le15 (Cu a) (Cu_ilen a) (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1)
-  rw [len_u] at h
-  omega
+theorem sizes_u (a : Int) :
+    (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1).map (S3.AI.size (Cu a)) =
+    [
+      15, 15, 5, 15, 15, 15, 1, 15, 15, 15, 1, 15, 15, 15, 1, 15, 15, 15, 1, 15, 15, 15, 15, 15, 15, 15, 15, 15, 6, 15,
+      15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 6, 15, 15, 15, 15, 6, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
+      5, 5, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 6, 15, 15,
+      15, 15, 15, 1] := rfl
 
-/-- hcanon from the bound: the code lies in [base0, base0 + 1410], far below 2^47. -/
-theorem hcanon_le (a : Int)
-    (hb : S3.bytes (Cu a) (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1) ≤ 1410) :
-    ∀ x i, (Pu a).at? x = some i → X86.canonical x = true := by
-  intro x i h
-  have hm : (x, i) ∈ S3.asm (Cu a) base0 (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1) :=
-    X86.at?_mem_at h
-  have hb0 : base0.toNat = 0x400000 := by decide
-  have := asm_at_le _ _ _ (by omega) hm
-  exact canonical_of_lt (by omega)
+theorem bytes_u (a : Int) :
+    S3.bytes (Cu a) (S3.allCode (Cu a) (lower2T [] (eU a) []).2 (lower2T [] (eU a) []).1) = 1274 := by
+  unfold S3.bytes
+  rw [sizes_u]
+  decide
 
 theorem needMain_u (a : Int) : S3.needW (lower2T [] (eU a) []).1 = 5 := rfl
 
@@ -241,18 +212,17 @@ theorem u32_add_x86_concrete (a : Int) (ha : inRange a = true) {lay : Int → W}
       (∃ j Wr, WN (lower2T [] (eU a) []).2 j (.run (lower2T [] (eU a) []).1 [] [], m) Wr ∧
         S3.ResWhy layU Wr.1 ∧ S3.ResExit layU (X86.runP (Pu a) mm s)) :=
   u32_add_x86_proved' a ha (lay := lay) (m := m) (ilen := ilen15) (base := base0) (C := Cu a) (P := Pu a)
-    (L := layU) rfl rfl (fun _ => (by decide : 1 ≤ 15)) (by have := bytes_u_le a; omega) (by rw [needMain_u]; decide)
-    (fun x hx => of_decide_eq_true (List.all_eq_true.mp (needTbl_u a) x hx)) layU_ok (hcanon_le a (bytes_u_le a)) retc
+    (L := layU) rfl rfl (fun _ => (by decide : 1 ≤ 15)) (by rw [bytes_u]; decide) (by rw [needMain_u]; decide)
+    (fun x hx => of_decide_eq_true (List.all_eq_true.mp (needTbl_u a) x hx)) layU_ok (hcanon_u a (bytes_u a)) retc
     (by rw [stubBytes_u]; decide) hD hrip hs hev
 
 end Brownfield
 
 #check @Brownfield.u32_add_x86_concrete5
 #check @Brownfield.u32_add_x86_concrete
-#print axioms Brownfield.blen0_le15
-#print axioms Brownfield.bytes_le15
 #print axioms Brownfield.len_u
-#print axioms Brownfield.hcanon_le
+#print axioms Brownfield.sizes_u
+#print axioms Brownfield.bytes_u
 #print axioms Brownfield.u32_add_x86_concrete
 #print axioms Brownfield.layU_ok
 #print axioms Brownfield.canonical_of_lt
