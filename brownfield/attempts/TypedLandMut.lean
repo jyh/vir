@@ -2,12 +2,17 @@
    Triple with the answer stated as C's `||` (1 if 0 < a ∨ 0 < b) instead of `&&`. Declared in this header BEFORE its build (bf-056):
    EXACTLY TWO errors, at the two leaves where `&&` and `||` differ. One is the a > 0, b ≤ 0 leaf; the other is the a ≤ 0 leaf, where
    the proof never reads b. Everything else elaborates: the agent's annotation function, the unfolding, every operator and branch
-   step. -/
+   step.
+   bf-056 went red for the WRONG reason: 7 errors, all from a bare `emp`. The name is `VIRL2.Assn.emp`, and under autoImplicit an
+   unknown lowercase name in a signature is bound as a variable. Repaired: `Assn.emp`, and `set_option autoImplicit false`. The
+   declaration above is unchanged, and the re-run is bf-057. -/
 import Brownfield.TypedProbe
 import Brownfield.TL_land_nd
 
 namespace Brownfield
 open VIRC VIRL1 VIRL2
+
+set_option autoImplicit false
 
 def opTyM : VIRL2.Op → Ty₂
   | .m q => .base q.res
@@ -49,18 +54,18 @@ theorem cmp0M {x : Int} (h1 : -2147483648 ≤ x) (h2 : x < 2147483648) :
   have h := cmp_slt32 (a := 0) (b := x) (by decide) (by decide) h1 h2
   rwa [show BitVec.ofInt 32 0 = (BitVec.ofNat Width.w32.n 0 : BitVec 32) by decide] at h
 
-theorem letE_ret_tailM {c : VIRL2.Const} {R : Atom₂ → Assn} (hR : ∀ σ, emp σ → R (.const c) σ) :
-    ∀ v, Triple ((fun w σ => w = .const c ∧ emp σ) v) ((Tm.ret (.var 0) : Tm₂).subst 0 v) R := by
+theorem letE_ret_tailM {c : VIRL2.Const} {R : Atom₂ → Assn} (hR : ∀ σ, Assn.emp σ → R (.const c) σ) :
+    ∀ v, Triple ((fun w σ => w = .const c ∧ Assn.emp σ) v) ((Tm.ret (.var 0) : Tm₂).subst 0 v) R := by
   intro v σ σf hP hd hwf
   obtain ⟨rfl, hemp⟩ := hP
-  exact ret_rule' (P := emp) rfl hR σ σf hemp hd hwf
+  exact ret_rule' (P := Assn.emp) rfl hR σ σf hemp hd hwf
 
 /-- MUTANT: C's `||`, not `&&`. -/
 abbrev PostLandM (a b : Int) : Atom₂ → Assn :=
-  fun v σ => v = .const (.bits .w32 (BitVec.ofNat Width.w32.n (if 0 < a ∨ 0 < b then 1 else 0))) ∧ emp σ
+  fun v σ => v = .const (.bits .w32 (BitVec.ofNat Width.w32.n (if 0 < a ∨ 0 < b then 1 else 0))) ∧ Assn.emp σ
 
 theorem eLM_triple (a b : Int) (ha1 : -2147483648 ≤ a) (ha2 : a < 2147483648) (hb1 : -2147483648 ≤ b)
-    (hb2 : b < 2147483648) : Triple emp (eLM a b) (PostLandM a b) := by
+    (hb2 : b < 2147483648) : Triple Assn.emp (eLM a b) (PostLandM a b) := by
   simp only [eLM, tl_land_nd, tl_land_nd_body, tyTM, tyAM, tyLM, opTyM]
   refine mopR (vs := [.const (.int a)]) (c := .bits .w32 (BitVec.ofInt 32 a)) rfl
     (by rw [constsOf_one, Option.bind_some]; exact ofIntW .w32 a) ?_
@@ -88,10 +93,10 @@ theorem eLM_triple (a b : Int) (ha1 : -2147483648 ≤ a) (ha2 : a < 2147483648) 
     refine ite_false_rule rfl (by decide) ?_
     refine ite_false_rule rfl (by decide) ?_
     by_cases hB : 0 < b
-    · exact letE_rule (Q := fun v σ => v = .const (.bits .w32 (BitVec.ofNat Width.w32.n 1)) ∧ emp σ)
+    · exact letE_rule (Q := fun v σ => v = .const (.bits .w32 (BitVec.ofNat Width.w32.n 1)) ∧ Assn.emp σ)
         (ite_true_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hB]) (ret_rule' rfl (fun σ h => ⟨rfl, h⟩)))
         (letE_ret_tailM (fun σ h => ⟨by simp [hA, hB], h⟩))
-    · exact letE_rule (Q := fun v σ => v = .const (.bits .w32 (BitVec.ofNat Width.w32.n 0)) ∧ emp σ)
+    · exact letE_rule (Q := fun v σ => v = .const (.bits .w32 (BitVec.ofNat Width.w32.n 0)) ∧ Assn.emp σ)
         (ite_false_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hB]) (ret_rule' rfl (fun σ h => ⟨rfl, h⟩)))
         (letE_ret_tailM (fun σ h => ⟨by simp [hA, hB], h⟩))
   · refine ite_false_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hA]) ?_
@@ -99,7 +104,7 @@ theorem eLM_triple (a b : Int) (ha1 : -2147483648 ≤ a) (ha2 : a < 2147483648) 
     simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceEqDiff]
     refine ite_false_rule rfl (by decide) ?_
     refine ite_false_rule rfl (by decide) ?_
-    exact letE_rule (Q := fun v σ => v = .const (.bits .w32 (BitVec.ofNat Width.w32.n 0)) ∧ emp σ)
+    exact letE_rule (Q := fun v σ => v = .const (.bits .w32 (BitVec.ofNat Width.w32.n 0)) ∧ Assn.emp σ)
       (ite_false_rule rfl (by decide) (ret_rule' rfl (fun σ h => ⟨rfl, h⟩)))
       (letE_ret_tailM (fun σ h => ⟨by simp [hA], h⟩))
 
