@@ -71,6 +71,13 @@ theorem toNat_add_zext8 (x : BitVec 64) (z : BitVec 8) (hx : x.toNat < 65536) :
   rw [BitVec.toNat_add, BitVec.toNat_setWidth]
   simp only [Nat.reducePow] at hz ⊢; omega
 
+/-- The same with a loop-sized bound (row 534 stage 2). -/
+theorem toNat_add_zext8w (x : BitVec 64) (z : BitVec 8) (hx : x.toNat < 4294967296) :
+    (x + BitVec.setWidth 64 z).toNat = x.toNat + z.toNat := by
+  have hz := z.isLt
+  rw [BitVec.toNat_add, BitVec.toNat_setWidth]
+  simp only [Nat.reducePow] at hz ⊢; omega
+
 end Brownfield
 
 #print axioms Brownfield.ite_cases
