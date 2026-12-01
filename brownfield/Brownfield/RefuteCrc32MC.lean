@@ -20,6 +20,7 @@ open Brownfield.CRR (preZ doneB64 doneB64_spec spec0)
 open Brownfield.CMV (crc32_mcj_value)
 
 theorem frag_mcj (a b c d : Int) : Fragment.ok (eCrcM a b c d) = true := rfl
+set_option maxRecDepth 200000 in
 theorem lift_mcj (a b c d : Int) : lowerT (eCrcM a b c d) = tl_crc32_mcj a b c d := rfl
 
 set_option maxRecDepth 200000 in
