@@ -738,3 +738,47 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   are, so it reds on any change to the emitted constant by construction.
 - **For the next prediction:** when a mutant's predicted locations span modules, list them in import order and say which stage
   reaches each.
+
+## ADDENDUM 31 (2026-11-30, the 111th head, before any K-M2 file): K-M2, no `int` arithmetic ⇒ no OVERFLOW check, no OVERFLOW ending
+- **The object.** OBJECT-MODINT §5 K-M2, RULED as one compiler theorem: a program with no `int`-typed arithmetic compiles to code
+  with no OVERFLOW check, and so it has no OVERFLOW ending.
+  - "`int`-typed arithmetic" means L1's `Prim.add`, `.sub` and `.mul`.
+  - The proof goes by induction over the lowering, never program by program. MI5 counts the builds of the commit range that adds it.
+- **Where OVERFLOW comes from, read from the tree at f597464:**
+  - S2: only `AOp.apply`'s `chk` for `.add`, `.sub` and `.mul` answers `.ovf`. Every other `evalW` case answers `.ok`, or `.bad`,
+    or passes on an operand's outcome. `stepW` reaches `.ovf` only from an operand's `.ovf`.
+  - `primW` emits `.arith .add`, `.sub` or `.mul` only for `Prim.add`, `.sub` or `.mul`. A layer operator FAULTS and never
+    overflows (§3, ruled).
+  - S3: `C.ovf` appears only in `arithCode .add`, `.sub` and `.mul` (`jccA .o C.ovf`, Lower3 lines 82–86). No other generator
+    names it. (`nswCode` and `mulNuw`'s `jo` go to `C.fault`.)
+- **The source predicate `Tm.noArith`** is a `Bool`, mutual over `Atom₂` and `Tm₂`, in `Tm.ok2`'s shape. It is false exactly at a
+  `.prim p _` with `Prim.isArith p` (add, sub, mul), anywhere, including inside λ and fix bodies.
+  - Literals, `toInt_s`, `toInt_u`, comparisons, `max`, `and`, `or`, `not`, memory and the layer all pass. Literal fit is already
+    `Tm.ok2`'s static check, which is a premise.
+  - Two evaluation witnesses: `Tm.noArith` is false on `run_ovf`'s program and true on a program built from compares and `max`.
+- **The word predicate.** `WOpd.noOvf` and `WCode.noOvf` (Bool) are false exactly at an `.arith .add`, `.sub` or `.mul`. A table
+  is ok when every entry's code is.
+- **New lemmas, in s3/S3/NoArith.lean.** It is a new file. No existing file is edited except S3.lean, which gains the import.
+  - `lower2A_noOvf`, `lower2L_noOvf` and `lower2T_noOvf` follow Table.lean's `lower2*_keeps` recursion: a `noArith` source with an
+    ok table in gives `noOvf` code and an ok table out. They use `primW_noOvf`, `opCode_noOvf`, `placeholder` and `List.set`.
+  - `evalW_ne_ovf` and `evalWL_ne_ovf`: a `noOvf` operand never evaluates to `.ovf`, in ANY environment.
+  - `stepW_noovf` and `wn_noovf`, over the state invariant `NoOvfSt`:
+    - for `run`, the code and every continuation's code are `noOvf`; for `done` and `fault`, True; for `ovf`, False;
+    - `stepW` keeps it under an ok table, and so every word run from it stays in it.
+    - They take no typing, no layout and no value premise.
+  - `evalTo_ovf` and `gen_ovf`: for `noOvf` code, `evalTo {C with ovf := x} t o = evalTo C t o` and
+    `gen {C with ovf := x} pc c = gen C pc c`. That is what "no OVERFLOW check" means at x86: the code never names the OVERFLOW
+    exit's address. The proofs go by induction on o and on c, generalising pc. The helpers that never read `ovf` (`mopCode`,
+    `ldChk`, `stChk`, `envRoom`, `stackRoom`, `prependLoop`, `prependBuf`, `dispatch`) each get a one-line lemma.
+- **The theorem: `S3.compile_x86_noarith` (K-M2).** It takes `compile_x86`'s hypotheses plus `Tm.noArith e = true`, and concludes:
+  - (0) for every x and pc, `gen` of main and of every table entry is the same under `{C with ovf := x}`;
+  - (1)–(3) `compile_x86`'s three clauses, with every `W'.1 = .ovf` disjunct removed. RES with `ResWhy` stays the other exit.
+  - The proof is `compile_x86`'s own: each OVF alternative is refuted by `wn_noovf` at the run `compile_refines` returns. It
+    names no program. It neither uses nor replaces K5's semantic `compile_noovf` (`SrcInRange`).
+- **The mutant, predicted before it is built.** `mutants/NoArith-mulok.lean` makes `Prim.isArith .mul` false, so the source
+  predicate admits `mul`.
+  - PREDICTED: red at `primW_noOvf` only, in its `mul` case, where the goal is `(WOpd.arith .mul a b).noOvf = true`. One stage:
+    NoArith.lean is the only module that changes, and S3.lean is the only module that imports it.
+  - Every later lemma cites `primW_noOvf`'s statement and stays green.
+- **What would show this wrong:** a premise on values or on typing in `wn_noovf`; an OVF alternative closed by `SrcInRange`; a
+  root's statement edited (MI4); a per-program proof.
