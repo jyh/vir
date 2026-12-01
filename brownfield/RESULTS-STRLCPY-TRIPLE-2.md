@@ -60,3 +60,40 @@ pinned at 1666741 before any stage-2 proof). These predictions were written by t
 
 **What would show this file wrong:** a figure that does not re-drive from the logs and shas named, a mutant that is not the
 one-line change `diff` shows, or a statement that differs from the source at d07f3c7.
+
+## Addendum 1 (2026-12-01, the 120th vir head): evidence's non-author read (READ-537, bus @118,563,678)
+- **Verdict: CONCUR** on row 537 at 1d949b9 (GreenStrlcpy1/2 against PREDICTIONS-STRLCPY-TRIPLE-1 at 4621373 and -2 at
+  1666741). No MED, no LOW. Read cold from git objects; no Lean built by the reader.
+- **Custody:** T at 3359825 and at 1d949b9 regenerates TL_strlcpy_mc byte for byte; each log's source is the commit it claims;
+  each mutant log's file sha is its mutant's blob; the closure covers all 70 modules; 0 changes to Stepper, StepperV, Green,
+  TL_strlcpy_mc, TLOps, Mop, l1/ and l2/; GreenStrlcpy1 changed 0 lines from 40d3bf6 to the tip (SB1).
+- **The four asks:**
+  - (1) **YES.** The source is the price note's draft. Two differences, neither of meaning: the binder order (d s dsize, the
+    draft's s d dsize) and k's type written out. PostS's body is the draft's post verbatim; autoImplicit is false.
+  - (2) **YES**, at the term's text: preds(8) = {0, 7}, preds(7) = {4, 6}, preds(4) = {3}, preds(6) = {2}. So the paths into
+    block 8 are exactly 0>8, 2>6>7>8 and 3>4>7>8, one state each, each in At8 and the H8T form. The reader's interpreter of
+    the term (its reading of VIRC, not kernel-checked) ran 154,440 runs with 0 At8 violations under the hypotheses; its
+    control (At8 with o = ds) gives 1,320.
+  - (3) **YES, with SB5's no-goal-display limit narrowed by the term's access order.** R1, R2 and R3 are each one diff line;
+    SA4 and SA4b one line plus the namespace rename; each red has its pinned error count (4, 1, 1, 1, 1) on its pinned line,
+    and each run starts 2–18 s after its mutant's commit. Block 10 has ONE region access (the NUL store, unprobed), so R2 has
+    nowhere else to stop; blocks 3 and 12 load the probe src[(o+1)−1] before src[o], the same cell, so R3 and SA4b stop at
+    the probe.
+  - (4) **YES, exact.** Both zero tests read `ofInt w8` of the loaded cell (block 3: sext p8_32 then cmp eq w32; block 12:
+    cmp eq w8 then not), and sext x = 0 iff x = 0 for all 256 x.
+- **NOTES taken (none moves a verdict):**
+  - N1: this file's non-claim "that hnul is necessary in this form" can now cite a MEASUREMENT, the reader's interpreter, not
+    a proof: of its 154,440 runs, none is fault-free without hnul; the control (hnul read over Ints) has 5,252 fault-free runs
+    without it (a cell of 256 reads as a zero byte). So the Int reading would be stronger than needed. The non-claim stands
+    as a non-claim of a PROOF.
+  - N2: the interpreter's 81,900 hypothesis runs all return the least `ofInt 8` zero, agreeing with row 540's L
+    (RESULTS-STRLCPY-VALUE-2). Not a proof; row 540's proof is the claim.
+  - N3: hLs is the weakest upper bound on Ls. The term's `sub nsw` faults only at o = 2^63 exactly (ofInt wraps to −2^63);
+    for o in (2^63, 2^64] it fits. So R1's counterexample (o ≥ 2^63, o ≤ Ls) is omega's side condition, not the fault set.
+  - N4, added to "What this does NOT claim": **the separating `∗` makes strlcpy_safe cover non-overlapping src and dst
+    only**, which is C's contract for strlcpy. Overlapping buffers are not stated.
+  - N5: the tip moved after 1d949b9, and nothing the read covers changed.
+- **The reader's own defects, disclosed by the reader:** its term script's first run had two (a path list counted per probe arm;
+  a criterion stricter than the claim). Both were fixed and the first run kept; the controls were added after, and each fires.
+- Row 539 is DONE by this addendum. The reader started READ-540 (row 540, strlcpy_value at 2d1cc4d) on the offer made with
+  row 540, unasked; vir takes it as RESULTS-STRLCPY-VALUE-2 Add. 1 when it lands.
