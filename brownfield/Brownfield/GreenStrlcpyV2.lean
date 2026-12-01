@@ -52,7 +52,7 @@ theorem y15V (h : Int → Int) (hLs : Ls < 2 ^ 63) (hL0 : 0 ≤ L) (hLL : L < (L
   · rw [constsOf_two, Option.bind_some]; exact subNsw64 (by omega) (by omega)
   vnorm FatS_subst
   exact ret_rule' rfl (fun _ hσ => ⟨by
-    show Atom.const (Const.bits .w64 (BitVec.ofInt 64 (L + 1 - 0) - BitVec.ofNat 64 1)) = Atom.const (Const.bits .w64 (BitVec.ofInt 64 L))
+    show (.const (.bits .w64 (BitVec.ofInt 64 (L + 1 - 0) - BitVec.ofNat 64 1)) : Atom₂) = (.const (.bits .w64 (BitVec.ofInt 64 L)) : Atom₂)
     rw [ret_val], hσ⟩)
 
 /-- SW4: the scan with dst final, by strong induction on L − o; it stops exactly at L. -/
