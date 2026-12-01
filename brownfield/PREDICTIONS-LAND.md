@@ -24,7 +24,7 @@ u32_add's alone.
 | L2 | `Fragment.ok (eL a b) = true` for every a and b, and `Tm.ok2 (eL a b) = true` at every in-range a and b. | the build | either fails | blind |
 | L3 | The Triple from `emp` with C's answer, for a and b in the i32 range, within the three. It needs only existing bricks (`cmp_slt32`, `ofIntW`) and the existing rules. | the build | it does not close, or needs a new brick | blind |
 | L4 | `land_x86_proved`: `compile_x86_proved` instantiated, with the same hypothesis list as u32_add_x86_proved plus the i32 range of a and b. Within the three. | the build | it does not close | blind |
-| L5 | **Red first:** the Triple stated with the `||` answer (1 if 0 < a ∨ 0 < b) fails, and only on the path where a ≤ 0 < b. | the red build's log | it proves, or fails elsewhere | blind |
+| L5 | **Red first:** the Triple stated with the `||` answer (1 if 0 < a ∨ 0 < b) fails at EXACTLY TWO places, the two leaves where `&&` and `||` differ: the a > 0, b ≤ 0 leaf, and the a ≤ 0 leaf (there the proof never reads b, and `||` still depends on it). *(Corrected before any proof or generated file of this row was committed: c64fe9a said "only on the path where a ≤ 0 < b", which is wrong by C's truth tables, since the answers also differ at a > 0, b ≤ 0.)* | the red build's log, its errors counted in both orders | it proves, or the error count is not 2, or an error is elsewhere | blind |
 | L6 | The row closes in ≤ 8 bf builds, counting the red. | `saltbuild EXIT=` lines | > 8 | blind |
 
 **Scoring:** at L4's close, or at 2 vir heads, whichever comes first. **What would show this file wrong:** a row edited after the
