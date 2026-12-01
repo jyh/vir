@@ -58,8 +58,9 @@ Brownfield.adler_value : ∀ (adler b : ℤ) (L : ℕ) (f : ℤ → ℤ),
 
 ## Row 534 across its four stages (the price was 550–800 lines and 10–25 builds)
 - **Lines:** 728, against row 530's 276-line safety proof (about 2.6×). The price said "about 2×", plus the spec and no-wrap lemmas.
-- **Builds:** 21 (bf-105 … bf-121): 6 + 4 + 3 + 4 stage builds, plus 4 mutant and print runs counted inside them. 7 were red
-  builds of the green, and every one was fixed without a raised limit.
+- **Builds:** 17 (bf-105 … bf-121; 6 + 4 + 3 + 4 by stage): 4 green builds (bf-107, 111, 116, 119), 4 red builds of the green
+  (bf-105, 106, 115, 118; each fixed without a raised limit), 6 mutants and 3 statement prints. [CORRECTED before any quote:
+  this line first said "21" and "7 were red", typed from memory; the log census reads 17.]
 - **New stepper rules:** one, `ite_cases`. The rest is arithmetic: `pack16`, the masks and the no-wrap adds.
 - **The open risk the price named (DO16) cost heartbeats per declaration, once** (stage 3's bf-115). Stage 4 avoided it by
   construction.
