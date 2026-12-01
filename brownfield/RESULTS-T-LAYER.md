@@ -35,3 +35,22 @@ change to T. The writer is also the builder. **A non-author read is OWED** befor
 - The probes are small. The integer constructs still REJECTED in layer mode are named: `exact`; `nsw`/`nuw` on `shl`; cast flags;
   `trunc` to i1; `and`/`or`/`xor`/`icmp` on i1; widths outside {8, 16, 32, 64}.
 - Item 4 (the first open-source function) is not reached.
+
+## Addendum 1 (2026-11-30, the 112th head): evidence's non-author read, CONCUR 6 of 6; TL4's wording made exact
+evidence read this file from `git archive e70249d brownfield` (its record is in the seat; the bus post is @117,931,293).
+It reads CONCUR on all six rows. What it re-ran:
+- Order on two clocks: the commits, and the build logs' own `start=` stamps.
+- probe_layer.py: TL1 5/5, TL2 0 of 50, TL3 {INT32_MAX}.
+- run_diff --layer --asan on the three plants. It showed that `--layer` binds, by a layer-only mutant: 35 of 40 differ with it,
+  40 of 40 agree without it.
+- A mutant of its own, with nsw/nuw dropped: 1 DISAGREE, and TL3's set reads empty.
+- D8's byte-equality, with `--layer` as the positive control.
+- The 8 regenerated `TL_*.lean` files, byte-equal to the committed ones.
+- bf-028's errors in both orders, and the axiom prints.
+
+**R1 (LOW), taken: TL4's clause "by `rfl` or `decide`" is met for `Fragment.ok` and the lift, and NOT for `compileS1`.**
+- `tl_frag_*` and `tl_lift_*` close by `rfl`.
+- `tl_s1_*` closes by Lift.lean's one-line `simp [compileS1, tl_frag_*, tl_lift_*]`, the spike's own template for `s1_sum`.
+- TL4's falsifier ("any needs a hand proof, or fails") does not fire if that template counts as no hand step. So TL4 stays HOLDS,
+  and the cell is read with this sentence beside it.
+Limit carried from the read: probe_layer.py matches a fault to native's report by INPUT, not by kind (run_diff matches by kind).
