@@ -45,3 +45,6 @@ vstep's two branch closers add `BitVec.ult, BitVec.ule` to their `simp` set (one
 changes.
 **Predicted (blind), bf-095 (the unchanged attempts/StepperAdlerRed.lean):** GreenStep green again; the three controls green;
 exactly 3 errors, at :23, :33 and :42 (as in bf-094), and none at :37.
+**Scored (bf-095 EXIT=1): Add. 1 HOLDS.** Exactly 3 errors, at :23, :33 and :42. Control (3) at :37 is green, so a decided `bits`
+branch takes its one arm. GreenStep rebuilt green (1.8 s). **AD2 HOLDS after one fix:** the three additions are generic, +23
+lines (≤ 60), and each new alternative's red fails where its side condition is false, beside a green control.
