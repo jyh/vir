@@ -125,6 +125,7 @@ theorem b26 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) :
     intro ad la s2 o hk ho hinv
     unfold TA; refine goA 26 rfl rfl rfl ?_; vrun FatA_subst
     refine goA 27 rfl rfl rfl ?_; vrun FatA_subst
+    have hd := toNat_dec64 la (by omega)
     exact jA (ih _ _ _ _ (by vomega) (by omega) (by vomega)) rfl rfl
 
 /-- The short path's `while (len--)` (blocks 10, 11): o + la = len. -/
@@ -141,6 +142,7 @@ theorem b10 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) :
     intro ad la s2 o hk ho hinv
     unfold TA; refine goA 10 rfl rfl rfl ?_; vrun FatA_subst
     refine goA 11 rfl rfl rfl ?_; vrun FatA_subst
+    have hd := toNat_dec64 la (by omega)
     exact jA (ih _ _ _ _ (by vomega) (by omega) (by vomega)) rfl rfl
 
 /-- The tail's `while (len >= 16)` (blocks 23, 24, 16 loads a trip; exit 25 → 26): o + la = len. -/
@@ -155,6 +157,7 @@ theorem b23 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) :
     by_cases h16 : 16 ≤ la.toNat
     · vrun FatA_subst
       refine goA 24 rfl rfl rfl ?_; vrun FatA_subst
+      have hd := toNat_sub64 la 16 (by norm_num) h16
       exact jA (ih _ (by vomega) _ _ _ _ rfl (by omega) (by vomega)) rfl rfl
     · vrun FatA_subst
       refine goA 25 rfl rfl rfl ?_; vrun FatA_subst
@@ -189,6 +192,7 @@ theorem b18 (len : Int) (hL : len ≤ L) (a l rv la : BitVec 64)
     intro ad s2 n o hk ho hinv
     unfold TA; refine goA 18 rfl rfl rfl ?_; vrun FatA_subst
     refine goA 19 rfl rfl rfl ?_; vrun FatA_subst
+    have hd := toNat_dec32 n (by omega)
     exact jA (ih _ _ _ _ (by vomega) (by omega) (by vomega)) rfl rfl
 
 /-- NMAX's outer `while (len >= NMAX)` (blocks 16, 17; exit 21): o + la = len. -/
@@ -203,6 +207,8 @@ theorem b16 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) :
     by_cases h : 5552 ≤ la.toNat
     · vrun FatA_subst
       refine goA 17 rfl rfl rfl ?_; vrun FatA_subst
+      have hd := toNat_sub64 la 5552 (by norm_num) h
+      have h347 : (347#32 : BitVec 32).toNat = 347 := by decide
       exact jA (b18 b L f len hL a l rv (la - 5552#64)
         (fun ad' s2' n' o' h1 h2 => ih _ (by vomega) ad' (la - 5552#64) s2' n' o' rfl h1 h2)
         346 _ _ _ _ (by decide) (by omega) (by vomega)) rfl rfl
@@ -237,7 +243,7 @@ theorem eAdler_eq (adler b len : Int) : eAdler adler b len =
     .letOp (.m (.ofInt .w64)) [.const (.int adler)] tunit (.letOp (.m (.ofInt .w64)) [.const (.int len)] tunit
       (.app FatA (.pair (.const (.int 0)) (.pair (.var 1) (.pair (.var 0) (.pair (bv 0) (.pair (bv 0) (.pair (bv 0)
         (.pair (bv 0) (.pair (.const (.bits .w32 0)) (.pair (.const (.int 0)) (.pair (.const (.cap b))
-          (.const (.int 0))))))))))))))) := rfl
+          (.const (.int 0)))))))))))))) := rfl
 
 /-- adler32_z is memory-safe at L2 for EVERY adler and every cell contents f: from a region of L ≥ len cells at buf, no run
   faults, and every finishing run leaves the region unchanged. C2's assumption (`%14 at if.end11:45`, buf ≠ null) is carried by

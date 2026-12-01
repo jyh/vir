@@ -121,6 +121,24 @@ theorem ite_both {P : Assn} {a : Atom₂} {e₁ e₂ : Tm₂} {Q : Atom₂ → A
   | true => exact ite_true_rule ha hb h₁
   | false => exact ite_false_rule ha hb h₂
 
+/-- The layer's decrement and subtraction read by `toNat`, where they do not wrap (row 530: omega meets `(x + c).toNat` as an
+  atom, so a loop states its step's `toNat` with these before an IH). -/
+theorem toNat_dec64 (x : BitVec 64) (h : 1 ≤ x.toNat) : (x + 18446744073709551615#64).toNat = x.toNat - 1 := by
+  have hx := x.isLt
+  simp only [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod] at hx ⊢
+  omega
+
+theorem toNat_dec32 (x : BitVec 32) (h : 1 ≤ x.toNat) : (x + 4294967295#32).toNat = x.toNat - 1 := by
+  have hx := x.isLt
+  simp only [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod] at hx ⊢
+  omega
+
+theorem toNat_sub64 (x : BitVec 64) (c : Nat) (hc : c < 18446744073709551616) (h : c ≤ x.toNat) :
+    (x - BitVec.ofNat 64 c).toNat = x.toNat - c := by
+  have hx := x.isLt
+  simp only [BitVec.toNat_sub, BitVec.toNat_ofNat, Nat.reducePow] at hx ⊢
+  omega
+
 /-- Linear arithmetic over Ints, Nats and `BitVec`s read by `toNat`, after the layer's operator names are unfolded. -/
 macro "vomega" : tactic => `(tactic| ((try simp only [Bin.ap, Cmp.ap, Width.n] at *); first | omega | bv_omega))
 
