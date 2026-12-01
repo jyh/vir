@@ -10,6 +10,7 @@
   a ret, a branch `omega` cannot decide, or an access whose bound `omega` cannot prove; `vrun h` repeats it.
 -/
 import Brownfield.Green
+import Brownfield.TLGreen
 
 namespace Brownfield
 open VIRC VIRL1 VIRL2
@@ -105,32 +106,54 @@ theorem enter_default {P : Assn} {Q : Atom₂ → Assn} {D d : Code} {bs : List 
   rw [← hD] at h'
   exact pure_step_rule (.appFix rfl ha) (det_app (.appFix rfl ha)) h'
 
+/-- A load from the ONE region of a one-region precondition (Green's `ldR` with an empty left part). Row 530. -/
+theorem ld1 {p : Int} {n : Nat} {f : Int → Int} {as : List Atom₂} {τ : Ty₂} {e : Tm₂} {Q : Atom₂ → Assn} {j : Int}
+    (hvs : Atom.evalL as = some [.const (.cap p), .const (.int j)]) (hj : 0 ≤ j ∧ j < n)
+    (hk : Triple (RegionAt p n f) (e.subst 0 (.const (.int (f (p + j))))) Q) :
+    Triple (RegionAt p n f) (.letOp .load as τ e) Q :=
+  pre_conseq (fun _ h => emp_sep h) (ldR hvs hj (pre_conseq (fun _ h => sep_emp_inv h) hk))
+
+/-- A branch on a VALUE (row 530: adler's and sum2's): when both arms are safe, the branch is, whichever way it goes. -/
+theorem ite_both {P : Assn} {a : Atom₂} {e₁ e₂ : Tm₂} {Q : Atom₂ → Assn} {c : Const} {β : Bool}
+    (ha : Atom.eval a = some (.const c)) (hb : S₂.toBool c = some β) (h₁ : Triple P e₁ Q) (h₂ : Triple P e₂ Q) :
+    Triple P (.ite a e₁ e₂) Q := by
+  cases β with
+  | true => exact ite_true_rule ha hb h₁
+  | false => exact ite_false_rule ha hb h₂
+
+/-- Linear arithmetic over Ints, Nats and `BitVec`s read by `toNat`, after the layer's operator names are unfolded. -/
+macro "vomega" : tactic => `(tactic| ((try simp only [Bin.ap, Cmp.ap, Width.n] at *); first | omega | bv_omega))
+
 /-- Normalise a block's term: lift, substitute, clean constants. `h` is the program's closedness lemma for its fix atom. -/
 syntax "vnorm " ident : tactic
 macro_rules
   | `(tactic| vnorm $h) => `(tactic| simp only [raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, Const.ofL1,
       Function.update_self, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, $h:ident])
 
-/-- One in-block step. It FAILS, and so ends `vrun`, at a jump, an alloc, a ret, a branch `omega` cannot decide from the
-  context, and a load, store or free whose bound `omega` cannot prove. The region rules are Green.lean's.
+/-- One in-block step. It FAILS, and so ends `vrun`, at a jump, an alloc, a ret, and a load, store or free whose bound `omega`
+  cannot prove. The region rules are Green.lean's. A branch `vomega` decides from the context takes its one arm; a branch it
+  cannot decide (row 530: a VALUE branch) SPLITS into both arms (`ite_both`), and each arm must then be safe.
   Every side condition is a TACTIC after `refine`, never a nested `by`: a nested `by` that fails is logged and replaced by
   `sorry`, so `refine` succeeds and `first` commits to that branch (bf-088, RESULTS-STEPPER). The last alternative is `fail`.
   A branch's condition reaches `omega` in `simp`'s normal form (`0 + i` becomes `i`), so a fact about an opaque atom such as
   `f (p + (0 + i))` must also be in context as `f (p + i)` (bf-090; Green.lean:163 carries the same `hfi'`). -/
 macro "vstep" : tactic => `(tactic| first
   | refine letRet_rule rfl ?_
-  | (refine ite_true_rule rfl ?_ ?_; (simp [S₂, Const.toBool, Const.ofL1] <;> omega))
-  | (refine ite_false_rule rfl ?_ ?_; (simp [S₂, Const.toBool, Const.ofL1] <;> omega))
+  | refine mopR rfl rfl ?_
+  | (refine ite_true_rule rfl ?_ ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n] <;> vomega))
+  | (refine ite_false_rule rfl ?_ ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n] <;> vomega))
+  | (refine ld1 rfl ⟨?_, ?_⟩ ?_; omega; omega)
   | (refine ldL rfl ⟨?_, ?_⟩ ?_; omega; omega)
   | (refine ldR rfl ⟨?_, ?_⟩ ?_; omega; omega)
   | (refine stR rfl ⟨?_, ?_⟩ ?_; omega; omega)
   | refine freeR rfl ?_
+  | refine ite_both rfl rfl ?_ ?_
   | fail "vstep: no in-block rule applies")
 
 /-- A block's straight line: normalise, then step until a step fails. -/
 syntax "vrun " ident : tactic
 macro_rules
-  | `(tactic| vrun $h) => `(tactic| ((try vnorm $h); repeat (vstep; try vnorm $h)))
+  | `(tactic| vrun $h) => `(tactic| ((try vnorm $h); repeat (any_goals (vstep; try vnorm $h))))
 
 end Brownfield
 
