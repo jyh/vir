@@ -27,6 +27,8 @@ SCALAR = [
     ('shl32', ['u32', 'u32'], 'u32', [[1, 0], [1, 31], [1, 32], [3, 33], [2 ** 32 - 1, 4]]),
     ('udiv32', ['u32', 'u32'], 'u32', [[7, 2], [0, 5], [5, 0], [2 ** 32 - 1, 1], [2 ** 32 - 1, 2 ** 32 - 1]]),
     ('and64', ['s64', 's64'], 's64', [[0, 0], [-1, 5], [2 ** 63 - 1, -1], [-2 ** 63, -1], [-2 ** 63, 2 ** 63 - 1]]),
+    # row 511 (STATUS-vir, after item 2's close): C bools, read back by `trunc i8 to i1`, negated by `xor i1 x, true`
+    ('bool_logic', ['s32', 's32'], 's32', [[0, 1], [1, 0], [7, 8], [7, 7], [8, 7], [-1, 7], [7, -2 ** 31]]),
 ]
 # name, element C type, inputs (n, 16 bytes): the (const T *src, int32_t n) probes
 POINTER = [
@@ -130,3 +132,4 @@ print('TL1 retired ACCEPTED: %d of %d %s' % (sum(accepted.get(r, False) for r in
                                             [r for r in retired if not accepted.get(r)] or ''))
 print('TL2 disagreements: %d of %d runs over %d accepted probes' % (dis, runs, sum(accepted.values())))
 print('TL3 s32_ovf fault set: %r' % faults.get('s32_ovf', []))
+print('row 511 bool_logic ACCEPTED: %s' % accepted.get('bool_logic'))

@@ -397,6 +397,10 @@ def translate(text, poison=False, layer=False):
             return ('bits', RANGES[ty], o[1] % (1 << RANGES[ty]))
         return val(o)
 
+    def bool_xor(A, B):
+        """Row 511: a != b on bools, from L1's and/or/not (its `eq` is int-only)."""
+        return ('prim', 'or', [('prim', 'and', [A, ('prim', 'not', [B])]), ('prim', 'and', [('prim', 'not', [A]), B])])
+
     ICMP_L = {'eq': ('eq', False), 'ne': ('eq', False), 'ult': ('ult', False), 'ule': ('ule', False), 'ugt': ('ult', True),
               'uge': ('ule', True), 'slt': ('slt', False), 'sle': ('sle', False), 'sgt': ('slt', True), 'sge': ('sle', True)}
 
@@ -443,6 +447,9 @@ def translate(text, poison=False, layer=False):
         m = re.match(r'%([\w.]+) = icmp (\w+) (i\d+) (\S+), (\S+)$', s)
         if m:
             x, pred, ty, a, b = m.groups()
+            if ty == 'i1' and pred in ('eq', 'ne'):   # row 511: bools compare by and/or/not (L1's `eq` is int-only)
+                d = bool_xor(val(operand(a, env)), val(operand(b, env)))
+                return nxt(dict(env, **{x: d if pred == 'ne' else ('prim', 'not', [d])}))
             if ty not in RANGES or pred not in ICMP_L:
                 raise Reject('icmp %s %s' % (pred, ty))
             o, swap = ICMP_L[pred]
@@ -454,6 +461,10 @@ def translate(text, poison=False, layer=False):
         if m:
             x, op, flags, ty, a, b = m.groups()
             fl = set(flags.split())
+            if ty == 'i1' and op in ('and', 'or', 'xor') and not fl:   # row 511: bool logic as L1's and/or/not atoms
+                A, B = val(operand(a, env)), val(operand(b, env))
+                d = bool_xor(A, B) if op == 'xor' else ('prim', op, [A, B])
+                return nxt(dict(env, **{x: d}))
             if ty not in RANGES:
                 raise Reject('%s on %s' % (op, ty))
             n, A, B = RANGES[ty], lop(a, ty, env), lop(b, ty, env)
@@ -475,6 +486,11 @@ def translate(text, poison=False, layer=False):
             x, kind, flags, ty, a, ty2 = m.groups()
             if flags.strip():
                 raise Reject('%s with %s (cast flags are outside item 2)' % (kind, flags.strip()))
+            if kind == 'trunc' and ty2 == 'i1' and ty in RANGES:   # row 511: the low bit, as a bool: not (x & 1 == 0)
+                n1, t1, z = RANGES[ty], x + '_t1', x + '_z'
+                return ('letOp', ('m', ('bin', 'and', n1)), [lop(a, ty, env), ('bits', n1, 1)], t1,
+                        ('letOp', ('m', ('cmp', 'eq', n1)), [('var', t1), ('bits', n1, 0)], z,
+                         nxt(dict(env, **{x: ('prim', 'not', [('var', z)])}))))
             rest = nxt(dict(env, **{x: ('var', x)}))
             if ty == 'i1' and kind in ('zext', 'sext') and ty2 in RANGES:
                 n2 = RANGES[ty2]
@@ -747,7 +763,8 @@ def interp(prog, args, store, fuel=100000):
                             'lt': ('bool', a[1] < b[1]), 'le': ('bool', a[1] <= b[1]), 'max': ('int', max(a[1], b[1]))}[p]
                 if p == 'eq':
                     a, b = vs
-                    return ('bool', a == b) if a[0] == b[0] and a[0] in ('int', 'bool') else None
+                    # row 511: int-only, as L1's `.eq, [.int a, .int b]` (l1/VIRL1/L1.lean); it accepted two bools, which L1 refuses
+                    return ('bool', a == b) if a[0] == b[0] == 'int' else None
                 if p in ('and', 'or'):
                     a, b = vs
                     if a[0] != 'bool' or b[0] != 'bool':

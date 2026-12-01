@@ -13,6 +13,7 @@ import Brownfield.TL_trunc8
 import Brownfield.TL_shl32
 import Brownfield.TL_udiv32
 import Brownfield.TL_and64
+import Brownfield.TL_bool_logic
 
 namespace Brownfield
 open VIRC VIRL1 VIRL2
@@ -57,8 +58,15 @@ theorem tl_lift_and64 (a b : Int) : lowerT (raiseT (tl_and64 a b)) = tl_and64 a 
 theorem tl_s1_and64 (a b : Int) : compileS1 (raiseT (tl_and64 a b)) = some (tl_and64 a b) := by
   simp [compileS1, tl_frag_and64, tl_lift_and64]
 
+/-- Row 511 (after item 2's close): C bools, read back by `trunc i8 to i1` and negated by `xor i1 x, true`. -/
+theorem tl_frag_bool_logic (x y : Int) : Fragment.ok (raiseT (tl_bool_logic x y)) = true := rfl
+theorem tl_lift_bool_logic (x y : Int) : lowerT (raiseT (tl_bool_logic x y)) = tl_bool_logic x y := rfl
+theorem tl_s1_bool_logic (x y : Int) : compileS1 (raiseT (tl_bool_logic x y)) = some (tl_bool_logic x y) := by
+  simp [compileS1, tl_frag_bool_logic, tl_lift_bool_logic]
+
 end Brownfield
 
+#print axioms Brownfield.tl_s1_bool_logic
 #print axioms Brownfield.tl_s1_sum_copy
 #print axioms Brownfield.tl_s1_plant_R1
 #print axioms Brownfield.tl_s1_plant_R2
