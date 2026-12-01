@@ -41,7 +41,8 @@ with tempfile.TemporaryDirectory() as td:
     else:
         out = subprocess.run([exe], input='\n'.join(' '.join(map(str, l)) for l in lines) + '\n', capture_output=True, text=True, check=True).stdout
         nat = [int(x) for x in out.split()]
-prog, _, _ = T.translate(open(os.path.join(obj, fname + '.O0.ll')).read(), poison='--poison' in args)
+layer = '--layer' in args   # O111 item 2 (PREDICTIONS-T-LAYER TL2): T's layer mode; a `bits 32` answer is read signed (int32_t)
+prog, _, _ = T.translate(open(os.path.join(obj, fname + '.O0.ll')).read(), poison='--poison' in args, layer=layer)
 faults = 0
 bad = 0
 for l, want in zip(lines, nat):
@@ -52,7 +53,8 @@ for l, want in zip(lines, nat):
         tk = 'READ' if r[0] == 'stuck' and r[1].startswith('load index fault') else 'WRITE' if r[0] == 'stuck' and r[1].startswith('store index fault') else '-'
         ok = tk == want[len('FAULT:'):]
     else:
-        ok = r[0] == 'done' and r[1] == ('int', want)
+        got = ('int', T._sx(r[1][2], r[1][1])) if layer and r[0] == 'done' and r[1][0] == 'bits' else r[1] if r[0] == 'done' else None
+        ok = r[0] == 'done' and got == ('int', want)
     if not ok:
         bad += 1
 print('run_diff: %d agree, %d differ, of %d (seed %d, file %s, %s, faults %d, T=%s)' % (len(nat) - bad, bad, len(nat), seed, fname,

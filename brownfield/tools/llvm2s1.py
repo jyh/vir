@@ -110,6 +110,8 @@ def lean_opd(o, sc):
         return '(.const (.cap %s))' % o[1]
     if t == 'lean':
         return '(.const (.int %s))' % o[1]
+    if t == 'bits':   # O111 item 2 (layer mode): a `bits N` constant, as compiler/VIRC/Lower2.lean writes one
+        return '(.const (.bits .w%d (BitVec.ofNat Width.w%d.n %d)))' % (o[1], o[1], o[2])
     if t == 'prim':
         return '(.prim .%s [%s])' % (o[1], ', '.join(lean_opd(a, sc) for a in o[2]))
     if t == 'code':
@@ -128,7 +130,8 @@ def lean_code(c, sc):
     if t == 'letE':
         return '(.letE %s %s)' % (lean_code(c[1], sc), lean_code(c[3], [c[2]] + sc))
     if t == 'letOp':
-        return '(.letOp .%s [%s] %s)' % (c[1], ', '.join(lean_opd(a, sc) for a in c[2]), lean_code(c[4], [c[3]] + sc))
+        op = '(.m %s)' % q_lean(c[1][1]) if isinstance(c[1], tuple) else '.' + c[1]
+        return '(.letOp %s [%s] %s)' % (op, ', '.join(lean_opd(a, sc) for a in c[2]), lean_code(c[4], [c[3]] + sc))
     if t == 'app':
         return '(.app %s %s)' % (lean_opd(c[1], sc), lean_opd(c[2], sc))
     if t == 'ite':
@@ -165,12 +168,85 @@ def _ult(a, b):
     return ('prim', 'or', [('prim', 'and', [nonneg(a), neg(b)]), ('prim', 'and', [same, ('prim', 'lt', [a, b])])])
 
 
+# ---------------------------------------------------------------- O111 item 2: the fixed-width layer (PREDICTIONS-T-LAYER D1-D9)
+# A layer operator q is a tuple: ('bin'|'cmp'|'chk', op, N) · ('zext'|'sext'|'trunc', lo, hi) · ('ofInt'|'toIntS'|'toIntU', N).
+# q_lean prints l2/VIRL2/ModInt.lean's MOp; mop_apply mirrors MOp.apply (D9), and is checked against native, never against itself.
+def q_lean(q):
+    k = q[0]
+    if k in ('bin', 'cmp', 'chk'):
+        return '(.%s .%s .w%d)' % (k, q[1], q[2])
+    if k in ('zext', 'sext', 'trunc'):
+        return '(.%s .p%d_%d)' % (k, q[1], q[2])
+    if k == 'toIntU':
+        return '(.toIntU .w%d)' % q[1]   # Narrow: w8 | w16 | w32
+    return '(.%s .w%d)' % (k, q[1])
+
+
+def _sx(a, n):
+    return a - (1 << n) if a >= 1 << (n - 1) else a
+
+
+def mop_apply(q, vs):
+    """('ok', value) | ('fault',) at a §3 condition | ('type',) on an argument of the wrong type or width."""
+    k = q[0]
+
+    def bits(v, n):
+        return v[2] if v is not None and v[0] == 'bits' and v[1] == n else None
+    if k in ('bin', 'cmp', 'chk'):
+        o, n = q[1], q[2]
+        if len(vs) != 2 or bits(vs[0], n) is None or bits(vs[1], n) is None:
+            return ('type',)
+        a, b, M = bits(vs[0], n), bits(vs[1], n), 1 << n
+        sa, sb = _sx(a, n), _sx(b, n)
+        if k == 'bin':
+            return ('ok', ('bits', n, {'add': a + b, 'sub': a - b, 'mul': a * b, 'and': a & b, 'or': a | b, 'xor': a ^ b}[o] % M))
+        if k == 'cmp':
+            return ('ok', ('bool', {'eq': a == b, 'ult': a < b, 'ule': a <= b, 'slt': sa < sb, 'sle': sa <= sb}[o]))
+        fits = lambda z: -(1 << (n - 1)) <= z < 1 << (n - 1)
+        if o in ('shl', 'lshr', 'ashr'):
+            if b >= n:
+                return ('fault',)
+            return ('ok', ('bits', n, {'shl': a << b, 'lshr': a >> b, 'ashr': sa >> b}[o] % M))
+        if o in ('udiv', 'urem'):
+            return ('fault',) if b == 0 else ('ok', ('bits', n, a // b if o == 'udiv' else a % b))
+        if o in ('sdiv', 'srem'):
+            if b == 0 or (a == 1 << (n - 1) and b == M - 1):
+                return ('fault',)
+            qt = abs(sa) // abs(sb) * (1 if (sa < 0) == (sb < 0) else -1)   # truncation toward zero, as C and x86 idiv
+            return ('ok', ('bits', n, (qt if o == 'sdiv' else sa - qt * sb) % M))
+        ex = {'addNsw': (fits(sa + sb), a + b), 'subNsw': (fits(sa - sb), a - b), 'mulNsw': (fits(sa * sb), a * b),
+              'addNuw': (a + b < M, a + b), 'subNuw': (b <= a, a - b), 'mulNuw': (a * b < M, a * b)}[o]
+        return ('ok', ('bits', n, ex[1] % M)) if ex[0] else ('fault',)
+    if len(vs) != 1 or vs[0] is None:
+        return ('type',)
+    v = vs[0]
+    if k in ('zext', 'sext'):
+        lo, hi = q[1], q[2]
+        a = bits(v, lo)
+        return ('type',) if a is None else ('ok', ('bits', hi, a if k == 'zext' else _sx(a, lo) % (1 << hi)))
+    if k == 'trunc':
+        lo, hi = q[1], q[2]
+        a = bits(v, hi)
+        return ('type',) if a is None else ('ok', ('bits', lo, a % (1 << lo)))
+    n = q[1]
+    if k == 'ofInt':
+        return ('ok', ('bits', n, v[1] % (1 << n))) if v[0] == 'int' else ('type',)
+    a = bits(v, n)
+    if a is None:
+        return ('type',)
+    return ('ok', ('int', _sx(a, n) if k == 'toIntS' else a))
+
+
 ICMP.update({'ult': _ult, 'ugt': lambda a, b: _ult(b, a),
              'ule': lambda a, b: ('prim', 'or', [_ult(a, b), ('prim', 'eq', [a, b])]),
              'uge': lambda a, b: ('prim', 'or', [_ult(b, a), ('prim', 'eq', [a, b])])})
 
 
-def translate(text, poison=False):
+def translate(text, poison=False, layer=False):
+    # layer (O111 item 2, PREDICTIONS-T-LAYER): an iN value is a VIR `bits N` (D1); parameters enter by `ofInt N` before the
+    # dispatcher (D2); cells stay `int`, written by `toInt_u N` (N <= 32) or `toInt_s 64` and read by `ofInt N` (D3); a GEP index is
+    # read by `toInt_s N` (D4); arithmetic, compares and casts are layer operators (D5-D7). Off by default: the default term is
+    # unchanged, so the spike's frozen files are reproduced by this same tool (D8).
     # poison (row 474, uninitialised i8 cells): after an i8 array's alloc, every cell is set to -1 (outside 0..255, so never a C
     # value); after every i8 load, the loaded value is range-checked and an out-of-range value FAULTS. A read of a cell no store
     # reached then faults instead of reading L2's zero-fill. Off by default: the default term is unchanged.
@@ -280,7 +356,7 @@ def translate(text, poison=False):
             elif kind == 'slot':
                 v = st['slot'].get(n)
                 if v is None:
-                    promoted_undef.add((target, n)); v = ('int', 0)
+                    promoted_undef.add((target, n)); v = zero_of(n)
                 vals.append(v)
             else:
                 vals.append(st['cap'][n])
@@ -308,12 +384,127 @@ def translate(text, poison=False):
             raise Reject('a pointer used as a value')
         return o
 
+    def zero_of(n):
+        """A placeholder for a slot with no value yet: `bits N` 0 in layer mode, so the state keeps one type (D1)."""
+        return ('bits', RANGES[slot_ty[n]], 0) if layer and slot_ty.get(n) in RANGES else ('int', 0)
+
+    def lop(tok, ty, env):
+        """Layer mode: an operand at integer type ty; a literal becomes a `bits N` constant, reduced mod 2^N."""
+        o = operand(tok, env)
+        if o[0] == 'int':
+            if ty not in RANGES:
+                raise Reject('an integer constant at %s' % ty)
+            return ('bits', RANGES[ty], o[1] % (1 << RANGES[ty]))
+        return val(o)
+
+    ICMP_L = {'eq': ('eq', False), 'ne': ('eq', False), 'ult': ('ult', False), 'ule': ('ule', False), 'ugt': ('ult', True),
+              'uge': ('ule', True), 'slt': ('slt', False), 'sle': ('sle', False), 'sgt': ('slt', True), 'sge': ('sle', True)}
+
+    def go_layer(s, ins, i, env, st, lab):
+        """Layer mode's instructions (D3-D7). None = not a layer form here; the default handlers take it."""
+        def nxt(env2, st2=None):
+            return go(ins, i + 1, env2, st if st2 is None else st2, lab)
+        m = re.match(r'store (i\d+) (\S+), ptr %([\w.]+)$', s)
+        if m:
+            ty, v, p = m.groups()
+            if ty not in RANGES:
+                raise Reject('store of %s' % ty)
+            if p in slots:
+                return nxt(env, dict(st, slot=dict(st['slot'], **{p: lop(v, ty, env)})))
+            pv = operand('%' + p, env)
+            if pv[0] != 'ptr':
+                raise Reject('store through a non-pointer')
+            elem_ok(pv[1], ty, 'access width')
+            n, o = RANGES[ty], lop(v, ty, env)
+            nm = 'st%d_%s' % (i, lab.replace('.', '_'))
+            if o[0] == 'bits':   # a constant: its cell value directly (D3's reading of it)
+                return ('letOp', 'store', [st['cap'][pv[1]], pv[2], ('int', o[2] if n <= 32 else _sx(o[2], n))], nm, nxt(env))
+            cv = nm + '_c'
+            q = ('toIntU', n) if n <= 32 else ('toIntS', n)
+            return ('letOp', ('m', q), [o], cv,
+                    ('letOp', 'store', [st['cap'][pv[1]], pv[2], ('var', cv)], nm, nxt(env)))
+        m = re.match(r'%([\w.]+) = load (i\d+), ptr %([\w.]+)$', s)
+        if m:
+            x, ty, p = m.groups()
+            if ty not in RANGES:
+                raise Reject('load of %s' % ty)
+            if p in slots:
+                return None   # a promoted slot's value is already a `bits N` in the state
+            pv = operand('%' + p, env)
+            if pv[0] != 'ptr':
+                raise Reject('load through a non-pointer')
+            elem_ok(pv[1], ty, 'access width')
+            raw = x + '_raw'
+            rest = ('letOp', ('m', ('ofInt', RANGES[ty])), [('var', raw)], x, nxt(dict(env, **{x: ('var', x)})))
+            if poison and ty == 'i8':
+                r = ('var', raw)
+                rest = ('ite', ('prim', 'and', [('prim', 'le', [('int', 0), r]), ('prim', 'le', [r, ('int', 255)])]), rest, FAULT)
+            return ('letOp', 'load', [st['cap'][pv[1]], pv[2]], raw, rest)
+        m = re.match(r'%([\w.]+) = icmp (\w+) (i\d+) (\S+), (\S+)$', s)
+        if m:
+            x, pred, ty, a, b = m.groups()
+            if ty not in RANGES or pred not in ICMP_L:
+                raise Reject('icmp %s %s' % (pred, ty))
+            o, swap = ICMP_L[pred]
+            A, B = lop(a, ty, env), lop(b, ty, env)
+            xc = x + '_eq' if pred == 'ne' else x
+            ex = ('prim', 'not', [('var', xc)]) if pred == 'ne' else ('var', x)
+            return ('letOp', ('m', ('cmp', o, RANGES[ty])), [B, A] if swap else [A, B], xc, nxt(dict(env, **{x: ex})))
+        m = re.match(r'%([\w.]+) = (add|sub|mul|and|or|xor|shl|lshr|ashr|udiv|sdiv|urem|srem)((?: \w+)*?) (i\d+) (\S+), (\S+)$', s)
+        if m:
+            x, op, flags, ty, a, b = m.groups()
+            fl = set(flags.split())
+            if ty not in RANGES:
+                raise Reject('%s on %s' % (op, ty))
+            n, A, B = RANGES[ty], lop(a, ty, env), lop(b, ty, env)
+            rest = nxt(dict(env, **{x: ('var', x)}))
+            if op in ('add', 'sub', 'mul') and fl <= {'nsw', 'nuw'}:
+                if not fl:
+                    return ('letOp', ('m', ('bin', op, n)), [A, B], x, rest)
+                if fl == {'nsw', 'nuw'}:   # D5: both checks on the same operands; either condition faults
+                    return ('letOp', ('m', ('chk', op + 'Nsw', n)), [A, B], x + '_nsw',
+                            ('letOp', ('m', ('chk', op + 'Nuw', n)), [A, B], x, rest))
+                return ('letOp', ('m', ('chk', op + fl.pop().capitalize(), n)), [A, B], x, rest)
+            if fl:
+                raise Reject('%s with %s (outside item 2: D5 names exact, and nsw/nuw on shl)' % (op, ' '.join(sorted(fl))))
+            if op in ('and', 'or', 'xor'):
+                return ('letOp', ('m', ('bin', op, n)), [A, B], x, rest)
+            return ('letOp', ('m', ('chk', op, n)), [A, B], x, rest)
+        m = re.match(r'%([\w.]+) = (sext|zext|trunc)((?: \w+)*?) (i\d+) (\S+) to (i\d+)$', s)
+        if m:
+            x, kind, flags, ty, a, ty2 = m.groups()
+            if flags.strip():
+                raise Reject('%s with %s (cast flags are outside item 2)' % (kind, flags.strip()))
+            rest = nxt(dict(env, **{x: ('var', x)}))
+            if ty == 'i1' and kind in ('zext', 'sext') and ty2 in RANGES:
+                n2 = RANGES[ty2]
+                one = ('bits', n2, 1 if kind == 'zext' else (1 << n2) - 1)
+                return ('letE', ('ite', val(operand(a, env)), ('ret', one), ('ret', ('bits', n2, 0))), x, rest)
+            if ty not in RANGES or ty2 not in RANGES:
+                raise Reject('%s %s to %s (D7)' % (kind, ty, ty2))
+            n1, n2 = RANGES[ty], RANGES[ty2]
+            if (kind == 'trunc') != (n2 < n1) or n1 == n2:
+                raise Reject('%s %s to %s' % (kind, ty, ty2))
+            q = ('trunc', n2, n1) if kind == 'trunc' else (kind, n1, n2)
+            return ('letOp', ('m', q), [lop(a, ty, env)], x, rest)
+        m = re.match(r'ret (i\d+) (\S+)$', s)
+        if m and m.group(1) in RANGES:
+            out = ('ret', lop(m.group(2), m.group(1), env))
+            for a_, _ in reversed(arrays):
+                out = ('letOp', 'free', [st['cap'][a_]], 'fr_' + a_, out)
+            return out
+        return None
+
     def go(ins, i, env, st, lab):
         if i == len(ins):
             raise Reject('block %s has no terminator' % lab)
         s, dbg = ins[i]
         loc = locs.get(dbg, (0, 0)) if dbg else (0, 0)
         table.append((lab, i, loc[0], loc[1], s))
+        if layer:
+            r = go_layer(s, ins, i, env, st, lab)
+            if r is not None:
+                return r
         m = re.match(r'%([\w.]+) = alloca (\[(\d+) x (i\d+)\]|\S+)$', s)
         if m:
             if m.group(3):
@@ -435,7 +626,16 @@ def translate(text, poison=False):
                     raise Reject('gep form: %s' % s)
                 k = ix[0][1]
                 elem_ok(pv[1], ety, 'GEP scale')
-            off = ('prim', 'add', [pv[2], val(operand(k, env))])
+            ko = val(operand(k, env))
+            if layer and ko[0] != 'int':   # D4: a `bits N` index is read signed, so a negative index is still an INDEX fault
+                kt = (ix[1] if ety.startswith('[') else ix[0])[0]
+                if kt not in RANGES:
+                    raise Reject('gep index of %s' % kt)
+                ixn = x + '_ix'
+                off = ('prim', 'add', [pv[2], ('var', ixn)])
+                return ('letOp', ('m', ('toIntS', RANGES[kt])), [ko], ixn,
+                        go(ins, i + 1, dict(env, **{x: ('ptr', pv[1], off)}), st, lab))
+            off = ('prim', 'add', [pv[2], ko])
             return go(ins, i + 1, dict(env, **{x: ('ptr', pv[1], off)}), st, lab)
         m = re.match(r'br i1 (\S+), label %([\w.]+), label %([\w.]+)$', s)
         if m:
@@ -459,19 +659,26 @@ def translate(text, poison=False):
     for lab, b in reversed(bodies):
         disp = ('ite', ('prim', 'eq', [('fst', ('var', 'x')), ('int', tag[lab])]), b, disp)
     D = ('code', True, ['x', 'self'], disp)
-    init = []
+    init, entry = [], []
+    ptype = {n: t for t, n in params}
     for kind, n in layout:
         if kind == 'param':
-            init.append(('var', 'ARG_' + n))
+            if layer:   # D2: the parameter enters as `ofInt N`, bound before the dispatcher so the state is `bits N` from the start
+                entry.append(('pv_' + n, RANGES[ptype[n]], 'ARG_' + n))
+                init.append(('var', 'pv_' + n))
+            else:
+                init.append(('var', 'ARG_' + n))
         elif kind == 'slot':
-            init.append(('int', 0))
+            init.append(zero_of(n))
         elif n in ptr_params:
             init.append(('cap', 'ARG_' + n))
         else:
             init.append(('int', 0))   # an array's cap before its alloc: never read before the entry block binds it
     prog = ('app', D, ('pair', ('int', 0), tup(init)))
+    for pv, w, arg in reversed(entry):
+        prog = ('letOp', ('m', ('ofInt', w)), [('var', arg)], pv, prog)
     info = {'fname': fname, 'params': params, 'layout': layout, 'slots': slots, 'arrays': arrays,
-            'ptr_slots': pslot_region, 'undef_passed': sorted(promoted_undef), 'labels': labels}
+            'ptr_slots': pslot_region, 'undef_passed': sorted(promoted_undef), 'labels': labels, 'layer': layer}
     return prog, info, table
 
 
@@ -487,16 +694,22 @@ def lean_file(prog, info, name):
         if isinstance(o, list):
             return [splice(x) for x in o]
         return o
-    sp = splice(prog)                      # ('app', ('code', True, ['x','self'], disp), init)
+    sp = splice(prog)                      # ('app', ('code', True, ['x','self'], disp), init), in layer mode under D2's ofInt chain
+    pre, sc = [], []
+    while sp[0] == 'letOp':
+        pre.append('(.letOp (.m %s) [%s] ' % (q_lean(sp[1][1]), ', '.join(lean_opd(a, sc) for a in sp[2])))
+        sc = [sp[3]] + sc
+        sp = sp[4]
     assert sp[0] == 'app' and sp[1][0] == 'code' and sp[1][1] is True
     body = lean_code(sp[1][3], list(sp[1][2]))
-    init = lean_opd(sp[2], [])
+    init = lean_opd(sp[2], sc)
     args = ' '.join('(%s : Int)' % ('ARG_' + n) for t, n in info['params'])
     return ('/- GENERATED by brownfield/tools/llvm2s1.py (T, mechanical, UNTRUSTED). Do not edit; regenerate.\n'
             '  `%s_body` is the dispatcher (scope: index 0 = pair(tag, state), index 1 = itself). -/\n'
             'import VIRC.Lower\n\nnamespace Brownfield\nopen VIRC VIRL1 VIRL2\n\n'
             'def %s_body : Code :=\n  %s\n\n'
-            'def %s %s : Code :=\n  (.app (.code true %s_body) %s)\n\nend Brownfield\n' % (name, name, body, name, args, name, init))
+            'def %s %s : Code :=\n  %s(.app (.code true %s_body) %s)%s\n\nend Brownfield\n'
+            % (name, name, body, name, args, ''.join(pre), name, init, ')' * len(pre)))
 
 
 # ---------------------------------------------------------------- a reference S1 interpreter (mirrors compiler/VIRC/IRSem.lean)
@@ -514,6 +727,8 @@ def interp(prog, args, store, fuel=100000):
             return None
         if t == 'int':
             return ('int', o[1])
+        if t == 'bits':
+            return ('bits', o[1], o[2])
         if t == 'bool':
             return ('bool', o[1])
         if t == 'cap':
@@ -575,7 +790,14 @@ def interp(prog, args, store, fuel=100000):
             op = c[1]
             if any(v is None for v in vs):
                 return ('stuck', 'letOp operand', step)
-            if op == 'alloc' and vs[0][0] == 'int' and vs[0][1] > 0:
+            if isinstance(op, tuple):   # D9: a layer operator, by mop_apply (MOp.apply); a §3 condition is L2's FAULT
+                res = mop_apply(op[1], vs)
+                if res[0] == 'fault':
+                    return ('stuck', 'arith fault %s' % (op[1],), step)
+                if res[0] != 'ok':
+                    return ('stuck', 'letOp %s on %r' % (op[1], vs), step)
+                r = res[1]
+            elif op == 'alloc' and vs[0][0] == 'int' and vs[0][1] > 0:
                 ends = [b + n for b, n in R.items()]
                 p = max(ends + [0])
                 for j in range(vs[0][1]):
@@ -628,7 +850,7 @@ def main(argv):
         return 2
     f = argv[1]
     try:
-        prog, info, table = translate(open(f).read(), poison='--poison' in argv)
+        prog, info, table = translate(open(f).read(), poison='--poison' in argv, layer='--layer' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
