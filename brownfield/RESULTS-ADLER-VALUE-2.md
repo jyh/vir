@@ -56,9 +56,10 @@ Brownfield.adler_value_short : ∀ (adler b : ℤ) (L : ℕ) (f : ℤ → ℤ),
 | VB7 | 4 builds (bf-111 … bf-114) ≤ 10, all `ticket P2`. Sources were committed before each build (2713ff5, 3244a73). 0 home-path hits. | **HOLDS** |
 
 ## Findings
-- **F1:** with stage 1, the value of adler32_z is now proved for **every len < 16**. len = 1 needs only b0 < 65521; every other
-  len < 16 needs nothing. The precondition zlib documents (a valid Adler-32) is sufficient everywhere so far, and necessary only
-  for len = 1's b0.
+- **F1:** with stage 1, the value of adler32_z is now proved for **every len < 16**. len = 1 is proved under b0 < 65521, which
+  is sufficient and not exact (READ-534 F1). Every other len < 16 needs nothing. The precondition zlib documents (a valid
+  Adler-32) is sufficient everywhere so far. Some bound on b0 is necessary only at len = 1: native control (ii), b0 = 65535,
+  differs. [CORRECTED 2026-12-01: this first said "len = 1 needs only b0 < 65521" and "necessary only for len = 1's b0".]
 - **F2:** a loop's value invariant needed no new stepper rule and no `set_option`. The spec's recursive sums ride as opaque atoms,
   and their one-step unfolding enters through `show`, by definitional unfolding. Stage 3 (NMAX's 16-load blocks) is where the
   price note put the open risk: 16 such steps per trip.

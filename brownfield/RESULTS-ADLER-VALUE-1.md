@@ -7,7 +7,8 @@ mutant file in the tree. The writer is also the builder. **A non-author read is 
 b0 is below 65521, and every cell contents f, from a region of at least one cell at buf, adler32_z(adler, buf, 1) does not fault,
 and every finishing run returns zlib's Adler-32 of buf[0] continued from adler (AdlerSpec's `adlerVal`) and leaves the region
 unchanged. **a0 is unconstrained.** Both mutants go red where the arithmetic says. VA1, VA3, VA4 and VA6 HOLD; VA2 is FALSE on its
-line bound; VA5 is PARTLY FALSE (one clause).
+line bound; VA5 is FALSE by its own falsifier. [CORRECTED 2026-12-01, READ-534 F2: this line first said "PARTLY FALSE (one
+clause)".]
 
 ## The statement, as printed (bf-110, attempts/AdlerV1Statement.lean)
 ```
@@ -39,7 +40,9 @@ def Brownfield.adlerVal … := fun av f p n => Brownfield.adB av f p n % 65521 *
     that is sum2 + adler ≥ 131,042, where one subtraction is not the residue.
   - Error 2 is at :75: v2 hands its own `< 2 · 65521` bound to v3 (a type mismatch, a USE of the bound).
 - **bf-109 EXIT=1, mutant M2** (attempts/AdlerV1Mut2.lean, `hb0` deleted): ONE error, at :131, the obligation that hands v0 (and so
-  block 1) b0's bound. omega's counterexample is b0 ∈ [65521, 65535], exactly the invalid high halves.
+  block 1) b0's bound. omega's counterexample, to the OBLIGATION the proof carries, is b0 ∈ [65521, 65535]: the complement of
+  the hypothesis within 16 bits. It is not a counterexample on the object. [CORRECTED 2026-12-01, READ-534 F1: this line first
+  called it "exactly the invalid high halves"; at b0 = 65521 the C equals the spec for every (a0, d).]
 - **bf-110 EXIT=0:** the statement print above.
 
 ## What the proof is (GreenAdlerV1.lean, 141 lines)
@@ -61,14 +64,29 @@ def Brownfield.adlerVal … := fun av f p n => Brownfield.adB av f p n % 65521 *
 | VA1 | `adlerVal` = the native C at (i) "Wikipedia" from 1 (300286872), (iii) a0 = 65535, b0 = 0, byte 255 (17629453) and (iv) a0 = b0 = 65520, byte 255 (16580862); ≠ at (ii) Add. 1's red (C 4294901744). All four by `decide` at the default limits (bf-105, bf-107). controls/adler-value-1/ has the run. | **HOLDS** |
 | VA2 | No program is named in code, and every printed lemma is on a subset of the three axioms, with no `bv_decide`. But the file is **80 lines against ≤ 60**: vstepV copies vstep's ten alternatives, and the two no-wrap helpers came from bf-105. | **FALSE** (lines) |
 | VA3 | The statement prints as predicted (VA3's text, with `PostV` and `adlerVal` unfolded as printed above). Its only hypothesis on adler is b0 < 65521, it has none on f, and it uses the three axioms (bf-107, bf-110). | **HOLDS** |
-| VA4 | Seven block lemmas (0, 1, 2, 3, 4, 5, 30), the longest 19 lines (v0). Both value branches are split by `ite_cases`, and all 4 arms close by omega with the condition. 0 `decide` tactics (the 4 hits are `of_decide_eq_*`). 141 lines ≤ 180. | **HOLDS** |
-| VA5 | M1 fails at the predicted step (v3's subtract arm) **and also at v2's call** (v2 passes its own bound), so "its callers still elaborate" is false. M2 fails only at the b0 obligation. | **PARTLY FALSE** (M1's clause) |
+| VA4 | Seven block lemmas (0, 1, 2, 3, 4, 5, 30), the longest 16 lines (v0 and v1) [CORRECTED, READ-534 N1: first "19 lines (v0)"]. Both value branches are split by `ite_cases`, and all 4 arms close by omega with the condition. 0 `decide` tactics (the 4 hits are `of_decide_eq_*`). 141 lines ≤ 180. | **HOLDS** |
+| VA5 | M1 fails at the predicted step (v3's subtract arm) **and also at v2's call** (v2 passes its own bound), so "its callers still elaborate" is false. M2 fails only at the b0 obligation. The falsifier is "a mutant … fails somewhere else", and M1 does. | **FALSE** [CORRECTED, READ-534 F2: first "PARTLY FALSE"; what held is the note above] |
 | VA6 | 6 builds (bf-105 … bf-110) ≤ 12, all `ticket P2`, each judged by its EXIT line, each log gated on 0 home-path hits. | **HOLDS** |
 
 ## Findings
-- **F1 (a correction to PRICE-ADLER-VALUE Add. 1):** the `len == 1` value claim needs only **b0 < 65521**, not a valid a0. M2's
-  counterexample range and input (iii) of the native control (a0 = 65535: C = spec) agree. Later stages (len < 16, NMAX) end in a
-  true `%` for sum2, so they may need no precondition at all. Stage 2 predicts that.
+- **F1 (a correction to PRICE-ADLER-VALUE Add. 1):** the `len == 1` value claim is proved under **b0 < 65521** alone, with no
+  condition on a0; input (iii) of the native control (a0 = 65535: C = spec) is the object-side witness for a0. That bound is
+  SUFFICIENT, NOT EXACT (READ-534 F1, exhaustive on the C): at b0 = 65521 the C equals the spec for every (a0, d), the first
+  failing b0 is 65522, and at 65521 + k exactly k values of a0 + d fail. Later stages (len < 16, NMAX) end in a true `%` for sum2,
+  so they may need no precondition at all. Stage 2 predicts that. [CORRECTED 2026-12-01: this finding first said the claim
+  "needs only b0 < 65521" and that M2's range "agrees"; M2's range is omega's, not the object's.]
+
+## Addendum 1 (2026-12-01, the 117th head): evidence READ-534 (seat aeed849b4c, @118,445,528), CONCUR, findings taken
+- **F1 (MED):** corrected in place above (the header's claim, bf-109's line, F1). PREDICTIONS-ADLER-VALUE-1's "exactly when
+  b0 < 65521" and "the sharper precondition" are OFF AT THE BOUNDARY (b0 = 65521 also holds). That file is pinned and left
+  unedited; this line annotates it. The same sentence is corrected in RESULTS-ADLER-VALUE-2 F1 and in STATUS-vir row 534. It also
+  stands, uncorrectable, in commit messages 72d3d52 and a84948b and in the bus post @118,428,478. The hypothesis is kept, and
+  called sufficient. Necessity is measured on the object (native control (ii) at b0 = 65535 differs), never by a deletion mutant.
+- **F2 (LOW):** VA5 is FALSE, corrected in the table and the header.
+- **N1:** VA4's longest lemma is 16 lines (v0 and v1), corrected.
+- **N5:** the spec's citation should be RFC 1950 §2.2 and §9, not §8. AdlerSpec.lean's header and PREDICTIONS-ADLER-VALUE-1 carry
+  "§8" and are left unedited (stage 3's VC3 pins AdlerSpec unchanged); this line supersedes both.
+- **N6:** GreenStep is built on committed sources in bf-115 (80b1878): `loop_st` and `green_st` on the three axioms.
 - **F2:** a value obligation over a stepped slot must be `show`n at `BitVec 64` before any `toNat` rewrite. A `simp … at *`
   closer cannot see through `Width.n` in an instance position (bf-105, 6 of 7 errors).
 
