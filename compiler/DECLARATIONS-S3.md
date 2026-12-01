@@ -793,3 +793,80 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   - Nothing else. `noArith_accepts_cmp_max` stays green, and so does every later lemma, because each cites `primW_noOvf`'s
     statement.
 - If either location stays green, or a third goes red, this refinement was wrong.
+
+## ADDENDUM 32 (2026-11-30, the 112th head, before any count by these instruments): RESULTS-18's instruments for amend-29 MI1–MI7
+- **The scoring point.** amend-29 scores at the layer's close (K-M1 and K-M2 green with the axiom receipt) or at its checkpoint,
+  whichever comes first. Both are reached: K-M2's receipt is ml-064 with ml-audit-022, and h111 is the 6th head with a layer log.
+  - The scored sha is master **bba9714** (#115's merge). Its tree equals the scanned head 1f97c13 (`git diff` empty).
+  - The pre-layer sha is **859bce8** (ERRATA-MODINT E1).
+- **What the writer knew before writing this (INFORMED).**
+  - h111's counts in STAGE-S3: MI1 63 (l2 6 · compiler 9 · s3 48), MI5 4, and the ml-011/ml-012 attribution note.
+  - Lower3's `mopCode`, which this head read before writing: `cmp` emits `setcc cc dl`.
+  - The spike's mi-s3x-006: `bv_decide` closed `sext_by_shifts` only with a native axiom.
+- **This head commits no `ml-` log.** Its one control build is logged as `s3/logs/bvc-001.log`. It is counted beside, never in
+  MI1 or MI2.
+- **The instrument is `harness/mi_counts.py`** (new). It reads git objects at a named sha, never the working tree. Its selftest's
+  arms go red on plants before any verdict is read.
+- **MI1.**
+  - The population is every `<project>/logs/ml-NNN.log` (three digits) at bba9714, in every project. A log outside l2, compiler,
+    bridge and s3 is listed.
+  - A BUILD is a log that carries a `saltbuild EXIT=N` line; it is green when N = 0. A log without that line is listed and never
+    counted.
+  - Beside the count, by name: `ml-audit-*`, `ml-audit-control-*`, `ml-mutant-*` and `ml-pin-*`.
+- **MI2.**
+  - The commits are those in 859bce8..bba9714 (merges excluded) that ADD a path `*/logs/ml-*.log`.
+  - The `[h<N>]` tag is read from each subject, and the row is the number of distinct N.
+  - It is read twice, for the ml-NNN population and for every ml- log. An adding commit with no tag is printed, and it makes the
+    row unreadable.
+- **MI3.**
+  - MI1's builds are split by part: l2 → the layer; compiler → S1 and S2 (one project, not split); bridge and s3 → S3 (E1).
+  - Each build log's adding commit is read for the projects whose `.lean` files it touches. A log whose commit touches another
+    project's Lean files is printed with both attributions.
+  - HOLDS iff S3 exceeds each other part under every printed attribution.
+- **MI4.**
+  - The population is every `theorem` and `lemma` in the tracked `.lean` files of l2/, compiler/, bridge/ and s3/ at 859bce8,
+    outside probes/ and mutants/.
+  - The statement text runs from the keyword to the first `:=` at bracket depth 0, or to a depth-0 line that opens with `|`.
+    Comments are removed. Each statement is keyed by file and namespace-qualified name.
+  - It is compared at bba9714 byte for byte, and again with whitespace collapsed.
+  - A key that is absent at bba9714 is first searched for by name in every file, as a move, before it is called MISSING.
+  - The scored roots are the names that `#print axioms` names in each project's Audit.lean at 859bce8. That set is wider than the
+    roots.
+  - FALSIFIED iff a scored root's text differs or the root is missing. Any change to a non-root is printed beside.
+  - Selftest: a plant just before the `:=` reads DIFFER, and a plant in a proof body reads SAME.
+- **MI5.** MI1's builds whose log is added by a commit in 6217def^..bba9714. The ml-pin builds in the same range are counted
+  beside.
+- **MI6.**
+  - The census covers s3/S3/Lower3.lean at bba9714. The verdict population is every instruction form in `mopCode`'s reach: the
+    definitions it names, transitively, derived from their bodies by name.
+  - Each form is read with its operand size. For a constructor that carries a `Size` token (`.q`, `.d`, `.w`, `.b`), the size is
+    that token. For one that carries none, it is the width of what the instruction writes.
+  - `setcc` writes an 8-bit destination (`Value.writeView .b`; Sim3's `stepP_setcc`), so **`setcc` counts as an 8-bit form**.
+    `cqo` writes rdx in full (64). A `jcc` writes no data, so it is a branch and has no size.
+  - FALSIFIED iff any form in the reach has size 8, 16 or 32.
+  - Beside, never the verdict: the same census restricted to the ALU, move, shift and division forms; `mopPre`'s whole reach
+    (operand evaluation and the push tail); and the whole emitter.
+- **MI7.**
+  - The control is `s3/probes/BvControl.lean`. It imports `S3.ModRep` and `Std.Tactic.BVDecide`, and it lies outside the scored
+    lib, which is S3.lean and what it imports.
+  - Each fact is one of ModRep's hand-proved lemmas at a fixed width, stated with ModRep's own definitions and closed by
+    `first | bv_decide | sorry`:
+    - `sxW_eq` at n = 8, 16 and 32;
+    - `zxW_eq` at 8, 16 and 32;
+    - `zx_add`, `zx_sub`, `zx_neg` and `zx_not` at 32;
+    - `sx_setWidth` at 32;
+    - `sdiv_guard_zero`, which is already at 64.
+  - The normaliser control is the spike's `a + b - b = a`, on `BitVec 64`. It is expected within the three.
+  - Each fact's `#print axioms` is read in one of three ways:
+    - within the three ⇒ NORMALISER;
+    - an axiom whose name contains `bv_decide` or `ofReduceBool` ⇒ SAT;
+    - `sorryAx` ⇒ NOT CLOSED.
+  - It is built once, `logged-build.sh bvc-001 probes/BvControl.lean`, at PRIO P1.
+  - HOLDS iff at least one fact reads SAT and the control reads NORMALISER. FALSIFIED iff no fact reads SAT and the control reads
+    NORMALISER. UNREACHED if the control reads SAT (the instrument cannot tell the two paths apart), or if the build prints no
+    axiom lines.
+  - **Limits, declared.** `bv_decide` decides fixed widths only, so the layer's generic-n statements are out of its reach as
+    stated, and the control instantiates them. `mul` is not tried, because a 64-bit multiplier's SAT cost is not spent on a control.
+  - **Expected (INFORMED, the spike):** `sxW_eq` at 32 reads SAT.
+- **What would show this wrong:** an instrument run before this addendum's commit; an `ml-` log added by this head; a verdict read
+  off a selftest that did not go red on its plants.
