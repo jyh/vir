@@ -3,3 +3,4 @@ front end: Apple clang version 21.0.0 (clang-2100.4.1.1)
 O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o <f>.O0.ll <f>.c   (PWD = this directory; the frozen object's O0 command, object/CMD.txt)
 T: python3 -I ../tools/llvm2s1.py <f>.O0.ll --layer --no-default > T-<f>.out 2> T-<f>.err
 census only: adler32_z_V2.nonuw.ll = adler32_z_V2.O0.ll with "getelementptr inbounds nuw " -> "getelementptr inbounds " (sed), then T as above > T-V2-nonuw.out
+T: row 529's T-*.out files are T at 2e88ea1 (before row 531). Row 531's T is at b364ded; its Add. 1 (assumed_nonnull) changes no term.

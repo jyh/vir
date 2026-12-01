@@ -29,6 +29,11 @@ for k in range(N):
     else:
         L = rnd.randrange(0, 201)
     cases.append((rnd.randrange(2 ** 32), [rnd.randrange(256) for _ in range(L)]))
+# row 531 Add. 1 (evidence READ-531 F2): three FIXED edge inputs after the random ones: `if (len)` false at an exact multiple of
+# NMAX, and the outer loop run twice
+for L in (NMAX, 2 * NMAX, 2 * NMAX + 17):
+    cases.append((rnd.randrange(2 ** 32), [rnd.randrange(256) for _ in range(L)]))
+N = len(cases)
 with tempfile.TemporaryDirectory() as td:
     exe = os.path.join(td, 'adler_native')
     subprocess.run(['clang', '-O0', '-o', exe, os.path.join(here, 'main_adler.c'), os.path.join(objd, 'adler32_z.c')], check=True)
@@ -47,5 +52,6 @@ for (a, bs), nat in zip(cases, out):
     big += ok and len(bs) >= NMAX
     if not ok and N - agree <= 5:
         print('DIFFER adler=%d len=%d: T %r, native %s' % (a, len(bs), r[:2], nat))
-print('run_diff_adler: %d/%d agree (%d of the 20 with len >= NMAX agree); T=%s' % (agree, N, big, os.path.relpath(tpath, here)))
+nbig = sum(len(bs) >= NMAX for _, bs in cases)
+print('run_diff_adler: %d/%d agree (%d of the %d with len >= NMAX agree); T=%s' % (agree, N, big, nbig, os.path.relpath(tpath, here)))
 sys.exit(0 if agree == N else 1)

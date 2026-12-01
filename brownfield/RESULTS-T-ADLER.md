@@ -22,3 +22,28 @@ T. The writer is also the builder. **A non-author read is OWED.** No Lean. Every
 ## What this does NOT claim
 - That T is correct. T stays untrusted. The differential agrees on 400 inputs. A proof is about the term T prints, as before.
 - That adler32_z is SAFE. That is row 530's triple, with C2's assumption as its precondition.
+
+## Addendum 1 (2026-12-01, the 115th vir head): evidence's non-author read
+evidence read b364ded cold (evidence's non-author read, bus @118,269,938). Its verdict is **CONCUR**: every verdict reproduces.
+Its own C1 mutant gives 35/400 exactly. TA3's "never read" was re-read at the IR by a reader that does not use T: 0 paths read
+`n` or `retval` before a store.
+- **F1 (MED), taken as row 530's obligation, not a T change:** a moving slot lets a pointer leave its region and come back.
+  The shape is `p += 20; p -= 19; return *p` on 16 bytes: the new T accepts it and reads cell 1, where the C is UB. Before C1,
+  an out-of-bounds gep could fault only at its own load. adler32_z's moves stay in [0, len], so it is not affected. **Row 530
+  states the bound beside "every load in [0, len)": every moving-slot offset stays in [0, len].** Its loop invariant implies it.
+- **Q2 (REC LOW), taken:** T now NAMES each folded null compare. `info['assumed_nonnull']` and the ACCEPTED line carry it
+  (adler32_z: `%14 at if.end11:45`, the source's `if (buf == Z_NULL)`), and so does a line under the GENERATED header. All three
+  appear only when T folded one, so every other output is unchanged. Re-measured:
+  - the selftest reads `0 arms failed`;
+  - old T (2e88ea1) against now: 0 differ;
+  - T at b364ded against now, adler32_z planted: 4 differ, exactly adler32_z's 4 layer-mode runs, by the info key alone;
+  - the GENERATED term below the new header line is byte-identical to b364ded's.
+- **Q1 (REC), taken:** TA2's population adds object-ADLER/adler32_z_V2.nonuw.ll, the one row-529 file the old T accepts: 25
+  files × 8 = 200 runs, 116 accepted by the old T, **0 differ**.
+- **F2 (LOW), taken:** the differential adds three FIXED edge inputs after the random 400. `if (len)` is false at len = NMAX and
+  2·NMAX, and the outer loop runs twice at 2·NMAX and 2·NMAX + 17: **403/403 agree** (23 of 23 with len ≥ NMAX).
+- **F3 (LOW), recorded:** the C1 mutant is one line of tools/llvm2s1.py, the moving store
+  `return go(ins, i + 1, env, dict(st, off=dict(st['off'], **{p: pv[2]})), lab)` replaced by `return go(ins, i + 1, env, st, lab)`.
+- **F4 (LOW), taken:** object-ADLER/CMD.txt now names the T of each output.
+- **The claim, stated as evidence's NOTE asks:** zlib.h documents a Z_NULL call ("len must be zero"). Row 530's claim will be
+  "safe for every buf holding a capability of at least len bytes", not "safe".
