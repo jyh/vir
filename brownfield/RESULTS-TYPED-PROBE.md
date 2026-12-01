@@ -21,7 +21,7 @@ change and before any proof of this row. The writer is also the builder. **A non
 | TP3 | The red, run before TP2's green runs: a T mutant made by ONE `sed` line (`bodies[-1][1]` → `bodies[0][1]` in the `--no-default` branch). `run_diff --layer --no-default --mutant …` on sum_copy reads `0 agree, 400 differ, of 400`. | **HOLDS** |
 | TP4 | `cha_u32_add_nd (a) : constHeadApp (tl_u32_add_nd a) = false`, by `rfl`, for every a. | **HOLDS** |
 | TP5 | For every a, bf-052, each within the three: `lift_eU` (`lowerT (eU a) = tl_u32_add_nd a`, by `rfl`), `eU_typed` (`HasType₂ [] [] (eU a) (bits 32)`), and `eU_wf` / `eU_fn` (from `Fragment.ok`). At every in-range a: `eU_ok2`. Also `s1_eU`: S1 compiles the lift to exactly T's term. | **HOLDS** |
-| TP6 | `eU_triple (a) : Triple emp (eU a) (fun v σ => v = .const (.bits .w32 (BitVec.ofInt 32 a + 1)) ∧ emp σ)`, bf-052, `[propext, Classical.choice, Quot.sound]`. | **HOLDS** |
+| TP6 | *(Addendum 2: the statement as the kernel prints it is `∀ {emp : VIRL2.Assn} (a : ℤ), …`, since `emp` was auto-bound. It is stronger, and the instance below is `eU_triple_emp`.)* `eU_triple (a) : Triple emp (eU a) (fun v σ => v = .const (.bits .w32 (BitVec.ofInt 32 a + 1)) ∧ emp σ)`, bf-052, `[propext, Classical.choice, Quot.sound]`. | **HOLDS** |
 | TP7 | 2 bf builds (bf-051, bf-052), and 12 changed lines in T. | **HOLDS** (2 ≤ 8, 12 ≤ 15) |
 
 ## What it shows
@@ -69,3 +69,18 @@ It answered the three bites YES, from the bytes:
 `+ 1`: :77 is in the statement, and :86 is in the proof's `c :=` argument to `mopR`. Read Finding 3 as **"one unascribed `+ 1`, in the
 statement and in the proof's `c :=`; the proof's STEPS elaborated unchanged once it was ascribed"**. The same loose wording is in
 bf-051's commit message (73702e1), which stays as written.
+
+## Addendum 2 (2026-12-01, the 113th vir head): TP6's statement is not the one recorded, and it is stronger
+Found at row 518 (bf-056). There, the same bare `emp` sent the red for the wrong reason, because the assertion is named
+`VIRL2.Assn.emp`, and TypedProbe.lean opens VIRL2 but not `Assn`. Under autoImplicit, an unknown lowercase name in a signature is
+bound as an implicit variable. So `eU_triple` never meant the empty store. The kernel prints it, in bf-058's log (`#check
+@Brownfield.eU_triple`, TypedLand.lean:211), as:
+`∀ {emp : VIRL2.Assn} (a : ℤ), VIRL2.Triple emp (eU a) fun v σ => v = … (BitVec.ofInt 32 a + 1) ∧ emp σ`.
+- **What this changes:** TP6's cell, the "What it shows" paragraph and the post @118,022,463 all say "from `emp`" (the empty
+  store). The theorem proved is the GENERAL one: from ANY precondition P, the answer is a + 1 and P still holds after. That is
+  STRONGER. The recorded statement is its instance at `Assn.emp`, and it is now its own theorem, `eU_triple_emp`
+  (TypedLand.lean, bf-058/059, within the three).
+- **What it does not change:** TP6's verdict, HOLDS, now by `eU_triple_emp`. Stage B is unaffected: `u32_add_x86_proved` passes
+  `rfl` for the precondition at `Store.empty`, and its statement does not mention the precondition.
+- **The non-author read missed it too.** evidence's CONCUR (Addendum 1) quoted the statement as written. The label is not the
+  instrument: only the kernel's own printout of the statement showed it. Row 518's files set `autoImplicit false`.
