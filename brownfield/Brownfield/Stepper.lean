@@ -112,15 +112,18 @@ macro_rules
       Function.update_self, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, $h:ident])
 
 /-- One in-block step. It FAILS, and so ends `vrun`, at a jump, an alloc, a ret, a branch `omega` cannot decide from the
-  context, and a load, store or free whose bound `omega` cannot prove. The region rules are Green.lean's. -/
+  context, and a load, store or free whose bound `omega` cannot prove. The region rules are Green.lean's.
+  Every side condition is a TACTIC after `refine`, never a nested `by`: a nested `by` that fails is logged and replaced by
+  `sorry`, so `refine` succeeds and `first` commits to that branch (bf-088, RESULTS-STEPPER). The last alternative is `fail`. -/
 macro "vstep" : tactic => `(tactic| first
   | refine letRet_rule rfl ?_
-  | refine ite_true_rule rfl (by simp [S₂, Const.toBool, Const.ofL1] <;> omega) ?_
-  | refine ite_false_rule rfl (by simp [S₂, Const.toBool, Const.ofL1] <;> omega) ?_
-  | refine ldL rfl ⟨by omega, by omega⟩ ?_
-  | refine ldR rfl ⟨by omega, by omega⟩ ?_
-  | refine stR rfl ⟨by omega, by omega⟩ ?_
-  | refine freeR rfl ?_)
+  | (refine ite_true_rule rfl ?_ ?_; (simp [S₂, Const.toBool, Const.ofL1] <;> omega))
+  | (refine ite_false_rule rfl ?_ ?_; (simp [S₂, Const.toBool, Const.ofL1] <;> omega))
+  | (refine ldL rfl ⟨?_, ?_⟩ ?_; omega; omega)
+  | (refine ldR rfl ⟨?_, ?_⟩ ?_; omega; omega)
+  | (refine stR rfl ⟨?_, ?_⟩ ?_; omega; omega)
+  | refine freeR rfl ?_
+  | fail "vstep: no in-block rule applies")
 
 /-- A block's straight line: normalise, then step until a step fails. -/
 syntax "vrun " ident : tactic
