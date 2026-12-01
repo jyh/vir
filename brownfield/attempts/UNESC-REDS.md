@@ -18,3 +18,16 @@ Each is Brownfield/GreenUnesc2.lean at the green with ONE line changed.
 |---|---|---|
 | R4 | w1 :80, the sizing weakened to `hkU : k0 ≤ Lu` | **TWO errors.** (a) **:129**, block 1's exit into block 9: the `by omega` for t < Lu fails, because t = k0 = Lu is now allowed. That is the trailing `' '` one past user_args, W3's shape. (b) **:136**, w0's call: hzc still gives `k0 + 1 ≤ Lu`, the mutated statement's type. That one is the statement change itself, not a semantic stop. The copies' bounds still close (t ≤ o < k0 ≤ Lu). |
 | R5 | w1 :86, `clear hto` (t ≤ o not carried) | **FIVE errors, all in w1**, each a nested `by omega`: **:102** (block 8's t < Lu on H8o's arrival), **:103** (the next trip's t + 1 ≤ o + 1), **:115** (block 8's t < Lu on H7's arrival), **:116** (t + 1 ≤ o + 2), and **:129** (block 9's t < Lu). So every write bound in m2 rests on t ≤ o. |
+
+## Stage 3 (PREDICTIONS-SUDO-TRIPLE-3), pinned AFTER the green (bf-156, 322784d) and BEFORE any run
+One file, attempts/RefuteUnescRed.lean, importing Brownfield.RefuteUnesc at the green. It holds five claims the instruments must
+refuse, each a one-line `example … := by decide`, built as one audit at P2. The author's expectation, written before the run:
+**FIVE errors, one per example and at its own line, and 0 anywhere else.**
+
+| red | the line | what it shows | expected |
+|---|---|---|---|
+| R6 | :11, p2 on W1 claimed `stuckAt 0 2` | the stuck check sees a run that finishes (p2 W1 is done in T) | ONE error at :11 |
+| R7 | :14, p1 on W1 claimed `stuckAt 0 3` | the location is read, not only the stuckness | ONE error at :14 |
+| R8 | :17, p1 on W1 at fuel 10 claimed `stuckB` | the fuel binds: at 10 the run still has a step | ONE error at :17 |
+| R9 | :20, p1 on W0 claimed `stuckB` | the witness store matters (T finishes p1 on W0 at its step 167) | ONE error at :20 |
+| R10 | :23, W1's writes claimed to equal `byteF [93, 0]` | the bytes check reads the bytes | ONE error at :23 |
