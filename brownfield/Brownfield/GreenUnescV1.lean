@@ -7,6 +7,7 @@
   loop) and 11 (while.end) are premises, discharged in V2. GreenUnesc1 is not edited.
 -/
 import Brownfield.GreenUnesc1
+import Brownfield.GreenStrlcpyV1
 
 namespace Brownfield.SU
 open VIRC VIRL1 VIRL2
@@ -62,7 +63,7 @@ def put (ua : Int) (P : List Nat) (fu : Int → Int) : Int → Int :=
   fun a => if ua ≤ a ∧ a < ua + P.length then ((P.getD (a - ua).toNat 0 : Nat) : Int) else fu a
 
 theorem put_nil (ua : Int) (fu : Int → Int) : put ua [] fu = fu := by
-  funext a; simp only [put, List.length_nil, Nat.cast_zero, Int.add_zero]; rw [if_neg (by omega)]
+  funext a; simp only [put, List.length_nil]; rw [if_neg (by omega)]
 
 /-- UV3's put lemma: one store at the next cell extends P by that byte. -/
 theorem put_snoc (ua : Int) (P : List Nat) (fu : Int → Int) (x : Nat) {t : Int} (hP : (P.length : Int) = t) :
@@ -89,14 +90,14 @@ theorem put_snoc (ua : Int) (P : List Nat) (fu : Int → Int) (x : Nat) {t : Int
 theorem rd8 {f : BitVec 8 → Bool} {g : Nat → Bool} (h : ∀ n : Fin 256, f (BitVec.ofFin n) = g n.val) (x : BitVec 8) :
     f x = g x.toNat := h x.toFin
 
-theorem rd_bs : ∀ n : Fin 256, (fun x : BitVec 8 => decide (BitVec.signExtend 32 x = 92#32)) (BitVec.ofFin n) =
-    (fun k : Nat => decide (k = 92)) n.val := by decide
-theorem rd_sp : ∀ n : Fin 256, (fun x : BitVec 8 => decide (BitVec.setWidth 32 x = 32#32)) (BitVec.ofFin n) =
-    (fun k : Nat => decide (k = 32)) n.val := by decide
-theorem rd_ge9 : ∀ n : Fin 256, (fun x : BitVec 8 => (9#32).sle (BitVec.setWidth 32 x)) (BitVec.ofFin n) =
-    (fun k : Nat => decide (9 ≤ k)) n.val := by decide
-theorem rd_le13 : ∀ n : Fin 256, (fun x : BitVec 8 => (BitVec.setWidth 32 x).sle 13#32) (BitVec.ofFin n) =
-    (fun k : Nat => decide (k ≤ 13)) n.val := by decide
+theorem rd_bs (x : BitVec 8) : decide (BitVec.signExtend 32 x = 92#32) = decide (x.toNat = 92) :=
+  rd8 (f := fun x => decide (BitVec.signExtend 32 x = 92#32)) (g := fun k => decide (k = 92)) (by decide +kernel) x
+theorem rd_sp (x : BitVec 8) : decide (BitVec.setWidth 32 x = 32#32) = decide (x.toNat = 32) :=
+  rd8 (f := fun x => decide (BitVec.setWidth 32 x = 32#32)) (g := fun k => decide (k = 32)) (by decide +kernel) x
+theorem rd_ge9 (x : BitVec 8) : (9#32).sle (BitVec.setWidth 32 x) = decide (9 ≤ x.toNat) :=
+  rd8 (f := fun x => (9#32).sle (BitVec.setWidth 32 x)) (g := fun k => decide (9 ≤ k)) (by decide +kernel) x
+theorem rd_le13 (x : BitVec 8) : (BitVec.setWidth 32 x).sle 13#32 = decide (x.toNat ≤ 13) :=
+  rd8 (f := fun x => (BitVec.setWidth 32 x).sle 13#32) (g := fun k => decide (k ≤ 13)) (by decide +kernel) x
 
 theorem isSp_t {c : Nat} (h1 : 9 ≤ c) (h2 : c ≤ 13) : isSp c = true := by simp [isSp, h1, h2]
 theorem isSp_f1 {c : Nat} (h0 : c ≠ 32) (h1 : c < 9) : isSp c = false := by simp [isSp, h0]; omega
@@ -154,8 +155,7 @@ theorem u8V (sz sa : BitVec 64) (hsz : sa.toNat ≤ Lu) (r : Int) (fl : Bool)
     TV fr ua Lf Lu ff v0 hU 8 sz sa t o r fl (put ua P fu) := by
   unfold TV; refine goU 8 rfl rfl rfl ?_; vrunV FatU_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
-  · refine goU 9 rfl rfl rfl ?_
-    exact H9 t o P _ hP (room_ge h0 ht hc) (List.cons_ne_nil _ _) hall
+  · exact jU (H9 t o P _ hP (room_ge h0 ht hc) (List.cons_ne_nil _ _) hall) rfl rfl
   · have htl : t < sa.toNat := room_lt h0 ht hc
     refine goU 10 rfl rfl rfl ?_; vrunV FatU_subst
     have H := H1 htl
@@ -193,9 +193,8 @@ theorem u1V (sz sa : BitVec 64) (hsz : sa.toNat ≤ Lu) (hL0 : 0 ≤ L) (hLL : L
       refine ite_cases rfl rfl (fun hc2 => ?_) (fun hc2 => ?_)
       · -- a backslash at o
         have h92 : byt fr ff o = 92 := by
-          have e := rd8 rd_bs (BitVec.ofInt 8 (ff (fr + o)))
           try simp only [Int.add_zero] at hc2
-          exact of_decide_eq_true (e.symm.trans hc2)
+          exact of_decide_eq_true ((rd_bs (BitVec.ofInt 8 (ff (fr + o)))).symm.trans hc2)
         refine goU 3 rfl rfl rfl ?_; vrunV FatU_subst
         refine ite_cases rfl rfl (fun hc3 => ?_) (fun hc3 => ?_)
         · -- from[o + 1] is not zero, so o + 1 < L and the rest is 92 :: c :: …
@@ -214,26 +213,25 @@ theorem u1V (sz sa : BitVec 64) (hsz : sa.toNat ≤ Lu) (hL0 : 0 ≤ L) (hLL : L
                 (by rw [← unesc_esc hs]; exact hall')
                 (fun htl => ih _ (by omega) (t + 1) (o + 1 + 1) (P ++ [byt fr ff (o + 1)]) rfl (by omega) (by omega)
                   (by omega) (by simp; omega) (by omega)
-                  (by rw [List.append_assoc]; rw [← unesc_esc hs]; exact hall')))
+                  (by rw [List.append_assoc, List.singleton_append, ← unesc_esc hs]; exact hall')))
           -- a space after the backslash: block 8 copying the backslash at o
           have H8s : isSp (byt fr ff (o + 1)) = true → TV fr ua Lf Lu ff v0 hU 8 sz sa t o r fl (put ua P fu) := fun hs =>
             H8o (by rw [h92, hr1, ← unesc_sp hs]; exact hall')
-          have hc := byt fr ff (o + 1)
           refine goU 4 rfl rfl rfl ?_; vrunV FatU_subst
           refine ite_cases rfl rfl (fun hc4 => ?_) (fun hc4 => ?_)
-          · have h32 : byt fr ff (o + 1) = 32 := of_decide_eq_true ((rd8 rd_sp _).symm.trans hc4)
+          · have h32 : byt fr ff (o + 1) = 32 := of_decide_eq_true ((rd_sp _).symm.trans hc4)
             exact jU (H8s (by rw [h32]; rfl)) rfl rfl
-          · have h32 : byt fr ff (o + 1) ≠ 32 := of_decide_eq_false ((rd8 rd_sp _).symm.trans hc4)
+          · have h32 : byt fr ff (o + 1) ≠ 32 := of_decide_eq_false ((rd_sp _).symm.trans hc4)
             refine goU 5 rfl rfl rfl ?_; vrunV FatU_subst
             refine ite_cases rfl rfl (fun hc5 => ?_) (fun hc5 => ?_)
-            · have h9 : 9 ≤ byt fr ff (o + 1) := of_decide_eq_true ((rd8 rd_ge9 _).symm.trans hc5)
+            · have h9 : 9 ≤ byt fr ff (o + 1) := of_decide_eq_true ((rd_ge9 _).symm.trans hc5)
               refine goU 6 rfl rfl rfl ?_; vrunV FatU_subst
               refine ite_cases rfl rfl (fun hc6 => ?_) (fun hc6 => ?_)
-              · have h13 : byt fr ff (o + 1) ≤ 13 := of_decide_eq_true ((rd8 rd_le13 _).symm.trans hc6)
+              · have h13 : byt fr ff (o + 1) ≤ 13 := of_decide_eq_true ((rd_le13 _).symm.trans hc6)
                 exact jU (H8s (isSp_t h9 h13)) rfl rfl
-              · have h13 : ¬ byt fr ff (o + 1) ≤ 13 := of_decide_eq_false ((rd8 rd_le13 _).symm.trans hc6)
+              · have h13 : ¬ byt fr ff (o + 1) ≤ 13 := of_decide_eq_false ((rd_le13 _).symm.trans hc6)
                 exact jU (H7 (isSp_f2 h32 (by omega))) rfl rfl
-            · have h9 : ¬ 9 ≤ byt fr ff (o + 1) := of_decide_eq_false ((rd8 rd_ge9 _).symm.trans hc5)
+            · have h9 : ¬ 9 ≤ byt fr ff (o + 1) := of_decide_eq_false ((rd_ge9 _).symm.trans hc5)
               exact jU (H7 (isSp_f1 h32 (by omega))) rfl rfl
         · -- from[o + 1] is zero: o + 1 = L, and the backslash is the last byte, kept
           have hz1 : BitVec.ofInt 8 (ff (fr + (o + 1))) = 0 := Brownfield.SL.sext8_eq (dec_false hc3)
@@ -247,9 +245,8 @@ theorem u1V (sz sa : BitVec 64) (hsz : sa.toNat ≤ Lu) (hL0 : 0 ≤ L) (hLL : L
           exact hall
       · -- not a backslash: the byte at o is kept
         have hne : byt fr ff o ≠ 92 := by
-          have e := rd8 rd_bs (BitVec.ofInt 8 (ff (fr + o)))
           try simp only [Int.add_zero] at hc2
-          exact of_decide_eq_false (e.symm.trans hc2)
+          exact of_decide_eq_false ((rd_bs (BitVec.ofInt 8 (ff (fr + o)))).symm.trans hc2)
         refine jU (H8o ?_) rfl rfl
         rw [hr, unesc_keep hne] at hall
         exact hall
