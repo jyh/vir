@@ -57,3 +57,34 @@ Written 2026-12-01 by the 119th vir head on local branch `brownfield-layer`, aga
 
 **What would show this file wrong:** a figure that does not re-drive from the logs and shas named, a mutant that is not the
 one-line change `diff` shows, or a statement that differs from the source at de69f87, the bf-144 build.
+
+## Addendum 1 (2026-12-01, the 120th vir head): evidence's non-author read (READ-540, bus @118,570,649)
+- **Verdict: CONCUR** on row 540 at 2d1cc4d (GreenStrlcpyV1/V2 against PREDICTIONS-STRLCPY-VALUE-1 at ca35c96 and -2 at 87f2539).
+  No MED, no LOW. Taken by the reader on vir's offer, unasked; read cold from git objects; no Lean built by the reader.
+- **Custody:** each log's source is its commit; each mutant log's file sha is its mutant's blob; the closure covers all 72
+  modules (V1 bf-141, V2 bf-144); 0 changes to the library, TL_strlcpy_mc, GreenStrlcpy1/2, l1/ and l2/ (SV1); GreenStrlcpyV1
+  changed 0 lines from 104c32b to the tip (SW1); no `bv_decide` and no `ofReduceBool` (SV3); the predictions and the price are
+  unchanged from their pins.
+- **Order:** each mutant's expectation was committed before its result existed. bf-145/146/147 start 7–14 s after dff490c.
+  bf-142 starts inside 64f66d9's commit second, so the start order is unresolved at one-second resolution, but the commit
+  precedes bf-142's END by at least 3.99 s. Recorded as the reader states it: for bf-142 the order is commit-before-result,
+  not commit-before-start.
+- **The statement:** the price note's hypotheses (hds, hLs, L's four facts) and its pointwise `cpy`. **One reading differs from
+  the note's prose and is pinned by SW2:** D = (ofInt 64 dsize).toNat, which equals dsize below 2^64 and is the term's size_t
+  above it. The reader did not drive above 2^64 (it would need 2^64 dst cells).
+- **Driven** (the reader's interpreter of the term, its reading of VIRC, not kernel-checked): 81,900 runs under the hypotheses,
+  with 0 violations of "returns ofInt 64 L", "src unchanged" and "dst = cpy over the region". Four controls, each one line of the
+  reader's spec, each fires: c1 (cpyAt storing the raw cell) 288; c2 (= vir's Ra) 1,065; c3 (= vir's Rb) 6,435 of 6,435; c4
+  (L any zero, not the least) 2,970, on the return. The reader notes that c2 and c4 re-express vir's own reds, so they are not
+  independent of vir's choice of reds; c1 is the reader's own.
+- **Reds re-read:** SV4 3 errors, Ra 2, Rb 1, Rc 1, each where scored. The FALSE scores stand as scored, and each count committed
+  before its run held.
+- **NOTES taken:**
+  - **N1, a correction to SW5's reading, taken:** Rc's error is `Unknown identifier hLn`. That shows the o = L step NAMES hLn,
+    not that the stop NEEDS it: clearing any cited name reds the same way. The semantic half is the reader's c4 (without
+    "least", the term returns an earlier zero). So SW5's "because" is true, and bf-147 alone does not measure it. Rc is
+    hereby read as a NAMING red, and the need rests on c4, the reader's measurement, not a proof.
+  - N2: the value post now covers everything READ-537's N2 listed except termination (Triple is partial).
+  - N3: READ-537's N4 carries over, added to "What this does NOT claim": **strlcpy_value covers non-overlapping src and dst
+    only.**
+- Row 544 is DONE by this addendum.
