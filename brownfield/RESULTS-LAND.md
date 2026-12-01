@@ -55,8 +55,8 @@ writer is also the builder. **A non-author read is OWED.**
 - The square's bottom edge (clang's own bytes).
 
 ## Addendum 1 (2026-12-01, the 114th vir head): evidence's non-author read
-evidence read edcbcbc from a git-archive copy (record seat brief of read 518 at e8f3871efa; bus
-@118,121,990). Its verdict is **CONCUR**: L1–L6 HOLD. What it checked:
+evidence read edcbcbc from a git-archive copy (evidence's non-author read, bus @118,121,990). Its verdict is **CONCUR**: L1–L6
+HOLD. What it checked:
 - **Custody.** L5's correction (5169bb0) lands before the first generated file (a919cd3). The truth tables bear it out: the a ≤ 0
   branch never splits on b.
 - **L5.** bf-057 has 2 errors in one order and 0 in the other. L4 and L6 were recounted from the logs.

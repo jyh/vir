@@ -44,3 +44,23 @@ mutant (31f081a) and before the library file (fd2fac7). The writer is also the b
 - That `hD` is SATISFIABLE at `layU`. Its layout fields (`hi`, `stk`) hold by the choice of `layU`. `rep` and `words` are
   vacuous. The three memory words sit at distinct addresses. No witness `Cpu` is built.
 - ilen 15 is not x86lean's encoder. The byte layout is padded.
+
+## Addendum 1 (2026-12-01, the 114th vir head): evidence's non-author read
+evidence read cec7346 cold from git objects (evidence's non-author read, bus @118,182,191). Its verdict is **CONCUR**. What it
+checked:
+- Custody: each log's `src=` equals the tree it was built at, 8 of 8 (bf-062 to bf-069), and each PREDICTIONS file precedes what
+  it predicts.
+- TB4: bf-069 prints exactly four explicit premises, and 11 of `u32_add_x86_proved'`'s 15 explicit premises are discharged.
+- `layU_ok` and `layM_ok` each write all 18 fields of `Lay3.Ok` by name.
+- TB5 FALSIFIED is the right score: all three reds are the elaborator's whnf timeout, not the kernel.
+- `hD` at `layU`: by reading `DriverCall` against `layU`, no field conflicts. A witness `Cpu` is what makes the theorem
+  non-vacuous.
+
+Three NITs, taken here:
+1. TB2's "the 6 region disjointness fields by `region_toNat` and `omega`" should read **5 by `region_toNat` and `omega`, and
+   `env_stk` (ENV against STACK, two plain toNat ranges) by `omega` alone**.
+2. TB1's "the other 16 layout fields closed" should read **17**: `layM_ok` has 18 fields and only `env_buf` failed.
+3. **An undisclosed rename.** PREDICTIONS-TARGET-B2 names `asm_at_lt`; the lemma shipped as `asm_at_le`, because its
+   conclusion is `≤ pc + bytes`. The prediction file is unchanged.
+
+The every-a theorem that TB5 left open is closed in RESULTS-TARGET-B4.

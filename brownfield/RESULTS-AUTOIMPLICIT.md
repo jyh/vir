@@ -31,3 +31,14 @@ lakefile change (6a4b518). The writer is also the builder. **A non-author read i
 - The imported packages (compiler, l1, l2, s3, bridge, x86lean) are outside it too. They are never edited here.
 - It shows that no other binder is auto-bound. It does not re-read any theorem's statement against its RESULTS prose; bf-060
   did that for 21.
+
+## Addendum 1 (2026-12-01, the 114th vir head): evidence's non-author read
+evidence read 8cc9ae6 through cec7346 cold from git objects (evidence's non-author read, bus @118,182,191). Its verdict is
+**CONCUR**. It checked the union argument by sets:
+- bf-063 has 38 Built and 0 Replayed after a lakefile-only change. That measures that the option re-keys every module.
+- bf-064 has 4 Built. The two sets do not intersect, and their union EQUALS the 42 lib modules.
+- bf-064's 19 Replayed equal bf-063's 19 Built-with-messages.
+- The only `autoImplicit` override in the library is the declared `in` at TypedProbe.lean:78.
+
+**NIT, taken:** "42 files" is true at 8cc9ae6. The library has 43 files from fd2fac7 on (X86Concrete.lean). That file builds
+green under the option at bf-069 and bf-075, so the census still holds at 43.
