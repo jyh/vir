@@ -68,3 +68,13 @@ with ONE line changed, built as one audit at P2.
 |---|---|---|
 | A | d3V :83, H10o's hypothesis without `++ R` (R dropped from the copy's next-trip invariant) | **FOUR errors, at :87, :117, :143 and :150**, each a place that hands H10o, or receives from it, the R-carrying form. :87 is the next trip's invariant inside H10o (`exact h` lacks R). :117 is H10s: `← List.cons_append` finds no `++` to fold. :143 is the `from[1] = 0` case's `exact hall` (hall carries R). :150 is the kept byte's `exact hall`. The escape path (H9, :109/:113) does not pass through H10o and stays green. |
 | B | d3V :138, the `from[1] = 0` case closed by `exact absurd h (by omega)` (NoZr unused) | **ONE error, at :138**: omega cannot exclude o + 1 < z without NoZr, which says no zero in [s, z). |
+
+## Row 548 D6 value DV2 (PREDICTIONS-SUDO-D6-VALUE-2 DX5), pinned AFTER the green (bf-174) and BEFORE any run
+Written by tools/mk_unesc_d6v2_reds.py (refuses a line whose old text differs); each is Brownfield/GreenUnescD6V2.lean at the green
+with ONE line changed, built as one audit at P2. Both are SPEC mutants (one line of a definition), so each reds where the spec
+meets the proof, and every proof step that names the old syntax reds too (a seat card).
+
+| red | the line | expected |
+|---|---|---|
+| A | hOfP :34, the success arm made `put ua S fu` (S kept whole: the trailing space NOT overwritten by NUL, put_last's fact gone) | **ONE error, at :145**, d1V's zero case `exact jD (d17V …)`: block 17's store gives `put ua (P.dropLast ++ [0]) fu`, and the mutated post asks for `put ua P fu`. 0 errors elsewhere: nullV uses only the NULL arm, and d17V states its own value. |
+| B | vOfP :32, the result's split moved to `S.length < D` (hOfP unchanged) | **TWO errors.** (1) **:145**, the same `exact jD (d17V …)`: at \|S\| = D the term returns user_args, and the mutated claim says NULL there (`if_pos hle` at :143 no longer rewrites vOfP, so the goal keeps the `if`). This one is SEMANTIC: the zero case has only \|S\| ≤ D. (2) **:86**, nullV's `exact hn _`: `if_neg hlt` at :85 names `≤`, so vOfP's `if` stays. This one is a NAMING red: the NULL arm is still true under the mutant (D < \|S\| gives ¬ \|S\| < D). |
