@@ -329,6 +329,27 @@ def translate(text, poison=False, layer=False, nodefault=False):
                 raise Reject('read of slot %%%s in block %s, which is undefined on some path into it' % (lm.group(1), lab))
     ptr_slots = [s for s in slots if slot_ty[s] == 'ptr']
     regions = ptr_params + [a for a, _ in arrays]
+    # row 531 (PREDICTIONS-T-ADLER C1): a ptr slot that stores a gep of ITS OWN loaded pointer (`buf++`, `buf += 16`) is MOVING: it
+    # still holds one region, and its OFFSET is a state component. Only that shape: any other non-base store is refused as before.
+    ld_slot, gep_base = {}, {}
+    for lab, ins in blocks:
+        for s_, _ in ins:
+            lm_ = re.match(r'%([\w.]+) = load ptr, ptr %([\w.]+)$', s_)
+            if lm_ and lm_.group(2) in ptr_slots:
+                ld_slot[lm_.group(1)] = lm_.group(2)
+            gm_ = re.match(r'%([\w.]+) = getelementptr inbounds (?:nuw )?\S+, ptr %([\w.]+), ', s_)
+            if gm_:
+                gep_base[gm_.group(1)] = gm_.group(2)
+
+    def self_move(v, slot):
+        return ld_slot.get(gep_base.get(v)) == slot
+    moving = []
+    for lab, ins in blocks:
+        for s_, _ in ins:
+            sm_ = re.match(r'store ptr %([\w.]+), ptr %([\w.]+)$', s_)
+            if sm_ and sm_.group(2) in ptr_slots and self_move(sm_.group(1), sm_.group(2)) and sm_.group(2) not in moving:
+                moving.append(sm_.group(2))
+    slot_ptrs = set()   # SSA names loaded from a MOVING slot: a gep on one of them is one index from (region, offset), not a GEP of a GEP
     # row 516 (PREDICTIONS-T-PHI): an `i1` phi (clang -O0's short-circuit merge) is a STATE slot, last in the layout, written by
     # each incoming edge's jump from that predecessor's operand. No phi, no slot: a phi-free term is unchanged.
     phi_in = {}         # (block, phi name) -> {predecessor: operand token}
@@ -337,8 +358,8 @@ def translate(text, poison=False, layer=False, nodefault=False):
             pm = re.match(r'%([\w.]+) = phi i1 (.+)$', s_)
             if pm:
                 phi_in[(lab, pm.group(1))] = {p: v for v, p in re.findall(r'\[ (\S+), %([\w.]+) \]', pm.group(2))}
-    layout = [('param', n) for n in val_params] + [('slot', s) for s in int_slots] + [('cap', r) for r in regions] + \
-        [('phi', n) for _, n in phi_in]
+    layout = [('param', n) for n in val_params] + [('slot', s) for s in int_slots] + [('off', s) for s in moving] + \
+        [('cap', r) for r in regions] + [('phi', n) for _, n in phi_in]
     region_ty = {a: None for a in ptr_params}   # row 474: ONE element type per region (no punning)
     region_ty.update(arr_ty)
 
@@ -353,6 +374,8 @@ def translate(text, poison=False, layer=False, nodefault=False):
             sm = re.match(r'store ptr %([\w.]+), ptr %([\w.]+)$', s_)
             if sm and sm.group(2) in ptr_slots:
                 r = sm.group(1)
+                if sm.group(2) in moving and self_move(r, sm.group(2)):
+                    continue   # row 531 C1: a move of the slot's own pointer; its region is the base store's
                 if r not in regions:
                     raise Reject('ptr slot %s holds %s, which is not a region base' % (sm.group(2), r))
                 if pslot_region.setdefault(sm.group(2), r) != r:
@@ -375,18 +398,25 @@ def translate(text, poison=False, layer=False, nodefault=False):
                 if v is None:
                     promoted_undef.add((target, n)); v = zero_of(n)
                 vals.append(v)
+            elif kind == 'off':   # row 531 C1: a moving slot's offset; 0 before its base store (its load is refused until then)
+                v = st['off'].get(n)
+                if v is None:
+                    promoted_undef.add((target, n)); v = ('int', 0)
+                vals.append(v)
             else:
                 vals.append(st['cap'][n])
         return ('app', ('var', 'self'), ('pair', ('int', tag[target]), tup(vals)))
 
     def block(lab, ins):
-        st = {'param': {}, 'slot': {}, 'cap': {}, 'phi': {}}
+        st = {'param': {}, 'slot': {}, 'cap': {}, 'phi': {}, 'off': {}}
         S = ('snd', ('var', 'x'))
         for k, (kind, n) in enumerate(layout):
             st[kind if kind != 'param' else 'param'][n] = proj(S, k)
         if lab == labels[0]:
             for n in int_slots:
                 st['slot'][n] = None   # an entry slot has no value until stored (the state's 0 is a placeholder)
+            for n in moving:
+                st['off'][n] = None    # row 531 C1: likewise a moving slot's offset, until its base store
         env = {}
         for n in val_params:
             env[n] = st['param'][n]
@@ -540,6 +570,11 @@ def translate(text, poison=False, layer=False, nodefault=False):
         pm = re.match(r'%([\w.]+) = phi i1 ', s)
         if pm and (lab, pm.group(1)) in phi_in:   # row 516: bound from the state at the block's entry; no code
             return go(ins, i + 1, env, st, lab)
+        cm = re.match(r'%([\w.]+) = icmp (eq|ne) ptr %([\w.]+), null$', s)
+        if cm:   # row 531 C2: a region pointer is never null in T's model. T's ASSUMPTION; the triple's precondition carries it
+            if operand('%' + cm.group(3), env)[0] != 'ptr':
+                raise Reject('icmp with null on a non-pointer: %s' % s)
+            return go(ins, i + 1, dict(env, **{cm.group(1): ('bool', cm.group(2) == 'ne')}), st, lab)
         if layer:
             r = go_layer(s, ins, i, env, st, lab)
             if r is not None:
@@ -561,6 +596,12 @@ def translate(text, poison=False, layer=False, nodefault=False):
             if p in slots:
                 if ty == 'ptr':
                     pv = operand(v, env)
+                    if p in moving:   # row 531 C1: the store sets the slot's offset; its region must be the slot's one region
+                        if pv[0] != 'ptr':
+                            raise Reject('a ptr slot must hold a pointer: %s' % s)
+                        if pslot_region.setdefault(p, pv[1]) != pv[1]:
+                            raise Reject('ptr slot %s holds two regions' % p)
+                        return go(ins, i + 1, env, dict(st, off=dict(st['off'], **{p: pv[2]})), lab)
                     if pv[0] != 'ptr' or pv[2] != ('int', 0):
                         raise Reject('a ptr slot must hold a region base: %s' % s)
                     if pslot_region.setdefault(p, pv[1]) != pv[1]:
@@ -583,6 +624,12 @@ def translate(text, poison=False, layer=False, nodefault=False):
                 if ty == 'ptr':
                     if p not in pslot_region:
                         raise Reject('load of a ptr slot before its store: %s' % s)
+                    if p in moving:   # row 531 C1: (region, the slot's current offset)
+                        o = st['off'].get(p)
+                        if o is None:
+                            raise Reject('load of a ptr slot before its store: %s' % s)
+                        slot_ptrs.add(x)
+                        return go(ins, i + 1, dict(env, **{x: ('ptr', pslot_region[p], o)}), st, lab)
                     env2 = dict(env, **{x: ('ptr', pslot_region[p], ('int', 0))})
                     return go(ins, i + 1, env2, st, lab)
                 v = st['slot'].get(p)
@@ -646,13 +693,14 @@ def translate(text, poison=False, layer=False, nodefault=False):
                         ('ret', ('prim', 'add', [('var', xs), ('int', 2 ** RANGES[ty])])), ('ret', ('var', xs))))
                 return ('letE', fix, x, go(ins, i + 1, dict(env, **{x: ('var', x)}), st, lab))
             return go(ins, i + 1, dict(env, **{x: val(operand(a, env))}), st, lab)
-        m = re.match(r'%([\w.]+) = getelementptr inbounds (\S+|\[\d+ x i\d+\]), ptr %([\w.]+), (.+)$', s)
+        # row 531 C3: `inbounds nuw` is read as `inbounds` (T's offset is exact; the safety triple bounds it)
+        m = re.match(r'%([\w.]+) = getelementptr inbounds (?:nuw )?(\S+|\[\d+ x i\d+\]), ptr %([\w.]+), (.+)$', s)
         if m:
             x, ety, p, idxs = m.groups()
             pv = operand('%' + p, env)
             if pv[0] != 'ptr':
                 raise Reject('gep on a non-pointer')
-            if pv[2] != ('int', 0):
+            if pv[2] != ('int', 0) and p not in slot_ptrs:   # row 531 C1: one index from a moving slot's (region, offset)
                 raise Reject('a GEP of a GEP (pointer arithmetic is one index from a region base in the first subset): %s' % s)
             ix = [t.strip().split() for t in idxs.split(',')]
             if ety.startswith('['):
@@ -1082,6 +1130,20 @@ def selftest():
     p1, _, _ = translate(open(os.path.join(obj, 'plant_R1.O0.ll')).read())
     r = interp(p1, {'src': ('cap', 0), 'n': 16}, st)
     expect(r[0] == 'stuck' and 'index fault' in r[1], 'A4 plant_R1 n=16 must fault: %r' % (r,))
+    # A15-A17 (row 531, PREDICTIONS-T-ADLER TA1): adler32_z's three constructs, one fixture each (probes/adler/, clang -O0 by the
+    # object's CMD.txt). T at 2e88ea1 REJECTS each (tools/check_t_adler.py on it: the red). The values are C's on the same bytes.
+    Hs = {j: (37 * j + 11) % 256 for j in range(16)}
+    pa = os.path.join(here, '..', 'probes', 'adler')
+    for nm, runs in (('c1_move', [({'n': n_}, sum(Hs[j] for j in range(max(n_, 0)))) for n_ in (0, 1, 5, 16)]),   # A15 C1
+                     ('c2_null', [({}, Hs[0])]),                                                                     # A16 C2
+                     ('c3_nuw', [({'i': i_}, Hs[i_]) for i_ in (0, 3, 15)])):                                       # A17 C3
+        try:
+            pp = translate(open(os.path.join(pa, nm + '.O0.ll')).read())[0]
+            for a_, want in runs:
+                r = interp(pp, dict(a_, p=('cap', 0)), {'H': dict(Hs), 'R': {0: 16}})
+                expect(r[0] == 'done' and r[1] == ('int', want), 'A15-17 %s %r must be %d: %r' % (nm, a_, want, r[:2]))
+        except Reject as e:
+            expect(False, 'A15-17 %s rejected: %s' % (nm, e))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)

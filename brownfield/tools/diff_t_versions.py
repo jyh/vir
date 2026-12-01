@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""diff_t_versions.py — row 531 (PREDICTIONS-T-ADLER TA2): two T's on every .ll already in the tree, in every mode.
+
+usage: diff_t_versions.py OLD_llvm2s1.py NEW_llvm2s1.py [--plant PATH]   (rc 0 all identical, 1 any differ)
+For each .ll under brownfield/object/ and brownfield/probes/ (probes/adler/ excluded: row 531's own new fixtures), and each of the 8
+modes (poison, layer, nodefault) in {False, True}^3, it runs both T's `translate` and compares the full result (the program, the
+info dict and the line table, by repr) or, on a refusal, the message. It prints the population and the count that differ.
+--plant PATH adds one extra .ll to the population, to show the comparison can fail.
+"""
+import glob
+import importlib.util
+import itertools
+import os
+import sys
+
+
+def load(path, name):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+old, new = load(sys.argv[1], 'Told'), load(sys.argv[2], 'Tnew')
+here = os.path.dirname(os.path.abspath(__file__))
+root = os.path.join(here, '..')
+files = sorted(glob.glob(os.path.join(root, 'object', '*.ll')) + glob.glob(os.path.join(root, 'probes', '**', '*.ll'), recursive=True))
+files = [f for f in files if os.sep + 'adler' + os.sep not in f]
+if '--plant' in sys.argv:
+    files.append(sys.argv[sys.argv.index('--plant') + 1])
+
+
+def run(T, text, mode):
+    try:
+        return ('ok', repr(T.translate(text, poison=mode[0], layer=mode[1], nodefault=mode[2])))
+    except T.Reject as e:
+        return ('rej', str(e))
+
+
+n = d = acc = 0
+for f in files:
+    text = open(f).read()
+    for mode in itertools.product((False, True), repeat=3):
+        a, b = run(old, text, mode), run(new, text, mode)
+        n += 1
+        acc += a[0] == 'ok'
+        if a != b:
+            d += 1
+            print('DIFFER %s mode=%s: old %s / new %s' % (os.path.relpath(f, root), mode, a[0], b[0]))
+print('diff_t_versions: %d files x 8 modes = %d runs (%d accepted by the old T); %d differ' % (len(files), n, acc, d))
+sys.exit(1 if d else 0)
