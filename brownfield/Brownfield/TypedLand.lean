@@ -164,7 +164,7 @@ theorem eL_triple (a b : Int) (ha1 : -2147483648 ≤ a) (ha2 : a < 2147483648) (
 theorem eL_table (a b : Int) : (lower2T [] (eL a b) []).2.length = 1 := rfl
 
 theorem inRange_i32 {x : Int} (h1 : -2147483648 ≤ x) (h2 : x < 2147483648) : inRange x = true := by
-  have e : (2 : Int) ^ 63 = 9223372036854775808 := by norm_num
+  have e : (2 : Int) ^ 63 = 9223372036854775808 := by decide
   simp only [inRange, decide_eq_true_eq, e]; omega
 
 /-- **land_x86_proved.** C's `&&`, lifted from clang -O0 IR by T and the agent, through `S3.compile_x86_proved`. -/
