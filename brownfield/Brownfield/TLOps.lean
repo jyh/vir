@@ -52,7 +52,7 @@ theorem sext32_64 {a : Int} (h1 : -2147483648 ≤ a) (h2 : a < 2147483648) :
     (MOp.sext .p32_64).apply [.bits .w32 (BitVec.ofInt 32 a)] = some (.bits .w64 (BitVec.ofInt 64 a)) := by
   have he : (BitVec.ofInt 32 a).signExtend 64 = BitVec.ofInt 64 a := by
     apply BitVec.eq_of_toInt_eq
-    rw [BitVec.toInt_signExtend, toInt32 h1 h2, toInt64 (by omega) (by omega)]
+    rw [BitVec.toInt_signExtend, toInt32 h1 h2, toInt64 (by omega) (by omega), show min 64 32 = 32 from rfl]
     exact Int.bmod_eq_of_le (by omega) (by omega)
   show some (Const.bits .w64 ((BitVec.ofInt 32 a).signExtend 64)) = _
   rw [he]

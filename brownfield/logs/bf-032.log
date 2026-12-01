@@ -1,0 +1,58 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.TLOps src=9d27be3184475708 srcfiles=311 start=1796104690372
+saltqueue: ticket P2 seat=root pid=76427
+⚠ [4/349] Replayed VIRL1.Semantics
+warning: VIRL1/Semantics.lean:61:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [620/684] Replayed VIRL1.L1
+warning: VIRL1/L1.lean:71:83: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [625/684] Replayed VIRL2.Sig2
+warning: VIRL2/Sig2.lean:136:46: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [730/734] Replayed VIRL2.Step2
+warning: VIRL2/Step2.lean:30:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [733/734] Replayed VIRL2.Axioms
+warning: VIRL2/Axioms.lean:78:76: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+✖ [734/734] Building Brownfield.TLOps (3.6s)
+trace: .> LEAN_PATH=~/fleet/vir/brownfield/.lake/packages/Cli/.lake/build/lib/lean:~/fleet/vir/l1/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/batteries/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/Qq/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/aesop/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/proofwidgets/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/importGraph/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/LeanSearchClient/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/plausible/.lake/build/lib/lean:~/fleet/vir/l2/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/mathlib/.lake/build/lib/lean:~/fleet/vir/compiler/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/build/lib/lean ~/.elan/toolchains/leanprover--lean4---v4.32.0-rc1/bin/lean ~/fleet/vir/brownfield/Brownfield/TLOps.lean -o ~/fleet/vir/brownfield/.lake/build/lib/lean/Brownfield/TLOps.olean -i ~/fleet/vir/brownfield/.lake/build/lib/lean/Brownfield/TLOps.ilean -c ~/fleet/vir/brownfield/.lake/build/ir/Brownfield/TLOps.c --setup ~/fleet/vir/brownfield/.lake/build/ir/Brownfield/TLOps.setup.json --json
+error: Brownfield/TLOps.lean:56:32: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  -1 ≤ 2*c - d ≤ 0
+  -2147483648 ≤ b ≤ 2147483647
+  b + c ≤ -1
+where
+ b := a
+ c := ↑(2 ^ min 64 32) / 2
+ d := ↑2 ^ min 64 32
+error: Brownfield/TLOps.lean:56:43: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  0 ≤ 2*c - d ≤ 1
+  -2147483648 ≤ b ≤ 2147483647
+  b - c ≥ 0
+where
+ b := a
+ c := (↑(2 ^ min 64 32) + 1) / 2
+ d := ↑2 ^ min 64 32
+info: Brownfield/TLOps.lean:88:0: 'Brownfield.cmp_slt32' depends on axioms: [propext, Quot.sound]
+info: Brownfield/TLOps.lean:89:0: 'Brownfield.addNsw32' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TLOps.lean:90:0: 'Brownfield.sext32_64' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: Brownfield/TLOps.lean:91:0: 'Brownfield.toIntS64' depends on axioms: [propext, Quot.sound]
+info: Brownfield/TLOps.lean:92:0: 'Brownfield.zext8_32' depends on axioms: [propext, Quot.sound]
+info: Brownfield/TLOps.lean:93:0: 'Brownfield.toIntU8' depends on axioms: [propext, Quot.sound]
+error: Lean exited with code 1
+Some required targets logged failures:
+- Brownfield.TLOps
+error: build failed
+saltbuild EXIT=1
+logged-build: end=1796104696399
