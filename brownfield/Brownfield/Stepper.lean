@@ -125,12 +125,12 @@ theorem ite_both {P : Assn} {a : Atom₂} {e₁ e₂ : Tm₂} {Q : Atom₂ → A
   atom, so a loop states its step's `toNat` with these before an IH). -/
 theorem toNat_dec64 (x : BitVec 64) (h : 1 ≤ x.toNat) : (x + 18446744073709551615#64).toNat = x.toNat - 1 := by
   have hx := x.isLt
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod] at hx ⊢
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat]
   omega
 
 theorem toNat_dec32 (x : BitVec 32) (h : 1 ≤ x.toNat) : (x + 4294967295#32).toNat = x.toNat - 1 := by
   have hx := x.isLt
-  simp only [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod] at hx ⊢
+  rw [BitVec.toNat_add, BitVec.toNat_ofNat]
   omega
 
 theorem toNat_sub64 (x : BitVec 64) (c : Nat) (hc : c < 18446744073709551616) (h : c ≤ x.toNat) :
