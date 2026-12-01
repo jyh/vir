@@ -26,12 +26,12 @@ The layer extends L2 and the compiler in place. OBJECT-MODINT (ad38799), ERRATA-
 | MI1 | 95–240 layer builds | **63** ml-NNN logs with a `saltbuild EXIT=` line at bba9714: l2 **6** (1 green, 5 red) · compiler **9** (4, 5) · bridge **0** · s3 **48** (30, 18). `ml-060` (s3) has no EXIT line and is not a build. No ml-NNN log lies outside the four projects. Coverage: 136 ml- logs at bba9714, 0 at 859bce8, and all 136 have an adding commit in range. Beside the count: 22 audits and 22 audit controls (bridge, compiler, l2, s3), 22 mutant runs (compiler, s3), and 6 pins (deflate, k5, k7, l3, l4, l5; all EXIT=0). | **FALSIFIED (low).** 63 < 95. |
 | MI2 | 3–6 vir heads | 23 non-merge commits in 859bce8..bba9714 add an ml- log. Their tags are h106–h111: **6** distinct, for ml-NNN logs and for any ml- log alike. 0 adding commits are untagged. | **HOLDS**, at the upper bound. This head adds no ml- log; its control is `bvc-001`. |
 | MI3 | S3 takes the most builds of the four parts | By project: layer **6** · S1+S2 **9** · S3 **48**. The six logs ml-007 to ml-012 were all added by 99b3df8, which touches `.lean` files in compiler/ and s3/. Read either way, the parts are: layer 6 · S1+S2 **5 to 11** · S3 **46 to 52**. | **HOLDS.** S3's least (46) exceeds every other part's most (11). |
-| MI4 | no scored root's statement TEXT is edited | 664 `theorem`/`lemma` declarations in l2/, compiler/, bridge/ and s3/ at 859bce8 (81 files; 88 at bba9714). **663 SAME, 1 DIFFER**, 0 missing. The one is **`VIRL2.progress_rt`** (l2/VIRL2/Progress.lean). It is an audit root: all 345 `#print axioms` names in the four Audit.lean files at 859bce8 match a declaration. Its conclusion gained `∨ ArithFault (e, σ)`. | **FALSIFIED.** The edit is the one OBJECT-MODINT §4 M2 prescribes (finding 1). |
+| MI4 | no scored root's statement TEXT is edited | 664 `theorem`/`lemma` declarations in l2/, compiler/, bridge/ and s3/ at 859bce8 (81 files; 88 at bba9714). **663 SAME, 1 DIFFER**, 0 missing. The one is **`VIRL2.progress_rt`** (l2/VIRL2/Progress.lean). It is an audit root: all 345 `#print axioms` names in the four Audit.lean files at 859bce8 match a declaration. Its conclusion gained `∨ ArithFault (e, σ)`. | **FALSIFIED** on Addendum 32's audit-root population, the cell of record. The edit is the one OBJECT-MODINT §4 M2 prescribes (finding 1). On count.py's own roots the text census reads 0 changed (HOLDS in text; Addendum 1, branch B). |
 | MI5 | K-M2 closes in ≤ 20 builds | MI1's builds added by commits in 6217def^..bba9714: **4** (ml-061, ml-062, ml-063, ml-064). Beside them, the 6 ml-pin builds in the same range. | **HOLDS** (10 even with the pins counted). |
 | MI6 | S3 emits no 8-, 16- or 32-bit form for the layer's operators | Census of s3/S3/Lower3.lean at bba9714. Sizes come from x86lean's `Op` at s3's pin 6f85116: each constructor's `Size` argument, and for `setcc` and `cqo` the width their semantics write. `mopCode`'s reach is 22 definitions, 47 form occurrences and 20 distinct (form, size) pairs. Every form reads 64-bit (`q`) or is a branch, except **one `setcc` (8-bit destination)**, in `mopCode`'s `cmp` arm. Excluding setcc, there is no narrow form. `mopPre`'s whole reach and the whole emitter read the same: setcc is their only narrow form. | **FALSIFIED.** Addendum 32 counted setcc as an 8-bit form before the census ran. Every narrow VALUE is re-normalised in a 64-bit register (finding 3). |
 | MI7 | ≥ 1 layer bit-vector fact closes by `bv_decide` only through its SAT path | `s3/logs/bvc-001.log`: saltbuild EXIT=0, with 16 axiom prints. Of 12 of ModRep's hand-proved facts at fixed widths, **5 read SAT** (a `_native.bv_decide` axiom: `zxW_eq` at 8, 16 and 32; `zx_add` and `zx_not` at 32). **7 read NOT CLOSED** (`sorryAx`: `sxW_eq` at 8, 16 and 32; `zx_sub` and `zx_neg` at 32; `sx_setWidth` at 32; `sdiv_guard_zero`). **0 read NORMALISER.** The normaliser control `a + b - b = a` reads within the three. | **HOLDS.** The INFORMED expectation missed: `sxW_eq` at 32 reads NOT CLOSED, not SAT (finding 5). |
 
-**Four HOLD (MI2, MI3, MI5, MI7) and three are FALSIFIED (MI1 low, MI4, MI6).**
+**Four HOLD (MI2, MI3, MI5, MI7) and three are FALSIFIED (MI1 low, MI4, MI6).** MI4 is FALSIFIED on Addendum 32's audit roots and HOLDS in text on count.py's roots (Addendum 1).
 
 ## How each figure was read
 - `python3 -I harness/mi_counts.py all` (defaults: base 859bce8, head bba9714, K-M2 from 6217def), rc 0. Its output is committed
@@ -123,3 +123,31 @@ The layer extends L2 and the compiler in place. OBJECT-MODINT (ad38799), ERRATA-
   progress theorem of Y5 (STAGE-L2-LEAN step 5).
 - MI6 needs x86lean's source at s3's pin (`s3/.lake/packages/x86lean`). Without it, the instrument reads UNREADABLE (rc 2), and
   `reproduce.sh` reads DIFF.
+
+## Addendum 1 (2026-11-30, the 112th head): the non-author read, CONCUR, and MI4 carried in both branches
+**The read.** evidence read RESULTS-18 at 5ae178a as a non-author (its record is in the seat, not in this repository; the bus
+post is @117,892,437, its pre-append offset). It reads **CONCUR on all seven cells**, as Addendum 32 declares them. It re-derived them as follows:
+- `mi_counts.py all` and `mi7` print 95 lines, byte-equal to `harness/mi-counts.txt`, and its selftest reads 18/0.
+- MI1, MI2 and MI5 were re-derived by shell over `ls-tree` and `log`.
+- MI4 by a second axis: of the 23 lines removed from the scored Lean between 859bce8 and bba9714, exactly one is statement text.
+  It also planted an insertion into `y5_open`'s statement (DIFFER) and a `have` into its proof (SAME) on the real Y5.lean.
+- MI6 was read at the source and at x86lean 6f85116's semantics.
+- The order of the commits was checked on two clocks.
+- Finding 7 was driven on archives.
+Its scan of the push range read CLEAN, and #117 merged as 792e4b7, pinned to 5ae178a.
+
+**F1 (LOW), taken: MI4 is carried in both branches.**
+- **Branch A, the cell of record: FALSIFIED.** Addendum 32 declared the root population before any count: every name the four
+  Audit.lean files print at 859bce8 (345). `progress_rt` is one of them, and its text differs.
+- **Branch B: HOLDS in text.** The repository's own roots are the names count.py scores (for L2, `L2.Y5.closed` and `L2.Y5.open`,
+  that is `y5_closed` and `y5_open`). `progress_rt` is in no RESULTS file and not in harness/; STAGE-L2-LEAN names it only as
+  step 5. Under that population, MI4's text census reads 0 changed.
+  - Beside it, as finding 1 already says, `TripleIF` gained `∧ ¬ ArithFault c`. So y5_closed's and y5_open's meaning widens
+    while their text stays the same.
+- Addendum 32's population was declared first, and it can only move the cell toward FALSIFIED. So the cell of record stays
+  FALSIFIED, and branch B is printed beside it wherever the cell is read.
+
+**F2 (a note), answered: the INFORMED list was complete when it was committed.** This head had not read cec2727's message when
+Addendum 32 fixed the root set (7fd5f16, 19:56:39 PST). It read the message after `mi_counts.py` (a59df7f, 20:03:05) had
+printed `progress_rt` as the one DIFFER, while it was looking for the cause. RESULTS-18 (5ae178a, 20:09:39) quotes it as found
+then. This is the writer's account: no tool records when a commit message was read.

@@ -298,3 +298,10 @@ sha and nineteen roots (Addendum 9's fourteen and Addendum 10's five) BEFORE the
 - **MK1 at S2 is unchanged:** it HOLDS in form, read from the arm's declaration (Addendum 5), "C1 (a) at S2, with a checked premise
   discharge". chk-r2 is that declaration's per-program half.
 - **MK3, MK5, MK6 and MK7 do not move.**
+
+## Addendum 7 (2026-11-30, the 112th head): a count in DECLARATIONS-MK Addendum 11, noted; no verdict moves
+evidence's LOW on #114, carried by row 506: DECLARATIONS-MK Addendum 11 says "these nine names", and the list it refers to has
+**eight**. They are the per-program rules stated at `bce54ed4e`: the three named plants (`chk_red_cnum`, `chk_red_fsok`,
+`chk_red_lit`), `chk_lit_max`, the three checked compiles (`chk_c1_ret`, `chk_c1_let`, `chk_c1_tn1`) and `chk_tn1_iter`.
+f2b6c47's bytes stay as written, because they are preregistered. vir's sealed S2 count (Addendum 6) printed all eight, by name,
+in its REACHED / NOT REACHED line. So no count used the number nine, and no cell moves.
