@@ -17,7 +17,9 @@ N = int(args[args.index('--n') + 1]) if '--n' in args else 400
 seed = int(args[args.index('--seed') + 1]) if '--seed' in args else 20261201
 tpath = args[args.index('--mutant') + 1] if '--mutant' in args else os.path.join(here, '..', 'llvm2s1.py')
 spec = importlib.util.spec_from_file_location('T', tpath); T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
-prog = T.translate(open(os.path.join(objd, 'adler32_z.O0.ll')).read(), layer=True, nodefault=True)[0]
+# row 536 (PREDICTIONS-T-MOVECHK MC6): --movechk runs T's moving-slot probe; the summary below splits the failures by len
+mck = {'movechk': True} if '--movechk' in args else {}
+prog = T.translate(open(os.path.join(objd, 'adler32_z.O0.ll')).read(), layer=True, nodefault=True, **mck)[0]
 rnd = random.Random(seed)
 NMAX = 5552
 cases = []
@@ -43,6 +45,7 @@ if len(out) != N:
     print('run_diff_adler: native printed %d results for %d inputs' % (len(out), N)); sys.exit(1)
 agree = 0
 big = 0
+byl = [[0, 0], [0, 0], [0, 0]]   # per len class (0, 1, >= 2): [differ, of them stuck at a load fault at i = len]
 for (a, bs), nat in zip(cases, out):
     r = T.interp(prog, {'adler': a, 'len': len(bs), 'buf': ('cap', 0)},
                  {'H': {j: b for j, b in enumerate(bs)}, 'R': {0: max(len(bs), 1)}}, fuel=10 ** 8)
@@ -50,8 +53,16 @@ for (a, bs), nat in zip(cases, out):
     ok = got == int(nat)
     agree += ok
     big += ok and len(bs) >= NMAX
+    cls = min(len(bs), 2)
+    if not ok:
+        byl[cls][0] += 1
+        byl[cls][1] += r[0] == 'stuck' and ('load index fault p=0 i=%d' % len(bs)) in r[1]
     if not ok and N - agree <= 5:
         print('DIFFER adler=%d len=%d: T %r, native %s' % (a, len(bs), r[:2], nat))
 nbig = sum(len(bs) >= NMAX for _, bs in cases)
-print('run_diff_adler: %d/%d agree (%d of the %d with len >= NMAX agree); T=%s' % (agree, N, big, nbig, os.path.relpath(tpath, here)))
+print('run_diff_adler: %d/%d agree (%d of the %d with len >= NMAX agree); T=%s%s' % (agree, N, big, nbig, os.path.relpath(tpath, here),
+                                                                                  ' --movechk' if mck else ''))
+pop = [sum(min(len(bs), 2) == c for _, bs in cases) for c in range(3)]
+print('run_diff_adler: differ by len: len 0: %d of %d; len 1: %d of %d; len >= 2: %d of %d; of all that differ, %d stuck at a load fault '
+      'at i = len' % (byl[0][0], pop[0], byl[1][0], pop[1], byl[2][0], pop[2], sum(b[1] for b in byl)))
 sys.exit(0 if agree == N else 1)
