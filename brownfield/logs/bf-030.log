@@ -1,0 +1,46 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.Mop src=9d4aa9800cbe2b72 srcfiles=310 start=1796104480353
+saltqueue: ticket P2 seat=root pid=79815
+saltqueue: QUEUED behind 2 ticket(s) — waiting (no timeout, by ruling)
+saltqueue: HEAD OF QUEUE after 25s — attempting acquisition
+⚠ [4/323] Replayed VIRL1.Semantics
+warning: VIRL1/Semantics.lean:61:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [620/641] Replayed VIRL1.L1
+warning: VIRL1/L1.lean:71:83: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [635/734] Replayed VIRL2.Sig2
+warning: VIRL2/Sig2.lean:136:46: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [730/734] Replayed VIRL2.Step2
+warning: VIRL2/Step2.lean:30:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [733/734] Replayed VIRL2.Axioms
+warning: VIRL2/Axioms.lean:78:76: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+✖ [734/734] Building Brownfield.Mop (4.3s)
+trace: .> LEAN_PATH=~/fleet/vir/brownfield/.lake/packages/Cli/.lake/build/lib/lean:~/fleet/vir/l1/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/batteries/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/Qq/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/aesop/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/proofwidgets/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/importGraph/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/LeanSearchClient/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/plausible/.lake/build/lib/lean:~/fleet/vir/l2/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/packages/mathlib/.lake/build/lib/lean:~/fleet/vir/compiler/.lake/build/lib/lean:~/fleet/vir/brownfield/.lake/build/lib/lean ~/.elan/toolchains/leanprover--lean4---v4.32.0-rc1/bin/lean ~/fleet/vir/brownfield/Brownfield/Mop.lean -o ~/fleet/vir/brownfield/.lake/build/lib/lean/Brownfield/Mop.olean -i ~/fleet/vir/brownfield/.lake/build/lib/lean/Brownfield/Mop.ilean -c ~/fleet/vir/brownfield/.lake/build/ir/Brownfield/Mop.c --setup ~/fleet/vir/brownfield/.lake/build/ir/Brownfield/Mop.setup.json --json
+error: Brownfield/Mop.lean:21:51: Application type mismatch: The argument
+  q.apply
+has type
+  List Const → Option Const
+but is expected to have type
+  List (Sig.C ?m.4) → Option Const
+in the application
+  (constsOf (List.map Atom.const ?m.5)).bind q.apply
+info: Brownfield/Mop.lean:27:0: 'Brownfield.mop_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+error: Brownfield/Mop.lean:28:14: Unknown constant `Brownfield.mop_at_consts`
+error: Lean exited with code 1
+Some required targets logged failures:
+- Brownfield.Mop
+error: build failed
+saltbuild EXIT=1
+logged-build: end=1796104513535

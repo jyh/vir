@@ -16,13 +16,6 @@ theorem mop_at {P : Assn} (q : MOp) (vs : List Atom₂) (c : Const)
   intro σ σf hP hd hwf
   exact ⟨.const c, σ, by simp [opStep, h], hd, hwf, rfl, hP⟩
 
-/-- The form a green proof uses: constant arguments written out. -/
-theorem mop_at_consts {P : Assn} (q : MOp) (cs : List Const) (c : Const)
-    (h : (VIRL1.constsOf (cs.map Atom.const)).bind q.apply = some c) :
-    OpTriple P (.m q) (cs.map Atom.const) (fun v σ => v = .const c ∧ P σ) :=
-  mop_at q _ c h
-
 end Brownfield
 
 #print axioms Brownfield.mop_at
-#print axioms Brownfield.mop_at_consts
