@@ -1,0 +1,159 @@
+diff --git a/brownfield/tools/llvm2s1.py b/brownfield/tools/llvm2s1.py
+index b1c8b81..4a2563a 100644
+--- a/brownfield/tools/llvm2s1.py
++++ b/brownfield/tools/llvm2s1.py
+@@ -330,6 +330,14 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+             if lm and lm.group(1) in slots and lm.group(1) not in defined:
+                 raise Reject('read of slot %%%s in block %s, which is undefined on some path into it' % (lm.group(1), lab))
+     ptr_slots = [s for s in slots if slot_ty[s] == 'ptr']
++    # row 542 G8 (PREDICTIONS-T-SUDO): a ptr slot that receives `store ptr null` is NULLABLE: one bool state component (its flag),
++    # last in the layout. A load from it is a nullable pointer whose only accepted use is `ret`; every other use is refused.
++    nullable = []
++    for lab, ins in blocks:
++        for s_, _ in ins:
++            nm_ = re.match(r'store ptr null, ptr %([\w.]+)$', s_)
++            if nm_ and nm_.group(1) in ptr_slots and nm_.group(1) not in nullable:
++                nullable.append(nm_.group(1))   # G8's guard line (TS6's M-G8 undoes it)
+     regions = ptr_params + [a for a, _ in arrays]
+     # row 531 (PREDICTIONS-T-ADLER C1): a ptr slot that stores a gep of ITS OWN loaded pointer (`buf++`, `buf += 16`) is MOVING: it
+     # still holds one region, and its OFFSET is a state component. Only that shape: any other non-base store is refused as before.
+@@ -366,8 +374,10 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+             if pm:
+                 phi_in[(lab, pm.group(1))] = {p: v for v, p in re.findall(r'\[ (\S+), %([\w.]+) \]', pm.group(2))}
+     layout = [('param', n) for n in val_params] + [('slot', s) for s in int_slots] + [('off', s) for s in moving] + \
+-        [('cap', r) for r in regions] + [('phi', n) for _, n in phi_in]
++        [('cap', r) for r in regions] + [('phi', n) for _, n in phi_in] + [('nul', s) for s in nullable]
+     region_ty = {a: None for a in ptr_params}   # row 474: ONE element type per region (no punning)
++    deferred_i8 = []    # row 542 G6a: (region, instr) for a pointer difference met before its region's type was fixed
++    ret_region = {}     # row 542 G7: the one region a returned pointer points into
+     region_ty.update(arr_ty)
+ 
+     def elem_ok(r, ty, what):
+@@ -422,12 +432,15 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+                 if v is None:
+                     promoted_undef.add((target, n)); v = ('int', 0)
+                 vals.append(v)
++            elif kind == 'nul':   # row 542 G8: a nullable slot's flag; false before any store (its load is refused until then)
++                v = st['nul'].get(n)
++                vals.append(('bool', False) if v is None else v)
+             else:
+                 vals.append(st['cap'][n])
+         return ('app', ('var', 'self'), ('pair', ('int', tag[target]), tup(vals)))
+ 
+     def block(lab, ins):
+-        st = {'param': {}, 'slot': {}, 'cap': {}, 'phi': {}, 'off': {}}
++        st = {'param': {}, 'slot': {}, 'cap': {}, 'phi': {}, 'off': {}, 'nul': {}}
+         S = ('snd', ('var', 'x'))
+         for k, (kind, n) in enumerate(layout):
+             st[kind if kind != 'param' else 'param'][n] = proj(S, k)
+@@ -436,6 +449,8 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+                 st['slot'][n] = None   # an entry slot has no value until stored (the state's 0 is a placeholder)
+             for n in moving:
+                 st['off'][n] = None    # row 531 C1: likewise a moving slot's offset, until its base store
++            for n in nullable:
++                st['nul'][n] = None    # row 542 G8: likewise a nullable slot's flag
+         env = {}
+         for n in val_params:
+             env[n] = st['param'][n]
+@@ -449,7 +464,7 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+         return go(ins, 0, env, st, lab)
+ 
+     def val(o):
+-        if o[0] in ('ptr', 'ptrint'):   # row 535 C5: a ptrtoint value has no other use
++        if o[0] in ('ptr', 'ptrint', 'nptr'):   # row 535 C5: a ptrtoint value has no other use; row 542 G8: nor a nullable one
+             raise Reject('a pointer used as a value')
+         return o
+ 
+@@ -608,7 +623,9 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+                 raise Reject('a pointer used as a value: %s' % s)
+             if a_[1] != b_[1]:
+                 raise Reject('pointer difference across two regions (C defines p - q only within one object): %s' % s)
+-            if region_ty.get(a_[1]) != 'i8':
++            if region_ty.get(a_[1]) is None:   # row 542 G6a: not typed YET in program order; tested at the end (TS6's M-G6a undoes it)
++                deferred_i8.append((a_[1], s))
++            elif region_ty.get(a_[1]) != 'i8':
+                 raise Reject('pointer difference on a region of %s (only i8 cells, where a byte is an element): %s' % (region_ty.get(a_[1]), s))
+             d = ('prim', 'sub', [a_[2], b_[2]])
+             if layer:
+@@ -634,6 +651,10 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+             ty, v, p = m.groups()
+             if p in slots:
+                 if ty == 'ptr':
++                    if p in nullable:   # row 542 G8: the flag is true after `store ptr null`, false after any other store
++                        st = dict(st, nul=dict(st['nul'], **{p: ('bool', v == 'null')}))
++                        if v == 'null':
++                            return go(ins, i + 1, env, st, lab)
+                     pv = operand(v, env)
+                     if p in moving:   # row 531 C1: the store sets the slot's offset; its region must be the slot's one region
+                         if pv[0] != 'ptr':
+@@ -673,6 +694,11 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+                 if ty == 'ptr':
+                     if p not in pslot_region:
+                         raise Reject('load of a ptr slot before its store: %s' % s)
++                    if p in nullable:   # row 542 G8: (region, offset, flag); accepted only by `ret`
++                        o = st['off'].get(p) if p in moving else ('int', 0)
++                        if o is None or st['nul'].get(p) is None:
++                            raise Reject('load of a ptr slot before its store: %s' % s)
++                        return go(ins, i + 1, dict(env, **{x: ('nptr', pslot_region[p], o, st['nul'][p])}), st, lab)
+                     if p in moving:   # row 531 C1: (region, the slot's current offset)
+                         o = st['off'].get(p)
+                         if o is None:
+@@ -782,8 +808,15 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+             return jump(m.group(1), st, lab, env)
+         m = re.match(r'ret (\S+) (\S+)$', s)
+         if m:
+-            v = val(operand(m.group(2), env))
+-            out = ('ret', v)
++            pv = operand(m.group(2), env)
++            if m.group(1) == 'ptr' and pv[0] in ('ptr', 'nptr'):   # row 542 G7: pair (bool true) offset (TS6's M-G7 undoes it)
++                if ret_region.setdefault('r', pv[1]) != pv[1]:
++                    raise Reject('returned pointers of two regions: %s' % s)
++                out = ('ret', ('pair', ('bool', True), pv[2]))
++                if pv[0] == 'nptr':   # row 542 G8: NULL returns pair (bool false) (int 0)
++                    out = ('ite', pv[3], ('ret', ('pair', ('bool', False), ('int', 0))), out)
++            else:
++                out = ('ret', val(pv))
+             for a, _ in reversed(arrays):
+                 out = ('letOp', 'free', [st['cap'][a]], 'fr_' + a, out)
+             return out
+@@ -791,6 +824,9 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+ 
+     # the dispatcher: blocks chained by tag, the last else is the fault
+     bodies = [(lab, block(lab, ins)) for lab, ins in blocks]   # program order: the first rejection is the first in the file
++    for r_, s_ in deferred_i8:   # row 542 G6a: the region's ONE element type, now that every block is built
++        if region_ty.get(r_) != 'i8':
++            raise Reject('pointer difference on a region of %s (only i8 cells, where a byte is an element): %s' % (region_ty.get(r_), s_))
+     disp = bodies[-1][1] if nodefault else FAULT
+     for lab, b in reversed(bodies[:-1] if nodefault else bodies):
+         disp = ('ite', ('prim', 'eq', [('fst', ('var', 'x')), ('int', tag[lab])]), b, disp)
+@@ -808,6 +844,8 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+             init.append(zero_of(n))
+         elif kind == 'phi':
+             init.append(('bool', False))   # row 516: never read before its edge writes it (a phi is defined on every edge in)
++        elif kind == 'nul':
++            init.append(('bool', False))   # row 542 G8: never read before a store sets it (the load is refused until then)
+         elif n in ptr_params:
+             init.append(('cap', 'ARG_' + n))
+         else:
+@@ -821,6 +859,10 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False):
+         info['assumed_nonnull'] = assumed_nonnull
+     if movechk and probed:   # row 536: named only when a probe was emitted, so every other output is unchanged (row 538: probed only)
+         info['movechk'] = probed
++    if nullable:   # row 542 G8 and G7: named only when present, so every other output is unchanged
++        info['nullable'] = nullable
++    if ret_region:
++        info['ret_region'] = ret_region['r']
+     return prog, info, table
+ 
+ 
+@@ -852,6 +894,10 @@ def lean_file(prog, info, name):
+     if info.get('movechk'):   # row 536
+         nnl += ('/- MOVECHK (row 536): every store into a moving slot (%s) probes (cap, o\' - 1) when its new offset o\' != 0. -/\n'
+                 % ', '.join(info['movechk']))
++    if info.get('ret_region'):   # row 542
++        nnl += ('/- RETURNS A POINTER (row 542): `pair (bool true) o` for offset o into region %s%s. -/\n'
++                % (info['ret_region'], '; NULL is `pair (bool false) 0` (nullable: %s)' % ', '.join(info['nullable'])
++                   if info.get('nullable') else ''))
+     return ('/- GENERATED by brownfield/tools/llvm2s1.py (T, mechanical, UNTRUSTED). Do not edit; regenerate.\n'
+             '  `%s_body` is the dispatcher (scope: index 0 = pair(tag, state), index 1 = itself). -/\n'
+             '%s'

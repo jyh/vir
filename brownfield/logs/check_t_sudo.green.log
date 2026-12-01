@@ -1,0 +1,321 @@
+g6a_diff (False, False, False) movechk=False n=0: ('done', ('int', 0)) (C: 0) AGREE
+g6a_diff (False, False, False) movechk=False n=3: ('done', ('int', 3)) (C: 3) AGREE
+g6a_diff (False, False, False) movechk=False n=5: ('done', ('int', 5)) (C: 5) AGREE
+g6a_diff (False, False, False) movechk=False n=6: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (False, False, False) movechk=False n=9: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (False, False, False) movechk=False n=16: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (False, False, True) movechk=False n=0: ('done', ('int', 0)) (C: 0) AGREE
+g6a_diff (False, False, True) movechk=False n=3: ('done', ('int', 3)) (C: 3) AGREE
+g6a_diff (False, False, True) movechk=False n=5: ('done', ('int', 5)) (C: 5) AGREE
+g6a_diff (False, False, True) movechk=False n=6: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (False, False, True) movechk=False n=9: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (False, False, True) movechk=False n=16: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (False, True, False) movechk=False n=0: ('done', ('bits', 64, 0)) (C: 0) AGREE
+g6a_diff (False, True, False) movechk=False n=3: ('done', ('bits', 64, 3)) (C: 3) AGREE
+g6a_diff (False, True, False) movechk=False n=5: ('done', ('bits', 64, 5)) (C: 5) AGREE
+g6a_diff (False, True, False) movechk=False n=6: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (False, True, False) movechk=False n=9: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (False, True, False) movechk=False n=16: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (False, True, True) movechk=False n=0: ('done', ('bits', 64, 0)) (C: 0) AGREE
+g6a_diff (False, True, True) movechk=False n=3: ('done', ('bits', 64, 3)) (C: 3) AGREE
+g6a_diff (False, True, True) movechk=False n=5: ('done', ('bits', 64, 5)) (C: 5) AGREE
+g6a_diff (False, True, True) movechk=False n=6: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (False, True, True) movechk=False n=9: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (False, True, True) movechk=False n=16: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (True, False, False) movechk=False n=0: ('done', ('int', 0)) (C: 0) AGREE
+g6a_diff (True, False, False) movechk=False n=3: ('done', ('int', 3)) (C: 3) AGREE
+g6a_diff (True, False, False) movechk=False n=5: ('done', ('int', 5)) (C: 5) AGREE
+g6a_diff (True, False, False) movechk=False n=6: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (True, False, False) movechk=False n=9: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (True, False, False) movechk=False n=16: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (True, False, True) movechk=False n=0: ('done', ('int', 0)) (C: 0) AGREE
+g6a_diff (True, False, True) movechk=False n=3: ('done', ('int', 3)) (C: 3) AGREE
+g6a_diff (True, False, True) movechk=False n=5: ('done', ('int', 5)) (C: 5) AGREE
+g6a_diff (True, False, True) movechk=False n=6: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (True, False, True) movechk=False n=9: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (True, False, True) movechk=False n=16: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (True, True, False) movechk=False n=0: ('done', ('bits', 64, 0)) (C: 0) AGREE
+g6a_diff (True, True, False) movechk=False n=3: ('done', ('bits', 64, 3)) (C: 3) AGREE
+g6a_diff (True, True, False) movechk=False n=5: ('done', ('bits', 64, 5)) (C: 5) AGREE
+g6a_diff (True, True, False) movechk=False n=6: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (True, True, False) movechk=False n=9: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (True, True, False) movechk=False n=16: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (True, True, True) movechk=False n=0: ('done', ('bits', 64, 0)) (C: 0) AGREE
+g6a_diff (True, True, True) movechk=False n=3: ('done', ('bits', 64, 3)) (C: 3) AGREE
+g6a_diff (True, True, True) movechk=False n=5: ('done', ('bits', 64, 5)) (C: 5) AGREE
+g6a_diff (True, True, True) movechk=False n=6: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (True, True, True) movechk=False n=9: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (True, True, True) movechk=False n=16: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (False, False, False) movechk=True n=0: ('done', ('int', 0)) (C: 0) AGREE
+g6a_diff (False, False, False) movechk=True n=3: ('done', ('int', 3)) (C: 3) AGREE
+g6a_diff (False, False, False) movechk=True n=5: ('done', ('int', 5)) (C: 5) AGREE
+g6a_diff (False, False, False) movechk=True n=6: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (False, False, False) movechk=True n=9: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (False, False, False) movechk=True n=16: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (False, False, True) movechk=True n=0: ('done', ('int', 0)) (C: 0) AGREE
+g6a_diff (False, False, True) movechk=True n=3: ('done', ('int', 3)) (C: 3) AGREE
+g6a_diff (False, False, True) movechk=True n=5: ('done', ('int', 5)) (C: 5) AGREE
+g6a_diff (False, False, True) movechk=True n=6: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (False, False, True) movechk=True n=9: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (False, False, True) movechk=True n=16: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (False, True, False) movechk=True n=0: ('done', ('bits', 64, 0)) (C: 0) AGREE
+g6a_diff (False, True, False) movechk=True n=3: ('done', ('bits', 64, 3)) (C: 3) AGREE
+g6a_diff (False, True, False) movechk=True n=5: ('done', ('bits', 64, 5)) (C: 5) AGREE
+g6a_diff (False, True, False) movechk=True n=6: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (False, True, False) movechk=True n=9: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (False, True, False) movechk=True n=16: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (False, True, True) movechk=True n=0: ('done', ('bits', 64, 0)) (C: 0) AGREE
+g6a_diff (False, True, True) movechk=True n=3: ('done', ('bits', 64, 3)) (C: 3) AGREE
+g6a_diff (False, True, True) movechk=True n=5: ('done', ('bits', 64, 5)) (C: 5) AGREE
+g6a_diff (False, True, True) movechk=True n=6: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (False, True, True) movechk=True n=9: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (False, True, True) movechk=True n=16: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (True, False, False) movechk=True n=0: ('done', ('int', 0)) (C: 0) AGREE
+g6a_diff (True, False, False) movechk=True n=3: ('done', ('int', 3)) (C: 3) AGREE
+g6a_diff (True, False, False) movechk=True n=5: ('done', ('int', 5)) (C: 5) AGREE
+g6a_diff (True, False, False) movechk=True n=6: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (True, False, False) movechk=True n=9: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (True, False, False) movechk=True n=16: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (True, False, True) movechk=True n=0: ('done', ('int', 0)) (C: 0) AGREE
+g6a_diff (True, False, True) movechk=True n=3: ('done', ('int', 3)) (C: 3) AGREE
+g6a_diff (True, False, True) movechk=True n=5: ('done', ('int', 5)) (C: 5) AGREE
+g6a_diff (True, False, True) movechk=True n=6: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (True, False, True) movechk=True n=9: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (True, False, True) movechk=True n=16: ('done', ('int', -1)) (C: -1) AGREE
+g6a_diff (True, True, False) movechk=True n=0: ('done', ('bits', 64, 0)) (C: 0) AGREE
+g6a_diff (True, True, False) movechk=True n=3: ('done', ('bits', 64, 3)) (C: 3) AGREE
+g6a_diff (True, True, False) movechk=True n=5: ('done', ('bits', 64, 5)) (C: 5) AGREE
+g6a_diff (True, True, False) movechk=True n=6: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (True, True, False) movechk=True n=9: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (True, True, False) movechk=True n=16: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (True, True, True) movechk=True n=0: ('done', ('bits', 64, 0)) (C: 0) AGREE
+g6a_diff (True, True, True) movechk=True n=3: ('done', ('bits', 64, 3)) (C: 3) AGREE
+g6a_diff (True, True, True) movechk=True n=5: ('done', ('bits', 64, 5)) (C: 5) AGREE
+g6a_diff (True, True, True) movechk=True n=6: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (True, True, True) movechk=True n=9: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_diff (True, True, True) movechk=True n=16: ('done', ('bits', 64, 18446744073709551615)) (C: -1) AGREE
+g6a_wide (False, False, False) movechk=False: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (False, False, True) movechk=False: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (False, True, False) movechk=False: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (False, True, True) movechk=False: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (True, False, False) movechk=False: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (True, False, True) movechk=False: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (True, True, False) movechk=False: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (True, True, True) movechk=False: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (False, False, False) movechk=True: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (False, False, True) movechk=True: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (False, True, False) movechk=True: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (False, True, True) movechk=True: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (True, False, False) movechk=True: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (True, False, True) movechk=True: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (True, True, False) movechk=True: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g6a_wide (True, True, True) movechk=True: REJECTED: pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast AS EXPECTED
+g7_ret (False, False, False) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (False, False, False) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (False, False, False) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (False, False, False) movechk=False n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (False, False, False) movechk=False n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (False, False, False) movechk=False n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (False, False, True) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (False, False, True) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (False, False, True) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (False, False, True) movechk=False n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (False, False, True) movechk=False n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (False, False, True) movechk=False n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (False, True, False) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (False, True, False) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (False, True, False) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (False, True, False) movechk=False n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (False, True, False) movechk=False n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (False, True, False) movechk=False n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (False, True, True) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (False, True, True) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (False, True, True) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (False, True, True) movechk=False n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (False, True, True) movechk=False n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (False, True, True) movechk=False n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (True, False, False) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (True, False, False) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (True, False, False) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (True, False, False) movechk=False n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (True, False, False) movechk=False n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (True, False, False) movechk=False n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (True, False, True) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (True, False, True) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (True, False, True) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (True, False, True) movechk=False n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (True, False, True) movechk=False n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (True, False, True) movechk=False n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (True, True, False) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (True, True, False) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (True, True, False) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (True, True, False) movechk=False n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (True, True, False) movechk=False n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (True, True, False) movechk=False n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (True, True, True) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (True, True, True) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (True, True, True) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (True, True, True) movechk=False n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (True, True, True) movechk=False n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (True, True, True) movechk=False n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (False, False, False) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (False, False, False) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (False, False, False) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (False, False, False) movechk=True n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (False, False, False) movechk=True n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (False, False, False) movechk=True n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (False, False, True) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (False, False, True) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (False, False, True) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (False, False, True) movechk=True n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (False, False, True) movechk=True n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (False, False, True) movechk=True n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (False, True, False) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (False, True, False) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (False, True, False) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (False, True, False) movechk=True n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (False, True, False) movechk=True n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (False, True, False) movechk=True n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (False, True, True) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (False, True, True) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (False, True, True) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (False, True, True) movechk=True n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (False, True, True) movechk=True n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (False, True, True) movechk=True n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (True, False, False) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (True, False, False) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (True, False, False) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (True, False, False) movechk=True n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (True, False, False) movechk=True n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (True, False, False) movechk=True n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (True, False, True) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (True, False, True) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (True, False, True) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (True, False, True) movechk=True n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (True, False, True) movechk=True n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (True, False, True) movechk=True n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (True, True, False) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (True, True, False) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (True, True, False) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (True, True, False) movechk=True n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (True, True, False) movechk=True n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (True, True, False) movechk=True n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g7_ret (True, True, True) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g7_ret (True, True, True) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g7_ret (True, True, True) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g7_ret (True, True, True) movechk=True n=6: ('done', ('pair', ('bool', True), ('int', 6))) (C: ('pair', ('bool', True), ('int', 6))) AGREE
+g7_ret (True, True, True) movechk=True n=9: ('done', ('pair', ('bool', True), ('int', 9))) (C: ('pair', ('bool', True), ('int', 9))) AGREE
+g7_ret (True, True, True) movechk=True n=16: ('done', ('pair', ('bool', True), ('int', 16))) (C: ('pair', ('bool', True), ('int', 16))) AGREE
+g8_null (False, False, False) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (False, False, False) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (False, False, False) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (False, False, False) movechk=False n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, False, False) movechk=False n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, False, False) movechk=False n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, False, True) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (False, False, True) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (False, False, True) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (False, False, True) movechk=False n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, False, True) movechk=False n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, False, True) movechk=False n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, True, False) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (False, True, False) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (False, True, False) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (False, True, False) movechk=False n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, True, False) movechk=False n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, True, False) movechk=False n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, True, True) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (False, True, True) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (False, True, True) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (False, True, True) movechk=False n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, True, True) movechk=False n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, True, True) movechk=False n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, False, False) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (True, False, False) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (True, False, False) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (True, False, False) movechk=False n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, False, False) movechk=False n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, False, False) movechk=False n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, False, True) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (True, False, True) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (True, False, True) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (True, False, True) movechk=False n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, False, True) movechk=False n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, False, True) movechk=False n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, True, False) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (True, True, False) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (True, True, False) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (True, True, False) movechk=False n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, True, False) movechk=False n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, True, False) movechk=False n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, True, True) movechk=False n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (True, True, True) movechk=False n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (True, True, True) movechk=False n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (True, True, True) movechk=False n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, True, True) movechk=False n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, True, True) movechk=False n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, False, False) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (False, False, False) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (False, False, False) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (False, False, False) movechk=True n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, False, False) movechk=True n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, False, False) movechk=True n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, False, True) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (False, False, True) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (False, False, True) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (False, False, True) movechk=True n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, False, True) movechk=True n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, False, True) movechk=True n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, True, False) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (False, True, False) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (False, True, False) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (False, True, False) movechk=True n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, True, False) movechk=True n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, True, False) movechk=True n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, True, True) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (False, True, True) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (False, True, True) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (False, True, True) movechk=True n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, True, True) movechk=True n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (False, True, True) movechk=True n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, False, False) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (True, False, False) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (True, False, False) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (True, False, False) movechk=True n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, False, False) movechk=True n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, False, False) movechk=True n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, False, True) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (True, False, True) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (True, False, True) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (True, False, True) movechk=True n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, False, True) movechk=True n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, False, True) movechk=True n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, True, False) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (True, True, False) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (True, True, False) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (True, True, False) movechk=True n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, True, False) movechk=True n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, True, False) movechk=True n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, True, True) movechk=True n=0: ('done', ('pair', ('bool', True), ('int', 0))) (C: ('pair', ('bool', True), ('int', 0))) AGREE
+g8_null (True, True, True) movechk=True n=3: ('done', ('pair', ('bool', True), ('int', 3))) (C: ('pair', ('bool', True), ('int', 3))) AGREE
+g8_null (True, True, True) movechk=True n=5: ('done', ('pair', ('bool', True), ('int', 5))) (C: ('pair', ('bool', True), ('int', 5))) AGREE
+g8_null (True, True, True) movechk=True n=6: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, True, True) movechk=True n=9: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_null (True, True, True) movechk=True n=16: ('done', ('pair', ('bool', False), ('int', 0))) (C: ('pair', ('bool', False), ('int', 0))) AGREE
+g8_deref (False, False, False) movechk=False: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (False, False, True) movechk=False: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (False, True, False) movechk=False: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (False, True, True) movechk=False: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (True, False, False) movechk=False: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (True, False, True) movechk=False: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (True, True, False) movechk=False: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (True, True, True) movechk=False: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (False, False, False) movechk=True: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (False, False, True) movechk=True: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (False, True, False) movechk=True: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (False, True, True) movechk=True: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (True, False, False) movechk=True: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (True, False, True) movechk=True: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (True, True, False) movechk=True: REJECTED: load through a non-pointer AS EXPECTED
+g8_deref (True, True, True) movechk=True: REJECTED: load through a non-pointer AS EXPECTED
+check_t_sudo: 0 DIFFER

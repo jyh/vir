@@ -1,0 +1,2 @@
+llvm2s1 selftest: 1 arms failed
+  FAIL A8 ret_local accepted
