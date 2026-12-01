@@ -73,7 +73,109 @@ theorem loopL_exit (p pb n0 m s i : Int) (L : Nat) (f : Int → Int) (g : Int �
   refine ret_rule' rfl (fun σ hσ => ⟨?_, hσ⟩)
   simp only [b32, hsv]
 
+/-! The loop: T's dispatcher entered at tag 3 with i of m done, by induction on the remaining trip count (Green.lean's `loop`). -/
+
+set_option maxHeartbeats 8000000 in
+set_option maxRecDepth 20000 in
+theorem loopL (p pb n0 m : Int) (L : Nat) (f : Int → Int) (hmL : m ≤ L) (hm0 : 0 ≤ m) (hm16 : m ≤ 16)
+    (hf : ∀ j, 0 ≤ f j ∧ f j ≤ 255) :
+    ∀ (k : Nat) (i s : Int) (g : Int → Int), k = (m - i).toNat → 0 ≤ i → i ≤ m →
+      s = sumTo f p i → 0 ≤ s → s ≤ 255 * i →
+      Triple (RegionAt p L f ∗ RegionAt pb 16 g) ((DlL.subst 0 (stL 3 n0 m s i p pb)).subst 0 FatL) (PostL p L f m) := by
+  intro k
+  induction k with
+  | zero =>
+    intro i s g hk hi0 him hs hs0 hs1
+    have him' : i = m := by omega
+    subst him'
+    exact loopL_exit p pb n0 i s i L f g hi0 hm16 hi0 (le_refl _) hm16 hs0 (by omega) hs
+  | succ k ih =>
+    intro i s g hk hi0 him hs hs0 hs1
+    have hlt : i < m := by omega
+    have hfi := hf (p + (0 + i))
+    simp only [DlL, tl_sum_copy_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
+      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine ite_false_rule rfl (by decide) ?_
+    refine ite_false_rule rfl (by decide) ?_
+    refine ite_false_rule rfl (by decide) ?_
+    refine ite_true_rule rfl (by decide) ?_
+    refine mopR (vs := [b32 i, b32 m]) (c := .bool (decide (i < m))) rfl
+      (by rw [b32, b32, constsOf_two, Option.bind_some]; exact cmp_slt32 (by omega) (by omega) (by omega) (by omega)) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine ite_true_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hlt]) ?_
+    refine app_fix_ruleL (v := stL 4 n0 m s i p pb) rfl ?_
+    simp only [DlL, tl_sum_copy_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
+      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine ite_false_rule rfl (by decide) ?_
+    refine ite_false_rule rfl (by decide) ?_
+    refine ite_false_rule rfl (by decide) ?_
+    refine ite_false_rule rfl (by decide) ?_
+    refine ite_true_rule rfl (by decide) ?_
+    -- for.body: src[i] by sext/toIntS; ofInt 8; buf[i] := toIntU 8 of it; buf[i] read back; zext; s := s + it (chk addNsw)
+    refine mopR (vs := [b32 i]) (c := .bits .w64 (BitVec.ofInt 64 i)) rfl
+      (by rw [b32, constsOf_one, Option.bind_some]; exact sext32_64 (by omega) (by omega)) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine mopR (vs := [.const (.bits .w64 (BitVec.ofInt 64 i))]) (c := .int i) rfl
+      (by rw [constsOf_one, Option.bind_some]; exact toIntS64 (by omega) (by omega)) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine ldL (j := 0 + i) rfl ⟨by omega, by omega⟩ ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine mopR (vs := [.const (.int (f (p + (0 + i))))]) (c := .bits .w8 (BitVec.ofInt 8 (f (p + (0 + i))))) rfl
+      (by rw [constsOf_one, Option.bind_some]; exact ofIntW .w8 _) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine mopR (vs := [b32 i]) (c := .bits .w64 (BitVec.ofInt 64 i)) rfl
+      (by rw [b32, constsOf_one, Option.bind_some]; exact sext32_64 (by omega) (by omega)) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine mopR (vs := [.const (.bits .w64 (BitVec.ofInt 64 i))]) (c := .int i) rfl
+      (by rw [constsOf_one, Option.bind_some]; exact toIntS64 (by omega) (by omega)) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine mopR (vs := [.const (.bits .w8 (BitVec.ofInt 8 (f (p + (0 + i)))))]) (c := .int (f (p + (0 + i)))) rfl
+      (by rw [constsOf_one, Option.bind_some]; exact toIntU8 hfi.1 hfi.2) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine stR (j := 0 + i) (w := f (p + (0 + i))) rfl ⟨by omega, by omega⟩ ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine mopR (vs := [b32 i]) (c := .bits .w64 (BitVec.ofInt 64 i)) rfl
+      (by rw [b32, constsOf_one, Option.bind_some]; exact sext32_64 (by omega) (by omega)) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine mopR (vs := [.const (.bits .w64 (BitVec.ofInt 64 i))]) (c := .int i) rfl
+      (by rw [constsOf_one, Option.bind_some]; exact toIntS64 (by omega) (by omega)) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine ldR (j := 0 + i) rfl ⟨by omega, by omega⟩ ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff,
+      Function.update_self]
+    refine mopR (vs := [.const (.int (f (p + (0 + i))))]) (c := .bits .w8 (BitVec.ofInt 8 (f (p + (0 + i))))) rfl
+      (by rw [constsOf_one, Option.bind_some]; exact ofIntW .w8 _) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine mopR (vs := [.const (.bits .w8 (BitVec.ofInt 8 (f (p + (0 + i)))))])
+      (c := .bits .w32 (BitVec.ofInt 32 (f (p + (0 + i))))) rfl
+      (by rw [constsOf_one, Option.bind_some]; exact zext8_32 hfi.1 hfi.2) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine mopR (vs := [b32 s, .const (.bits .w32 (BitVec.ofInt 32 (f (p + (0 + i)))))])
+      (c := .bits .w32 (BitVec.ofInt 32 (s + f (p + (0 + i))))) rfl
+      (by rw [b32, constsOf_two, Option.bind_some]
+          exact addNsw32 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine app_fix_ruleL (v := stL 5 n0 m (s + f (p + (0 + i))) i p pb) rfl ?_
+    simp only [DlL, tl_sum_copy_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
+      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine ite_false_rule rfl (by decide) ?_
+    refine ite_false_rule rfl (by decide) ?_
+    refine ite_false_rule rfl (by decide) ?_
+    refine ite_false_rule rfl (by decide) ?_
+    refine ite_false_rule rfl (by decide) ?_
+    refine ite_true_rule rfl (by decide) ?_
+    -- for.inc: i := i + 1 (chk addNsw)
+    refine mopR (vs := [b32 i, .const (.bits .w32 (BitVec.ofNat Width.w32.n 1))]) (c := .bits .w32 (BitVec.ofInt 32 (i + 1))) rfl
+      (by rw [b32, constsOf_two, Option.bind_some]
+          exact addNsw32 (b := 1) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)) ?_
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff]
+    refine app_fix_ruleL (v := stL 3 n0 m (s + f (p + (0 + i))) (i + 1) p pb) rfl ?_
+    have hs' : s + f (p + (0 + i)) = sumTo f p (i + 1) := by rw [sumTo_succ f p i hi0, hs, Int.zero_add]
+    exact ih (i + 1) (s + f (p + (0 + i))) (Function.update g (pb + (0 + i)) (f (p + (0 + i)))) (by omega) (by omega)
+      (by omega) hs' (by omega) (by omega)
+
 end Brownfield
 
 #print axioms Brownfield.mopR
 #print axioms Brownfield.loopL_exit
+#print axioms Brownfield.loopL
