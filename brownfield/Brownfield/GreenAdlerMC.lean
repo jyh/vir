@@ -185,6 +185,15 @@ theorem b21 (len : Int) (hL : len ≤ L) (a l rv : BitVec 64) (n : BitVec 32) (a
 
 /-- NMAX's inner `do` (blocks 18, 19, 16 loads a trip; exit 20 → 16): o + 16·n + la = len, with n ≥ 1 at entry. `H` is the
   outer loop's triple at block 16 for this la. -/
+/-- ONE trip of block 18 (16 loads and `buf += 16`, now with its probe), into block 19 at o + 16. Its own declaration (row 536,
+  bf-125): with the probe, b18's two trips inline exceeded the default heartbeats, as V3's x18 did (bf-115). -/
+theorem b18body (a l rv la ad s2 : BitVec 64) (n : BitVec 32) (o : Int) (ho : 0 ≤ o) (hoL : o + 16 ≤ L)
+    (H19 : ∀ (ad' s2' : BitVec 64) (o' : Int), o' = o + 16 → TA b L f 19 a l rv ad' la s2' n o') :
+    TA b L f 18 a l rv ad la s2 n o := by
+  unfold TA; refine goA 18 rfl rfl rfl ?_; vrun FatA_subst
+  refine jA (H19 _ _ _ ?_) rfl rfl
+  omega
+
 theorem b18 (len : Int) (hL : len ≤ L) (a l rv la : BitVec 64)
     (H : ∀ (ad s2 : BitVec 64) (n : BitVec 32) (o : Int), 0 ≤ o → o + la.toNat = len → TA b L f 16 a l rv ad la s2 n o) :
     ∀ (k : Nat) (ad s2 : BitVec 64) (n : BitVec 32) (o : Int), k + 1 = n.toNat → 0 ≤ o →
@@ -193,14 +202,16 @@ theorem b18 (len : Int) (hL : len ≤ L) (a l rv la : BitVec 64)
   induction k with
   | zero =>
     intro ad s2 n o hk ho hinv
-    unfold TA; refine goA 18 rfl rfl rfl ?_; vrun FatA_subst
-    refine goA 19 rfl rfl rfl ?_; vrun FatA_subst
+    refine b18body b L f a l rv la ad s2 n o ho (by omega) (fun _ _ o' ho' => ?_)
+    subst ho'
+    unfold TA; refine goA 19 rfl rfl rfl ?_; vrun FatA_subst
     refine goA 20 rfl rfl rfl ?_; vrun FatA_subst
     exact jA (H _ _ _ _ (by omega) (by omega)) rfl rfl
   | succ k ih =>
     intro ad s2 n o hk ho hinv
-    unfold TA; refine goA 18 rfl rfl rfl ?_; vrun FatA_subst
-    refine goA 19 rfl rfl rfl ?_; vrun FatA_subst
+    refine b18body b L f a l rv la ad s2 n o ho (by omega) (fun _ _ o' ho' => ?_)
+    subst ho'
+    unfold TA; refine goA 19 rfl rfl rfl ?_; vrun FatA_subst
     refine jA (ih _ _ _ _ ?_ (by omega) ?_) rfl rfl
     · show k + 1 = (n + 4294967295#32).toNat
       rw [toNat_dec32 n (by omega)]; omega
