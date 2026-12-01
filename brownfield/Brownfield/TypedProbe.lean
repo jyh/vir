@@ -73,6 +73,9 @@ theorem app_fix_rule_gen {P : Assn} {τ₁ τ₂ : Ty₂} {D : Tm₂} {a v : Ato
 /-- `add i32` (flagless): `bin add 32` is the BitVec sum. -/
 theorem binAdd32 (x y : BitVec 32) : (MOp.bin .add .w32).apply [.bits .w32 x, .bits .w32 y] = some (.bits .w32 (x + y)) := rfl
 
+-- The library's one auto-bound name, exempted where it stands (PREDICTIONS-AUTOIMPLICIT, build B): the bare `emp` below is a
+-- bound `{emp : Assn}`, the statement as recorded (RESULTS-TYPED-PROBE Add. 2); `eU_triple_emp` (TypedLand) is the instance.
+set_option autoImplicit true in
 theorem eU_triple (a : Int) :
     Triple emp (eU a) (fun v σ => v = .const (.bits .w32 (BitVec.ofInt 32 a + 1 : BitVec 32)) ∧ emp σ) := by
   unfold eU
