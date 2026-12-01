@@ -9,6 +9,18 @@ lines VERBATIM, with only these declared changes, each made by a rule below and 
       strlcpy-based else branch is not copied;
   D3  sudo's global `user_args` is a local, returned; `n` (used only by the else branch) is not declared.
 Refuses (rc 2) if either blob is not the pinned one.
+
+Row 541's NARROWED pair (SURVEY-SUDO's default), from the same loop lines, written beside the above:
+  unescape_one.c (p1), unescape_one_fixed.c (p2): `char *unescape_one(char *user_args, size_t size, char *from)`, under
+  D1 and D3 as above, and:
+  D4  `isspace` is a macro with the C locale's definition, `((c) == ' ' || ((c) >= '\\t' && (c) <= '\\r'))`, in place of
+      <ctype.h>; the loop lines that use it are unchanged;
+  D5  ONE argument: the av loop's header `for (to = user_args, av = NewArgv + 1; (from = *av); av++) {` becomes
+      `to = user_args;` and its closing `}` is not copied; `from` is a parameter; the sizing lines and the malloc are not
+      copied, so the caller supplies user_args and size (for one argument, lines 958-963 give size = strlen(from) + 1).
+  Two MUTANTS of unescape_one_fixed.c, each one of the maintainers' two changes undone, mechanically:
+  unescape_one_m1.c  `from[1] != '\\0' &&` deleted from the unescape test (the room checks kept);
+  unescape_one_m2.c  both room checks (`if (size - (to - user_args) < 1) {`, its D1 `return NULL;`, its `}`) deleted.
 """
 import hashlib, pathlib, sys
 
@@ -59,6 +71,57 @@ def main():
         ] + body(lines, *SIZING) + body(lines, *LOOP[tag]) + ['\t    return user_args;', '}', '']
         (outdir / name).write_text('\n'.join(text), encoding='utf-8')
         print(f'extract: wrote {name} ({len(text)} lines)')
+    narrowed = {tag: narrow(body(src[tag], *LOOP[tag])) for tag in ('p1', 'p2')}
+    fixed = narrowed['p2']
+    m1 = [ln.replace(M1_OLD, M1_NEW) for ln in fixed]
+    if sum(ln != f for ln, f in zip(m1, fixed)) != 1:
+        refuse('M1 must change exactly one line')
+    m2, i = [], 0
+    while i < len(fixed):
+        if fixed[i].strip() == ROOM:
+            if [s.strip() for s in fixed[i + 1:i + 3]] != ['return NULL;', '}']:
+                refuse('a room check is not if / return NULL; / }')
+            i += 3
+            continue
+        m2.append(fixed[i])
+        i += 1
+    if len(fixed) - len(m2) != 6:
+        refuse('M2 must delete exactly two room checks (6 lines)')
+    for tag, name, what, lines in (
+            ('p1', 'unescape_one.c', 'D1, D3-D5', narrowed['p1']),
+            ('p2', 'unescape_one_fixed.c', 'D1, D3-D5', fixed),
+            ('p2', 'unescape_one_m1.c', "D1, D3-D5, then MUTANT M1: `from[1] != '\\0' &&` deleted", m1),
+            ('p2', 'unescape_one_m2.c', 'D1, D3-D5, then MUTANT M2: both room checks deleted', m2)):
+        text = notice + [
+            '',
+            f'/* Extracted by extract.py (STATUS-vir row 541, the narrowed object) from sudoers.c at SUDO_1_9_5{tag} (blob',
+            f' * {PIN[tag]}): set_cmnd\'s "set user_args" block, shell mode, lines {LOOP[tag][0]}-{LOOP[tag][1]} verbatim except',
+            f' * {what} (see extract.py). */',
+            '#include <stddef.h>',
+            "#define isspace(c) ((c) == ' ' || ((c) >= '\\t' && (c) <= '\\r'))   /* D4: the C locale's isspace */", '',
+            'char *', 'unescape_one(char *user_args, size_t size, char *from)', '{',
+            '\t    char *to;', '',
+        ] + lines + ['\t    return user_args;', '}', '']
+        (outdir / name).write_text('\n'.join(text), encoding='utf-8')
+        print(f'extract: wrote {name} ({len(text)} lines)')
+
+
+HEADER = '\t\tfor (to = user_args, av = NewArgv + 1; (from = *av); av++) {'
+TERM = "\t\t*--to = '\\0';"
+ROOM = 'if (size - (to - user_args) < 1) {'
+M1_OLD, M1_NEW = "if (from[0] == '\\\\' && from[1] != '\\0' &&", "if (from[0] == '\\\\' &&"
+
+
+def refuse(why):
+    print(f'extract: REFUSED, {why}', file=sys.stderr)
+    sys.exit(3)
+
+
+def narrow(lines):
+    """D5: the av loop's header becomes `to = user_args;`, and its closing brace (the line just above TERM) is dropped."""
+    if lines[0] != HEADER or lines[-1] != TERM or lines[-2] != '\t\t}':
+        refuse('the loop lines are not header ... } / *--to as pinned')
+    return ['\t\tto = user_args;'] + lines[1:-2] + [lines[-1]]
 
 
 if __name__ == '__main__':
