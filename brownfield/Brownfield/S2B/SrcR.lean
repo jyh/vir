@@ -175,13 +175,51 @@ theorem inR_toIntW (x : BitVec Width.w64.n) : inRange x.toInt = true := by
   rw [hn] at h1 h2
   exact inRange_of (by omega) (by omega)
 
-/-- `hinr`: a head is in range. Unfold the predicate and the atom evaluator; an int result is in range by `omega` from the
+/-- An atom with no `.prim` node evaluates no prim. It is checked structurally and never looks inside a constant's payload. -/
+def Atom.noPrim : Atom₂ → Bool
+  | .prim _ _ => false
+  | .pair a b => Atom.noPrim a && Atom.noPrim b
+  | .fst a => Atom.noPrim a
+  | .snd a => Atom.noPrim a
+  | .inl _ a => Atom.noPrim a
+  | .inr _ a => Atom.noPrim a
+  | _ => true
+
+def noPrimL : List Atom₂ → Bool
+  | [] => true
+  | a :: as => Atom.noPrim a && noPrimL as
+
+theorem inR_of_noPrim : ∀ {a : Atom₂}, Atom.noPrim a = true → Atom.InR₂ a
+  | .var _, _ => trivial
+  | .const _, _ => trivial
+  | .prim _ _, h => by simp [Atom.noPrim] at h
+  | .lam _ _, _ => trivial
+  | .fix _ _ _, _ => trivial
+  | .pair a b, h => by
+      simp only [Atom.noPrim, Bool.and_eq_true] at h
+      exact (And.intro (inR_of_noPrim (a := a) h.1) (inR_of_noPrim (a := b) h.2) : Atom.InR₂ a ∧ Atom.InR₂ b)
+  | .fst a, h => (inR_of_noPrim (a := a) h : Atom.InR₂ a)
+  | .snd a, h => (inR_of_noPrim (a := a) h : Atom.InR₂ a)
+  | .inl _ a, h => (inR_of_noPrim (a := a) h : Atom.InR₂ a)
+  | .inr _ a, h => (inR_of_noPrim (a := a) h : Atom.InR₂ a)
+
+theorem inRL_of_noPrim : ∀ {as : List Atom₂}, noPrimL as = true → Atom.InRL₂ as
+  | [], _ => trivial
+  | a :: as, h => by
+      simp only [noPrimL, Bool.and_eq_true] at h
+      exact (And.intro (inR_of_noPrim h.1) (inRL_of_noPrim (as := as) h.2) : Atom.InR₂ a ∧ Atom.InRL₂ as)
+
+/-- `hinr`: a head is in range. A prim-free head closes by `rfl` on `noPrim` (bf-220: the stepper's per-step simp over the
+    growing crc payload exhausted block 4's 200,000 heartbeats), and only a head carrying a prim goes to simp. -/ Unfold the predicate and the atom evaluator; an int result is in range by `omega` from the
     context's bounds (`inRange_of`'s side conditions) or because it is a 64-bit `toInt`. Fails unless the goal closes. The list
     adds a program's own unfoldings (its state constructor); `[Atom.InR₂]` adds nothing.
     TWO PHASES (bf-219's profile): a `simp only` over the predicate's structure first turns every `.const` into `True` WITHOUT
     rewriting its payload. A full simp over a state carrying DO8's eight-round crc payload ran past simp's step limit. Only the
     prim atoms left (small int adds) reach the full simp. -/
-macro "hinr" "[" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| ((simp only [Tm.HeadInR, Atom.InR₂, Atom.InRL₂,
+macro "hinr" "[" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| first
+  | exact inRL_of_noPrim rfl
+  | exact inR_of_noPrim rfl
+  | ((simp only [Tm.HeadInR, Atom.InR₂, Atom.InRL₂,
   Atom.subst, Atom.substL, true_and, and_true, and_self, $hs,*]) <;> (simp (disch := omega) [Tm.HeadInR, Atom.InR₂,
   Atom.InRL₂, Atom.inR₂, Atom.eval, Atom.evalL, VIRL1.constsOf, S₂, pInterp, Const.toL1, L1.Prim.interp, Const.ofL1, Atom.subst,
   Atom.substL, inRange_of, inR_toIntW, $hs,*])))
