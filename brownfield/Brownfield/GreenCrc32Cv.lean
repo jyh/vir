@@ -110,11 +110,11 @@ end
 def eCv (crc len : Int) : Tm₂ := raiseT (tl_crc32_cv crc len)
 
 /-- Its CLOSED instance: Γ₀ index 0 (the table) by g, then index 1 (buf, now index 0) by b. -/
-def eCv' (crc b len g : Int) : Tm₂ := ((eCv crc len).subst 0 (.const (.cap g))).subst 0 (.const (.cap b))
+def eCv' (crc b len g : Int) : Tm₂ := ((eCv crc len).subst 0 (.const (.cap g) : Atom₂)).subst 0 (.const (.cap b) : Atom₂)
 
+set_option maxRecDepth 200000 in
 /-- CC1: the closed instance folds to the entry with the dispatcher's fix atom as `FatCv` and the caps in the state's two slots
   (spliced by tools/splice_entry_cv.py, the substitution-aware copy of splice_entry.py, never typed). -/
-set_option maxRecDepth 200000 in
 theorem eCv'_eq (crc b len g : Int) : eCv' crc b len g =
     .letOp (.m (.ofInt .w64)) [(.const (.int crc))] tunit (.letOp (.m (.ofInt .w64)) [(.const (.int len))] tunit (.app FatCv (.pair (.const (.int 0)) (.pair (.var 1) (.pair (.var 0) (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.int 0)) (.pair (.const (.cap b)) (.pair (.const (.cap g)) (.const (.int 0))))))))))))) := rfl
 
