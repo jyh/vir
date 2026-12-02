@@ -34,3 +34,6 @@ takes g.
 
 **What would show this file wrong:** a lowering that branches on crc or len (SF2's `rfl` stuck); `Tm.ok2` reading a constant of
 the body out of range (SF1's `rfl` false); a link that needs the other order (SF4 red, SF5 green); a row edited after the first build.
+
+## Pin (added at the mutant's commit, before its run)
+attempts/StaticsCvMutA.lean: **ONE error, at :13:105** (the `rfl` of `cv_link_swapped`). Any other count or place scores SF5 FALSE. (The column is 0-based, computed from the file; a first typed figure, :13:113, was wrong and was replaced before this commit.)
