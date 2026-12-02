@@ -33,3 +33,27 @@ a prediction:** the first build of the tool gets its own pin.
 - About 80–120 lines of MetaM and one file of checks; 2–4 builds.
 - It comes AFTER row 585's stage 4. Then it scores SX3 and C3 by machine, and both RESULTS files get an addendum.
 - It does not block stage 4. SX3 stays as pinned, read by the same means C3 was until this tool lands.
+
+## Addendum 1 (2026-12-02, the 131st vir head, before any pin): the design cannot score C3/SX3/UX3 as written
+- **The finding.** C3's claim (RESULTS-S2B-COMPOSE) names THREE changes against compile_x86_proved's FIRST CONJUNCT:
+  - (a) `∃ W', R3 … W' …` becomes `∃ ws m', R3 … (.done ws, m') …`;
+  - (b) `∨ W'.1 = .ovf` is absent;
+  - (c) `valOf w` becomes the program's value.
+  Only (c) is a leaf substitution. (a) eliminates a binder and an equation, and (b) deletes a disjunct. The design above accepts
+  only (old subterm, new subterm) allowances, so a walk of crc32_x86 / strlcpy_x86 / unesc_x86 against compile_x86_proved reports
+  (a) and (b) as unallowed disagreements, and no allowance can name them. The generic is also a CONJUNCTION (a return part and an
+  SrcN part); the specifics state only the first conjunct.
+- **Read from:** Brownfield/S3T/Proved.lean:49 (the statement) against X86Cv.lean:40, X86Sv.lean and X86Uv.lean (row 586).
+- **Remedy (recommended): make (a) and (b) a THEOREM, and leave the tool leaf-only.**
+  - State once, generically, the no-ovf form G: given compile_refines_noovf's conclusion (every returning ⟶₂ run is matched by a
+    word run ending `.done ws` with `VRel … (valOf w) ws`), the x86 run is R3-related to `(.done ws, m')`, or takes the resource
+    exit. That is exactly the composition crc32_x86, strlcpy_x86 and unesc_x86 each re-prove (s2_init, S3.B.lift3u,
+    S3.B.word_no_fault), so (a) and (b) become a proved generic statement and stop being a claim about text.
+  - Each program's x86 theorem is then G's instance with ONE named change, (c). The tool, as designed, scores that change by
+    machine: its allowance is (the local `w`, the program's value head).
+  - As a side effect, a fourth program's x86 file shrinks to one application of G.
+- **The rival:** a tool with structural allowances (binder elimination, disjunct deletion). It is more MetaM, and the allowances
+  then describe proof-relevant shape changes as text again.
+- **Order:** G first (a generic theorem, pinned, about 60 lines, 1–2 builds), then the tool against G (R1–R3 unchanged), then C3,
+  SX3 and UX3 scored by machine. This addendum supersedes "It comes AFTER row 585's stage 4. Then it scores SX3 and C3 by
+  machine" above: the tool scores them only against G.
