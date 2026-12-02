@@ -36,24 +36,28 @@ partial def allowVal (w : Expr) : Expr → StateM Nat Expr
   | .proj s i x => return .proj s i (← allowVal w x)
   | e => return e
 
-/-- The first path where two expressions differ (mdata is looked through), or none. -/
-partial def firstDiff (a b : Expr) (path : String) : Option String :=
+/-- The first path where two expressions differ (mdata is looked through), or none. With `wild`, a metavariable on the LEFT (G's
+  side) matches anything: a FAILED `isDefEq` rolls back its partial assignments, so G's body still holds metavariables where B
+  has terms, and a strict diff stops at the first of them (bf-301's R1 stopped at R3's `C`, not at the planted σ). `wild` is for
+  the failure message ONLY; the syntactic re-check after a successful unification stays strict. -/
+partial def firstDiff (a b : Expr) (path : String) (wild : Bool := false) : Option String :=
   if a == b then none else
   match a, b with
-  | .mdata _ x, y => firstDiff x y path
-  | x, .mdata _ y => firstDiff x y path
+  | .mvar _, _ => if wild then none else some s!"{path}: {(toString a).take 160} ≠ {(toString b).take 160}"
+  | .mdata _ x, y => firstDiff x y path wild
+  | x, .mdata _ y => firstDiff x y path wild
   | .app f₁ x₁, .app f₂ x₂ =>
-    match firstDiff f₁ f₂ (path ++ ".fn") with
+    match firstDiff f₁ f₂ (path ++ ".fn") wild with
     | some p => some p
-    | none => firstDiff x₁ x₂ (path ++ ".arg")
+    | none => firstDiff x₁ x₂ (path ++ ".arg") wild
   | .lam _ t₁ b₁ _, .lam _ t₂ b₂ _ =>
-    match firstDiff t₁ t₂ (path ++ ".lamTy") with
+    match firstDiff t₁ t₂ (path ++ ".lamTy") wild with
     | some p => some p
-    | none => firstDiff b₁ b₂ (path ++ ".lamBody")
+    | none => firstDiff b₁ b₂ (path ++ ".lamBody") wild
   | .forallE _ t₁ b₁ _, .forallE _ t₂ b₂ _ =>
-    match firstDiff t₁ t₂ (path ++ ".piTy") with
+    match firstDiff t₁ t₂ (path ++ ".piTy") wild with
     | some p => some p
-    | none => firstDiff b₁ b₂ (path ++ ".piBody")
+    | none => firstDiff b₁ b₂ (path ++ ".piBody") wild
   | _, _ => some s!"{path}: {(toString a).take 160} ≠ {(toString b).take 160}"
 
 /-- The check. Returns (passed, report). -/
@@ -78,13 +82,13 @@ def stmtId (g b : Name) (allow : Bool) : MetaM (Bool × String) := do
       let tBi ← inferType xT[i]!
       unless ← isDefEq tGi tBi do
         let tGi ← instantiateMVars tGi
-        return (false, s!"tail binder {i}'s type: {(firstDiff tGi tBi "type").getD "?"}")
+        return (false, s!"tail binder {i}'s type: {(firstDiff tGi tBi "type" (wild := true)).getD "?"}")
       unless ← isDefEq mT[i]! xT[i]! do
         return (false, s!"tail binder {i} could not be identified")
     let ok ← isDefEq bodyG bodyB''
     let bodyG ← instantiateMVars bodyG
     unless ok do
-      return (false, s!"body: {(firstDiff bodyG bodyB'' "body").getD "(isDefEq failed; no syntactic difference found)"}")
+      return (false, s!"body: {(firstDiff bodyG bodyB'' "body" (wild := true)).getD "(isDefEq failed; no difference outside G's metavariables)"}")
     for i in [0:5] do
       let tGi ← instantiateMVars (← inferType mT[i]!)
       let tBi ← inferType xT[i]!

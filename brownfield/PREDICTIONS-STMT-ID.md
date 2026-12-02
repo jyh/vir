@@ -33,3 +33,20 @@ Brownfield/S2B/StmtIdChecks.lean, tools/mk_stmtid_reds.py and its output attempt
 - a check that passes with a planted change, or passes only by unfolding (the syntactic re-check is the guard);
 - a program that needs a second allowance;
 - a red at a site other than the one pinned.
+
+## Addendum 1 (after bf-300/301, before bf-302; ID5's provision for a tool defect)
+- **Read at bf-300/301:**
+  - ID1, ID2 and ID4 held as pinned: four IDENTICAL, each with the allowance fired 1 time; the control IDENTICAL, fired 0; and R2
+    one error at :40, "fired 0 times".
+  - **ID3 held at its site and count, but NOT as to its path.** R1 gave ONE error at :39, as pinned. Decoded, its reported path
+    (`body.arg.lamBody.fn.arg.arg.lamBody.arg.lamBody.fn.arg.fn.fn.fn.fn.arg`) ends at R3's `C` argument, an UNASSIGNED `?C`
+    against B's `C`. It does not reach VRel's σ′.
+  - **The cause:** a failed `isDefEq` rolls back its partial assignments, so the diagnostic diff ran on a G body that still held
+    metavariables, and it stopped at the first of them.
+- **The fix, in Brownfield/StmtId.lean:** `firstDiff` takes `wild`. With it, a metavariable on G's side matches anything. Only the
+  two FAILURE messages pass `wild := true`. The syntactic re-check after a successful unification stays strict, so the identity
+  verdict is unchanged.
+- **Re-pinned for bf-302 (the checks) and bf-303 (the reds):**
+  - ID1, ID2 and ID4 are unchanged.
+  - **ID3′:** R1 is ONE error at :39 whose path ends at VRel's store argument,
+    `body.arg.lamBody.fn.arg.arg.lamBody.arg.lamBody.arg.fn.fn.fn.arg`, two distinct free variables (σ′ against σ).
