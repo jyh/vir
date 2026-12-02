@@ -239,6 +239,16 @@ theorem inRL_of_noPrim : ∀ {as : List Atom₂}, noPrimL as = true → Atom.InR
 theorem inR_pair {a b : Atom₂} (ha : Atom.InR₂ a) (hb : Atom.InR₂ b) : Atom.InR₂ (.pair a b) :=
   (And.intro ha hb : Atom.InR₂ a ∧ Atom.InR₂ b)
 theorem inR_fst {a : Atom₂} (h : Atom.InR₂ a) : Atom.InR₂ (.fst a) := h
+/-- One link of an offset chain `a + 1`: in range when `a` is, `a` evaluates to x, and x + 1 is (bf-230: simp on DO8's depth-8
+    chain at block 4's jump ran past 1,000,000; each link is now peeled by this lemma, its eval by `rfl`, its bound by `omega`). -/
+theorem inR_add1 {a : Atom₂} {x : Int} (ha : Atom.InR₂ a) (hx : Atom.eval a = some (.const (.int x)))
+    (hr : inRange (x + 1) = true) : Atom.InR₂ (.prim .add [a, .const (.int 1)] : Atom₂) := by
+  show (Atom.InR₂ a ∧ True ∧ True) ∧
+    ∀ v, Atom.eval (.prim .add [a, .const (.int 1)] : Atom₂) = some v → Atom.inR₂ v
+  have he : Atom.eval (.prim .add [a, .const (.int 1)] : Atom₂) = some (.const (.int (x + 1))) := by
+    simp [Atom.eval, Atom.evalL, hx, VIRL1.constsOf, S₂, pInterp, Const.toL1, L1.Prim.interp, Const.ofL1]
+  refine ⟨⟨ha, trivial, trivial⟩, fun v hv => ?_⟩
+  rw [he] at hv; cases hv; exact hr
 theorem inR_snd {a : Atom₂} (h : Atom.InR₂ a) : Atom.InR₂ (.snd a) := h
 theorem inRL_cons {a : Atom₂} {as : List Atom₂} (h : Atom.InR₂ a) (hs : Atom.InRL₂ as) : Atom.InRL₂ (a :: as) :=
   (And.intro h hs : Atom.InR₂ a ∧ Atom.InRL₂ as)
@@ -250,7 +260,7 @@ theorem inRL_cons {a : Atom₂} {as : List Atom₂} (h : Atom.InR₂ a) (hs : At
 macro "hinr" "[" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| first
   | with_reducible exact inRL_of_noPrim (by decide)
   | with_reducible exact inR_of_noPrim (by decide)
-  | (repeat' (first | with_reducible exact inR_of_noPrim (by decide) | with_reducible exact inRL_of_noPrim (by decide) | with_reducible refine inR_pair ?_ ?_ | with_reducible refine inR_fst ?_ | with_reducible refine inR_snd ?_ | with_reducible refine inRL_cons ?_ ?_)
+  | (repeat' (first | with_reducible exact inR_of_noPrim (by decide) | with_reducible exact inRL_of_noPrim (by decide) | with_reducible refine inR_pair ?_ ?_ | with_reducible refine inR_fst ?_ | with_reducible refine inR_snd ?_ | with_reducible refine inRL_cons ?_ ?_ | with_reducible refine inR_add1 ?_ ?_ ?_ | exact inRange_of (by omega) (by omega) | rfl)
      all_goals ((simp only [Tm.HeadInR, Atom.InR₂, Atom.InRL₂,
   Atom.subst, Atom.substL, true_and, and_true, and_self, $hs,*]) <;> (simp (disch := omega) [Tm.HeadInR, Atom.InR₂,
   Atom.InRL₂, Atom.inR₂, Atom.eval, Atom.evalL, VIRL1.constsOf, S₂, pInterp, Const.toL1, L1.Prim.interp, Const.ofL1, Atom.subst,
@@ -276,6 +286,12 @@ macro_rules
 example (o b : Int) (e : Tm₂) (h0 : 0 ≤ o) (h1 : o + 8 ≤ 2 ^ 60) :
     Tm.HeadInR (.letOp .load [.const (.cap b), .prim .add [.prim .add [.const (.int o), .const (.int 1)], .const (.int 1)]]
       tunit e) := by hinr [Atom.InR₂]
+
+/-- An offset chain of DEPTH 8 under its bound (block 4's jump shape; bf-230 timed out on it inside s4). -/
+example (o : Int) (h0 : 0 ≤ o) (h1 : o + 8 ≤ 2 ^ 60) :
+    Atom.InR₂ (.prim .add [.prim .add [.prim .add [.prim .add [.prim .add [.prim .add [.prim .add [.prim .add [.const (.int o),
+      .const (.int 1)], .const (.int 1)], .const (.int 1)], .const (.int 1)], .const (.int 1)], .const (.int 1)], .const (.int 1)],
+      .const (.int 1)] : Atom₂) := by hinr [Atom.InR₂]
 
 /-- A table index (`0 + toInt`). -/
 example (g : Int) (x : BitVec Width.w64.n) (e : Tm₂) :
