@@ -14,6 +14,9 @@ from the source and must be the same in every module (refused otherwise).
 does), and this toolchain elaborates a theorem's proof in a separate task, so without it a reading is the HEADER only: bf-283 read
 max 321 over these files, while row 536's b18 with two DO16 trips had timed out at 200000. So the file sets `Elab.async false`
 once, after the imports: each proof is then elaborated inside the counted command.
+The count is then elaboration AND the kernel's check (bf-284: four readings over 200000 in files that build green at 200000).
+`--skip-kernel` adds `set_option debug.skipKernelTC true` (a MEASUREMENT ONLY, unsound by design, and only in an attempts/ file) so
+a reading is the elaboration alone, which is what `maxHeartbeats` bounds; the difference between the two profiles is the kernel's.
 The split is tools/cv_port.py's (checked lossless there). Refuses (rc 2) on an existing OUT.
 """
 import importlib.util
@@ -34,7 +37,12 @@ def main(argv):
     if len(argv) < 4:
         print(__doc__, file=sys.stderr)
         return 2
+    skipk = '--skip-kernel' in argv
+    argv = [a for a in argv if a != '--skip-kernel']
     ns, out, mods = argv[1], argv[2], argv[3:]
+    if skipk and not out.startswith('attempts/'):
+        print('hb_profile: REFUSED, --skip-kernel writes only under attempts/', file=sys.stderr)
+        return 2
     eng = _engine()
     bf = os.path.join(os.path.dirname(HERE), 'Brownfield')
     root = os.path.dirname(HERE)
@@ -72,6 +80,10 @@ def main(argv):
     txt += 'import Brownfield.%s\nimport Mathlib.Util.CountHeartbeats\n\n' % mods[-1]
     txt += '-- each proof inside its counted command (without this, `#count_heartbeats in` reads the header only: bf-283)\n'
     txt += 'set_option Elab.async false\n\n'
+    if skipk:
+        txt += ('-- ⛔ A MEASUREMENT ONLY, UNSOUND BY DESIGN: the kernel does not check these copies, so each reading is the\n'
+                '-- elaboration alone (what maxHeartbeats bounds). Nothing here is a proof of anything.\n'
+                'set_option debug.skipKernelTC true\n\n')
     txt += 'namespace Brownfield.%s.HB\n' % ns + ''.join(x + '\n' for x in opens0) + '\n'
     txt += '\n'.join(body).rstrip('\n') + '\n\nend Brownfield.%s.HB\n' % ns
     with open(outp, 'x', encoding='utf-8') as f:
