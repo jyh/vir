@@ -1,0 +1,4 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.GreenSumCopyFcv src=f43e5835204e5e72 srcfiles=473 start=1796234163398
+saltqueue: ticket P2 seat=root pid=45465
+saltqueue: QUEUED behind 2 ticket(s) — waiting (no timeout, by ruling)
+Terminated: 15
