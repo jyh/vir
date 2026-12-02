@@ -287,16 +287,19 @@ def cap_var(prog, info):
     return out, dict(info, capvar=caps)
 
 
-def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False):
+def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False, framecap=False):
     # capvar (row 564, PREDICTIONS-T-CAPVAR): every cap enters as a Γ₀ VARIABLE and every memory op's cap operand is a variable, the
     # shape S2's compiler lowers (CENSUS-S2B). Off by default: every other output is unchanged.
-    prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join)
+    # framecap (row 593, PREDICTIONS-T-FRAMECAP; DESIGN-ALLOC route (B)): an entry-block array is a slot of the callee's FRAME, so it
+    # is a caller-provided region: no alloc, no free, its state slot seeded with the cap constant ARG_<array> (a Γ₀ variable under
+    # capvar). Off by default: every other output is unchanged (tools/t_unchanged.py).
+    prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap)
     if capvar:
         prog, info = cap_var(prog, info)
     return prog, info, table
 
 
-def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False):
+def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, framecap=False):
     # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
     # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
     movechk = movechk or movechk_join
@@ -670,7 +673,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         m = re.match(r'ret (i\d+) (\S+)$', s)
         if m and m.group(1) in RANGES:
             out = ('ret', lop(m.group(2), m.group(1), env))
-            for a_, _ in reversed(arrays):
+            for a_, _ in ([] if framecap else reversed(arrays)):   # row 593: a frame slot is popped, never freed
                 out = ('letOp', 'free', [st['cap'][a_]], 'fr_' + a_, out)
             return out
         return None
@@ -717,6 +720,12 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 return r
         m = re.match(r'%([\w.]+) = alloca (\[(\d+) x (i\d+)\]|\S+)$', s)
         if m:
+            if m.group(3) and framecap:   # row 593: no alloc; the cap is the state slot's projection, seeded with ARG_<array>
+                body = go(ins, i + 1, env, st, lab)
+                if poison and m.group(4) == 'i8':
+                    for j in reversed(range(int(m.group(3)))):
+                        body = ('letOp', 'store', [st['cap'][m.group(1)], ('int', j), ('int', -1)], 'pz%d_%s' % (j, m.group(1)), body)
+                return body
             if m.group(3):
                 nm = 'cap_' + m.group(1)
                 st2 = dict(st, cap=dict(st['cap'], **{m.group(1): ('var', nm)}))
@@ -906,7 +915,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                     out = ('ite', pv[3], ('ret', ('pair', ('bool', False), ('int', 0))), out)
             else:
                 out = ('ret', val(pv))
-            for a, _ in reversed(arrays):
+            for a, _ in ([] if framecap else reversed(arrays)):   # row 593: a frame slot is popped, never freed
                 out = ('letOp', 'free', [st['cap'][a]], 'fr_' + a, out)
             return out
         raise Reject('outside the first subset: %s' % s)
@@ -937,6 +946,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             init.append(('bool', False))   # row 542 G8: never read before a store sets it (the load is refused until then)
         elif n in ptr_params:
             init.append(('cap', 'ARG_' + n))
+        elif framecap and kind == 'cap':   # row 593: the array's frame region, provided by the caller. Kind 'cap' only: the
+            init.append(('cap', 'ARG_' + n))   # else below also takes a moving slot's 'off' (its 0), which framecap must not touch
         else:
             init.append(('int', 0))   # an array's cap before its alloc: never read before the entry block binds it
     prog = ('app', D, ('pair', ('int', 0), tup(init)))
@@ -956,6 +967,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         info['ret_region'] = ret_region['r']
     if globals_init:   # row 557: named only when present, so every other output is unchanged
         info['globals'] = globals_init
+    if framecap and arrays:   # row 593: named only when present, so every other output is unchanged
+        info['framecap'] = [a for a, _ in arrays]
     return prog, info, table
 
 
@@ -983,6 +996,9 @@ def lean_file(prog, info, name):
     body = lean_code(sp[1][3], list(sp[1][2]))
     init = lean_opd(sp[2], sc)
     args = ' '.join('(%s : Int)' % ('ARG_' + n) for t, n in info['params'] if not (cv and ('ARG_' + n) in cv))
+    fr = info.get('framecap')   # row 593: a frame array is a trailing argument unless capvar made it a Γ₀ variable
+    if fr:
+        args = ' '.join(([args] if args else []) + ['(%s : Int)' % ('ARG_' + a) for a in fr if not (cv and ('ARG_' + a) in cv)])
     nn = info.get('assumed_nonnull')   # row 531 Add. 1 (evidence READ-531 Q2): a folded null compare is named where the term is read
     nnl = ('/- ASSUMED NON-NULL by T (C2): ' + ', '.join(nn) + '. A proof about this term must take each as a precondition. -/\n'
            if nn else '')
@@ -998,6 +1014,10 @@ def lean_file(prog, info, name):
     if cv:   # row 564: absent unless --cap-var, so every other output is unchanged
         nnl += ('/- CAP-VAR (row 564): the caps are Γ₀ VARIABLES, not parameters: Γ₀ = [%s] (index 0 first), each `tcap`, owned. Every '
                 'memory op\'s cap operand is a variable (a letE binds it first). -/\n' % ', '.join(g0))
+    if fr:   # row 593: absent unless --frame-cap found an array, so every other output is unchanged
+        nnl += ('/- FRAME-CAP (row 593): the entry-block array(s) %s are slots of the callee\'s frame, so each is a CALLER-PROVIDED '
+                'region (%s): no alloc and no free. A proof about this term takes each region\'s length as the array\'s, and '
+                'assumes nothing of its contents. -/\n' % (', '.join(fr), 'a Γ₀ cap' if cv else 'a trailing argument'))
     gtext = ''
     for g, gty, vals in info.get('globals', []):   # row 557: absent unless a global was entered, so every other output is unchanged
         where_ = ('the Γ₀ variable CAP_%s' % g) if (cv and ('ARG_' + g) in cv) else ('the trailing argument ARG_%s' % g)   # row 564
@@ -1158,7 +1178,8 @@ def main(argv):
     try:
         prog, info, table = translate(open(f).read(), poison='--poison' in argv, layer='--layer' in argv,
                                       nodefault='--no-default' in argv, movechk='--movechk' in argv,
-                                      movechk_join='--movechk-join' in argv, capvar='--cap-var' in argv)
+                                      movechk_join='--movechk-join' in argv, capvar='--cap-var' in argv,
+                                      framecap='--frame-cap' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
@@ -1509,6 +1530,60 @@ def selftest():
                                    {'H': H_, 'R': {0: n_, 1000: 256}})
                         v_ = r[1][-1] if r[0] == 'done' and isinstance(r[1], tuple) else (r[1] if r[0] == 'done' else None)
                         expect(v_ == crc_ref(c_, data), 'A22 crc32_z_V1 capvar join=%s n=%d crc=%#x: %r' % (mj_, n_, c_, r[:2]))
+    # A23 (row 593, PREDICTIONS-T-FRAMECAP FC3): under framecap, sum_copy's layer/no-default/capvar term has no alloc and no free,
+    # its Γ₀ caps are src and buf, and buf's state slot holds a cap at every jump: CAP_buf in the entry tuple, never an int constant.
+    pf, if_, _ = translate(src, layer=True, nodefault=True, capvar=True, framecap=True)
+    kb = [n for _, n in if_['layout']].index('buf')
+    nmem, slots23 = {'alloc': 0, 'free': 0}, []
+
+    def walk23(o):
+        if isinstance(o, tuple):
+            if len(o) == 5 and o[0] == 'letOp' and o[1] in nmem:
+                nmem[o[1]] += 1
+            if len(o) == 3 and o[0] == 'pair' and o[1][0] == 'int' and isinstance(o[2], tuple) and o[2][0] == 'pair':
+                rest = o[2]
+                for _ in range(kb):
+                    rest = rest[2] if isinstance(rest, tuple) and rest[0] == 'pair' else None
+                    if rest is None:
+                        break
+                if rest is not None and rest[0] == 'pair':
+                    slots23.append(rest[1])
+            for x in o:
+                walk23(x)
+        elif isinstance(o, list):
+            for x in o:
+                walk23(x)
+    walk23(pf)
+    expect(nmem == {'alloc': 0, 'free': 0}, 'A23 framecap sum_copy alloc/free letOps: %r' % (nmem,))
+    expect(sorted(if_.get('capvar', [])) == ['ARG_buf', 'ARG_src'], 'A23 framecap sum_copy caps: %r' % (if_.get('capvar'),))
+    expect(('var', 'CAP_buf') in slots23 and not any(s_[0] == 'int' for s_ in slots23) and len(slots23) >= 2,
+           'A23 framecap buf slot at the jumps: %r' % (slots23,))
+    # A23b (FC4): the frame term computes what the alloc term computes, on a frame pre-filled with junk (171), for n in -2..20 and
+    # three data patterns; plant_R1 (n = 16) and plant_R2 (n = 17) still stop at a STORE index fault under the frame.
+    pa = translate(src, layer=True, nodefault=True, capvar=True)[0]
+    for pat in (lambda j: j + 1, lambda j: 255 - j, lambda j: (37 * j + 11) % 256):
+        for n_ in range(-2, 21):
+            Hf = {j: pat(j) for j in range(16)}
+            Hf.update({100 + j: 171 for j in range(16)})
+            rf = interp(pf, {'src': ('cap', 0), 'buf': ('cap', 100), 'n': n_}, {'H': Hf, 'R': {0: 16, 100: 16}})
+            ra = interp(pa, {'src': ('cap', 0), 'n': n_}, {'H': {j: pat(j) for j in range(16)}, 'R': {0: 16}})
+            expect(rf[0] == 'done' and ra[0] == 'done' and rf[1] == ra[1], 'A23b framecap n=%d: %r vs %r' % (n_, rf[:2], ra[:2]))
+    for f_, n_ in (('plant_R1', 16), ('plant_R2', 17)):
+        psrc = open(os.path.join(obj, f_ + '.O0.ll')).read()
+        pp = translate(psrc, layer=True, nodefault=True, capvar=True, framecap=True)[0]
+        Hp = {j: j + 1 for j in range(32)}
+        Hp.update({100 + j: 171 for j in range(16)})
+        rp = interp(pp, {'src': ('cap', 0), 'buf': ('cap', 100), 'n': n_}, {'H': Hp, 'R': {0: 32, 100: 16}})
+        expect(rp[0] == 'stuck' and 'store index fault' in rp[1], 'A23b framecap %s n=%d must fault at a store: %r' % (f_, n_, rp[:2]))
+        pq = translate(psrc, layer=True, nodefault=True, capvar=True)[0]   # its alloc term, the same fault kind
+        rq = interp(pq, {'src': ('cap', 0), 'n': n_}, {'H': {j: j + 1 for j in range(32)}, 'R': {0: 32}})
+        expect(rq[0] == 'stuck' and 'store index fault' in rq[1], 'A23b alloc %s n=%d must fault at a store: %r' % (f_, n_, rq[:2]))
+    # A23c (row 593, added after FC2's first run): framecap touches ARRAYS only. A file with a moving slot ('off') and no array
+    # (adler32_z) translates identically with and without it. Its first cut seeded every non-param slot, 'off' included, with a
+    # cap: t_unchanged.py read 1,440 runs differing where 320 were pinned, and A23/A23b (sum_copy has no moving slot) stayed green.
+    asrc = open(os.path.join(here, '..', 'object-ADLER', 'adler32_z.O0.ll')).read()
+    expect(translate(asrc, layer=True, nodefault=True, capvar=True) == translate(asrc, layer=True, nodefault=True, capvar=True,
+                                                                                framecap=True), 'A23c framecap changed adler32_z (no array)')
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
