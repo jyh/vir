@@ -1,0 +1,68 @@
+# SURVEY — STATUS-vir row 590: the fifth program through the x86 edge
+
+Written 2026-12-02 by the 133rd vir head on local branch `brownfield-layer`, after rows 585, 586 and 588.
+**A SURVEY, not a scored census:** nothing here is a prediction. Its counts are by script: tools/s2b_next_census.py at HEAD (rc 0;
+the control, crc32_z.O0.ll letOp 108 = 90 `.m` + 18 load, is reproduced) and a count of `logs/bf-*.log` with their `saltbuild
+EXIT=` lines. The next row pins predictions for the chosen program's first stage, before its first build, as rows 585–588 did.
+
+## 1. The population: 21 .ll files under object*/
+| class | programs | why |
+|---|---|---|
+| **done** (4) | crc32_z, strlcpy, unescape_packed_fixed (D6), adler32_z | rows 580, 585, 586, 588 |
+| **rejected by T** (5) | unescape, unescape_fixed, plant_R1.O1, plant_R2.O1, sum_copy.O1 | a ptr slot holds `add.ptr` (not a region base); `select` is outside the first subset |
+| **no safety theorem, by design** (5) | unescape_one and unescape_packed (sudo 1.9.5p1, the CVE-2021-3156 loop), unescape_one_m1 (the fix without `from[1] != '\0'`), plant_R1, plant_R2 (planted overflows of sum_copy) | each is a RED: refuted at L2 as a theorem (RefuteUnesc, RefuteUnescD6, Refute/RefuteP) |
+| **census variants, not proof subjects** (3) | adler32_z_V1, adler32_z_V2, adler32_z_V2.nonuw | their sources say so (row 529); no green L2 proof of their own |
+| **candidates** (4) | crc32_z_V1, unescape_one_fixed, unescape_one_m2, sum_copy | below |
+
+## 2. The candidates
+| program | cap-var term (census) | green at L2 already | what it would add through x86 |
+|---|---|---|---|
+| crc32_z_V1 | 108 letOp: 90 `.m`, 18 load | GreenCrc32 (safety), GreenCrc32V (value), over the non-movechk term | the table as a SECOND read region (two caps, strlcpy's shape). Otherwise crc32_z again, block for block |
+| unescape_one_fixed | 36: 26 `.m`, 7 load, 3 store | GreenUnesc1 (safety), GreenUnescV1/V2 (value), over the movechk term | sudo's narrowed fix. D6, already through, is the same loop over k packed arguments, so its new reach is close to none |
+| unescape_one_m2 | 30: 20 `.m`, 7 load, 3 store | GreenUnesc2 (safety under the CALLER's sizing); no value proof | a program safe only by its caller's contract (the room checks removed): the x86 statement would carry that contract as a hypothesis. RefuteUnesc refutes it without the contract |
+| **sum_copy** | 20: 15 `.m`, 2 load, 1 store, **1 alloc, 1 free** | Green (safety + value), GreenStep (by the stepper), GreenP (poison mode: no uninitialised read) | **a local buffer, the commonest C shape, and with it the 12-04 page's open item: §3 item 2's bump allocator** (its 129th-head addendum: "Not covered: the bump allocator"). The plants are its refuted twins, so the square closes on a found bug and its fix |
+
+## 3. The price, by this campaign's measured rates
+- **A memory-free program, once the S2B infrastructure exists** (logs counted): strlcpy bf-255..270, 16 logs (6 EXIT=0);
+  D6 bf-271..280, 10 logs (6 EXIT=0); adler bf-282..298, 17 logs (13 EXIT=0, 11 of them audit-mode: 7 measurements and
+  profiles before the pins). Five stages each, every stage green at its first build in D6 and adler. **So crc32_z_V1,
+  unescape_one_fixed or unescape_one_m2 costs about 10–17 builds**, plus a cap-var port of its green files (cv_port.py; D6's
+  wrapper shape). m2 has no value proof, so its stage 4 would state safety only, or a value stage comes first.
+- **sum_copy needs the allocator first.** The brownfield brief's Addendum 7 priced it, read and never built:
+  - item 2, S2-B alloc and free (a word-level bump pointer, a linear layout, `free` a no-op word, `after_free` the lemma the
+    free case needs), 20–50 builds;
+  - item 3, S3-B (lower the bump op to x86-64 and add its case to the S3 proof), 15–40 builds.
+  - Calibration: item 1 of the same addendum (the typing and annotations, 15–45 builds) came in BELOW its band. Inside crc32's
+    59 logs (bf-196..254, 22 EXIT=0), the program-independent part is the typing probe, chain and typed stage (bf-204..207) and
+    the thin B chain with S3's B variants (bf-246..252): 11 logs. The annotations were T's `--cap-var` mode (row 564), Python with
+    no build. Most of the rest was crc32's own SrcInRange (bf-213..243). That is one data point, so the band is kept, not
+    narrowed.
+  - **Total for sum_copy: about 35–90 builds for the allocator plus 10–17 for its chain**, against 10–17 for any other
+    candidate.
+- The allocator touches no L2 object and no frozen O95 object. S2-B and S3-B are new files in this tree, as rows 568–580 were.
+  The 12-04 page's ask 2 (an L2 change) is "not yet", and this route does not need one.
+
+## 4. Recommendation: sum_copy, allocator first
+- **It is the only candidate that adds reach.** The other three re-run a done template on a near-copy of a done program. A fifth
+  memory-free program measures the same thing a fourth time.
+- **It is O111's whole square on one function.** The plants are found at L2 (refuted as theorems; their ASan faults matched by
+  T's faults of the same access kind, row 480), and the fix (sum_copy) would be carried to x86. That is "a bug found, a fix
+  propagated, the fix proved down to the binary's semantics".
+- **It closes the 12-04 page's one open half of §3 item 2**, by the route its Addendum 7 priced, with no L2 change.
+- **Order:**
+  1. a pinned design of S2-B alloc/free (the bump's state, the layout equation, which S2 lemmas change), read against S2's
+     proof before any Lean;
+  2. the S2-B alloc/free proofs;
+  3. S3-B's bump case;
+  4. sum_copy's chain, stages 0a–4 by the template.
+  Each step is pinned before its first build. Each runs at P2, beside O95 and never ahead (the 12-04 page's ask 1 default).
+- **If the 12-04 sitting holds the allocator, the alternative is unescape_one_m2**: the cheapest candidate that adds a statement
+  shape (a caller's contract as an x86 hypothesis), at about 10–17 builds plus a value stage.
+
+## Limits
+- §3's per-program counts are logs in a range, not a per-stage audit. Two ranges include measurement builds that a later program
+  may not need.
+- Addendum 7's allocator band is an estimate written before any of S2B existed. Its "what would show it wrong" clauses (an S2
+  lemma that needs cap-free atoms by another route; S3 needing more than one instruction case; a T term that allocates inside a
+  loop) are not yet checked against the S2B files as built. That check is step 1's first act.
+- The census reads T's output, not the Lean side. sum_copy's cap-var TL file is not generated yet.
