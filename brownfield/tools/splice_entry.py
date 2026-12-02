@@ -23,7 +23,7 @@ def main(argv):
         print('splice_entry: REFUSED, %r occurs %d times' % (code, e.count(code)), file=sys.stderr)
         return 2
     e = e.replace(code, '(.app %s' % fat)
-    e = re.sub(r'(\(\.letOp \(\.m \(\.ofInt \.w64\)\) \[[^\]]*\]) ', r'\1 tunit ', e)
+    e = re.sub(r'(\(\.letOp \(\.m \(\.ofInt \.w(?:8|16|32|64)\)\) \[[^\]]*\]) ', r'\1 tunit ', e)
     for k, v in ren.items():
         e = re.sub(r'\bARG_%s\b' % re.escape(k), v, e)
     if 'ARG_' in e:

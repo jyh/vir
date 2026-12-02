@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """block_map.py — T's term, block by block, read from T's own AST (STATUS-vir row 586 stage 3; RESULTS-SUDO-D6-SRC).
 
-usage: python3 -I tools/block_map.py FILE.ll [--layer] [--no-default] [--movechk] [--movechk-join] [--cap-var] [--all-ops]
+usage: python3 -I tools/block_map.py FILE.ll [--layer] [--no-default] [--movechk] [--movechk-join] [--cap-var] [--frame-cap] [--all-ops]
        (any cwd; T is tools/llvm2s1.py beside this file)
 
 Prints the entry's jump, then for every dispatcher block: its memory ops (load / store with their operands), its `ite` conditions
@@ -88,7 +88,7 @@ def main(argv):
     spec.loader.exec_module(T)
     prog, info, _ = T.translate(open(argv[1]).read(), layer='--layer' in argv, nodefault='--no-default' in argv,
                                 movechk='--movechk' in argv, movechk_join='--movechk-join' in argv,
-                                capvar='--cap-var' in argv)
+                                capvar='--cap-var' in argv, framecap='--frame-cap' in argv)
     print('labels:', list(enumerate(info['labels'])))
     print('layout:', [n for _, n in info['layout']])
     entry = prog
