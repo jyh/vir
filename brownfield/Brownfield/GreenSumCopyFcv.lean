@@ -27,6 +27,20 @@ theorem app_fix_ruleF {P : Assn} {a v : Atom₂} {Q : Atom₂ → Assn} (hv : At
   pure_step_rule (.appFix (τ₁ := tunit) (τ₂ := tunit) (e := DlF) rfl hv)
     (det_app (.appFix (τ₁ := tunit) (τ₂ := tunit) (e := DlF) rfl hv)) h
 
+/-- The initial state after the ofInt entry: tag 0, n, three zeros, src, the frame, and the tail. -/
+def st0F (n p pb : Int) : Atom₂ :=
+  .pair (.const (.int 0)) (.pair (b32 n) (.pair (b32 0) (.pair (b32 0) (.pair (b32 0)
+    (.pair (.const (.cap p)) (.pair (.const (.cap pb)) (.const (.int 0))))))))
+
+/-- F3 (bf-309): the dispatcher's state atoms are closed (constants only), so a substitution leaves them alone. Without
+  these, `simp only [Atom.subst]` cannot see through the folded `stL`/`st0F`, every step wraps the state in one more
+  `Atom.subst` (17 in block 4), and the jump's `rfl` timed out at 8M, with v explicit or inferred. -/
+theorem stL_subst (k n0 m s i p pb : Int) (j : Nat) (v : Atom₂) : (stL k n0 m s i p pb).subst j v = stL k n0 m s i p pb :=
+  Atom.subst_wfB (stL k n0 m s i p pb) (n := 0) v rfl (Nat.zero_le j)
+
+theorem st0F_subst (n p pb : Int) (j : Nat) (v : Atom₂) : (st0F n p pb).subst j v = st0F n p pb :=
+  Atom.subst_wfB (st0F n p pb) (n := 0) v rfl (Nat.zero_le j)
+
 /-- The post: the answer as a `bits 32`, src unchanged, and the frame holding some bytes. -/
 def PostF (p pb : Int) (L : Nat) (f : Int → Int) (m : Int) : Atom₂ → Assn :=
   fun v σ => v = b32 (sumTo f p m) ∧ (RegionAt p L f ∗ (fun σ' => ∃ g, RegionAt pb 16 g σ')) σ
@@ -44,18 +58,18 @@ theorem loopF_exit (p pb n0 m s i : Int) (L : Nat) (f : Int → Int) (g : Int �
     (hsv : s = sumTo f p m) :
     Triple (RegionAt p L f ∗ RegionAt pb 16 g) ((DlF.subst 0 (stL 3 n0 m s i p pb)).subst 0 FatF) (PostF p pb L f m) := by
   simp only [DlF, tl_sum_copy_fcv_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
-    Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
   refine ite_false_rule rfl (by decide) ?_
   refine ite_false_rule rfl (by decide) ?_
   refine ite_false_rule rfl (by decide) ?_
   refine ite_true_rule rfl (by decide) ?_
   refine mopR (vs := [b32 i, b32 m]) (c := .bool (decide (i < m))) rfl
     (by rw [b32, b32, constsOf_two, Option.bind_some]; exact cmp_slt32 hi1 hi2 hm1 hm2) ?_
-  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
   refine ite_false_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hge]) ?_
   refine app_fix_ruleF (v := stL 6 n0 m s i p pb) rfl ?_
   simp only [DlF, tl_sum_copy_fcv_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
-    Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
   refine ite_false_rule rfl (by decide) ?_
   refine ite_false_rule rfl (by decide) ?_
   refine ite_false_rule rfl (by decide) ?_
@@ -86,18 +100,18 @@ theorem loopF (p pb n0 m : Int) (L : Nat) (f : Int → Int) (hmL : m ≤ L) (hm0
     have hlt : i < m := by omega
     have hfi := hf (p + (0 + i))
     simp only [DlF, tl_sum_copy_fcv_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
-      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine ite_false_rule rfl (by decide) ?_
     refine ite_false_rule rfl (by decide) ?_
     refine ite_false_rule rfl (by decide) ?_
     refine ite_true_rule rfl (by decide) ?_
     refine mopR (vs := [b32 i, b32 m]) (c := .bool (decide (i < m))) rfl
       (by rw [b32, b32, constsOf_two, Option.bind_some]; exact cmp_slt32 (by omega) (by omega) (by omega) (by omega)) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine ite_true_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hlt]) ?_
     refine app_fix_ruleF (v := stL 4 n0 m s i p pb) rfl ?_
     simp only [DlF, tl_sum_copy_fcv_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
-      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine ite_false_rule rfl (by decide) ?_
     refine ite_false_rule rfl (by decide) ?_
     refine ite_false_rule rfl (by decide) ?_
@@ -107,56 +121,56 @@ theorem loopF (p pb n0 m : Int) (L : Nat) (f : Int → Int) (hmL : m ≤ L) (hm0
     -- Each memory op is preceded by T's cap-var `letE (ret cap)`: one letRet_rule step (difference (3)).
     refine mopR (vs := [b32 i]) (c := .bits .w64 (BitVec.ofInt 64 i)) rfl
       (by rw [b32, constsOf_one, Option.bind_some]; exact sext32_64 (by omega) (by omega)) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine mopR (vs := [.const (.bits .w64 (BitVec.ofInt 64 i))]) (c := .int i) rfl
       (by rw [constsOf_one, Option.bind_some]; exact toIntS64 (by omega) (by omega)) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine letRet_rule rfl ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine ldL (j := 0 + i) rfl ⟨by omega, by omega⟩ ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine mopR (vs := [.const (.int (f (p + (0 + i))))]) (c := .bits .w8 (BitVec.ofInt 8 (f (p + (0 + i))))) rfl
       (by rw [constsOf_one, Option.bind_some]; exact ofIntW .w8 _) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine mopR (vs := [b32 i]) (c := .bits .w64 (BitVec.ofInt 64 i)) rfl
       (by rw [b32, constsOf_one, Option.bind_some]; exact sext32_64 (by omega) (by omega)) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine mopR (vs := [.const (.bits .w64 (BitVec.ofInt 64 i))]) (c := .int i) rfl
       (by rw [constsOf_one, Option.bind_some]; exact toIntS64 (by omega) (by omega)) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine mopR (vs := [.const (.bits .w8 (BitVec.ofInt 8 (f (p + (0 + i)))))]) (c := .int (f (p + (0 + i)))) rfl
       (by rw [constsOf_one, Option.bind_some]; exact toIntU8 hfi.1 hfi.2) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine letRet_rule rfl ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine stR (j := 0 + i) (w := f (p + (0 + i))) rfl ⟨by omega, by omega⟩ ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine mopR (vs := [b32 i]) (c := .bits .w64 (BitVec.ofInt 64 i)) rfl
       (by rw [b32, constsOf_one, Option.bind_some]; exact sext32_64 (by omega) (by omega)) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine mopR (vs := [.const (.bits .w64 (BitVec.ofInt 64 i))]) (c := .int i) rfl
       (by rw [constsOf_one, Option.bind_some]; exact toIntS64 (by omega) (by omega)) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine letRet_rule rfl ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine ldR (j := 0 + i) rfl ⟨by omega, by omega⟩ ?_
     simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff,
-      Function.update_self, FatF_subst]
+      Function.update_self, FatF_subst, stL_subst, st0F_subst]
     refine mopR (vs := [.const (.int (f (p + (0 + i))))]) (c := .bits .w8 (BitVec.ofInt 8 (f (p + (0 + i))))) rfl
       (by rw [constsOf_one, Option.bind_some]; exact ofIntW .w8 _) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine mopR (vs := [.const (.bits .w8 (BitVec.ofInt 8 (f (p + (0 + i)))))])
       (c := .bits .w32 (BitVec.ofInt 32 (f (p + (0 + i))))) rfl
       (by rw [constsOf_one, Option.bind_some]; exact zext8_32 hfi.1 hfi.2) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine mopR (vs := [b32 s, .const (.bits .w32 (BitVec.ofInt 32 (f (p + (0 + i)))))])
       (c := .bits .w32 (BitVec.ofInt 32 (s + f (p + (0 + i))))) rfl
       (by rw [b32, constsOf_two, Option.bind_some]
           exact addNsw32 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine app_fix_ruleF (v := stL 5 n0 m (s + f (p + (0 + i))) i p pb) rfl ?_
     simp only [DlF, tl_sum_copy_fcv_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
-      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine ite_false_rule rfl (by decide) ?_
     refine ite_false_rule rfl (by decide) ?_
     refine ite_false_rule rfl (by decide) ?_
@@ -167,7 +181,7 @@ theorem loopF (p pb n0 m : Int) (L : Nat) (f : Int → Int) (hmL : m ≤ L) (hm0
     refine mopR (vs := [b32 i, .const (.bits .w32 (BitVec.ofNat Width.w32.n 1))]) (c := .bits .w32 (BitVec.ofInt 32 (i + 1))) rfl
       (by rw [b32, constsOf_two, Option.bind_some]
           exact addNsw32 (b := 1) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)) ?_
-    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine app_fix_ruleF (v := stL 3 n0 m (s + f (p + (0 + i))) (i + 1) p pb) rfl ?_
     have hs' : s + f (p + (0 + i)) = sumTo f p (i + 1) := by rw [sumTo_succ f p i hi0, hs, Int.zero_add]
     exact ih (i + 1) (s + f (p + (0 + i))) (Function.update g (pb + (0 + i)) (f (p + (0 + i)))) (by omega) (by omega)
@@ -194,11 +208,6 @@ set_option maxRecDepth 200000 in
 theorem eSf'_eq (pb p n : Int) : eSf' pb p n =
     .letOp (.m (.ofInt .w32)) [(.const (.int n))] tunit (.app FatF (.pair (.const (.int 0)) (.pair (.var 0) (.pair (.const (.bits .w32 (BitVec.ofNat Width.w32.n 0))) (.pair (.const (.bits .w32 (BitVec.ofNat Width.w32.n 0))) (.pair (.const (.bits .w32 (BitVec.ofNat Width.w32.n 0))) (.pair (.const (.cap p)) (.pair (.const (.cap pb)) (.const (.int 0)))))))))) := rfl
 
-/-- The initial state after the ofInt entry: tag 0, n, three zeros, src, the frame, and the tail. -/
-def st0F (n p pb : Int) : Atom₂ :=
-  .pair (.const (.int 0)) (.pair (b32 n) (.pair (b32 0) (.pair (b32 0) (.pair (b32 0)
-    (.pair (.const (.cap p)) (.pair (.const (.cap pb)) (.const (.int 0))))))))
-
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 20000 in
 /-- **sum_copy over its frame (BF5 with the frame a caller region):** for every frame contents g, the closed frame-cap term is
@@ -211,25 +220,25 @@ theorem greenF (p pb n : Int) (L : Nat) (f g : Int → Int) (hn1 : -2147483648 �
   refine mopR (vs := [.const (.int n)]) (c := .bits .w32 (BitVec.ofInt 32 n)) rfl
     (by rw [constsOf_one, Option.bind_some]; exact ofIntW .w32 n) ?_
   simp only [Tm.subst, Atom.subst, Atom.substL, FatF_subst, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
-    Nat.reduceEqDiff]
+    Nat.reduceEqDiff, stL_subst, st0F_subst]
   refine app_fix_ruleF (v := st0F n p pb) rfl ?_
   simp only [DlF, tl_sum_copy_fcv_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
-    Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+    Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
   refine ite_true_rule rfl (by decide) ?_
   -- entry: c := 16 < n; if c then tag 1 (m := 16) else tag 2 (m := n). No alloc: the frame pb is already in the state.
   refine mopR (vs := [b32 16, b32 n]) (c := .bool (decide (16 < n))) rfl
     (by rw [b32, b32, constsOf_two, Option.bind_some]; exact cmp_slt32 (by omega) (by omega) hn1 hn2) ?_
-  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
   by_cases hn : 16 < n
   · refine ite_true_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hn]) ?_
     refine app_fix_ruleF (v := stL 1 n n 0 0 p pb) rfl ?_
     simp only [DlF, tl_sum_copy_fcv_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
-      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine ite_false_rule rfl (by decide) ?_
     refine ite_true_rule rfl (by decide) ?_
     refine app_fix_ruleF (v := stL 2 n 16 0 0 p pb) rfl ?_
     simp only [DlF, tl_sum_copy_fcv_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
-      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine ite_false_rule rfl (by decide) ?_
     refine ite_false_rule rfl (by decide) ?_
     refine ite_true_rule rfl (by decide) ?_
@@ -240,7 +249,7 @@ theorem greenF (p pb n : Int) (L : Nat) (f g : Int → Int) (hn1 : -2147483648 �
   · refine ite_false_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hn]) ?_
     refine app_fix_ruleF (v := stL 2 n n 0 0 p pb) rfl ?_
     simp only [DlF, tl_sum_copy_fcv_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
-      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst]
+      Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine ite_false_rule rfl (by decide) ?_
     refine ite_false_rule rfl (by decide) ?_
     refine ite_true_rule rfl (by decide) ?_
