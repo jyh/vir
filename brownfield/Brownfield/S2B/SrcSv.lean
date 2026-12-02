@@ -88,14 +88,11 @@ theorem y8R (ds : BitVec 64) (hdsB : ds.toNat ≤ 2 ^ 60) :
   · vrunRS FatSv_subst
     exact jR (y15R R d s Ls hs hLs _ _ _ _ _ h1 h2 _ (by assumption)) rfl rfl
 
-/-- The copy loop at while.cond (block 2), by induction on nleft: o + nleft = dsize, nleft ≥ 1, 0 ≤ o ≤ Ls. One trip (blocks 2,
-  3, 5) per step; block 3's src load succeeds only below Ls; the break (3 → 4 → 7) and the count's end (2 → 6 → 7) reach 8. -/
-theorem s2R (ds : BitVec 64) (hdsB : ds.toNat ≤ 2 ^ 60) :
-    ∀ (k : Nat) (nl : BitVec 64) (o : Int), k + 1 = nl.toNat → o + nl.toNat = ds.toNat → 0 ≤ o → o ≤ Ls →
+/-- The copy loop's LAST trip (nleft = 1): blocks 2 → 6 → 7, the count's end, to block 8. Its own declaration (one trip per
+  declaration: the heartbeat budget is per declaration; bf-262/263/264). -/
+theorem s2R0 (ds : BitVec 64) (hdsB : ds.toNat ≤ 2 ^ 60) :
+    ∀ (nl : BitVec 64) (o : Int), 0 + 1 = nl.toNat → o + nl.toNat = ds.toNat → 0 ≤ o → o ≤ Ls →
       SRSv R d s 2 ds ds nl 0 o o := by
-  intro k
-  induction k with
-  | zero =>
     intro nl o hk hinv ho hoL σ hσ
     refine goR 2 rfl rfl rfl ?_; vrunRS FatSv_subst
     refine goR 6 rfl rfl rfl ?_; vrunRS FatSv_subst
@@ -106,6 +103,15 @@ theorem s2R (ds : BitVec 64) (hdsB : ds.toNat ≤ 2 ^ 60) :
     · show (nl + 18446744073709551615#64).toNat = 0
       rw [toNat_dec64 nl (by omega)]; omega
     · omega
+
+/-- The copy loop at while.cond (block 2), by induction on nleft: o + nleft = dsize, nleft ≥ 1, 0 ≤ o ≤ Ls. One trip (blocks 2,
+  3, 5) per step; block 3's src load succeeds only below Ls; the break (3 → 4 → 7) reaches 8, and the last trip is s2R0. -/
+theorem s2R (ds : BitVec 64) (hdsB : ds.toNat ≤ 2 ^ 60) :
+    ∀ (k : Nat) (nl : BitVec 64) (o : Int), k + 1 = nl.toNat → o + nl.toNat = ds.toNat → 0 ≤ o → o ≤ Ls →
+      SRSv R d s 2 ds ds nl 0 o o := by
+  intro k
+  induction k with
+  | zero => exact s2R0 R d s Ls hs hLs ds hdsB
   | succ k ih =>
     intro nl o hk hinv ho hoL σ hσ
     refine goR 2 rfl rfl rfl ?_; vrunRS FatSv_subst
@@ -153,6 +159,7 @@ end Brownfield.SRCS
 #print axioms Brownfield.SRCS.y15R
 #print axioms Brownfield.SRCS.y12R
 #print axioms Brownfield.SRCS.y8R
+#print axioms Brownfield.SRCS.s2R0
 #print axioms Brownfield.SRCS.s2R
 #print axioms Brownfield.SRCS.s0R
 #print axioms Brownfield.SRCS.strlcpy_cv_srcInRange

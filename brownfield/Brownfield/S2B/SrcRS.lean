@@ -105,24 +105,27 @@ syntax "vrunRS " ident : tactic
 macro_rules
   | `(tactic| vrunRS $h) => `(tactic| ((try vnorm $h); repeat (any_goals (vstepRS; try vnorm $h))))
 
-/-- The BRANCHING stepper, for a block whose only `ite`s test LOADED data: vstepRS without the two rules that try to decide a
-    branch, so every `ite` is split by `srcR_iteB`. bf-262 and bf-263 both died at block 3's ite with a `simp` past 200,000
-    heartbeats, a runtime exception `first` does not catch. The cause (CORRECTED at bf-263; the bf-262 commit message names the
-    deciding simp, which was wrong) is `hinr`'s simp on the condition's Bool payload, so the condition is now checked by
-    `inR_of_noPrim rfl` first, in both steppers. This stepper is kept for a block whose only ites test loaded data. -/
+/-- The stepper for a block that branches on LOADED data: an ite whose condition is a CONSTANT (a `.m (.cmp …)` result on a loaded
+    byte, after substitution) is SPLIT by `srcR_iteB` without any attempt to decide it; an ite whose condition is a `.prim` (T's
+    movechk guard `o' + 1 == 0`, decidable from context facts) is still DECIDED. The order of the alternatives does it: the
+    `srcR_iteB (inR_of_noPrim rfl)` rule comes before the deciding rules, and `inR_of_noPrim rfl` fails on a `.prim`.
+    History: bf-262, bf-263 and bf-264 all died at block 3 with a simp past 200,000 heartbeats (a runtime exception `first` does
+    not catch). Two single-step diagnoses (the deciding simp; hinr on the condition) each missed. bf-263/264's version of this
+    stepper also split block 3's decidable GUARD, walking an infeasible arm. This version decides that guard. -/
 macro "vstepRSB" : tactic => `(tactic| first
   | refine srcR_letRet rfl (inR_of_noPrim rfl) ?_
   | refine srcR_letRet rfl (by hinr [Atom.InR₂]) ?_
   | refine srcR_mop rfl rfl (inRL_of_noPrim rfl) ?_
   | refine srcR_mop rfl rfl (by hinr [Atom.InR₂]) ?_
+  | refine srcR_iteB (inR_of_noPrim rfl) ?_ ?_
+  | (refine srcR_ite_true rfl ?_ (by hinr [Atom.InR₂]) ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
+  | (refine srcR_ite_false rfl ?_ (by hinr [Atom.InR₂]) ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
   | refine srcR_ldR (by assumption) (by assumption) rfl (inRL_of_noPrim rfl) (fun _ _ _ => ?_)
   | refine srcR_ldR (by assumption) (by assumption) rfl (by hinr [Atom.InR₂]) (fun _ _ _ => ?_)
   | refine srcR_ld rfl (inRL_of_noPrim rfl) (fun _ => ?_)
   | refine srcR_ld rfl (by hinr [Atom.InR₂]) (fun _ => ?_)
   | refine srcR_stR (by assumption) rfl (inRL_of_noPrim rfl) (fun _ _ => ?_)
   | refine srcR_stR (by assumption) rfl (by hinr [Atom.InR₂]) (fun _ _ => ?_)
-  | refine srcR_iteB (inR_of_noPrim rfl) ?_ ?_
-  | refine srcR_iteB (by hinr [Atom.InR₂]) ?_ ?_
   | fail "vstepRSB: no in-block rule applies")
 
 syntax "vrunRSB " ident : tactic
