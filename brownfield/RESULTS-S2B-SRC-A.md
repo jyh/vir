@@ -16,7 +16,7 @@ SrcTyped imports SrcCv, which imports SrcR.
 | SA2 | Beyond the renames, s4 is a new lemma and block 4 is CUT (s4 + s4b, with `substSeq` and the generated `b4tail`), and s9's ret line changed. That is well over 8 lines. | **FALSE** |
 | SA3 | Every `HeadInR` side goal in s0–s9 closes inside the stepper, `goR` or `jR` (by `hinr`), EXCEPT two. In s4's cut, the two crc words that cross are taken by explicit `srcR_mopB` steps, whose prim-free heads are closed by the term `inRL_of_noPrim rfl` written in s4. The arithmetic is two facts, as predicted: the offset bound (omega from `0 ≤ o`, `o + la = len`, `len ≤ B`, `B ≤ 2⁶⁰`) and the table index. But the table index is closed by "every 64-bit `toInt` is in range" (`inR_toIntW`, via `inR_zadd_toInt`), NOT by `and255`. | **PART FALSE** (2 hand-closed heads; the index fact differs) |
 | SA4 | `crc32_cv_srcInRange` is GREEN on the three axioms (bf-241). But that is at SrcCv's **15th** build (first: bf-213) against ≤ 6, and the stage took 15 builds plus 12 probes against ≤ 10. | **FALSE** (builds); the theorem HOLDS |
-| SA5 | Pinned below, after the green and before its run. | **PINNED** |
+| SA5 | Run as bf-242, after the pin (68ea9a0): `saltbuild EXIT=1`, with 11 error lines in the `file:L:C: error` order (0 in the other). They fall on exactly lines **112** ×3, **96** ×4, **97** ×2 and **78** ×2, each one `simp made no progress` and, on the two jump lines, `could not synthesize default value for parameter 'hA'` beside it. Lines 97 and 78 are equal; no other line errors. That is every clause of the pin. | **HOLDS** |
 
 ## What was learned (each from a log; bf-233 … bf-240 are attempts/ probes)
 - **The quadratic cost was a tactic that never fired.**
