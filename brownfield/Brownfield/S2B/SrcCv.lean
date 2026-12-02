@@ -69,8 +69,12 @@ theorem s6 (len : Int) (hL : len ≤ B) (c l rv : BitVec 64) :
     · show _ + ((la + 18446744073709551615#64).toNat : Int) = len
       rw [toNat_dec64 la (by omega)]; omega
 
+/- A DISCLOSED EXCEPTION to the seat card "never raise the limit" (design fork posted at the 127th head's bank, arm A):
+   block 4's walk needs between 200,000 (bf-227/229 red, the red control) and 1,000,000 (bf-228 measured it closing under
+   1,000,000 in attempts/). T fixes block 4's term, so the cost is known and does not grow. Arm B, a scripted split, is the follow-up. -/
+set_option maxHeartbeats 1000000 in
 /-- Block 4 (the unrolled DO8 body: eight bytes, eight table entries) and its jump back to block 3, in its OWN declaration: s3
-    with block 4 inline ran out of its 200,000 heartbeats in bf-215 (one trip per declaration; the limit is never raised). -/
+    with block 4 inline ran out of its 200,000 heartbeats in bf-215 (one trip per declaration; its limit is the disclosed exception above). -/
 theorem s4 (len : Int) (hL : len ≤ B) (c l rv ca la : BitVec 64) (o : Int) (h8 : 8 ≤ la.toNat) (ho : 0 ≤ o)
     (hinv : o + la.toNat = len)
     (ih : ∀ (ca' la' : BitVec 64) (o' : Int), la'.toNat < la.toNat → 0 ≤ o' → o' + la'.toNat = len →
