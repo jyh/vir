@@ -216,10 +216,21 @@ theorem inRL_of_noPrim : ∀ {as : List Atom₂}, noPrimL as = true → Atom.InR
     TWO PHASES (bf-219's profile): a `simp only` over the predicate's structure first turns every `.const` into `True` WITHOUT
     rewriting its payload. A full simp over a state carrying DO8's eight-round crc payload ran past simp's step limit. Only the
     prim atoms left (small int adds) reach the full simp. -/
+theorem inR_pair {a b : Atom₂} (ha : Atom.InR₂ a) (hb : Atom.InR₂ b) : Atom.InR₂ (.pair a b) :=
+  (And.intro ha hb : Atom.InR₂ a ∧ Atom.InR₂ b)
+theorem inR_fst {a : Atom₂} (h : Atom.InR₂ a) : Atom.InR₂ (.fst a) := h
+theorem inR_snd {a : Atom₂} (h : Atom.InR₂ a) : Atom.InR₂ (.snd a) := h
+theorem inRL_cons {a : Atom₂} {as : List Atom₂} (h : Atom.InR₂ a) (hs : Atom.InRL₂ as) : Atom.InRL₂ (a :: as) :=
+  (And.intro h hs : Atom.InR₂ a ∧ Atom.InRL₂ as)
+
+/-- bf-223's profile: the jump's state still reached simp with its crc payload. The structure is split by LEMMAS first (pairs,
+    projections, list cells), a payload-free piece closes by `noPrim`'s `rfl`, and simp sees only the prim atoms left. -/
 macro "hinr" "[" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| first
   | exact inRL_of_noPrim rfl
   | exact inR_of_noPrim rfl
-  | ((simp only [Tm.HeadInR, Atom.InR₂, Atom.InRL₂,
+  | (repeat' (first | exact inR_of_noPrim rfl | exact inRL_of_noPrim rfl | refine inR_pair ?_ ?_ | refine inR_fst ?_
+      | refine inR_snd ?_ | refine inRL_cons ?_ ?_)
+     all_goals ((simp only [Tm.HeadInR, Atom.InR₂, Atom.InRL₂,
   Atom.subst, Atom.substL, true_and, and_true, and_self, $hs,*]) <;> (simp (disch := omega) [Tm.HeadInR, Atom.InR₂,
   Atom.InRL₂, Atom.inR₂, Atom.eval, Atom.evalL, VIRL1.constsOf, S₂, pInterp, Const.toL1, L1.Prim.interp, Const.ofL1, Atom.subst,
   Atom.substL, inRange_of, inR_toIntW, $hs,*])))
