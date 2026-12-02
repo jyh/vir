@@ -100,6 +100,27 @@ syntax "vrunRS " ident : tactic
 macro_rules
   | `(tactic| vrunRS $h) => `(tactic| ((try vnorm $h); repeat (any_goals (vstepRS; try vnorm $h))))
 
+/-- The BRANCHING stepper, for a block whose only `ite`s test LOADED data: vstepRS without the two rules that try to decide a
+    branch, so every `ite` is split by `srcR_iteB`. bf-262: deciding `signExtend 32 (ofInt 8 n) = 0` on a symbolic loaded n ran
+    `simp` past 200,000 heartbeats, and a heartbeat timeout is not caught by `first`, so vstepRS never reached srcR_iteB. -/
+macro "vstepRSB" : tactic => `(tactic| first
+  | refine srcR_letRet rfl (inR_of_noPrim rfl) ?_
+  | refine srcR_letRet rfl (by hinr [Atom.InR₂]) ?_
+  | refine srcR_mop rfl rfl (inRL_of_noPrim rfl) ?_
+  | refine srcR_mop rfl rfl (by hinr [Atom.InR₂]) ?_
+  | refine srcR_ldR (by assumption) (by assumption) rfl (inRL_of_noPrim rfl) (fun _ _ _ => ?_)
+  | refine srcR_ldR (by assumption) (by assumption) rfl (by hinr [Atom.InR₂]) (fun _ _ _ => ?_)
+  | refine srcR_ld rfl (inRL_of_noPrim rfl) (fun _ => ?_)
+  | refine srcR_ld rfl (by hinr [Atom.InR₂]) (fun _ => ?_)
+  | refine srcR_stR (by assumption) rfl (inRL_of_noPrim rfl) (fun _ _ => ?_)
+  | refine srcR_stR (by assumption) rfl (by hinr [Atom.InR₂]) (fun _ _ => ?_)
+  | refine srcR_iteB (by hinr [Atom.InR₂]) ?_ ?_
+  | fail "vstepRSB: no in-block rule applies")
+
+syntax "vrunRSB " ident : tactic
+macro_rules
+  | `(tactic| vrunRSB $h) => `(tactic| ((try vnorm $h); repeat (any_goals (vstepRSB; try vnorm $h))))
+
 end Brownfield.SRS
 
 #print axioms Brownfield.SRS.load_bound

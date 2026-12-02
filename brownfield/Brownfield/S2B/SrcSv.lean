@@ -109,7 +109,7 @@ theorem s2R (ds : BitVec 64) (hdsB : ds.toNat ≤ 2 ^ 60) :
   | succ k ih =>
     intro nl o hk hinv ho hoL σ hσ
     refine goR 2 rfl rfl rfl ?_; vrunRS FatSv_subst
-    refine goR 3 rfl rfl rfl ?_; vrunRS FatSv_subst
+    refine goR 3 rfl rfl rfl ?_; vrunRSB FatSv_subst
     · refine goR 4 rfl rfl rfl ?_; vrunRS FatSv_subst
       refine goR 7 rfl rfl rfl ?_; vrunRS FatSv_subst
       refine jR (y8R R d s Ls hs hLs ds hdsB _ _ ?_ _ (by assumption)) rfl rfl
