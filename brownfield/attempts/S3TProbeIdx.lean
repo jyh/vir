@@ -52,11 +52,13 @@ def iClosure (env : Environment) (cs : Array Name) : NameSet := Id.run do
     match env.getModuleIdx? m with
     | some j => idx := idx ++ env.header.moduleData[j.toNat]!.constNames
     | none => throwError "no idx for {m}"
+  -- bf-251 died here: VIRC.NoOvf and VIRC.NoOvfSrc are NOT in this environment (S3.Proved's closure reaches Sim2, S2 and Compose
+  -- only), and this line threw on the first absent one. Absent modules are now named and skipped.
   let mut virc := #[]
   for m in iVirc do
     match env.getModuleIdx? m with
     | some j => virc := virc ++ env.header.moduleData[j.toNat]!.constNames
-    | none => throwError "no idx for {m}"
+    | none => IO.println s!"IDXABSENT {m}"
   let dPos := iClosure env pos
   let dIdx := iClosure env idx
   let dVirc := iClosure env virc
