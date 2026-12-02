@@ -43,7 +43,7 @@ include hB
 
 theorem s9 (c l rv ca la : BitVec 64) (o : Int) : SRCv b t B σ 9 c l rv ca la o := by
   unfold SRCv; refine goRR rfl rfl ?_; vnorm FatCv_subst
-  exact srcR_ret (by hinr [Atom.InR₂])
+  exact srcR_ret (by hinr [raiseA, FatCv_subst])
 
 theorem s8 (c l rv ca la : BitVec 64) (o : Int) : SRCv b t B σ 8 c l rv ca la o := by
   unfold SRCv; refine goR 8 rfl rfl rfl ?_; vrunR FatCv_subst
@@ -69,6 +69,20 @@ theorem s6 (len : Int) (hL : len ≤ B) (c l rv : BitVec 64) :
     · show _ + ((la + 18446744073709551615#64).toNat : Int) = len
       rw [toNat_dec64 la (by omega)]; omega
 
+/-- Block 4 (the unrolled DO8 body: eight bytes, eight table entries) and its jump back to block 3, in its OWN declaration: s3
+    with block 4 inline ran out of its 200,000 heartbeats in bf-215 (one trip per declaration; the limit is never raised). -/
+theorem s4 (len : Int) (hL : len ≤ B) (c l rv ca la : BitVec 64) (o : Int) (h8 : 8 ≤ la.toNat) (ho : 0 ≤ o)
+    (hinv : o + la.toNat = len)
+    (ih : ∀ (ca' la' : BitVec 64) (o' : Int), la'.toNat < la.toNat → 0 ≤ o' → o' + la'.toNat = len →
+      SRCv b t B σ 3 c l rv ca' la' o') :
+    SRCv b t B σ 4 c l rv ca la o := by
+  unfold SRCv; refine goR 4 rfl rfl rfl ?_; vrunR FatCv_subst
+  refine jR (ih _ _ _ ?_ (by omega) ?_) rfl rfl
+  · show (la - 8#64).toNat < la.toNat
+    rw [toNat_sub64 la 8 (by omega) h8]; omega
+  · show _ + ((la - 8#64).toNat : Int) = len
+    rw [toNat_sub64 la 8 (by omega) h8]; omega
+
 /-- The unrolled `while (len >= 8)` (blocks 3, 4; exit 5 → 6): o + la = len0. -/
 theorem s3 (len : Int) (hL : len ≤ B) (c l rv : BitVec 64) :
     ∀ (k : Nat) (ca la : BitVec 64) (o : Int), k = la.toNat → 0 ≤ o → o + la.toNat = len →
@@ -80,12 +94,8 @@ theorem s3 (len : Int) (hL : len ≤ B) (c l rv : BitVec 64) :
     unfold SRCv; refine goR 3 rfl rfl rfl ?_
     by_cases h8 : 8 ≤ la.toNat
     · vrunR FatCv_subst
-      refine goR 4 rfl rfl rfl ?_; vrunR FatCv_subst
-      refine jR (ih _ ?_ _ _ _ rfl (by omega) ?_) rfl rfl
-      · show (la - 8#64).toNat < k
-        rw [toNat_sub64 la 8 (by omega) h8]; omega
-      · show _ + ((la - 8#64).toNat : Int) = len
-        rw [toNat_sub64 la 8 (by omega) h8]; omega
+      refine jR (s4 b t B σ hB len hL c l rv ca la o h8 ho hinv
+        (fun ca' la' o' hlt ho' hinv' => ih la'.toNat (by omega) ca' la' o' rfl ho' hinv')) rfl rfl
     · vrunR FatCv_subst
       refine goR 5 rfl rfl rfl ?_; vrunR FatCv_subst
       exact jR (s6 b t B σ hB len hL _ _ _ _ _ _ _ rfl (by omega) (by omega)) rfl rfl
@@ -109,6 +119,7 @@ theorem crc32_cv_srcInRange (crc len b g : Int) (σ : Store) (hB : (BitVec.ofInt
 
 end Brownfield.SRC
 
+#print axioms Brownfield.SRC.s4
 #print axioms Brownfield.SRC.s3
 #print axioms Brownfield.SRC.s6
 #print axioms Brownfield.SRC.s0
