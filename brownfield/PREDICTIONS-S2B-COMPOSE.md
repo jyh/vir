@@ -30,6 +30,17 @@ are green (RESULTS-S2B-THIN, -X86, -REPOINT): stage 4's crc32_cv_compiled and S3
 | C4 | The axioms of cv_noFaultP and crc32_x86 are within `[propext, Classical.choice, Quot.sound]`. | axioms lines |
 | C5 | **A red, pinned after C1's green and before its run:** the exact lines of a mutant (computed from the green file at that pin). | its own pin, in this file |
 
+## C5 — the mutant, PINNED here after bf-253's green (C1) and BEFORE its run
+**The missed-rewrite mutant:** `attempts/X86CvMutC5.lean` is X86Cv.lean at 9c69f78 with exactly ONE change, made by script (`sed`
+on line 58 only, `diff` of one line). crc32_x86's statement names the ORIGINAL `VIRC.VRel` where the green file names
+`VIRC.B.VRel` (line 58, its only occurrence). The mutated statement is well typed, because the original has the same signature.
+**Predicted:**
+- `saltbuild EXIT=1`, with **exactly ONE error line, at line 77** (`· exact ⟨mm, .inl ⟨ws, m', hR, hv⟩⟩`): a type mismatch at `hv`,
+  which is a `VIRC.B.VRel` where the mutated goal asks for `VIRC.VRel`.
+- No error at line 58, in cv_noFaultP, or anywhere else, in both orders.
+- **If** an `unsolved goals` line also appears (at crc32_x86's `by` or at the bullet), as at SI4 (RESULTS-S2B-INST), C5 is FALSE
+  as pinned, and the extra line is recorded.
+
 ## What would show this wrong
 - **C2 needs a lemma:** the two halves of NoFaultP do not transfer between the two source terms through their shared IR program.
   The count of new lemmas is the rate.
