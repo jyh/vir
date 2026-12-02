@@ -4,6 +4,7 @@
   of ⊢₂ under another name.
 -/
 import Brownfield.S2B.TypingB
+import VIRL2.Typing2
 
 namespace Brownfield.S2B
 open VIRL1 VIRL2
