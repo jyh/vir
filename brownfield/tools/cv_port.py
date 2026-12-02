@@ -1,0 +1,339 @@
+"""cv_port.py — the engine of the green ports onto T's `--cap-var` term (STATUS-vir row 585 stage 0b; generalized at row 586).
+
+Not run directly: each program has a thin wrapper that holds its CONFIG and calls `run(argv, cfg)`:
+  tools/mk_strlcpy_cv.py   (row 585: GreenStrlcpy1/2/V1/V2, namespace Brownfield.SL → GreenStrlcpyCv1/Cv2/CvV1/CvV2, Brownfield.SV)
+  tools/mk_unesc_d6_cv.py  (row 586: GreenUnescD6/D6V1/D6V2, namespace Brownfield.SD → GreenUnescD6Cv/CvV1/CvV2, Brownfield.UV)
+usage (through a wrapper): python3 -I tools/mk_<prog>_cv.py [--dry-run | --check] [--force]
+
+What the engine does (it is row 585's mk_strlcpy_cv.py with every program-specific constant moved into the config; nothing is
+typed into a proof):
+- Each source's namespace body is split into top-level items (a docstring rides with the item after it). The split is checked
+  lossless: the items re-joined equal the body byte for byte. The body's leading `open` lines (with any indented continuation
+  line) are kept whole.
+- An item is CARRIED iff its code (comments and docstrings stripped) names T's term (cfg roots) or a carried item, to a fixpoint
+  over all the files. Every other declaration is the source's own and is OPENED from the source namespace by name (the list is
+  derived per file from the names its carried code uses).
+- Carried text gets exactly the renames in cfg['renames'] (word boundaries; each must fire at least once over all the files).
+- Two carried items are REPLACED, not renamed: the source's instance by the CLOSED cap-var instance (Γ₀'s substitution order READ
+  from the term's CAP-VAR header) and its entry equation by one whose right-hand side is tools/splice_entry_cv.py's stdout, taken
+  whole.
+- `section`/`variable`/`end` lines are carried; a section holding a non-carried declaration is refused. A `/-!` module-doc header
+  is carried iff the next non-blank item is carried (a header over dropped items is dropped with them).
+- `#print axioms` lines are carried for carried names (renamed); one is added for the entry equation in the first output.
+Modes: default writes the outputs (refusing an existing one without --force); --dry-run writes nothing; --check writes nothing and
+compares each output's text with the file on disk, byte for byte (rc 0 iff every output exists and is identical, else rc 1).
+Refuses (rc 2) on: a lossy split, an unknown top-level shape, a rename that fires 0 times, a carried name left unrenamed that is
+not a block lemma (cfg keep), a missing GENERATED marker on an existing output (without --force it refuses any existing output).
+"""
+import os
+import re
+import subprocess
+import sys
+
+STARTS = ('/--', '/-!', 'def ', 'theorem ', 'example ', 'section', 'variable ', 'end')
+IDENT = r"[A-Za-z_][A-Za-z0-9_'!?]*"
+
+
+class Refused(Exception):
+    pass
+
+
+def refuse(msg):
+    raise Refused(msg)
+
+
+def word(name):
+    return r"(?<![A-Za-z0-9_'.])%s(?![A-Za-z0-9_'!?])" % re.escape(name)
+
+
+def strip_comments(t):
+    t = re.sub(r'/-.*?-/', ' ', t, flags=re.S)
+    return re.sub(r'--[^\n]*', ' ', t)
+
+
+def split(path, ns):
+    s = open(path, encoding='utf-8').read()
+    m = re.search(r'^namespace Brownfield\.%s\n(.*)^end Brownfield\.%s\n(.*)$' % (ns, ns), s, re.M | re.S)
+    if not m:
+        refuse('%s: no `namespace Brownfield.%s … end Brownfield.%s`' % (path, ns, ns))
+    body, tail = m.group(1), m.group(2)
+    lines = body.split('\n')
+    # the open line(s) come first in the body; an indented line right after an open line (or its continuation) continues it
+    opens = []
+    while lines:
+        ln = lines[0]
+        cont = ln.startswith(' ') and opens and opens[-1] != '' and (opens[-1].startswith('open ') or opens[-1].startswith(' '))
+        if ln.startswith('open ') or ln == '' or cont:
+            opens.append(lines.pop(0))
+        else:
+            break
+    items, cur = [], []
+    for ln in lines:
+        top = ln != '' and not ln.startswith(' ')
+        if top and not ln.startswith(STARTS):
+            refuse('%s: unknown top-level shape %r' % (path, ln[:40]))
+        if ln == '':
+            if cur:
+                items.append(cur)
+                cur = []
+            items.append([''])
+            continue
+        # a top-level line starts a new item, unless the item so far is a docstring only (its first line `/--`, the rest indented)
+        if top and cur and not (cur[0].startswith('/--') and all(c.startswith(' ') for c in cur[1:])):
+            items.append(cur)
+            cur = []
+        cur.append(ln)
+    if cur:
+        items.append(cur)
+    texts = ['\n'.join(i) for i in items]
+    rebuilt = '\n'.join(opens + texts)
+    if rebuilt != body:
+        refuse('%s: the split is lossy (%d vs %d bytes)' % (path, len(rebuilt), len(body)))
+    prints = re.findall(r'^#print axioms Brownfield\.%s\.(\S+)$' % ns, tail, re.M)
+    if tail.count('\n') != len(prints) + 1 or any(not (l == '' or l.startswith('#print axioms ')) for l in tail.split('\n')):
+        refuse('%s: the tail is not only #print axioms lines' % path)
+    return opens, texts, prints
+
+
+def name_of(t):
+    code = strip_comments(t).lstrip()
+    m = re.match(r'(def|theorem) (%s)' % IDENT, code)
+    return m.group(2) if m else None
+
+
+def kind_of(t):
+    if t.startswith('/-!'):
+        return 'moddoc'
+    code = strip_comments(t).lstrip()
+    for k in ('def ', 'theorem ', 'example ', 'section', 'variable ', 'end'):
+        if code.startswith(k):
+            return k.strip()
+    return 'blank' if t.strip() == '' else '?'
+
+
+def build(cfg, here):
+    """Returns ({output module: text}, report lines). Raises Refused."""
+    bf = os.path.join(os.path.dirname(here), 'Brownfield')
+    sns, ons = cfg['src_ns'], cfg['out_ns']
+    files = cfg['files']
+    tl = os.path.join(bf, cfg['tl_file'])
+    srcs = {}
+    for sm, om, ex in files:
+        srcs[sm] = split(os.path.join(bf, sm + '.lean'), sns)
+    declared = {}
+    for sm, _, _ in files:
+        for t in srcs[sm][1]:
+            n = name_of(t)
+            if n:
+                if n in declared:
+                    refuse('%s declared twice' % n)
+                declared[n] = sm
+    # fixpoint: carried items
+    carried = set()
+    roots = cfg['roots']
+    changed = True
+    while changed:
+        changed = False
+        for sm, _, _ in files:
+            for i, t in enumerate(srcs[sm][1]):
+                key = (sm, i)
+                if key in carried or kind_of(t) not in ('def', 'theorem', 'example'):
+                    continue
+                code = strip_comments(t)
+                n = name_of(t)
+                if n:   # the declaration's own name does not make it carried
+                    code = re.sub(word(n), ' ', code, count=1)
+                if any(re.search(word(r), code) for r in roots) or any(
+                        re.search(word(name_of(srcs[s2][1][j])), code) for (s2, j) in carried if name_of(srcs[s2][1][j])):
+                    carried.add(key)
+                    changed = True
+    cnames = {name_of(srcs[s][1][j]) for (s, j) in carried if name_of(srcs[s][1][j])}
+    ren = dict(cfg['renames'])
+    keep, replaced = cfg['keep'], {cfg['inst_src'], cfg['eq_src']}
+    for n in cnames:
+        if n not in ren and n not in keep and n not in replaced:
+            refuse('carried %s has no rename and is not in KEEP' % n)
+    for n in list(ren) + sorted(keep):
+        if n not in cnames and n != roots[0]:
+            refuse('%s is renamed or kept but is not carried' % n)
+    # the closed instance: Γ₀'s order from the header
+    hdr = re.search(r'Γ₀ = \[([^\]]*)\] \(index 0 first\)', open(tl, encoding='utf-8').read())
+    if not hdr:
+        refuse('no CAP-VAR header in %s' % tl)
+    gamma = [g.strip() for g in hdr.group(1).split(',')]
+    caps = cfg['caps']
+    if sorted(gamma) != sorted(caps):
+        refuse('Γ₀ %s is not %s' % (gamma, sorted(caps)))
+    inst = cfg['inst_open']
+    for g in gamma:
+        inst = '(%s.subst 0 (.const (.cap %s) : Atom₂))' % (inst, caps[g])
+    inst = inst[1:-1]
+    sp = subprocess.run([sys.executable, '-I', os.path.join(here, 'splice_entry_cv.py'), tl, cfg['tl_def'], cfg['fat'],
+                         ] + cfg['splice_args'] + ['--'] + ['%s=%s' % (g[4:], caps[g]) for g in gamma],
+                        capture_output=True, text=True)
+    if sp.returncode != 0:
+        sys.stderr.write(sp.stderr)
+        refuse('splice_entry_cv.py rc %d' % sp.returncode)
+    rhs = sp.stdout.rstrip('\n')
+    if '\n' in rhs:
+        refuse('the spliced entry is not one line')
+    iname, ename, params, applied = cfg['inst_out'], cfg['eq_out'], cfg['inst_params'], cfg['inst_applied']
+    e_def = ('/-- The CLOSED instance of %s cap-var term: Γ₀ = %s (index 0 first), each substituted in turn (%s). -/\n'
+             "def %s %s : Tm₂ := %s") % (
+        cfg['prog'], '[' + ', '.join(gamma) + ']', ', '.join('%s by %s' % (g, caps[g]) for g in gamma), iname, params, inst)
+    e_eq = ('set_option maxRecDepth 200000 in\n'
+            "/-- The closed instance folds to the entry with the dispatcher's fix atom as `%s` and the caps in the state's two cap\n"
+            '  slots (the right-hand side is tools/splice_entry_cv.py\'s output, spliced by tools/%s, never typed). -/\n'
+            "theorem %s %s : %s %s =\n    %s := rfl") % (cfg['fat'], cfg['tool'], ename, params, iname, applied, rhs)
+    fired = {k: 0 for k in ren}
+    report = []
+    outs = {}
+    for sm, om, ex in files:
+        opens, texts, prints = srcs[sm]
+        out_items, used = [], set()
+        in_sec = False
+        n_car = n_drop = 0
+        for i, t in enumerate(texts):
+            k = kind_of(t)
+            if k == 'section':
+                in_sec = True
+                out_items.append(t)
+                continue
+            if k == 'end':
+                in_sec = False
+                out_items.append(t)
+                continue
+            if k in ('variable', 'blank'):
+                out_items.append(t)
+                continue
+            if k == 'moddoc':
+                nxt = next((j for j in range(i + 1, len(texts)) if kind_of(texts[j]) != 'blank'), None)
+                if nxt is not None and (sm, nxt) in carried:
+                    out_items.append(t)
+                else:
+                    out_items.append(None)
+                continue
+            n = name_of(t)
+            if (sm, i) not in carried:
+                if in_sec:
+                    refuse('%s: section holds non-carried %s' % (sm, n))
+                n_drop += 1
+                out_items.append(None)
+                continue
+            n_car += 1
+            if n == cfg['inst_src']:
+                out_items.append(e_def)
+                continue
+            if n == cfg['eq_src']:
+                out_items.append(e_eq)
+                continue
+            u = t
+            for a, b in ren.items():
+                u, c = re.subn(word(a), b.replace('\\', r'\\'), u)
+                fired[a] += c
+            code = strip_comments(u)
+            for dn in declared:
+                if dn not in cnames and re.search(word(dn), code):
+                    used.add(dn)
+            out_items.append(u)
+        # a dropped item and the blank line after it go together
+        body, skip_blank = [], False
+        for t in out_items:
+            if t is None:
+                skip_blank = True
+                continue
+            if skip_blank and t == '':
+                skip_blank = False
+                continue
+            skip_blank = False
+            body.append(t)
+        # the generated replacements may use further source names (none expected): scan them too
+        for dn in declared:
+            if dn not in cnames and any(re.search(word(dn), strip_comments(x)) for x in (e_def, e_eq) if x in body):
+                used.add(dn)
+        pr = []
+        for p in prints:
+            if p in cnames:
+                q = p
+                for a, b in ren.items():
+                    q = re.sub(word(a), b, q)
+                pr.append('#print axioms Brownfield.%s.%s' % (ons, q))
+        if om == files[0][1]:
+            pr.insert(0, '#print axioms Brownfield.%s.%s' % (ons, ename))
+        src_rel = 'Brownfield/%s.lean' % sm
+        txt = ('/-\n  %s from %s (%s). Do not edit; regenerate.\n'
+               '  The source\'s declarations that depend on T\'s term, re-targeted at %s `--cap-var` term closed by its two caps\n'
+               '  (`%s`), under the generator\'s named renames and with the SAME tactic text; every other declaration is the\n'
+               '  source\'s own, opened from Brownfield.%s by name.\n-/\n') % (cfg['mark'], src_rel, cfg['row'], cfg['prog'],
+                                                                             iname, sns)
+        txt += ''.join('import %s\n' % m for m in ['Brownfield.' + sm] + ex)
+        txt += '\nnamespace Brownfield.%s\n' % ons
+        txt += ''.join(o + '\n' for o in opens if o != '')
+        if used:
+            txt += 'open Brownfield.%s (%s)\n' % (sns, ' '.join(sorted(used)))
+        txt += '\n' + '\n'.join(body).lstrip('\n')
+        if not txt.endswith('\n'):
+            txt += '\n'
+        txt += 'end Brownfield.%s\n\n' % ons + ''.join(l + '\n' for l in pr)
+        outs[om] = txt
+        report.append('%-18s carried %2d dropped %2d opened %2d prints %d lines %d' % (
+            om, n_car, n_drop, len(used), len(pr), txt.count('\n')))
+    for a, c in fired.items():
+        if c == 0:
+            refuse('rename %s fired 0 times' % a)
+    # no old name survives in any output's code
+    for om, txt in outs.items():
+        code = strip_comments(txt)
+        for a in list(ren) + sorted(replaced):
+            if re.search(word(a), code):
+                refuse('%s: old name %s survives' % (om, a))
+    report.append('renames: ' + ' '.join('%s=%d' % (a, fired[a]) for a, _ in cfg['renames']))
+    report.append('carried names (%d): %s' % (len(cnames), ' '.join(sorted(cnames))))
+    report.append('closed instance: %s' % inst)
+    return outs, report
+
+
+def run(argv, cfg, here):
+    dry, check, force = '--dry-run' in argv, '--check' in argv, '--force' in argv
+    tag = os.path.basename(argv[0]) if argv else 'cv_port'
+    try:
+        outs, report = build(cfg, here)
+    except Refused as e:
+        print('%s: REFUSED, %s' % (tag, e), file=sys.stderr)
+        return 2
+    for r in report:
+        print(r)
+    bf = os.path.join(os.path.dirname(here), 'Brownfield')
+    if check:
+        bad = 0
+        for om, txt in outs.items():
+            p = os.path.join(bf, om + '.lean')
+            if not os.path.exists(p):
+                print('CHECK %s: MISSING' % om)
+                bad += 1
+                continue
+            disk = open(p, encoding='utf-8').read()
+            same = disk == txt
+            bad += 0 if same else 1
+            print('CHECK %s: %s (%d B generated, %d B on disk)' % (om, 'IDENTICAL' if same else 'DIFFERS', len(txt.encode('utf-8')),
+                                                                  len(disk.encode('utf-8'))))
+        print('CHECK %d of %d identical' % (len(outs) - bad, len(outs)))
+        return 0 if bad == 0 else 1
+    if dry:
+        print('DRY RUN: nothing written')
+        return 0
+    for om, txt in outs.items():
+        p = os.path.join(bf, om + '.lean')
+        if os.path.exists(p):
+            if not force:
+                print('%s: REFUSED, %s exists (pass --force to regenerate)' % (tag, p), file=sys.stderr)
+                return 2
+            if cfg['mark'] not in open(p, encoding='utf-8').read().split('\n', 2)[1]:
+                print('%s: REFUSED, %s exists and is not this tool\'s output' % (tag, p), file=sys.stderr)
+                return 2
+            open(p, 'w', encoding='utf-8').write(txt)
+        else:
+            with open(p, 'x', encoding='utf-8') as f:
+                f.write(txt)
+        print('wrote %s (%d B)' % (os.path.relpath(p, os.path.dirname(here)), len(txt.encode('utf-8'))))
+    return 0
