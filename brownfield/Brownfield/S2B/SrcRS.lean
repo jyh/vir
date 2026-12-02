@@ -79,12 +79,16 @@ theorem srcR_iteB {a : Atom₂} {e₁ e₂ : Tm₂} {σ : Store} (hh : Atom.InR�
 
 /-- The in-block stepper for a program that stores: vstepR's alternatives in order, its load rule preceded by `srcR_ldR` (the
     region facts found by `assumption`; a load whose region has no fact in context falls back to SrcR's `srcR_ld`), plus
-    `srcR_stR`, and `srcR_iteB` LAST, after the rules that decide a branch. -/
+    `srcR_stR`, and `srcR_iteB` LAST, after the rules that decide a branch. Every `ite` rule checks a CONSTANT condition by the
+    term `inR_of_noPrim rfl` before any `hinr` (bf-263: hinr's simp on a const condition whose Bool payload is
+    `decide (signExtend 32 (ofInt 8 n) = 0)`, n a symbolic loaded byte, ran past 200,000 heartbeats). -/
 macro "vstepRS" : tactic => `(tactic| first
   | refine srcR_letRet rfl (inR_of_noPrim rfl) ?_
   | refine srcR_letRet rfl (by hinr [Atom.InR₂]) ?_
   | refine srcR_mop rfl rfl (inRL_of_noPrim rfl) ?_
   | refine srcR_mop rfl rfl (by hinr [Atom.InR₂]) ?_
+  | (refine srcR_ite_true rfl ?_ (inR_of_noPrim rfl) ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
+  | (refine srcR_ite_false rfl ?_ (inR_of_noPrim rfl) ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
   | (refine srcR_ite_true rfl ?_ (by hinr [Atom.InR₂]) ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
   | (refine srcR_ite_false rfl ?_ (by hinr [Atom.InR₂]) ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
   | refine srcR_ldR (by assumption) (by assumption) rfl (inRL_of_noPrim rfl) (fun _ _ _ => ?_)
@@ -93,6 +97,7 @@ macro "vstepRS" : tactic => `(tactic| first
   | refine srcR_ld rfl (by hinr [Atom.InR₂]) (fun _ => ?_)
   | refine srcR_stR (by assumption) rfl (inRL_of_noPrim rfl) (fun _ _ => ?_)
   | refine srcR_stR (by assumption) rfl (by hinr [Atom.InR₂]) (fun _ _ => ?_)
+  | refine srcR_iteB (inR_of_noPrim rfl) ?_ ?_
   | refine srcR_iteB (by hinr [Atom.InR₂]) ?_ ?_
   | fail "vstepRS: no in-block rule applies")
 
@@ -101,8 +106,10 @@ macro_rules
   | `(tactic| vrunRS $h) => `(tactic| ((try vnorm $h); repeat (any_goals (vstepRS; try vnorm $h))))
 
 /-- The BRANCHING stepper, for a block whose only `ite`s test LOADED data: vstepRS without the two rules that try to decide a
-    branch, so every `ite` is split by `srcR_iteB`. bf-262: deciding `signExtend 32 (ofInt 8 n) = 0` on a symbolic loaded n ran
-    `simp` past 200,000 heartbeats, and a heartbeat timeout is not caught by `first`, so vstepRS never reached srcR_iteB. -/
+    branch, so every `ite` is split by `srcR_iteB`. bf-262 and bf-263 both died at block 3's ite with a `simp` past 200,000
+    heartbeats, a runtime exception `first` does not catch. The cause (CORRECTED at bf-263; the bf-262 commit message names the
+    deciding simp, which was wrong) is `hinr`'s simp on the condition's Bool payload, so the condition is now checked by
+    `inR_of_noPrim rfl` first, in both steppers. This stepper is kept for a block whose only ites test loaded data. -/
 macro "vstepRSB" : tactic => `(tactic| first
   | refine srcR_letRet rfl (inR_of_noPrim rfl) ?_
   | refine srcR_letRet rfl (by hinr [Atom.InR₂]) ?_
@@ -114,6 +121,7 @@ macro "vstepRSB" : tactic => `(tactic| first
   | refine srcR_ld rfl (by hinr [Atom.InR₂]) (fun _ => ?_)
   | refine srcR_stR (by assumption) rfl (inRL_of_noPrim rfl) (fun _ _ => ?_)
   | refine srcR_stR (by assumption) rfl (by hinr [Atom.InR₂]) (fun _ _ => ?_)
+  | refine srcR_iteB (inR_of_noPrim rfl) ?_ ?_
   | refine srcR_iteB (by hinr [Atom.InR₂]) ?_ ?_
   | fail "vstepRSB: no in-block rule applies")
 
