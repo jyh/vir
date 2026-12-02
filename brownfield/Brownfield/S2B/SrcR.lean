@@ -1,0 +1,226 @@
+/-
+  STATUS-vir row 573 stage 2 (PREDICTIONS-S2B-SRC-A): R-STEP. GENERIC rules for `SrcInRange` along READ-ONLY steps (pure steps,
+  layer operators and loads: none of them changes the store). A configuration whose head is in range and which steps only to
+  one successor is in range from there on when that successor is. A load's continuation is proved for EVERY loaded int, so no
+  region fact is needed. The dispatcher rules are Stepper.lean's `dispatch`/`enter`, with the same induction. No program is named
+  here. `SrcInRange` is the one compile_refines_noovf's B copy (NoOvfSrcB) names.
+-/
+import Brownfield.S2B.NoOvfSrcB
+import Brownfield.Stepper
+
+namespace Brownfield.SR
+open VIRC VIRL1 VIRL2 Brownfield
+
+/-! ## The generic rule and its instances -/
+
+theorem srcR_succ {c c' : Config} (h : SrcInRange c) (hs : Step₂ c c') : SrcInRange c' :=
+  fun S hS => h S (.step hs hS)
+
+/-- One deterministic step: an in-range head, and a successor in range from there on. -/
+theorem srcR_det {e e' : Tm₂} {σ : Store} (hh : Tm.HeadInR e) (hdet : ∀ c, Step₂ (e, σ) c → c = (e', σ))
+    (h : SrcInRange (e', σ)) : SrcInRange (e, σ) := by
+  intro S hS
+  cases hS with
+  | refl => exact hh
+  | step h₁ h₂ => rw [hdet _ h₁] at h₂; exact h S h₂
+
+theorem srcR_ret {a : Atom₂} {σ : Store} (hh : Tm.HeadInR (.ret a)) : SrcInRange (.ret a, σ) := by
+  intro S hS
+  cases hS with
+  | refl => exact hh
+  | step h₁ _ => exact absurd h₁ no_step_ret
+
+theorem srcR_ite_true {a : Atom₂} {e₁ e₂ : Tm₂} {σ : Store} {c : Const}
+    (ha : Atom.eval a = some (.const c)) (hb : S₂.toBool c = some true) (hh : Tm.HeadInR (.ite a e₁ e₂))
+    (h : SrcInRange (e₁, σ)) : SrcInRange (.ite a e₁ e₂, σ) :=
+  srcR_det hh (det_ite (.iteT ha hb) σ) h
+
+theorem srcR_ite_false {a : Atom₂} {e₁ e₂ : Tm₂} {σ : Store} {c : Const}
+    (ha : Atom.eval a = some (.const c)) (hb : S₂.toBool c = some false) (hh : Tm.HeadInR (.ite a e₁ e₂))
+    (h : SrcInRange (e₂, σ)) : SrcInRange (.ite a e₁ e₂, σ) :=
+  srcR_det hh (det_ite (.iteF ha hb) σ) h
+
+theorem srcR_letRet {τ : Ty₂} {a v : Atom₂} {e₂ : Tm₂} {σ : Store} (ha : Atom.eval a = some v)
+    (hh : Tm.HeadInR (.letE τ (.ret a) e₂)) (h : SrcInRange (e₂.subst 0 v, σ)) : SrcInRange (.letE τ (.ret a) e₂, σ) :=
+  srcR_det hh (det_letRet (.letRet ha) σ) h
+
+/-- An operator step is determined by its arguments' values and `opStep`. -/
+theorem det_op {o : Op} {as : List Atom₂} {τ : Ty₂} {e : Tm₂} {σ σ' : Store} {vs : List Atom₂} {v : Atom₂}
+    (hvs : Atom.evalL as = some vs) (hop : opStep o vs σ = some (v, σ')) :
+    ∀ c, Step₂ (.letOp o as τ e, σ) c → c = (e.subst 0 v, σ') := by
+  intro c h
+  cases h with
+  | pure h' => cases h'
+  | op hvs' hop' =>
+    rw [hvs] at hvs'; cases hvs'
+    rw [hop] at hop'; cases hop'; rfl
+
+/-- A layer operator: the store is unchanged and the continuation runs on the computed constant. -/
+theorem srcR_mop {q : MOp} {as : List Atom₂} {τ : Ty₂} {e : Tm₂} {σ : Store} {vs : List Atom₂} {c : Const}
+    (hvs : Atom.evalL as = some vs) (hq : (VIRL1.constsOf vs).bind q.apply = some c)
+    (hh : Tm.HeadInR (.letOp (.m q) as τ e)) (h : SrcInRange (e.subst 0 (.const c), σ)) :
+    SrcInRange (.letOp (.m q) as τ e, σ) :=
+  srcR_det hh (det_op hvs (by simp [opStep, hq])) h
+
+/-- A load: the store is unchanged and the continuation runs on SOME int; it is proved for every one. -/
+theorem srcR_ld {as : List Atom₂} {τ : Ty₂} {e : Tm₂} {σ : Store} {p j : Int}
+    (hvs : Atom.evalL as = some [.const (.cap p), .const (.int j)]) (hh : Tm.HeadInR (.letOp .load as τ e))
+    (h : ∀ n : Int, SrcInRange (e.subst 0 (.const (.int n)), σ)) : SrcInRange (.letOp .load as τ e, σ) := by
+  intro S hS
+  cases hS with
+  | refl => exact hh
+  | step h₁ h₂ =>
+    cases h₁ with
+    | pure h' => cases h'
+    | op hvs' hop =>
+      rw [hvs] at hvs'; cases hvs'
+      simp only [opStep, Option.map_eq_some_iff, Prod.mk.injEq] at hop
+      obtain ⟨n, -, rfl, rfl⟩ := hop
+      exact h n S h₂
+
+/-- An application of a fix atom is in range when its argument is (a `fix` atom evaluates nothing). -/
+theorem appInR {τ₁ τ₂ : Ty₂} {e : Tm₂} {a : Atom₂} (hA : Atom.InR₂ a) : Tm.HeadInR (.app (.fix τ₁ τ₂ e) a) :=
+  (And.intro trivial hA : Atom.InR₂ (.fix τ₁ τ₂ e) ∧ Atom.InR₂ a)
+
+/-- Two arguments with the same value make the same jump (`jump_congr`'s twin). -/
+theorem jumpR {e : Tm₂} {a a' v : Atom₂} {σ : Store}
+    (h : SrcInRange (.app (.fix tunit tunit e) a', σ)) (ha : Atom.eval a = some v) (ha' : Atom.eval a' = some v)
+    (hA : Atom.InR₂ a) : SrcInRange (.app (.fix tunit tunit e) a, σ) :=
+  srcR_det (appInR hA) (det_app (.appFix rfl ha) σ) (srcR_succ h (.pure (.appFix rfl ha')))
+
+/-! ## The dispatcher (Stepper.lean's four, with the same induction) -/
+
+/-- The tag test is in range when the dispatched value is: its result is a bool. -/
+theorem tagInR {F v : Atom₂} {t : Nat} (hv : Atom.eval (.fst (Atom.subst v 0 F)) = some (.const (.int t)))
+    (hI : Atom.InR₂ (Atom.subst v 0 F)) (k : Nat) {e₁ e₂ : Tm₂} :
+    Tm.HeadInR (.ite (.prim .eq [.fst (Atom.subst v 0 F), .const (.int k)]) e₁ e₂) := by
+  show (Atom.InR₂ (.fst (Atom.subst v 0 F)) ∧ True ∧ True) ∧
+    ∀ w, Atom.eval (.prim .eq [.fst (Atom.subst v 0 F), .const (.int k)] : Atom₂) = some w → Atom.inR₂ w
+  refine ⟨⟨hI, trivial, trivial⟩, fun w hw => ?_⟩
+  rw [tag_eval hv k] at hw
+  cases hw
+  trivial
+
+theorem dispatchR {F v : Atom₂} {t : Nat} {σ : Store}
+    (hv : Atom.eval (.fst (Atom.subst v 0 F)) = some (.const (.int t))) (hI : Atom.InR₂ (Atom.subst v 0 F)) :
+    ∀ (bs : List Code) (k j : Nat) (d b : Code), bs[j]? = some b → t = k + j →
+      SrcInRange (((raiseT b).subst 0 v).subst 0 F, σ) →
+      SrcInRange (((raiseT (chain k bs d)).subst 0 v).subst 0 F, σ) := by
+  intro bs
+  induction bs with
+  | nil => intro k j d b hb; simp at hb
+  | cons b₀ bs ih =>
+    intro k j d b hb ht h
+    show SrcInRange (.ite (.prim .eq [.fst (Atom.subst v 0 F), .const (.int k)])
+      (((raiseT b₀).subst 0 v).subst 0 F) (((raiseT (chain (k + 1) bs d)).subst 0 v).subst 0 F), σ)
+    cases j with
+    | zero =>
+      simp at hb
+      subst hb
+      exact srcR_ite_true (tag_eval hv k) (by simp [S₂, Const.toBool]; omega) (tagInR hv hI k) h
+    | succ j =>
+      simp at hb
+      exact srcR_ite_false (tag_eval hv k) (by simp [S₂, Const.toBool]; omega) (tagInR hv hI k)
+        (ih (k + 1) j d b hb (by omega) h)
+
+theorem dispatch_defaultR {F v : Atom₂} {t : Nat} {σ : Store}
+    (hv : Atom.eval (.fst (Atom.subst v 0 F)) = some (.const (.int t))) (hI : Atom.InR₂ (Atom.subst v 0 F)) :
+    ∀ (bs : List Code) (k : Nat) (d : Code), t = k + bs.length →
+      SrcInRange (((raiseT d).subst 0 v).subst 0 F, σ) →
+      SrcInRange (((raiseT (chain k bs d)).subst 0 v).subst 0 F, σ) := by
+  intro bs
+  induction bs with
+  | nil => intro k d _ h; exact h
+  | cons b₀ bs ih =>
+    intro k d ht h
+    simp only [List.length_cons] at ht
+    show SrcInRange (.ite (.prim .eq [.fst (Atom.subst v 0 F), .const (.int k)])
+      (((raiseT b₀).subst 0 v).subst 0 F) (((raiseT (chain (k + 1) bs d)).subst 0 v).subst 0 F), σ)
+    exact srcR_ite_false (tag_eval hv k) (by simp [S₂, Const.toBool]; omega) (tagInR hv hI k) (ih (k + 1) d (by omega) h)
+
+/-- ENTER block t: one application of the dispatcher's fix atom, then `dispatchR`. -/
+theorem enterR {D d : Code} {bs : List Code} {a v : Atom₂} {b : Code} {σ : Store} (t : Nat)
+    (hD : D = chain 0 bs d) (ha : Atom.eval a = some v)
+    (hv : Atom.eval (.fst (Atom.subst v 0 (.fix tunit tunit (raiseT D)))) = some (.const (.int t)))
+    (hb : bs[t]? = some b) (hI : Atom.InR₂ (Atom.subst v 0 (.fix tunit tunit (raiseT D))))
+    (hA : Atom.InR₂ a)
+    (h : SrcInRange (((raiseT b).subst 0 v).subst 0 (.fix tunit tunit (raiseT D)), σ)) :
+    SrcInRange (.app (.fix tunit tunit (raiseT D)) a, σ) := by
+  have h' := dispatchR (σ := σ) hv hI bs 0 t d b hb (by omega) h
+  rw [← hD] at h'
+  exact srcR_det (appInR hA) (det_app (.appFix rfl ha) σ) h'
+
+/-- ENTER the default: the tag is the block list's length. -/
+theorem enter_defaultR {D d : Code} {bs : List Code} {a v : Atom₂} {σ : Store} (t : Nat)
+    (hD : D = chain 0 bs d) (ha : Atom.eval a = some v)
+    (hv : Atom.eval (.fst (Atom.subst v 0 (.fix tunit tunit (raiseT D)))) = some (.const (.int t)))
+    (ht : t = bs.length) (hI : Atom.InR₂ (Atom.subst v 0 (.fix tunit tunit (raiseT D))))
+    (hA : Atom.InR₂ a)
+    (h : SrcInRange (((raiseT d).subst 0 v).subst 0 (.fix tunit tunit (raiseT D)), σ)) :
+    SrcInRange (.app (.fix tunit tunit (raiseT D)) a, σ) := by
+  have h' := dispatch_defaultR (σ := σ) hv hI bs 0 d (by omega) h
+  rw [← hD] at h'
+  exact srcR_det (appInR hA) (det_app (.appFix rfl ha) σ) h'
+
+/-! ## The side goal: a head is in range -/
+
+theorem inRange_of {x : Int} (h1 : -9223372036854775808 ≤ x) (h2 : x < 9223372036854775808) : inRange x = true := by
+  simp only [inRange, decide_eq_true_eq]; exact ⟨h1, h2⟩
+
+/-- Every 64-bit `toInt` is in range (the table index `0 + toIntS (x & 255)` is one). -/
+theorem inR_toIntW (x : BitVec Width.w64.n) : inRange x.toInt = true := by
+  have h1 : x.toInt < 2 ^ (Width.w64.n - 1) := BitVec.toInt_lt
+  have h2 : -2 ^ (Width.w64.n - 1) ≤ x.toInt := BitVec.le_toInt x
+  have hn : Width.w64.n - 1 = 63 := rfl
+  rw [hn] at h1 h2
+  exact inRange_of (by omega) (by omega)
+
+/-- `hinr`: a head is in range. Unfold the predicate and the atom evaluator; an int result is in range by `omega` from the
+    context's bounds (`inRange_of`'s side conditions) or because it is a 64-bit `toInt`. Fails unless the goal closes. The list
+    adds a program's own unfoldings (its state constructor); `[Atom.InR₂]` adds nothing. -/
+macro "hinr" "[" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| (simp (disch := omega) [Tm.HeadInR, Atom.InR₂,
+  Atom.InRL₂, Atom.inR₂, Atom.eval, Atom.evalL, VIRL1.constsOf, S₂, pInterp, Const.toL1, L1.Prim.interp, Const.ofL1, Atom.subst,
+  Atom.substL, inRange_of, inR_toIntW, $hs,*]; done))
+
+/-- The in-block stepper: vstepC's alternatives as R-STEP rules; every head obligation is `hinr`'s. -/
+macro "vstepR" : tactic => `(tactic| first
+  | refine srcR_letRet rfl (by hinr [Atom.InR₂]) ?_
+  | refine srcR_mop rfl rfl (by hinr [Atom.InR₂]) ?_
+  | (refine srcR_ite_true rfl ?_ (by hinr [Atom.InR₂]) ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
+  | (refine srcR_ite_false rfl ?_ (by hinr [Atom.InR₂]) ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
+  | refine srcR_ld rfl (by hinr [Atom.InR₂]) (fun _ => ?_)
+  | fail "vstepR: no in-block rule applies")
+
+syntax "vrunR " ident : tactic
+macro_rules
+  | `(tactic| vrunR $h) => `(tactic| ((try vnorm $h); repeat (any_goals (vstepR; try vnorm $h))))
+
+/-! ## Controls: `hinr` closes the two shapes crc32 needs, and the predicate is not vacuous -/
+
+/-- An offset chain under its bound (crc32's DO8 shape, depth 2). -/
+example (o b : Int) (e : Tm₂) (h0 : 0 ≤ o) (h1 : o + 8 ≤ 2 ^ 60) :
+    Tm.HeadInR (.letOp .load [.const (.cap b), .prim .add [.prim .add [.const (.int o), .const (.int 1)], .const (.int 1)]]
+      tunit e) := by hinr [Atom.InR₂]
+
+/-- A table index (`0 + toInt`). -/
+example (g : Int) (x : BitVec Width.w64.n) (e : Tm₂) :
+    Tm.HeadInR (.letOp .load [.const (.cap g), .prim .add [.const (.int 0), .const (.int x.toInt)]] tunit e) := by hinr [Atom.InR₂]
+
+/-- NEGATIVE: an add past 2⁶³ − 1 is NOT in range, so `Tm.HeadInR` is not vacuous on the shape `hinr` closes above. -/
+theorem ctl_not_inR : ¬ Tm.HeadInR (.ret (.prim .add [.const (.int (2 ^ 63 - 1)), .const (.int 1)]) : Tm₂) := by
+  simp [Tm.HeadInR, Atom.InR₂, Atom.InRL₂, Atom.inR₂, Atom.eval, Atom.evalL, VIRL1.constsOf, S₂, pInterp, Const.toL1,
+    L1.Prim.interp, Const.ofL1, inRange]
+
+end Brownfield.SR
+
+#print axioms Brownfield.SR.srcR_det
+#print axioms Brownfield.SR.srcR_ret
+#print axioms Brownfield.SR.srcR_mop
+#print axioms Brownfield.SR.srcR_ld
+#print axioms Brownfield.SR.jumpR
+#print axioms Brownfield.SR.dispatchR
+#print axioms Brownfield.SR.dispatch_defaultR
+#print axioms Brownfield.SR.enterR
+#print axioms Brownfield.SR.enter_defaultR
+#print axioms Brownfield.SR.inR_toIntW
+#print axioms Brownfield.SR.ctl_not_inR
