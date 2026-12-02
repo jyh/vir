@@ -239,8 +239,10 @@ theorem inRL_of_noPrim : ∀ {as : List Atom₂}, noPrimL as = true → Atom.InR
 theorem inR_pair {a b : Atom₂} (ha : Atom.InR₂ a) (hb : Atom.InR₂ b) : Atom.InR₂ (.pair a b) :=
   (And.intro ha hb : Atom.InR₂ a ∧ Atom.InR₂ b)
 theorem inR_fst {a : Atom₂} (h : Atom.InR₂ a) : Atom.InR₂ (.fst a) := h
-/-- One link of an offset chain `a + 1`: in range when `a` is, `a` evaluates to x, and x + 1 is (bf-230: simp on DO8's depth-8
-    chain at block 4's jump ran past 1,000,000; each link is now peeled by this lemma, its eval by `rfl`, its bound by `omega`). -/
+/-- One link of an offset chain `a + 1`: in range when `a` is, `a` evaluates to x, and x + 1 is. CORRECTED (128th head, bf-237/238): as a
+    `with_reducible refine inR_add1 ?_ ?_ ?_` alternative it NEVER fired — x occurs in no conclusion, so refine refuses it
+    unassigned — and every chain link went to the simp fallback (the quadratic cost bf-235 measured). It is kept as inR_addN's step;
+    the stepper takes chains by inR_chainE1 … inR_chainE8 below. -/
 theorem inR_add1 {a : Atom₂} {x : Int} (ha : Atom.InR₂ a) (hx : Atom.eval a = some (.const (.int x)))
     (hr : inRange (x + 1) = true) : Atom.InR₂ (.prim .add [a, .const (.int 1)] : Atom₂) := by
   show (Atom.InR₂ a ∧ True ∧ True) ∧
@@ -253,26 +255,123 @@ theorem inR_snd {a : Atom₂} (h : Atom.InR₂ a) : Atom.InR₂ (.snd a) := h
 theorem inRL_cons {a : Atom₂} {as : List Atom₂} (h : Atom.InR₂ a) (hs : Atom.InRL₂ as) : Atom.InRL₂ (a :: as) :=
   (And.intro h hs : Atom.InR₂ a ∧ Atom.InRL₂ as)
 
-/-- bf-228 (s4 at 1,000,000 in attempts/): the walk CLOSES; the jump's hA died in isDefEq, the decomposition lemmas unifying by
-    unfolding against non-matching atoms. Each step is now `with_reducible` (a mismatch fails at once), and noPrim is `decide`d.
-    bf-223's profile: the jump's state still reached simp with its crc payload. The structure is split by LEMMAS first (pairs,
-    projections, list cells), a payload-free piece closes by `noPrim`'s `rfl`, and simp sees only the prim atoms left. -/
+/-! ## (1) An offset chain as one lemma -/
+
+theorem eval_add1 {a : Atom₂} {x : Int} (hx : Atom.eval a = some (.const (.int x))) :
+    Atom.eval (.prim .add [a, .const (.int 1)] : Atom₂) = some (.const (.int (x + 1))) := by
+  simp [Atom.eval, Atom.evalL, hx, VIRL1.constsOf, S₂, pInterp, Const.toL1, L1.Prim.interp, Const.ofL1]
+
+/-- `a` with `+ 1` applied k times. -/
+def addN (a : Atom₂) : Nat → Atom₂
+  | 0 => a
+  | k + 1 => .prim .add [addN a k, .const (.int 1)]
+
+theorem eval_addN {a : Atom₂} {x : Int} (hx : Atom.eval a = some (.const (.int x))) :
+    ∀ k : Nat, Atom.eval (addN a k) = some (.const (.int (x + k)))
+  | 0 => by simpa [addN] using hx
+  | k + 1 => by
+      show Atom.eval (.prim .add [addN a k, .const (.int 1)] : Atom₂) = _
+      rw [eval_add1 (eval_addN hx k)]
+      have hc : x + (k : Int) + 1 = x + ((k + 1 : Nat) : Int) := by omega
+      rw [hc]
+
+theorem inR_addN (k : Nat) {a : Atom₂} {x : Int} (ha : Atom.InR₂ a) (hx : Atom.eval a = some (.const (.int x)))
+    (h0 : inRange x = true) (hk : inRange (x + k) = true) : Atom.InR₂ (addN a k) := by
+  simp only [inRange, decide_eq_true_eq] at h0 hk
+  induction k with
+  | zero => exact ha
+  | succ j ih =>
+    exact inR_add1 (ih ⟨by omega, by omega⟩) (eval_addN hx j) (inRange_of (by omega) (by omega))
+
+theorem inR_chainE1 {a : Atom₂} (ha : Atom.InR₂ a)
+    (h : ∃ x : Int, Atom.eval a = some (.const (.int x)) ∧ inRange x = true ∧ inRange (x + 1) = true) :
+    Atom.InR₂ ((.prim .add [a, .const (.int 1)]) : Atom₂) := by
+  obtain ⟨x, hx, h0, hk⟩ := h
+  exact inR_addN 1 ha hx h0 hk
+
+theorem inR_chainE2 {a : Atom₂} (ha : Atom.InR₂ a)
+    (h : ∃ x : Int, Atom.eval a = some (.const (.int x)) ∧ inRange x = true ∧ inRange (x + 2) = true) :
+    Atom.InR₂ ((.prim .add [(.prim .add [a, .const (.int 1)]), .const (.int 1)]) : Atom₂) := by
+  obtain ⟨x, hx, h0, hk⟩ := h
+  exact inR_addN 2 ha hx h0 hk
+
+theorem inR_chainE3 {a : Atom₂} (ha : Atom.InR₂ a)
+    (h : ∃ x : Int, Atom.eval a = some (.const (.int x)) ∧ inRange x = true ∧ inRange (x + 3) = true) :
+    Atom.InR₂ ((.prim .add [(.prim .add [(.prim .add [a, .const (.int 1)]), .const (.int 1)]), .const (.int 1)]) : Atom₂) := by
+  obtain ⟨x, hx, h0, hk⟩ := h
+  exact inR_addN 3 ha hx h0 hk
+
+theorem inR_chainE4 {a : Atom₂} (ha : Atom.InR₂ a)
+    (h : ∃ x : Int, Atom.eval a = some (.const (.int x)) ∧ inRange x = true ∧ inRange (x + 4) = true) :
+    Atom.InR₂ ((.prim .add [(.prim .add [(.prim .add [(.prim .add [a, .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]) : Atom₂) := by
+  obtain ⟨x, hx, h0, hk⟩ := h
+  exact inR_addN 4 ha hx h0 hk
+
+theorem inR_chainE5 {a : Atom₂} (ha : Atom.InR₂ a)
+    (h : ∃ x : Int, Atom.eval a = some (.const (.int x)) ∧ inRange x = true ∧ inRange (x + 5) = true) :
+    Atom.InR₂ ((.prim .add [(.prim .add [(.prim .add [(.prim .add [(.prim .add [a, .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]) : Atom₂) := by
+  obtain ⟨x, hx, h0, hk⟩ := h
+  exact inR_addN 5 ha hx h0 hk
+
+theorem inR_chainE6 {a : Atom₂} (ha : Atom.InR₂ a)
+    (h : ∃ x : Int, Atom.eval a = some (.const (.int x)) ∧ inRange x = true ∧ inRange (x + 6) = true) :
+    Atom.InR₂ ((.prim .add [(.prim .add [(.prim .add [(.prim .add [(.prim .add [(.prim .add [a, .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]) : Atom₂) := by
+  obtain ⟨x, hx, h0, hk⟩ := h
+  exact inR_addN 6 ha hx h0 hk
+
+theorem inR_chainE7 {a : Atom₂} (ha : Atom.InR₂ a)
+    (h : ∃ x : Int, Atom.eval a = some (.const (.int x)) ∧ inRange x = true ∧ inRange (x + 7) = true) :
+    Atom.InR₂ ((.prim .add [(.prim .add [(.prim .add [(.prim .add [(.prim .add [(.prim .add [(.prim .add [a, .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]) : Atom₂) := by
+  obtain ⟨x, hx, h0, hk⟩ := h
+  exact inR_addN 7 ha hx h0 hk
+
+theorem inR_chainE8 {a : Atom₂} (ha : Atom.InR₂ a)
+    (h : ∃ x : Int, Atom.eval a = some (.const (.int x)) ∧ inRange x = true ∧ inRange (x + 8) = true) :
+    Atom.InR₂ ((.prim .add [(.prim .add [(.prim .add [(.prim .add [(.prim .add [(.prim .add [(.prim .add [(.prim .add [a, .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]), .const (.int 1)]) : Atom₂) := by
+  obtain ⟨x, hx, h0, hk⟩ := h
+  exact inR_addN 8 ha hx h0 hk
+
+
+/-! ## (2) The table index -/
+
+theorem inR_zadd_toInt (x : BitVec Width.w64.n) :
+    Atom.InR₂ (.prim .add [.const (.int 0), .const (.int x.toInt)] : Atom₂) := by
+  have he : Atom.eval (.prim .add [.const (.int 0), .const (.int x.toInt)] : Atom₂) = some (.const (.int (0 + x.toInt))) := by
+    simp [Atom.eval, Atom.evalL, VIRL1.constsOf, S₂, pInterp, Const.toL1, L1.Prim.interp, Const.ofL1]
+  show (True ∧ True ∧ True) ∧
+    ∀ v, Atom.eval (.prim .add [.const (.int 0), .const (.int x.toInt)] : Atom₂) = some v → Atom.inR₂ v
+  refine ⟨⟨trivial, trivial, trivial⟩, fun v hv => ?_⟩
+  rw [he] at hv; cases hv
+  show inRange (0 + x.toInt) = true
+  rw [zero_add]; exact inR_toIntW x
+
+/-! ## The side-goal tactic and the stepper (measured: bf-235 … bf-240) -/
+
+/-- `hinr`: a head is in range. Prim-free pieces close by `noPrim` decided; pairs, projections and list cells split by
+    lemmas under `with_reducible`; an offset chain of depth 1–8 is ONE `inR_chainE` (its base's value in one ∃, closed by
+    `⟨_, rfl, …⟩` so rfl assigns it before omega runs); the table index `0 + toInt` is `inR_zadd_toInt`; only what is left
+    reaches the two-phase simp. bf-239: block 4's eight buf loads 645,637 → 43,681 heartbeats. -/
 macro "hinr" "[" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| first
   | with_reducible exact inRL_of_noPrim (by decide)
   | with_reducible exact inR_of_noPrim (by decide)
-  | (repeat' (first | with_reducible exact inR_of_noPrim (by decide) | with_reducible exact inRL_of_noPrim (by decide) | with_reducible refine inR_pair ?_ ?_ | with_reducible refine inR_fst ?_ | with_reducible refine inR_snd ?_ | with_reducible refine inRL_cons ?_ ?_ | with_reducible refine inR_add1 ?_ ?_ ?_ | exact inRange_of (by omega) (by omega) | rfl)
+  | (repeat' (first | with_reducible exact inR_of_noPrim (by decide) | with_reducible exact inRL_of_noPrim (by decide) | with_reducible refine inR_pair ?_ ?_ | with_reducible refine inR_fst ?_ | with_reducible refine inR_snd ?_ | with_reducible refine inRL_cons ?_ ?_ | with_reducible refine inR_chainE8 ?_ ?_ | with_reducible refine inR_chainE7 ?_ ?_ | with_reducible refine inR_chainE6 ?_ ?_ | with_reducible refine inR_chainE5 ?_ ?_ | with_reducible refine inR_chainE4 ?_ ?_ | with_reducible refine inR_chainE3 ?_ ?_ | with_reducible refine inR_chainE2 ?_ ?_ | with_reducible refine inR_chainE1 ?_ ?_ | ((with_reducible show Exists _); exact ⟨_, rfl, inRange_of (by omega) (by omega), inRange_of (by omega) (by omega)⟩) | with_reducible exact inR_zadd_toInt _ | exact inRange_of (by omega) (by omega) | rfl)
      all_goals ((simp only [Tm.HeadInR, Atom.InR₂, Atom.InRL₂,
   Atom.subst, Atom.substL, true_and, and_true, and_self, $hs,*]) <;> (simp (disch := omega) [Tm.HeadInR, Atom.InR₂,
   Atom.InRL₂, Atom.inR₂, Atom.eval, Atom.evalL, VIRL1.constsOf, S₂, pInterp, Const.toL1, L1.Prim.interp, Const.ofL1, Atom.subst,
   Atom.substL, inRange_of, inR_toIntW, $hs,*]))))
 
-/-- The in-block stepper: vstepC's alternatives as R-STEP rules; every head obligation is `hinr`'s. -/
+/-- The in-block stepper: vstepC's alternatives as R-STEP rules. A prim-free head is checked by the term
+    `inRL_of_noPrim rfl` before any tactic; otherwise `hinr`. Layer ops carry their EXACT value (bf-235: srcR_mopB's
+    erasure cost more than it saved, 751,346 vs 1,020,739 for block 4); srcR_mopB is kept for a cut that needs a word
+    to be ANY word (SrcCv's s4). -/
 macro "vstepR" : tactic => `(tactic| first
+  | refine srcR_letRet rfl (inR_of_noPrim rfl) ?_
   | refine srcR_letRet rfl (by hinr [Atom.InR₂]) ?_
-  | refine srcR_mopB rfl rfl rfl (by hinr [Atom.InR₂]) (fun _ => ?_)
+  | refine srcR_mop rfl rfl (inRL_of_noPrim rfl) ?_
   | refine srcR_mop rfl rfl (by hinr [Atom.InR₂]) ?_
   | (refine srcR_ite_true rfl ?_ (by hinr [Atom.InR₂]) ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
   | (refine srcR_ite_false rfl ?_ (by hinr [Atom.InR₂]) ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
+  | refine srcR_ld rfl (inRL_of_noPrim rfl) (fun _ => ?_)
   | refine srcR_ld rfl (by hinr [Atom.InR₂]) (fun _ => ?_)
   | fail "vstepR: no in-block rule applies")
 
@@ -292,6 +391,16 @@ example (o : Int) (h0 : 0 ≤ o) (h1 : o + 8 ≤ 2 ^ 60) :
     Atom.InR₂ (.prim .add [.prim .add [.prim .add [.prim .add [.prim .add [.prim .add [.prim .add [.prim .add [.const (.int o),
       .const (.int 1)], .const (.int 1)], .const (.int 1)], .const (.int 1)], .const (.int 1)], .const (.int 1)], .const (.int 1)],
       .const (.int 1)] : Atom₂) := by hinr [Atom.InR₂]
+
+/-- ON THE AXIS (bf-239 I0): the depth-8 chain by `inR_chainE8` and its ∃ closer, with NO simp fallback, so a mismatch or an
+    unassigned value is an error here, never a silent simp proof (the control above passes either way). -/
+example (o : Int) (h0 : 0 ≤ o) (h1 : o + 8 ≤ 2 ^ 60) :
+    Atom.InR₂ (.prim .add [.prim .add [.prim .add [.prim .add [.prim .add [.prim .add [.prim .add [.prim .add [.const (.int o),
+      .const (.int 1)], .const (.int 1)], .const (.int 1)], .const (.int 1)], .const (.int 1)], .const (.int 1)], .const (.int 1)],
+      .const (.int 1)] : Atom₂) := by
+  with_reducible refine inR_chainE8 ?_ ?_
+  · exact inR_of_noPrim rfl
+  · exact ⟨_, rfl, inRange_of (by omega) (by omega), inRange_of (by omega) (by omega)⟩
 
 /-- A table index (`0 + toInt`). -/
 example (g : Int) (x : BitVec Width.w64.n) (e : Tm₂) :
@@ -315,3 +424,6 @@ end Brownfield.SR
 #print axioms Brownfield.SR.enter_defaultR
 #print axioms Brownfield.SR.inR_toIntW
 #print axioms Brownfield.SR.ctl_not_inR
+#print axioms Brownfield.SR.inR_addN
+#print axioms Brownfield.SR.inR_chainE8
+#print axioms Brownfield.SR.inR_zadd_toInt
