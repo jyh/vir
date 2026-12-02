@@ -232,7 +232,7 @@ macro "hinr" "[" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| fir
      all_goals ((simp only [Tm.HeadInR, Atom.InR₂, Atom.InRL₂,
   Atom.subst, Atom.substL, true_and, and_true, and_self, $hs,*]) <;> (simp (disch := omega) [Tm.HeadInR, Atom.InR₂,
   Atom.InRL₂, Atom.inR₂, Atom.eval, Atom.evalL, VIRL1.constsOf, S₂, pInterp, Const.toL1, L1.Prim.interp, Const.ofL1, Atom.subst,
-  Atom.substL, inRange_of, inR_toIntW, $hs,*])))
+  Atom.substL, inRange_of, inR_toIntW, $hs,*]))))
 
 /-- The in-block stepper: vstepC's alternatives as R-STEP rules; every head obligation is `hinr`'s. -/
 macro "vstepR" : tactic => `(tactic| first
