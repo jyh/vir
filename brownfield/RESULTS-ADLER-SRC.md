@@ -44,3 +44,43 @@ tools/SrcAv.lean.template) and SrcTypedAv.lean were committed at 462c155, before
 ## Next (stage 4)
 adler_x86 by G at adler's instance (row 583's unesc_x86_of_gen form): `av_noFaultP` from adler_cv_safe, ONE application of
 `S3.B.G.compile_x86_noovf` and ONE value rewrite. Pinned first (PREDICTIONS-ADLER-X86).
+
+## Addendum 1 (133rd vir head, 2026-12-02): AR5's per-part cost MEASURED (STATUS-vir row 589, PREDICTIONS-ADLER-SRC-HB)
+- **Pin and audit.** The pin is 326b8ce. bf-304 audited attempts/SrcAvHb.lean (tools/hb_profile.py, `--skip-kernel`, so each
+  reading is elaboration alone, in maxHeartbeats' units): `saltbuild EXIT=0`, 0 errors in both orders, no `sorry`, and 47
+  readings, paired by tools/hb_table.py (rc 0). Total 1,610,002, max 110,140. The figures below were computed by script from
+  hb_table's output.
+- **The eight DO16 parts:**
+
+  | part | z18 | z18p1 | z18p2 | z18p3 | z24 | z24p1 | z24p2 | z24p3 |
+  |---|---|---|---|---|---|---|---|---|
+  | heartbeats | 105,542 | 93,187 | 74,396 | 76,842 | 110,140 | 95,352 | 75,851 | 75,961 |
+
+  The next largest declaration is z1B at 60,486.
+
+| id | measured | verdict |
+|---|---|---|
+| HB1 | EXIT=0, 0 errors, 47 readings, hb_table without refusal. | **HOLDS** |
+| HB2 | Max 110,140 < 200,000. | **HOLDS** |
+| HB3 | Four parts are inside [80,000, 160,000] (z18, z18p1, z24, z24p1). Four are BELOW it (z18p2 74,396; z18p3 76,842; z24p2 75,851; z24p3 75,961). | **FALSE** (4 of 8) |
+| HB4 | The parts sum to 349,967 against block 18's whole walk of 392,541 (0.8915×), and to 357,304 against block 24's 395,378 (0.9037×). Both are below the band's 0.95. | **FALSE** |
+| HB5 | z18 > z18p1 > z18p2 and z24 > z24p1 > z24p2. | **HOLDS** |
+| HB6 | The smallest part is 74,396; the largest other declaration is z1B, 60,486. | **HOLDS** |
+| HB7 | The parts are 707,271 of 1,610,002 (43.93 %), not at least half. | **FALSE** |
+| HB8 | 1 build, `ticket P2`. `git diff --name-only --diff-filter=MDR 326b8ce..HEAD` lists this file, plus three tools edited by LATER rows under their own pins: llvm2s1.py (row 593, PREDICTIONS-T-FRAMECAP), and splice_entry.py and block_map.py (row 594, PREDICTIONS-SUMCOPY-CV). Row 589 itself edited none after its pin. | **HOLDS** for row 589's edits (the range also carries rows 593/594's, named there) |
+
+**Reading.**
+- **AR5's derivation over-priced a part, and the cut made the walk CHEAPER than the whole, bridges included:** about 0.89–0.90×.
+  - The two last parts walk 24 bindings to the jump with no bridge. They cost about 3,200 per binding (z18p3 3,202, z24p3
+    3,165), against the whole walk's 4,089.
+  - So **a step's cost falls with the term that remains**: some constant plus a part proportional to what is left. bf-295's
+    marginal rate already fell the same way (4,296 → 3,900 → 3,721 per binding).
+  - bf-295 refuted only the PURE proportional model, and I read its 20/38/49 % as "linear". A part that starts with a 24- to
+    72-binding tail pays less per step than the whole block's walk.
+- **The bridged parts fall with the tail they carry** (HB5): z18 105.5k, z18p1 93.2k, z18p2 74.4k. The p2 parts (a bridge over
+  24 remaining) cost about the same as the p3 parts (no bridge, the jump and one `omega`).
+- **HB7 shows where SrcAv's cost sits:** about 44 % in the eight parts. The 12 test blocks (z0B … z26B: the data tests, the
+  four negated tests and block 6's constant test) cost 30,400–60,486 each, 603,544 together (37.5 %; counted by awk over
+  hb_table's rows). Each one's split runs both arms.
+- **For a later cut:** price a part by the binding count AND the tail it starts from. A quarter of a 96-binding block costs
+  74–110k here, most in the first quarter.
