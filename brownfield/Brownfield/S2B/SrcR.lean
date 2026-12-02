@@ -228,8 +228,7 @@ theorem inRL_cons {a : Atom₂} {as : List Atom₂} (h : Atom.InR₂ a) (hs : At
 macro "hinr" "[" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| first
   | exact inRL_of_noPrim rfl
   | exact inR_of_noPrim rfl
-  | (repeat' (first | exact inR_of_noPrim rfl | exact inRL_of_noPrim rfl | refine inR_pair ?_ ?_ | refine inR_fst ?_
-      | refine inR_snd ?_ | refine inRL_cons ?_ ?_)
+  | (repeat' (first | exact inR_of_noPrim rfl | exact inRL_of_noPrim rfl | refine inR_pair ?_ ?_ | refine inR_fst ?_ | refine inR_snd ?_ | refine inRL_cons ?_ ?_)
      all_goals ((simp only [Tm.HeadInR, Atom.InR₂, Atom.InRL₂,
   Atom.subst, Atom.substL, true_and, and_true, and_self, $hs,*]) <;> (simp (disch := omega) [Tm.HeadInR, Atom.InR₂,
   Atom.InRL₂, Atom.inR₂, Atom.eval, Atom.evalL, VIRL1.constsOf, S₂, pInterp, Const.toL1, L1.Prim.interp, Const.ofL1, Atom.subst,
