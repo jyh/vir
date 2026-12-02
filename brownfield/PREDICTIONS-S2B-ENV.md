@@ -39,3 +39,7 @@ and is a later stage.
 ## Limits
 - `hsrc` is not discharged here. This stage's theorem is conditional on SrcInRange (SURVEY §3, later stages).
 - Builds are brownfield (O111): ticket P2.
+
+## SE5 PIN (written after bf-215 GREEN of EnvCv and BEFORE the mutant was built)
+- Mutant: `attempts/EnvCvMutSE5.lean`, made by one `sed` from EnvCv.lean (its ρw₀ list in the SWAPPED cap order). `diff` reads exactly ONE changed line.
+- **Pinned: ONE error, at 37:20**, the open paren of `(envRel_cap2 hg hb)`, located by `awk index()` on the mutant file, not typed. 37:21 (the head identifier) is scored as the same argument, with its column off by one. Any other line, or a second error, makes SE5 FALSE.
