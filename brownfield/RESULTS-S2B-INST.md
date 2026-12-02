@@ -15,7 +15,7 @@ build.
 | SI1 | GREEN at its FIRST build (bf-244) against ≤ 3. It is **41 lines** (`wc -l`) against ≤ 45. The axioms are the three. | **HOLDS** |
 | SI2 | The proof (lines 29–34) cites exactly `cv_compile_noovf`, `Brownfield.S2BS.cv_srcInRange_typed` and `cv_value_typed`, and reads `Placed` once (`hpl b Lb hb`). hB takes ONE `omega`. No lemma and no ⟶₂ step about crc32 is added. | **HOLDS** |
 | SI3 | bf-244's `#check` of `cv_compile_noovf` and of `crc32_cv_compiled`, in the same build, differ in exactly two places: `σ` → `σ ⊎ σf` (the run's store, twice), and `VIRC.valOf w` → `VIRC.valOf (VIRL1.Atom.const (VIRL2.Const.bits VIRL2.Width.w64 (Brownfield.CRS.crc32Val crc fb b (BitVec.ofInt 64 len).toNat)))`. That is the value `cv_value_typed`'s first conjunct equates `valOf w` with. | **HOLDS** |
-| SI4 | Pinned below, after the green and before its run. | **PINNED** |
+| SI4 | Run as bf-245, after the pin (ff2679f): `saltbuild EXIT=1`, with **3** error lines (0 in the other order):<br>• **30**: `omega could not prove the goal`, as predicted;<br>• **33**: `Unknown identifier hlen`, as predicted;<br>• **28:102**: `unsolved goals`, at the proof's own `by`. NOT predicted.<br>The third is not a third use of `hlen`. Line 33's `rw` is in the MAIN tactic block, so its failure aborts the block, and Lean reports the goal left open at `by`. (SB4's failing `rw` sat in a nested `have … := by`, which recovers as a unit, so it had no such line.) `hlen`'s two uses are exactly the two predicted. | **FALSE** (one unpredicted line: the abort's `unsolved goals`) |
 
 ## SI4 — the mutant, PINNED here after bf-244's green and BEFORE its run
 - **The mutant:** attempts/InstCvMutSI4.lean is InstCv.lean in namespace S2BIM4, with `(hlen : (BitVec.ofInt 64 len).toNat ≤ Lb)`
