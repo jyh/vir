@@ -3,7 +3,7 @@
   `eTy` (row 570), and its link to the term the L2 proofs are about. `raiseT ∘ lowerT` sets every annotation to `tunit`.
 -/
 import Brownfield.S2B.TypedCv
-import VIRC.Compose
+import Brownfield.S2B.ComposeB
 import VIRC.Fragment2
 import VIRC.Lower2
 
