@@ -32,6 +32,10 @@ import sys
 
 STARTS = ('/--', '/-!', 'def ', 'theorem ', 'example ', 'section', 'variable ', 'end')
 IDENT = r"[A-Za-z_][A-Za-z0-9_'!?]*"
+# the generated prose per cap count: (the header's "closed by …", the entry equation's slot phrase, the instance's substitution
+# phrase). The two-cap entry is rows 585/586's text, byte for byte (their --check reads identical); row 588 added one cap.
+CAPW = {1: ('its one cap', "the cap in the state's cap\n  slot", 'substituted once'),
+        2: ('its two caps', "the caps in the state's two cap\n  slots", 'each substituted in turn')}
 
 
 class Refused(Exception):
@@ -178,13 +182,18 @@ def build(cfg, here):
     if '\n' in rhs:
         refuse('the spliced entry is not one line')
     iname, ename, params, applied = cfg['inst_out'], cfg['eq_out'], cfg['inst_params'], cfg['inst_applied']
-    e_def = ('/-- The CLOSED instance of %s cap-var term: Γ₀ = %s (index 0 first), each substituted in turn (%s). -/\n'
+    # the prose names the cap count (row 588: adler has ONE cap; rows 585/586 had two, and their text is unchanged)
+    if len(gamma) not in CAPW:
+        refuse('no prose for %d caps' % len(gamma))
+    w_closed, w_slots, w_subst = CAPW[len(gamma)]
+    e_def = ('/-- The CLOSED instance of %s cap-var term: Γ₀ = %s (index 0 first), %s (%s). -/\n'
              "def %s %s : Tm₂ := %s") % (
-        cfg['prog'], '[' + ', '.join(gamma) + ']', ', '.join('%s by %s' % (g, caps[g]) for g in gamma), iname, params, inst)
+        cfg['prog'], '[' + ', '.join(gamma) + ']', w_subst, ', '.join('%s by %s' % (g, caps[g]) for g in gamma), iname, params,
+        inst)
     e_eq = ('set_option maxRecDepth 200000 in\n'
-            "/-- The closed instance folds to the entry with the dispatcher's fix atom as `%s` and the caps in the state's two cap\n"
-            '  slots (the right-hand side is tools/splice_entry_cv.py\'s output, spliced by tools/%s, never typed). -/\n'
-            "theorem %s %s : %s %s =\n    %s := rfl") % (cfg['fat'], cfg['tool'], ename, params, iname, applied, rhs)
+            "/-- The closed instance folds to the entry with the dispatcher's fix atom as `%s` and %s"
+            ' (the right-hand side is tools/splice_entry_cv.py\'s output, spliced by tools/%s, never typed). -/\n'
+            "theorem %s %s : %s %s =\n    %s := rfl") % (cfg['fat'], w_slots, cfg['tool'], ename, params, iname, applied, rhs)
     fired = {k: 0 for k in ren}
     report = []
     outs = {}
@@ -262,10 +271,10 @@ def build(cfg, here):
             pr.insert(0, '#print axioms Brownfield.%s.%s' % (ons, ename))
         src_rel = 'Brownfield/%s.lean' % sm
         txt = ('/-\n  %s from %s (%s). Do not edit; regenerate.\n'
-               '  The source\'s declarations that depend on T\'s term, re-targeted at %s `--cap-var` term closed by its two caps\n'
+               '  The source\'s declarations that depend on T\'s term, re-targeted at %s `--cap-var` term closed by %s\n'
                '  (`%s`), under the generator\'s named renames and with the SAME tactic text; every other declaration is the\n'
                '  source\'s own, opened from Brownfield.%s by name.\n-/\n') % (cfg['mark'], src_rel, cfg['row'], cfg['prog'],
-                                                                             iname, sns)
+                                                                             w_closed, iname, sns)
         txt += ''.join('import %s\n' % m for m in ['Brownfield.' + sm] + ex)
         txt += '\nnamespace Brownfield.%s\n' % ons
         txt += ''.join(o + '\n' for o in opens if o != '')
