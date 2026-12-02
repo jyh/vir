@@ -50,18 +50,18 @@ theorem eval_isV : ∀ (a : Atom₂) {v : Atom₂}, Atom.eval a = some v → IsV
       | _ => simp at hm
   | .inl _ a, _, h => by
       simp only [Atom.eval, Option.map_eq_some_iff] at h
-      obtain ⟨u, hu, rfl⟩ := h; exact eval_isV a hu
+      obtain ⟨u, hu, rfl⟩ := h; exact (show IsV u from eval_isV a hu)
   | .inr _ a, _, h => by
       simp only [Atom.eval, Option.map_eq_some_iff] at h
-      obtain ⟨u, hu, rfl⟩ := h; exact eval_isV a hu
+      obtain ⟨u, hu, rfl⟩ := h; exact (show IsV u from eval_isV a hu)
 
 theorem isV_inR : ∀ {a : Atom₂}, IsV a → Atom.InR₂ a
   | .const _, _ => trivial
   | .lam _ _, _ => trivial
   | .fix _ _ _, _ => trivial
-  | .pair _ _, h => ⟨isV_inR h.1, isV_inR h.2⟩
-  | .inl _ _, h => isV_inR (a := _) h
-  | .inr _ _, h => isV_inR (a := _) h
+  | .pair a b, h => ⟨isV_inR (a := a) h.1, isV_inR (a := b) h.2⟩
+  | .inl _ a, h => isV_inR (a := a) h
+  | .inr _ a, h => isV_inR (a := a) h
   | .var _, h => h.elim
   | .prim _ _, h => h.elim
   | .fst _, h => h.elim

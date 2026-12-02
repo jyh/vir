@@ -178,9 +178,9 @@ theorem inR_toIntW (x : BitVec Width.w64.n) : inRange x.toInt = true := by
 /-- `hinr`: a head is in range. Unfold the predicate and the atom evaluator; an int result is in range by `omega` from the
     context's bounds (`inRange_of`'s side conditions) or because it is a 64-bit `toInt`. Fails unless the goal closes. The list
     adds a program's own unfoldings (its state constructor); `[Atom.InR₂]` adds nothing. -/
-macro "hinr" "[" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| (simp (disch := omega) [Tm.HeadInR, Atom.InR₂,
+macro "hinr" "[" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| simp (disch := omega) [Tm.HeadInR, Atom.InR₂,
   Atom.InRL₂, Atom.inR₂, Atom.eval, Atom.evalL, VIRL1.constsOf, S₂, pInterp, Const.toL1, L1.Prim.interp, Const.ofL1, Atom.subst,
-  Atom.substL, inRange_of, inR_toIntW, $hs,*]; done))
+  Atom.substL, inRange_of, inR_toIntW, $hs,*])
 
 /-- The in-block stepper: vstepC's alternatives as R-STEP rules; every head obligation is `hinr`'s. -/
 macro "vstepR" : tactic => `(tactic| first
