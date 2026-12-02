@@ -62,6 +62,26 @@ theorem srcR_mop {q : MOp} {as : List Atom₂} {τ : Ty₂} {e : Tm₂} {σ : St
     SrcInRange (.letOp (.m q) as τ e, σ) :=
   srcR_det hh (det_op hvs (by simp [opStep, hq])) h
 
+/-- A VALUE-ERASING POLICY: operators whose bits result no int bound and no branch reads. These are the data path of a checksum
+    (xor, and, a shift, zero-extension, a narrow `ofInt`). They are NOT the counter's add/sub, any comparison, `toIntS`, or a
+    64-bit `ofInt`. bf-219/223's profiles: carrying the exact data value made each step's term grow with the rounds. -/
+def genOk : MOp → Bool
+  | .bin .xor _ => true
+  | .bin .and _ => true
+  | .chk .lshr _ => true
+  | .zext _ => true
+  | .ofInt .w8 => true
+  | .ofInt .w32 => true
+  | _ => false
+
+/-- `srcR_mop` with its continuation proved for EVERY bits constant, under the policy: the data value is erased. -/
+theorem srcR_mopB {q : MOp} {as : List Atom₂} {τ : Ty₂} {e : Tm₂} {σ : Store} {vs : List Atom₂} {w : Width}
+    {x : BitVec w.n} (_hg : genOk q = true) (hvs : Atom.evalL as = some vs)
+    (hq : (VIRL1.constsOf vs).bind q.apply = some (.bits w x)) (hh : Atom.InRL₂ as)
+    (h : ∀ y : BitVec w.n, SrcInRange (e.subst 0 (.const (.bits w y)), σ)) :
+    SrcInRange (.letOp (.m q) as τ e, σ) :=
+  srcR_mop hvs hq hh (h x)
+
 /-- A load: the store is unchanged and the continuation runs on SOME int; it is proved for every one. -/
 theorem srcR_ld {as : List Atom₂} {τ : Ty₂} {e : Tm₂} {σ : Store} {p j : Int}
     (hvs : Atom.evalL as = some [.const (.cap p), .const (.int j)]) (hh : Atom.InRL₂ as)
@@ -237,6 +257,7 @@ macro "hinr" "[" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => `(tactic| fir
 /-- The in-block stepper: vstepC's alternatives as R-STEP rules; every head obligation is `hinr`'s. -/
 macro "vstepR" : tactic => `(tactic| first
   | refine srcR_letRet rfl (by hinr [Atom.InR₂]) ?_
+  | refine srcR_mopB rfl rfl rfl (by hinr [Atom.InR₂]) (fun _ => ?_)
   | refine srcR_mop rfl rfl (by hinr [Atom.InR₂]) ?_
   | (refine srcR_ite_true rfl ?_ (by hinr [Atom.InR₂]) ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
   | (refine srcR_ite_false rfl ?_ (by hinr [Atom.InR₂]) ?_; (simp [S₂, Const.toBool, Const.ofL1, Cmp.ap, Width.n, BitVec.ult, BitVec.ule] <;> vomega))
