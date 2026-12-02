@@ -210,7 +210,7 @@ theorem inRL_of_noPrim : ∀ {as : List Atom₂}, noPrimL as = true → Atom.InR
       exact (And.intro (inR_of_noPrim h.1) (inRL_of_noPrim (as := as) h.2) : Atom.InR₂ a ∧ Atom.InRL₂ as)
 
 /-- `hinr`: a head is in range. A prim-free head closes by `rfl` on `noPrim` (bf-220: the stepper's per-step simp over the
-    growing crc payload exhausted block 4's 200,000 heartbeats), and only a head carrying a prim goes to simp. -/ Unfold the predicate and the atom evaluator; an int result is in range by `omega` from the
+    growing crc payload exhausted block 4's 200,000 heartbeats), and only a head carrying a prim goes to simp. Unfold the predicate and the atom evaluator; an int result is in range by `omega` from the
     context's bounds (`inRange_of`'s side conditions) or because it is a 64-bit `toInt`. Fails unless the goal closes. The list
     adds a program's own unfoldings (its state constructor); `[Atom.InR₂]` adds nothing.
     TWO PHASES (bf-219's profile): a `simp only` over the predicate's structure first turns every `.const` into `True` WITHOUT
