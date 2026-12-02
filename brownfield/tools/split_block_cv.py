@@ -10,7 +10,13 @@ The renumbered text is NOT T's bytes; it is checked where it is used (the bridge
 Refuses (rc 2) on a binder form it does not handle inside the suffix (.lam, .fix, .case, .ite)."""
 import sys
 
-src = open(sys.argv[1], encoding="utf-8").read().split("\n")[13]
+# the body is the line after `def <name>_body : Code :=` (row 588: adler's TL file has a shorter header than crc32's, whose body
+# was line 14, the index this tool first hard-coded; crc32's outputs are byte-identical under this lookup)
+_lines = open(sys.argv[1], encoding="utf-8").read().split("\n")
+_defs = [i for i, l in enumerate(_lines) if l.startswith("def ") and l.endswith("_body : Code :=")]
+if len(_defs) != 1:
+    sys.exit("split_block_cv: REFUSED, %d `def …_body : Code :=` lines in %s" % (len(_defs), sys.argv[1]))
+src = _lines[_defs[0] + 1]
 k_block, n_bind = int(sys.argv[2]), int(sys.argv[3])
 
 
