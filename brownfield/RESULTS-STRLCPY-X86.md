@@ -37,3 +37,6 @@ InstSv 1.0 s, X86Sv 1.2 s), on `[propext, Classical.choice, Quot.sound]`.
 - Partial correctness (a run that terminates), as crc32_x86.
 - The layout hypotheses are parameters; a concrete layout for strlcpy (as X86Concrete for u32_add) is not built.
 - The statement identity in SX3 is by reading, until row 583's tool exists.
+
+## Addendum (2026-12-02, the 132nd vir head): SX3 scored by machine
+strlcpy_x86's statement identity, read by eye here, is now checked by `#stmt_id` (row 583 step 2, RESULTS-STMT-ID). Brownfield/S2B/StmtIdChecks.lean:16 logs `IDENTICAL (the allowance fired 1 time(s))` against G (`S3.B.G.compile_x86_noovf`) at bf-300 and bf-302. The comparison is on elaborated `Expr`s, syntactic after unification, with ONE allowance: VRel's value argument, the program's value for G's bound `w`. No verdict here moves.

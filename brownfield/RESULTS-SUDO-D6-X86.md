@@ -45,3 +45,6 @@ Every stage was green at its first build: 6 green builds and 4 pinned reds, each
 - TypingB's ownership is vacuous through T's state tuple (RESULTS-SUDO-D6-TYPED TU5).
 - The claim is about D6, the FIXED loop over packed arguments (row 548's re-scope). It is not about sudo's whole `set_cmnd`.
 - Nothing is pushed: jyh/vir is public, and the brownfield branch waits on the 12-04 page (row 523's hold).
+
+## Addendum (2026-12-02, the 132nd vir head): UX3 scored by machine
+unesc_x86's statement identity, read by eye here, is now checked by `#stmt_id` (row 583 step 2, RESULTS-STMT-ID). Brownfield/S2B/StmtIdChecks.lean:17 logs `IDENTICAL (the allowance fired 1 time(s))` against G (`S3.B.G.compile_x86_noovf`) at bf-300 and bf-302. The comparison is on elaborated `Expr`s, syntactic after unification, with ONE allowance: VRel's value argument, the program's value for G's bound `w`. No verdict here moves.

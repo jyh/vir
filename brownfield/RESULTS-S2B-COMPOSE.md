@@ -31,3 +31,6 @@ proved with it.
   - partial correctness (a terminating source run);
   - the x86 layout, DriverCall and the resource bound are hypotheses;
   - VRel's B relation is TypingB's weakened typing (SURVEY-S2B-TYPING §2): a property of this compiler's run, not ⊢₂.
+
+## Addendum (2026-12-02, the 132nd vir head): C3 scored by machine
+crc32_x86's statement identity, read by eye here, is now checked by `#stmt_id` (row 583 step 2, RESULTS-STMT-ID). Brownfield/S2B/StmtIdChecks.lean:15 logs `IDENTICAL (the allowance fired 1 time(s))` against G (`S3.B.G.compile_x86_noovf`) at bf-300 and bf-302. The comparison is on elaborated `Expr`s, syntactic after unification, with ONE allowance: VRel's value argument, the program's value for G's bound `w`. No verdict here moves.
