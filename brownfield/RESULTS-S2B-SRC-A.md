@@ -67,3 +67,12 @@ SrcTyped imports SrcCv, which imports SrcR.
   narrow `ofInt` result must not use it.
 - The cut's index renumbering is a script's output. It is checked where it is used (the bridge `exact`), not by a proof
   about the script.
+
+## Addendum 1 (2026-12-02, the 134th vir head): evidence's READ-573-574 (seat 15cddbb3dc) LOW 2 and NOTE 1
+No verdict moves.
+- **The header's "NO `set_option maxHeartbeats` anywhere" is too wide.** It holds for SrcR, SrcCv, SrcTyped and every S2B file.
+  It does not hold for their closure: SrcTyped's 95 local modules include Brownfield/TLGreen.lean (4,000,000 and 50,000,000) and
+  Brownfield/Green.lean (4,000,000, twice). Each of those is a `set_option … in` scoped to its own declaration, and none is in
+  this stage. Read the header as: no `maxHeartbeats` in SrcR, SrcCv, SrcTyped or any S2B file.
+- **Counting rule (NOTE 1):** SA1's "builds" counts every lake build whose target closure contains the module.
+  RESULTS-S2B-ENV's SE4 counts elaborations. RESULTS-S2B-ENV Addendum 1 gives that file's figures under both rules.

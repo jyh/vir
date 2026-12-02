@@ -40,3 +40,16 @@ The earlier builds that elaborated EnvCv with no error (bf-215, bf-218, bf-220, 
   They are hypotheses on the store, not facts about crc32.
 - F1 changes row 571's file by one import, so StaticsCv now names ComposeB's `instL`. That is the same definition text as the
   original's, and its six theorems re-checked with the same axioms.
+
+## Addendum 1 (2026-12-02, the 134th vir head): evidence's READ-573-574 (seat 15cddbb3dc) LOW 1 and NOTE 1, and one more line
+No verdict moves. SE4 HOLDS on bf-215, the first build after F1, which elaborated EnvCv green: that is "green within ≤ 3 builds
+counted from the first build after F1".
+- **The RECEIPT paragraph's verb and list are wrong.** By the logs, EnvCv was ELABORATED twice: bf-212 (red, at its import) and
+  bf-215 (green). The 11 builds between, and bf-232 (the EXIT=0 receipt), REPLAY bf-215 (`Replayed Brownfield.S2B.EnvCv`). The
+  list also omitted bf-221, bf-224 and bf-225, which named EnvCv as a target. So "Stage 1 took 3 builds" counted two elaborations
+  and one replay. Counted by RESULTS-S2B-SRC-A's rule (a build of a module is any lake build whose target closure contains it),
+  EnvCv had 13 builds after F1, and the 13th, bf-232, is the receipt.
+- **The two sister files count under two rules (NOTE 1).** SE4 counts elaborations of the target; SA1 counts every build whose
+  closure contains the module. Each figure is right under its own rule. Neither should be compared with the other.
+- **Found while answering, not in the read:** SE4's row says "The EXIT=0 receipt is bf-218". It is not. bf-218.log has no
+  `saltbuild EXIT=0` line (count 0), and bf-232.log has one. The receipt is bf-232, as the RECEIPT section says.
