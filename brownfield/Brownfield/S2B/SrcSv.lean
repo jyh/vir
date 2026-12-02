@@ -104,8 +104,37 @@ theorem s2R0 (ds : BitVec 64) (hdsB : ds.toNat ≤ 2 ^ 60) :
       rw [toNat_dec64 nl (by omega)]; omega
     · omega
 
+/-- Block 5, the copy loop's back edge, to block 2, given the loop's hypothesis. Its own declaration: bf-262/263/264/266/267 show
+  the budget is spent CUMULATIVELY over one trip's blocks (the failing site moved to the trip's end once block 3 was fixed). Block
+  3 hands block 5 `(5, ds, ds, nl', 0, o+1, o+1)` (read from T's term). -/
+theorem s5R (ds : BitVec 64) (k : Nat)
+    (ih : ∀ (nl : BitVec 64) (o : Int), k + 1 = nl.toNat → o + nl.toNat = ds.toNat → 0 ≤ o → o ≤ Ls →
+      SRSv R d s 2 ds ds nl 0 o o)
+    (nl : BitVec 64) (o : Int) (hk : k + 1 = nl.toNat) (hinv : o + nl.toNat = ds.toNat) (ho : 0 ≤ o) (hoL : o ≤ Ls) :
+    SRSv R d s 5 ds ds nl 0 o o := by
+  intro σ hσ
+  refine goR 5 rfl rfl rfl ?_; vrunRS FatSv_subst
+  exact jR (ih _ _ hk hinv ho hoL _ (by assumption)) rfl rfl
+
+/-- Block 3 (the src load, the movechk guard, the dst store, the zero test), entered with nleft already decremented (block 2 hands
+  `(3, ds, ds, nl', 0, o, o)`): the copied zero goes 4 → 7 → 8; otherwise block 5. Its own declaration. -/
+theorem s3R (ds : BitVec 64) (hdsB : ds.toNat ≤ 2 ^ 60) (k : Nat)
+    (ih : ∀ (nl : BitVec 64) (o : Int), k + 1 = nl.toNat → o + nl.toNat = ds.toNat → 0 ≤ o → o ≤ Ls →
+      SRSv R d s 2 ds ds nl 0 o o)
+    (nl : BitVec 64) (o : Int) (hk : k + 1 = nl.toNat) (hinv : o + 1 + nl.toNat = ds.toNat) (ho : 0 ≤ o) (hoL : o ≤ Ls) :
+    SRSv R d s 3 ds ds nl 0 o o := by
+  intro σ hσ
+  refine goR 3 rfl rfl rfl ?_; vrunRSB FatSv_subst
+  · refine goR 4 rfl rfl rfl ?_; vrunRS FatSv_subst
+    refine goR 7 rfl rfl rfl ?_; vrunRS FatSv_subst
+    refine jR (y8R R d s Ls hs hLs ds hdsB _ _ ?_ _ (by assumption)) rfl rfl
+    unfold AtR8
+    exact Or.inr ⟨by omega, by omega, by omega⟩
+  · exact jR (s5R R d s Ls hs hLs ds k ih _ _ hk (by omega) (by omega) (by omega) _ (by assumption)) rfl rfl
+
 /-- The copy loop at while.cond (block 2), by induction on nleft: o + nleft = dsize, nleft ≥ 1, 0 ≤ o ≤ Ls. One trip (blocks 2,
-  3, 5) per step; block 3's src load succeeds only below Ls; the break (3 → 4 → 7) reaches 8, and the last trip is s2R0. -/
+  3, 5) per step, each block group its own declaration (s3R, s5R); block 3's src load succeeds only below Ls; the break
+  (3 → 4 → 7) reaches 8, and the last trip is s2R0. -/
 theorem s2R (ds : BitVec 64) (hdsB : ds.toNat ≤ 2 ^ 60) :
     ∀ (k : Nat) (nl : BitVec 64) (o : Int), k + 1 = nl.toNat → o + nl.toNat = ds.toNat → 0 ≤ o → o ≤ Ls →
       SRSv R d s 2 ds ds nl 0 o o := by
@@ -115,20 +144,11 @@ theorem s2R (ds : BitVec 64) (hdsB : ds.toNat ≤ 2 ^ 60) :
   | succ k ih =>
     intro nl o hk hinv ho hoL σ hσ
     refine goR 2 rfl rfl rfl ?_; vrunRS FatSv_subst
-    refine goR 3 rfl rfl rfl ?_; vrunRSB FatSv_subst
-    · refine goR 4 rfl rfl rfl ?_; vrunRS FatSv_subst
-      refine goR 7 rfl rfl rfl ?_; vrunRS FatSv_subst
-      refine jR (y8R R d s Ls hs hLs ds hdsB _ _ ?_ _ (by assumption)) rfl rfl
-      unfold AtR8
-      refine Or.inr ⟨?_, by omega, by omega⟩
-      show (nl + 18446744073709551615#64).toNat ≠ 0
+    refine jR (s3R R d s Ls hs hLs ds hdsB k ih _ o ?_ ?_ ho hoL _ (by assumption)) rfl rfl
+    · show k + 1 = (nl + 18446744073709551615#64).toNat
       rw [toNat_dec64 nl (by omega)]; omega
-    · refine goR 5 rfl rfl rfl ?_; vrunRS FatSv_subst
-      refine jR (ih _ _ ?_ ?_ (by omega) (by omega) _ (by assumption)) rfl rfl
-      · show k + 1 = (nl + 18446744073709551615#64).toNat
-        rw [toNat_dec64 nl (by omega)]; omega
-      · show o + 1 + ((nl + 18446744073709551615#64).toNat : Int) = ds.toNat
-        rw [toNat_dec64 nl (by omega)]; omega
+    · show o + 1 + ((nl + 18446744073709551615#64).toNat : Int) = ds.toNat
+      rw [toNat_dec64 nl (by omega)]; omega
 
 /-- Block 0: dsize = 0 goes to block 8; otherwise blocks 1 and 2, with nleft = dsize and every offset 0. -/
 theorem s0R (ds : BitVec 64) (hdsB : ds.toNat ≤ 2 ^ 60) (da nl : BitVec 64) : SRSv R d s 0 ds da nl 0 0 0 := by
@@ -160,6 +180,8 @@ end Brownfield.SRCS
 #print axioms Brownfield.SRCS.y12R
 #print axioms Brownfield.SRCS.y8R
 #print axioms Brownfield.SRCS.s2R0
+#print axioms Brownfield.SRCS.s5R
+#print axioms Brownfield.SRCS.s3R
 #print axioms Brownfield.SRCS.s2R
 #print axioms Brownfield.SRCS.s0R
 #print axioms Brownfield.SRCS.strlcpy_cv_srcInRange
