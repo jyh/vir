@@ -24,24 +24,24 @@ theorem srcR_det {e e' : Tm₂} {σ : Store} (hh : Tm.HeadInR e) (hdet : ∀ c, 
   | refl => exact hh
   | step h₁ h₂ => rw [hdet _ h₁] at h₂; exact h S h₂
 
-theorem srcR_ret {a : Atom₂} {σ : Store} (hh : Tm.HeadInR (.ret a)) : SrcInRange (.ret a, σ) := by
+theorem srcR_ret {a : Atom₂} {σ : Store} (hh : Atom.InR₂ a) : SrcInRange (.ret a, σ) := by
   intro S hS
   cases hS with
   | refl => exact hh
   | step h₁ _ => exact absurd h₁ no_step_ret
 
 theorem srcR_ite_true {a : Atom₂} {e₁ e₂ : Tm₂} {σ : Store} {c : Const}
-    (ha : Atom.eval a = some (.const c)) (hb : S₂.toBool c = some true) (hh : Tm.HeadInR (.ite a e₁ e₂))
+    (ha : Atom.eval a = some (.const c)) (hb : S₂.toBool c = some true) (hh : Atom.InR₂ a)
     (h : SrcInRange (e₁, σ)) : SrcInRange (.ite a e₁ e₂, σ) :=
   srcR_det hh (det_ite (.iteT ha hb) σ) h
 
 theorem srcR_ite_false {a : Atom₂} {e₁ e₂ : Tm₂} {σ : Store} {c : Const}
-    (ha : Atom.eval a = some (.const c)) (hb : S₂.toBool c = some false) (hh : Tm.HeadInR (.ite a e₁ e₂))
+    (ha : Atom.eval a = some (.const c)) (hb : S₂.toBool c = some false) (hh : Atom.InR₂ a)
     (h : SrcInRange (e₂, σ)) : SrcInRange (.ite a e₁ e₂, σ) :=
   srcR_det hh (det_ite (.iteF ha hb) σ) h
 
 theorem srcR_letRet {τ : Ty₂} {a v : Atom₂} {e₂ : Tm₂} {σ : Store} (ha : Atom.eval a = some v)
-    (hh : Tm.HeadInR (.letE τ (.ret a) e₂)) (h : SrcInRange (e₂.subst 0 v, σ)) : SrcInRange (.letE τ (.ret a) e₂, σ) :=
+    (hh : Atom.InR₂ a) (h : SrcInRange (e₂.subst 0 v, σ)) : SrcInRange (.letE τ (.ret a) e₂, σ) :=
   srcR_det hh (det_letRet (.letRet ha) σ) h
 
 /-- An operator step is determined by its arguments' values and `opStep`. -/
@@ -58,13 +58,13 @@ theorem det_op {o : Op} {as : List Atom₂} {τ : Ty₂} {e : Tm₂} {σ σ' : S
 /-- A layer operator: the store is unchanged and the continuation runs on the computed constant. -/
 theorem srcR_mop {q : MOp} {as : List Atom₂} {τ : Ty₂} {e : Tm₂} {σ : Store} {vs : List Atom₂} {c : Const}
     (hvs : Atom.evalL as = some vs) (hq : (VIRL1.constsOf vs).bind q.apply = some c)
-    (hh : Tm.HeadInR (.letOp (.m q) as τ e)) (h : SrcInRange (e.subst 0 (.const c), σ)) :
+    (hh : Atom.InRL₂ as) (h : SrcInRange (e.subst 0 (.const c), σ)) :
     SrcInRange (.letOp (.m q) as τ e, σ) :=
   srcR_det hh (det_op hvs (by simp [opStep, hq])) h
 
 /-- A load: the store is unchanged and the continuation runs on SOME int; it is proved for every one. -/
 theorem srcR_ld {as : List Atom₂} {τ : Ty₂} {e : Tm₂} {σ : Store} {p j : Int}
-    (hvs : Atom.evalL as = some [.const (.cap p), .const (.int j)]) (hh : Tm.HeadInR (.letOp .load as τ e))
+    (hvs : Atom.evalL as = some [.const (.cap p), .const (.int j)]) (hh : Atom.InRL₂ as)
     (h : ∀ n : Int, SrcInRange (e.subst 0 (.const (.int n)), σ)) : SrcInRange (.letOp .load as τ e, σ) := by
   intro S hS
   cases hS with
@@ -92,8 +92,8 @@ theorem jumpR {e : Tm₂} {a a' v : Atom₂} {σ : Store}
 
 /-- The tag test is in range when the dispatched value is: its result is a bool. -/
 theorem tagInR {F v : Atom₂} {t : Nat} (hv : Atom.eval (.fst (Atom.subst v 0 F)) = some (.const (.int t)))
-    (hI : Atom.InR₂ (Atom.subst v 0 F)) (k : Nat) {e₁ e₂ : Tm₂} :
-    Tm.HeadInR (.ite (.prim .eq [.fst (Atom.subst v 0 F), .const (.int k)]) e₁ e₂) := by
+    (hI : Atom.InR₂ (Atom.subst v 0 F)) (k : Nat) :
+    Atom.InR₂ (.prim .eq [.fst (Atom.subst v 0 F), .const (.int k)] : Atom₂) := by
   show (Atom.InR₂ (.fst (Atom.subst v 0 F)) ∧ True ∧ True) ∧
     ∀ w, Atom.eval (.prim .eq [.fst (Atom.subst v 0 F), .const (.int k)] : Atom₂) = some w → Atom.inR₂ w
   refine ⟨⟨hI, trivial, trivial⟩, fun w hw => ?_⟩
