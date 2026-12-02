@@ -24,7 +24,7 @@ theorem crc32_cv_compiled (crc len g b : Int) (Lb : Nat) (fb fg : Int → Int)
       ∃ k ws m', WN (lower2T Γc (eTy crc len) []).2 k
           (.run (lower2T Γc (eTy crc len) []).1 [scaleLay g, BitVec.ofNat 64 256, scaleLay b, BitVec.ofNat 64 Lb] [],
             scaleMem (σ ⊎ σf)) (.done ws, m') ∧
-        VRel (lower2T Γc (eTy crc len) []).2 scaleLay σ' cvTr
+        VIRC.B.VRel (lower2T Γc (eTy crc len) []).2 scaleLay σ' cvTr
           (valOf (.const (.bits .w64 (crc32Val crc fb b (BitVec.ofInt 64 len).toNat)) : Atom₂)) ws := by
   intro a σ' w hs hwv
   have hB : (BitVec.ofInt 64 len).toNat ≤ 2 ^ 60 := by have := hpl b Lb hb; omega

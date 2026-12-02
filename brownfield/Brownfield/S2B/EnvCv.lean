@@ -3,7 +3,7 @@
   typed instance. `EnvRel` is two `VRel.cap`s; `Layout` and `MemRel` are K5's generic loader, ported (LoaderB). `SrcInRange` stays
   a hypothesis here (SURVEY-S2B-SEMANTIC §3, a later stage).
 -/
-import Brownfield.S2B.NoOvfSrcB
+import Brownfield.S2B.NoOvfSrcT
 import Brownfield.S2B.StaticsCv
 import Brownfield.S2B.LoaderB
 
@@ -13,10 +13,10 @@ open VIRC VIRL1 VIRL2 Brownfield.S2BT Brownfield.LoaderB
 /-- EnvRel for two cap parameters, at ANY table and layout (generic: names no program). -/
 theorem envRel_cap2 {T : Table} {lay : Int → W} {σ : Store} {p q : Int} {n m : Nat}
     (hp : σ.R.lookup p = some n) (hq : σ.R.lookup q = some m) :
-    EnvRel T lay σ [tcap, tcap] ([(Atom.const (.cap p) : Atom₂), .const (.cap q)].map valOf)
+    VIRC.B.EnvRel T lay σ [tcap, tcap] ([(Atom.const (.cap p) : Atom₂), .const (.cap q)].map valOf)
       [lay p, BitVec.ofNat 64 n, lay q, BitVec.ofNat 64 m] := by
-  have h := EnvRel.cons (T := T) (lay := lay) (VRel.cap (T := T) (lay := lay) hp)
-    (EnvRel.cons (VRel.cap (T := T) (lay := lay) hq) .nil)
+  have h := VIRC.B.EnvRel.cons (T := T) (lay := lay) (VIRC.B.VRel.cap (T := T) (lay := lay) hp)
+    (VIRC.B.EnvRel.cons (VIRC.B.VRel.cap (T := T) (lay := lay) hq) .nil)
   simpa [valOf, tcap] using h
 
 /-- **cv_compile_noovf.** crc32_z's S2B instance, compiled by S1∘S2 against the scaled loader's layout and memory: every returning
@@ -30,9 +30,9 @@ theorem cv_compile_noovf (crc len g b : Int) (Lb : Nat) (σ : Store) (hcrc : inR
       ∃ k ws m', WN (lower2T Γc (eTy crc len) []).2 k
           (.run (lower2T Γc (eTy crc len) []).1 [scaleLay g, BitVec.ofNat 64 256, scaleLay b, BitVec.ofNat 64 Lb] [],
             scaleMem σ) (.done ws, m') ∧
-        VRel (lower2T Γc (eTy crc len) []).2 scaleLay σ' cvTr (valOf w) ws := by
+        VIRC.B.VRel (lower2T Γc (eTy crc len) []).2 scaleLay σ' cvTr (valOf w) ws := by
   obtain ⟨hL, hM⟩ := loader_ok hw hpl hcl
-  exact compile_refines_noovf Γc [true, true] (eTy crc len) cvTr [.const (.cap g), .const (.cap b)] _
+  exact VIRC.B.compile_refines_noovf Γc [true, true] (eTy crc len) cvTr [.const (.cap g), .const (.cap b)] _
     (cv_typedB crc len) (cv_wfB crc len) (cv_fnOk crc len) (cv_ok2 crc len hcrc hlen) (cv_hlen g b) (cv_good g b)
     (cv_hT crc len) (envRel_cap2 hg hb) hL hM hsrc
 

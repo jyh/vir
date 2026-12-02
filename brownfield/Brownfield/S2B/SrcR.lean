@@ -5,7 +5,7 @@
   region fact is needed. The dispatcher rules are Stepper.lean's `dispatch`/`enter`, with the same induction. No program is named
   here. `SrcInRange` is the one compile_refines_noovf's B copy (NoOvfSrcB) names.
 -/
-import Brownfield.S2B.NoOvfSrcB
+import Brownfield.S2B.NoOvfSrcT
 import Brownfield.Stepper
 
 namespace Brownfield.SR
