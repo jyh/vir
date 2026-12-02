@@ -11,6 +11,7 @@ import VIRC.Converse
 
 namespace Brownfield.S2BT
 open VIRC VIRL1 VIRL2
+open Brownfield.CRS (crc32Val)
 
 set_option maxRecDepth 200000 in
 /-- TR1: the typed instance and `eCv'` have one IR program. -/
