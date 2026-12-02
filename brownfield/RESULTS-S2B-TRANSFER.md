@@ -7,7 +7,7 @@ Written 2026-12-01 by the 126th vir head on local branch `brownfield-layer`. The
 - bf-211 GREEN.
 
 **Every ⟶₂ run of the term S2B's chain compiles (`instL 0 [cap g, cap b] (eTy crc len)`) that returns, returns crc32_z's value,
-with both regions intact** (`cv_value_typed`, on `[propext, Classical.choice, Quot.sound]`). The proof is 9 lines. It uses no new
+with both regions intact** (`cv_value_typed`, on `[propext, Classical.choice, Quot.sound]`). The proof is 10 lines (TransferCv.lean:37–46) [CORRECTED, READ-572 L1: first typed "9 lines"]. It uses no new
 ⟶₂ lemma: `s1_refines` takes the run to an IR `done` of the typed term's `lowerT`. That is `eCv'`'s `lowerT` (`cv_lowerT_link`, by
 `rfl`), and `s1_converse` takes it back to a ⟶₂ run of `eCv'`. Row 567's `CVV.crc32_cv_value` then gives the value.
 
