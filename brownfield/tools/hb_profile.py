@@ -9,8 +9,11 @@ every `theorem` and `example` of the modules, in order, each VERBATIM (docstring
 name resolves as in the source (the source namespace encloses .HB). `def`s are not copied (the copies use the sources' own).
 `section`/`variable`/`end` lines are copied so section variables bind as in the source. Each module's leading `open` lines are taken
 from the source and must be the same in every module (refused otherwise).
-`#count_heartbeats in` runs its command under `maxHeartbeats 0` and reports the WHOLE command's heartbeats (elaboration and kernel),
-in units of 1000, so a reading is an upper bound on what the declaration's elaboration spends against `maxHeartbeats` (200000).
+`#count_heartbeats in` runs its command under `maxHeartbeats 0` and reports the command's heartbeats in units of 1000 (the units of
+`maxHeartbeats`, 200000). ⛔ It does NOT set `Elab.async false` (Mathlib/Util/CountHeartbeats.lean: only `guard_min_heartbeats`
+does), and this toolchain elaborates a theorem's proof in a separate task, so without it a reading is the HEADER only: bf-283 read
+max 321 over these files, while row 536's b18 with two DO16 trips had timed out at 200000. So the file sets `Elab.async false`
+once, after the imports: each proof is then elaborated inside the counted command.
 The split is tools/cv_port.py's (checked lossless there). Refuses (rc 2) on an existing OUT.
 """
 import importlib.util
@@ -67,6 +70,8 @@ def main(argv):
            '  Every theorem and example of %s, verbatim, each under `#count_heartbeats in` (%d declarations).\n-/\n') % (
         ', '.join(mods), n)
     txt += 'import Brownfield.%s\nimport Mathlib.Util.CountHeartbeats\n\n' % mods[-1]
+    txt += '-- each proof inside its counted command (without this, `#count_heartbeats in` reads the header only: bf-283)\n'
+    txt += 'set_option Elab.async false\n\n'
     txt += 'namespace Brownfield.%s.HB\n' % ns + ''.join(x + '\n' for x in opens0) + '\n'
     txt += '\n'.join(body).rstrip('\n') + '\n\nend Brownfield.%s.HB\n' % ns
     with open(outp, 'x', encoding='utf-8') as f:
