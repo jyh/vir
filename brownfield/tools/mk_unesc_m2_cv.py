@@ -9,6 +9,8 @@ caps. Arm (S): safety only, so no value file exists to carry. The engine is tool
 renamed, replaced and refused. NEW at this row (the engine's optional 'default' key): m2's dispatcher default holds memory ops, so
 under --cap-var its caps are letE-bound and the source's literal `mRet` is no longer the default. It is carried by force and replaced
 by the cap-var term's own default, taken by tools/default_block_cv.py.
+Row 607 (PREDICTIONS-M2-VALUE-2) added m2's L2 value files, GreenUnescM2V1/V2 → GreenUnescM2CvV1/CvV2, with their renames and
+block lemmas, and gave each its own header row through the engine's optional 'rows' key. GreenUnescM2Cv's output is unchanged.
 """
 import importlib.util
 import os
@@ -27,13 +29,18 @@ CONFIG = {
     'out_ns': 'MV',
     'roots': ['tl_unesc_m2_mc_body', 'tl_unesc_m2_mc'],
     # (source module, output module, extra imports for the output besides the source)
-    'files': [('GreenUnesc2', 'GreenUnescM2Cv', ['Brownfield.UnescM2CvProbe'])],
+    'files': [('GreenUnesc2', 'GreenUnescM2Cv', ['Brownfield.UnescM2CvProbe']),
+              ('GreenUnescM2V1', 'GreenUnescM2CvV1', ['Brownfield.GreenUnescM2Cv']),
+              ('GreenUnescM2V2', 'GreenUnescM2CvV2', ['Brownfield.GreenUnescM2CvV1'])],
+    'rows': {'GreenUnescM2CvV1': 'STATUS-vir row 607, PREDICTIONS-M2-VALUE-2',
+             'GreenUnescM2CvV2': 'STATUS-vir row 607, PREDICTIONS-M2-VALUE-2'},
     'renames': [('tl_unesc_m2_mc_body', 'tl_unesc_m2_mcv_body'), ('DlM', 'DlMv'), ('FatM', 'FatMv'),
                 ('FatM_subst', 'FatMv_subst'), ('sm_chain', 'mv_chain'), ('sm_default', 'mv_default'), ('mRet', 'mvRet'),
                 ('TM', 'TMv'), ('goM', 'goMv'), ('goRM', 'goRMv'), ('jM', 'jMv'), ('eUnescM2', "eMv'"),
-                ('eUnescM2_eq', "eMv'_eq"), ('unesc_m2_safe', 'unesc_m2_cv_safe')],
+                ('eUnescM2_eq', "eMv'_eq"), ('unesc_m2_safe', 'unesc_m2_cv_safe'), ('TVm', 'TVmv'), ('H9mV', 'H9mvV'),
+                ('unesc_m2_value', 'unesc_m2_cv_value'), ('unesc_m2_value_hzc', 'unesc_m2_cv_value_hzc')],
     # carried names that keep their name (they live in Brownfield.MV, beside the probe's eMv): the block lemmas
-    'keep': {'w9', 'w8', 'w7', 'w1', 'w0'},
+    'keep': {'w9', 'w8', 'w7', 'w1', 'w0', 'w7V', 'w8V', 'w1V', 'w9V0', 'w9Vs', 'w9V', 'w0V'},
     # the source's names: fr is from's cap, ua is user_args's (sM's two cap slots are user_args then from)
     'caps': {'CAP_from': 'fr', 'CAP_user_args': 'ua'},
     'inst_src': 'eUnescM2', 'eq_src': 'eUnescM2_eq',

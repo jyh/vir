@@ -20,6 +20,8 @@ typed into a proof):
 - `section`/`variable`/`end` lines are carried; a section holding a non-carried declaration is refused. A `/-!` module-doc header
   is carried iff the next non-blank item is carried (a header over dropped items is dropped with them).
 - `#print axioms` lines are carried for carried names (renamed); one is added for the entry equation in the first output.
+- The header's provenance is cfg['row'], or cfg['rows'][<output module>] where that optional key names the output (row 607: m2's
+  value files were added to a config whose first output was scored under another row; without the key every output is unchanged).
 Modes: default writes the outputs (refusing an existing one without --force); --dry-run writes nothing; --check writes nothing and
 compares each output's text with the file on disk, byte for byte (rc 0 iff every output exists and is identical, else rc 1).
 Refuses (rc 2) on: a lossy split, an unknown top-level shape, a rename that fires 0 times, a carried name left unrenamed that is
@@ -300,7 +302,8 @@ def build(cfg, here):
         txt = ('/-\n  %s from %s (%s). Do not edit; regenerate.\n'
                '  The source\'s declarations that depend on T\'s term, re-targeted at %s `--cap-var` term closed by %s\n'
                '  (`%s`), under the generator\'s named renames and with the SAME tactic text; every other declaration is the\n'
-               '  source\'s own, opened from Brownfield.%s by name.\n-/\n') % (cfg['mark'], src_rel, cfg['row'], cfg['prog'],
+               '  source\'s own, opened from Brownfield.%s by name.\n-/\n') % (cfg['mark'], src_rel,
+                                                                             cfg.get('rows', {}).get(om, cfg['row']), cfg['prog'],
                                                                              w_closed, iname, sns)
         txt += ''.join('import %s\n' % m for m in ['Brownfield.' + sm] + ex)
         txt += '\nnamespace Brownfield.%s\n' % ons
