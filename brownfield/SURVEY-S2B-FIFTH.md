@@ -66,3 +66,28 @@ EXIT=` lines. The next row pins predictions for the chosen program's first stage
   lemma that needs cap-free atoms by another route; S3 needing more than one instruction case; a T term that allocates inside a
   loop) are not yet checked against the S2B files as built. That check is step 1's first act.
 - The census reads T's output, not the Lean side. sum_copy's cap-var TL file is not generated yet.
+
+## Addendum 1 (2026-12-02, the 135th head): row 600, the sixth program is unescape_one_m2, and its pinned choice
+sum_copy is through (rows 593–596, 599) and its square is written (row 598), so §4's named alternative is next.
+- **What m2 has at L2:** `Brownfield.SM.unesc_m2_safe` (GreenUnesc2.lean:150, bf-156 EXIT=0, the three axioms), memory safety
+  over T's `--movechk` term under the CALLER's sizing alone: `hzc`, from has a zero byte at some k with k + 1 ≤ Lu. There is no
+  hypothesis on size, which m2 never reads, and no value theorem. `Brownfield.SR.m2_refuted_W3` (bf-156) refutes the triple
+  without the contract.
+- **The census line in §2 (30 letOp) read T without `--movechk` and without `--no-default`** (tools/s2b_next_census.py:45). The
+  term the triple is about carries both. Measured by a scratch dry run of T at HEAD with `--layer --no-default --movechk --cap-var`
+  (nothing written into the tree): 49 letOp (24 `.m`, 15 load, 10 store), 0 cap constants, 25 letE, 0 alloc, 0 free, 10 blocks.
+- **THE CHOICE, between two arms:**
+  - **(S) safety only.** Stages 0a–3 by D6's template with no value files. Stage 4 is G with NO value rewrite. The x86 claim:
+    every terminating source run is matched by an x86 state R3-related to a word run that ends `done`, with VRel of the source
+    run's own value, or S3's resource exit; `hzc` rides as a hypothesis.
+  - **(V) a value stage first.** An L2 proof of what m2 returns, then the chain with stage 4's rewrite, as D6 did. Its price is
+    not measured here.
+- **TAKEN: (S)**, as a branch (internal, reversible). Reasons:
+  1. O111's first product is memory safety with no functional spec (the brownfield brief's Limits). m2's new reach is the
+     statement shape (a caller's contract as an x86 hypothesis), and (S) carries it.
+  2. (S) costs the chain alone, 10–17 builds by §3.
+  3. (V) stays open afterwards, as row 599 did for sum_copy.
+- **What (S) gives up, from SX6:** G alone does not say WHAT is returned; the rewrite does.
+- **What would show (S) wrong:** G needing a value fact among its arguments. In sumcopy_x86 it took none (SX2: the value entered
+  only by the rewrite). Or `hzc` not being expressible at the x86 statement's level: it is a fact about the initial `from` region,
+  which the loader's `CellsInR` already describes.
