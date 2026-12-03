@@ -52,8 +52,8 @@ include hf hLf
 /-- The default's `t ≠ 0` arm, part 2 of 2 (fix F1 of bf-328): the tail `mvTl` (the second guard, `*--to = '\0'` at t, its
   probe at t − 1), then the `ret`. The four bindings before the cut are substituted in front of the state; the tail reads none. -/
 theorem y9t (t o : Int) (h0 : 0 ≤ t) (htL : t ≤ 2 ^ 60) (ht0 : ¬t = 0) (σ : Store) (hσ : σ.R = R) (n : Int) :
-    SrcInRange (((((((raiseT mvTl).subst 0 (.const (.cap ua))).subst 0 (.const (.cap ua))).subst 0 (.const (.int n))).subst 0
-      (.const (.cap ua))).subst 0 (sM 9 sz sa t o ua fr)).subst 0 FatMv, σ) := by
+    SrcInRange (((((((raiseT mvTl).subst 0 (.const (.cap ua) : Atom₂)).subst 0 (.const (.cap ua) : Atom₂)).subst 0
+      (.const (.int n) : Atom₂)).subst 0 (.const (.cap ua) : Atom₂)).subst 0 (sM 9 sz sa t o ua fr)).subst 0 FatMv, σ) := by
   simp only [mvTl, Brownfield.SM.sM, Brownfield.SU.bv]
   vrunRSN FatMv_subst
   all_goals first | exact srcR_ret (inR_of_noPrim rfl) | exact srcR_ret (by hinr [raiseA, FatMv_subst])
