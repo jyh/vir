@@ -50,13 +50,11 @@ theorem setWidth8_32 (b : BitVec 8) : b.setWidth 32 = BitVec.ofInt 32 (b.toNat :
   have : (b.toNat : Int) % ((2 ^ 32 : Nat) : Int) = (b.toNat : Int) := Int.emod_eq_of_lt (by omega) (by omega)
   rw [this]; omega
 
-/-- `add nsw i32` of a running sum s ≤ 3825 and ANY zero-extended byte: no fault. -/
-theorem addNswByte {a : Int} (b : BitVec 8) (ha1 : 0 ≤ a) (ha2 : a ≤ 3825) :
-    (MOp.chk .addNsw .w32).apply [.bits .w32 (BitVec.ofInt 32 a), .bits .w32 (b.setWidth 32)]
-      = some (.bits .w32 (BitVec.ofInt 32 (a + (b.toNat : Int)))) := by
-  have hb : b.toNat < 256 := b.isLt
+/-- `zext i8 → i32` of ANY byte, in TLOps' `ofInt 32` form (greenF's zext8_32 for a symbolic byte). -/
+theorem zextByte (b : BitVec 8) :
+    (MOp.zext .p8_32).apply [.bits .w8 b] = some (.bits .w32 (BitVec.ofInt 32 (b.toNat : Int))) := by
+  show some (Const.bits .w32 (b.setWidth 32)) = _
   rw [setWidth8_32]
-  exact addNsw32 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
 section
 variable (R : Finmap (fun _ : Int => Nat)) (p pb : Int)
@@ -85,11 +83,32 @@ theorem y4R (n0 m s i : Int) (hs0 : 0 ≤ s) (hs1 : s ≤ 3825)
     (h5 : ∀ b : BitVec 8, SRF R p pb 5 n0 m (s + (b.toNat : Int)) i) : SRF R p pb 4 n0 m s i := by
   intro σ hσ
   refine goF 4 rfl rfl rfl ?_
-  vrunRS FatF_subst
+  vnorm FatF_subst
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
+  (vstepRS; try vnorm FatF_subst)
   rename_i n1 σ' hσ' n2
-  refine srcR_mop (c := .bits .w32 (BitVec.ofInt 32 (s + ((BitVec.ofInt 8 n2).toNat : Int)))) rfl ?_ (inRL_of_noPrim rfl) ?_
-  · simp only [constsOf_two, Option.bind_some]
-    exact addNswByte (BitVec.ofInt 8 n2) hs0 hs1
+  refine srcR_mop (c := .bits .w32 (BitVec.ofInt 32 ((BitVec.ofInt 8 n2).toNat : Int))) rfl ?_ (inRL_of_noPrim rfl) ?_
+  · simp only [constsOf_one, Option.bind_some]
+    exact zextByte (BitVec.ofInt 8 n2)
+  vnorm FatF_subst
+  refine srcR_mop (vs := [b32 s, .const (.bits .w32 (BitVec.ofInt 32 ((BitVec.ofInt 8 n2).toNat : Int)))])
+    (c := .bits .w32 (BitVec.ofInt 32 (s + ((BitVec.ofInt 8 n2).toNat : Int)))) rfl ?_ (inRL_of_noPrim rfl) ?_
+  · have hb : (BitVec.ofInt 8 n2).toNat < 256 := (BitVec.ofInt 8 n2).isLt
+    rw [b32, constsOf_two, Option.bind_some]
+    exact addNsw32 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
   vnorm FatF_subst
   exact jF (h5 (BitVec.ofInt 8 n2) σ' hσ') rfl rfl
 
@@ -175,7 +194,7 @@ theorem sf_srcInRange (pb p n : Int) (σ : Store) : SrcInRange (SF.eSf' pb p n, 
 end Brownfield.SRCF
 
 #print axioms Brownfield.SRCF.setWidth8_32
-#print axioms Brownfield.SRCF.addNswByte
+#print axioms Brownfield.SRCF.zextByte
 #print axioms Brownfield.SRCF.y6R
 #print axioms Brownfield.SRCF.y5R
 #print axioms Brownfield.SRCF.y4R
