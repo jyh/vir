@@ -1,0 +1,132 @@
+WEIGHTS from logs/bf-346.log (entry 2033, JUMP leaf 10418, ret leaf 2021, θ 200000); PREDICTIONS-CUT-PLANNER sha256/12=2be851c9898c
+  measured  ite   prims 2  W   40115.7  (n 3)
+  measured  ite   prims 3  W   79109.0  (n 1)
+  measured  letE  prims 0  W     460.0  (n 8)
+  measured  load  prims 0  W    1809.0  (n 1)
+  measured  load  prims 2  W   21434.3  (n 3)
+  measured  load  prims 3  W   41076.0  (n 1)
+  measured  m     prims 0  W     697.0  (n 2)
+  measured  store prims 0  W    2163.0  (n 2)
+  measured  store prims 2  W   22522.0  (n 1)
+
+  rules used beyond the measured classes:
+  derived   load      prims 1  W   10717.2  (W(load,2)·2^(-1))
+  derived   load      prims 4  W   85737.3  (W(load,2)·2^(2))
+  derived   load      prims 5  W  171474.7  (W(load,2)·2^(3))
+  derived   load      prims 6  W  342949.3  (W(load,2)·2^(4))
+  derived   load      prims 7  W  685898.7  (W(load,2)·2^(5))
+  derived   m         prims 1  W   10717.2  (W(load,1))
+  derived   split-ite prims 0  W    1809.0  (W(load,0), assumed)
+  derived   split-ite prims 1  W    1809.0  (W(load,0), assumed)
+  derived   store     prims 1  W   11261.0  (W(store,2)·2^(-1))
+
+== STEPPERS (the weights are vstepRSN's, SrcRN)
+  crc32    SrcCv  vrunR 11, vstepR 2   ← another stepper: a limit, not re-weighted
+  strlcpy  SrcSv  vrunRS 22, vrunRSB 1   ← another stepper: a limit, not re-weighted
+  D6       SrcUv  vrunRSN 21
+  adler    SrcAv  vrunRSA 2, vrunRSN 32, vstepRSA 2, vstepRSN 8
+  sum_copy SrcSf  vstepRS 15   ← another stepper: a limit, not re-weighted
+  m2       SrcMv  vrunRSN 12, vstepRSN 1
+
+== BLOCKS: COST = entry + tree; FLAGGED iff COST ≥ θ = 200000
+  crc32    b0  entry                  NEG  COST     24678  
+  crc32    b1  if.then                NEG  COST     12451  
+  crc32    b2  if.end                 NEG  COST     13845  
+  crc32    b3  while.cond             NEG  COST     25375  
+  crc32    b4  while.body             POS  COST   1517526  FLAGGED
+  crc32    b5  while.end              NEG  COST     12451  
+  crc32    b6  while.cond61           NEG  COST     25375  
+  crc32    b7  while.body62           NEG  COST     32867  
+  crc32    b8  while.end71            NEG  COST     13148  
+  crc32    b9  return                 NEG  COST      4054  
+  strlcpy  b0  entry                  NEG  COST     25375  
+  strlcpy  b1  if.then                NEG  COST     12451  
+  strlcpy  b2  while.cond             NEG  COST     26072  
+  strlcpy  b3  while.body             POS  COST    156378  
+  strlcpy  b4  if.then5               NEG  COST     12451  
+  strlcpy  b5  if.end                 NEG  COST     12451  
+  strlcpy  b6  while.end.loopexit     NEG  COST     12451  
+  strlcpy  b7  while.end              NEG  COST     12451  
+  strlcpy  b8  if.end6                NEG  COST     25375  
+  strlcpy  b9  if.then9               NEG  COST     25375  
+  strlcpy  b10 if.then12              NEG  COST     15074  
+  strlcpy  b11 if.end13               NEG  COST     12451  
+  strlcpy  b12 while.cond14           NEG  COST     90351  
+  strlcpy  b13 while.body16           NEG  COST     12451  
+  strlcpy  b14 while.end17            NEG  COST     12451  
+  strlcpy  b15 if.end18               NEG  COST     15468  
+  D6       b0  entry                  NEG  COST     12451  
+  D6       b1  for.cond               NEG  COST     25375  
+  D6       b2  for.body               NEG  COST     12451  
+  D6       b3  while.cond             NEG  COST     28341  
+  D6       b4  while.body             NEG  COST     37946  
+  D6       b5  land.lhs.true          NEG  COST     37946  
+  D6       b6  land.lhs.true7         NEG  COST     37946  
+  D6       b7  lor.lhs.false          NEG  COST     37946  
+  D6       b8  land.lhs.true16        NEG  COST     37946  
+  D6       b9  if.then                NEG  COST     74461  
+  D6       b10 if.end                 NEG  COST     36789  
+  D6       b11 if.then23              NEG  COST     12451  
+  D6       b12 if.end24               NEG  COST    142757  
+  D6       b13 while.end              NEG  COST     36789  
+  D6       b14 if.then33              NEG  COST     12451  
+  D6       b15 if.end34               NEG  COST     77084  
+  D6       b16 for.inc                NEG  COST     75158  
+  D6       b17 for.end                NEG  COST     86182  
+  D6       b18 return                 NEG  COST      7884  
+  adler    b0  entry                  NEG  COST     27466  
+  adler    b1  if.then                NEG  COST     38643  
+  adler    b2  if.then4               NEG  COST     13148  
+  adler    b3  if.end                 NEG  COST     26072  
+  adler    b4  if.then8               NEG  COST     13148  
+  adler    b5  if.end10               NEG  COST     13845  
+  adler    b6  if.end11               NEG  COST     24678  
+  adler    b7  if.then14              NEG  COST     12451  
+  adler    b8  if.end15               NEG  COST     25375  
+  adler    b9  if.then18              NEG  COST     12451  
+  adler    b10 while.cond             NEG  COST     26072  
+  adler    b11 while.body             NEG  COST     17508  
+  adler    b12 while.end              NEG  COST     25375  
+  adler    b13 if.then24              NEG  COST     13148  
+  adler    b14 if.end26               NEG  COST     14542  
+  adler    b15 if.end29               NEG  COST     12451  
+  adler    b16 while.cond30           NEG  COST     25375  
+  adler    b17 while.body33           NEG  COST     13148  
+  adler    b18 do.body                POS  COST    235894  FLAGGED
+  adler    b19 do.cond                NEG  COST     26072  
+  adler    b20 do.end                 NEG  COST     13845  
+  adler    b21 while.end103           NEG  COST     25375  
+  adler    b22 if.then105             NEG  COST     12451  
+  adler    b23 while.cond106          NEG  COST     25375  
+  adler    b24 while.body109          POS  COST    236591  FLAGGED
+  adler    b25 while.end176           NEG  COST     12451  
+  adler    b26 while.cond177          NEG  COST     26072  
+  adler    b27 while.body180          NEG  COST     17508  
+  adler    b28 while.end185           NEG  COST     13845  
+  adler    b29 if.end188              NEG  COST     13845  
+  adler    b30 return                 NEG  COST      4054  
+  sum_copy b0  entry                  NEG  COST     25375  
+  sum_copy b1  if.then                NEG  COST     12451  
+  sum_copy b2  if.end                 NEG  COST     12451  
+  sum_copy b3  for.cond               NEG  COST     25375  
+  sum_copy b4  for.body               REP  COST     54193  
+  sum_copy b5  for.inc                NEG  COST     13148  
+  sum_copy b6  for.end                NEG  COST      4054  
+  m2       b0  entry                  NEG  COST     12451  
+  m2       b1  while.cond             NEG  COST     28341  
+  m2       b2  while.body             NEG  COST     37946  
+  m2       b3  land.lhs.true          NEG  COST     37946  
+  m2       b4  land.lhs.true6         NEG  COST     37946  
+  m2       b5  lor.lhs.false          NEG  COST     37946  
+  m2       b6  land.lhs.true15        NEG  COST     37946  
+  m2       b7  if.then                NEG  COST     74461  
+  m2       b8  if.end                 FIT  COST    142757  
+  m2       b9  while.end              FIT  COST    212314  FLAGGED
+
+== SCORE (PREDICTIONS-WEIGHTED-PLANNER; a flagged NEGATIVE is owed a read of its Src file before WP3 is final)
+  WP1 HOLDS  COST(m2 b9) 212314 vs efull 213720 (-0.7%); COST(m2 b8) 142757 vs dfull 141351 (+1.0%)
+  WP2 FALSE  positives flagged 3/4: crc32 b4 1517526, strlcpy b3 156378, adler b18 235894, adler b24 236591
+  WP3 HOLDS  negatives flagged 0 of 86
+  WP4 HOLDS  highest negative D6 b12 142757; D6 b12 142757 vs COST(m2 b8) 142757 (+0.0%)
+  WP5 HOLDS  REPORTED sum_copy b4 COST 54193
+  margin: lowest positive strlcpy b3 156378; highest negative D6 b12 142757
