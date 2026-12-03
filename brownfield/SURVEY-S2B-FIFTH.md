@@ -144,6 +144,9 @@ range reproduces.
 - **Its validation is retrospective and can fail.** The threshold is fixed BEFORE the run. The positives are the blocks that
   needed a cut: crc32 b4, strlcpy b3, adler b18 and b24 (cut by plan), and m2's default. The negatives are every other stage-3
   block of the six, proved whole in one declaration. At that one threshold the planner must flag every positive and no negative.
+  - ⚠️ **Annotated 2026-12-02 by the 138th head (RESULTS-WEIGHTED-PLANNER, read 1): strlcpy b3 is a TRIP positive, not a block
+    positive.** RESULTS-STRLCPY-SRC records that block 3 PASSES alone (bf-266/267). The budget was spent over the succ trip's
+    blocks in one declaration, and the cure cut the TRIP (s2R0, s3R, s5R). The text above is kept as written.
   - sum_copy's b4 is OUT of the set: its failure was a kernel-form failure, which a step count is not meant to see. It is reported,
     not scored.
   - If no single threshold separates the two sets, step count is not the predictor. The finding is then that stage-3 cost needs

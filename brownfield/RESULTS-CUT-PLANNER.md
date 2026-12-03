@@ -82,3 +82,19 @@ program. m2 is the only program split: 10 blocks, 11 headers. The other five mat
 | M1 | offset read from the value operand | 2 S1 arms red |
 | M2 | block_map's loose `eq` test | S3 red |
 | M3 | x.0 counted as a slot, the cap operand read | 1 S1 arm red |
+
+## Addendum 1 (2026-12-02, the 138th head, after RESULTS-WEIGHTED-PLANNER): strlcpy b3 is a TRIP positive
+No verdict above moves.
+
+**The record.** RESULTS-STRLCPY-SRC says block 3 PASSES alone (bf-266/267). The budget was spent over the succ trip's blocks in one
+declaration, and the cure cut the TRIP (s2R0, s3R, s5R). The positive list, from SURVEY-S2B-FIFTH Addendum 2 (now annotated there),
+named it as a block. Read against that record, these sentences above change:
+- **CP3's "4/4"** includes a block whose own walk fits. The free rule flagged it because its score (6) equals θ.
+- **CP5's overlap** ("the lowest positive (strlcpy b3, 6) equals the highest negative") rests on that block.
+  - Without it, the three per-block positives score 8, 16 and 16, and every negative is at most 6.
+  - The overlap that remains is between the CALIBRATION (m2 b9, needed a cut, 6) and the negatives D6 b12 and m2 b8 (proved whole,
+    6). That is the pair the step profile measured (RESULTS-STEP-PROFILE).
+  - The finding, that a count cannot order cost, stands on that pair alone.
+- **"Every block that needed a cut is among the 7"** holds for the per-block positives; strlcpy's event was never a single block.
+- **The post-hoc raw-15 line** names strlcpy b3 as its minimum positive. Without it, the per-block positives' raw minimum is 96
+  (adler b18).
