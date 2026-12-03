@@ -1,0 +1,14 @@
+sq_item5: grid 504 inputs per program; frozen sources; sentinel on; F1 OFF
+native kinds sum_copy: FAULT:READ=199 done=305
+native kinds plant_R1: FAULT:READ=220 FAULT:WRITE=20 done=264
+native kinds plant_R2: FAULT:READ=203 FAULT:WRITE=16 done=285
+native vs sum_copy plant_R1: both_done_equal=63 both_done_differ=201 plant_fault_fix_done=41 plant_done_fix_fault=0 both_fault=199
+native vs sum_copy plant_R2: both_done_equal=285 both_done_differ=0 plant_fault_fix_done=20 plant_done_fix_fault=0 both_fault=199
+native vs model: 3 of 1512 runs differ
+T kinds sum_copy: FAULT:READ=200 done=304
+T kinds plant_R1: FAULT:READ=221 FAULT:WRITE=20 done=263
+T kinds plant_R2: FAULT:READ=204 FAULT:WRITE=16 done=284
+T vs sum_copy plant_R1: both_done_equal=63 both_done_differ=200 plant_fault_fix_done=41 plant_done_fix_fault=0 both_fault=200
+T vs sum_copy plant_R2: both_done_equal=284 both_done_differ=0 plant_fault_fix_done=20 plant_done_fix_fault=0 both_fault=200
+T vs model: 0 of 1512 runs differ
+native vs T: 3 of 1512 runs differ (first: ('sum_copy', 1, 0) native=190 T='FAULT:READ')
