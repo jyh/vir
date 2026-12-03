@@ -87,3 +87,14 @@ with ONE line changed, built as one audit at P2.
 |---|---|---|
 | C | p1V2 :38, the stuck index moved to 3 (`stuckAt bV2.length 3`) | **ONE error, at :39** (p1V2's `decide`): the kernel run sticks at user_args[4], so `stuckLoadAt 9 3` is false. 0 elsewhere: p1_refuted_V2 takes only the `stuckB` half, which still holds. |
 | D | controls :52, p2 on V2 claimed `stuckB` instead of `doneB` | **ONE error, at :55** (controls' `decide`): p2's run on V2 finishes, so the conjunction is false. 0 elsewhere: nothing uses `controls`. |
+
+## Row 607 m2 value (PREDICTIONS-M2-VALUE-1 MV8), pinned AFTER the greens (bf-336 M2V1, bf-337 M2V2) and BEFORE any run
+Written by tools/mk_unesc_m2v_reds.py (refuses a line whose old text differs); each is its source at the green with ONE line
+changed (`diff` shows one line), built as one audit at P2. A and C are copies of GreenUnescM2V2 (they import the green M2V1); B is
+a copy of GreenUnescM2V1.
+
+| red | the line | expected |
+|---|---|---|
+| A | the claim's hU :69 weakened to `U ≤ Lu` (the boundary) | **ONE error, at :76**, the second `by omega` of `exact w9V …`: the default's t < Lu at t = U. 0 elsewhere: :74's `by omega` (w0V's U ≤ Lu, the loop's need) still closes, and the corollary's `?_` (:100) now asks for U ≤ Lu, which its omega still closes. |
+| B | w8V :38, `ht : t < Lu` weakened to `t ≤ Lu` (block 8's store bound) | **ONE error, at :44** (`exact jM H1 rfl rfl`): `vrunV` (:42) stops silently where block 8's access at to needs t < Lu, and nothing else bounds t. 0 elsewhere: the callers (:72, :98) still close, since t + 1 ≤ U ≤ Lu gives t ≤ Lu. |
+| C | the claim's post :71 without its trailing 0 (`put ua (allU fr ff L) fu`) | **The site is pinned, not the count or the mechanism (MV8(c); R13 gave TWO `whnf` timeouts).** Errors are expected in the claim's declaration (:67–76), most likely at :76 where w9V's `put ua (allU ++ [0]) fu` meets the mutated post, and none in w9V0/w9Vs/w9V or w0V. **FORESEEN after the green, before this run, and NOT in MV8(c) as written:** the corollary (:96–102) has its own unmutated post (:99) and applies the mutated claim at :100. So a second site is expected at :100. If it fires, MV8(c)'s "at the claim's declaration only" is FALSE as worded: the corollary was added at the same pin and its dependence on the claim's post was not foreseen. |
