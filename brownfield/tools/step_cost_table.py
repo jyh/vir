@@ -48,33 +48,50 @@ def nodes(c, env, CP):
     return out
 
 
-def main(argv):
-    if len(argv) < 2:
-        print(__doc__)
-        return 2
-    CP = load('cut_planner')
-    r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'hb_table.py'), ATT, argv[1]], capture_output=True, text=True)
+class Refuse(Exception):
+    pass
+
+
+def join(log, CP):
+    """(hb by name, [(title, prefix, [(k, node, kind, prims, delta, text)])]) — the two series joined to their decided arms."""
+    r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'hb_table.py'), ATT, log], capture_output=True, text=True)
     if r.returncode != 0:
-        print('step_cost_table: REFUSED, hb_table rc %d' % r.returncode)
-        return 2
+        raise Refuse('hb_table rc %d' % r.returncode)
     hb = {m.group(3): int(m.group(1)) for m in (re.match(r'\s*(\d+)\s+:(\d+)\s+(\S+)$', l) for l in r.stdout.splitlines()[1:]) if m}
     name, ll, flags, tl = [p for p in CP.PROGRAMS if p[0] == 'm2'][0]
     prog, info = CP.build(name, ll, flags, tl)[:2]
     bl = {b[0]: b for b in CP.blocks_of(prog, info)}
     lay = [n for _, n in info['layout']]
     t, o = lay.index('to') + 1, lay.index('from.addr') + 1
-    series = [('y9R t≠0 arm (e)', 'e', nodes(bl[9][2], {t: 1}, CP)), ('y8R (d)', 'd', nodes(bl[8][2], {t: 1, o: 1}, CP))]
-    rows = []
-    for title, p, arm in series:
+    out = []
+    for title, p, arm in [('y9R t≠0 arm (e)', 'e', nodes(bl[9][2], {t: 1}, CP)), ('y8R (d)', 'd', nodes(bl[8][2], {t: 1, o: 1}, CP))]:
         ks = sorted(int(n[1:]) for n in hb if re.fullmatch(p + r'\d+', n))
         if ks != list(range(0, len(arm) + 1)):
-            print('step_cost_table: REFUSED, %s has cuts %r for an arm of %d steps' % (title, ks, len(arm)))
-            return 2
-        print('== %s: %d steps, walk %d (%s%d − %s0)' % (title, len(arm), hb['%s%d' % (p, len(arm))] - hb[p + '0'], p, len(arm), p))
+            raise Refuse('%s has cuts %r for an arm of %d steps' % (title, ks, len(arm)))
+        steps = []
         for k, c in enumerate(arm, 1):
             kind, text, _ = CP.node_step(c)
             pc = prims(c[1]) if c[0] == 'ite' else (prims(c[2][1]) if kind in ('load', 'store') else 0)
-            delta = hb['%s%d' % (p, k)] - hb['%s%d' % (p, k - 1)]
+            steps.append((k, c, kind, pc, hb['%s%d' % (p, k)] - hb['%s%d' % (p, k - 1)], text))
+        out.append((title, p, steps))
+    return hb, out
+
+
+def main(argv):
+    if len(argv) < 2:
+        print(__doc__)
+        return 2
+    CP = load('cut_planner')
+    try:
+        hb, series = join(argv[1], CP)
+    except Refuse as e:
+        print('step_cost_table: REFUSED, %s' % e)
+        return 2
+    rows = []
+    for title, p, steps in series:
+        n = len(steps)
+        print('== %s: %d steps, walk %d (%s%d − %s0)' % (title, n, hb['%s%d' % (p, n)] - hb[p + '0'], p, n, p))
+        for k, c, kind, pc, delta, text in steps:
             rows.append((kind, pc, delta))
             print('  %2d %-5s prims %d  Δ %6d  %s' % (k, kind, pc, delta, text))
     print('== by kind and prim count (both series)')
