@@ -98,3 +98,12 @@ a copy of GreenUnescM2V1.
 | A | the claim's hU :69 weakened to `U ≤ Lu` (the boundary) | **ONE error, at :76**, the second `by omega` of `exact w9V …`: the default's t < Lu at t = U. 0 elsewhere: :74's `by omega` (w0V's U ≤ Lu, the loop's need) still closes, and the corollary's `?_` (:100) now asks for U ≤ Lu, which its omega still closes. |
 | B | w8V :38, `ht : t < Lu` weakened to `t ≤ Lu` (block 8's store bound) | **ONE error, at :44** (`exact jM H1 rfl rfl`): `vrunV` (:42) stops silently where block 8's access at to needs t < Lu, and nothing else bounds t. 0 elsewhere: the callers (:72, :98) still close, since t + 1 ≤ U ≤ Lu gives t ≤ Lu. |
 | C | the claim's post :71 without its trailing 0 (`put ua (allU fr ff L) fu`) | **The site is pinned, not the count or the mechanism (MV8(c); R13 gave TWO `whnf` timeouts).** Errors are expected in the claim's declaration (:67–76), most likely at :76 where w9V's `put ua (allU ++ [0]) fu` meets the mutated post, and none in w9V0/w9Vs/w9V or w0V. **FORESEEN after the green, before this run, and NOT in MV8(c) as written:** the corollary (:96–102) has its own unmutated post (:99) and applies the mutated claim at :100. So a second site is expected at :100. If it fires, MV8(c)'s "at the claim's declaration only" is FALSE as worded: the corollary was added at the same pin and its dependence on the claim's post was not foreseen. |
+
+## Row 607 m2 value through x86 (PREDICTIONS-M2-VALUE-2 MW5), pinned AFTER the greens (bf-341 port, bf-342 TransferMvV, bf-343 X86MvV) and BEFORE any run
+Written by tools/mk_m2_value2_reds.py (refuses a line whose old text differs); each is its source at the green with ONE line
+changed or deleted (`diff` shows one line), built as one audit at P2.
+
+| red | the line | expected |
+|---|---|---|
+| P | GreenUnescM2CvV2 (generated) :66, the cap-var claim's hU weakened to `U ≤ Lu` | **ONE error, at :73**, the second `by omega` of `exact w9V …` (the default's t < Lu), as L2's red A at :76. 0 elsewhere: :71's omega (U ≤ Lu) and the corollary still close. |
+| X | X86MvV :79, the value `rw` deleted (sum_copy's SX6 form) | **ONE error, at :79** (the final `exact ⟨mm, h⟩`, one line up after the deletion), an `Application type mismatch` on `h`: G alone gives `valOf w`, and the statement asks for `valOf vT`. 0 errors in mv_noFaultPV. The mutant's `STMT-ID` still reads IDENTICAL (allowance 1), since its statement is intact. |
