@@ -121,11 +121,17 @@ range reproduces.
 - **The costliest stage (most logs, refutes excluded):** stage 3 for crc32 (30), strlcpy (6) and m2 (6). sum_copy ties 0b and 3 (4
   each). For D6 (3) and adler (7, four of them profiles before the port) it is 0b.
 - **The row's question, "stage 3 in four of six?": YES, as to first builds.** Four of six programs failed their first stage-3 build.
-  Each failure was a PER-DECLARATION BUDGET event on a long block with free offsets, never a false statement:
+  Each failure was a BUDGET event (a heartbeat or deterministic timeout), never a false statement. **Three of the four were cured by
+  a CUT; one was not:**
   - crc32's block 4 was cut (s4 + s4b; RESULTS-S2B-SRC-A SA2);
-  - strlcpy's copy trip was spread over three declarations (RESULTS-STRLCPY-SRC SR3);
-  - sum_copy's y4R kernel check timed out at the default limit (bf-314; RESULTS-SUMCOPY-SRC);
-  - m2's default block timed out at its tenth step and was cut (bf-328/330; RESULTS-M2-SRC).
+  - strlcpy's block 3 (s2R's succ case: a `simp` past 200,000 heartbeats, bf-262..264, the same site) was cut, spreading the copy
+    trip over three declarations (RESULTS-STRLCPY-SRC SR3, SR5);
+  - m2's default block timed out at its tenth step and was cut (bf-328/330; RESULTS-M2-SRC);
+  - **sum_copy's y4R is the exception:** it elaborated, then its KERNEL check timed out (bf-314). The cure was the named fix F1 (the
+    operand in the lemma's form), "not a cut and not a raise" (RESULTS-SUMCOPY-SRC SC5).
+  - Of the two first-build greens, **adler's were green because its DO16 blocks 18 and 24 were CUT IN THE PIN** (four parts each,
+    priced by probes bf-293..295; "a whole DO16 walk costs about twice the limit", RESULTS-ADLER-SRC). So adler's are planned cuts,
+    not uncut blocks. D6's stage 3 was green with no cut.
 - **Stages 1, 2 and 4 are mechanical:** 6 of 6 first builds green. Stage 4 has been one application of G since row 583.
 
 ### The next choice, written here
@@ -135,10 +141,12 @@ range reproduces.
 - **Recommended next O111 item instead, P2, no Lean: a stage-3 CUT PLANNER.** A script reads a cap-var term's blocks. It flags each
   block whose in-block step count with free Int offsets crosses a threshold, and writes the cut points into the stage-3 pin. That
   makes stage 3's cost a pinned plan rather than a discovered red.
-- **Its validation is retrospective and can fail:** at one threshold, fixed BEFORE the run, it must flag the four blocks above
-  (crc32 b4, strlcpy's copy trip, sum_copy's b4, m2's default) and NOT flag D6's or adler's stage-3 blocks, which were green at
-  their first build.
-  - If it cannot separate those two sets at one threshold, step count is not the predictor. The finding is then that stage-3 cost
-    needs a profile (tools/hb_profile.py), not a count.
+- **Its validation is retrospective and can fail.** The threshold is fixed BEFORE the run. The positives are the blocks that
+  needed a cut: crc32 b4, strlcpy b3, adler b18 and b24 (cut by plan), and m2's default. The negatives are every other stage-3
+  block of the six, proved whole in one declaration. At that one threshold the planner must flag every positive and no negative.
+  - sum_copy's b4 is OUT of the set: its failure was a kernel-form failure, which a step count is not meant to see. It is reported,
+    not scored.
+  - If no single threshold separates the two sets, step count is not the predictor. The finding is then that stage-3 cost needs
+    a profile (tools/hb_profile.py), not a count.
 - **Limits:** the classes are by file name, under the printed rules; a measurement is not a failure. The logs predate the census
   tool, so nothing here was pinned before it was counted. **This is a survey, not a scored census.**
