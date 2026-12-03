@@ -135,6 +135,15 @@ def build(cfg, here):
     # fixpoint: carried items
     carried = set()
     roots = cfg['roots']
+    # row 600 (optional cfg 'default'): a program whose dispatcher DEFAULT holds memory ops has a different default under
+    # --cap-var (its caps are letE-bound), so the source's literal default def is carried by force and REPLACED by the cap-var
+    # term's own default, taken by tools/default_block_cv.py. Without the key, nothing here changes.
+    dflt = cfg.get('default')
+    if dflt:
+        hits = [(sm, i) for sm, _, _ in files for i, t in enumerate(srcs[sm][1]) if name_of(t) == dflt['src']]
+        if len(hits) != 1:
+            refuse('default %s is declared %d times' % (dflt['src'], len(hits)))
+        carried.add(hits[0])
     changed = True
     while changed:
         changed = False
@@ -154,6 +163,8 @@ def build(cfg, here):
     cnames = {name_of(srcs[s][1][j]) for (s, j) in carried if name_of(srcs[s][1][j])}
     ren = dict(cfg['renames'])
     keep, replaced = cfg['keep'], {cfg['inst_src'], cfg['eq_src']}
+    if dflt:
+        replaced.add(dflt['src'])
     for n in cnames:
         if n not in ren and n not in keep and n not in replaced:
             refuse('carried %s has no rename and is not in KEEP' % n)
@@ -194,6 +205,19 @@ def build(cfg, here):
             "/-- The closed instance folds to the entry with the dispatcher's fix atom as `%s` and %s"
             ' (the right-hand side is tools/splice_entry_cv.py\'s output, spliced by tools/%s, never typed). -/\n'
             "theorem %s %s : %s %s =\n    %s := rfl") % (cfg['fat'], w_slots, cfg['tool'], ename, params, iname, applied, rhs)
+    d_def = None
+    if dflt:
+        dp = subprocess.run([sys.executable, '-I', os.path.join(here, 'default_block_cv.py'), tl, cfg['tl_def'] + '_body'],
+                            capture_output=True, text=True)
+        if dp.returncode != 0:
+            sys.stderr.write(dp.stderr)
+            refuse('default_block_cv.py rc %d' % dp.returncode)
+        dtext = dp.stdout.rstrip('\n')
+        if '\n' in dtext:
+            refuse('the default block is not one line')
+        d_def = ("/-- The DEFAULT block of %s cap-var dispatcher (the right-hand side is tools/default_block_cv.py's output, spliced\n"
+                 '  by tools/%s, never typed). -/\n'
+                 'def %s : Code := %s') % (cfg['prog'], cfg['tool'], dflt['out'], dtext)
     fired = {k: 0 for k in ren}
     report = []
     outs = {}
@@ -235,6 +259,9 @@ def build(cfg, here):
                 continue
             if n == cfg['eq_src']:
                 out_items.append(e_eq)
+                continue
+            if dflt and n == dflt['src']:
+                out_items.append(d_def)
                 continue
             u = t
             for a, b in ren.items():
