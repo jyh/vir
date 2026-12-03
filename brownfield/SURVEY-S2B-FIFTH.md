@@ -91,3 +91,54 @@ sum_copy is through (rows 593–596, 599) and its square is written (row 598), s
 - **What would show (S) wrong:** G needing a value fact among its arguments. In sumcopy_x86 it took none (SX2: the value entered
   only by the rewrite). Or `hzc` not being expressible at the x86 statement's level: it is a fact about the initial `from` region,
   which the loader's `CellsInR` already describes.
+- **Afterwards (row 607, the 137th head):** (V) was taken too, and m2's value went through x86 on its exact boundary
+  (RESULTS-M2-VALUE-1/-2). (S)'s "what would show it wrong" did not fire: the value entered by one rewrite.
+
+## Addendum 2 (2026-12-02, the 137th head): row 608, the six programs' chains, runs per stage, by script
+**Counted by NEW tools/s2b_stage_census.py** (rc 0; output logs/s2b-stage-census.out; `--rules` prints its whole judgement). It
+reads bf-196..bf-345, each log's first line and its last `saltbuild EXIT=` line. 150 logs: 18 INFRA, 0 UNCLASSIFIED, 2 with no EXIT
+line (withdrawn, counted in no column). The classes:
+- a PROOF build is a build;
+- a RED is an audit of a `Mut` file;
+- a MEASUREMENT is any other audit.
+
+**Second method, against §3's ranges (logs in a range):** strlcpy 15 + 1 withdrawn = 16; D6 10; adler 17 in bf-282..298, plus
+bf-304 after it; sum_copy 16 + 1 withdrawn = 17; m2 14 for the chain + 10 for the value; crc32 47 + 12 INFRA = its 59. Every
+range reproduces.
+
+| stage | first proof build green | the programs that were not |
+|---|---|---|
+| 0a (T's cap-var term + probe) | 5 of 5 | (crc32's 0a is INFRA: RESULTS-T-CAPVAR) |
+| 0b (the port) | 4 of 6 | crc32 (bf-200), sum_copy (bf-306) |
+| 1 (typed) | 6 of 6 | |
+| 2 (statics, env, transfer) | 6 of 6 | |
+| **3 (SrcInRange)** | **2 of 6** | **crc32, strlcpy, sum_copy, m2** |
+| 4 (x86) | 6 of 6 | |
+| m2's value: V-L2, V-0b, V-2, V-4 | 4 of 4 | |
+
+- **Logs per program:** crc32 47, strlcpy 15, D6 10, adler 18, sum_copy 16, m2 24. m2's 24 are its 14 for safety plus 10 for the
+  value.
+- **The costliest stage (most logs, refutes excluded):** stage 3 for crc32 (30), strlcpy (6) and m2 (6). sum_copy ties 0b and 3 (4
+  each). For D6 (3) and adler (7, four of them profiles before the port) it is 0b.
+- **The row's question, "stage 3 in four of six?": YES, as to first builds.** Four of six programs failed their first stage-3 build.
+  Each failure was a PER-DECLARATION BUDGET event on a long block with free offsets, never a false statement:
+  - crc32's block 4 was cut (s4 + s4b; RESULTS-S2B-SRC-A SA2);
+  - strlcpy's copy trip was spread over three declarations (RESULTS-STRLCPY-SRC SR3);
+  - sum_copy's y4R kernel check timed out at the default limit (bf-314; RESULTS-SUMCOPY-SRC);
+  - m2's default block timed out at its tenth step and was cut (bf-328/330; RESULTS-M2-SRC).
+- **Stages 1, 2 and 4 are mechanical:** 6 of 6 first builds green. Stage 4 has been one application of G since row 583.
+
+### The next choice, written here
+- **No seventh program from §2's list.** Its two remaining candidates, crc32_z_V1 and unescape_one_fixed, are near-copies of done
+  programs, and §4's reason stands: they measure the same thing again. The allocator (route A, a heap) is still held by row 523's
+  12-04 page.
+- **Recommended next O111 item instead, P2, no Lean: a stage-3 CUT PLANNER.** A script reads a cap-var term's blocks. It flags each
+  block whose in-block step count with free Int offsets crosses a threshold, and writes the cut points into the stage-3 pin. That
+  makes stage 3's cost a pinned plan rather than a discovered red.
+- **Its validation is retrospective and can fail:** at one threshold, fixed BEFORE the run, it must flag the four blocks above
+  (crc32 b4, strlcpy's copy trip, sum_copy's b4, m2's default) and NOT flag D6's or adler's stage-3 blocks, which were green at
+  their first build.
+  - If it cannot separate those two sets at one threshold, step count is not the predictor. The finding is then that stage-3 cost
+    needs a profile (tools/hb_profile.py), not a count.
+- **Limits:** the classes are by file name, under the printed rules; a measurement is not a failure. The logs predate the census
+  tool, so nothing here was pinned before it was counted. **This is a survey, not a scored census.**
