@@ -69,7 +69,8 @@ hold for sum_copy.
 | SQ6 | This file ≤ 120 lines; tools/sq_item5.py 103 lines; **0 Lean builds**; `git diff --name-status --diff-filter=MDR 09abaa7` to this commit lists nothing. | **HOLDS** |
 
 ## Findings beside the verdicts
-1. **T's reference interpreter aliases at a zero-length region** (tools/llvm2s1.py `interp`, its `alloc` case): a new region's
+1. *(WITHDRAWN as a T defect by Addendum 1: T's alloc is L2's `nextBase`, and a zero-length region is not an L2 store.)*
+   **T's reference interpreter aliases at a zero-length region** (tools/llvm2s1.py `interp`, its `alloc` case): a new region's
    base is the highest region END, which equals a zero-length region's own base, so buf lands on src. Without the sentinel,
    T is 52 of 1,512 off (sq598-item5-nosent.log). 52 = 20 + 16 + 16 is exactly what the aliasing predicts at L = 0 (derived
    after the run). run_diff never meets it (its src region is always 16 cells). Not fixed here, since SQ6 forbids an edit in
@@ -83,3 +84,15 @@ hold for sum_copy.
 - Partial correctness throughout: "every terminating run". The resource exit is S3's escape.
 - §3 item 5 is a grid measurement on two axes, not a theorem.
 - A non-author read is OWED.
+
+## Addendum 1 (2026-12-02, the 135th head, same day): Finding 1 is WITHDRAWN as a T defect
+- **What was wrong:** Finding 1 called the L = 0 aliasing a defect of T's interpreter. It is not. T's `interp` places an alloc at
+  `max(ends + [0])`, which is L2's own `Store.nextBase` (l2/VIRL2/Store.lean:36, `(ends σ).fold max 0`), the same rule.
+- **The input was ill-formed:** L2's `Store.WF` requires every region's length to be POSITIVE (`pos`, Store.lean:28). A src
+  "region of 0 cells" (`R = {0: 0}`) is not an L2 store, so the T axis at L = 0 ran on a store L2 rules out. The sentinel kept
+  that axis comparable with the native one; it did not mask a T bug.
+- **What stays true:** the counts (52 of 1,512 off without the sentinel) and their derivation. A C caller's 0-byte src is, in L2's
+  terms, a cap with no live region, and an alloc may then land on its base: that is L2's known base reuse (RESULTS-SPIKE, the
+  temporal-safety limit), not a new finding.
+- **Copies corrected in the same act:** STATUS-vir rows 598 and 604 (604 withdrawn), the 135th head's bank draft, a card of its
+  memory, and a correction post on the bus beside the record that carried it.
