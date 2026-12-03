@@ -55,7 +55,7 @@ PROBE = os.path.join(ROOT, 'attempts', 'SrcMvY9Probe.lean')
 PROBE_LOG = os.path.join(ROOT, 'logs', 'bf-330.log')
 
 BASE = dict(layer=True, nodefault=True, capvar=True)
-# (pin's name, .ll, translate flags, committed TL file); the flags were found by a scratch search (BANK-137) and are TESTED here
+# (pin's name, .ll, translate flags, committed TL file); the flags were found by the 137th head's scratch search and are TESTED here
 PROGRAMS = [
     ('crc32', 'object-CRC32/crc32_z.O0.ll', dict(BASE), 'Brownfield/TL_crc32_cv.lean'),
     ('strlcpy', 'object-STRLCPY/strlcpy.O0.ll', dict(BASE, movechk=True), 'Brownfield/TL_strlcpy_mcv.lean'),

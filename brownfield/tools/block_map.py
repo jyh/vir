@@ -12,6 +12,10 @@ arguments) are not walked, so `m` is the census's count minus the entry's (D6: 3
 Why: row 586's stage 3 was green at its first build because this map was read BEFORE any Lean. It found the negated data tests that
 need SrcRN's split, and the state invariant (t <= o) that bounded the walk. Row 585's stage 3, written without it, took 6 runs.
 Read a jump target's state here; never guess it.
+⚠️ A KNOWN SPLIT (row 610, RESULTS-CUT-PLANNER): the loop below takes ANY eq-headed `ite` as a tag test. Under --no-default the last
+block IS the chain's final else, so when it begins with an eq guard it prints as TWO blocks: m2's while.end (tag 9, its movechk
+guard t + 1 = 0) prints as "block 9" (the guard's then arm) and "default (block 10)" (its else arm), the guard itself nowhere.
+Count tags from T's labels, not from this map's headers; tools/cut_planner.py reads tag tests exactly and checks this map against T.
 """
 import importlib.util
 import os
