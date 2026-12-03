@@ -40,21 +40,40 @@ theorem jR {σ : Store} {a a' v : Atom₂} (h : SrcInRange (.app FatMv a', σ)) 
     SrcInRange (.app FatMv a, σ) :=
   jumpR h ha ha' hA
 
+/-- The default's TAIL after its first store (fix F1 of bf-328): the second guard and `*--to = '\0'` at t with its probe. Spliced
+  VERBATIM from mvRet's text by tools/splice_m2_tail.py; its only free index is the state (LIVE = [4]). -/
+def mvTl : Code := (.ite (.prim .eq [(.prim .add [(.prim .add [(.fst (.snd (.snd (.snd (.var 4))))), (.const (.int 1))]), (.const (.int (-1)))]), (.const (.int 0))]) (.letE (.ret (.fst (.snd (.snd (.snd (.snd (.snd (.var 4)))))))) (.letOp .store [(.var 0), (.prim .add [(.prim .add [(.fst (.snd (.snd (.snd (.var 5))))), (.const (.int 1))]), (.const (.int (-1)))]), (.const (.int 0))] (.ret (.pair (.const (.bool true)) (.const (.int 0)))))) (.letE (.ret (.fst (.snd (.snd (.snd (.snd (.snd (.var 4)))))))) (.letOp .load [(.var 0), (.prim .sub [(.prim .add [(.prim .add [(.fst (.snd (.snd (.snd (.var 5))))), (.const (.int 1))]), (.const (.int (-1)))]), (.const (.int 1))])] (.letE (.ret (.fst (.snd (.snd (.snd (.snd (.snd (.var 6)))))))) (.letOp .store [(.var 0), (.prim .add [(.prim .add [(.fst (.snd (.snd (.snd (.var 7))))), (.const (.int 1))]), (.const (.int (-1)))]), (.const (.int 0))] (.ret (.pair (.const (.bool true)) (.const (.int 0)))))))))
+
 section
 variable (R : Finmap (fun _ : Int => Nat)) (ua fr : Int) (Lf : Nat) (hf : R.lookup fr = some Lf) (hLf : Lf ≤ 2 ^ 60)
   (sz sa : BitVec 64)
 include hf hLf
 
+/-- The default's `t ≠ 0` arm, part 2 of 2 (fix F1 of bf-328): the tail `mvTl` (the second guard, `*--to = '\0'` at t, its
+  probe at t − 1), then the `ret`. The four bindings before the cut are substituted in front of the state; the tail reads none. -/
+theorem y9t (t o : Int) (h0 : 0 ≤ t) (htL : t ≤ 2 ^ 60) (ht0 : ¬t = 0) (σ : Store) (hσ : σ.R = R) (n : Int) :
+    SrcInRange (((((((raiseT mvTl).subst 0 (.const (.cap ua))).subst 0 (.const (.cap ua))).subst 0 (.const (.int n))).subst 0
+      (.const (.cap ua))).subst 0 (sM 9 sz sa t o ua fr)).subst 0 FatMv, σ) := by
+  simp only [mvTl, Brownfield.SM.sM, Brownfield.SU.bv]
+  vrunRSN FatMv_subst
+  all_goals first | exact srcR_ret (inR_of_noPrim rfl) | exact srcR_ret (by hinr [raiseA, FatMv_subst])
+
 /-- Block 9 (the default, while.end): `*to++ = ' '` at t (its probe reads user_args[t]), `*--to = '\0'` at t (its probe at
-  t − 1 only when t ≠ 0: decided per case, as w9), then the `ret`. -/
+  t − 1 only when t ≠ 0: decided per case, as w9), then the `ret`. The `t ≠ 0` arm is CUT after its first store and bridged to
+  y9t: its ten steps cross the per-declaration heartbeat budget (bf-328; probe bf-330: nine steps fit, the tenth does not). -/
 theorem y9R (t o : Int) (h0 : 0 ≤ t) (htL : t ≤ 2 ^ 60) : SRMv R ua fr 9 sz sa t o := by
   intro σ hσ
   refine goRR rfl rfl ?_; unfold mvRet
   by_cases ht0 : t = 0
   · subst ht0; vrunRSN FatMv_subst
     all_goals first | exact srcR_ret (inR_of_noPrim rfl) | exact srcR_ret (by hinr [raiseA, FatMv_subst])
-  · vrunRSN FatMv_subst
-    all_goals first | exact srcR_ret (inR_of_noPrim rfl) | exact srcR_ret (by hinr [raiseA, FatMv_subst])
+  · (try vnorm FatMv_subst)
+    iterate 5 (vstepRSN; (try vnorm FatMv_subst))
+    rename_i n σ' hσ'
+    have h := y9t R ua fr Lf hf hLf sz sa t o h0 htL ht0 σ' hσ' n
+    simp only [mvTl, Brownfield.SM.sM, Brownfield.SU.bv, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL,
+      Const.ofL1, Function.update_self, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatMv_subst] at h
+    exact h
 
 /-- Block 8 (if.end): `*to++ = *from++` (from[o] loaded, so o < Lf; its probes read from[o] and user_args[t]), back to block 1
   at (t + 1, o + 1). -/
