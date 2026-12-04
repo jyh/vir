@@ -151,3 +151,30 @@ helpers a proof was split into (`par₄_rule` is a wrapper over `safe₄_par`). 
   `Router4.lean`. Q7: {`ce_fwd`, `ce_bwd`}, file (d) `CE.lean`. Q1 is W8 (`--arm w8`), not C5, and is untouched by this addendum.
 - **Scored at the unseal only** (pace rule (C)): the harness arm is built and red-first on this branch now; its figures go into
   RESULTS-10 when the MetaPRL arm's L4 declarations are posted, beside that arm's own.
+
+## ADDENDUM 8 (2026-12-03, the 157th vir head, AFTER every L4 proof and the L4 scoring): `frame₄`'s side condition, declared late
+A non-author refuter pass (2026-12-03) found a premise of `frame₄` that this file never declared.
+- **The premise.** `frame₄` (`VIRL4/Rules4.lean:92`) assumes `hR : Stable R`. `Stable R` (`Rules4.lean:43`) says the frame holds
+  after any extension of the lock list (`Ext L L'`, `VIRL4/Safe.lean:22`: L's lock bases are a prefix of L′'s).
+- **What it changes in the reading.** OBJECT-L4 §2 says "the frame rule still for every program" and states no side condition on
+  the frame. `frame₄` holds for every program `e`, as stated, but only for a STABLE frame `R`. The restriction is real: the frame
+  "no locks and the empty store" is not stable (the refuter proved `¬ Stable` of it; that proof is not in this tree).
+- **What it does not change.** Nothing proved is edited, and no count moves: Q3 scores `par₄_rule` against L2's `frame`, not
+  `frame₄`.
+- **Where it is read.** §1's list ("`frame₄`, each proved from ⟶₄") and RESULTS-10, which does not mention the premise either, are
+  read with this addendum.
+
+## ADDENDUM 9 (2026-12-03, the 158th vir head, AFTER every L4 proof and the L4 scoring): a finished `par` side is not inspected while its sibling waits, declared late
+A non-author refuter pass (2026-12-03) found a latitude in `Waits` that this file never declared (a LOW on `triple₄_adequate`).
+- **The latitude.** `Waits.parL` and `Waits.parR` (`VIRL4/Step4.lean:117` and `:118`) accept the finished side `ret a` for ANY
+  atom `a`, including one that never evaluates. So `par (let d ← acquire(ℓ) in ret ()) (ret x₀) in ret ()`, with ℓ held, WAITS,
+  although its join (`parDone`, `Step4.lean:100`, which needs both atoms to evaluate) can never fire.
+- **What it changes in the reading.** Such a configuration is `Blocked₄`, not `Faults₄`, so `triple₄_adequate`'s "no fault" says
+  nothing of it. Line 28 ("Blocked ≠ faulted") and Q8 put deadlock outside partial correctness; this is that line's reach, made
+  explicit: a side that has finished at an atom that does not evaluate is not inspected while its sibling waits. Once the lock is
+  free and the sibling finishes, the stuck join IS a `Faults₄`.
+- **Witnessed** by `l4/probes/L4Wit2.lean` (row 673; it lands with the row 671 witnesses): `w_PW_blocked` (with ℓ held the
+  configuration is `Blocked₄` and not `Faults₄`), `PW_step` (with ℓ free, one step), `w_PJ_faults` (the configuration that step
+  reaches is a `Faults₄`).
+- **What it does not change.** Nothing proved is edited, and no count moves.
+- **Where it is read.** Line 28, Q8's row in RESULTS-10, and OBJECT-L4 §3 (deadlock outside) are read with this addendum.
