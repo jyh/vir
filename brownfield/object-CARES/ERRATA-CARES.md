@@ -56,3 +56,15 @@ z < 2^31 − 1 or is refuted at `\.` regardless. Item 5 at L2 is then stated on 
   flattened by whitespace, each with a positive control on "labels under 2^31 − 1" that found 3 on the bus): the writer sentence
   occurs in this file (:13), in PREDICTIONS-CARES-ITEM5 (IT4, which quotes it to predict this addendum) and in the seat's
   STATUS row 709 (which quotes IT4); 0 copies on the bus; nowhere else.
+
+## E1b (166th vir head, 2026-12-04, row 709 step 6 S6b): E1's COUNT sentence is FALSE as written; the boundary is a count
+- **The sentence (E1 :16, left in place):** "on a name of 2^31 − 1 bytes or more the count itself overflows before :129".
+- **PROVED by S6b's green (bf-389, `Brownfield.CK.cares_count_value`):** cares_count's `int len` returns cntK = 1 + lc s + (1 unless
+  the name is empty or its last byte is '.'), where lc counts an escape pair once, on the domain cntK < 2^31. tools/cares_count_check.py
+  shows the domain EXACT at scaled bounds: the count overflows iff cntK ≥ 2^31. The bound is read at exactly the two `len++`
+  sites (blocks 5 and 9; red R1 fires at block 5's).
+- **So the sentence is false in two ways:** the overflow starts at 2^31 − 2 COUNTED bytes when the final `len++` runs (a name not
+  ending in '.') and at 2^31 − 1 when it does not; and a name of 2^31 − 1 or more BYTES whose escape pairs bring its count below
+  that does not overflow.
+- **Census of copies (flattened; the tree, the seat and the canonical bus):** E1 :16 itself, E1a above (which quotes it as owed)
+  and PREDICTIONS-CARES-COUNT-VALUE SK2 (which quotes it to predict this addendum); 0 in the seat, 0 on the bus.
