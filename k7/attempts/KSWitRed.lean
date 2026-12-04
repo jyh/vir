@@ -16,7 +16,8 @@ namespace K7
 namespace KW
 open VIRL1 VIRL2 VIRC K5
 
-/-- The loop head H. lower3's code at 0x400000 must end below it (bytes ≤ KB), and the loop occupies [H, H + 136). -/
+/-- The loop head H = 0x500000 − 5, so ret0 = H + 5 is RouterConcrete's 0x500000. lower3's code at 0x400000 must end below it
+    (bytes ≤ KB), and the loop occupies [H, H + 136). -/
 def HW : W := 0x420000
 /-- The loop's exit target X: any canonical word; nothing is placed there. -/
 def XW : W := 0x5F000
@@ -361,8 +362,11 @@ abbrev MF : WCode := (lower2T [tcap] F []).1
 abbrev CF : S3.Ctx3 := S3.ctxOf ilenR TF MF baseR
 def PF : X86.Program := progW TF MF
 
+/-- F's checked code size, decided by the kernel (kswit-probe-001 printed 9,882). The comparison with KB is a separate small
+    decision, so a bound that fails is reported without re-evaluating the code. -/
 set_option maxRecDepth 1000000 in
-theorem bytesF : S3.bytes CF (S3.allCode CF TF MF) ≤ KB := by decide +kernel
+theorem bytesF0 : S3.bytes CF (S3.allCode CF TF MF) = 9882 := by decide +kernel
+theorem bytesF : S3.bytes CF (S3.allCode CF TF MF) ≤ KB := by rw [bytesF0]; decide
 set_option maxRecDepth 1000000 in
 theorem loopF : S3.bytes CF (S3.loopCode baseR 0x1000FFF0 XW HW) ≤ 200 := by decide +kernel
 
@@ -457,8 +461,12 @@ abbrev MT : WCode := (lower2T [tcap] stepT []).1
 abbrev CT : S3.Ctx3 := S3.ctxOf ilenR TT MT baseR
 def PT : X86.Program := progW TT MT
 
+/-- stepT's checked code size, decided by the kernel (kswit-probe-001 printed 193,531). kswit-001 aborted on a stack overflow
+    (EXIT=134) while the one-step bound `bytes ≤ KB` was FALSE here; the likeliest cause, not yet isolated, is the false decision
+    over 14,173 instructions being re-evaluated for its message. So the bound is a separate small decision. -/
 set_option maxRecDepth 1000000 in
-theorem bytesT : S3.bytes CT (S3.allCode CT TT MT) ≤ KB := by decide +kernel
+theorem bytesT0 : S3.bytes CT (S3.allCode CT TT MT) = 193531 := by decide +kernel
+theorem bytesT : S3.bytes CT (S3.allCode CT TT MT) ≤ KB := by rw [bytesT0]; decide
 set_option maxRecDepth 1000000 in
 theorem loopT : S3.bytes CT (S3.loopCode baseR 0x1000FFF0 XW HW) ≤ 200 := by decide +kernel
 
