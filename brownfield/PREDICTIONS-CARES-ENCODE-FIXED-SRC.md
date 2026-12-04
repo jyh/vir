@@ -66,3 +66,11 @@ Build: `./logged-build.sh bf-441 Brownfield.S2B.SrcTypedFv` on committed sources
 - a measure failing at a hand-off (block 15 → 8, 26 → 19, 29 → 4), or t ≤ m failing at block 29;
 - a negated test that has to be DECIDED, or a guard that has to be split; a new generic rule;
 - any axiom beyond the three; a raised heartbeat limit; this file edited after SrcFv is committed, except a dated addendum.
+
+## ADDENDUM 1 (2026-12-04 15:11 PST, the 171st head, after drafting and BEFORE any build of SrcFv): two deviations, recorded, the table untouched
+- **FR5's line budget FAILS as pinned.** SrcFv as drafted is **466 lines** (> 420). The 420 was typed from an estimate, not
+  derived; the file was not compacted to meet it. FR5's build and heartbeat clauses stand, to be judged at the build.
+- **The namespace is `Brownfield.SRCE`, not `SRCF`.** The census (tools/open_census.py) run on the two drafted files before any
+  build found `REDECLARED Brownfield.SRCF.SRF` against SrcSf.lean:22 (sum_copy's stage 3, row 594): a latent clash, since the two
+  modules could never be imported together. The rename is 13 counted replacements in SrcFv and 1 in SrcTypedFv; the census then
+  reads 0 findings, and FR7's check (each probe lemma against its copy) still reads 8 of 8 IDENTICAL.
