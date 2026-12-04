@@ -80,3 +80,12 @@ standard three, identical to audit-003; control audit-control-003 fires sorryAx.
 amend-17's prediction (as for amend-13, E2′), so "Lean = 4" was predicted by the party who then built it. It is the construct's form,
 fixed in the file before the build, that makes the count a property of Lean's closed definitions and not of a choice made while
 building.
+
+## ADDENDUM (2026-12-03, the 157th vir head, after L1's scoring): `den_typed`'s conclusion is SYNTACTIC (declared late)
+A non-author refuter pass (2026-12-03, its K2) found a gap that this file never declared.
+- **The gap.** `den_typed` (`VIRL1/Denot.lean:158`) concludes `v.IsValue ∧ HasTypeA E [] v τ`: the value is typed by the SYNTACTIC
+  judgement. OBJECT-L1 §6 reads types as PREDICATES on its value domain (`⟦τ₁ → τ₂⟧` = the functions that map `⟦τ₁⟧` into `⟦τ₂⟧⊥`).
+  No such predicate is defined in l1/, and the two readings coincide only by a further induction, which is not proved here.
+- **What is read with this addendum.** This file's §6 row (line 14), RESULTS-6.md:63 and `den_typed`'s own docstring call the theorem
+  "semantic type soundness". Read them as "type soundness of the denotation, by the syntactic judgement".
+- **What does not change.** Nothing proved is edited, and RESULTS-6's cells stay as scored.
