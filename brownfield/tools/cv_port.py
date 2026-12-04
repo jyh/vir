@@ -22,6 +22,9 @@ typed into a proof):
 - `#print axioms` lines are carried for carried names (renamed); one is added for the entry equation in the first output.
 - The header's provenance is cfg['row'], or cfg['rows'][<output module>] where that optional key names the output (row 607: m2's
   value files were added to a config whose first output was scored under another row; without the key every output is unchanged).
+- cfg['exclude'] (optional, row 705) names dependents of the term that are NOT carried; each must be a dependent, and a carried item
+  that names one is refused (the set is closed upward). They are dropped with their `#print axioms` lines. Without the key every
+  output is unchanged.
 Modes: default writes the outputs (refusing an existing one without --force); --dry-run writes nothing; --check writes nothing and
 compares each output's text with the file on disk, byte for byte (rc 0 iff every output exists and is identical, else rc 1).
 Refuses (rc 2) on: a lossy split, an unknown top-level shape, a rename that fires 0 times, a carried name left unrenamed that is
@@ -162,6 +165,22 @@ def build(cfg, here):
                         re.search(word(name_of(srcs[s2][1][j])), code) for (s2, j) in carried if name_of(srcs[s2][1][j])):
                     carried.add(key)
                     changed = True
+    # row 705 (optional cfg 'exclude'): dependents of T's term that the port does NOT carry (p1's file holds an item-5 pair that
+    # names p2's movechk instance, and a refutation over the movechk term). Each excluded name must be a dependent (in the fixpoint
+    # above), and the excluded set must be closed: a carried item that names an excluded one is refused, so nothing carried ever
+    # opens a movechk dependent from the source. An excluded item is dropped like a non-carried one. Without the key, nothing changes.
+    excl = set(cfg.get('exclude', ()))
+    if excl:
+        full = {name_of(srcs[s][1][j]): (s, j) for (s, j) in carried if name_of(srcs[s][1][j])}
+        for n in sorted(excl):
+            if n not in full:
+                refuse('exclude %s is not a dependent of the term' % n)
+            carried.discard(full[n])
+        for (s, j) in carried:
+            code = strip_comments(srcs[s][1][j])
+            for n in sorted(excl):
+                if re.search(word(n), code):
+                    refuse('carried %s names excluded %s' % (name_of(srcs[s][1][j]) or 'an example', n))
     cnames = {name_of(srcs[s][1][j]) for (s, j) in carried if name_of(srcs[s][1][j])}
     ren = dict(cfg['renames'])
     keep, replaced = cfg['keep'], {cfg['inst_src'], cfg['eq_src']}
