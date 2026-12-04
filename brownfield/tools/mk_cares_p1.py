@@ -166,7 +166,7 @@ theorem add1_32 {c : Nat} (h : c + 1 < 2147483648) :
   have hf : VIRL2.fitsS 32 ((BitVec.ofNat 32 c).toInt + (BitVec.ofNat Width.w32.n 1).toInt) = true := by
     rw [h1, h2]; simp only [VIRL2.fitsS, decide_eq_true_eq]; omega
   show (if VIRL2.fitsS 32 ((BitVec.ofNat 32 c).toInt + (BitVec.ofNat Width.w32.n 1).toInt) = true
-      then some (BitVec.ofNat 32 c + BitVec.ofNat Width.w32.n 1) else none).bind (fun r => some (Const.bits .w32 r)) = _
+      then some (BitVec.ofNat 32 c + BitVec.ofNat 32 1) else none).bind (fun r => some (Const.bits .w32 r)) = _
   rw [if_pos hf]
   show some (Const.bits .w32 (BitVec.ofNat 32 c + BitVec.ofNat 32 1)) = some (Const.bits .w32 (BitVec.ofNat 32 (c + 1)))
   rw [BitVec.ofNat_add]'''
