@@ -62,3 +62,35 @@ UNCLASSIFIED falls from 62 to 53.
 **What would show this file wrong:** a log count that `python3 -I tools/s2b_stage_census.py` does not reproduce over the same logs; a
 c-ares term that T refuses under `--cap-var` (block_map read all four); or an x86 theorem in Brownfield/ that carries a region's
 contents.
+
+## ADDENDUM 1 — THE RE-PRICE GATE (2026-12-04 15:16 PST, the 171st head, after cares_encode_fixed's stage 3)
+**The census, fixed first.** tools/s2b_stage_census.py at 70ac014 filed every row-722 log it could name under crc32: crc32's `Cv`
+caught the c-ares probes and ports (bf-412/413, 422/423, 432–434) and its `^SrcTyped` the three SrcTyped builds (bf-419, 429, 441),
+so crc32 read 57 logs and a stage 0a that was only c-ares probes. Fixed in the same commit as this addendum: three programs BEFORE
+crc32 (cares_sz, cares_cnt, cares_fix), the c-ares `CvMut` reds at 0b, and overrides filing row 709's L2 value files
+(GreenCaresSizeV bf-383–385, GreenCaresCountV bf-389) as `extra`. Diff of the two outputs over bf-196..bf-441: only those logs
+move; crc32 is back to 47 (this file's figure); no other program's row changes; UNCLASSIFIED 73 → 49 (bf-386–388, 390–391, row
+709's L2 reds, stay unclassified).
+
+**Counted (the fixed census), c-ares at x86 so far:**
+| function | logs (by stage) | proof builds green at first build | reds | against this file's price |
+|---|---|---|---|---|
+| cares_size_fixed | 10 (0a 1 · 0b 3 · 1 1 · 2 2 · 3 1 · 4 2) | 6 of 6 stages | 4, each pinned | 8–10: at the top |
+| cares_count | 10 (the same shape) | 6 of 6 | 4, each pinned | 8–10: at the top |
+| cares_encode_fixed, 0a–3 | 10 (0a 1 · 0b 4 · 1 1 · 2 2 · 3 2) | 4 of 5 (0b's first build red, bf-433, unplanned) | 4 pinned + bf-433 | stage 3, "the risk", cost 2 logs: a probe (bf-440) and one proof build (bf-441) |
+
+**The rest, re-priced:**
+- cares_encode_fixed stage 4 (x86): 2 logs (X86Fv and its red), as both size functions'. The writer's total ≈ 12, the bottom of
+  12–20. The value it carries is `fv_value_typed` (the z + 2 room); the no-fault half is the separate safety triple.
+- cares_encode (1.11.0, the VULNERABLE writer): its block map (read at this head, the same flags) differs from cares_encode_fixed's
+  in len's WIDTH only (`int` there, `size_t` here): block 14's `len++` is a CHECKED `chk addNsw 32` (stepped by SrcRW's
+  `srcR_mopW`, as cares_count's were), block 16 a `cmp slt 32`, block 18 a `trunc 8 32`, and the state's len slot; every other
+  line of the 33 blocks is identical. Its chain is a port of this one: ≈ 10–12 logs (its L2 value is tight only,
+  `cares_p1_value_tight`).
+- The version corollary at x86: 2–3 logs.
+- **Total ≈ 30 done + 2 + 10–12 + 2–3 = 44–47 logs**, inside this file's 42–63, in its lower half. Queue: this head's P2 builds
+  waited nothing (bf-432 … bf-441 ran 3.9–65.3 s each, header start to end); the 20–34 min of row 705's queue did not recur today.
+  That is a reading of today, not a forecast.
+- **Confidence:** high for all three remaining items; the other writer's one new shape (a checked add) is already handled.
+- **Recommendation (the seat's, an internal order): continue in this file's order:** cares_encode_fixed stage 4 next; then
+  cares_encode by ports of the Fv chain (0a–4); then the version corollary.
