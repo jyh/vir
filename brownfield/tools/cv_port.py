@@ -28,6 +28,8 @@ typed into a proof):
 - A top-level `open NS (a b …)` line after the body's leading opens (row 722) is carried iff a carried item after it in the same
   file names one of its names; a `/-!` header over it follows it. Any other `open` shape there is refused. A source without such a
   line splits and ports exactly as before.
+- A column-0 `termination_by` or `decreasing_by` line (row 722: GreenCaresV2's `encW`) CONTINUES the item above it, with the
+  indented lines after it; one with no item above it is refused. A source without such a line splits exactly as before.
 Modes: default writes the outputs (refusing an existing one without --force); --dry-run writes nothing; --check writes nothing and
 compares each output's text with the file on disk, byte for byte (rc 0 iff every output exists and is identical, else rc 1).
 Refuses (rc 2) on: a lossy split, an unknown top-level shape, a rename that fires 0 times, a carried name left unrenamed that is
@@ -39,6 +41,8 @@ import subprocess
 import sys
 
 STARTS = ('/--', '/-!', 'def ', 'theorem ', 'example ', 'section', 'variable ', 'end', 'open ')
+# row 722: a well-founded definition's clauses, at column 0 after its body; they belong to the item above (never start one)
+WFCLAUSE = ('termination_by', 'decreasing_by')
 # row 722: a top-level `open NS (a b …)` line AFTER the body's leading opens (GreenCaresSizeV opens SR and CR above its closed
 # control). It is CARRIED iff a carried item after it in the same file names one of the names it opens; any other `open` shape there
 # (no name list, `open … in`, a continuation line) is refused. A source with no such line splits as before.
@@ -85,6 +89,11 @@ def split(path, ns):
             break
     items, cur = [], []
     for ln in lines:
+        if ln.startswith(WFCLAUSE):
+            if not cur:
+                refuse('%s: %r with no item above it' % (path, ln[:40]))
+            cur.append(ln)
+            continue
         top = ln != '' and not ln.startswith(' ')
         if top and not ln.startswith(STARTS):
             refuse('%s: unknown top-level shape %r' % (path, ln[:40]))
