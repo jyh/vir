@@ -49,3 +49,31 @@ Builds, in order, each on committed sources: `bf-433 Brownfield.GreenCaresFixedC
 - a library, source, stepper or engine edit beyond the one named; an axiom beyond the three; a hand edit to a generated file;
 - a block the stepper cannot walk with its inserted letE; a red whose site is not the one pinned; this file edited after the Lean
   files exist, except a dated addendum.
+
+## ADDENDUM 1 (2026-12-04 14:4x, the 170th head, after bf-433 and before any change): the first build is RED; one rename added
+- **bf-433** (`Brownfield.GreenCaresFixedCvVT`): `saltbuild EXIT=1`, **10 errors, all in GreenCaresFixedCvV2**, at 5 sites (:108,
+  :119, :184, :185, :194), each an `Ambiguous term encW` (`CS.encW : List ℕ → List ℕ × Bool` or `VIRC.encW : Const → W`) and the
+  `simp`/type error it causes. GreenCaresFixedCv and -CvV1 built green (4.9 s, 3.9 s); `eFv'_eq` on [propext] and
+  `cares_fixed_cv_safe` on the three axioms; -CvVT was not compiled (it imports -CvV2).
+- **Cause:** the port opens `Brownfield.CS (… encW …)` by name, and `open VIRC` brings `VIRC.encW` (compiler/VIRC/Word.lean),
+  which this port's import chain puts in scope through the probe. In the source, `encW` is in the CURRENT namespace (CS), which
+  wins. **Census** (a scratch script over every name the four outputs open, against every declaration under compiler/, l1/, l2/,
+  s3/): 35 opened names, **1 collides, `encW`**; the control (encW found) holds.
+- **The fix (no engine, source or stepper edit):** a 17th rename in the wrapper, `encW → CS.encW` (qualified; it resolves to
+  Brownfield.CS.encW from namespace Brownfield.FV). It can touch only files that use encW, so GreenCaresFixedCv and the two reds
+  are unchanged; `--check` must read GreenCaresFixedCv and -CvV1 IDENTICAL and -CvV2 and -CvVT DIFFERS.
+- **Predictions after the fix:** FV1, FV2, FV3 stand as written, judged at the next build. FV4's "≤ 2 builds to green" is now
+  exactly one more build (bf-434); the reds move to bf-435 and bf-436 with the SAME pinned sites (FV5, FV6). This red is counted
+  and disclosed in the RESULTS; it is not re-labelled a red of the plan.
+
+## ADDENDUM 2 (2026-12-04 14:4x, the 170th head, before the regeneration): Addendum 1's fix as written was REFUSED; a second engine change
+- The 17th rename was refused by the engine itself (`encW is renamed or kept but is not carried`): renames are for CARRIED names,
+  and encW is opened. So Addendum 1's "no engine edit" is FALSE as written; it is struck by this addendum, not edited.
+- **The second engine change (tools/cv_port.py):** an optional `cfg['qualify']` maps an OPENED source name to a qualified form
+  written at its uses in carried text. Each must be a source name that is not carried, must fire, and must not survive unqualified.
+  Without the key nothing changes. **Regression:** every other wrapper's `--check` 18 of 18 IDENTICAL after it. The wrapper carries
+  `'qualify': {'encW': 'CS.encW'}` instead of the rename (fired 26 times).
+- **Measured before the regeneration:** `--check` reads GreenCaresFixedCv and -CvV1 IDENTICAL, -CvV2 and -CvVT DIFFERS, as Addendum 1
+  predicted; the open lists of -CvV2 and -CvVT each lose `encW` (opened 11 → 10, 12 → 11). FV3's "the engine's one change" is now
+  TWO named changes (the WF clause, and `qualify`); everything else in FV1–FV6 and Addendum 1's build plan (bf-434 to green, reds
+  at bf-435 and bf-436, the same sites) stands.

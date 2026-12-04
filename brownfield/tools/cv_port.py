@@ -30,6 +30,9 @@ typed into a proof):
   line splits and ports exactly as before.
 - A column-0 `termination_by` or `decreasing_by` line (row 722: GreenCaresV2's `encW`) CONTINUES the item above it, with the
   indented lines after it; one with no item above it is refused. A source without such a line splits exactly as before.
+- cfg['qualify'] (optional, row 722) maps an OPENED source name to a qualified form written at its uses in carried text, for a
+  name another `open` of the output also brings into scope (VIRC.encW beside CS.encW). Each must be a source name that is not
+  carried, must fire at least once, and must not survive unqualified. Without the key every output is unchanged.
 Modes: default writes the outputs (refusing an existing one without --force); --dry-run writes nothing; --check writes nothing and
 compares each output's text with the file on disk, byte for byte (rc 0 iff every output exists and is identical, else rc 1).
 Refuses (rc 2) on: a lossy split, an unknown top-level shape, a rename that fires 0 times, a carried name left unrenamed that is
@@ -225,6 +228,13 @@ def build(cfg, here):
     for n in list(ren) + sorted(keep):
         if n not in cnames and n != roots[0]:
             refuse('%s is renamed or kept but is not carried' % n)
+    # row 722 (PREDICTIONS-CARES-ENCODE-FIXED-CV ADDENDUM 2): cfg['qualify'] (optional) maps an OPENED source name to a qualified
+    # form, written at its uses in carried text: for a name that another `open` of the output also brings into scope (bf-433:
+    # VIRC.encW beside CS.encW). Each must be a source name that is not carried and must fire; without the key nothing changes.
+    qual = dict(cfg.get('qualify', {}))
+    for n in qual:
+        if n in cnames or n not in declared:
+            refuse('qualify names %s, which is not an opened source name' % n)
     # the closed instance: Γ₀'s order from the header
     hdr = re.search(r'Γ₀ = \[([^\]]*)\] \(index 0 first\)', open(tl, encoding='utf-8').read())
     if not hdr:
@@ -273,6 +283,7 @@ def build(cfg, here):
                  '  by tools/%s, never typed). -/\n'
                  'def %s : Code := %s') % (cfg['prog'], cfg['tool'], dflt['out'], dtext)
     fired = {k: 0 for k in ren}
+    qfired = {k: 0 for k in qual}
     report = []
     outs = {}
     for sm, om, ex in files:
@@ -328,6 +339,9 @@ def build(cfg, here):
             for a, b in ren.items():
                 u, c = re.subn(word(a), b.replace('\\', r'\\'), u)
                 fired[a] += c
+            for a, b in qual.items():
+                u, c = re.subn(word(a), b.replace('\\', r'\\'), u)
+                qfired[a] += c
             code = strip_comments(u)
             for dn in declared:
                 if dn not in cnames and re.search(word(dn), code):
@@ -385,10 +399,15 @@ def build(cfg, here):
     # no old name survives in any output's code
     for om, txt in outs.items():
         code = strip_comments(txt)
-        for a in list(ren) + sorted(replaced):
+        for a in list(ren) + sorted(replaced) + sorted(qual):
             if re.search(word(a), code):
                 refuse('%s: old name %s survives' % (om, a))
+    for a in qual:
+        if qfired[a] == 0:
+            refuse('qualify %s fired 0 times' % a)
     report.append('renames: ' + ' '.join('%s=%d' % (a, fired[a]) for a, _ in cfg['renames']))
+    if qual:
+        report.append('qualify: ' + ' '.join('%s→%s=%d' % (a, qual[a], qfired[a]) for a in qual))
     report.append('carried names (%d): %s' % (len(cnames), ' '.join(sorted(cnames))))
     report.append('closed instance: %s' % inst)
     return outs, report

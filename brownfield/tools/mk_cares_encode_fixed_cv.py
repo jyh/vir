@@ -37,6 +37,8 @@ CONFIG = {
                 ('goC', 'goFv'), ('goRC', 'goRFv'), ('jC', 'jFv'), ('eCaresFixed', "eFv'"), ('eCaresFixed_eq', "eFv'_eq"),
                 ('cares_fixed_safe', 'cares_fixed_cv_safe'), ('TCV', 'TFvV'), ('cares_fixed_value', 'cares_fixed_cv_value'),
                 ('cares_fixed_value_tight', 'cares_fixed_cv_value_tight')],
+    # ADDENDUM 2 (bf-433): `open VIRC` also brings VIRC.encW into this port's scope, so CS's opened encW is qualified at its uses
+    'qualify': {'encW': 'CS.encW'},
     # carried names that keep their name (they live in Brownfield.FV, beside the probe's eFv): the block lemmas
     'keep': {'d32', 'd6', 'd17', 'd31', 'd30', 'd28', 'd27', 'd19', 'd16', 'd8', 'd4', 'd0',
              'c8V', 'c19V', 'v32', 'v6', 'v17', 'v31', 'v30', 'v28', 'v16', 'o4V', 'v0V', 'c19T', 'v16T', 'o4T', 'v0T'},

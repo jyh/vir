@@ -11,7 +11,7 @@ namespace Brownfield.FV
 open VIRC VIRL1 VIRL2
 open Brownfield.SL (NoZ sext8_ne sext8_eq not_dec_true)
 open Brownfield.SU (PostV bsR bsN bsR_succ bsR_end byt put put_nil put_snoc dec_false)
-open Brownfield.CS (bv32 dRetC enc encW lab labR_le lenbyte rd63 rd_dot retC ret_ok)
+open Brownfield.CS (bv32 dRetC enc lab labR_le lenbyte rd63 rd_dot retC ret_ok)
 
 section
 variable (name q0 : Int) (Ln Lq : Nat) (fn fq : Int → Int)
@@ -84,7 +84,7 @@ theorem o4V (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (z : Int) (hzL : z < (
     (hz0 : BitVec.ofInt 8 (fn (name + z)) = 0) (hnz : NoZ name fn z) (hz64 : z < 2 ^ 64)
     (hroom : z + 2 ≤ (Lq : Int)) :
     ∀ (k : Nat) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) (P : List Nat), k = (z - m).toNat → 0 ≤ t → t ≤ m →
-      m ≤ z → (P.length : Int) = t → P ++ (encW (bsR name fn z m)).1 = Out → (encW (bsR name fn z m)).2 = Ok →
+      m ≤ z → (P.length : Int) = t → P ++ (CS.encW (bsR name fn z m)).1 = Out → (CS.encW (bsR name fn z m)).2 = Ok →
       TFvV name q0 Ln Lq fn (bv32 (retC (Out, Ok))) (put q0 Out fq) 4 rv ln t m p b15 b31 (put q0 P fq) := by
   intro k
   induction k using Nat.strong_induction_on with
@@ -105,7 +105,7 @@ theorem o4V (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (z : Int) (hzL : z < (
       refine ite_cases rfl rfl (fun hc5 => ?_) (fun hc5 => ?_)
       · -- a '.' where a label starts: -1, nothing more written (block 6)
         have h46 : byt name fn m = 46 := of_decide_eq_true ((rd_dot _).symm.trans hc5)
-        have hE : encW (bsR name fn z m) = ([], false) := by rw [hr, h46]; simp [encW]
+        have hE : CS.encW (bsR name fn z m) = ([], false) := by rw [hr, h46]; simp [CS.encW]
         rw [hE] at hOut hOk
         dsimp only at hOut hOk
         simp only [List.append_nil] at hOut
@@ -113,10 +113,10 @@ theorem o4V (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (z : Int) (hzL : z < (
         exact jFv (v6 name q0 Ln Lq fn fq P _ _ _ _ _ _ _) rfl rfl
       · -- a label: block 7 (len := 0, p := name), the count (c8V), the test (v16), the copy (c19V)
         have h46 : byt name fn m ≠ 46 := of_decide_eq_false ((rd_dot _).symm.trans hc5)
-        have hE : encW (bsR name fn z m) = if 63 < (lab (bsR name fn z m)).1.length then ([], false)
+        have hE : CS.encW (bsR name fn z m) = if 63 < (lab (bsR name fn z m)).1.length then ([], false)
             else ((lab (bsR name fn z m)).1.length :: (lab (bsR name fn z m)).1 ++
-              (encW ((lab (bsR name fn z m)).2.drop 1)).1, (encW ((lab (bsR name fn z m)).2.drop 1)).2) := by
-          rw [hr]; simp only [encW, if_neg h46]
+              (CS.encW ((lab (bsR name fn z m)).2.drop 1)).1, (CS.encW ((lab (bsR name fn z m)).2.drop 1)).2) := by
+          rw [hr]; simp only [CS.encW, if_neg h46]
         have hC64 : (lab (bsR name fn z m)).1.length < 2 ^ 64 := by
           have h1 := labR_le name fn z m
           have h2 : z < 18446744073709551616 := hz64
@@ -181,8 +181,8 @@ theorem o4V (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (z : Int) (hzL : z < (
             have hOut' : Out = P ++ [(BitVec.setWidth 8 (BitVec.ofNat 64 (lab (bsR name fn z m)).1.length)).toNat] ++
                 (lab (bsR name fn z m)).1 ++ [0] := by
               rw [lenbyte hle]
-              simpa [encW] using h1.symm
-            have hOk' : Ok = true := by simpa [encW] using h2.symm
+              simpa [CS.encW] using h1.symm
+            have hOk' : Ok = true := by simpa [CS.encW] using h2.symm
             subst hOut'; subst hOk'
             exact jFv (v28 name q0 Ln Lq fn fq _ _ _ t'' m p'' b15' b31'' ht0'' (by omega) hWt) rfl rfl
     · -- *name = 0: m = z by NoZ, the name is done: the final zero (blocks 30, 31)
@@ -191,7 +191,7 @@ theorem o4V (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (z : Int) (hzL : z < (
         rcases Int.lt_or_eq_of_le hmz with h | h
         · exact absurd hz (hnz m hm h)
         · exact h
-      have hE0 : encW (bsR name fn z m) = ([0], true) := by rw [hme, bsR_end]; simp [encW]
+      have hE0 : CS.encW (bsR name fn z m) = ([0], true) := by rw [hme, bsR_end]; simp [CS.encW]
       rw [hE0] at hOut hOk
       dsimp only at hOut hOk
       subst hOut; subst hOk
@@ -205,7 +205,7 @@ theorem v0V (z : Int) (hz : 0 ≤ z) (hzL : z < (Ln : Int)) (hz0 : BitVec.ofInt 
       false false (put q0 [] fq) := by
   have h0L : (0 : Int) < Ln := by omega
   have Hm : ∀ (m : Int) (rv' : BitVec 32) (ln' : BitVec 64) (b15 b31 : Bool), 0 ≤ m → m ≤ z →
-      encW (bsR name fn z m) = enc (bsR name fn z 0) →
+      CS.encW (bsR name fn z m) = enc (bsR name fn z 0) →
       TFvV name q0 Ln Lq fn (bv32 (retC (enc (bsR name fn z 0)))) (put q0 (enc (bsR name fn z 0)).1 fq) 4 rv' ln' 0 m 0
         b15 b31 (put q0 [] fq) := fun m rv' ln' b15 b31 hm hmz he =>
     o4V name q0 Ln Lq fn fq (enc (bsR name fn z 0)).1 (enc (bsR name fn z 0)).2 rv' z hzL hz0 hnz hz64 hroom _ ln' 0 m 0
