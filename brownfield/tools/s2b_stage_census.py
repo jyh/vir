@@ -6,8 +6,10 @@ usage: python3 -I tools/s2b_stage_census.py [--rules]      (any cwd; reads logs/
 Each log's first line names its target(s) (`targets=`, a build) or its file (`file=`, an audit); its last `saltbuild EXIT=N` line is
 its verdict (NONE if the run never finished). A log is classified by NAME, by the rules below, which this tool prints with --rules
 and which are the whole of its judgement:
-- PROGRAM by the first matching token, in this order: m2 (UnescM2|Mv), sum_copy (SumCopy|Sf), adler (Adler|Av), D6 (UnescD6|Uv),
+- PROGRAM by the first matching token, in this order: m2 (UnescM2|Mv), sum_copy (SumCopy|Sf), adler (Adler|Av), p1 (UnescD6P1|
+  UnescP1|Up at a name's end or before Mut; row 705, sudo 1.9.5p1, BEFORE D6 because its names contain UnescD6), D6 (UnescD6|Uv),
   strlcpy (Strlcpy|Sv), crc32 (Crc32|Cv, and crc32's unsuffixed SrcTyped/SrcTransfer/SrcR); INFRA for program-independent files.
+  Item5X86 (row 705's x86 corollary) is stage 4.
 - STAGE: m2's value stages first (M2V → V-L2, M2CvV → V-0b, TransferMvV → V-2, X86MvV → V-4); then CvProbe/FcvProbe → 0a;
   Green or <prog>CvMut → 0b; Typed (not SrcTyped) → 1; Statics/Env/Transfer (not SrcTransfer) → 2; Src → 3; Inst/X86 → 4;
   Refute → refute; AllocLink → extra. A multi-target build takes its HIGHEST stage.
@@ -31,15 +33,16 @@ OVERRIDES = {
     'X86Crc32Probe': ('INFRA', '-', 'RESULTS-T-CAPVAR (T\'s --cap-var mode, before any chain)'),
     'X86Crc32CvProbe': ('INFRA', '-', 'RESULTS-T-CAPVAR'),
     'SumCopyB4Probe': ('sum_copy', '0b', 'RESULTS-SUMCOPY-CV (a measurement of the port\'s block 4)'),
+    'GreenUnescD6P1V': ('p1', 'extra', 'RESULTS-SUDO-ITEM5-LEAN (row 704\'s L2 value file, not a port; PRICE-SUDO-ITEM5-X86 named the label)'),
     'AdlerMcHb': ('adler', '0b', 'SURVEY-ADLER-X86 / RESULTS-ADLER-CV (profiles before the port)'),
     'AdlerMcHb2': ('adler', '0b', 'the same'),
     'AdlerMcHb3': ('adler', '0b', 'the same'),
     'AdlerCvHb': ('adler', '0b', 'the same'),
 }
-PROGS = [('m2', r'UnescM2|Mv'), ('sum_copy', r'SumCopy|Sf'), ('adler', r'Adler|Av'), ('D6', r'UnescD6|Uv'),
+PROGS = [('m2', r'UnescM2|Mv'), ('sum_copy', r'SumCopy|Sf'), ('adler', r'Adler|Av'), ('p1', r'UnescD6P1|UnescP1|Up$|UpMut'), ('D6', r'UnescD6|Uv'),
          ('strlcpy', r'Strlcpy|Sv'), ('crc32', r'Crc32|Cv|^SrcTyped|^SrcTransfer|^SrcR$')]
 ORDER = ['0a', '0b', '1', '2', '3', '4', 'V-L2', 'V-0b', 'V-2', 'V-4', 'refute', 'extra']
-PORDER = ['crc32', 'strlcpy', 'D6', 'adler', 'sum_copy', 'm2']
+PORDER = ['crc32', 'strlcpy', 'D6', 'adler', 'sum_copy', 'm2', 'p1']
 SRANK = {s: i for i, s in enumerate(ORDER)}
 
 
@@ -62,9 +65,9 @@ def prog_of(b):
 
 def stage_of(b):
     rules = [(r'M2CvV', 'V-0b'), (r'M2V', 'V-L2'), (r'TransferMvV', 'V-2'), (r'X86MvV', 'V-4'),
-             (r'CvProbe|FcvProbe', '0a'), (r'^Green|^(Crc32|Strlcpy|UnescD6|Adler)CvMut', '0b'), (r'^Refute', 'refute'),
+             (r'CvProbe|FcvProbe', '0a'), (r'^Green|^(Crc32|Strlcpy|UnescD6|Adler|UnescP1)CvMut', '0b'), (r'^Refute', 'refute'),
              (r'^AllocLink', 'extra'), (r'^Typed', '1'), (r'^(Statics|Env|Transfer)', '2'), (r'^(Adler)?Src', '3'),
-             (r'^(Inst|X86)', '4')]
+             (r'^(Inst|X86|Item5X86)', '4')]
     for rx, s in rules:
         if re.search(rx, b):
             return s
