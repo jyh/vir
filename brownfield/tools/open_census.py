@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""open_census.py — the opened-name collision census a port's pin runs BEFORE it is pinned (row 722, after bf-433).
+
+usage: python3 -I tools/open_census.py [--dry DIR] FILE...   (any cwd; the declaration index is read from this repo; --dry DIR
+       resolves an import the tree does not hold by its last component in DIR, for a generator's dry run)
+
+bf-433 (GreenCaresFixedCvV2): `open Brownfield.CS (… encW …)` and `open VIRC` both gave `encW` at the same level, so every use
+was `Ambiguous term`. No pre-pin check had looked for it. This tool is that check, for any Lean file (in the tree or a dry run):
+
+  * an OPENED name `n` from `open P (… n …)` COLLIDES when a declaration with the short name `n` lives directly in a namespace
+    the same file opens WHOLE (`open VIRC VIRL1 …`), or in another `open Q (… n …)` of the file (Q ≠ P);
+  * it is SHADOWED when `n` is declared in the file's own namespace or one enclosing it (`Brownfield.S2BS.n`, `Brownfield.n`,
+    root `n`): Lean takes that one silently;
+  * a name the file DECLARES is REDECLARED when the same full name is declared in another file of the index.
+
+The index: every `theorem|lemma|def|abbrev|structure|inductive|class|instance|opaque|axiom` under compiler/, l1/, l2/, s3/ and
+brownfield/Brownfield/ (namespace/section/end tracked per file). COLLIDES and SHADOWED count only declarations in the file's
+transitive IMPORT CLOSURE (a same-named declaration in a module it does not import is not in scope; their number is printed);
+REDECLARED is tree-wide. LIMITS (printed with every verdict): Lean core and mathlib are
+not indexed; a constructor, a structure field, a `where` auxiliary or a `mutual` block's inner names are not declarations here;
+an `export` is not followed. A COLLIDES/SHADOWED/REDECLARED line is a finding; "0" is a claim only about the index.
+Exit 0 with no finding, 1 with any, 2 on a usage error.
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOTS = ['compiler', 'l1', 'l2', 's3', os.path.join('brownfield', 'Brownfield')]
+DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|partial|unsafe|nonrec)\s+)*"
+                  r"(?:theorem|lemma|def|abbrev|structure|inductive|class|instance|opaque|axiom)\s+"
+                  r"([^\s:({\[⦃]+)")
+NS = re.compile(r'^namespace\s+(\S+)')
+SEC = re.compile(r'^(?:noncomputable\s+)?section\b')
+END = re.compile(r'^end\b')
+OPEN = re.compile(r'^open\s+(.*)$')
+LIMITS = ('LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and '
+          '`export` are not followed; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.')
+
+
+def decls_of(text):
+    """[(full name, line)] of the declarations in a Lean source, with its namespace stack."""
+    out, stack = [], []
+    for i, line in enumerate(text.split('\n'), 1):
+        m = NS.match(line)
+        if m:
+            stack.append(m.group(1))
+            continue
+        if SEC.match(line):
+            stack.append(None)
+            continue
+        if END.match(line):
+            if stack:
+                stack.pop()
+            continue
+        m = DECL.match(line)
+        if m:
+            n = m.group(1)
+            if n.startswith('_root_.'):
+                out.append((n[len('_root_.'):], i))
+            else:
+                ns = [p for p in stack if p]
+                out.append(('.'.join(ns + [n]), i))
+    return out
+
+
+def opens_of(text):
+    """(whole-opened namespaces, [(namespace, name)] named opens, the file's first namespace)."""
+    whole, named, first = [], [], None
+    for line in text.split('\n'):
+        m = NS.match(line)
+        if m and first is None:
+            first = m.group(1)
+        m = OPEN.match(line)
+        if not m:
+            continue
+        body = m.group(1).split('--')[0].strip()
+        if body.endswith(' in'):
+            body = body[:-3].strip()
+        for q, names in re.findall(r'(\S+)\s*\(([^)]*)\)', body):
+            named.extend((q, n) for n in names.split())
+        rest = re.sub(r'\S+\s*\([^)]*\)', ' ', body)
+        rest = re.sub(r'\bhiding\b.*$', ' ', rest)
+        whole.extend(w for w in rest.split() if w not in ('scoped',))
+    return whole, named, first
+
+
+def resolve(ns_open, cur):
+    """the namespaces an `open X` inside namespace `cur` may name (X itself, and X relative to each enclosing prefix)."""
+    parts = cur.split('.') if cur else []
+    return {'.'.join(parts[:k] + [ns_open]) for k in range(len(parts) + 1)}
+
+
+IMPORT = re.compile(r'^import\s+(\S+)')
+BASES = ['compiler', 'l1', 'l2', 's3', 'brownfield']
+
+
+DRY = []
+
+
+def module_path(m):
+    for b in BASES:
+        p = os.path.join(ROOT, b, *m.split('.')) + '.lean'
+        if os.path.exists(p):
+            return p
+    for d in DRY:
+        p = os.path.join(d, m.split('.')[-1] + '.lean')
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def closure(text):
+    """the repo-relative files the source imports, transitively (Lean core, Std and mathlib are outside the index)."""
+    seen, todo, ext = set(), [m.group(1) for m in map(IMPORT.match, text.split('\n')) if m], set()
+    while todo:
+        m = todo.pop()
+        p = module_path(m)
+        if p is None:
+            ext.add(m.split('.')[0])
+            continue
+        r = os.path.relpath(p, ROOT)
+        if r in seen:
+            continue
+        seen.add(r)
+        for line in open(p, encoding='utf-8', errors='replace'):
+            mm = IMPORT.match(line)
+            if mm:
+                todo.append(mm.group(1))
+    return seen, ext
+
+
+def index():
+    idx = {}
+    for r in [os.path.join(ROOT, x) for x in ROOTS] + DRY:
+        for d, _, fs in os.walk(r):
+            if '.lake' in d.split(os.sep):
+                continue
+            for f in fs:
+                if f.endswith('.lean'):
+                    p = os.path.join(d, f)
+                    for full, line in decls_of(open(p, encoding='utf-8', errors='replace').read()):
+                        idx.setdefault(full, []).append((os.path.relpath(p, ROOT), line))
+    return idx
+
+
+def main(argv):
+    args = list(argv[1:])
+    while '--dry' in args:
+        i = args.index('--dry')
+        DRY.append(os.path.abspath(args[i + 1]))
+        del args[i:i + 2]
+    files = [a for a in args if not a.startswith('--')]
+    if not files:
+        print(__doc__.split('\n\n')[1], file=sys.stderr)
+        return 2
+    idx = index()
+    by_short = {}
+    for full in idx:
+        ns, _, short = full.rpartition('.')
+        by_short.setdefault(short, []).append(ns)
+    findings = 0
+    for fp in files:
+        text = open(fp, encoding='utf-8').read()
+        whole, named, cur = opens_of(text)
+        cur = cur or ''
+        scope, ext = closure(text)
+        here_rel = os.path.relpath(os.path.abspath(fp), ROOT)
+
+        def in_scope(full):
+            return any(f in scope or f == here_rel for f, _ in idx.get(full, []))
+        whole_ns = set()
+        for w in whole:
+            whole_ns |= resolve(w, cur)
+        enclosing = {'.'.join(cur.split('.')[:k]) for k in range(len(cur.split('.')) + 1)} if cur else {''}
+        print('%s: namespace %s; opened whole %s; %d named opens; import closure %d indexed files (+ external: %s)'
+              % (fp, cur or '(root)', whole, len(named), len(scope), ' '.join(sorted(ext)) or 'none'))
+        outside = 0
+        for q, n in named:
+            qs = resolve(q, cur)
+            fulls = lambda ns: (ns + '.' + n) if ns else n
+            cand = [ns for ns in by_short.get(n, []) if ns not in qs and (ns in whole_ns or ns in enclosing)]
+            outside += sum(1 for ns in cand if not in_scope(fulls(ns)))
+            col = sorted(ns for ns in cand if ns in whole_ns and in_scope(fulls(ns)))
+            col += sorted(q2 for q2, n2 in named if n2 == n and resolve(q2, cur).isdisjoint(qs))
+            sh = sorted(ns for ns in cand if ns in enclosing and in_scope(fulls(ns)))
+            for ns in col:
+                findings += 1
+                print('  COLLIDES  %s (opened from %s) vs %s %s' % (n, q, fulls(ns), idx.get(fulls(ns), [('open', 0)])[0]))
+            for ns in sh:
+                findings += 1
+                print('  SHADOWED  %s (opened from %s) by %s %s' % (n, q, fulls(ns), idx[fulls(ns)][0]))
+        print('  %d same-named declaration(s) outside the import closure (not in scope, not findings)' % outside)
+        own = decls_of(text)
+        here = os.path.relpath(os.path.abspath(fp), ROOT)
+        for full, line in own:
+            other = [s for s in idx.get(full, []) if s[0] != here]
+            if other:
+                findings += 1
+                print('  REDECLARED  %s (:%d) also at %s' % (full, line, other))
+        print('  named opens %d, declarations %d, findings so far %d' % (len(named), len(own), findings))
+    print('open_census: %d finding(s) over %d file(s); index %d declarations. %s' % (findings, len(files), len(idx), LIMITS))
+    return 1 if findings else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv))
