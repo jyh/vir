@@ -25,6 +25,9 @@ typed into a proof):
 - cfg['exclude'] (optional, row 705) names dependents of the term that are NOT carried; each must be a dependent, and a carried item
   that names one is refused (the set is closed upward). They are dropped with their `#print axioms` lines. Without the key every
   output is unchanged.
+- A top-level `open NS (a b …)` line after the body's leading opens (row 722) is carried iff a carried item after it in the same
+  file names one of its names; a `/-!` header over it follows it. Any other `open` shape there is refused. A source without such a
+  line splits and ports exactly as before.
 Modes: default writes the outputs (refusing an existing one without --force); --dry-run writes nothing; --check writes nothing and
 compares each output's text with the file on disk, byte for byte (rc 0 iff every output exists and is identical, else rc 1).
 Refuses (rc 2) on: a lossy split, an unknown top-level shape, a rename that fires 0 times, a carried name left unrenamed that is
@@ -35,7 +38,11 @@ import re
 import subprocess
 import sys
 
-STARTS = ('/--', '/-!', 'def ', 'theorem ', 'example ', 'section', 'variable ', 'end')
+STARTS = ('/--', '/-!', 'def ', 'theorem ', 'example ', 'section', 'variable ', 'end', 'open ')
+# row 722: a top-level `open NS (a b …)` line AFTER the body's leading opens (GreenCaresSizeV opens SR and CR above its closed
+# control). It is CARRIED iff a carried item after it in the same file names one of the names it opens; any other `open` shape there
+# (no name list, `open … in`, a continuation line) is refused. A source with no such line splits as before.
+MIDOPEN = re.compile(r'open (\S+) \(([^()\n]*)\)')
 IDENT = r"[A-Za-z_][A-Za-z0-9_'!?]*"
 # the generated prose per cap count: (the header's "closed by …", the entry equation's slot phrase, the instance's substitution
 # phrase). The two-cap entry is rows 585/586's text, byte for byte (their --check reads identical); row 588 added one cap.
@@ -114,6 +121,8 @@ def kind_of(t):
     if t.startswith('/-!'):
         return 'moddoc'
     code = strip_comments(t).lstrip()
+    if t.startswith('open '):
+        return 'open'
     for k in ('def ', 'theorem ', 'example ', 'section', 'variable ', 'end'):
         if code.startswith(k):
             return k.strip()
@@ -181,6 +190,21 @@ def build(cfg, here):
             for n in sorted(excl):
                 if re.search(word(n), code):
                     refuse('carried %s names excluded %s' % (name_of(srcs[s][1][j]) or 'an example', n))
+    # row 722: mid-body `open NS (names)` lines, carried iff a carried item after them in the same file names one of their names
+    opened = set()
+    for sm, _, _ in files:
+        for i, t in enumerate(srcs[sm][1]):
+            if kind_of(t) != 'open':
+                continue
+            m = MIDOPEN.fullmatch(t)
+            if not m:
+                refuse('%s: an `open` after the body\'s leading opens is not `open NS (names)` on one line: %r' % (sm, t[:60]))
+            names = m.group(2).split()
+            if not names:
+                refuse('%s: an `open` with an empty name list' % sm)
+            if any(s2 == sm and j > i and any(re.search(word(n), strip_comments(srcs[sm][1][j])) for n in names)
+                   for (s2, j) in carried):
+                opened.add((sm, i))
     cnames = {name_of(srcs[s][1][j]) for (s, j) in carried if name_of(srcs[s][1][j])}
     ren = dict(cfg['renames'])
     keep, replaced = cfg['keep'], {cfg['inst_src'], cfg['eq_src']}
@@ -246,7 +270,7 @@ def build(cfg, here):
         opens, texts, prints = srcs[sm]
         out_items, used = [], set()
         in_sec = False
-        n_car = n_drop = 0
+        n_car = n_drop = n_open = 0
         for i, t in enumerate(texts):
             k = kind_of(t)
             if k == 'section':
@@ -260,9 +284,16 @@ def build(cfg, here):
             if k in ('variable', 'blank'):
                 out_items.append(t)
                 continue
+            if k == 'open':
+                if (sm, i) in opened:
+                    n_open += 1
+                    out_items.append(t)
+                else:
+                    out_items.append(None)
+                continue
             if k == 'moddoc':
                 nxt = next((j for j in range(i + 1, len(texts)) if kind_of(texts[j]) != 'blank'), None)
-                if nxt is not None and (sm, nxt) in carried:
+                if nxt is not None and ((sm, nxt) in carried or (sm, nxt) in opened):
                     out_items.append(t)
                 else:
                     out_items.append(None)
@@ -336,6 +367,9 @@ def build(cfg, here):
         outs[om] = txt
         report.append('%-18s carried %2d dropped %2d opened %2d prints %d lines %d' % (
             om, n_car, n_drop, len(used), len(pr), txt.count('\n')))
+        n_mid = sum(1 for i, t in enumerate(texts) if kind_of(t) == 'open')
+        if n_mid:
+            report.append('%-18s mid-body open lines %d: carried %d, dropped %d' % (om, n_mid, n_open, n_mid - n_open))
     for a, c in fired.items():
         if c == 0:
             refuse('rename %s fired 0 times' % a)

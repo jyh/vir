@@ -4,7 +4,8 @@
 T's entry `def NAME (ARG_a : Int) … : Code := (.letOp (.m (.ofInt .w64)) [x] (… (.app (.code true NAME_body) STATE)…))` is raised
 by `raiseT` to the same text with `tunit` after each letOp's argument list and the dispatcher folded as FAT. This prints that text
 with ARG_a renamed as given and the outermost parentheses dropped (stage 1's `eUnescFixed_eq` form), so the lemma is spliced, never
-typed. Refuses (rc 2) if the entry or its `.code true` occurrence is not found exactly once."""
+typed. An entry with no parameters (`def NAME  : Code :=`, row 722) is read the same way. Refuses (rc 2) if the entry or its
+`.code true` occurrence is not found exactly once."""
 import re
 import sys
 
@@ -13,7 +14,9 @@ def main(argv):
     f, name, fat = argv[1], argv[2], argv[3]
     ren = dict(a.split('=', 1) for a in argv[4:])
     s = open(f, encoding='utf-8').read()
-    m = re.search(r'^def %s \([^\n]*: Code :=\n  (\(.*\))\n' % re.escape(name), s, re.M)
+    # row 722: an entry with NO parameters (a `--cap-var` term whose only input is its cap) is printed `def NAME  : Code :=`, so
+    # the parameter list is optional; the two alternatives are exclusive (the character after `def NAME ` is `(` or a space)
+    m = re.search(r'^def %s (?:\([^\n]*| ): Code :=\n  (\(.*\))\n' % re.escape(name), s, re.M)
     if not m:
         print('splice_entry: REFUSED, no entry def for %s' % name, file=sys.stderr)
         return 2
