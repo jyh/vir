@@ -90,3 +90,16 @@ error. The prediction was committed before any in-tree build (b1efcf7); both log
 - Witness counts that moved (3): `compiler.compile_converse` (1 → 2), `compiler.s1_converse` (1 → 2), `compiler.s2_refines_noovf` (1 → 2).
 - No verdict moved: all 144 rows GROUNDED 131, UNGROUNDED 13, OPEN 0, as at 388c6d4.
 - LIMITS: one region and one program; the cells hold small ints; the store is built directly, not by a run of `alloc`.
+
+**ADDENDUM 4 (STATUS row 689): `k5.deflate_refines_noovf` read AT A RUN, at 6083450.** It lifts ADDENDUM 1's limit for that
+root (its conclusion, a statement over source runs, was not read at one). k5/probes/DeflateRunWit.lean keeps the k = 0
+application at the empty stored block and applies its conclusion to DEFLATE's own first step from the initial store: the
+library's correctness theorem `deflate.correct` at that block, with DEFLATE's run accepting it (row 684's `bS_spec`), gives
+an iteration to DONE, the initial store is not at DONE, so a first step exists, and `K5.stepS_steps` makes it the source run
+(chosen, never typed). Its red (k5/mutants/DeflateRunWitRed.lean) changes the block's last byte, so the spec answer is false
+and the route to the run fails; its one error prints as a pretty-printer timeout, so k5/probes/DeflateRunWitRedWhy.lean
+records the reason: the same kernel decide proves the negation. Predicted first (df84923); all three logs match (6083450).
+- Witness counts that moved (3): `deflate.correct` (0 → 1), `k5.deflate_noovf_loaded` (2 → 4), `k5.deflate_refines_noovf` (1 → 2).
+- No verdict moved: all 144 rows GROUNDED 131, UNGROUNDED 13, OPEN 0, as at 481b601.
+- LIMITS: the first step only, read through the correctness theorem; the run's final store is not displayed. The red reds the
+  route to the run, not the existence of a first step (a rejected block also takes one).
