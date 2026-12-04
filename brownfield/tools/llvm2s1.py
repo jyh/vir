@@ -1584,6 +1584,82 @@ def selftest():
     asrc = open(os.path.join(here, '..', 'object-ADLER', 'adler32_z.O0.ll')).read()
     expect(translate(asrc, layer=True, nodefault=True, capvar=True) == translate(asrc, layer=True, nodefault=True, capvar=True,
                                                                                 framecap=True), 'A23c framecap changed adler32_z (no array)')
+    # A24 (row 708, PREDICTIONS-T-CROSSMOVE XM1/XM5): a CROSS MOVE stores into a ptr slot a gep of ANOTHER ptr slot's loaded pointer
+    # (c-ares's `name = p + 1`). probes/crossmove's four fixtures over a 16-cell region; each one's expectation is WALKED from its
+    # C source (`X = Y [+ K];`, `X += K;`, `X -= K;`, then `return *X [+ *Y];`): a slot that takes two regions is refused, and under
+    # movechk the first MOVE (a gep, never a plain copy) whose new offset leaves [0, 16] faults at its probe (o' - 1). One expect per
+    # run. Then object-CARES/cares_encode in every mode: accepted in the 8 layer modes, refused in the 8 non-layer modes at its trunc;
+    # each accepted term writes RFC 1035 labels (a length byte, the label; then 0) and returns their count, or -1 past 63 bytes.
+    px = os.path.join(here, '..', 'probes', 'crossmove')
+    Hx = dict(Hs)
+    Hx.update({100 + j: Hs[j] for j in range(16)})   # region r (xm_two) at 100, the same cells
+    for nm in ('xm_fwd', 'xm_out', 'xm_edge', 'xm_two'):
+        csrc = open(os.path.join(px, nm + '.c')).read()
+        body = csrc[csrc.index('{') + 1:csrc.rindex('}')]
+        at, fault, two, ret = {}, None, False, None
+        for p_ in re.findall(r'const uint8_t \*(\w+)[,)]', csrc):
+            at[p_] = (p_, 0)
+        for st_ in [t.strip() for t in body.split(';') if t.strip()]:
+            m_ = re.fullmatch(r'(?:const uint8_t \*)?(\w+) = (\w+)(?: ([+-]) (\d+))?', st_)
+            m2 = re.fullmatch(r'(\w+) ([+-])= (\d+)', st_)
+            mr = re.fullmatch(r'return \*(\w+)(?: \+ \*(\w+))?', st_)
+            if m_:
+                (rg, o0), mv = at[m_.group(2)], m_.group(3) is not None
+                d, o1 = m_.group(1), o0 + (int(m_.group(4)) * (1 if m_.group(3) == '+' else -1) if mv else 0)
+            elif m2:
+                (rg, o0), mv, d = at[m2.group(1)], True, m2.group(1)
+                o1 = o0 + int(m2.group(3)) * (1 if m2.group(2) == '+' else -1)
+            elif mr:
+                ret = [at[v_] for v_ in mr.groups() if v_]
+                continue
+            else:
+                raise AssertionError('A24: %s.c has a statement the walker does not read: %r' % (nm, st_))
+            if d in at and d not in ('p', 'r') and at[d][0] != rg or d in ('p', 'r') and rg != d:
+                two = True
+            at[d] = (rg, o1)
+            if mv and fault is None and not (0 <= o1 <= 16):
+                fault = o1 - 1
+        ll = open(os.path.join(px, nm + '.O0.ll')).read()
+        for mode in itertools.product((False, True), repeat=3):
+            for mc in (False, True):
+                try:
+                    r = interp(translate(ll, *mode, movechk=mc)[0], {'p': ('cap', 0), 'r': ('cap', 100)},
+                               {'H': dict(Hx), 'R': {0: 16, 100: 16}})
+                except Reject as e:
+                    expect(two and 'two regions' in str(e), 'A24 %s %r movechk=%s: %s' % (nm, mode, mc, e))
+                    continue
+                if two:
+                    expect(False, 'A24 %s %r movechk=%s must be refused (two regions): %r' % (nm, mode, mc, r[:2]))
+                elif mc and fault is not None:
+                    expect(r[0] == 'stuck' and 'load index fault p=0 i=%d' % fault in r[1], 'A24 %s %r must fault at %d: %r' % (nm, mode, fault, r[:2]))
+                else:
+                    want = sum(Hs[o_] for _, o_ in ret)
+                    expect(r[0] == 'done' and r[1][-1] == want, 'A24 %s %r movechk=%s must read %d: %r' % (nm, mode, mc, want, r[:2]))
+    csrc = open(os.path.join(here, '..', 'object-CARES', 'cares_encode.O0.ll')).read()
+    names = [b'ab.c', b'x', b'', b'a' * 63, b'a' * 64]
+    for mode in itertools.product((False, True), repeat=3):
+        for mc in (False, True):
+            try:
+                pe = translate(csrc, *mode, movechk=mc)[0]
+            except Reject as e:
+                expect(not mode[1] and 'trunc' in str(e), 'A24 cares_encode %r movechk=%s rejected: %s' % (mode, mc, e))
+                continue
+            if not mode[1]:
+                expect(False, 'A24 cares_encode %r movechk=%s must be refused at its trunc' % (mode, mc))
+                continue
+            bad = []
+            for nb in names:
+                labels = nb.split(b'.') if nb else []
+                enc = b''.join(bytes([len(l_)]) + l_ for l_ in labels) + b'\x00'
+                want = -1 if any(len(l_) > 63 for l_ in labels) else len(enc)
+                H = {j: 170 for j in range(len(nb) + 2)}
+                H.update({1000 + j: b_ for j, b_ in enumerate(nb + b'\x00')})
+                r = interp(pe, {'q0': ('cap', 0), 'name': ('cap', 1000)}, {'H': H, 'R': {0: len(nb) + 2, 1000: len(nb) + 1}})
+                ok = r[0] == 'done' and r[1][0] == 'bits' and _sx(r[1][2], 32) == want and \
+                    (want == -1 or bytes(r[3]['H'][j] % 256 for j in range(want)) == enc)
+                if not ok:
+                    bad.append((nb[:8], r[:2]))
+            expect(not bad, 'A24 cares_encode %r movechk=%s: %r' % (mode, mc, bad))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
