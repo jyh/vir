@@ -234,7 +234,7 @@ def native(exe, pop, outdir, name):
         fh.writelines('%d %d %s\n' % (k, D, ''.join('%02x' % b for b in fb)) for k, D, fb in pop)
     with open(cf) as fin:
         r = subprocess.run([exe], stdin=fin, capture_output=True, text=True,
-                           env=dict(os.environ, ASAN_OPTIONS='detect_leaks=0:symbolize=0'))   # A1: no atos per fault
+                           env=dict(os.environ, ASAN_OPTIONS='detect_leaks=0:symbolize=0:abort_on_error=0'))   # A1, A2: no atos, no abort
     check_rss()
     blocks = re.split(r'^C (\d+)\n', r.stdout, flags=re.M)[1:]
     res = {}

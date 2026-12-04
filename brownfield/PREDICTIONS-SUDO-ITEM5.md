@@ -49,6 +49,13 @@ spawned `atos` to symbolize its stack (a live `atos -p <child>` was seen), and p
 runs now set `ASAN_OPTIONS=detect_leaks=0:symbolize=0`. The report's access line (`READ|WRITE of size N at 0x…`), the only line the
 tool classifies, is printed before symbolization, so no class and no offset can change. Every prediction above is unchanged.
 
+## Amendment A2 (same head, BEFORE any result was read): the instrument only
+The second chain (at 408988d) was stopped 3.5 min in, still on its first native pass, with its output unread. The cause: ASan's
+default on this box aborts after a report, and each abort went through macOS's crash reporter (today's `p1-*.ips` files in the
+user's DiagnosticReports were being rewritten during the run). The native runs now also set `abort_on_error=0`, so ASan exits
+rc 1 after its report and nothing aborts. One timing probe ran before the census: 200 copies of DI4's V1 (not a population case)
+took 1.88 s, every one `('FAULT', 'READ', 'from', 4)`, which is DN3's site. Every prediction above is unchanged.
+
 ## What would show this file wrong
 A count that `python3 -I tools/sudo_item5.py --model` (with or without a `--mutant-` flag) does not reproduce at this commit,
 or a verdict read from one axis only.
