@@ -153,3 +153,14 @@ python3 -I harness/headline_apps.py --selftest
 python3 -I harness/headline_apps.py --mutants
 python3 -I harness/headline_apps.py --sha 72b2c48 --list compiler/HEADLINES-COMPILER.tsv
 ```
+
+## ADDENDUM 1 (STATUS row 680): the witnesses, and the table re-run at db4e735
+Six of the seven families are witnessed in tree, each built as predicted in a commit before its build, each with a red
+(s3/probes/NoArithWit.lean; k7/probes/RouterWit.lean and RouterWitP.lean; deflate/probes/BytesWit.lean; their logs row680-*).
+Re-run: `python3 -I harness/headline_apps.py --sha db4e735 --list compiler/HEADLINES-COMPILER.tsv` reads **39 of 54 GROUNDED**
+(29 at 72b2c48). Moved to GROUNDED (10): `compile_x86_noarith`, `compile_x86_proved`, `exit_code_all`, `router_triple_x86_proved_p`, `router_R4_x86`, `router_triple_x86_p`, `router_triple_x86`, `router_x86`, `safety_bytes`, `correct_bytes`.
+- VERDICT: UNGROUNDED (no chain of applications, through this list, reaches a probe or an example): 11 ['s3.drv_iter', 's3.driver_x86', 's3.drv_iter_N', 's3.drv_iter_R', 's3.driver_x86_R', 'k7.deflate_x86', 'k7.deflate_x86_N', 'k7.drv_iter_D', 'k7.router_driver', 'k7.router_served_x86', 'k7.router_entry']
+- VERDICT: OPEN (a chain leaves this list, so the list cannot decide it): 4 ['s3.compile_x86_provedS', 's3.compile_x86S', 's3.compile_entry', 's3.compile_entry_run']
+What is left is family W7 alone: `router_entry` and, through its one chain, the four OPEN rows. The E-C2 ten stay UNGROUNDED, as
+they must. W2 needed a direct application (`wW2d`): the first witness applied `router_triple_x86_proved_p` only inside row 528's
+`router_x86_run`, a probe theorem with premises, which the tool rightly reads as OPEN.
