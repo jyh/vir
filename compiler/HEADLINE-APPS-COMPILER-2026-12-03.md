@@ -164,3 +164,15 @@ Re-run: `python3 -I harness/headline_apps.py --sha db4e735 --list compiler/HEADL
 What is left is family W7 alone: `router_entry` and, through its one chain, the four OPEN rows. The E-C2 ten stay UNGROUNDED, as
 they must. W2 needed a direct application (`wW2d`): the first witness applied `router_triple_x86_proved_p` only inside row 528's
 `router_x86_run`, a probe theorem with premises, which the tool rightly reads as OPEN.
+
+## ADDENDUM 2 (STATUS row 680, closed): the seventh family, and the table at af700d9
+W7 is witnessed in tree: k7/probes/RouterEntryWit.lean (`wW7`, K7.router_entry at one closed program of four blocks, from the
+zero world's loader image at the loop head), with its red k7/attempts/RouterEntryWitRed.lean (the loop calls F before the
+decider: router_entry refuses it, 1 error). Logs row680-entrywit-001 and row680-entrywitred-001.
+Re-run at af700d9: **44 of 54 GROUNDED**. Moved (5): `compile_x86_provedS`, `compile_x86S`, `compile_entry`, `compile_entry_run`, `router_entry`.
+- VERDICT: UNGROUNDED (no chain of applications, through this list, reaches a probe or an example): 10 ['s3.drv_iter', 's3.driver_x86', 's3.drv_iter_N', 's3.drv_iter_R', 's3.driver_x86_R', 'k7.deflate_x86', 'k7.deflate_x86_N', 'k7.drv_iter_D', 'k7.router_driver', 'k7.router_served_x86']
+- VERDICT: OPEN (a chain leaves this list, so the list cannot decide it): 0 []
+**Every published compiler theorem on this list now has a closed instance except the ten E-C2 originals**, whose premises are
+jointly false and which are restated, each restatement GROUNDED. Row 680 is closed.
+A prediction miss, disclosed in the logs commit: W7's prediction counted 8 axiom lines that its scratch build printed while
+replaying an import; the in-tree builds did not replay it. The file's own lines matched exactly.
