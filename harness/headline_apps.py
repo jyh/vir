@@ -36,6 +36,9 @@ LIMITS (printed beside the table):
     by --list names its own (row 675's compiler list lives in a Lean-arm directory, never in harness/).
   - The list is a snapshot of the headlines; a headline not on it is not counted.
   - A declaration's extent is read by layout (the next column-0 line ends it), not by the parser.
+  - MACROS (row 690): a use inside a one-token `macro "tok" …` body is credited to every declaration whose code invokes tok
+    (a word match; a macro invoked inside a macro is followed). `macro_rules`, `syntax`, `elab` and `notation` bodies are
+    not followed, and an ordinary identifier spelled like a token reads as an invocation.
   - GROUND: a probe application grounds only from a CLOSED declaration (no binder before its type but `(k : Nat)` index
     groups); the closedness is read from text, and the build log, not this tool, says the probe elaborated without `sorry`.
     An application inside a probe theorem with premises goes to OPEN. A file that declares its own same-named copy is SKIPPED and
@@ -115,10 +118,16 @@ def declares(text, name):
     return any((m := DECL.match(ln)) and m.group(2).split('.')[-1] == name for ln in text.split('\n'))
 
 
+MACRO = re.compile(r'^macro\s+"([^"]+)"')   # row 690: a one-token tactic macro; its body's uses are its invokers'
+
+
 def encloser(raw, k):
     """The short name of the declaration whose block holds line k (the nearest column-0 declaration line at or above it);
-    '<example>' for an `example`; '' for an unnamed instance or no declaration."""
+    '<example>' for an `example`; '' for an unnamed instance or no declaration; '<macro:tok>' for a `macro "tok"` body."""
     for j in range(k - 1, -1, -1):
+        mm = MACRO.match(raw[j])
+        if mm:
+            return '<macro:' + mm.group(1) + '>'
         m = DECL.match(raw[j])
         if m:
             return '<example>' if m.group(1) == 'example' else m.group(2).split('.')[-1]
@@ -207,6 +216,33 @@ def measure(repo, sha, rows):
         if f not in cache:
             cache[f] = git(repo, 'show', f'{sha}:{f}')
         return cache[f]
+    musers = {}
+
+    def macro_users(tok, search, seen=frozenset()):
+        """[(encloser, closed?, kind)] for every code line in the search population that invokes macro `tok` (a word match on
+        comment- and string-stripped code, so the macro's own `macro "tok"` line never matches); a user that is itself a macro
+        body is resolved in turn, and `seen` stops a cycle (row 690)."""
+        key = (tok, tuple(search))
+        if tok in seen:
+            return []
+        if key not in musers:
+            tw = re.compile(r'(?<!' + IDC + r')' + re.escape(tok) + r'(?!' + IDC + r')')
+            out = []
+            for f in files:
+                if f.split('/', 1)[0] not in search or '/.lake/' in f or f.startswith('.lake'):
+                    continue
+                raw = blob(f).split('\n')
+                for k, (r, c) in enumerate(zip(raw, strip_comments(blob(f)).split('\n')), start=1):
+                    if AUDIT.match(r) or not tw.search(c):
+                        continue
+                    e = encloser(raw, k)
+                    if e.startswith('<macro:'):
+                        out += macro_users(e[7:-1], search, seen | {tok})
+                        continue
+                    j = next((j for j in range(k - 1, -1, -1) if DECL.match(raw[j])), None)
+                    out.append((e, j is not None and closed_decl(raw, j), kind(f)))
+            musers[key] = out
+        return musers[key]
     res = {}
     for layer, name, dpath, dline, search in rows:
         lines = blob(dpath).split('\n') if dpath in files else []
@@ -223,13 +259,15 @@ def measure(repo, sha, rows):
                 continue
             hits = []
             m1, m2 = count_file(blob(f), name, dline if f == dpath else None, hits)
-            for e, closed in hits:
-                if kind(f) == 'lib':
-                    acc['by'].add(e)
-                elif kind(f) == 'wit' and closed:
-                    acc['wclosed'] += 1
-                elif kind(f) == 'wit':
-                    acc['by'].add('<probe>' + e)   # inside a probe theorem with premises: a chain through an unlisted one
+            for e0, closed0 in hits:
+                users = macro_users(e0[7:-1], search) if e0.startswith('<macro:') else [(e0, closed0, kind(f))]
+                for e, closed, kd in users:
+                    if kd == 'lib':
+                        acc['by'].add(e)
+                    elif kd == 'wit' and closed:
+                        acc['wclosed'] += 1
+                    elif kd == 'wit':
+                        acc['by'].add('<probe>' + e)   # inside a probe theorem with premises: a chain through an unlisted one
             acc[kind(f)][0] += m1
             acc[kind(f)][1] += m2
         res[(layer, name)] = acc
@@ -283,7 +321,8 @@ def report(sha, rows, res):
     print(f'SKIPPED (a file that declares its own same-named copy; its unqualified mentions are of the copy; a qualified '
           f'mention X.name, counted per file, could be of the original and is read by hand): {len(cps)} {cps}')
     print('LIMITS: text, not elaborated terms (a same-named binder counts; a name never written is not seen); the population '
-          'is the search directories only; the list is a snapshot.')
+          'is the search directories only; the list is a snapshot; a `macro "tok"` body counts for tok\'s invokers, other '
+          'macro forms are not followed (row 690).')
 
 
 def list_rows_ok(d):
@@ -346,6 +385,10 @@ def selftest():
         'lx/probes/Hyp.lean': 'theorem hv {n : Nat}\n    (h : n = n + 1) : True := hx\n',   # not closed: a hypothesis binder
         'lx/probes/Idx.lean': 'theorem iv (k : Nat) : True := nx\n',                     # closed but for an index
         'lx/VIRLX/C.lean': 'theorem NS.pre : True := trivial\ntheorem usepre : True := NS.pre\n',  # a prefixed header (row 682)
+        'lx/VIRLX/D.lean': ('theorem mrule : True := trivial\n'                    # 1  applied only inside a macro body
+                            'macro "usem" : tactic => `(tactic| exact mrule)\n'    # 2  the macro (its token is a string)
+                            'theorem viam : True := by usem\n'),                   # 3  invokes the macro: applies mrule
+        'lx/probes/W3.lean': 'example : True := viam\n',                         # grounds viam (row 690)
     }
     for p, s in files.items():
         with open(f'{d}/{p}', 'w', encoding='utf-8') as f:
@@ -409,6 +452,10 @@ def selftest():
         pre_ok = False
     arms.append(('A20 a declaration header with a namespace prefix (`theorem NS.pre`) is pre\'s declaration; its one use '
                  'reads lib [1, 1]', pre_ok))
+    mac = [('LX', 'mrule', 'lx/VIRLX/D.lean', 1, ['lx']), ('LX', 'viam', 'lx/VIRLX/D.lean', 3, ['lx'])]   # row 690
+    arms.append(('A21 a theorem applied only inside a `macro "tok"` body is applied by each declaration that invokes tok: '
+                 'mrule is GROUNDED through viam, which a probe applies', ground(mac, measure(d, 'HEAD', mac))[('LX', 'mrule')]
+                 == 'GROUNDED'))
     fails = 0
     for label, ok in arms:
         print(('   PASS ' if ok else '   FAIL ') + label)
@@ -432,6 +479,7 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
     'noopen': ("    fix('OPEN', lambda e: e not in names or any(st[k] == 'OPEN' for k in byname[e]))\n",
                "    fix('OPEN', lambda e: e not in names)\n"),
     'noprefix': ("r'\\b(theorem|lemma)\\s+(?:' + IDC + r'+\\.)*' + re.escape(name)", "r'\\b(theorem|lemma)\\s+' + re.escape(name)"),
+    'nomacro': ("        mm = MACRO.match(raw[j])\n", "        mm = None\n"),
 }
 
 
