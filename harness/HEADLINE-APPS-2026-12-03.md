@@ -110,3 +110,22 @@ VERDICT: no application at all (library or probes): 0 []
 VERDICT: named only in library comments or docstrings: 3 ['L2.preservation', 'L3.R6', 'L4.triple₄_adequate']
 LIMITS: text, not elaborated terms (a same-named binder counts; a name never written is not seen); the population is the search directories only; the list is a snapshot.
 ```
+
+**ADDENDUM 2 (STATUS row 681): the 11 OPEN rows DECIDED by chain closure, at ecbd24d.** `chain_close.py` added the enclosing library
+theorem of every undecided application as a chain-closure row (column 5 `e`; 44 rows in 7 passes, 0 unresolved). On
+the closed list of 70 rows: GROUNDED 25, UNGROUNDED 45, **OPEN 0**.
+- Of the 26 headlines, 8 are UNGROUNDED: `L1.safety₁`, `L1.adequacy`, `L2.conservative_typing`, `L2.conservative_steps`, `L2.conservative_den`, `L5.frame₅`, `L5.ce_fwd`, `L5.ce_bwd`. Each is applied only along chains
+  that end at a ROOT nothing closed applies. The other three formerly OPEN rows are GROUNDED through their chains.
+- The 8 roots (UNGROUNDED, no library application), by their declaration lines:
+  - `L2.M5_triple` (l2/VIRL2/M5.lean:28): `theorem M5_triple (P : Assn) : Triple P M5 (fun v σ => v = ci 55 ∧ P σ) := by`
+  - `L1.den_iff_steps` (l1/VIRL1/Adequacy.lean:56): `theorem den_iff_steps {e : Tm S} {v} : v ∈ den e ↔ ∃ a, Steps e (.ret a) ∧ a.eval = some v :=`
+  - `L2.M5_typed` (l2/VIRL2/M5.lean:15): `theorem M5_typed : HasType₂ [] [] M5 tint := conservative_typing L1.K5_typed`
+  - `L2.M5_meaning` (l2/VIRL2/M5.lean:18): `theorem M5_meaning (σ : Store) : den₂ (M5, σ) = Part.some (ci 55, σ) := by`
+  - `L5.R5_frame₅` (l5/VIRL5/Router5.lean:31): `theorem R5_frame₅ {p : Int} {f : Int → Int} (R : Assn) (hs0 : 0 ≤ SvA f p) (hs4 : SvA f p < 4) (ht0 : 0 ≤ TvA `
+  - `L5.ce_step` (l5/VIRL5/CE.lean:243): `theorem ce_step (e : Tm₂) (σ : Store) (c' : Config₅) :`
+  - `L5.correct₅` (l5/VIRL5/Final5.lean:33): `theorem correct₅ : CorrectStmt₅ := correct₅_ofT refine₅T`
+  - `L5.safety₅` (l5/VIRL5/Final5.lean:30): `theorem safety₅ : SafetyStmt₅ := safety₅_ofT refine₅T`
+- READ, not a tool verdict: the tool grounds only from a closed PROBE or a library `example`, because a library theorem's header
+  can look closed while its type quantifies. Some roots are closed or premise-free facts about concrete programs (no binder, or a
+  frame/store binder only); one closed probe application each would ground their chains, as row 680's W6 did. The others are
+  generic lemmas that need a concrete instance. STATUS row 684 takes them as witness rows.

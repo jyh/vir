@@ -31,3 +31,49 @@ L5	progress₅	l5/VIRL5/Progress5.lean:25	l5
 L5	frame₅	l5/VIRL5/Logic5.lean:22	l5
 L5	ce_fwd	l5/VIRL5/CE.lean:145	l5
 L5	ce_bwd	l5/VIRL5/CE.lean:155	l5
+# STATUS row 681: CHAIN-CLOSURE rows (column 5 = e), not headlines themselves. chain_close.py added them at vir ecbd24d, 7 passes,
+# 44 rows, 0 unresolved: each is the enclosing library theorem of an application of a row the list could not decide (OPEN).
+L2	M5_triple	l2/VIRL2/M5.lean:28	l2 l3 l4 l5	e
+L3	det_ite	l3/VIRL3/RouterTriple.lean:13	l3 l4 l5	e
+L3	det_letRet	l3/VIRL3/RouterTriple.lean:17	l3 l4 l5	e
+L1	soundness_steps	l1/VIRL1/Denot.lean:90	l1 l2 l3 l4 l5	e
+L1	den_iff_steps	l1/VIRL1/Adequacy.lean:56	l1 l2 l3 l4 l5	e
+L2	M5_typed	l2/VIRL2/M5.lean:15	l2 l3 l4 l5	e
+L2	M5_meaning	l2/VIRL2/M5.lean:18	l2 l3 l4 l5	e
+L4	N1_S	l4/VIRL4/Programs.lean:220	l4	e
+L5	R5_frame₅	l5/VIRL5/Router5.lean:31	l5	e
+L5	ce_step	l5/VIRL5/CE.lean:243	l5	e
+L5	embed_rule₅	l5/VIRL5/Embed5.lean:51	l5	e
+L5	faults₅_ι	l5/VIRL5/EmbedTriple5.lean:12	l5	e
+L5	stepFn₅_ι	l5/VIRL5/Lift5.lean:17	l5	e
+L5	stepsN₅_ι	l5/VIRL5/Costs.lean:80	l5	e
+L5	steps₅_ι_bwd	l5/VIRL5/Embed5.lean:39	l5	e
+L3	ite_false_rule	l3/VIRL3/RouterTriple.lean:48	l3 l4 l5	e
+L3	ite_true_rule	l3/VIRL3/RouterTriple.lean:44	l3 l4 l5	e
+L3	letRet_rule	l3/VIRL3/RouterTriple.lean:52	l3 l4 l5	e
+L1	den_of_steps	l1/VIRL1/Denot.lean:96	l1 l2 l3 l4 l5	e
+L5	bitR_cost	l5/VIRL5/Costs.lean:101	l5	e
+L5	bitR_spec	l5/VIRL5/Bit.lean:50	l5	e
+L5	triple_ι	l5/VIRL5/EmbedTriple5.lean:17	l5	e
+L5	run₅_ι	l5/VIRL5/Lift5.lean:32	l5	e
+L5	cost_embed₅	l5/VIRL5/Costs.lean:90	l5	e
+L1	trace_den	l1/VIRL1/Programs.lean:62	l1 l2 l3 l4 l5	e
+L5	decode5_bit_cost	l5/VIRL5/DecodeRun5.lean:14	l5	e
+L5	read5_bit_cost	l5/VIRL5/ReadRun5.lean:14	l5	e
+L5	decode5_bit	l5/VIRL5/Decode5.lean:83	l5	e
+L5	read5_bit	l5/VIRL5/Read5.lean:50	l5	e
+L5	R4₅	l5/VIRL5/Router5.lean:22	l5	e
+L5	run₅_ιE	l5/VIRL5/Lift5.lean:43	l5	e
+L5	stepS₅_of_stepS	l5/VIRL5/Dispatch5.lean:79	l5	e
+L5	decode5_bit_run	l5/VIRL5/DecodeRun5.lean:254	l5	e
+L5	read5_bit_run	l5/VIRL5/ReadRun5.lean:157	l5	e
+L5	stepS₅_build	l5/VIRL5/RefineBuild5.lean:90	l5	e
+L5	refine_lifted	l5/VIRL5/RefineLift5.lean:29	l5	e
+L5	decode5_bit_world	l5/VIRL5/DecodeRun5.lean:300	l5	e
+L5	read5_bit_world	l5/VIRL5/ReadRun5.lean:200	l5	e
+L5	refine_build	l5/VIRL5/RefineBuild5.lean:198	l5	e
+L5	refine₅T	l5/VIRL5/Final5.lean:15	l5	e
+L5	refine_decode	l5/VIRL5/RefineRead5.lean:111	l5	e
+L5	refine_read	l5/VIRL5/RefineRead5.lean:27	l5	e
+L5	correct₅	l5/VIRL5/Final5.lean:33	l5	e
+L5	safety₅	l5/VIRL5/Final5.lean:30	l5	e
