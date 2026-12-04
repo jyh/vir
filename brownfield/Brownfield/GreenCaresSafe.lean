@@ -263,18 +263,20 @@ theorem d0 (z : Int) (hz : 0 ≤ z) (hzL : z < (Ln : Int)) (hz0 : BitVec.ofInt 8
   · have hz1 : 1 ≤ z := by
       rcases Int.lt_or_eq_of_le hz with h | h
       · omega
-      · exfalso; subst h; simp at hz0; simp [hz0] at hc
+      · exfalso; subst h; simp at hz0
+        have h8 : BitVec.ofInt Width.w8.n (fn name) = 0 := hz0
+        rw [h8] at hc; exact absurd hc (by decide)
     have h1L : (1 : Int) < Ln := by omega
     refine goC 1 rfl rfl rfl ?_; vrunV FatC_subst
     refine ite_cases rfl rfl (fun _ => ?_) (fun _ => ?_)
     · refine goC 2 rfl rfl rfl ?_; vrunV FatC_subst
       refine goC 3 rfl rfl rfl ?_; vrunV FatC_subst
-      exact jC (d4 name q0 Ln Lq fn rv z hzL hz0 hroom _ _ 0 1 0 false false g rfl (Int.le_refl 0) (by omega) hz1) rfl rfl
+      exact jC (d4 name q0 Ln Lq fn _ z hzL hz0 hroom _ _ 0 1 0 false false g rfl (Int.le_refl 0) (by omega) hz1) rfl rfl
     · refine goC 3 rfl rfl rfl ?_; vrunV FatC_subst
-      exact jC (d4 name q0 Ln Lq fn rv z hzL hz0 hroom _ _ 0 0 0 false false g rfl (Int.le_refl 0) (Int.le_refl 0) hz)
+      exact jC (d4 name q0 Ln Lq fn _ z hzL hz0 hroom _ _ 0 0 0 false false g rfl (Int.le_refl 0) (Int.le_refl 0) hz)
         rfl rfl
   · refine goC 3 rfl rfl rfl ?_; vrunV FatC_subst
-    exact jC (d4 name q0 Ln Lq fn rv z hzL hz0 hroom _ _ 0 0 0 false false g rfl (Int.le_refl 0) (Int.le_refl 0) hz)
+    exact jC (d4 name q0 Ln Lq fn _ z hzL hz0 hroom _ _ 0 0 0 false false g rfl (Int.le_refl 0) (Int.le_refl 0) hz)
       rfl rfl
 
 end
@@ -284,7 +286,7 @@ def eCaresFixed (q0 name : Int) : Tm₂ := raiseT (tl_cares_encode_fixed_mc q0 n
 
 /-- The entry with the dispatcher's fix atom FOLDED as `FatC` (spliced by tools/splice_entry.py, never typed). -/
 theorem eCaresFixed_eq (q0 name : Int) : eCaresFixed q0 name =
-    .app FatC (.pair (.const (.int 0)) (.pair (.const (.bits .w32 (BitVec.ofNat Width.w32.n 0))) (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.int 0)) (.pair (.const (.int 0)) (.pair (.const (.int 0)) (.pair (.const (.cap q0)) (.pair (.const (.cap name)) (.pair (.const (.bool false)) (.pair (.const (.bool false)) (.const (.int 0))))))))))) := rfl
+    .app FatC (.pair (.const (.int 0)) (.pair (.const (.bits .w32 (BitVec.ofNat Width.w32.n 0))) (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.int 0)) (.pair (.const (.int 0)) (.pair (.const (.int 0)) (.pair (.const (.cap q0)) (.pair (.const (.cap name)) (.pair (.const (.bool false)) (.pair (.const (.bool false)) (.const (.int 0)))))))))))) := rfl
 
 /-- CS1: p2's writer, c-ares 1.12.0's (its own `size_t len`), is memory-safe at L2 over T's `--movechk` term. From a zero of
   name at ANY z inside its region (not necessarily the first) and a room of at least z + 2 bytes, no run faults, every stored
