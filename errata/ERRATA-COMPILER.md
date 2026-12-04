@@ -9,7 +9,7 @@ ran through `saltbuild.sh` and is judged by its `saltbuild EXIT=` line; every th
 
 | id | where | the defect | status |
 |---|---|---|---|
-| E-C1 | `S3.compile_x86` (s3/S3/Cross3.lean:41) | weaker than its proof: the word state `W'` is not tied to the word run | RESTATED beside it (`S3.compile_x86_tied`, `S3.compile_x86_noovf`), each with a closed witness |
+| E-C1 | `S3.compile_x86` (s3/S3/Cross3.lean:41) | weaker than its proof: the word state `W'` is not tied to the word run | RESTATED beside it (`S3.compile_x86_tied`, `S3.compile_x86_noovf`), and in containment form (E-C3: `S3.compile_x86_tiedS`, `S3.compile_x86_noovfS`), each with a closed witness |
 | E-C2 | the ten driver theorems (below) | VACUOUS: their premises hold for no program | RESTATED in containment form, each of the ten with a closed witness |
 
 ## E-C1 — `S3.compile_x86` binds its word state with ∃ and no reaching run
@@ -27,8 +27,13 @@ the public record cites.
   and clause (1)'s final word memory is related to the final store (`Layout σ' lay ∧ MemRel lay σ' m'`). RES (the resource exit)
   stays, with `ResWhy`.
 - `S3.compile_x86_noovf`: the same, under `SrcInRange` (C4 (b)'s condition on the source run), with NO overflow disjunct.
-- Both keep `compile_x86`'s premise `p = lower3 …`, so they tie single calls. In the driver setting (a program that CONTAINS lower3's
-  code) the tie is `compile_x86S`'s, clauses (1)–(2) only.
+- Both keep `compile_x86`'s premise `p = lower3 …`, so they tie single calls.
+- **E-C3**, the driver setting (a program that CONTAINS lower3's code), is in s3/S3/Tied3S.lean. The two theorems are restated with
+  `hsub` for `p = lower3 …`, by a counted replacement over the same text, through `lift3S`:
+  - `S3.compile_x86_tiedS` and `S3.compile_x86_noovfS`;
+  - `S3.drv_iter_tiedS`, the driver iteration TIED: `S3.drv_iterS` under `SrcInRange`, with its OVF exit refuted (`compile_noovf`)
+    and its exit at X a RES that carries the word run's `ResWhy`.
+  Before E-C3, the tie in that setting was `compile_x86S`'s, clauses (1)–(2) only.
 
 **Witnesses and red control.**
 - `D.w5t_main` (s3/probes/TiedWit.lean) witnesses `compile_x86_tied`, and `D.w5n_main` (s3/probes/NoovfWit.lean) witnesses
@@ -36,6 +41,11 @@ the public record cites.
   by the word run, R3-related at the machine, its words related to the result, its memory related at the final store. Logs
   s3/logs/row660-tiedwit-001.log and row660-noovfwit-001.log: EXIT=0.
 - Red control s3/mutants/TiedRed.lean (clause 2 at k + 4): EXIT=1 with exactly the 2 predicted errors (s3/logs/row660-tiedred-001.log).
+- E-C3 (s3/probes/DrvWitT.lean) works at `P1`, a program that contains lower3's code AND the driver loop, where the equality forms
+  have no instance. `D.w5tS` witnesses `compile_x86_tiedS`. `D.w5nS_main` lands on `compile_x86_noovfS`'s MAIN side, with RES refuted
+  by `resWhy_false` and without running the machine. Log s3/logs/row663-drvwitT-001.log: EXIT=0.
+- E-C3's red control is s3/mutants/Tied3SRed.lean: clause 2 at k + 4, and drv_iter_tiedS's tie at stOvf. EXIT=1 with exactly the
+  3 predicted errors (s3/logs/row663-tied3sred-001.log).
 
 **Sentences this corrects.** `compile_noovf`-style lemmas remove the OVF exit "per program" (compiler/DECLARATIONS-S3.md:251) for
 the restatement, not for `compile_x86` as stated. The census below lists every public copy.
@@ -65,9 +75,13 @@ census below) are NOT established at the machine by these theorems.
 - S3, all five: one closed program `P1` that CONTAINS lower3's code AND the driver loop at H (disjoint addresses), and a machine state
   at the loop head. `D.wdrv` (drv_iterS), `D.wdrvR` (drv_iter_RS), `D.wdrvN` (drv_iter_NS), `D.wdrvXR` (driver_x86_RS) and `D.wdrvX`
   (driver_x86S) apply each theorem with EVERY premise discharged (s3/probes/DrvWit.lean, DrvWit2.lean, DrvWit3.lean; logs
-  row660-drvwit-001, -drvwit2-001, -drvwit3-001: EXIT=0). These show the premises have an inhabitant. They do not show which
-  disjunct the machine reaches: drv_iterS's exit disjunct is stated at an existential step count, and that side is not yet refuted
-  at the witness.
+  row660-drvwit-001, -drvwit2-001, -drvwit3-001: EXIT=0). These show the premises have an inhabitant.
+  - Which disjunct the machine reaches is shown through the TIED iteration (E-C3). `D.wdrv_main` (s3/probes/DrvWitT.lean, log
+    row663-drvwitT-001: EXIT=0) is the MAIN disjunct at `P1`: the machine reaches the loop head again with the returned words,
+    related at the source run's final store. The exit disjunct is refuted by `resWhy_false`.
+  - The UNTIED drv_iterS's exit disjunct is stated at an existential step count, and it is still not refuted at the witness.
+    Refuting it needs a machine-level fact. The loop reads two layout words that it never writes, so a periodicity argument would
+    need a memory congruence for x86lean's step, which does not exist.
 - K7, all five (k7/probes/KSWit.lean): one closed program per term that CONTAINS lower3's checked code at 0x400000 AND the driver
   loop at H = 0x4FFFFB, disjoint by address bounds (`prog_facts`), and a machine state at the loop head on the loader's image.
   - The router F's three start from the zero world, an `RInv` world (87 cells, every cell 0): `wDS` (drv_iter_DS), `wRD`
@@ -91,13 +105,14 @@ the router) is refused. K3's reading does not move.
 ## The census of the public copies (2026-12-03, vir master 1cc677e)
 **Population.** Every line of the tree's prose (`*.md`) that names a corrected theorem or one of its public phrases, by `git grep -n
 -i -F` (case-insensitive), one needle at a time:
-- E-C2: the ten names above and the phrases "served k times", "DEFLATE at the machine", "generic driver" and "compose a
+- E-C2: the ten names above, each by its BARE name (`drv_iter`, not `S3.drv_iter`: the bare needle also hits the qualified form),
+  and the phrases "served k times", "DEFLATE at the machine", "generic driver" and "compose a
   machine-level call";
 - E-C1: `compile_x86` as a whole identifier (the needle also hits `compile_x86S`, `compile_x86_noarith`, `compile_x86_proved`; those
   hits were dropped by the identifier rule).
 
 Every hit was read in its context. A line JOINS when it states, declares or scores what a corrected theorem establishes.
-**JOIN, E-C2 (53 lines in 8 files):**
+**JOIN, E-C2 (53 prose lines in 8 files, and one Lean header comment):**
 - RESULTS-12.md: 32, 50, 76, 86, 88, 92, 93, 96, 107.
 - SUMMARY-compiler.md: 33, 34, 35.
 - REVIEW-O95-2026-11.md: 86, 97, 99.
@@ -108,6 +123,9 @@ Every hit was read in its context. A line JOINS when it states, declares or scor
   times at the machine", which a case-sensitive needle misses; found by the byte-check.)
 - object-NOCHECK/OBJECT-NOCHECK-ENTRY.md: 11 ("already compose a machine-level call"). This is a frozen object: it is annotated
   here, not edited.
+- k7/K7/RouterDriver.lean:2–5, the header comment of the file that declares `router_driver` and `router_served_x86` ("the router
+  SERVED k times at the x86 machine", naming `drv_iter_D`). Lean comments are outside the population; the byte-check found it. It
+  is a proved file, so it is annotated here, not edited.
 
 **JOIN, E-C1 (4 sentences in 4 files):**
 - RESULTS-12.md:47–49 ("a finishing run ends at the machine returned DONE … or at OVF").
@@ -133,4 +151,5 @@ Every hit was read in its context. A line JOINS when it states, declares or scor
 same needles hit in vir, so the instrument can fire.
 
 **LIMITS.** The census reads the tree at 1cc677e, not built PDFs or other forge surfaces. A sentence that makes one of these claims
-in words sharing none of the needles would be missed. Lean docstrings are not in its population.
+in words sharing none of the needles would be missed. Lean comments and docstrings are not in its population. The byte-check
+measured that hole for E-C2: its four phrases over `*.lean` hit one line, k7/K7/RouterDriver.lean:2, listed above.
