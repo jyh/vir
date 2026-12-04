@@ -113,3 +113,13 @@ and no other column of any row changed: `k7.pletOp_rule`, `k7.pletRet_rule`, `k7
 - UNGROUNDED left (10): `k7.deflate_x86_N`, `k7.deflate_x86`, `k7.drv_iter_D`, `k7.router_driver`, `k7.router_served_x86`, `s3.driver_x86_R`, `s3.driver_x86`, `s3.drv_iter_N`, `s3.drv_iter_R`, `s3.drv_iter`. These are EXACTLY the 10 UNGROUNDED rows of compiler/HEADLINES-COMPILER.tsv (the E-C2 rows, vacuous as stated).
 - LIMIT (the tool's, printed with its table): `macro_rules`, `syntax`, `elab` and `notation` bodies are not followed, and an
   ordinary identifier spelled like a macro token reads as an invocation.
+
+**ADDENDUM 6 (STATUS row 691): `k7.router_refines` READ AT A RUN, at 95dea2c.** It lifts ADDENDUM 1's limit for that root
+(applied at row 680's zero world with its four premises proved, its conclusion not read at a run). k7/probes/RouterWit4.lean
+applies its first clause to row 680's concrete run of the instantiated router from the zero world, which returns the
+capability; the zero world, the run and `wRR` are copied by script. Its red (k7/attempts/RouterWit4Red.lean) sets the run's
+fuel to 2: the router returns at its 3rd step (measured by evaluation before the red was written), so the run's `rfl` is
+false. Predicted first (deca76a); both logs match, built on the second heavy slot (95dea2c).
+- Witness-line counts that moved (3): `k5.loader_ok` (11 → 12), `k7.router_refines` (1 → 2), `k7.router_triple_x86_proved_p` (4 → 5) (the copied zero world names the other two).
+- No verdict moved: all 144 rows GROUNDED 134, UNGROUNDED 10, OPEN 0, as at 745002a.
+- LIMIT: the first clause only (the finishing case), at one world.
