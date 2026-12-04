@@ -1,0 +1,33 @@
+# HEADLINES-L1L5.tsv — the 26 L1–L5 headline theorems (the 2026-12-03 L1–L5 statement refuter pass's population), for
+# harness/headline_apps.py (STATUS row 674). Each decl is THE declaration line, derived by `git grep` of `theorem <name>` in
+# the layer's library at 4ba8e7f (exactly one hit each, or the derivation refused), and RE-CHECKED by the tool at every run:
+# a pin that is not that declaration at the sha read is UNREADABLE (exit 2), so this list cannot go stale in silence.
+# search = the project directories whose .lean files can apply the headline: its own layer and the layers that require it
+# (l2 → l1; l3 → l2; l4 → l3; l5 → l3, deflate). L4 and L5 are disjoint, so their ce_fwd and ce_bwd are counted apart.
+layer	name	decl	search
+L1	progress₁	l1/VIRL1/L1.lean:85	l1 l2 l3 l4 l5
+L1	preservation₁	l1/VIRL1/L1.lean:86	l1 l2 l3 l4 l5
+L1	safety₁	l1/VIRL1/L1.lean:88	l1 l2 l3 l4 l5
+L1	determinism	l1/VIRL1/Safety.lean:161	l1 l2 l3 l4 l5
+L1	den_typed	l1/VIRL1/Denot.lean:158	l1 l2 l3 l4 l5
+L1	soundness	l1/VIRL1/Denot.lean:79	l1 l2 l3 l4 l5
+L1	adequacy	l1/VIRL1/Adequacy.lean:51	l1 l2 l3 l4 l5
+L2	frame	l2/VIRL2/Logic.lean:59	l2 l3 l4 l5
+L2	y5_closed	l2/VIRL2/Y5.lean:80	l2 l3 l4 l5
+L2	preservation	l2/VIRL2/Preservation.lean:207	l2 l3 l4 l5
+L2	conservative_typing	l2/VIRL2/Conservative.lean:427	l2 l3 l4 l5
+L2	conservative_steps	l2/VIRL2/Conservative.lean:322	l2 l3 l4 l5
+L2	conservative_den	l2/VIRL2/Conservative.lean:354	l2 l3 l4 l5
+L3	R4	l3/VIRL3/RouterTriple.lean:65	l3 l4 l5
+L3	R5_frame	l3/VIRL3/RouterTriple.lean:101	l3 l4 l5
+L3	R6	l3/VIRL3/Trace.lean:54	l3 l4 l5
+L4	frame₄	l4/VIRL4/Rules4.lean:92	l4
+L4	par₄_rule	l4/VIRL4/Rules4.lean:432	l4
+L4	triple₄_adequate	l4/VIRL4/Safe.lean:98	l4
+L4	ce_fwd	l4/VIRL4/CE.lean:163	l4
+L4	ce_bwd	l4/VIRL4/CE.lean:174	l4
+L5	pres₅	l5/VIRL5/Preservation5.lean:42	l5
+L5	progress₅	l5/VIRL5/Progress5.lean:25	l5
+L5	frame₅	l5/VIRL5/Logic5.lean:22	l5
+L5	ce_fwd	l5/VIRL5/CE.lean:145	l5
+L5	ce_bwd	l5/VIRL5/CE.lean:155	l5
