@@ -210,8 +210,8 @@ def measure(repo, sha, rows):
     res = {}
     for layer, name, dpath, dline, search in rows:
         lines = blob(dpath).split('\n') if dpath in files else []
-        if not (0 < dline <= len(lines)) or not re.search(r'\b(theorem|lemma)\s+' + re.escape(name) + r'(?!' + IDC + r')',
-                                                           lines[dline - 1]):
+        if not (0 < dline <= len(lines)) or not re.search(r'\b(theorem|lemma)\s+(?:' + IDC + r'+\.)*' + re.escape(name)
+                                                           + r'(?!' + IDC + r')', lines[dline - 1]):
             raise ValueError(f'UNREADABLE: {layer} {name}: {dpath}:{dline} is not its declaration at {sha}')
         acc = {'lib': [0, 0], 'wit': [0, 0], 'red': [0, 0], 'by': set(), 'copies': [], 'wclosed': 0}
         for f in files:
@@ -345,6 +345,7 @@ def selftest():
         'lx/probes/CopyCp.lean': 'theorem cp : True := trivial\nexample : True := cp\n',   # a same-named copy, used
         'lx/probes/Hyp.lean': 'theorem hv {n : Nat}\n    (h : n = n + 1) : True := hx\n',   # not closed: a hypothesis binder
         'lx/probes/Idx.lean': 'theorem iv (k : Nat) : True := nx\n',                     # closed but for an index
+        'lx/VIRLX/C.lean': 'theorem NS.pre : True := trivial\ntheorem usepre : True := NS.pre\n',  # a prefixed header (row 682)
     }
     for p, s in files.items():
         with open(f'{d}/{p}', 'w', encoding='utf-8') as f:
@@ -401,6 +402,13 @@ def selftest():
     except ValueError:
         stale = True
     arms.append(('A7 a stale pin (line 7 is not foo\'s declaration) is UNREADABLE', stale))
+    try:   # row 682: compiler/VIRC/S2.lean declares `theorem WN.det_stuck`; the pin check must read that header as det_stuck's
+        pre = measure(d, 'HEAD', [('LX', 'pre', 'lx/VIRLX/C.lean', 1, ['lx'])])[('LX', 'pre')]
+        pre_ok = pre['lib'] == [1, 1]
+    except ValueError:
+        pre_ok = False
+    arms.append(('A20 a declaration header with a namespace prefix (`theorem NS.pre`) is pre\'s declaration; its one use '
+                 'reads lib [1, 1]', pre_ok))
     fails = 0
     for label, ok in arms:
         print(('   PASS ' if ok else '   FAIL ') + label)
@@ -423,6 +431,7 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
                 "    fix('GROUNDED', lambda e: True)\n"),
     'noopen': ("    fix('OPEN', lambda e: e not in names or any(st[k] == 'OPEN' for k in byname[e]))\n",
                "    fix('OPEN', lambda e: e not in names)\n"),
+    'noprefix': ("r'\\b(theorem|lemma)\\s+(?:' + IDC + r'+\\.)*' + re.escape(name)", "r'\\b(theorem|lemma)\\s+' + re.escape(name)"),
 }
 
 

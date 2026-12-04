@@ -1,0 +1,144 @@
+compiler	s1_converse_from	compiler/VIRC/Compose.lean:71	compiler bridge s3 k5 k7	e
+compiler	compile_converse	compiler/VIRC/Compose.lean:106	compiler bridge s3 k5 k7	e
+compiler	src_classify	compiler/VIRC/Converse.lean:73	compiler bridge s3 k5 k7	f
+compiler	s1_converse	compiler/VIRC/Converse.lean:94	compiler bridge s3 k5 k7	e
+compiler	s2_noovf	compiler/VIRC/NoOvf.lean:368	compiler bridge s3 k5 k7	f
+compiler	s2_refines_noovf	compiler/VIRC/NoOvf.lean:377	compiler bridge s3 k5 k7	e
+compiler	compile_noovf	compiler/VIRC/NoOvfSrc.lean:302	compiler bridge s3 k5 k7	e
+compiler	det_stuck	compiler/VIRC/S2.lean:88	compiler bridge s3 k5 k7	f
+compiler	from_stopped	compiler/VIRC/S2.lean:102	compiler bridge s3 k5 k7	f
+compiler	s2_converse	compiler/VIRC/S2.lean:119	compiler bridge s3 k5 k7	e
+s3	lower3_placedS	s3/S3/Contain.lean:15	s3 k7	e
+s3	s3_refines_lower3S	s3/S3/Contain.lean:26	s3 k7	e
+s3	s3_refines_lower3_staticS	s3/S3/Contain.lean:46	s3 k7	e
+s3	s3_refines_from_s2S	s3/S3/Contain.lean:63	s3 k7	e
+s3	compile_x86_provedS	s3/S3/Contain.lean:105	s3 k7	e
+s3	loop_check	s3/S3/Driver3.lean:20	s3 k7	f
+s3	head_call	s3/S3/Driver3.lean:148	s3 k7	f
+s3	after_done	s3/S3/Driver3.lean:180	s3 k7	f
+s3	after_exit	s3/S3/Driver3.lean:243	s3 k7	f
+s3	drv_iter	s3/S3/Driver3.lean:256	s3 k7	e
+s3	driver_x86	s3/S3/Driver3.lean:318	s3 k7	e
+s3	drv_iter_N	s3/S3/DriverN.lean:14	s3 k7	e
+s3	drv_iterS	s3/S3/DriverS.lean:21	s3	e
+s3	compile_entry	s3/S3/Entry.lean:93	s3 k7	e
+s3	compile_entry_run	s3/S3/Entry.lean:199	s3 k7	e
+s3	zxW_eq	s3/S3/ModRep.lean:38	s3	f
+s3	zx_rep	s3/S3/ModRep.lean:44	s3	e
+s3	zx_add	s3/S3/ModRep.lean:48	s3	f
+s3	zx_mul	s3/S3/ModRep.lean:51	s3	e
+s3	zx_and	s3/S3/ModRep.lean:54	s3	e
+s3	zx_or	s3/S3/ModRep.lean:57	s3	e
+s3	zx_xor	s3/S3/ModRep.lean:60	s3	e
+s3	zx_sub	s3/S3/ModRep.lean:72	s3	f
+s3	zx_neg	s3/S3/ModRep.lean:79	s3	f
+s3	zx_not	s3/S3/ModRep.lean:85	s3	f
+s3	zx_bin	s3/S3/ModRep.lean:107	s3	e
+s3	zx_trunc	s3/S3/ModRep.lean:121	s3	e
+s3	zx_ofInt	s3/S3/ModRep.lean:133	s3	e
+s3	sxW_eq	s3/S3/ModRep.lean:141	s3	f
+s3	sx_toIntS	s3/S3/ModRep.lean:162	s3	e
+s3	zx_sext	s3/S3/ModRep.lean:166	s3	e
+s3	sx_toInt	s3/S3/ModRep.lean:201	s3	e
+s3	zx_shl	s3/S3/ModRep.lean:207	s3	e
+s3	zx_ashr	s3/S3/ModRep.lean:230	s3	e
+s3	zx_un	s3/S3/ModRep.lean:312	s3	e
+s3	sx_setWidth	s3/S3/ModRep.lean:321	s3	f
+s3	sx_fit	s3/S3/ModRep.lean:329	s3	e
+s3	sx_eq_iff	s3/S3/ModRep.lean:424	s3	e
+s3	sdiv_guard_zero	s3/S3/ModRep.lean:429	s3	f
+s3	zx_ofInt64	s3/S3/ModRep.lean:451	s3	e
+s3	rep_sdiv	s3/S3/ModRep.lean:469	s3	e
+s3	rep_srem	s3/S3/ModRep.lean:474	s3	e
+s3	s3_refines_lower3_static	s3/S3/Need3.lean:80	s3 k7	e
+s3	s3_refines_lower3_staticB	s3/S3/Need3.lean:98	s3 k7	e
+s3	word_no_fault	s3/S3/NoFault.lean:19	s3 k7	f
+s3	ldChk_er	s3/S3/Place3.lean:65	s3 k7	f
+s3	stChk_er	s3/S3/Place3.lean:67	s3 k7	f
+s3	gen_er	s3/S3/Place3.lean:78	s3 k7	f
+s3	gsz_congr	s3/S3/Place3.lean:121	s3 k7	f
+s3	lower3_placed	s3/S3/Place3.lean:164	s3 k7	f
+s3	s3_refines_lower3	s3/S3/Place3.lean:227	s3 k7	f
+s3	lift3u	s3/S3/Proved.lean:18	s3 k7	f
+s3	compile_x86_proved	s3/S3/Proved.lean:43	s3 k7	e
+s3	s3_refines_from_s2	s3/S3/Sem3.lean:249	s3 k7	e
+s3	s3_refines_from_s2B	s3/S3/Sem3.lean:271	s3 k7	f
+s3	sim_load	s3/S3/Sim3.lean:2288	s3 k7	f
+s3	sim_store	s3/S3/Sim3.lean:2625	s3 k7	f
+s3	opSim_shl	s3/S3/SimChk.lean:215	s3	e
+s3	opSim_ashr	s3/S3/SimChk.lean:233	s3	e
+s3	opSim_nsw	s3/S3/SimChk.lean:884	s3	e
+s3	opSim_addNsw	s3/S3/SimChk.lean:1031	s3	e
+s3	opSim_subNsw	s3/S3/SimChk.lean:1036	s3	e
+s3	opSim_mulNsw	s3/S3/SimChk.lean:1041	s3	e
+s3	sdivGuard_run	s3/S3/SimChk.lean:1119	s3	e
+s3	opSim_divs	s3/S3/SimChk.lean:1203	s3	e
+s3	opSim_sdiv	s3/S3/SimChk.lean:1318	s3	e
+s3	opSim_srem	s3/S3/SimChk.lean:1325	s3	e
+s3	opSim_of_s3ok	s3/S3/SimChk.lean:1335	s3	e
+s3	opSim_bin	s3/S3/SimMop.lean:114	s3	e
+s3	opSim_un	s3/S3/SimMop.lean:157	s3	e
+s3	opSim_trunc	s3/S3/SimMop.lean:252	s3	e
+s3	opSim_ofInt	s3/S3/SimMop.lean:258	s3	e
+s3	opSim_sext	s3/S3/SimMop.lean:346	s3	e
+s3	opSim_toIntS	s3/S3/SimMop.lean:352	s3	e
+s3	cmp_val	s3/S3/SimMop.lean:402	s3	e
+s3	opSim_cmp	s3/S3/SimMop.lean:420	s3	e
+s3	drv_iter_R	s3/S3/SrcR.lean:81	s3 k7	e
+s3	driver_x86_R	s3/S3/SrcR.lean:143	s3 k7	e
+s3	sim_step	s3/S3/Step3.lean:96	s3 k7	f
+s3	s3_run	s3/S3/Step3.lean:158	s3 k7	f
+s3	drv_iter_tiedS	s3/S3/Tied3S.lean:151	s3	e
+s3	drv_iter_tied_NS	s3/S3/TiedDrv.lean:18	s3	e
+s3	s3_refines	s3/S3/Top3.lean:145	s3 k7	f
+k5	deflate_noovf_loaded	k5/K5/DeflateLoaded.lean:147	k5 k7	e
+k5	good_cap	k5/K5/DeflateNoOvf.lean:23	k5 k7	f
+k5	deflate_noovf	k5/K5/DeflateNoOvf.lean:40	k5 k7	e
+k5	deflate_refines_noovf	k5/K5/DeflateNoOvf.lean:56	k5 k7	e
+k5	loader_ok	k5/K5/Loader.lean:51	k5 k7	f
+k7	deflate_driver	k7/K7/DeflateDriver.lean:34	k7	e
+k7	deflate_x86	k7/K7/DeflateX86.lean:29	k7	e
+k7	deflate_x86_N	k7/K7/DeflateX86N.lean:17	k7	e
+k7	drv_iter_D	k7/K7/DriverD.lean:16	k7	e
+k7	drv_iter_DS	k7/K7/DriverKS.lean:194	k7	e
+k7	router_driverS	k7/K7/DriverKS.lean:255	k7	e
+k7	deflate_x86S	k7/K7/DriverKS.lean:327	k7	e
+k7	deflate_x86_NS	k7/K7/DriverKS.lean:361	k7	e
+k7	F_wfB	k7/K7/Router.lean:14	k7	f
+k7	F_fnOk	k7/K7/Router.lean:16	k7	f
+k7	F_ok2	k7/K7/Router.lean:18	k7	f
+k7	F_table	k7/K7/Router.lean:20	k7	f
+k7	envRel_cap1	k7/K7/Router.lean:23	k7	f
+k7	router_refines	k7/K7/Router.lean:30	k7	e
+k7	exit_code_all	k7/K7/RouterAll.lean:98	k7	e
+k7	router_inv_step	k7/K7/RouterDriver.lean:57	k7	f
+k7	router_iter	k7/K7/RouterDriver.lean:103	k7	e
+k7	router_driver	k7/K7/RouterDriver.lean:115	k7	e
+k7	router_served_x86	k7/K7/RouterDriver.lean:153	k7	e
+k7	ptriple_of	k7/K7/RouterEntry.lean:27	k7	f
+k7	ppre_pure	k7/K7/RouterEntry.lean:30	k7	f
+k7	pletOp_rule	k7/K7/RouterEntry.lean:34	k7	f
+k7	ppure_step_rule	k7/K7/RouterEntry.lean:45	k7	f
+k7	pload_neg	k7/K7/RouterEntry.lean:53	k7	f
+k7	pite_true	k7/K7/RouterEntry.lean:68	k7	f
+k7	pite_false	k7/K7/RouterEntry.lean:72	k7	f
+k7	pletRet_rule	k7/K7/RouterEntry.lean:76	k7	f
+k7	dF_ptriple	k7/K7/RouterEntry.lean:101	k7	f
+k7	dF_sound	k7/K7/RouterEntry.lean:118	k7	f
+k7	router_entry	k7/K7/RouterEntry.lean:147	k7	e
+k7	exit_code	k7/K7/RouterExits.lean:32	k7	e
+k7	five_exits	k7/K7/RouterExits.lean:106	k7	f
+k7	router_triple_x86_proved_p	k7/K7/RouterProved.lean:16	k7	e
+k7	router_halts	k7/K7/RouterR4.lean:96	k7	f
+k7	exit_cells_all	k7/K7/RouterR4.lean:118	k7	e
+k7	router_R4_x86	k7/K7/RouterR4.lean:155	k7	e
+k7	router_triple_x86_p	k7/K7/RouterTriple86.lean:17	k7	e
+k7	router_triple_x86	k7/K7/RouterTriple86.lean:50	k7	e
+k7	F_need	k7/K7/RouterX86.lean:14	k7	f
+k7	F_tbl_nil	k7/K7/RouterX86.lean:17	k7	f
+k7	router_x86	k7/K7/RouterX86.lean:21	k7	e
+deflate	ofBytes_lt	deflate/VIRDeflate/Bytes.lean:16	deflate k5 k7	f
+deflate	safety_bytes	deflate/VIRDeflate/Bytes.lean:26	deflate k5 k7	e
+deflate	correct_bytes	deflate/VIRDeflate/Bytes.lean:35	deflate k5 k7	e
+deflate	correct	deflate/VIRDeflate/Dynamic.lean:1184	deflate k5 k7	f
+deflate	safety	deflate/VIRDeflate/Safety.lean:4490	deflate k5 k7	f
