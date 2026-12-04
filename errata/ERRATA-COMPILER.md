@@ -10,7 +10,7 @@ ran through `saltbuild.sh` and is judged by its `saltbuild EXIT=` line; every th
 | id | where | the defect | status |
 |---|---|---|---|
 | E-C1 | `S3.compile_x86` (s3/S3/Cross3.lean:41) | weaker than its proof: the word state `W'` is not tied to the word run | RESTATED beside it (`S3.compile_x86_tied`, `S3.compile_x86_noovf`), each with a closed witness |
-| E-C2 | the ten driver theorems (below) | VACUOUS: their premises hold for no program | RESTATED in containment form; closed witnesses for the five S3 forms; the five K7 forms' witnesses are OWED |
+| E-C2 | the ten driver theorems (below) | VACUOUS: their premises hold for no program | RESTATED in containment form, each of the ten with a closed witness |
 
 ## E-C1 — `S3.compile_x86` binds its word state with ∃ and no reaching run
 **The defect.** `S3.compile_x86` (s3/S3/Cross3.lean:41) is weaker than its proof. In each clause the word state `W'` is existential
@@ -68,11 +68,18 @@ census below) are NOT established at the machine by these theorems.
   row660-drvwit-001, -drvwit2-001, -drvwit3-001: EXIT=0). These show the premises have an inhabitant. They do not show which
   disjunct the machine reaches: drv_iterS's exit disjunct is stated at an existential step count, and that side is not yet refuted
   at the witness.
-- K7, the five: witnesses are OWED (in progress). Their placement probes are k7/probes/KSWitProbe.lean and KSWitProbe2.lean
-  (k7/logs/kswit-probe-001.log, -002.log: EXIT=0).
+- K7, all five (k7/probes/KSWit.lean): one closed program per term that CONTAINS lower3's checked code at 0x400000 AND the driver
+  loop at H = 0x4FFFFB, disjoint by address bounds (`prog_facts`), and a machine state at the loop head on the loader's image.
+  - The router F's three start from the zero world, an `RInv` world (87 cells, every cell 0): `wDS` (drv_iter_DS), `wRD`
+    (router_driverS, its iteration included, for every k) and `wRS` (router_served_x86S, for every k). Their conclusions have no
+    exit disjunct, so each lands on the loop head.
+  - DEFLATE's two start from the loader's image of `initStore #[] 0 false 0` (3,626 cells): `wX` (deflate_x86S, at k = 0) and `wXN`
+    (deflate_x86_NS). As for the S3 forms, these show non-vacuity, not which disjunct the machine reaches.
+  - k7/logs/kswit-003.log: EXIT=0, 0 errors. The two probes that sized the placement: k7/logs/kswit-probe-001.log, -002.log.
 - Red controls: s3/mutants/DriverSRed.lean (drv_iterS's containment reversed): EXIT=1, the 3 predicted errors
   (s3/logs/row660-driversred-001.log). k7/attempts/DriverKSRed.lean (drv_iter_DS's containment reversed): EXIT=1, the 2 predicted
-  errors (k7/logs/ks-red-001.log).
+  errors (k7/logs/ks-red-001.log). k7/attempts/KSWitRed.lean (KSWit with the loop placed inside stepT's code): EXIT=1, the 1
+  predicted error, and only `bytesT` and the two DEFLATE witnesses depend on `sorryAx` (k7/logs/kswit-red-001.log).
 
 **K3.** PREDICTIONS-amend-23 K3 ("the driver theorem names no program") was read in RESULTS-12 on `S3.driver_x86`, a statement with no
 inhabitant. The verdict counted the statement's constants, so it still reads correctly as a count. Its re-read on `S3.driver_x86S`
@@ -80,21 +87,22 @@ is OWED.
 
 ## The census of the public copies (2026-12-03, vir master 1cc677e)
 **Population.** Every line of the tree's prose (`*.md`) that names a corrected theorem or one of its public phrases, by `git grep -n
--F`, one needle at a time:
+-i -F` (case-insensitive), one needle at a time:
 - E-C2: the ten names above and the phrases "served k times", "DEFLATE at the machine", "generic driver" and "compose a
   machine-level call";
 - E-C1: `compile_x86` as a whole identifier (the needle also hits `compile_x86S`, `compile_x86_noarith`, `compile_x86_proved`; those
   hits were dropped by the identifier rule).
 
 Every hit was read in its context. A line JOINS when it states, declares or scores what a corrected theorem establishes.
-**JOIN, E-C2 (52 lines in 8 files):**
+**JOIN, E-C2 (53 lines in 8 files):**
 - RESULTS-12.md: 32, 50, 76, 86, 88, 92, 93, 96, 107.
 - SUMMARY-compiler.md: 33, 34, 35.
 - REVIEW-O95-2026-11.md: 86, 97, 99.
 - compiler/DECLARATIONS-DRIVER.md: 64, 75, 79, 80, 91, 92, 98, 104, 112, 115, 119, 132.
 - compiler/DECLARATIONS-K7.md: 100, 101, 107.
 - compiler/STAGE-S3.md: 35, 40, 46, 49, 50, 63, 64, 65.
-- k7/STAGE-K7.md: 141, 155, 157, 159, 164, 170, 171, 178, 179, 180, 181, 182, 183.
+- k7/STAGE-K7.md: 141, 155, 157, 159, 163, 164, 170, 171, 178, 179, 180, 181, 182, 183. (163 is the heading "the router SERVED k
+  times at the machine", which a case-sensitive needle misses; found by the byte-check.)
 - object-NOCHECK/OBJECT-NOCHECK-ENTRY.md: 11 ("already compose a machine-level call"). This is a frozen object: it is annotated
   here, not edited.
 
