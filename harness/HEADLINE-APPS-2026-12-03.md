@@ -1,5 +1,8 @@
 # HEADLINE-APPS — applications per L1–L5 headline, 2026-12-03 (STATUS row 674)
 
+⚠️ FOR QUOTING, the current figures are the LAST addendum's (ADDENDUM 4, read by the tool at 3c5c158): all 70 rows GROUNDED,
+0 UNGROUNDED, 0 OPEN. Every earlier block's figures are its own sha's.
+
 `harness/headline_apps.py` over `harness/HEADLINES-L1L5.tsv`, at two shas: 1cc677e, the sha the 2026-12-03 L1–L5 statement
 refuter pass read (its refuter C found ten headlines applied nowhere, by two search methods), and 4ba8e7f, after rows 671–673's
 closed witnesses. Every block below is the tool's own output, copied by script.
@@ -139,7 +142,7 @@ match that prediction on every field (9994023).
   GROUNDED 18, UNGROUNDED 8). Newly GROUNDED: `L1.adequacy`, `L1.safety₁`, `L2.conservative_den`, `L2.conservative_steps`, `L2.conservative_typing`, `L5.ce_bwd`, `L5.ce_fwd`, `L5.frame₅`.
 - The 44 chain rows: GROUNDED 42, UNGROUNDED 2 (`L3.det_letRet`, `L3.letRet_rule`), OPEN
   0.
-  - READ, not a tool verdict: those two are applied by `L3.R4`, which is GROUNDED, through the `pl` macro
+  - READ, not a tool verdict AT THIS SHA (since ADDENDUM 4 the tool reads it, GROUNDED): those two are applied by `L3.R4`, which is GROUNDED, through the `pl` macro
     (l3/VIRL3/RouterTriple.lean:61 writes `letRet_rule`; `letRet_rule`'s proof applies `det_letRet`; R4's proof invokes `pl`
     three times, :75–77). A macro's use never writes the name at the use site. The one text use, inside the macro, is
     attributed to `letRet_rule` itself, the nearest declaration above it (`macro` is not in the tool's declaration
@@ -149,3 +152,13 @@ match that prediction on every field (9994023).
   (K5; M5 at two stores and at its run; the stored block and the empty input; M1's first step; F5's run beside a second
   region). A witness grounds the chains above its root; it says nothing about statements the chains do not reach.
 
+
+**ADDENDUM 4 (STATUS row 690): the macro READ is now a tool verdict, at 3c5c158.** `harness/headline_apps.py` follows one-token
+`macro "tok"` bodies (arm A21, red first; mutant `nomacro`): a use inside one is credited to each declaration that invokes
+tok. The old tool and the new one read the same sha (c600eaf); exactly 2 rows moved, each UNGROUNDED → GROUNDED,
+and no other column of any row changed: `L3.det_letRet`, `L3.letRet_rule`.
+- All 70 rows: GROUNDED / UNGROUNDED / OPEN 70 / 0 / 0 (old tool at c600eaf: 68 / 2 / 0).
+- The 26 headline (non-chain) rows: 26 / 0 / 0 (old tool: 26 / 0 / 0).
+- UNGROUNDED left (0): none.
+- LIMIT (the tool's, printed with its table): `macro_rules`, `syntax`, `elab` and `notation` bodies are not followed, and an
+  ordinary identifier spelled like a macro token reads as an invocation.

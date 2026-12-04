@@ -24,8 +24,8 @@ The second Lean-arm list beside `compiler/HEADLINES-COMPILER.tsv` (row 675): `co
   theorem is not declared is left out of that row's search (it builds the pinned sources; a same-named hit there is a copy).
 
 ## The table at 9675539
-⚠️ SUPERSEDED for quoting: these are the figures at 9675539. At 388c6d4 (ADDENDUM 2 below): all 144 rows 131 / 13 / 0, the
-55 RESULTS-named rows 52 / 3 / 0 (the 3 a macro READ), and 4 roots left, all E-C2.
+⚠️ SUPERSEDED for quoting: these are the figures at 9675539. The current ones are ADDENDUM 5's (the tool at 3c5c158, which
+follows macros): all 144 rows 134 / 10 / 0, the 55 RESULTS-named rows 55 / 0 / 0, and the 10 UNGROUNDED are the E-C2 rows.
 - **All 144 rows: GROUNDED 112, UNGROUNDED 32, OPEN 0.**
 - **The 55 RESULTS-named rows: GROUNDED 47, UNGROUNDED 8, OPEN 0.**
   UNGROUNDED: `k7.five_exits`, `k7.pletOp_rule`, `k7.pletRet_rule`, `k7.ppre_pure`, `s3.zx_add`, `s3.zx_neg`, `s3.zx_not`, `s3.zx_sub`.
@@ -52,7 +52,7 @@ committed with its prediction before any in-tree build, and every in-tree log ma
 - Witnessed (13): `k5.deflate_refines_noovf`, `k7.deflate_driver`, `k7.five_exits`, `k7.router_refines`, `s3.zx_add`, `s3.zx_and`, `s3.zx_mul`, `s3.zx_neg`, `s3.zx_not`, `s3.zx_or`, `s3.zx_rep`, `s3.zx_sub`, `s3.zx_xor`.
 - **The 55 RESULTS-named rows: GROUNDED 52, UNGROUNDED 3, OPEN 0** (at 9675539:
   47 / 8 / 0). UNGROUNDED: `k7.pletOp_rule`, `k7.pletRet_rule`, `k7.ppre_pure`.
-  - READ, not a tool verdict: those three are applied by `k7.dF_ptriple`, which is GROUNDED, through the `pld` and `ppl` macros
+  - READ, not a tool verdict AT THIS SHA (since ADDENDUM 5 the tool reads it, GROUNDED): those three are applied by `k7.dF_ptriple`, which is GROUNDED, through the `pld` and `ppl` macros
     (k7/K7/RouterEntry.lean:81 and :83 write them; `dF_ptriple`'s proof invokes the macros, :107–108). A macro's use never
     writes the name at the use site; that is the tool's declared limit.
 - All 144 rows: GROUNDED 126, UNGROUNDED 18, OPEN 0.
@@ -103,3 +103,13 @@ records the reason: the same kernel decide proves the negation. Predicted first 
 - No verdict moved: all 144 rows GROUNDED 131, UNGROUNDED 13, OPEN 0, as at 481b601.
 - LIMITS: the first step only, read through the correctness theorem; the run's final store is not displayed. The red reds the
   route to the run, not the existence of a first step (a rejected block also takes one).
+
+**ADDENDUM 5 (STATUS row 690): the macro READ is now a tool verdict, at 3c5c158.** `harness/headline_apps.py` follows one-token
+`macro "tok"` bodies (arm A21, red first; mutant `nomacro`): a use inside one is credited to each declaration that invokes
+tok. The old tool and the new one read the same sha (c600eaf); exactly 3 rows moved, each UNGROUNDED → GROUNDED,
+and no other column of any row changed: `k7.pletOp_rule`, `k7.pletRet_rule`, `k7.ppre_pure`.
+- All 144 rows: GROUNDED / UNGROUNDED / OPEN 134 / 10 / 0 (old tool at c600eaf: 131 / 13 / 0).
+- The 55 RESULTS-named rows: 55 / 0 / 0 (old tool: 52 / 3 / 0).
+- UNGROUNDED left (10): `k7.deflate_x86_N`, `k7.deflate_x86`, `k7.drv_iter_D`, `k7.router_driver`, `k7.router_served_x86`, `s3.driver_x86_R`, `s3.driver_x86`, `s3.drv_iter_N`, `s3.drv_iter_R`, `s3.drv_iter`. These are EXACTLY the 10 UNGROUNDED rows of compiler/HEADLINES-COMPILER.tsv (the E-C2 rows, vacuous as stated).
+- LIMIT (the tool's, printed with its table): `macro_rules`, `syntax`, `elab` and `notation` bodies are not followed, and an
+  ordinary identifier spelled like a macro token reads as an invocation.
