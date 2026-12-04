@@ -137,7 +137,7 @@ built on the second heavy slot (73cc1ab).
 - LIMIT: one block; k is not displayed.
 - READ (the author's, against ADDENDA 1 and 2's LIMITS lines): ADDENDA 3, 4, 6 and 7 lift every limit those two named but
   two: `five_exits` is applied at one rig, and the ModRep lemmas are read at two widths. Each new witness's own limits are
-  in its addendum.
+  in its addendum. ⟨SUPERSEDED by ADDENDUM 9's READ: `five_exits` now has a second rig; one limit remains.⟩
 
 **ADDENDUM 8 (STATUS row 693): every GROUNDED row is now LOG-CONFIRMED, read at 9c84f45 by the tool at c47700e.** `harness/headline_apps.py` now grounds a probe application only when the probe's code writes no `sorry` and a
 committed build log of that exact blob (logged-build.sh's header `file=` and `file_sha256=`) reads `saltbuild EXIT=0`
@@ -145,3 +145,24 @@ without sorryAx; otherwise the row is GROUNDED-UNLOGGED (arms A22–A25, red fir
 - This list: 69 closed probe applications, 69 of them log-confirmed; rows with an unlogged one: 0. GROUNDED-UNLOGGED
   rows at the tip: 0. No verdict moved.
 - NEGATIVE CONTROL on real data: at the prediction commit 8c8de27 (the converse probe committed, its logs not yet), the tool reads 5 rows GROUNDED-UNLOGGED: ['compiler.s1_converse_from', 'compiler.compile_converse', 'compiler.s1_converse', 'compiler.s2_refines_noovf', 'compiler.s2_converse'].
+
+**ADDENDUM 9 (STATUS row 695): `k7.five_exits` at a SECOND checked rig, and read at each input's machine at both rigs, at
+8bdd5cd.** It lifts ADDENDUM 1's limit for that root (applied at row 680's checked rig only), and its conclusion is read at a
+machine for the first time. k7/probes/RouterWit5.lean builds a second rig that differs from row 680's in each free
+parameter: an instruction length that is not constant (1, 3 and 7 bytes, all three in the router's code), a code base just
+below the canonical limit, and a layout with ENV, STACK, BUF and CB end to end, each at its premise's bound. It then builds
+the driver's call for each of A.4's five inputs at that input's own memory and reads `five_exits` there, at both rigs: ten
+machines, each returning DONE with its input's CODE word. The first rig, `hliveAll` and the first application are copied by
+script from k7/probes/RouterWit3.lean. Its red (k7/attempts/RouterWit5Red.lean) takes one word from the second layout's ENV,
+so the ENV bound is false: the second rig's five readings carry sorryAx, the first rig's stay green. Predicted first
+(ad84243); both logs match, built on the second heavy slot (8bdd5cd).
+- Witness-line counts that moved (3): `k5.loader_ok` (12 → 14), `k7.five_exits` (1 → 3), `k7.router_triple_x86_proved_p` (5 → 6) (the copied block names each once; the second application and the
+  second layout's proof name the first two again).
+- Log confirmation: this list's closed probe applications 69 → 71, all 71 log-confirmed at 8bdd5cd. At the
+  prediction commit ad84243 (its logs not yet committed) the tool read `k7.five_exits` with 3 closed applications,
+  1 log-confirmed: a negative control on the new blob.
+- No verdict moved: all 144 rows GROUNDED 134, UNGROUNDED 10, OPEN 0, as at 9e1d1a2.
+- LIMIT: two rigs; the step count is chosen, never displayed, and no machine run is computed. The ENV bound's tightness has
+  a red; the stack's and BUF's bounds are met at values a scratch evaluation measured, with no red of their own.
+- READ (the author's, against ADDENDA 1 and 2's LIMITS lines; it replaces ADDENDUM 7's READ): ADDENDA 3, 4, 6, 7 and 9 lift
+  every limit those two named but one: the ModRep lemmas are read at two widths.
