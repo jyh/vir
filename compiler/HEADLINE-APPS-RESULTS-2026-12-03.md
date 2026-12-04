@@ -26,7 +26,8 @@ The second Lean-arm list beside `compiler/HEADLINES-COMPILER.tsv` (row 675): `co
 ## The table at 9675539
 ⚠️ SUPERSEDED for quoting: these are the figures at 9675539. The current ones are ADDENDUM 5's (the tool at 3c5c158, which
 follows macros), every ground log-confirmed in ADDENDUM 8 (the tool at c47700e): all 144 rows 134 / 10 / 0, the 55
-RESULTS-named rows 55 / 0 / 0, and the 10 UNGROUNDED are the E-C2 rows.
+RESULTS-named rows 55 / 0 / 0, and the 10 UNGROUNDED are the E-C2 rows. The witnesses' limits: ADDENDUM 10's READ (none of
+ADDENDA 1 and 2's remains).
 - **All 144 rows: GROUNDED 112, UNGROUNDED 32, OPEN 0.**
 - **The 55 RESULTS-named rows: GROUNDED 47, UNGROUNDED 8, OPEN 0.**
   UNGROUNDED: `k7.five_exits`, `k7.pletOp_rule`, `k7.pletRet_rule`, `k7.ppre_pure`, `s3.zx_add`, `s3.zx_neg`, `s3.zx_not`, `s3.zx_sub`.
@@ -165,4 +166,20 @@ so the ENV bound is false: the second rig's five readings carry sorryAx, the fir
 - LIMIT: two rigs; the step count is chosen, never displayed, and no machine run is computed. The ENV bound's tightness has
   a red; the stack's and BUF's bounds are met at values a scratch evaluation measured, with no red of their own.
 - READ (the author's, against ADDENDA 1 and 2's LIMITS lines; it replaces ADDENDUM 7's READ): ADDENDA 3, 4, 6, 7 and 9 lift
-  every limit those two named but one: the ModRep lemmas are read at two widths.
+  every limit those two named but one: the ModRep lemmas are read at two widths. ⟨SUPERSEDED by ADDENDUM 10's READ: none
+  remains.⟩
+
+**ADDENDUM 10 (STATUS row 696): the nine ModRep roots read at widths 16, 32 and 0, at 8b61ff2.** It lifts ADDENDUM 1's last
+limit (read at 8 and 64 only). s3/probes/ZxWit2.lean applies each at 16 and 32, x86's other operand widths, at values
+where the operation at that width wraps, and at 0, the lower end the premise `n ≤ 64` admits. For `zx_add`, `zx_sub`,
+`zx_mul`, `zx_neg` and `zx_not` a decided fact at 16 and at 32 shows the zero-extension is load-bearing (without `zxW` the
+two sides differ); at 0 only `zx_not` differs, because the 64-bit complement of 0 is all ones. Its red
+(s3/mutants/ZxWit2Red.lean) asserts that width-0 difference as an equality: one error, the other eight green. Predicted
+first (9fbdc2f); both logs match (8b61ff2).
+- Witness-line counts that moved (9): each of the nine, 1 → 2.
+- Log confirmation: this list's closed probe applications 71 → 80, all log-confirmed at 8b61ff2. At the prediction
+  commit 9fbdc2f (its logs not yet committed) the tool read 9 rows with an unlogged application: the nine.
+- No verdict moved: all 144 rows GROUNDED 134, UNGROUNDED 10, OPEN 0, as at a73019f.
+- LIMIT: one value pair per width; the other widths the premise admits (1-7, 9-15, 17-31, 33-63) are not read.
+- READ (the author's, against ADDENDA 1 and 2's LIMITS lines; it replaces ADDENDUM 9's READ): ADDENDA 3, 4, 6, 7, 9 and
+  10 lift every limit those two named. Each new witness's own limits are in its addendum.
