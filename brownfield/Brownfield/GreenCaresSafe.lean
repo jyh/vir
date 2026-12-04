@@ -264,7 +264,7 @@ theorem d0 (z : Int) (hz : 0 ≤ z) (hzL : z < (Ln : Int)) (hz0 : BitVec.ofInt 8
       rcases Int.lt_or_eq_of_le hz with h | h
       · omega
       · exfalso; subst h; simp at hz0
-        have h8 : BitVec.ofInt Width.w8.n (fn name) = 0 := hz0
+        have h8 : BitVec.ofInt Width.w8.n (fn (name + (0 + 0))) = 0 := by rw [Int.add_zero, Int.add_zero]; exact hz0
         rw [h8] at hc; exact absurd hc (by decide)
     have h1L : (1 : Int) < Ln := by omega
     refine goC 1 rfl rfl rfl ?_; vrunV FatC_subst
