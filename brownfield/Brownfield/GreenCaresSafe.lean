@@ -252,6 +252,53 @@ theorem d4 (rv : BitVec 32) (z : Int) (hzL : z < (Ln : Int)) (hz0 : BitVec.ofInt
           _ _ m b15 rfl hm (Int.le_refl m) hmz) rfl rfl
     · exact jC (d30 name q0 Ln Lq fn _ _ _ _ _ _ _ g ht0 htL) rfl rfl
 
+/-- Blocks 0–3, D4 (`strcmp(name, ".") == 0`): `name[0] = '.'` (so name[0] ≠ 0 and 1 ≤ z) reads name[1]; when it is 0, block 2
+  moves name.addr to 1 (its probe reads name[0]). Then the outer loop at t = 0, m ∈ {0, 1} ≤ z. -/
+theorem d0 (z : Int) (hz : 0 ≤ z) (hzL : z < (Ln : Int)) (hz0 : BitVec.ofInt 8 (fn (name + z)) = 0)
+    (hroom : z + 2 ≤ (Lq : Int)) (rv : BitVec 32) (ln : BitVec 64) (g : Int → Int) :
+    TC name q0 Ln Lq fn 0 rv ln 0 0 0 false false g := by
+  have h0L : (0 : Int) < Ln := by omega
+  unfold TC; refine goC 0 rfl rfl rfl ?_; vrunV FatC_subst
+  refine ite_cases rfl rfl (fun hc => ?_) (fun _ => ?_)
+  · have hz1 : 1 ≤ z := by
+      rcases Int.lt_or_eq_of_le hz with h | h
+      · omega
+      · exfalso; subst h; simp at hz0; simp [hz0] at hc
+    have h1L : (1 : Int) < Ln := by omega
+    refine goC 1 rfl rfl rfl ?_; vrunV FatC_subst
+    refine ite_cases rfl rfl (fun _ => ?_) (fun _ => ?_)
+    · refine goC 2 rfl rfl rfl ?_; vrunV FatC_subst
+      refine goC 3 rfl rfl rfl ?_; vrunV FatC_subst
+      exact jC (d4 name q0 Ln Lq fn rv z hzL hz0 hroom _ _ 0 1 0 false false g rfl (Int.le_refl 0) (by omega) hz1) rfl rfl
+    · refine goC 3 rfl rfl rfl ?_; vrunV FatC_subst
+      exact jC (d4 name q0 Ln Lq fn rv z hzL hz0 hroom _ _ 0 0 0 false false g rfl (Int.le_refl 0) (Int.le_refl 0) hz)
+        rfl rfl
+  · refine goC 3 rfl rfl rfl ?_; vrunV FatC_subst
+    exact jC (d4 name q0 Ln Lq fn rv z hzL hz0 hroom _ _ 0 0 0 false false g rfl (Int.le_refl 0) (Int.le_refl 0) hz)
+      rfl rfl
+
 end
 
+/-- The lifted program: T's term for `cares_encode_fixed(q0, name)`. -/
+def eCaresFixed (q0 name : Int) : Tm₂ := raiseT (tl_cares_encode_fixed_mc q0 name)
+
+/-- The entry with the dispatcher's fix atom FOLDED as `FatC` (spliced by tools/splice_entry.py, never typed). -/
+theorem eCaresFixed_eq (q0 name : Int) : eCaresFixed q0 name =
+    .app FatC (.pair (.const (.int 0)) (.pair (.const (.bits .w32 (BitVec.ofNat Width.w32.n 0))) (.pair (.const (.bits .w64 (BitVec.ofNat Width.w64.n 0))) (.pair (.const (.int 0)) (.pair (.const (.int 0)) (.pair (.const (.int 0)) (.pair (.const (.cap q0)) (.pair (.const (.cap name)) (.pair (.const (.bool false)) (.pair (.const (.bool false)) (.const (.int 0))))))))))) := rfl
+
+/-- CS1: p2's writer, c-ares 1.12.0's (its own `size_t len`), is memory-safe at L2 over T's `--movechk` term. From a zero of
+  name at ANY z inside its region (not necessarily the first) and a room of at least z + 2 bytes, no run faults, every stored
+  pointer stays in its region (one past the end included), and every finishing run leaves name unchanged and q0 holding
+  something. At z = the first zero this is p2's sizing, strlen + 2, exactly. No 2^31 bound and no first-zero hypothesis. -/
+theorem cares_fixed_safe (q0 name z : Int) (Lq Ln : Nat) (fq fn : Int → Int)
+    (hz0 : 0 ≤ z) (hzL : z < (Ln : Int))
+    (hzero : BitVec.ofInt 8 (fn (name + z)) = 0)
+    (hroom : z + 2 ≤ (Lq : Int)) :
+    Triple (RegionAt name Ln fn ∗ RegionAt q0 Lq fq) (eCaresFixed q0 name) (PostU name q0 Ln Lq fn) := by
+  rw [eCaresFixed_eq]
+  exact jC (d0 name q0 Ln Lq fn z hz0 hzL hzero hroom _ _ fq) rfl rfl
+
 end Brownfield.CS
+
+#print axioms Brownfield.CS.d4
+#print axioms Brownfield.CS.cares_fixed_safe
