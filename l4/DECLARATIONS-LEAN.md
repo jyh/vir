@@ -151,3 +151,15 @@ helpers a proof was split into (`par₄_rule` is a wrapper over `safe₄_par`). 
   `Router4.lean`. Q7: {`ce_fwd`, `ce_bwd`}, file (d) `CE.lean`. Q1 is W8 (`--arm w8`), not C5, and is untouched by this addendum.
 - **Scored at the unseal only** (pace rule (C)): the harness arm is built and red-first on this branch now; its figures go into
   RESULTS-10 when the MetaPRL arm's L4 declarations are posted, beside that arm's own.
+
+## ADDENDUM 8 (2026-12-03, the 157th vir head, AFTER every L4 proof and the L4 scoring): `frame₄`'s side condition, declared late
+A non-author refuter pass (2026-12-03) found a premise of `frame₄` that this file never declared.
+- **The premise.** `frame₄` (`VIRL4/Rules4.lean:92`) assumes `hR : Stable R`. `Stable R` (`Rules4.lean:43`) says the frame holds
+  after any extension of the lock list (`Ext L L'`, `VIRL4/Safe.lean:22`: L's lock bases are a prefix of L′'s).
+- **What it changes in the reading.** OBJECT-L4 §2 says "the frame rule still for every program" and states no side condition on
+  the frame. `frame₄` holds for every program `e`, as stated, but only for a STABLE frame `R`. The restriction is real: the frame
+  "no locks and the empty store" is not stable (the refuter proved `¬ Stable` of it; that proof is not in this tree).
+- **What it does not change.** Nothing proved is edited, and no count moves: Q3 scores `par₄_rule` against L2's `frame`, not
+  `frame₄`.
+- **Where it is read.** §1's list ("`frame₄`, each proved from ⟶₄") and RESULTS-10, which does not mention the premise either, are
+  read with this addendum.
