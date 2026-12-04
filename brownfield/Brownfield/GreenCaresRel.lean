@@ -147,7 +147,7 @@ theorem rel_main : ∀ (n : Nat) (s : List Nat), s.length ≤ n → ¬ endsEscW 
           have hl0 : lc ([] : List Nat) = 0 := rfl
           rw [h0] at hA
           rw [hE, hd, h1]
-          simp only [List.length_cons, List.length_append, List.length_singleton]
+          simp only [List.length_cons, List.length_append, List.length_nil]
           unfold cntL; rw [ht]
           omega
         · have hne : (lab (b :: r)).2 ≠ [] := by rw [hR]; exact List.cons_ne_nil _ _
