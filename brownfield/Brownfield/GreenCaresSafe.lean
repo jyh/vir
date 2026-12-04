@@ -95,6 +95,74 @@ theorem d28 (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) (g 
   unfold TC; refine goC 28 rfl rfl rfl ?_; vrunV FatC_subst
   exact jC (d31 name q0 Ln Lq fn _ _ _ _ _ _ _ g h0 htL) rfl rfl
 
+/-- Block 27 (for.end56): `*p` = 0 ends the name (28, then 31: the final zero at t ≤ p + 1 ≤ z + 1 < Lq); else (`*p` ≠ 0, so
+  p < z) block 29: name.addr := p + 1 (its probe reads name[p]), back to the outer loop at block 4, the premise H4. -/
+theorem d27 (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) (g : Int → Int) (z : Int)
+    (hzL : z < (Ln : Int)) (hz0 : BitVec.ofInt 8 (fn (name + z)) = 0) (hroom : z + 2 ≤ (Lq : Int)) (ht0 : 0 ≤ t)
+    (htp : t ≤ p + 1) (hp : 0 ≤ p) (hpz : p ≤ z)
+    (H4 : p < z → TC name q0 Ln Lq fn 4 rv ln t (p + 1) p b15 b31 g) :
+    TC name q0 Ln Lq fn 27 rv ln t m p b15 b31 g := by
+  have hpL : p < (Ln : Int) := by omega
+  unfold TC; refine goC 27 rfl rfl rfl ?_; vrunV FatC_subst
+  refine ite_cases rfl rfl (fun hc => ?_) (fun _ => ?_)
+  · have hb : BitVec.ofInt 8 (fn (name + p)) ≠ 0 := not_dec_true hc
+    have hpz' : p < z := by
+      rcases Int.lt_or_eq_of_le hpz with h | h
+      · exact h
+      · exfalso; rw [h] at hb; exact hb hz0
+    refine goC 29 rfl rfl rfl ?_; vrunV FatC_subst
+    exact jC (H4 hpz') rfl rfl
+  · exact jC (d28 name q0 Ln Lq fn _ _ _ _ _ _ _ g ht0 (by omega)) rfl rfl
+
+/-- The COPY loop at block 19 (for.cond33), by strong induction on z − p: 0 ≤ p ≤ z, 0 ≤ t ≤ p + 1. `*p` ≠ 0 gives p < z,
+  so the escape's lookahead name[p + 1] (block 23) is in the region, and the copy (block 25) stores at t ≤ z < Lq. Its exit
+  (block 21 false: `*p` = 0 or '.') is the premise H27, at the same bounds. -/
+theorem d19 (rv : BitVec 32) (ln : BitVec 64) (m : Int) (b15 : Bool) (z : Int) (hzL : z < (Ln : Int))
+    (hz0 : BitVec.ofInt 8 (fn (name + z)) = 0) (hroom : z + 2 ≤ (Lq : Int))
+    (H27 : ∀ (t p : Int) (b31 : Bool) (g : Int → Int), 0 ≤ t → t ≤ p + 1 → 0 ≤ p → p ≤ z →
+      TC name q0 Ln Lq fn 27 rv ln t m p b15 b31 g) :
+    ∀ (k : Nat) (t p : Int) (b31 : Bool) (g : Int → Int), k = (z - p).toNat → 0 ≤ p → p ≤ z → 0 ≤ t → t ≤ p + 1 →
+      TC name q0 Ln Lq fn 19 rv ln t m p b15 b31 g := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    intro t p b31 g hk hp hpz ht0 htp
+    have hpL : p < (Ln : Int) := by omega
+    unfold TC; refine goC 19 rfl rfl rfl ?_; vrunV FatC_subst
+    refine ite_cases rfl rfl (fun hc => ?_) (fun _ => ?_)
+    · have hb : BitVec.ofInt 8 (fn (name + p)) ≠ 0 := sext8_ne (not_dec_true hc)
+      have hpz' : p < z := by
+        rcases Int.lt_or_eq_of_le hpz with h | h
+        · exact h
+        · exfalso; rw [h] at hb; exact hb hz0
+      -- the copy and the advance, from block 25 with p' (p, or p + 1 after an escape), p' < z
+      have H25 : ∀ (p' : Int) (b31' : Bool), p ≤ p' → p' < z → t ≤ p' + 1 →
+          TC name q0 Ln Lq fn 25 rv ln t m p' b15 b31' g := fun p' b31' h1 h2 h3 => by
+        have hp'L : p' < (Ln : Int) := by omega
+        have htL : t < (Lq : Int) := by omega
+        unfold TC; refine goC 25 rfl rfl rfl ?_; vrunV FatC_subst
+        refine goC 26 rfl rfl rfl ?_; vrunV FatC_subst
+        exact jC (ih _ (by omega) (t + 1) (p' + 1) _ _ rfl (by omega) (by omega) (by omega) (by omega)) rfl rfl
+      refine goC 20 rfl rfl rfl ?_; vrunV FatC_subst
+      refine goC 21 rfl rfl rfl ?_; vrunV FatC_subst
+      refine ite_cases rfl rfl (fun _ => ?_) (fun _ => ?_)
+      · refine goC 22 rfl rfl rfl ?_; vrunV FatC_subst
+        refine ite_cases rfl rfl (fun _ => ?_) (fun _ => ?_)
+        · refine goC 23 rfl rfl rfl ?_; vrunV FatC_subst
+          refine ite_cases rfl rfl (fun hc1 => ?_) (fun _ => ?_)
+          · have hb1 : BitVec.ofInt 8 (fn (name + (p + 1))) ≠ 0 := sext8_ne (not_dec_true hc1)
+            have hp1z : p + 1 < z := by
+              rcases Int.lt_or_eq_of_le (show p + 1 ≤ z by omega) with h | h
+              · exact h
+              · exfalso; rw [h] at hb1; exact hb1 hz0
+            refine goC 24 rfl rfl rfl ?_; vrunV FatC_subst
+            exact jC (H25 (p + 1) _ (by omega) hp1z (by omega)) rfl rfl
+          · exact jC (H25 p _ (Int.le_refl p) hpz' htp) rfl rfl
+        · exact jC (H25 p _ (Int.le_refl p) hpz' htp) rfl rfl
+      · exact jC (H27 t p _ g ht0 htp hp hpz) rfl rfl
+    · refine goC 21 rfl rfl rfl ?_; vrunV FatC_subst
+      exact jC (H27 t p _ g ht0 htp hp hpz) rfl rfl
+
 end
 
 end Brownfield.CS
