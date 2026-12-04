@@ -437,12 +437,15 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
 
     def copy_of(v):   # row 535 C4 (PREDICTIONS-T-STRLCPY): a pointer LOADED from a ptr slot (`q = p`); the slot it came from
         return ld_slot.get(v)
+
+    def cross_move(v):   # row 708 (PREDICTIONS-T-CROSSMOVE): a gep of a ptr slot's loaded pointer (`name = p + 1`); that slot
+        return ld_slot.get(gep_base.get(v))
     moving = []
     for lab, ins in blocks:
         for s_, _ in ins:
             sm_ = re.match(r'store ptr %([\w.]+), ptr %([\w.]+)$', s_)
-            if sm_ and sm_.group(2) in ptr_slots and (self_move(sm_.group(1), sm_.group(2)) or copy_of(sm_.group(1))) \
-                    and sm_.group(2) not in moving:
+            if sm_ and sm_.group(2) in ptr_slots and (self_move(sm_.group(1), sm_.group(2)) or copy_of(sm_.group(1))
+                                                      or cross_move(sm_.group(1))) and sm_.group(2) not in moving:
                 moving.append(sm_.group(2))
     slot_ptrs = set()   # SSA names loaded from a MOVING slot: a gep on one of them is one index from (region, offset), not a GEP of a GEP
     assumed_nonnull = []   # row 531 Add. 1: every null compare T folded (C2), named in the info and the GENERATED header
@@ -478,6 +481,9 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 if sm.group(2) in moving and copy_of(r):
                     copies.append((sm.group(2), copy_of(r)))
                     continue   # row 535 C4: its region is the source slot's, resolved below
+                if sm.group(2) in moving and cross_move(r):
+                    copies.append((sm.group(2), cross_move(r)))
+                    continue   # row 708: a cross move's region is its source slot's, as a copy's is
                 if r not in regions:
                     raise Reject('ptr slot %s holds %s, which is not a region base' % (sm.group(2), r))
                 if pslot_region.setdefault(sm.group(2), r) != r:
@@ -490,7 +496,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         if c_ not in pslot_region:
             raise Reject('ptr slot %s copies %s, whose region is unknown' % (d_, c_))
     promoted_undef = set()
-    probed = []         # row 538: the slots a --movechk probe was emitted for (self-moves only; a copy is never probed)
+    probed = []         # row 538: the slots a --movechk probe was emitted for (self and cross moves; a copy is never probed)
     table = []          # (path, line, col, instr)
 
     def jump(target, st, src=None, env=None):
@@ -751,7 +757,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                         if pslot_region.setdefault(p, pv[1]) != pv[1]:
                             raise Reject('ptr slot %s holds two regions' % p)
                         rest = go(ins, i + 1, env, dict(st, off=dict(st['off'], **{p: pv[2]})), lab)
-                        if not movechk or not self_move(v[1:], p):   # the base store sets 0, in [0, R]: no probe (MC5 at 6bd65f9)
+                        if not movechk or not cross_move(v[1:]):   # a base store sets 0 and a copy keeps an offset: no probe (MC5);
+                            # row 708: a self OR cross move (a gep of a slot's pointer) makes a new offset, so it is probed
                             return rest
                         # row 536 (PREDICTIONS-T-MOVECHK): the stored offset o' must lie in [0, R] (C's one-past-the-end rule). A probe
                         # load at o' - 1 when o' != 0 faults exactly outside it; its value is never read, and the rest runs in both arms.

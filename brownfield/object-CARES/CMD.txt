@@ -6,3 +6,4 @@ extract: python3 -I extract_cares.py .   (writes cares_count.c, cares_size_fixed
 front end: Apple clang version 21.0.0 (clang-2100.4.1.1)
 O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o <f>.O0.ll <f>.c   (PWD = this directory; object-SUDO/CMD.txt's command)
 T: python3 -I ../tools/t_modes.py ../tools/llvm2s1.py <f>.O0.ll > T-<f>.out   (T at the brownfield-layer commit that adds this file; 16 runs each)
+T-cares_encode-xm.out: the same command on cares_encode with T's cross-move rule (row 708 step 2, PREDICTIONS-T-CROSSMOVE XM9; the commit that adds that file): 8 accepted (layer), 8 rejected at the trunc. T-cares_encode.out stays the record of the T before the rule.
