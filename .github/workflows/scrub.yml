@@ -50,6 +50,10 @@ jobs:
       - run: python3 scripts/check_infra_names.py --self-test
       - run: python3 scripts/check_infra_names.py --tree
       - run: python3 scripts/check_infra_names.py --history
+      # The push arm over the FULL history (vir's strong form, as the trailers job): added lines, added paths and
+      # every commit MESSAGE reachable from HEAD. --tree and --history do not read messages; --range does.
+      - name: Every commit message, line and path (--range HEAD)
+        run: python3 scripts/check_infra_names.py --range HEAD
 
   pr-descriptions:
     name: no private-record path or session URL in PR titles/bodies (the forge-side prose)
