@@ -53,7 +53,7 @@ def enc (s : List Nat) : List Nat × Bool := encW (if s = [46] then [] else s)
 def retC (x : List Nat × Bool) : BitVec 32 := if x.2 then BitVec.ofNat 32 x.1.length else BitVec.ofInt 32 (-1)
 
 /-- CX4's control: `\.` encodes as one label holding '.', then the root, 3 bytes (step 3's NeedC). -/
-example : enc [92, 46] = ([1, 46, 0], true) := by decide
+example : enc [92, 46] = ([1, 46, 0], true) := by simp [enc, encW, lab]
 
 /-- Helper 2: a label is no longer than name's bytes from its start. -/
 theorem labR_le (name : Int) (fn : Int → Int) (z m : Int) : (lab (bsR name fn z m)).1.length ≤ (z - m).toNat := by
@@ -102,12 +102,12 @@ theorem v32 (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (ln : BitVec 64) (t m 
 theorem v6 (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) :
     TCV name q0 Ln Lq fn (bv32 (retC (P, false))) (put q0 P fq) 6 rv ln t m p b15 b31 (put q0 P fq) := by
   unfold TCV; refine goC 6 rfl rfl rfl ?_; vrunV FatC_subst
-  exact jC (v32 name q0 Ln Lq fn fq P false _ ln t m p b15 b31 (by decide)) rfl rfl
+  exact jC (v32 name q0 Ln Lq fn fq P false _ ln t m p b15 b31 (by rw [show retC (P, false) = BitVec.ofInt 32 (-1) by simp [retC]]; decide)) rfl rfl
 
 theorem v17 (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) :
     TCV name q0 Ln Lq fn (bv32 (retC (P, false))) (put q0 P fq) 17 rv ln t m p b15 b31 (put q0 P fq) := by
   unfold TCV; refine goC 17 rfl rfl rfl ?_; vrunV FatC_subst
-  exact jC (v32 name q0 Ln Lq fn fq P false _ ln t m p b15 b31 (by decide)) rfl rfl
+  exact jC (v32 name q0 Ln Lq fn fq P false _ ln t m p b15 b31 (by rw [show retC (P, false) = BitVec.ofInt 32 (-1) by simp [retC]]; decide)) rfl rfl
 
 /-- Block 31: the final zero at t (P ++ [0]), retval := t + 1, then block 32. -/
 theorem v31 (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) (h0 : 0 ≤ t)
@@ -115,7 +115,7 @@ theorem v31 (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 
     TCV name q0 Ln Lq fn (bv32 (retC (P ++ [0], true))) (put q0 (P ++ [0]) fq) 31 rv ln t m p b15 b31 (put q0 P fq) := by
   unfold TCV; refine goC 31 rfl rfl rfl ?_; vrunV FatC_subst
   have H := v32 name q0 Ln Lq fn fq (P ++ [0]) true (BitVec.setWidth 32 (BitVec.ofInt 64 (t + 1 - 0))) ln (t + 1) m p
-    b15 b31 (ret_ok (P ++ [0]).length t (by simp; omega))
+    b15 b31 ((ret_ok ((P ++ [0]).length) t (by simp; omega)).trans (show BitVec.ofNat 32 (P ++ [0]).length = retC (P ++ [0], true) by simp [retC]))
   unfold TCV at H
   rw [put_snoc q0 P fq 0 hP] at H
   exact jC H rfl rfl
@@ -170,7 +170,7 @@ theorem o4V (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (z : Int) (hzL : z < (
     have htL : t < (Lq : Int) := by omega
     unfold TCV; refine goC 4 rfl rfl rfl ?_; vrunV FatC_subst
     refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
-    · have hb : BitVec.ofInt 8 (fn (name + m)) ≠ 0 := sext8_ne (not_dec_true hc)
+    · have hb : BitVec.ofInt 8 (fn (name + m)) ≠ 0 := not_dec_true hc
       have hmz' : m < z := by
         rcases Int.lt_or_eq_of_le hmz with h | h
         · exact h
@@ -184,7 +184,7 @@ theorem o4V (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (z : Int) (hzL : z < (
         rw [hE] at hOut hOk
         dsimp only at hOut hOk
         simp only [List.append_nil] at hOut
-        subst Out; subst Ok
+        subst hOut; subst hOk
         exact jC (v6 name q0 Ln Lq fn fq P _ _ _ _ _ _ _) rfl rfl
       · -- a label: block 7 (len := 0, p := name), the count (c8V), the test (v16), the copy (c19V)
         have h46 : byt name fn m ≠ 46 := of_decide_eq_false ((rd_dot _).symm.trans hc5)
@@ -258,10 +258,10 @@ theorem o4V (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (z : Int) (hzL : z < (
               rw [lenbyte hle]
               simpa [encW] using h1.symm
             have hOk' : Ok = true := by simpa [encW] using h2.symm
-            subst Out; subst Ok
+            subst hOut'; subst hOk'
             exact jC (v28 name q0 Ln Lq fn fq _ _ _ t'' m p'' b15' b31'' ht0'' (by omega) hWt) rfl rfl
     · -- *name = 0: m = z by NoZ, the name is done: the final zero (blocks 30, 31)
-      have hz : BitVec.ofInt 8 (fn (name + m)) = 0 := sext8_eq (dec_false hc)
+      have hz : BitVec.ofInt 8 (fn (name + m)) = 0 := dec_false hc
       have hme : m = z := by
         rcases Int.lt_or_eq_of_le hmz with h | h
         · exact absurd hz (hnz m hm h)
@@ -269,7 +269,7 @@ theorem o4V (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (z : Int) (hzL : z < (
       have hE0 : encW (bsR name fn z m) = ([0], true) := by rw [hme, bsR_end]; simp [encW]
       rw [hE0] at hOut hOk
       dsimp only at hOut hOk
-      subst Out; subst Ok
+      subst hOut; subst hOk
       exact jC (v30 name q0 Ln Lq fn fq P _ _ _ _ _ _ _ ht0 htL hP) rfl rfl
 
 /-- Blocks 0–3, D4: name[0] = '.' with name[1] = 0 is the root (name.addr := 1); otherwise the outer loop from 0. Either way
@@ -279,11 +279,11 @@ theorem v0V (z : Int) (hz : 0 ≤ z) (hzL : z < (Ln : Int)) (hz0 : BitVec.ofInt 
     TCV name q0 Ln Lq fn (bv32 (retC (enc (bsR name fn z 0)))) (put q0 (enc (bsR name fn z 0)).1 fq) 0 rv ln 0 0 0
       false false (put q0 [] fq) := by
   have h0L : (0 : Int) < Ln := by omega
-  have Hm : ∀ (m : Int) (ln' : BitVec 64) (b15 b31 : Bool), 0 ≤ m → m ≤ z →
+  have Hm : ∀ (m : Int) (rv' : BitVec 32) (ln' : BitVec 64) (b15 b31 : Bool), 0 ≤ m → m ≤ z →
       encW (bsR name fn z m) = enc (bsR name fn z 0) →
-      TCV name q0 Ln Lq fn (bv32 (retC (enc (bsR name fn z 0)))) (put q0 (enc (bsR name fn z 0)).1 fq) 4 rv ln' 0 m 0
-        b15 b31 (put q0 [] fq) := fun m ln' b15 b31 hm hmz he =>
-    o4V name q0 Ln Lq fn fq (enc (bsR name fn z 0)).1 (enc (bsR name fn z 0)).2 rv z hzL hz0 hnz hz64 hroom _ ln' 0 m 0
+      TCV name q0 Ln Lq fn (bv32 (retC (enc (bsR name fn z 0)))) (put q0 (enc (bsR name fn z 0)).1 fq) 4 rv' ln' 0 m 0
+        b15 b31 (put q0 [] fq) := fun m rv' ln' b15 b31 hm hmz he =>
+    o4V name q0 Ln Lq fn fq (enc (bsR name fn z 0)).1 (enc (bsR name fn z 0)).2 rv' z hzL hz0 hnz hz64 hroom _ ln' 0 m 0
       b15 b31 [] rfl (Int.le_refl 0) hm hmz rfl (by simp [he]) (by simp [he])
   unfold TCV; refine goC 0 rfl rfl rfl ?_; vrunV FatC_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
@@ -309,7 +309,7 @@ theorem v0V (z : Int) (hz : 0 ≤ z) (hzL : z < (Ln : Int)) (hz0 : BitVec.ofInt 
         rw [bsR_succ name fn 1 0 (by omega), h46]; rfl
       refine goC 2 rfl rfl rfl ?_; vrunV FatC_subst
       refine goC 3 rfl rfl rfl ?_; vrunV FatC_subst
-      exact jC (Hm 1 _ false false (by omega) (Int.le_refl 1) (by rw [hs, bsR_end]; simp [enc])) rfl rfl
+      exact jC (Hm 1 _ _ false false (by omega) (Int.le_refl 1) (by rw [hs, bsR_end]; simp [enc])) rfl rfl
     · -- name[1] ≠ 0: z ≥ 2, the name is not "."
       have hb1 : BitVec.ofInt 8 (fn (name + 1)) ≠ 0 := sext8_ne (of_decide_eq_false hc1)
       have hz2 : 2 ≤ z := by
@@ -321,7 +321,7 @@ theorem v0V (z : Int) (hz : 0 ≤ z) (hzL : z < (Ln : Int)) (hz0 : BitVec.ofInt 
         rw [bsR_succ name fn z 0 (by omega), bsR_succ name fn z (0 + 1) (by omega)] at h
         simp at h
       refine goC 3 rfl rfl rfl ?_; vrunV FatC_subst
-      exact jC (Hm 0 _ false false (Int.le_refl 0) hz (by unfold enc; rw [if_neg hne])) rfl rfl
+      exact jC (Hm 0 _ _ false false (Int.le_refl 0) hz (by unfold enc; rw [if_neg hne])) rfl rfl
   · -- name[0] ≠ '.': the name is not "."
     have h46 : byt name fn 0 ≠ 46 := of_decide_eq_false ((rd_dot _).symm.trans hc)
     have hne : bsR name fn z 0 ≠ [46] := by
@@ -333,7 +333,7 @@ theorem v0V (z : Int) (hz : 0 ≤ z) (hzL : z < (Ln : Int)) (hz0 : BitVec.ofInt 
       · rw [← hz', bsR_end] at h
         simp at h
     refine goC 3 rfl rfl rfl ?_; vrunV FatC_subst
-    exact jC (Hm 0 _ false false (Int.le_refl 0) hz (by unfold enc; rw [if_neg hne])) rfl rfl
+    exact jC (Hm 0 _ _ false false (Int.le_refl 0) hz (by unfold enc; rw [if_neg hne])) rfl rfl
 
 end
 
