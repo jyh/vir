@@ -1,0 +1,9 @@
+row 708 step 2 (PREDICTIONS-T-CROSSMOVE): four CROSS-MOVE fixtures over a 16-cell region, compiled 2026-12-04 by the 164th vir head.
+A cross move stores, into a ptr slot, a gep of ANOTHER ptr slot's loaded pointer (c-ares's `name = p + 1`, object-CARES/cares_encode.c).
+front end: Apple clang version 21.0.0 (clang-2100.4.1.1)
+O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o <f>.O0.ll <f>.c   (PWD = this directory; probes/movechk/CMD.txt's command)
+xm_fwd:  p += 3; q = p + 2; p = q + 1; *q + *p   a moving source, and a slot with its own base, a self move and a cross move (c-ares's shape): cells 5 + 6
+xm_out:  q = p + 20; q -= 19; *q                 a fixed source; UB in C (the cross move alone leaves [0, 16]); under movechk it must fault at its probe (19)
+xm_edge: q = p + 16; q -= 1; *q                  defined in C (one past the end, then back): cell 15, the boundary control
+xm_two:  q = p; q = r + 1; *q                    a copy from region p, then a cross move from region r: T must REFUSE (two regions)
+On T at fc2918c (before the rule) every fixture is REJECTED at its first cross move: `ptr slot … holds …, which is not a region base`.
