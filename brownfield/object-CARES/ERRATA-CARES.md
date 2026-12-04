@@ -34,3 +34,25 @@ p2's L2 claims should be about p2's own code. Recommendation: extract **cares_en
 as a fourth object, with its own T term; then p2's safety needs no bound on a label, and p1's writer (this file's `int`) needs
 z < 2^31 − 1 or is refuted at `\.` regardless. Item 5 at L2 is then stated on the domain the census could not reach: labels under
 2^31 − 1 bytes.
+
+## E1a (166th vir head, 2026-12-04, row 709 step 5): E1's WRITER boundary is off by one, and it is a COUNT, not bytes
+- **The sentence (E1, "Where they differ", left in place):** "on a label of 2^31 − 1 bytes or more, 1.11.0's `len++` overflows a
+  signed int". **FALSE as written** in two ways:
+  - **at exactly 2^31 − 1:** `len` starts at 0 and the count loop runs `len++` once per counted byte, so a label counting
+    2^31 − 1 leaves len = INT_MAX with no overflow; the first overflow is at a label counting **2^31** (T: `chk addNsw .w32`
+    at len = 2^31 − 1). PROVED by the green of row 709 step 5 (bf-380): `Brownfield.CP.cares_p1_value` holds on
+    `labsLt (2^31)`, every reached label counting UNDER 2^31; the bound is read at block 14's fit and block 16's signed test
+    only. tools/cares_labs_check.py shows the clause EXACT at scaled bounds (the model's overflow is at count = B).
+  - **bytes against a count:** the count applies escapes (a `\x` pair counts one), so a label of 2^31 or more BYTES whose escapes
+    bring its count under 2^31 does not overflow. The domain is stated on the count (`lab`'s length).
+- **What stays true:** E1's "labels under 2^31 − 1 bytes" (this file :10, :25, :27, :35–36; RESULTS-CARES-NATIVE:30;
+  cares_native.py:5) is a SUFFICIENT domain, inside the exact one, so those sentences are not wrong; the exact domain is the
+  count under 2^31 over the labels the scan reaches (`labsLt`, GreenCaresP1V2).
+- **The COUNT's sentence (E1 :16, "on a name of 2^31 − 1 bytes or more the count itself overflows") is a different claim and is
+  NOT proved here.** A READING of cares_count.c (len = 1, one `len++` per counted byte, one more unless the name ends in '.')
+  says the count overflows from 2^31 − 1 counted bytes, or from 2^31 − 2 when the final `len++` runs, and not on a name whose
+  escapes bring its count below that: also a count, not bytes. Owed to row 709 step 6 (p1's count's value), where it is checked.
+- **Census of the false sentence's copies** (desk ADZ; the tree by `git grep -F`, the seat by `git grep -F`, the canonical bus
+  flattened by whitespace, each with a positive control on "labels under 2^31 − 1" that found 3 on the bus): the writer sentence
+  occurs in this file (:13), in PREDICTIONS-CARES-ITEM5 (IT4, which quotes it to predict this addendum) and in the seat's
+  STATUS row 709 (which quotes IT4); 0 copies on the bus; nowhere else.
