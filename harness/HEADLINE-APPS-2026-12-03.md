@@ -129,3 +129,23 @@ the closed list of 70 rows: GROUNDED 25, UNGROUNDED 45, **OPEN 0**.
   can look closed while its type quantifies. Some roots are closed or premise-free facts about concrete programs (no binder, or a
   frame/store binder only); one closed probe application each would ground their chains, as row 680's W6 did. The others are
   generic lemmas that need a concrete instance. STATUS row 684 takes them as witness rows.
+
+**ADDENDUM 3 (STATUS row 684): closed witnesses for the 8 roots, at 9994023.** Each root of ADDENDUM 2 now has a CLOSED
+probe application in its layer's probes/ (`L1Wit3`, `L2Wit3`, `L5Wit3`, `L5Wit4`), and each probe file has a red twin in
+mutants/. The probes were committed with their prediction before any in-tree build (4f0cb83), and the 8 in-tree logs
+match that prediction on every field (9994023).
+- The 8 roots, their `wit cl` column at 9994023: `L1.den_iff_steps` 2, `L2.M5_typed` 1, `L2.M5_meaning` 2, `L2.M5_triple` 1, `L5.correct₅` 2, `L5.safety₅` 1, `L5.ce_step` 2, `L5.R5_frame₅` 1. Each is GROUNDED.
+- **The 26 headlines: GROUNDED 26, UNGROUNDED 0, OPEN 0** (at ce5eee3:
+  GROUNDED 18, UNGROUNDED 8). Newly GROUNDED: `L1.adequacy`, `L1.safety₁`, `L2.conservative_den`, `L2.conservative_steps`, `L2.conservative_typing`, `L5.ce_bwd`, `L5.ce_fwd`, `L5.frame₅`.
+- The 44 chain rows: GROUNDED 42, UNGROUNDED 2 (`L3.det_letRet`, `L3.letRet_rule`), OPEN
+  0.
+  - READ, not a tool verdict: those two are applied by `L3.R4`, which is GROUNDED, through the `pl` macro
+    (l3/VIRL3/RouterTriple.lean:61 writes `letRet_rule`; `letRet_rule`'s proof applies `det_letRet`; R4's proof invokes `pl`
+    three times, :75–77). A macro's use never writes the name at the use site. The one text use, inside the macro, is
+    attributed to `letRet_rule` itself, the nearest declaration above it (`macro` is not in the tool's declaration
+    pattern, harness/headline_apps.py:106–107). That is its declared limit ("a use that never writes the name … is not
+    seen").
+- What a witness shows: every premise of the root's application is proved, and the conclusion is read at a concrete program
+  (K5; M5 at two stores and at its run; the stored block and the empty input; M1's first step; F5's run beside a second
+  region). A witness grounds the chains above its root; it says nothing about statements the chains do not reach.
+
