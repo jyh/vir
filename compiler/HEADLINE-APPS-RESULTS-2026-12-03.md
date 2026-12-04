@@ -183,3 +183,19 @@ first (9fbdc2f); both logs match (8b61ff2).
 - LIMIT: one value pair per width; the other widths the premise admits (1-7, 9-15, 17-31, 33-63) are not read.
 - READ (the author's, against ADDENDA 1 and 2's LIMITS lines; it replaces ADDENDUM 9's READ): ADDENDA 3, 4, 6, 7, 9 and
   10 lift every limit those two named. Each new witness's own limits are in its addendum.
+
+**ADDENDUM 11 (STATUS row 697): `k7.five_exits`' five exits RUN on the machine at both rigs, at 0b06263.** It lifts ADDENDUM 9's
+limit (the step count chosen, never displayed; no machine run computed). k7/probes/RouterWit6.lean runs each of A.4's five
+inputs at each of the two rigs for its step count, measured first by evaluation and read into the file by script: truncated
+70, bad magic 601, ACL 601, no tokens 601, emit 661, the same at both rigs. For each run the kernel decides one
+TRUE equation over the five fields the conclusion reads (not stopped, `rip` at the return address, `rsp` one slot above the
+frame, STATUS DONE, the CODE word); the conclusion, `five_exits`' own with the step count displayed, follows by small steps.
+Its red (k7/attempts/RouterWit6Red.lean) claims the CODE word 1 for emit at the first rig, where the computed run holds 0: one
+error, at the small decision. A first red, a FALSE decision over the 660-step run itself, aborted its scratch build (stack
+overflow, no axiom lines), so the false part was moved to a small decision; that red never reached the tree. Predicted first
+(e98481d); both logs match, built on the second heavy slot (0b06263).
+- Witness-line counts that moved (3): `k5.loader_ok` (14 → 16), `k7.five_exits` (3 → 5), `k7.router_triple_x86_proved_p` (6 → 7) (all from RouterWit5's body, copied whole; the runs apply no listed root).
+- Log confirmation: this list's closed probe applications 80 → 82, all log-confirmed at 0b06263. At the prediction
+  commit e98481d the tool read `k7.five_exits` with 5 closed applications, 3 logged: a negative control on the new blob.
+- No verdict moved: all 144 rows GROUNDED 134, UNGROUNDED 10, OPEN 0, as at bd610cd.
+- LIMIT: A.4's five inputs at two rigs; the counts are this program's at these layouts; the run is decided, not traced.
