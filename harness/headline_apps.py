@@ -40,11 +40,15 @@ LIMITS (printed beside the table):
     (a word match; a macro invoked inside a macro is followed). `macro_rules`, `syntax`, `elab` and `notation` bodies are
     not followed, and an ordinary identifier spelled like a token reads as an invocation.
   - GROUND: a probe application grounds only from a CLOSED declaration (no binder before its type but `(k : Nat)` index
-    groups); the closedness is read from text, and the build log, not this tool, says the probe elaborated without `sorry`.
+    groups); the closedness is read from text. Since row 693 the BUILD LOG is read too: the application grounds only if the
+    probe's code writes no `sorry` and a committed log of that exact blob (logged-build.sh's header file= and file_sha256=)
+    reads `saltbuild EXIT=0` and prints no sorryAx; otherwise it, and any chain reaching it, is GROUNDED-UNLOGGED, reported
+    apart. A log written by another wrapper (no such header) is not read.
     An application inside a probe theorem with premises goes to OPEN. A file that declares its own same-named copy is SKIPPED and
     listed with its count of qualified mentions (which could be of the original); a same-named binder, or a qualified mention
     of another namespace's declaration in a file that declares no copy, is still read as the list's.
 """
+import hashlib
 import io
 import os
 import re
@@ -216,6 +220,31 @@ def measure(repo, sha, rows):
         if f not in cache:
             cache[f] = git(repo, 'show', f'{sha}:{f}')
         return cache[f]
+    loggrep = {}
+
+    def logged(f):
+        """row 693: True if probe f's code writes no `sorry` and a COMMITTED build log of THIS blob of f (logged-build.sh's
+        header line: file=<path in its project> file_sha256=<sha256/16>) reads `saltbuild EXIT=0` and prints no sorryAx. The
+        logs are found by `git grep -F` of that header fragment at the sha, then read whole; only the header line counts."""
+        if re.search(r'(?<!' + IDC + r')sorry(?!' + IDC + r')', strip_comments(blob(f))):
+            return False
+        p, rel = f.split('/', 1)
+        h = hashlib.sha256(blob(f).encode('utf-8')).hexdigest()[:16]
+        key = (p, rel, h)
+        if key not in loggrep:
+            r = subprocess.run(['git', '-C', repo, 'grep', '-l', '-F', f'file={rel} file_sha256={h}', sha, '--', f'{p}/logs/'],
+                               capture_output=True)
+            ok = False
+            for ln in r.stdout.decode('utf-8', 'replace').splitlines():
+                t = git(repo, 'show', f'{sha}:{ln.split(":", 1)[1]}')
+                if not re.search(r'(?:^|\s)file=' + re.escape(rel) + r' file_sha256=' + h + r'(?:\s|$)', t.split('\n', 1)[0]):
+                    continue
+                ex = re.findall(r'(?m)^saltbuild EXIT=(\d+)', t)
+                if ex[-1:] == ['0'] and not any('sorryAx' in a for a in t.split('\n') if 'depends on axioms' in a):
+                    ok = True
+                    break
+            loggrep[key] = ok
+        return loggrep[key]
     musers = {}
 
     def macro_users(tok, search, seen=frozenset()):
@@ -240,7 +269,7 @@ def measure(repo, sha, rows):
                         out += macro_users(e[7:-1], search, seen | {tok})
                         continue
                     j = next((j for j in range(k - 1, -1, -1) if DECL.match(raw[j])), None)
-                    out.append((e, j is not None and closed_decl(raw, j), kind(f)))
+                    out.append((e, j is not None and closed_decl(raw, j), kind(f), f))
             musers[key] = out
         return musers[key]
     res = {}
@@ -249,7 +278,7 @@ def measure(repo, sha, rows):
         if not (0 < dline <= len(lines)) or not re.search(r'\b(theorem|lemma)\s+(?:' + IDC + r'+\.)*' + re.escape(name)
                                                            + r'(?!' + IDC + r')', lines[dline - 1]):
             raise ValueError(f'UNREADABLE: {layer} {name}: {dpath}:{dline} is not its declaration at {sha}')
-        acc = {'lib': [0, 0], 'wit': [0, 0], 'red': [0, 0], 'by': set(), 'copies': [], 'wclosed': 0}
+        acc = {'lib': [0, 0], 'wit': [0, 0], 'red': [0, 0], 'by': set(), 'copies': [], 'wclosed': 0, 'wlogged': 0}
         for f in files:
             if f.split('/', 1)[0] not in search or '/.lake/' in f or f.startswith('.lake'):
                 continue
@@ -260,12 +289,13 @@ def measure(repo, sha, rows):
             hits = []
             m1, m2 = count_file(blob(f), name, dline if f == dpath else None, hits)
             for e0, closed0 in hits:
-                users = macro_users(e0[7:-1], search) if e0.startswith('<macro:') else [(e0, closed0, kind(f))]
-                for e, closed, kd in users:
+                users = macro_users(e0[7:-1], search) if e0.startswith('<macro:') else [(e0, closed0, kind(f), f)]
+                for e, closed, kd, uf in users:
                     if kd == 'lib':
                         acc['by'].add(e)
                     elif kd == 'wit' and closed:
                         acc['wclosed'] += 1
+                        acc['wlogged'] += 1 if logged(uf) else 0
                     elif kd == 'wit':
                         acc['by'].add('<probe>' + e)   # inside a probe theorem with premises: a chain through an unlisted one
             acc[kind(f)][0] += m1
@@ -280,7 +310,7 @@ def ground(rows, res):
     this list cannot decide it. UNGROUNDED: every library application sits in a list theorem that is itself not grounded,
     or there is none: no chain of applications reaches a closed instance."""
     names = {n for _, n, *_ in rows}
-    st = {(l, n): 'GROUNDED' if res[(l, n)]['wclosed'] or '<example>' in res[(l, n)]['by'] else 'UNGROUNDED'
+    st = {(l, n): 'GROUNDED' if res[(l, n)].get('wlogged', 0) or '<example>' in res[(l, n)]['by'] else 'UNGROUNDED'
           for l, n, *_ in rows}
     byname = {}
     for (l, n) in st:
@@ -295,6 +325,12 @@ def ground(rows, res):
                     st[(l, n)] = state
                     changed = True
     fix('GROUNDED', lambda e: e in names and any(st[k] == 'GROUNDED' for k in byname[e]))
+    # row 693: a closed probe application with no clean committed log of its exact blob grounds only as GROUNDED-UNLOGGED,
+    # and so does a chain that reaches one; never as GROUNDED
+    for l, n, *_ in rows:
+        if st[(l, n)] == 'UNGROUNDED' and res[(l, n)]['wclosed']:
+            st[(l, n)] = 'GROUNDED-UNLOGGED'
+    fix('GROUNDED-UNLOGGED', lambda e: e in names and any(st[k] in ('GROUNDED', 'GROUNDED-UNLOGGED') for k in byname[e]))
     # what is left is not grounded by the list; a chain that leaves the list (or passes through an OPEN one) is undecided
     fix('OPEN', lambda e: e not in names or any(st[k] == 'OPEN' for k in byname[e]))
     return st
@@ -315,7 +351,10 @@ def report(sha, rows, res):
     print(f'VERDICT: named only in library comments or docstrings: {len(comment_only)} {comment_only}')
     ung = [f'{l}.{n}' for l, n, *_ in rows if gr[(l, n)] == 'UNGROUNDED']
     opn = [f'{l}.{n}' for l, n, *_ in rows if gr[(l, n)] == 'OPEN']
+    unl = [f'{l}.{n}' for l, n, *_ in rows if gr[(l, n)] == 'GROUNDED-UNLOGGED']
     print(f'VERDICT: UNGROUNDED (no chain of applications, through this list, reaches a probe or an example): {len(ung)} {ung}')
+    print(f'VERDICT: GROUNDED-UNLOGGED (a closed probe application, or a chain to one, but no committed log of that probe blob '
+          f'reads EXIT=0 without sorryAx, or its code writes sorry): {len(unl)} {unl}')
     print(f'VERDICT: OPEN (a chain leaves this list, so the list cannot decide it): {len(opn)} {opn}')
     cps = {f'{l}.{n}': res[(l, n)]['copies'] for l, n, *_ in rows if res[(l, n)]['copies']}
     print(f'SKIPPED (a file that declares its own same-named copy; its unqualified mentions are of the copy; a qualified '
@@ -389,10 +428,33 @@ def selftest():
                             'macro "usem" : tactic => `(tactic| exact mrule)\n'    # 2  the macro (its token is a string)
                             'theorem viam : True := by usem\n'),                   # 3  invokes the macro: applies mrule
         'lx/probes/W3.lean': 'example : True := viam\n',                         # grounds viam (row 690)
+        'lx/VIRLX/E.lean': ('theorem sx : True := trivial\n'          # 1  its probe's only log prints sorryAx (row 693)
+                            'theorem ux : True := trivial\n'          # 2  its probe has no log
+                            'theorem tx : True := trivial\n'          # 3  its probe's log is of another blob (stale)
+                            'theorem vx : True := trivial\n'),        # 4  its probe writes `sorry` (log clean)
+        'lx/probes/S1.lean': 'example : True := sx\n',
+        'lx/probes/S2.lean': 'example : True := ux\n',
+        'lx/probes/S3.lean': 'example : True := tx\n',
+        'lx/probes/S4.lean': 'theorem w4 : True := by sorry\nexample : True := vx\n',
     }
+    os.makedirs(f'{d}/lx/logs')
     for p, s in files.items():
         with open(f'{d}/{p}', 'w', encoding='utf-8') as f:
             f.write(s)
+    # row 693: build logs, in logged-build.sh's header form, for the probes that must ground (a clean log of the exact blob),
+    # and for S1 (sorryAx), S3 (a stale file_sha256) and S4 (clean, but its code writes sorry); S2 has none
+    h16 = lambda p: hashlib.sha256(files[p].encode('utf-8')).hexdigest()[:16]
+    logs = {'w': ('probes/W.lean', h16('lx/probes/W.lean'), '[propext]'),
+            'w2': ('probes/W2.lean', h16('lx/probes/W2.lean'), '[propext]'),
+            'idx': ('probes/Idx.lean', h16('lx/probes/Idx.lean'), '[propext]'),
+            'w3': ('probes/W3.lean', h16('lx/probes/W3.lean'), '[propext]'),
+            's1': ('probes/S1.lean', h16('lx/probes/S1.lean'), '[propext, sorryAx]'),
+            's3': ('probes/S3.lean', '0000000000000000', '[propext]'),
+            's4': ('probes/S4.lean', h16('lx/probes/S4.lean'), '[propext]')}
+    for k, (rel, h, ax) in logs.items():
+        with open(f'{d}/lx/logs/{k}.log', 'w', encoding='utf-8') as f:
+            f.write(f'logged-build: mode=audit project=lx root=x file={rel} file_sha256={h} imports=X\n'
+                    f"'X.w' depends on axioms: {ax}\nsaltbuild EXIT=0\n")
     git(d, 'init', '-q'); git(d, 'add', '.')
     git(d, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'fixture')
     rows = [('LX', 'foo', 'lx/VIRLX/A.lean', 1, ['lx']), ('LX', 'zap', 'lx/VIRLX/A.lean', 2, ['lx']),
@@ -456,6 +518,17 @@ def selftest():
     arms.append(('A21 a theorem applied only inside a `macro "tok"` body is applied by each declaration that invokes tok: '
                  'mrule is GROUNDED through viam, which a probe applies', ground(mac, measure(d, 'HEAD', mac))[('LX', 'mrule')]
                  == 'GROUNDED'))
+    logrows = [('LX', n, 'lx/VIRLX/E.lean', k, ['lx']) for k, n in enumerate(['sx', 'ux', 'tx', 'vx'], start=1)]   # row 693
+    lg = ground(logrows, measure(d, 'HEAD', logrows))
+    arms += [
+        ('A22 a closed probe application whose only build log prints sorryAx is GROUNDED-UNLOGGED, never GROUNDED',
+         lg[('LX', 'sx')] == 'GROUNDED-UNLOGGED'),
+        ('A23 a closed probe application with no build log of its file is GROUNDED-UNLOGGED', lg[('LX', 'ux')] == 'GROUNDED-UNLOGGED'),
+        ('A24 a log of ANOTHER blob of the probe (a stale file_sha256) does not ground it: GROUNDED-UNLOGGED',
+         lg[('LX', 'tx')] == 'GROUNDED-UNLOGGED'),
+        ('A25 a probe whose code writes `sorry` does not ground, even with a clean log: GROUNDED-UNLOGGED',
+         lg[('LX', 'vx')] == 'GROUNDED-UNLOGGED'),
+    ]
     fails = 0
     for label, ok in arms:
         print(('   PASS ' if ok else '   FAIL ') + label)
@@ -480,6 +553,8 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
                "    fix('OPEN', lambda e: e not in names)\n"),
     'noprefix': ("r'\\b(theorem|lemma)\\s+(?:' + IDC + r'+\\.)*' + re.escape(name)", "r'\\b(theorem|lemma)\\s+' + re.escape(name)"),
     'nomacro': ("        mm = MACRO.match(raw[j])\n", "        mm = None\n"),
+    'nologcheck': ("        return loggrep[key]\n", "        return True\n"),
+    'nosorry': ("        if re.search(r'(?<!' + IDC + r')sorry(?!' + IDC + r')', strip_comments(blob(f))):\n", "        if False:\n"),
 }
 
 
