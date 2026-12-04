@@ -48,3 +48,9 @@ at the first build, with the sources' tactic text, on the three axioms.
 A TypingB derivation for the cap-var term: one instance file, TypedAv, in TypedUv's shape. It has one cap, two `ofInt` binds and a
 `bits 64` result. adler has no store, so crc32's store-free checker should ACCEPT the term, where it refused D6's and strlcpy's.
 Pinned first (PREDICTIONS-ADLER-TYPED).
+
+## ADDENDUM (2026-12-04, 168th vir head): a false parenthesis in AV6
+AV6's "(the command opens at :256 with `set_option … in`)" is false: in attempts/AdlerCvMutA.lean the `set_option` line is :255,
+and :256 is the docstring's first line. The measured site (:256:0) and the verdict stand. The rule (bf-273, bf-277, bf-287): the
+declaration-level "Not a definitional equality" sits on the docstring's first line after `set_option … in`. Found by row 705's
+PREDICTIONS-SUDO-P1-CV Addendum 1.

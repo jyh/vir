@@ -30,3 +30,9 @@ Scored by the 131st vir head on local branch `brownfield-layer`. The order:
   mutant config reads DIFFERS. The engine gained two source shapes that D6 has and strlcpy did not: a wrapped `open` line, and `/-!`
   headers (dropped with the items they head).
 - **Both reds landed as pinned.** Row 585's SC5 miss (one error pinned, two measured) became the rule this pin applied.
+
+## ADDENDUM (2026-12-04, 168th head): a false parenthesis in DC5
+DC5's "(the declaration's command opens at :206 with `set_option … in`)" is false: in attempts/UnescD6CvMutA.lean the
+`set_option` line is :205, and :206 is the docstring's first line. The measured sites (:206:0 and :209:488) and the verdict stand.
+The rule, read from bf-273 and bf-277: the declaration-level "Not a definitional equality" sits on the docstring's first line after
+`set_option … in`. Found when PREDICTIONS-SUDO-P1-CV PV5 copied the wrong line from this sentence (its Addendum 1).

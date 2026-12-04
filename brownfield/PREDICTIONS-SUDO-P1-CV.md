@@ -75,3 +75,15 @@ Stages 1–4 (D6's template: TYPED, STATICS, SRC, X86) and the item-5 corollary 
 - a red whose site is not the one pinned;
 - any of the four existing wrappers' `--check` reading less than all identical after the engine change;
 - this file edited after the Lean file exists.
+
+## ADDENDUM 1 (2026-12-04, 168th head, written after the Lean file was committed and BEFORE bf-402 ran; the table above is not edited)
+- **PV5's first site is mis-derived.** I pinned "Not a definitional equality" at :275:0, the `set_option maxRecDepth 200000 in`
+  line, from RESULTS-SUDO-D6-CV DC5's parenthesis ("the declaration's command opens at :206 with `set_option … in`"). That
+  parenthesis is false: in attempts/UnescD6CvMutA.lean the `set_option` line is :205 and :206 is the DOCSTRING. bf-277 shows the
+  same rule (StaticsUvMutL: `set_option` :51, the error at :52, the docstring). So the measured rule is: the declaration-level
+  error sits on the docstring's first line, after `set_option … in`.
+- **Re-derived site: :276:0** (GreenUnescD6P1CvV's `set_option` is :275, its docstring opens at :276). The `rfl` term's site,
+  :279:431, and PV6's :292:64 are unchanged.
+- **How PV5 is scored:** against the table as pinned (:275:0), which this addendum predicts MISSES by one line, and separately
+  against this addendum's :276:0. The error COUNT (two, both on eUp'_eq; 0 in the value theorem) is unchanged.
+- The two copies of the false parenthesis (RESULTS-SUDO-D6-CV DC5, RESULTS-ADLER-CV AV6) are annotated in the same commit.
