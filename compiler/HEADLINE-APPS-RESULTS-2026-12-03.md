@@ -44,3 +44,20 @@ mutant `noprefix` (the old check) reds A20 alone. Selftest 20 arms, 0 failed; mu
 ## LIMITS
 - WORD and PIN are readings of the RESULTS text, each with its sentence above; every other row is derived.
 - The tool's own limits apply (text, not elaborated terms; a use that never writes the name is not seen).
+
+**ADDENDUM 1 (STATUS row 686): closed witnesses for 13 of the 20 roots, at a597efa.** Each witness file was
+committed with its prediction before any in-tree build, and every in-tree log matches its prediction on every field.
+- Witnessed (13): `k5.deflate_refines_noovf`, `k7.deflate_driver`, `k7.five_exits`, `k7.router_refines`, `s3.zx_add`, `s3.zx_and`, `s3.zx_mul`, `s3.zx_neg`, `s3.zx_not`, `s3.zx_or`, `s3.zx_rep`, `s3.zx_sub`, `s3.zx_xor`.
+- **The 55 RESULTS-named rows: GROUNDED 52, UNGROUNDED 3, OPEN 0** (at 9675539:
+  47 / 8 / 0). UNGROUNDED: `k7.pletOp_rule`, `k7.pletRet_rule`, `k7.ppre_pure`.
+  - READ, not a tool verdict: those three are applied by `k7.dF_ptriple`, which is GROUNDED, through the `pld` and `ppl` macros
+    (k7/K7/RouterEntry.lean:81 and :83 write them; `dF_ptriple`'s proof invokes the macros, :107–108). A macro's use never
+    writes the name at the use site; that is the tool's declared limit.
+- All 144 rows: GROUNDED 126, UNGROUNDED 18, OPEN 0.
+- Roots left (7): `k7.deflate_x86`, `k7.deflate_x86_N`, `k7.router_served_x86`, `s3.driver_x86` (E-C2, vacuous as stated), and
+  `compiler.compile_converse`, `compiler.s1_converse`, `compiler.s2_refines_noovf`.
+- LIMITS of the witnesses: `deflate_driver` and `deflate_refines_noovf` are read at k = 0 at the empty stored block (their
+  premises are the point; `deflate_refines_noovf`'s conclusion stays a statement over runs); `router_refines` is applied at
+  row 680's zero world with its four premises proved, its conclusion not read at a run; `five_exits` is applied at row 680's
+  checked rig; the ModRep lemmas are read at two widths.
+
