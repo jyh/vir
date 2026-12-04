@@ -134,7 +134,222 @@ def gen_p1():
     return head + '\n' + body + '\n\nend Brownfield.CP\n'
 
 
-OUTPUTS = [('Brownfield/GreenCaresP1.lean', gen_p1)]
+def span(L, first, last):
+    """The lines from the one starting with `first` through the first line after it equal to `last` (both unique)."""
+    idx = [i for i, ln in enumerate(L) if ln.startswith(first)]
+    if len(idx) != 1:
+        raise Refuse('span %r found %d times' % (first, len(idx)))
+    i = idx[0]
+    js = [j for j in range(i + 1, len(L)) if L[j] == last]
+    if not js:
+        raise Refuse('span %r: no %r after it' % (first, last))
+    return '\n'.join(L[i:js[0] + 1])
+
+
+def no64(text, what):
+    for tok in ('BitVec 64', 'ofNat 64', '2 ^ 64', 'hz64', 'hC64', '18446744073709551616', 'labR_le'):
+        if tok in text:
+            raise Refuse('%s: %r survives the port' % (what, tok))
+    return text
+
+
+# ---- GreenCaresP1V1: CV1's two inner loops (c8V, c19V) on p1's term --------------------------------------------------------
+
+ADD1 = '''/-- Helper (NEW, IT3): block 14's `len++`, p1's `chk addNsw .w32`, at a count c with c + 1 < 2^31: no overflow, and the
+  count goes up by one. (p2's `bin add .w64` needed no premise.) -/
+theorem add1_32 {c : Nat} (h : c + 1 < 2147483648) :
+    (MOp.chk .addNsw .w32).apply [.bits .w32 (BitVec.ofNat 32 c), .bits .w32 (BitVec.ofNat Width.w32.n 1)]
+      = some (.bits .w32 (BitVec.ofNat 32 (c + 1))) := by
+  have h1 : (BitVec.ofNat 32 c).toInt = (c : Int) := by
+    rw [← BitVec.ofInt_natCast]; exact toInt32 (by omega) (by omega)
+  have h2 : (BitVec.ofNat Width.w32.n 1).toInt = 1 := by decide
+  have hf : VIRL2.fitsS 32 ((BitVec.ofNat 32 c).toInt + (BitVec.ofNat Width.w32.n 1).toInt) = true := by
+    rw [h1, h2]; simp only [VIRL2.fitsS, decide_eq_true_eq]; omega
+  show (if VIRL2.fitsS 32 ((BitVec.ofNat 32 c).toInt + (BitVec.ofNat Width.w32.n 1).toInt) = true
+      then some (BitVec.ofNat 32 c + BitVec.ofNat Width.w32.n 1) else none).bind (fun r => some (Const.bits .w32 r)) = _
+  rw [if_pos hf]
+  show some (Const.bits .w32 (BitVec.ofNat 32 c + BitVec.ofNat 32 1)) = some (Const.bits .w32 (BitVec.ofNat 32 (c + 1)))
+  rw [BitVec.ofNat_add]'''
+
+H14_OLD = '''        unfold TCV; refine goC 14 rfl rfl rfl ?_; vrunV FatC_subst
+        refine goC 15 rfl rfl rfl ?_; vrunV FatC_subst
+        exact jC (ih _ (by omega) _ (c + 1) (p' + 1) _ rfl (by omega) (by omega) (by omega)
+          (by rw [hln, BitVec.ofNat_add]; rfl) hC' hR') rfl rfl'''
+
+H14_NEW = '''        unfold TCV; refine goC 14 rfl rfl rfl ?_; vrunV FatC_subst
+        -- p1: block 14's `len++` is `chk addNsw .w32`; c + 1 ≤ C < 2^31, so it does not overflow (add1_32)
+        refine mopR (vs := [.const (.bits .w32 ln), .const (.bits .w32 (BitVec.ofNat Width.w32.n 1))])
+          (c := .bits .w32 (BitVec.ofNat 32 (c + 1))) rfl
+          (by rw [constsOf_two, Option.bind_some, hln]; exact add1_32 (by have h31 : C < 2147483648 := hC31; omega)) ?_
+        vrunV FatC_subst
+        refine goC 15 rfl rfl rfl ?_; vrunV FatC_subst
+        exact jC (ih _ (by omega) _ (c + 1) (p' + 1) _ rfl (by omega) (by omega) (by omega)
+          rfl hC' hR') rfl rfl'''
+
+
+def gen_v1():
+    V1 = lines_of('Brownfield/GreenCaresV1.lean')
+    opens = '\n'.join(ln for ln in V1 if ln.startswith('open '))
+    sec = span(V1, 'section', 'end')
+    sec = rep(sec, 'with len = ofNat 64 c:', 'with len = ofNat 32 c:', 1, 'c8V docstring')
+    sec = rep(sec, '(hnz : NoZ name fn z) (C : Nat) (Rst : List Nat)',
+              '(hnz : NoZ name fn z) (C : Nat) (Rst : List Nat)\n    (hC31 : C < 2 ^ 31)', 1, 'c8V hC31')
+    sec = rep(sec, 'hU 16 rv (BitVec.ofNat 64 C)', 'hU 16 rv (BitVec.ofNat 32 C)', 1, 'c8V H16')
+    sec = rep(sec, '∀ (k : Nat) (ln : BitVec 64) (c : Nat)', '∀ (k : Nat) (ln : BitVec 32) (c : Nat)', 1, 'c8V ln')
+    sec = rep(sec, 'ln = BitVec.ofNat 64 c →', 'ln = BitVec.ofNat 32 c →', 1, 'c8V hln')
+    sec = rep(sec, H14_OLD, H14_NEW, 1, 'c8V block 14')
+    sec = rep(sec, 'theorem c19V (rv : BitVec 32) (ln : BitVec 64)', 'theorem c19V (rv : BitVec 32) (ln : BitVec 32)', 1, 'c19V ln')
+    body = renamed(no64(sec, 'GreenCaresP1V1'), 'GreenCaresP1V1')
+    head = '\n'.join([
+        '/-',
+        '  ' + MARK + ' (STATUS-vir row 709 step 5, PREDICTIONS-CARES-ITEM5); do not edit, regenerate.',
+        '  p1\'s writer\'s two INNER loops with their values: GreenCaresV1\'s section (c8V, c19V), carried with len\'s width 32;',
+        '  c8V gains C < 2^31 and steps block 14\'s `chk addNsw .w32` by add1_32 (the one new lemma here).',
+        '-/',
+        'import Brownfield.GreenCaresP1',
+        '',
+        'namespace Brownfield.CP',
+        opens,
+        'open Brownfield.CS (lab lab_keep lab_dot lab_esc rd_dot)',
+        '',
+        ADD1,
+        '',
+    ])
+    return head + '\n' + body + '\n\nend Brownfield.CP\n\n#print axioms Brownfield.CP.c8V\n#print axioms Brownfield.CP.c19V\n'
+
+
+# ---- GreenCaresP1V2: CV2's outer loop, exits, start and the claim on p1's term ----------------------------------------------
+
+NEW_V2 = '''/-! ## p1's two other len sites (NEW, IT3; GreenCaresV2's rd63/lenbyte are their 64-bit twins) and the domain -/
+
+/-- Helper (NEW): block 16's `len > 63`, p1's SIGNED compare at 32 bits, read back for a count under 2^31. -/
+theorem rd63 {C : Nat} (hC : C < 2 ^ 31) : Cmp.slt.ap (63#32) (BitVec.ofNat 32 C) = decide (63 < C) := by
+  have hC' : C < 2147483648 := hC
+  have h1 : (BitVec.ofNat 32 C).toInt = (C : Int) := by
+    rw [← BitVec.ofInt_natCast]; exact toInt32 (by omega) (by omega)
+  have h2 : (63#32 : BitVec 32).toInt = 63 := by decide
+  show BitVec.slt _ _ = _
+  rw [Bool.eq_iff_iff, BitVec.slt_iff_toInt_lt, h1, h2, decide_eq_true_iff]
+  constructor <;> intro h <;> omega
+
+/-- Helper (NEW): block 18's length byte, `(unsigned char)len` from p1's 32 bits, for a count of at most 63. -/
+theorem lenbyte {C : Nat} (h : C ≤ 63) : (BitVec.setWidth 8 (BitVec.ofNat 32 C)).toNat = C := by
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, Nat.reducePow]
+  omega
+
+/-- THE DOMAIN (NEW): every label the writer's scan REACHES (encW's recursion) counts under B bytes, escapes applied. A label
+  over 63 is counted whole and then ends the scan (-1), so no later label is reached. At B = 2^31, p1's `len++`
+  (`chk addNsw .w32`) never overflows; design check tools/cares_labs_check.py (EXACT at scaled B). -/
+def labsLt (B : Nat) (s : List Nat) : Prop :=
+  match s with
+  | [] => True
+  | b :: r =>
+    if b = 46 then True
+    else (lab (b :: r)).1.length < B ∧ (63 < (lab (b :: r)).1.length ∨ labsLt B ((lab (b :: r)).2.drop 1))
+termination_by s.length
+decreasing_by
+  all_goals
+    simp_wf
+    have := lab_len (b :: r)
+    simp only [List.length_cons, List.length_drop] at this ⊢
+    omega
+
+/-- Helper (NEW): the empty name is in the domain. -/
+theorem labsLt_nil (B : Nat) : labsLt B [] := by simp [labsLt]'''
+
+HC64_OLD = '''        have hC64 : (lab (bsR name fn z m)).1.length < 2 ^ 64 := by
+          have h1 := labR_le name fn z m
+          have h2 : z < 18446744073709551616 := hz64
+          show _ < 18446744073709551616
+          omega'''
+
+HC64_NEW = '''        -- p1: the domain at this label (its count is under 2^31; it is over 63, or the rest is in the domain)
+        have hL : (lab (bsR name fn z m)).1.length < 2 ^ 31 ∧ (63 < (lab (bsR name fn z m)).1.length ∨
+            labsLt (2 ^ 31) ((lab (bsR name fn z m)).2.drop 1)) := by
+          have h := hlab
+          rw [hr] at h ⊢
+          simpa only [labsLt, if_neg h46] using h'''
+
+CLAIM_DOC_OLD_START = '/-- CX1: p2\'s writer\'s VALUE at L2'
+CLAIM_DOC_NEW = '''/-- IT1: p1's writer's VALUE at L2 over T's `--movechk` term (c-ares 1.11.0, `int len`). From name's FIRST zero at z (NoZ),
+  the DOMAIN labsLt (2^31) (every label the scan reaches counts under 2^31 bytes) and safety's room of z + 2, the run returns
+  retC (enc s) and leaves q0 holding (enc s).1 (fq beyond it), name unchanged: p2's post, word for word. No z < 2^64. -/'''
+
+
+def gen_v2():
+    V2 = lines_of('Brownfield/GreenCaresV2.lean')
+    opens = '\n'.join(ln for ln in V2 if ln.startswith('open '))
+    sec = span(V2, 'section', 'end')
+    claim = item(V2, 'theorem cares_fixed_value ')
+    sec = sec.replace('BitVec 64', 'BitVec 32')
+    sec = sec.replace('BitVec.ofNat 64', 'BitVec.ofNat 32')
+    # v16: the 2^31 bound replaces 2^64 (rd63 and lenbyte are CP's 32-bit twins, same names)
+    sec = rep(sec, '(hC64 : C < 2 ^ 64)', '(hC31 : C < 2 ^ 31)', 1, 'v16 bound')
+    sec = rep(sec, '(rd63 hC64)', '(rd63 hC31)', 2, 'v16 rd63')
+    # o4V: hz64 out, the domain in (one more premise in the induction, one more hypothesis named, one more ih obligation)
+    sec = rep(sec, '(hnz : NoZ name fn z) (hz64 : z < 2 ^ 64)\n    (hroom : z + 2 ≤ (Lq : Int)) :',
+              '(hnz : NoZ name fn z)\n    (hroom : z + 2 ≤ (Lq : Int)) :', 1, 'o4V statement')
+    sec = rep(sec, '(encW (bsR name fn z m)).2 = Ok →\n      TCV',
+              '(encW (bsR name fn z m)).2 = Ok →\n      labsLt (2 ^ 31) (bsR name fn z m) → TCV', 1, 'o4V premise')
+    sec = rep(sec, 'intro ln t m p b15 b31 P hk ht0 htm hmz hP hOut hOk\n',
+              'intro ln t m p b15 b31 P hk ht0 htm hmz hP hOut hOk hlab\n', 1, 'o4V intro')
+    sec = rep(sec, HC64_OLD, HC64_NEW, 1, 'o4V domain')
+    sec = rep(sec, '(lab (bsR name fn z m)).1.length (lab (bsR name fn z m)).2 ?_ _ _ 0 m b15',
+              '(lab (bsR name fn z m)).1.length (lab (bsR name fn z m)).2 hL.1 ?_ _ _ 0 m b15', 1, 'o4V c8V')
+    sec = rep(sec, 'ht0 htL hP hC64 ?_ ?_', 'ht0 htL hP hL.1 ?_ ?_', 1, 'o4V v16')
+    sec = rep(sec, 'rfl ht0\'\' htp\'\' (by omega) hWt ?_ ?_) rfl rfl',
+              'rfl ht0\'\' htp\'\' (by omega) hWt ?_ ?_ ?_) rfl rfl', 1, 'o4V ih')
+    sec = rep(sec, '              rw [hE, if_neg hle\', hRd] at h2\n              simpa using h2\n',
+              '              rw [hE, if_neg hle\', hRd] at h2\n              simpa using h2\n'
+              '            · rw [← hRd]; exact hL.2.resolve_left hle\'\n', 1, 'o4V ih domain')
+    # v0V: the domain for the start; Hm carries it to o4V
+    sec = rep(sec, '(hnz : NoZ name fn z) (hz64 : z < 2 ^ 64) (hroom : z + 2 ≤ (Lq : Int)) (rv : BitVec 32) (ln : BitVec 32) :',
+              '(hnz : NoZ name fn z) (hlab : labsLt (2 ^ 31) (bsR name fn z 0)) (hroom : z + 2 ≤ (Lq : Int))\n'
+              '    (rv : BitVec 32) (ln : BitVec 32) :', 1, 'v0V statement')
+    sec = rep(sec, 'encW (bsR name fn z m) = enc (bsR name fn z 0) →\n',
+              'encW (bsR name fn z m) = enc (bsR name fn z 0) → labsLt (2 ^ 31) (bsR name fn z m) →\n', 1, 'v0V Hm')
+    sec = rep(sec, 'fun m rv\' ln\' b15 b31 hm hmz he =>', 'fun m rv\' ln\' b15 b31 hm hmz he hl =>', 1, 'v0V Hm intro')
+    sec = rep(sec, 'hzL hz0 hnz hz64 hroom _ ln\' 0 m 0', 'hzL hz0 hnz hroom _ ln\' 0 m 0', 1, 'v0V o4V')
+    sec = rep(sec, '(by simp [he]) (by simp [he])\n', '(by simp [he]) (by simp [he]) hl\n', 1, 'v0V o4V domain')
+    sec = rep(sec, '(Hm 1 _ _ false false (by omega) (Int.le_refl 1) (by rw [hs, bsR_end]; simp [enc]))',
+              '(Hm 1 _ _ false false (by omega) (Int.le_refl 1) (by rw [hs, bsR_end]; simp [enc])\n'
+              '        (by rw [bsR_end]; exact labsLt_nil _))', 1, 'v0V root')
+    sec = rep(sec, '(Hm 0 _ _ false false (Int.le_refl 0) hz (by unfold enc; rw [if_neg hne]))',
+              '(Hm 0 _ _ false false (Int.le_refl 0) hz (by unfold enc; rw [if_neg hne]) hlab)', 2, 'v0V m = 0')
+    # the claim
+    cl = claim.split('\n')
+    k = [i for i, ln in enumerate(cl) if ln.startswith('theorem ')]
+    if len(k) != 1 or not cl[0].startswith(CLAIM_DOC_OLD_START):
+        raise Refuse('cares_fixed_value: unexpected docstring shape')
+    claim = CLAIM_DOC_NEW + '\n' + '\n'.join(cl[k[0]:])
+    claim = rep(claim, 'theorem cares_fixed_value ', 'theorem cares_p1_value ', 1, 'claim name')
+    claim = rep(claim, '(hz64 : z < 2 ^ 64) (hroom', '(hlab : labsLt (2 ^ 31) (bsR name fn z 0)) (hroom', 1, 'claim domain')
+    claim = rep(claim, 'hnz hz64 hroom (BitVec.ofNat 32 0) (BitVec.ofNat 64 0)', 'hnz hlab hroom (BitVec.ofNat 32 0) (BitVec.ofNat 32 0)',
+                1, 'claim v0V')
+    body = renamed(no64(sec + '\n\n' + claim, 'GreenCaresP1V2'), 'GreenCaresP1V2')
+    head = '\n'.join([
+        '/-',
+        '  ' + MARK + ' (STATUS-vir row 709 step 5, PREDICTIONS-CARES-ITEM5); do not edit, regenerate.',
+        '  p1\'s writer\'s VALUE: GreenCaresV2\'s section (the exits, v16, the outer loop o4V, the start v0V) and its claim, carried',
+        '  with len\'s width 32; the domain labsLt (2^31) replaces z < 2^64 (o4V, v0V, the claim); block 16\'s signed test and',
+        '  block 18\'s length byte read by the 32-bit twins rd63/lenbyte. The spec (lab, encW, enc, retC) is GreenCaresV2\'s.',
+        '-/',
+        'import Brownfield.GreenCaresP1V1',
+        'import Brownfield.GreenCaresV2',
+        '',
+        'namespace Brownfield.CP',
+        opens,
+        'open Brownfield.CS (lab lab_len encW enc retC ret_ok rd_dot)',
+        '',
+        NEW_V2,
+        '',
+    ])
+    return (head + '\n' + body + '\n\nend Brownfield.CP\n\n#print axioms Brownfield.CP.o4V\n'
+            '#print axioms Brownfield.CP.cares_p1_value\n')
+
+
+OUTPUTS = [('Brownfield/GreenCaresP1.lean', gen_p1), ('Brownfield/GreenCaresP1V1.lean', gen_v1),
+           ('Brownfield/GreenCaresP1V2.lean', gen_v2)]
 
 
 def main(argv):
