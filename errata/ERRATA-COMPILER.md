@@ -37,7 +37,9 @@ the public record cites.
   - `S3.compile_x86_tiedS` and `S3.compile_x86_noovfS`;
   - `S3.drv_iter_tiedS`, the driver iteration TIED: `S3.drv_iterS` under `SrcInRange`, with its OVF exit refuted (`compile_noovf`)
     and its exit at X a RES that carries the word run's `ResWhy`.
-  Before E-C3, the tie in that setting was `compile_x86S`'s, clauses (1)–(2) only.
+  Before E-C3, the tie in that setting was `compile_x86S`'s, clauses (1)–(2) only. `compile_x86S` stays: its RES side carries
+  the memory agreement (`Common`) that the tied forms trade for `ResWhy`, so neither form's RES implies the other's (a
+  non-author read, clause by clause).
 
 **Witnesses and red control.**
 - `D.w5t_main` (s3/probes/TiedWit.lean) witnesses `compile_x86_tied`, and `D.w5n_main` (s3/probes/NoovfWit.lean) witnesses
