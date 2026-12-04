@@ -182,3 +182,11 @@ committed build log of that exact blob (logged-build.sh's header `file=` and `fi
 without sorryAx; otherwise the row is GROUNDED-UNLOGGED (arms A22–A25, red first; mutants `nologcheck`, `nosorry`).
 - This list: 111 closed probe applications, 111 of them log-confirmed; rows with an unlogged one: 0. GROUNDED-UNLOGGED
   rows at the tip: 0. No verdict moved.
+
+## ADDENDUM 4 (STATUS row 702): the table at 4e97945, a catch-up (no verdict moved)
+The RESULTS record's ADDENDA 9 and 11 (rows 695 and 697) added probes that copy row 680's zero-world block, whose generic run
+theorem names one row of THIS list; this record had not said so.
+- Witness-line counts that moved, 9c84f45 → 4e97945 (1): `k7.router_triple_x86_proved_p` (5 → 7), by the copied block, once in
+  each of the two new router probes; neither applies it at a closed instance.
+- This list: 111 closed probe applications, all 111 log-confirmed at 4e97945 (as at 9c84f45).
+- No verdict moved: all 54 rows GROUNDED 44, UNGROUNDED 10, OPEN 0, as at 9c84f45.
