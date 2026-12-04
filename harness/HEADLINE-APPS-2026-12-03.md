@@ -7,6 +7,13 @@ closed witnesses. Every block below is the tool's own output, copied by script.
 At 1cc677e the instrument reads exactly the refuter's ten, by name. At 4ba8e7f no headline is without an application; the ten
 are applied by the witnesses in their layers' probes/ only (column `wit m1`), which the table says.
 
+**ADDENDUM (row 675, the same day): the blocks below are the tool AS IT WAS at this record's commit, and one figure in them is
+superseded.** `L3 R4`'s `lib m1` reads 23 in both blocks; 20 of those 23 lines mention l4/VIRL4/RouterV.lean's own
+`inductive R4` (namespace VIRL4), not L3's theorem R4. Row 675's copy rule (a file that declares its own same-named copy is
+skipped and listed) reads **3**. No verdict moves (3 ≥ 1). Row 675 also added a GROUND verdict; on this list at 72b2c48 it
+reads 0 UNGROUNDED and 11 OPEN (headlines applied only inside helpers the list does not name). The selftest now has 19 arms and
+the mutants are eleven; the counts quoted below (9 arms, four copies) are those of the tool at this record's commit.
+
 ## The self-test (each arm is a plant the instrument must see)
 ```
 == selftest (each arm is a plant the instrument must SEE)

@@ -5,25 +5,42 @@ without a refuter pass (the 2026-12-03 L1–L5 statement pass found ten such by 
 Every count is read from git objects at a named sha, never from the working tree. Usage:
   python3 -I harness/headline_apps.py [--sha HEAD] [--list harness/HEADLINES-L1L5.tsv]
   python3 -I harness/headline_apps.py --selftest     # each arm is a plant the instrument must SEE; prints the arm count
-  python3 -I harness/headline_apps.py --mutants      # four copies, each with one shape switched off: each selftest must FAIL
+  python3 -I harness/headline_apps.py --mutants      # eleven copies, each with one shape switched off: each selftest must FAIL
 Exit: 0 read; 1 a selftest arm failed; 2 a list row could not be read (its pin is not that declaration: UNREADABLE).
 
 The list (tab-separated): layer, name, decl (path:line of THE declaration), search (the project directories whose .lean files
-can apply it: the layer's own and the layers that require it).
+can apply it: the layer's own and the layers that require it), and optionally a fifth column, the row's source (not read);
+any other column count is refused.
 TWO AXES per headline, over every tracked .lean file under its search directories at the sha:
   m1  LINES that use the name as an identifier in comment-stripped code (line and nested block comments, docstrings and
       strings removed), the headline's OWN declaration (its pinned line to the next column-0 line: a recursive call is not an
       application) and every `#`-command line (#print, #check, #closure, …) excluded;
   m2  raw token OCCURRENCES of the name in the blob (no comment stripping), the same lines excluded.
   m1 ≤ m2 always; m1 = 0 < m2 means "named only in comments or docstrings".
-Each axis is split by path: lib (the library and everything else), wit (any …/probes/…), red (any …/mutants/…).
+Each axis is split by path: lib (the library and everything else), wit (any …/probes/…), red (any …/mutants/… or
+…/attempts/…, and any probes/Mut*.lean or probes/Ctl*.lean: red controls, their unmutated control twins, and attempts, none of
+them a library file or a witness; row 675 met k7/attempts/ (two reds) and nineteen Mut*/Ctl* controls in the compiler arm's
+probes/, one of which applies a vacuous driver theorem).
+GROUND (row 675), because a library application can sit inside another theorem nothing applies: the E-C2 driver family had
+six of its ten each applied once in the library, every time inside the proof of another member, and the chain ended at a
+theorem with no application. Each library m1 line is attributed to its enclosing declaration (the nearest column-0
+declaration above it), and over the list: GROUNDED = a CLOSED probe declaration (column `wit cl`) or a library `example`
+applies it, or a GROUNDED list theorem does (a least fixed point); OPEN = not grounded, and a chain leaves the list (an
+application inside a declaration the list does not name, inside a probe theorem with premises, or inside an OPEN one), so
+this list cannot decide it; UNGROUNDED = neither.
 
 LIMITS (printed beside the table):
   - Text, not elaborated terms: a local binder, a field or another namespace's declaration with the same name counts as a use;
     a use that never writes the name (a simp set, an instance, a notation) is not seen.
-  - The population is the search directories only (the layer projects); compiler/, s3/, k5/, k7/, deflate/ are not read.
+  - The population is the list's search directories only. The default list reads the layer projects (l1–l5); a list passed
+    by --list names its own (row 675's compiler list lives in a Lean-arm directory, never in harness/).
   - The list is a snapshot of the headlines; a headline not on it is not counted.
   - A declaration's extent is read by layout (the next column-0 line ends it), not by the parser.
+  - GROUND: a probe application grounds only from a CLOSED declaration (no binder before its type but `(k : Nat)` index
+    groups); the closedness is read from text, and the build log, not this tool, says the probe elaborated without `sorry`.
+    An application inside a probe theorem with premises goes to OPEN. A file that declares its own same-named copy is SKIPPED and
+    listed with its count of qualified mentions (which could be of the original); a same-named binder, or a qualified mention
+    of another namespace's declaration in a file that declares no copy, is still read as the list's.
 """
 import io
 import os
@@ -86,8 +103,62 @@ def own_block(raw, dline):
     return set(range(dline, end + 1))
 
 
-def count_file(text, name, skip_line=None):
-    """(m1, m2) for one file's text: m1 lines of comment-stripped code using `name`; m2 raw occurrences."""
+DECL = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|partial|unsafe)\s+)*'
+                  r'(theorem|lemma|def|abbrev|instance|example|structure|inductive|opaque)\b\s*([^\s:({\[]*)')
+
+
+def declares(text, name):
+    """True if this file declares its own `name` (any declaration kind, any namespace prefix). An unqualified mention there
+    resolves to that copy inside its namespace (innermost first: row 675 met l4's own `inductive R4` beside L3's theorem R4,
+    20 mentions, all of the copy). A QUALIFIED mention (`X.name`) could still be of the original: measure() counts those in
+    the skipped files and the report prints the count beside the skip, so a hidden use cannot be silent."""
+    return any((m := DECL.match(ln)) and m.group(2).split('.')[-1] == name for ln in text.split('\n'))
+
+
+def encloser(raw, k):
+    """The short name of the declaration whose block holds line k (the nearest column-0 declaration line at or above it);
+    '<example>' for an `example`; '' for an unnamed instance or no declaration."""
+    for j in range(k - 1, -1, -1):
+        m = DECL.match(raw[j])
+        if m:
+            return '<example>' if m.group(1) == 'example' else m.group(2).split('.')[-1]
+    return ''
+
+
+CLOSE = {'(': ')', '{': '}', '[': ']', '⦃': '⦄'}
+
+
+def closed_decl(raw, j):
+    """True if the declaration at raw[j] (0-based) binds nothing before its type but index groups `(k : Nat)` / `{k : Nat}`:
+    a closed instance, or one closed at every index (the shapes row 675 read in the compiler arm's witnesses: a `def` with no
+    binder, a `theorem` over one iteration count). Any other binder (a hypothesis, a state, an instance) makes it a theorem
+    with premises, not a witness."""
+    m = DECL.match(raw[j])
+    s = ' '.join(raw[j:j + 12])[m.end():]
+    i = 0
+    while True:
+        while i < len(s) and s[i].isspace():
+            i += 1
+        if i >= len(s) or s[i] not in CLOSE:
+            return True
+        depth, k = 0, i
+        while k < len(s):
+            if s[k] in CLOSE:
+                depth += 1
+            elif s[k] in CLOSE.values():
+                depth -= 1
+                if depth == 0:
+                    break
+            k += 1
+        grp = s[i + 1:k]
+        if ':' not in grp or grp.split(':', 1)[1].strip() != 'Nat':
+            return False
+        i = k + 1
+
+
+def count_file(text, name, skip_line=None, hits=None):
+    """(m1, m2) for one file's text: m1 lines of comment-stripped code using `name`; m2 raw occurrences. If `hits` is a list,
+    (enclosing declaration's short name, closed?) is appended for each m1 line (for the grounding verdict)."""
     tok = re.compile(r'(?<!' + IDC + r')' + re.escape(name) + r'(?!' + IDC + r')')
     raw = text.split('\n')
     code = strip_comments(text).split('\n')
@@ -98,12 +169,19 @@ def count_file(text, name, skip_line=None):
             continue
         if tok.search(c):
             m1 += 1
+            if hits is not None:
+                j = next((j for j in range(k - 1, -1, -1) if DECL.match(raw[j])), None)
+                hits.append((encloser(raw, k), j is not None and closed_decl(raw, j)))
         m2 += len(tok.findall(r))
     return m1, m2
 
 
 def kind(path):
-    return 'wit' if '/probes/' in path else 'red' if '/mutants/' in path else 'lib'
+    base = path.rsplit('/', 1)[-1]
+    # a red control (Mut*) or its unmutated control twin (Ctl*) filed under probes/ is no witness (the compiler arm's naming)
+    ctl = '/probes/' in path and base.startswith(('Mut', 'Ctl'))
+    red = '/mutants/' in path or '/attempts/' in path
+    return 'red' if red or ctl else 'wit' if '/probes/' in path else 'lib'
 
 
 def read_list(path):
@@ -111,7 +189,10 @@ def read_list(path):
     for ln in open(path, encoding='utf-8').read().splitlines():
         if not ln.strip() or ln.startswith('#') or ln.startswith('layer\t'):
             continue
-        layer, name, decl, search = ln.split('\t')
+        cols = ln.split('\t')
+        if len(cols) not in (4, 5):
+            raise ValueError(f'list row with {len(cols)} columns (4, or 5 with a source column): {ln!r}')
+        layer, name, decl, search = cols[:4]
         dpath, dline = decl.rsplit(':', 1)
         rows.append((layer, name, dpath, int(dline), search.split()))
     return rows
@@ -132,37 +213,100 @@ def measure(repo, sha, rows):
         if not (0 < dline <= len(lines)) or not re.search(r'\b(theorem|lemma)\s+' + re.escape(name) + r'(?!' + IDC + r')',
                                                            lines[dline - 1]):
             raise ValueError(f'UNREADABLE: {layer} {name}: {dpath}:{dline} is not its declaration at {sha}')
-        acc = {'lib': [0, 0], 'wit': [0, 0], 'red': [0, 0]}
+        acc = {'lib': [0, 0], 'wit': [0, 0], 'red': [0, 0], 'by': set(), 'copies': [], 'wclosed': 0}
         for f in files:
             if f.split('/', 1)[0] not in search or '/.lake/' in f or f.startswith('.lake'):
                 continue
-            m1, m2 = count_file(blob(f), name, dline if f == dpath else None)
+            if f != dpath and declares(blob(f), name):
+                q = len(re.findall(r'(?<=\.)' + re.escape(name) + r'(?!' + IDC + r')', strip_comments(blob(f))))
+                acc['copies'].append(f'{f} (qualified mentions {q})')
+                continue
+            hits = []
+            m1, m2 = count_file(blob(f), name, dline if f == dpath else None, hits)
+            for e, closed in hits:
+                if kind(f) == 'lib':
+                    acc['by'].add(e)
+                elif kind(f) == 'wit' and closed:
+                    acc['wclosed'] += 1
+                elif kind(f) == 'wit':
+                    acc['by'].add('<probe>' + e)   # inside a probe theorem with premises: a chain through an unlisted one
             acc[kind(f)][0] += m1
             acc[kind(f)][1] += m2
         res[(layer, name)] = acc
     return res
 
 
+def ground(rows, res):
+    """GROUNDED: a probe applies it, or a library `example` does, or a GROUNDED theorem of the list applies it in its own
+    block (a least fixed point). OPEN: not grounded, and some library application sits in a declaration NOT on the list, so
+    this list cannot decide it. UNGROUNDED: every library application sits in a list theorem that is itself not grounded,
+    or there is none: no chain of applications reaches a closed instance."""
+    names = {n for _, n, *_ in rows}
+    st = {(l, n): 'GROUNDED' if res[(l, n)]['wclosed'] or '<example>' in res[(l, n)]['by'] else 'UNGROUNDED'
+          for l, n, *_ in rows}
+    byname = {}
+    for (l, n) in st:
+        byname.setdefault(n, []).append((l, n))
+
+    def fix(state, rule):
+        changed = True
+        while changed:
+            changed = False
+            for l, n, *_ in rows:
+                if st[(l, n)] == 'UNGROUNDED' and any(rule(e) for e in res[(l, n)]['by']):
+                    st[(l, n)] = state
+                    changed = True
+    fix('GROUNDED', lambda e: e in names and any(st[k] == 'GROUNDED' for k in byname[e]))
+    # what is left is not grounded by the list; a chain that leaves the list (or passes through an OPEN one) is undecided
+    fix('OPEN', lambda e: e not in names or any(st[k] == 'OPEN' for k in byname[e]))
+    return st
+
+
 def report(sha, rows, res):
+    gr = ground(rows, res)
     print(f'headline_apps at {sha}: {len(rows)} headlines (m1 = code lines using the name; m2 = raw occurrences)')
-    print('layer\tname\tlib m1\tlib m2\twit m1\tred m1')
+    print('layer\tname\tlib m1\tlib m2\twit m1\twit cl\tred m1\tground')
     for layer, name, *_ in rows:
         a = res[(layer, name)]
-        print(f"{layer}\t{name}\t{a['lib'][0]}\t{a['lib'][1]}\t{a['wit'][0]}\t{a['red'][0]}")
+        print(f"{layer}\t{name}\t{a['lib'][0]}\t{a['lib'][1]}\t{a['wit'][0]}\t{a['wclosed']}\t{a['red'][0]}\t{gr[(layer, name)]}")
     nolib = [f'{l}.{n}' for l, n, *_ in rows if res[(l, n)]['lib'][0] == 0]
     none_ = [f'{l}.{n}' for l, n, *_ in rows if res[(l, n)]['lib'][0] == 0 and res[(l, n)]['wit'][0] == 0]
     comment_only = [f'{l}.{n}' for l, n, *_ in rows if res[(l, n)]['lib'][0] == 0 < res[(l, n)]['lib'][1]]
     print(f'VERDICT: no library application: {len(nolib)} {nolib}')
     print(f'VERDICT: no application at all (library or probes): {len(none_)} {none_}')
     print(f'VERDICT: named only in library comments or docstrings: {len(comment_only)} {comment_only}')
+    ung = [f'{l}.{n}' for l, n, *_ in rows if gr[(l, n)] == 'UNGROUNDED']
+    opn = [f'{l}.{n}' for l, n, *_ in rows if gr[(l, n)] == 'OPEN']
+    print(f'VERDICT: UNGROUNDED (no chain of applications, through this list, reaches a probe or an example): {len(ung)} {ung}')
+    print(f'VERDICT: OPEN (a chain leaves this list, so the list cannot decide it): {len(opn)} {opn}')
+    cps = {f'{l}.{n}': res[(l, n)]['copies'] for l, n, *_ in rows if res[(l, n)]['copies']}
+    print(f'SKIPPED (a file that declares its own same-named copy; its unqualified mentions are of the copy; a qualified '
+          f'mention X.name, counted per file, could be of the original and is read by hand): {len(cps)} {cps}')
     print('LIMITS: text, not elaborated terms (a same-named binder counts; a name never written is not seen); the population '
           'is the search directories only; the list is a snapshot.')
+
+
+def list_rows_ok(d):
+    p4, p5, p6 = f'{d}/l4.tsv', f'{d}/l5.tsv', f'{d}/l6.tsv'
+    for p, s in ((p4, 'LX\tfoo\tlx/VIRLX/A.lean:1\tlx\n'), (p5, 'LX\tfoo\tlx/VIRLX/A.lean:1\tlx\tsrc-a\n'),
+                 (p6, 'LX\tfoo\tlx/VIRLX/A.lean:1\tlx\tsrc-a\textra\n')):
+        with open(p, 'w', encoding='utf-8') as f:
+            f.write(s)
+    try:
+        read_list(p6)
+        return False
+    except ValueError:
+        pass
+    try:
+        return read_list(p4) == read_list(p5) == [('LX', 'foo', 'lx/VIRLX/A.lean', 1, ['lx'])]
+    except ValueError:
+        return False
 
 
 def selftest():
     print('== selftest (each arm is a plant the instrument must SEE)')
     d = tempfile.mkdtemp(prefix='headline-apps-selftest-')
-    os.makedirs(f'{d}/lx/VIRLX'); os.makedirs(f'{d}/lx/probes'); os.makedirs(f'{d}/lx/mutants')
+    os.makedirs(f'{d}/lx/VIRLX'); os.makedirs(f'{d}/lx/probes'); os.makedirs(f'{d}/lx/mutants'); os.makedirs(f'{d}/lx/attempts')
     files = {
         'lx/VIRLX/A.lean': ('theorem foo : True := trivial\n'          # 1  the declaration (excluded)
                             'theorem zap : True := trivial\n'           # 2  declared, never used
@@ -178,9 +322,29 @@ def selftest():
                             '#closure foo\n'                             # 12 any #-command (excluded)
                             'theorem rec : True := by\n'                 # 13 rec's declaration
                             '  exact rec\n'                              # 14 its recursive call: inside its own block
-                            'theorem after : True := rec\n'),            # 15 ONE application of rec
+                            'theorem after : True := rec\n'              # 15 ONE application of rec
+                            'theorem att : True := trivial\n'            # 16 applied only in an attempts file
+                            'theorem mx : True := trivial\n'             # 17 applied only by a Mut*/Ctl* control in probes/
+                            'theorem cp : True := trivial\n'             # 18 a probe declares its OWN cp and applies that
+                            'theorem hx : True := trivial\n'             # 19 applied only inside a probe theorem WITH a hypothesis
+                            'theorem nx : True := trivial\n'),           # 20 applied inside a probe theorem over (k : Nat) only
         'lx/probes/W.lean': 'example : True := foo\n',
         'lx/mutants/R.lean': 'example : True := foo\n',
+        'lx/attempts/T.lean': 'example : True := att\n',               # a red control the library does not build
+        'lx/VIRLX/B.lean': ('theorem inner : True := trivial\n'         # 1  applied by mid only
+                            'theorem mid : True := inner\n'             # 2  applied by top only
+                            'theorem top : True := mid\n'               # 3  applied by nothing: the chain ends here
+                            'theorem g_inner : True := trivial\n'       # 4  applied by g_mid
+                            'theorem g_mid : True := g_inner\n'         # 5  applied by a probe
+                            'theorem o_inner : True := o_low\n'         # 6  applied by helper, which is NOT on the list
+                            'theorem helper : True := o_inner\n'        # 7
+                            'theorem o_low : True := trivial\n'),       # 8  applied only by o_inner (OPEN)
+        'lx/probes/W2.lean': 'example : True := g_mid\n',
+        'lx/probes/MutX.lean': 'example : True := mx\n',              # a red control filed in probes/ (Mut*)
+        'lx/probes/CtlX.lean': 'example : True := mx\n',              # its unmutated control twin (Ctl*)
+        'lx/probes/CopyCp.lean': 'theorem cp : True := trivial\nexample : True := cp\n',   # a same-named copy, used
+        'lx/probes/Hyp.lean': 'theorem hv {n : Nat}\n    (h : n = n + 1) : True := hx\n',   # not closed: a hypothesis binder
+        'lx/probes/Idx.lean': 'theorem iv (k : Nat) : True := nx\n',                     # closed but for an index
     }
     for p, s in files.items():
         with open(f'{d}/{p}', 'w', encoding='utf-8') as f:
@@ -188,9 +352,17 @@ def selftest():
     git(d, 'init', '-q'); git(d, 'add', '.')
     git(d, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'fixture')
     rows = [('LX', 'foo', 'lx/VIRLX/A.lean', 1, ['lx']), ('LX', 'zap', 'lx/VIRLX/A.lean', 2, ['lx']),
-            ('LX', 'qux', 'lx/VIRLX/A.lean', 3, ['lx']), ('LX', 'rec', 'lx/VIRLX/A.lean', 13, ['lx'])]
+            ('LX', 'qux', 'lx/VIRLX/A.lean', 3, ['lx']), ('LX', 'rec', 'lx/VIRLX/A.lean', 13, ['lx']),
+            ('LX', 'att', 'lx/VIRLX/A.lean', 16, ['lx']), ('LX', 'mx', 'lx/VIRLX/A.lean', 17, ['lx']),
+            ('LX', 'cp', 'lx/VIRLX/A.lean', 18, ['lx']), ('LX', 'hx', 'lx/VIRLX/A.lean', 19, ['lx']),
+            ('LX', 'nx', 'lx/VIRLX/A.lean', 20, ['lx'])]
+    chain = [('LX', n, 'lx/VIRLX/B.lean', k, ['lx']) for k, n in
+             enumerate(['inner', 'mid', 'top', 'g_inner', 'g_mid', 'o_inner'], start=1)]
+    chain.append(('LX', 'o_low', 'lx/VIRLX/B.lean', 8, ['lx']))
     res = measure(d, 'HEAD', rows)
     foo, zap, qux, rec = res[('LX', 'foo')], res[('LX', 'zap')], res[('LX', 'qux')], res[('LX', 'rec')]
+    att, mx, cp = res[('LX', 'att')], res[('LX', 'mx')], res[('LX', 'cp')]
+    gr = ground(chain, measure(d, 'HEAD', chain))
     arms = [
         ('A1 a never-used headline reads 0 on both axes', zap['lib'] == [0, 0] and zap['wit'] == [0, 0]),
         ('A2 comments, a nested block and a docstring are not code uses (lib m1 = 2: bar, baz)', foo['lib'][0] == 2),
@@ -201,6 +373,27 @@ def selftest():
         ('A8 a recursive call inside its own declaration is not an application (rec reads 1: line 15 only)',
          rec['lib'] == [1, 1]),
         ('A9 a #closure line reads, never applies', count_file('#closure foo\n', 'foo') == (0, 0)),
+        ('A10 a use only in an attempts/ file (a red control no library builds) is not a library application',
+         att['lib'] == [0, 0] and att['red'] == [1, 1]),
+        ('A11 a chain of library applications that ends at a theorem nothing applies is UNGROUNDED at every link '
+         '(inner, mid, top), though inner and mid each read lib m1 = 1',
+         [gr[('LX', n)] for n in ('inner', 'mid', 'top')] == ['UNGROUNDED'] * 3),
+        ('A12 a probe that applies g_mid grounds g_mid AND, through it, g_inner', gr[('LX', 'g_mid')] == 'GROUNDED'
+         and gr[('LX', 'g_inner')] == 'GROUNDED'),
+        ('A13 an application inside a declaration NOT on the list leaves the chain undecided (OPEN), never grounded',
+         gr[('LX', 'o_inner')] == 'OPEN'),
+        ('A14 a theorem applied only inside an OPEN list theorem is OPEN too, never UNGROUNDED', gr[('LX', 'o_low')] == 'OPEN'),
+        ('A15 a Mut*/Ctl* control filed under probes/ is not a witness (mx: wit 0, red 2)',
+         mx['wit'] == [0, 0] and mx['red'] == [2, 2]),
+        ('A16 a file that declares its own same-named cp is skipped and reported (its mentions are of its copy): wit 0, '
+         'one copy, UNGROUNDED', cp['wit'] == [0, 0] and cp.get('copies') == ['lx/probes/CopyCp.lean (qualified mentions 0)']
+         and ground([r for r in rows if r[1] == 'cp'], res)[('LX', 'cp')] == 'UNGROUNDED'),
+        ('A17 a probe theorem with a hypothesis binder is no closed instance: hx reads wit 1 and OPEN, never GROUNDED',
+         res[('LX', 'hx')]['wit'][0] == 1 and ground(rows, res)[('LX', 'hx')] == 'OPEN'),
+        ('A18 a probe theorem whose only binder is an index (k : Nat) is closed for every k: nx GROUNDED',
+         ground(rows, res)[('LX', 'nx')] == 'GROUNDED'),
+        ('A19 a list row may carry a fifth column (its source) and reads as the four-column row; six columns are refused',
+         list_rows_ok(d)),
     ]
     try:
         measure(d, 'HEAD', [('LX', 'foo', 'lx/VIRLX/A.lean', 7, ['lx'])])
@@ -218,9 +411,18 @@ def selftest():
 
 MUTANTS = {   # each switches ONE shape of this instrument off; its selftest must then FAIL (red backwards)
     'nostrip': ("    return out.getvalue()\n", "    return src\n"),
-    'nokind': ("    return 'wit' if '/probes/' in path else 'red' if '/mutants/' in path else 'lib'\n", "    return 'lib'\n"),
+    'nokind': ("    return 'red' if red or ctl else 'wit' if '/probes/' in path else 'lib'\n", "    return 'lib'\n"),
+    'noattempts': ("    red = '/mutants/' in path or '/attempts/' in path\n", "    red = '/mutants/' in path\n"),
+    'nomutprobe': ("    ctl = '/probes/' in path and base.startswith(('Mut', 'Ctl'))\n", "    ctl = False\n"),
     'noblock': ("    return set(range(dline, end + 1))\n", "    return {dline}\n"),
     'auditnarrow': ("AUDIT = re.compile(r'^\\s*#[A-Za-z_]+')", "AUDIT = re.compile(r'^\\s*#(print|check)\\b')"),
+    'nocols': ("        if len(cols) not in (4, 5):\n", "        if False:\n"),
+    'noclosed': ("        if ':' not in grp or grp.split(':', 1)[1].strip() != 'Nat':\n", "        if False:\n"),
+    'nocopy': ("            if f != dpath and declares(blob(f), name):\n", "            if False:\n"),
+    'nochain': ("    fix('GROUNDED', lambda e: e in names and any(st[k] == 'GROUNDED' for k in byname[e]))\n",
+                "    fix('GROUNDED', lambda e: True)\n"),
+    'noopen': ("    fix('OPEN', lambda e: e not in names or any(st[k] == 'OPEN' for k in byname[e]))\n",
+               "    fix('OPEN', lambda e: e not in names)\n"),
 }
 
 

@@ -2042,8 +2042,8 @@ for mm in a b; do
   else say "ARM76 mutant $mm KILLED"; fi
 done
 
-# ARM77 (STATUS row 674): headline_apps.py's own selftest (each arm a plant it must see) and its four mutants (each copy, one
-# shape switched off, must make that selftest FAIL).
+# ARM77 (STATUS row 674; row 675 added arm A10 and the noattempts mutant): headline_apps.py's own selftest (each arm a plant it
+# must see) and its mutants (each copy, one shape switched off, must make that selftest FAIL).
 if python3 -I "$H/headline_apps.py" --selftest >/dev/null 2>&1; then say "ARM77 headline_apps selftest OK"
 else say "ARM77 headline_apps selftest FAIL"; fail=1; fi
 if python3 -I "$H/headline_apps.py" --mutants >/dev/null 2>&1; then say "ARM77 headline_apps mutants all KILLED"
