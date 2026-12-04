@@ -38,6 +38,10 @@ theorem lab_keep {b : Nat} (h46 : b ≠ 46) (r : List Nat) (h : b ≠ 92 ∨ r =
 theorem lab_dot (r : List Nat) : lab (46 :: r) = ([], 46 :: r) := by
   cases r <;> simp [lab]
 
+/-- Helper 3: a backslash with a next byte keeps that byte and consumes both. -/
+theorem lab_esc (c : Nat) (r : List Nat) : lab (92 :: c :: r) = (c :: (lab r).1, (lab r).2) := by
+  simp [lab]
+
 /-- The '.' test read back (rd_bs's shape at 46). -/
 theorem rd_dot (x : BitVec 8) : decide (BitVec.signExtend 32 x = 46#32) = decide (x.toNat = 46) :=
   rd8 (f := fun x => decide (BitVec.signExtend 32 x = 46#32)) (g := fun k => decide (k = 46)) (by decide +kernel) x
@@ -88,8 +92,8 @@ theorem c8V (rv : BitVec 32) (t m : Int) (b31 : Bool) (g : Int → Int) (z : Int
       refine goC 10 rfl rfl rfl ?_; vrunV FatC_subst
       refine ite_cases rfl rfl (fun hc10 => ?_) (fun hc10 => ?_)
       · -- not a '.'
-        have h46 : byt name fn p ≠ 46 := fun h =>
-          not_dec_true hc10 (of_decide_eq_true ((rd_dot _).trans (decide_eq_true h)))
+        have hn : ¬ (BitVec.signExtend 32 (BitVec.ofInt 8 (fn (name + p))) = 46#32) := not_dec_true hc10
+        have h46 : byt name fn p ≠ 46 := fun h => hn (of_decide_eq_true ((rd_dot _).trans (decide_eq_true h)))
         refine goC 11 rfl rfl rfl ?_; vrunV FatC_subst
         refine ite_cases rfl rfl (fun hc11 => ?_) (fun hc11 => ?_)
         · -- a backslash
@@ -103,8 +107,8 @@ theorem c8V (rv : BitVec 32) (t m : Int) (b31 : Bool) (g : Int → Int) (z : Int
               · exact h
               · exfalso; rw [h] at hb1; exact hb1 hz0
             have hr1 := bsR_succ name fn z (p + 1) hp1z
-            rw [hr, h92, hr1] at hC hR
-            simp only [lab, if_neg (show (92 : Nat) ≠ 46 by decide), if_pos rfl, List.length_cons] at hC hR
+            rw [hr, h92, hr1, lab_esc] at hC hR
+            simp only [List.length_cons] at hC
             refine goC 13 rfl rfl rfl ?_; vrunV FatC_subst
             exact jC (H14 (p + 1) _ (by omega) hp1z (by omega) hR) rfl rfl
           · -- a final backslash: p + 1 = z, kept
@@ -183,8 +187,8 @@ theorem c19V (rv : BitVec 32) (ln : BitVec 64) (m : Int) (b15 : Bool) (hm : 0 �
       refine goC 21 rfl rfl rfl ?_; vrunV FatC_subst
       refine ite_cases rfl rfl (fun hc21 => ?_) (fun hc21 => ?_)
       · -- not a '.'
-        have h46 : byt name fn p ≠ 46 := fun h =>
-          not_dec_true hc21 (of_decide_eq_true ((rd_dot _).trans (decide_eq_true h)))
+        have hn : ¬ (BitVec.signExtend 32 (BitVec.ofInt 8 (fn (name + p))) = 46#32) := not_dec_true hc21
+        have h46 : byt name fn p ≠ 46 := fun h => hn (of_decide_eq_true ((rd_dot _).trans (decide_eq_true h)))
         refine goC 22 rfl rfl rfl ?_; vrunV FatC_subst
         refine ite_cases rfl rfl (fun hc22 => ?_) (fun hc22 => ?_)
         · -- a backslash
@@ -198,8 +202,7 @@ theorem c19V (rv : BitVec 32) (ln : BitVec 64) (m : Int) (b15 : Bool) (hm : 0 �
               · exact h
               · exfalso; rw [h] at hb1; exact hb1 hz0
             have hr1 := bsR_succ name fn z (p + 1) hp1z
-            rw [hr, h92, hr1] at hWf hR
-            simp only [lab, if_neg (show (92 : Nat) ≠ 46 by decide), if_pos rfl] at hWf hR
+            rw [hr, h92, hr1, lab_esc] at hWf hR
             refine goC 24 rfl rfl rfl ?_; vrunV FatC_subst
             exact jC (H25 (p + 1) _ (by omega) hp1z (by omega) (by simpa using hWf) hR) rfl rfl
           · -- a final backslash: p + 1 = z, copied
