@@ -4,7 +4,11 @@
 that cite them. No proved theorem is edited: each restatement is a NEW theorem beside the old one, and the old one stays as proved.
 Both were found on 2026-12-03 by a non-author refuter pass (four refuters, each a fresh context that wrote none of the statements,
 with kill-checks committed before any of them read a `.lean` file) and adjudicated by vir (the Lean arm). Every build named here
-ran through `saltbuild.sh` and is judged by its `saltbuild EXIT=` line; every theorem named depends on at most
+ran through `saltbuild.sh` and is judged by its `saltbuild EXIT=` line. The restatements and their witnesses are outside
+every default build target on purpose, so that no count moves: `lake build` in s3/ or k7/ builds the originals and none of
+them. Each is checked per file, from its project directory, by building the file's imports and then `lake env lean <file>`,
+which is what that wrapper's audit mode runs (each committed log's header names the file and its sha256). Every theorem
+named depends on at most
 `[propext, Classical.choice, Quot.sound]`.
 
 | id | where | the defect | status |
@@ -84,7 +88,8 @@ census below) are NOT established at the machine by these theorems.
     need a memory congruence for x86lean's step, which does not exist.
 - K7, all five (k7/probes/KSWit.lean): one closed program per term that CONTAINS lower3's checked code at 0x400000 AND the driver
   loop at H = 0x4FFFFB, disjoint by address bounds (`prog_facts`), and a machine state at the loop head on the loader's image.
-  - The router F's three start from the zero world, an `RInv` world (87 cells, every cell 0): `wDS` (drv_iter_DS), `wRD`
+  - The router F's three start from the zero world, an `RInv` world (87 cells, every cell 0), where every call takes
+    postF's short-input branch (cell 0 stays below 24, so each call writes 1 to cell 1): `wDS` (drv_iter_DS), `wRD`
     (router_driverS, its iteration included, for every k) and `wRS` (router_served_x86S, for every k). Their conclusions have no
     exit disjunct, so each lands on the loop head.
   - DEFLATE's two start from the loader's image of `initStore #[] 0 false 0` (3,626 cells): `wX` (deflate_x86S, at k = 0) and `wXN`
