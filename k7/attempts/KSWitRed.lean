@@ -362,9 +362,9 @@ abbrev MF : WCode := (lower2T [tcap] F []).1
 abbrev CF : S3.Ctx3 := S3.ctxOf ilenR TF MF baseR
 def PF : X86.Program := progW TF MF
 
+set_option maxRecDepth 1000000 in
 /-- F's checked code size, decided by the kernel (kswit-probe-001 printed 9,882). The comparison with KB is a separate small
     decision, so a bound that fails is reported without re-evaluating the code. -/
-set_option maxRecDepth 1000000 in
 theorem bytesF0 : S3.bytes CF (S3.allCode CF TF MF) = 9882 := by decide +kernel
 theorem bytesF : S3.bytes CF (S3.allCode CF TF MF) ≤ KB := by rw [bytesF0]; decide
 set_option maxRecDepth 1000000 in
@@ -461,10 +461,10 @@ abbrev MT : WCode := (lower2T [tcap] stepT []).1
 abbrev CT : S3.Ctx3 := S3.ctxOf ilenR TT MT baseR
 def PT : X86.Program := progW TT MT
 
+set_option maxRecDepth 1000000 in
 /-- stepT's checked code size, decided by the kernel (kswit-probe-001 printed 193,531). kswit-001 aborted on a stack overflow
     (EXIT=134) while the one-step bound `bytes ≤ KB` was FALSE here; the likeliest cause, not yet isolated, is the false decision
     over 14,173 instructions being re-evaluated for its message. So the bound is a separate small decision. -/
-set_option maxRecDepth 1000000 in
 theorem bytesT0 : S3.bytes CT (S3.allCode CT TT MT) = 193531 := by decide +kernel
 theorem bytesT : S3.bytes CT (S3.allCode CT TT MT) ≤ KB := by rw [bytesT0]; decide
 set_option maxRecDepth 1000000 in
