@@ -23,6 +23,12 @@ No Lean in this step. **Score: 5 of 5 HOLD.**
 - **The two axes see the overwrite at the same offset in different instructions:** native at the writer's final `*q++ = 0`
   store; T (movechk) at the `q++` before it, whose new offset leaves [0, R] (step 2's probe shape, here pinned in advance).
 
+## Addendum 1 (same head, after the commit 49f42aa): ERRATUM E1 (object-CARES/ERRATA-CARES.md)
+The writer's `len` is `int` in 1.11.0 and `size_t` in 1.12.0. The object's writer is 1.11.0's. On this population (every name
+under 70 bytes) the two writers agree at every step, so **no verdict above moves**. Two sentences of this file are FALSE as
+written beyond it: "c-ares's fix changes only the SIZE; the writer is the same function" (the fix also changes the counter's
+type), and "the writer is shared" below. Item 5 at L2 therefore carries a domain clause after all: labels under 2^31 − 1 bytes.
+
 ## For row 709 (L2)
 - p2's writer is safe under its sizing hypothesis: 0 faults in 5,471 names on every axis, here and in step 2's XM6 (10,942
   cases, at len + 2 and len + 1).

@@ -45,7 +45,8 @@ added to cares_xm_native.py after XM6's run). No Lean in this step. **Score: 7 H
   they still stop, one store later, at malloc.
 
 ## What this does and does not change
-- cares_encode (the c-ares writer, identical in 1.11.0 and 1.12.0 up to `free`) now has a term in every layer mode. Row 708
+- cares_encode (the c-ares writer, identical in 1.11.0 and 1.12.0 up to `free`; **ERRATUM E1, object-CARES/ERRATA-CARES.md:
+  its `len` is 1.11.0's `int`; 1.12.0's is `size_t`**) now has a term in every layer mode. Row 708
   step 3 (the native census of the COUNT against the WRITER) and row 709 (L2) can start from it.
 - The non-layer modes stop at the writer's `(unsigned char)len` (a trunc); that is T's first subset, unchanged by this row.
 - No committed term changed: every file outside the 7 has the same outcome in every one of the 64 modes.

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """cares_native.py — STATUS-vir row 708 step 3 (PREDICTIONS-CARES-NATIVE): c-ares CVE-2016-5180 in its narrowed form, the COUNT
 against the WRITER. A version is a SIZE function and the one writer (object-CARES/cares_encode.c, identical in both versions up to
-`free`, which D2 removed): p1 = cares_count (1.11.0's count, verbatim), p2 = cares_size_fixed (1.12.0's strlen + 2). A case is a
+`free`, which D2 removed; ERRATUM E1, object-CARES/ERRATA-CARES.md: its `len` is 1.11.0's `int`, 1.12.0's is `size_t`, so p2's
+runs here use 1.11.0's writer, equal to 1.12.0's on labels under 2^31 - 1 bytes): p1 = cares_count (1.11.0's count, verbatim),
+p2 = cares_size_fixed (1.12.0's strlen + 2). A case is a
 name; each version's run allocates the writer's room at its own size of that name and runs the writer in it. Three axes:
   model:  transcriptions of the two size loops, and cares_xm_native.model for the writer (scored against native in row 708
           step 2, XM6);
