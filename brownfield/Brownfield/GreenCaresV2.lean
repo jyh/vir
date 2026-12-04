@@ -102,23 +102,24 @@ theorem v32 (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (ln : BitVec 64) (t m 
 theorem v6 (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) :
     TCV name q0 Ln Lq fn (bv32 (retC (P, false))) (put q0 P fq) 6 rv ln t m p b15 b31 (put q0 P fq) := by
   unfold TCV; refine goC 6 rfl rfl rfl ?_; vrunV FatC_subst
-  exact jC (v32 name q0 Ln Lq fn fq P false _ ln t m p b15 b31 (by rw [show retC (P, false) = BitVec.ofInt 32 (-1) by simp [retC]]; decide)) rfl rfl
+  exact jC (v32 name q0 Ln Lq fn fq P false _ ln t m p b15 b31 (by rw [show retC (P, false) = BitVec.ofInt 32 (-1) by simp [retC]]
+      exact (by decide : (4294967295#32 : BitVec 32) = BitVec.ofInt 32 (-1)))) rfl rfl
 
 theorem v17 (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) :
     TCV name q0 Ln Lq fn (bv32 (retC (P, false))) (put q0 P fq) 17 rv ln t m p b15 b31 (put q0 P fq) := by
   unfold TCV; refine goC 17 rfl rfl rfl ?_; vrunV FatC_subst
-  exact jC (v32 name q0 Ln Lq fn fq P false _ ln t m p b15 b31 (by rw [show retC (P, false) = BitVec.ofInt 32 (-1) by simp [retC]]; decide)) rfl rfl
+  exact jC (v32 name q0 Ln Lq fn fq P false _ ln t m p b15 b31 (by rw [show retC (P, false) = BitVec.ofInt 32 (-1) by simp [retC]]
+      exact (by decide : (4294967295#32 : BitVec 32) = BitVec.ofInt 32 (-1)))) rfl rfl
 
 /-- Block 31: the final zero at t (P ++ [0]), retval := t + 1, then block 32. -/
 theorem v31 (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) (h0 : 0 ≤ t)
     (htL : t < (Lq : Int)) (hP : (P.length : Int) = t) :
     TCV name q0 Ln Lq fn (bv32 (retC (P ++ [0], true))) (put q0 (P ++ [0]) fq) 31 rv ln t m p b15 b31 (put q0 P fq) := by
   unfold TCV; refine goC 31 rfl rfl rfl ?_; vrunV FatC_subst
-  have H := v32 name q0 Ln Lq fn fq (P ++ [0]) true (BitVec.setWidth 32 (BitVec.ofInt 64 (t + 1 - 0))) ln (t + 1) m p
-    b15 b31 ((ret_ok ((P ++ [0]).length) t (by simp; omega)).trans (show BitVec.ofNat 32 (P ++ [0]).length = retC (P ++ [0], true) by simp [retC]))
-  unfold TCV at H
-  rw [put_snoc q0 P fq 0 hP] at H
-  exact jC H rfl rfl
+  rw [show Function.update (put q0 P fq) (q0 + t) 0 = put q0 (P ++ [0]) fq from (put_snoc q0 P fq 0 hP).symm]
+  exact jC (v32 name q0 Ln Lq fn fq (P ++ [0]) true _ ln _ m p b15 b31
+    ((ret_ok ((P ++ [0]).length) t (by simp; omega)).trans
+      (show BitVec.ofNat 32 (P ++ [0]).length = retC (P ++ [0], true) by simp [retC]))) rfl rfl
 
 /-- Blocks 30 and 28: straight to block 31. -/
 theorem v30 (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) (h0 : 0 ≤ t)
