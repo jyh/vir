@@ -42,6 +42,13 @@ a theorem. Step 2 (p1's value on the domain, then item 5 as a corollary, in Lean
 | IT6 | **The reds.** `--mutant-fix` turns p2's second room check (the one before the space) into `< 2`, by a once-only replacement. On the model, the domain cases that are not EQ number 8,191 in A and 8,191 in B. The red must FIRE on BOTH axes, and each axis must agree case by case with the mutant's model. `--mutant-domain` sets hitsBug to false everywhere: on the model, 3,820 domain cases in A and 3,820 in B are not EQ, so it FIRES (run at this pin; model only). |
 | IT7 | 0 Lean builds. No edit to object-SUDO, T or any Lean file. Scratch goes under `~/bench-dry/vir-row704/` and is not committed. Peak RSS stays under the 2,048 MB cap. One process at a time (one forked child per native case). |
 
+## Amendment A1 (same head, BEFORE any result was read): the instrument only
+The first chain (fired at b77dcc3) was stopped by its author 2 min in, while it was still on its first native pass (A, p1), and its
+output was never read: stdout was still held by the tool, and the chain log carried only its START line. The cause: each ASan report
+spawned `atos` to symbolize its stack (a live `atos -p <child>` was seen), and p1 faults on about 26,000 of the cases. The native
+runs now set `ASAN_OPTIONS=detect_leaks=0:symbolize=0`. The report's access line (`READ|WRITE of size N at 0x…`), the only line the
+tool classifies, is printed before symbolization, so no class and no offset can change. Every prediction above is unchanged.
+
 ## What would show this file wrong
 A count that `python3 -I tools/sudo_item5.py --model` (with or without a `--mutant-` flag) does not reproduce at this commit,
 or a verdict read from one axis only.
