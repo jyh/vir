@@ -1,0 +1,8 @@
+source (vulnerable): c-ares/c-ares tag cares-1_11_0, ares_create_query.c blob a34dda7de6de6d3280d7ec5c952fd72b32e96fe2 (git hash-object agrees), fetched 2026-12-04 by gh api (raw) by the 163rd vir head; kept whole as ares_create_query.c.cares-1_11_0.upstream
+source (fixed): tag cares-1_12_0, the same path, blob 7f4c52d41dfbf45f80addd9611c8665f7e543b73 (git hash-object agrees); kept whole as ares_create_query.c.cares-1_12_0.upstream. The fix: commit 65c71be1cbe5, "ares_create_query: avoid single-byte buffer overwrite ... when the name ends with an escaped dot. CVE-2016-5180"
+MAXLABEL: nameser.h at cares-1_11_0, blob a0302fd39894e6c82eaafb0d681b10d443e54160, :12 NS_MAXLABEL 63; kept whole as nameser.h.cares-1_11_0.upstream
+licence: MIT (the forge's SPDX for c-ares/c-ares); M.I.T.'s permission notice is lines 2-15 of ares_create_query.c and is kept in every extracted file
+extract: python3 -I extract_cares.py .   (writes cares_count.c, cares_size_fixed.c, cares_encode.c; refuses any other blob; D1-D6 in its docstring)
+front end: Apple clang version 21.0.0 (clang-2100.4.1.1)
+O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o <f>.O0.ll <f>.c   (PWD = this directory; object-SUDO/CMD.txt's command)
+T: python3 -I ../tools/t_modes.py ../tools/llvm2s1.py <f>.O0.ll > T-<f>.out   (T at the brownfield-layer commit that adds this file; 16 runs each)
