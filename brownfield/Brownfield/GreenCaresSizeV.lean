@@ -88,7 +88,7 @@ theorem z1 (z : Int) (hzL : z < (Ln : Int)) (hz63 : z < 2 ^ 63) (hz0 : BitVec.of
     vrunV FatZ_subst
     refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
     · -- name[c] ≠ 0: c < z (byte z is 0); block 2 (n++), then block 1 at c + 1
-      have hb : BitVec.ofInt 8 (fn (name + c)) ≠ 0 := by
+      have hb : BitVec.ofInt Width.w8.n (fn (name + c)) ≠ 0#Width.w8.n := by
         have h := not_dec_true hc
         simpa only [Int.zero_add] using h
       have hcz' : c < z := by
@@ -98,7 +98,7 @@ theorem z1 (z : Int) (hzL : z < (Ln : Int)) (hz63 : z < 2 ^ 63) (hz0 : BitVec.of
       refine goZ 2 rfl rfl rfl ?_; vrunV FatZ_subst
       exact jZ (ih _ (by omega) _ (c + 1) rfl (by omega) (by omega) (by rw [BitVec.ofInt_add]; rfl)) rfl rfl
     · -- name[c] = 0: c = z by NoZ; block 3
-      have hz : BitVec.ofInt 8 (fn (name + c)) = 0 := by
+      have hz : BitVec.ofInt Width.w8.n (fn (name + c)) = 0#Width.w8.n := by
         have h := dec_false hc
         simpa only [Int.zero_add] using h
       have hce : c = z := by
