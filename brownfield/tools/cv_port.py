@@ -33,6 +33,10 @@ typed into a proof):
 - cfg['qualify'] (optional, row 722) maps an OPENED source name to a qualified form written at its uses in carried text, for a
   name another `open` of the output also brings into scope (VIRC.encW beside CS.encW). Each must be a source name that is not
   carried, must fire at least once, and must not survive unqualified. Without the key every output is unchanged.
+- cfg['qualify'] may also name a source's LEAD-OPEN name from another namespace (row 722: GreenCaresP1V2's `open Brownfield.CS
+  (… encW …)`); it is qualified at its uses and dropped from those open lines (a line left empty is dropped).
+- A source that ends at its `end Brownfield.<ns>` line, with NO `#print axioms` lines after it (row 722: GreenCaresP1), has an
+  empty tail and no prints. Any non-empty tail is judged as before.
 Modes: default writes the outputs (refusing an existing one without --force); --dry-run writes nothing; --check writes nothing and
 compares each output's text with the file on disk, byte for byte (rc 0 iff every output exists and is identical, else rc 1).
 Refuses (rc 2) on: a lossy split, an unknown top-level shape, a rename that fires 0 times, a carried name left unrenamed that is
@@ -118,7 +122,10 @@ def split(path, ns):
     if rebuilt != body:
         refuse('%s: the split is lossy (%d vs %d bytes)' % (path, len(rebuilt), len(body)))
     prints = re.findall(r'^#print axioms Brownfield\.%s\.(\S+)$' % ns, tail, re.M)
-    if tail.count('\n') != len(prints) + 1 or any(not (l == '' or l.startswith('#print axioms ')) for l in tail.split('\n')):
+    # row 722 (the 171st head): a source that ENDS at its `end` line (GreenCaresP1, no #print lines) has an empty tail; it has no
+    # prints. Any other tail is judged as before.
+    if tail != '' and (tail.count('\n') != len(prints) + 1 or
+                       any(not (l == '' or l.startswith('#print axioms ')) for l in tail.split('\n'))):
         refuse('%s: the tail is not only #print axioms lines' % path)
     return opens, texts, prints
 
@@ -232,9 +239,18 @@ def build(cfg, here):
     # form, written at its uses in carried text: for a name that another `open` of the output also brings into scope (bf-433:
     # VIRC.encW beside CS.encW). Each must be a source name that is not carried and must fire; without the key nothing changes.
     qual = dict(cfg.get('qualify', {}))
+    # row 722 (the 171st head, PREDICTIONS-CARES-ENCODE-CV): a qualify name may instead be one a source OPENS BY NAME from another
+    # namespace in its leading `open X (…)` lines (GreenCaresP1V2: `open Brownfield.CS (… encW …)`, carried whole). Such a name is
+    # then DROPPED from those lines in the output (its uses are qualified). A source-declared name (the 1.12.0 case) is unchanged.
+    lead_open = set()
+    for _s, (_opens, _texts, _prints) in srcs.items():
+        for o in _opens:
+            for mo in MIDOPEN.finditer(o):
+                lead_open.update(mo.group(2).split())
     for n in qual:
-        if n in cnames or n not in declared:
+        if n in cnames or (n not in declared and n not in lead_open):
             refuse('qualify names %s, which is not an opened source name' % n)
+    qual_lead = {n for n in qual if n not in declared}
     # the closed instance: Γ₀'s order from the header
     hdr = re.search(r'Γ₀ = \[([^\]]*)\] \(index 0 first\)', open(tl, encoding='utf-8').read())
     if not hdr:
@@ -380,7 +396,19 @@ def build(cfg, here):
                                                                              w_closed, iname, sns)
         txt += ''.join('import %s\n' % m for m in ['Brownfield.' + sm] + ex)
         txt += '\nnamespace Brownfield.%s\n' % ons
-        txt += ''.join(o + '\n' for o in opens if o != '')
+        for o in opens:
+            if o == '':
+                continue
+            hit = [n for n in qual_lead if re.search(word(n), o)]
+            if hit:
+                mo = re.fullmatch(r'open (\S+) \(([^()\n]*)\)', o)
+                if not mo:
+                    refuse('%s: qualify %s sits in an open line of another shape' % (sm, hit))
+                rest = [x for x in mo.group(2).split() if x not in qual_lead]
+                if not rest:
+                    continue
+                o = 'open %s (%s)' % (mo.group(1), ' '.join(rest))
+            txt += o + '\n'
         if used:
             txt += 'open Brownfield.%s (%s)\n' % (sns, ' '.join(sorted(used)))
         txt += '\n' + '\n'.join(body).lstrip('\n')
