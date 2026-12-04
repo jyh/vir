@@ -268,6 +268,12 @@ def main(argv):
         dis = [i for i in range(len(pop)) if not agree(ref[i], outs[i], exact)]
         print('%s: %s' % (ax, counts(pop, outs)))
         print('  %s disagrees with the %smodel on %d of %d' % (ax, 'MUTANT ' if mut else '', len(dis), len(pop)))
+        # ADDED AFTER XM6's first run (RESULTS-T-CROSSMOVE): a READING beside the pinned verdict, which it does not change. A movechk
+        # term faults at the increment that leaves [0, R] (its probe, a READ) where native reports the WRITE at the same offset.
+        pe = [i for i in dis if ref[i][0] == outs[i][0] == 'FAULT' and ref[i][1] == 'WRITE' and outs[i][1] == 'READ'
+              and ref[i][2:] == outs[i][2:]]
+        print('  %s: of those, the movechk probe shape (READ where the model WRITEs, same region and offset): %d; other: %d'
+              % (ax, len(pe), len(dis) - len(pe)))
         for i in dis[:3]:
             print('    case %d %r out=%d: model %r / %r' % (i, bytes(pop[i][0]), pop[i][1], ref[i], outs[i]))
         if mut:
