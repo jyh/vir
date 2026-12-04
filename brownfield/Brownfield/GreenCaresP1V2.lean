@@ -11,7 +11,7 @@ namespace Brownfield.CP
 open VIRC VIRL1 VIRL2
 open Brownfield.SL (NoZ sext8_ne sext8_eq not_dec_true)
 open Brownfield.SU (PostV bsR bsN bsR_succ bsR_end byt put put_nil put_snoc dec_false)
-open Brownfield.CS (lab lab_len encW enc retC ret_ok rd_dot)
+open Brownfield.CS (lab lab_len encW enc retC ret_ok rd_dot bv32)
 
 /-! ## p1's two other len sites (NEW, IT3; GreenCaresV2's rd63/lenbyte are their 64-bit twins) and the domain -/
 

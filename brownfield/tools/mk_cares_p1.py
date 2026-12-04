@@ -339,7 +339,7 @@ def gen_v2():
         '',
         'namespace Brownfield.CP',
         opens,
-        'open Brownfield.CS (lab lab_len encW enc retC ret_ok rd_dot)',
+        'open Brownfield.CS (lab lab_len encW enc retC ret_ok rd_dot bv32)',
         '',
         NEW_V2,
         '',
