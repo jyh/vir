@@ -82,8 +82,11 @@ census below) are NOT established at the machine by these theorems.
   predicted error, and only `bytesT` and the two DEFLATE witnesses depend on `sorryAx` (k7/logs/kswit-red-001.log).
 
 **K3.** PREDICTIONS-amend-23 K3 ("the driver theorem names no program") was read in RESULTS-12 on `S3.driver_x86`, a statement with no
-inhabitant. The verdict counted the statement's constants, so it still reads correctly as a count. Its re-read on `S3.driver_x86S`
-is OWED.
+inhabitant. The verdict counted the statement's constants, so it still reads correctly as a count. **Re-read on the restatement:**
+s3/probes/K3DriverS.lean (s3/logs/row657-k3s-001.log, EXIT=0) prints the constants of `S3.driver_x86S`, and k5/tools/k3_check.py
+reads it exactly as it read `S3.driver_x86`: FALSIFIED by the tool, 100 constants, the same 21 offenders, every one in S3.* (the
+compiler's own x86 stage) or `VIRBridge.Live`, and no DEFLATE, router, K5 or K7 constant. Its positive control (a constant named for
+the router) is refused. K3's reading does not move.
 
 ## The census of the public copies (2026-12-03, vir master 1cc677e)
 **Population.** Every line of the tree's prose (`*.md`) that names a corrected theorem or one of its public phrases, by `git grep -n
