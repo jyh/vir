@@ -91,8 +91,9 @@ census below) are NOT established at the machine by these theorems.
 - K7, all five (k7/probes/KSWit.lean): one closed program per term that CONTAINS lower3's checked code at 0x400000 AND the driver
   loop at H = 0x4FFFFB, disjoint by address bounds (`prog_facts`), and a machine state at the loop head on the loader's image.
   - The router F's three start from the zero world, an `RInv` world (87 cells, every cell 0), where, by a reading of postF
-    that no statement here checks and no witness uses, every call takes postF's short-input branch (cell 0 stays below 24,
-    so each call writes 1 to cell 1): `wDS` (drv_iter_DS), `wRD`
+    (l3/VIRL3/RouterTriple.lean:37; its last branch, :42, writes 1 to cell p + 1 when cell p + 0 is below 24) that no
+    statement here checks and no witness uses, every call takes that short-input branch (cell 0 stays 0, so each call writes
+    1 to cell 1): `wDS` (drv_iter_DS), `wRD`
     (router_driverS, its iteration included, for every k) and `wRS` (router_served_x86S, for every k). Their conclusions have no
     exit disjunct, so each lands on the loop head.
   - DEFLATE's two start from the loader's image of `initStore #[] 0 false 0` (3,626 cells): `wX` (deflate_x86S, at k = 0) and `wXN`
