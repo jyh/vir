@@ -80,3 +80,13 @@ committed with its prediction before any in-tree build (8c8de27), and both in-tr
   hold vacuously and no region operation runs. The IR and word runs are decided by evaluation and carried into `IRN` and `WN`
   by bridges proved in the probe. `InRangeRun` is decided over every state the IR run reaches, and IR determinism makes that
   cover every run. `s2_refines_noovf` is also applied to P's own IR run (`wNO1`), so its conclusion is read at a run.
+
+**ADDENDUM 3 (STATUS row 688): a second witness for the converse family, at a LIVE REGION, at 481b601.** It lifts ADDENDUM 2's
+limit (the empty store, where `Layout` and `MemRel` hold vacuously). compiler/probes/ConverseWit2.lean applies the same three
+theorems at a store with one region of two cells (7 and 42) laid out at address 64, to a program that reads cell 1, writes
+it to cell 0 and returns the capability; `s1_converse` takes it closed by the library's `instL`. Its red
+(compiler/mutants/ConverseWit2Red.lean) changes one word of the word memory, which the runs cannot see: `MemRel` is its one
+error. The prediction was committed before any in-tree build (b1efcf7); both logs match it on every field (481b601).
+- Witness counts that moved (3): `compiler.compile_converse` (1 → 2), `compiler.s1_converse` (1 → 2), `compiler.s2_refines_noovf` (1 → 2).
+- No verdict moved: all 144 rows GROUNDED 131, UNGROUNDED 13, OPEN 0, as at 388c6d4.
+- LIMITS: one region and one program; the cells hold small ints; the store is built directly, not by a run of `alloc`.
