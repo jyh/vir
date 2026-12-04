@@ -24,6 +24,8 @@ The second Lean-arm list beside `compiler/HEADLINES-COMPILER.tsv` (row 675): `co
   theorem is not declared is left out of that row's search (it builds the pinned sources; a same-named hit there is a copy).
 
 ## The table at 9675539
+⚠️ SUPERSEDED for quoting: these are the figures at 9675539. At 388c6d4 (ADDENDUM 2 below): all 144 rows 131 / 13 / 0, the
+55 RESULTS-named rows 52 / 3 / 0 (the 3 a macro READ), and 4 roots left, all E-C2.
 - **All 144 rows: GROUNDED 112, UNGROUNDED 32, OPEN 0.**
 - **The 55 RESULTS-named rows: GROUNDED 47, UNGROUNDED 8, OPEN 0.**
   UNGROUNDED: `k7.five_exits`, `k7.pletOp_rule`, `k7.pletRet_rule`, `k7.ppre_pure`, `s3.zx_add`, `s3.zx_neg`, `s3.zx_not`, `s3.zx_sub`.
@@ -61,3 +63,20 @@ committed with its prediction before any in-tree build, and every in-tree log ma
   row 680's zero world with its four premises proved, its conclusion not read at a run; `five_exits` is applied at row 680's
   checked rig; the ModRep lemmas are read at two widths.
 
+
+**ADDENDUM 2 (STATUS row 686): closed witnesses for the last 3 non-E-C2 roots, at 388c6d4.** The witness file was
+committed with its prediction before any in-tree build (8c8de27), and both in-tree logs match it on every field (388c6d4).
+- Witnessed (3): `compiler.compile_converse`, `compiler.s1_converse`, `compiler.s2_refines_noovf`, all at one closed program, P = (λx:int. x + 1) 5 (the library's `run_call` program),
+  in compiler/probes/ConverseWit.lean; its red is compiler/mutants/ConverseWitRed.lean (the argument 2^63 - 1).
+- Rows whose verdict moved (5): `compiler.compile_converse`, `compiler.s1_converse`, `compiler.s1_converse_from`, `compiler.s2_converse`, `compiler.s2_refines_noovf`, each UNGROUNDED → GROUNDED (the two not witnessed directly reach a
+  witness through the list's chain rows).
+- **The 55 RESULTS-named rows: GROUNDED 52, UNGROUNDED 3, OPEN 0** (at a597efa:
+  52 / 3 / 0). UNGROUNDED: `k7.pletOp_rule`, `k7.pletRet_rule`, `k7.ppre_pure`, ADDENDUM 1's macro READ, unchanged.
+- All 144 rows: GROUNDED 131, UNGROUNDED 13, OPEN 0 (at a597efa: 126 / 18 / 0).
+- Roots left (4): `k7.deflate_x86`, `k7.deflate_x86_N`, `k7.router_served_x86`, `s3.driver_x86`, the E-C2 roots, vacuous as stated. No non-E-C2 root is left.
+- The row's design named M1 or M5 as the program. Neither is accepted: M1 allocates, which S2 rejects, and M5's inner λ is
+  not closed, which C2 rejects (both decided in a scratch build).
+- LIMITS of the witnesses: one program, closed (Γ₀ = []), at the empty store with no live region, so `Layout` and `MemRel`
+  hold vacuously and no region operation runs. The IR and word runs are decided by evaluation and carried into `IRN` and `WN`
+  by bridges proved in the probe. `InRangeRun` is decided over every state the IR run reaches, and IR determinism makes that
+  cover every run. `s2_refines_noovf` is also applied to P's own IR run (`wNO1`), so its conclusion is read at a run.
