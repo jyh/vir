@@ -1,7 +1,7 @@
 # HEADLINE-APPS — applications per L1–L5 headline, 2026-12-03 (STATUS row 674)
 
-⚠️ FOR QUOTING, the current figures are the LAST addendum's (ADDENDUM 4, read by the tool at 3c5c158): all 70 rows GROUNDED,
-0 UNGROUNDED, 0 OPEN. Every earlier block's figures are its own sha's.
+⚠️ FOR QUOTING, the current figures are the LAST addenda's (ADDENDUM 4, read by the tool at 3c5c158; ADDENDUM 5, every ground
+log-confirmed by the tool at c47700e): all 70 rows GROUNDED, 0 UNGROUNDED, 0 OPEN. Every earlier block's figures are its own sha's.
 
 `harness/headline_apps.py` over `harness/HEADLINES-L1L5.tsv`, at two shas: 1cc677e, the sha the 2026-12-03 L1–L5 statement
 refuter pass read (its refuter C found ten headlines applied nowhere, by two search methods), and 4ba8e7f, after rows 671–673's
@@ -162,3 +162,9 @@ and no other column of any row changed: `L3.det_letRet`, `L3.letRet_rule`.
 - UNGROUNDED left (0): none.
 - LIMIT (the tool's, printed with its table): `macro_rules`, `syntax`, `elab` and `notation` bodies are not followed, and an
   ordinary identifier spelled like a macro token reads as an invocation.
+
+**ADDENDUM 5 (STATUS row 693): every GROUNDED row is now LOG-CONFIRMED, read at 9c84f45 by the tool at c47700e.** `harness/headline_apps.py` now grounds a probe application only when the probe's code writes no `sorry` and a
+committed build log of that exact blob (logged-build.sh's header `file=` and `file_sha256=`) reads `saltbuild EXIT=0`
+without sorryAx; otherwise the row is GROUNDED-UNLOGGED (arms A22–A25, red first; mutants `nologcheck`, `nosorry`).
+- This list: 54 closed probe applications, 54 of them log-confirmed; rows with an unlogged one: 0. GROUNDED-UNLOGGED
+  rows at the tip: 0. No verdict moved.

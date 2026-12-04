@@ -176,3 +176,9 @@ Re-run at af700d9: **44 of 54 GROUNDED**. Moved (5): `compile_x86_provedS`, `com
 jointly false and which are restated, each restatement GROUNDED. Row 680 is closed.
 A prediction miss, disclosed in the logs commit: W7's prediction counted 8 axiom lines that its scratch build printed while
 replaying an import; the in-tree builds did not replay it. The file's own lines matched exactly.
+
+## ADDENDUM 3 (STATUS row 693): every GROUNDED row is now LOG-CONFIRMED, read at 9c84f45 by the tool at c47700e `harness/headline_apps.py` now grounds a probe application only when the probe's code writes no `sorry` and a
+committed build log of that exact blob (logged-build.sh's header `file=` and `file_sha256=`) reads `saltbuild EXIT=0`
+without sorryAx; otherwise the row is GROUNDED-UNLOGGED (arms A22–A25, red first; mutants `nologcheck`, `nosorry`).
+- This list: 111 closed probe applications, 111 of them log-confirmed; rows with an unlogged one: 0. GROUNDED-UNLOGGED
+  rows at the tip: 0. No verdict moved.

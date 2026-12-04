@@ -25,7 +25,8 @@ The second Lean-arm list beside `compiler/HEADLINES-COMPILER.tsv` (row 675): `co
 
 ## The table at 9675539
 ⚠️ SUPERSEDED for quoting: these are the figures at 9675539. The current ones are ADDENDUM 5's (the tool at 3c5c158, which
-follows macros): all 144 rows 134 / 10 / 0, the 55 RESULTS-named rows 55 / 0 / 0, and the 10 UNGROUNDED are the E-C2 rows.
+follows macros), every ground log-confirmed in ADDENDUM 8 (the tool at c47700e): all 144 rows 134 / 10 / 0, the 55
+RESULTS-named rows 55 / 0 / 0, and the 10 UNGROUNDED are the E-C2 rows.
 - **All 144 rows: GROUNDED 112, UNGROUNDED 32, OPEN 0.**
 - **The 55 RESULTS-named rows: GROUNDED 47, UNGROUNDED 8, OPEN 0.**
   UNGROUNDED: `k7.five_exits`, `k7.pletOp_rule`, `k7.pletRet_rule`, `k7.ppre_pure`, `s3.zx_add`, `s3.zx_neg`, `s3.zx_not`, `s3.zx_sub`.
@@ -137,3 +138,10 @@ built on the second heavy slot (73cc1ab).
 - READ (the author's, against ADDENDA 1 and 2's LIMITS lines): ADDENDA 3, 4, 6 and 7 lift every limit those two named but
   two: `five_exits` is applied at one rig, and the ModRep lemmas are read at two widths. Each new witness's own limits are
   in its addendum.
+
+**ADDENDUM 8 (STATUS row 693): every GROUNDED row is now LOG-CONFIRMED, read at 9c84f45 by the tool at c47700e.** `harness/headline_apps.py` now grounds a probe application only when the probe's code writes no `sorry` and a
+committed build log of that exact blob (logged-build.sh's header `file=` and `file_sha256=`) reads `saltbuild EXIT=0`
+without sorryAx; otherwise the row is GROUNDED-UNLOGGED (arms A22–A25, red first; mutants `nologcheck`, `nosorry`).
+- This list: 69 closed probe applications, 69 of them log-confirmed; rows with an unlogged one: 0. GROUNDED-UNLOGGED
+  rows at the tip: 0. No verdict moved.
+- NEGATIVE CONTROL on real data: at the prediction commit 8c8de27 (the converse probe committed, its logs not yet), the tool reads 5 rows GROUNDED-UNLOGGED: ['compiler.s1_converse_from', 'compiler.compile_converse', 'compiler.s1_converse', 'compiler.s2_refines_noovf', 'compiler.s2_converse'].
