@@ -1,0 +1,18 @@
+population: 5479 names (cares_native 5471 + EXTRA 8); room strlen + 2
+B=1: the model faults (OVF) on 4113; labsLt false on 4113; disagreements 0
+B=2: the model faults (OVF) on 3648; labsLt false on 3648; disagreements 0
+B=3: the model faults (OVF) on 2598; labsLt false on 2598; disagreements 0
+B=4: the model faults (OVF) on 1578; labsLt false on 1578; disagreements 0
+B=5: the model faults (OVF) on 640; labsLt false on 640; disagreements 0
+B=6: the model faults (OVF) on 112; labsLt false on 112; disagreements 0
+B=7: the model faults (OVF) on 16; labsLt false on 16; disagreements 0
+B=63: the model faults (OVF) on 15; labsLt false on 15; disagreements 0
+B=64: the model faults (OVF) on 11; labsLt false on 11; disagreements 0
+B=65: the model faults (OVF) on 6; labsLt false on 6; disagreements 0
+B=66: the model faults (OVF) on 4; labsLt false on 4; disagreements 0
+B=70: the model faults (OVF) on 3; labsLt false on 3; disagreements 0
+B=71: the model faults (OVF) on 0; labsLt false on 0; disagreements 0
+non-OVF faults at strlen + 2: 0 (must be 0: p1 writer is safe in p2 room off the overflow)
+mutant M1: disagrees on 4112 (name, B) pairs: FIRES
+mutant M2: disagrees on 3 (name, B) pairs: FIRES
+VERDICT: EXACT (0 disagreements; both mutants fire)
