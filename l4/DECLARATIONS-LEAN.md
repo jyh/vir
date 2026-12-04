@@ -163,3 +163,18 @@ A non-author refuter pass (2026-12-03) found a premise of `frame₄` that this f
   `frame₄`.
 - **Where it is read.** §1's list ("`frame₄`, each proved from ⟶₄") and RESULTS-10, which does not mention the premise either, are
   read with this addendum.
+
+## ADDENDUM 9 (2026-12-03, the 158th vir head, AFTER every L4 proof and the L4 scoring): a finished `par` side is not inspected while its sibling waits, declared late
+A non-author refuter pass (2026-12-03) found a latitude in `Waits` that this file never declared (a LOW on `triple₄_adequate`).
+- **The latitude.** `Waits.parL` and `Waits.parR` (`VIRL4/Step4.lean:117` and `:118`) accept the finished side `ret a` for ANY
+  atom `a`, including one that never evaluates. So `par (let d ← acquire(ℓ) in ret ()) (ret x₀) in ret ()`, with ℓ held, WAITS,
+  although its join (`parDone`, `Step4.lean:100`, which needs both atoms to evaluate) can never fire.
+- **What it changes in the reading.** Such a configuration is `Blocked₄`, not `Faults₄`, so `triple₄_adequate`'s "no fault" says
+  nothing of it. Line 28 ("Blocked ≠ faulted") and Q8 put deadlock outside partial correctness; this is that line's reach, made
+  explicit: a side that has finished at an atom that does not evaluate is not inspected while its sibling waits. Once the lock is
+  free and the sibling finishes, the stuck join IS a `Faults₄`.
+- **Witnessed** by `l4/probes/L4Wit2.lean` (row 673; it lands with the row 671 witnesses): `w_PW_blocked` (with ℓ held the
+  configuration is `Blocked₄` and not `Faults₄`), `PW_step` (with ℓ free, one step), `w_PJ_faults` (the configuration that step
+  reaches is a `Faults₄`).
+- **What it does not change.** Nothing proved is edited, and no count moves.
+- **Where it is read.** Line 28, Q8's row in RESULTS-10, and OBJECT-L4 §3 (deadlock outside) are read with this addendum.
