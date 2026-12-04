@@ -1,0 +1,20 @@
+logged-build: mode=audit project=l1 root=020263116fd6 file=probes/L1Wit.lean file_sha256=ff8bd3a80fb6465e imports=VIRL1 extimports=- prints=4 src=aabf24df072ecebb srcfiles=288 start=1796355825489
+saltqueue: ticket P1 seat=root pid=70072
+saltbuild: audit: building the imports first: VIRL1
+⚠ [2/428] Replayed VIRL1.Semantics
+warning: VIRL1/Semantics.lean:61:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [619/623] Replayed VIRL1.L1
+warning: VIRL1/L1.lean:71:83: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Build completed successfully (623 jobs).
+'VIRL1.W671.w_progress₁_K2' depends on axioms: [propext, Quot.sound]
+'VIRL1.W671.w_progress₁_K5' depends on axioms: [propext, Quot.sound]
+'VIRL1.W671.w_preservation₁_K2' depends on axioms: [propext, Quot.sound]
+'VIRL1.W671.w_preservation₁_K5' depends on axioms: [propext, Quot.sound]
+saltbuild EXIT=0
+logged-build: end=1796355827941

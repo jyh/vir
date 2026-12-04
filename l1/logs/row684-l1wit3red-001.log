@@ -1,0 +1,23 @@
+logged-build: mode=audit project=l1 root=020263116fd6 file=mutants/L1Wit3Red.lean file_sha256=5a52d4a41bb660d2 imports=VIRL1 extimports=- prints=1 src=aabf24df072ecebb srcfiles=288 start=1796365110580
+saltqueue: ticket P1 seat=root pid=62078
+saltbuild: audit: building the imports first: VIRL1
+⚠ [2/534] Replayed VIRL1.Semantics
+warning: VIRL1/Semantics.lean:61:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [619/623] Replayed VIRL1.L1
+warning: VIRL1/L1.lean:71:83: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Build completed successfully (623 jobs).
+mutants/L1Wit3Red.lean:9:42: error: Type mismatch
+  Part.mem_some ?m.20
+has type
+  ?m.20 ∈ Part.some ?m.20
+but is expected to have type
+  ci 56 ∈ Part.some (ci 55)
+'VIRL1.W684R.red_den_iff_steps' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+saltbuild EXIT=1
+logged-build: end=1796365112875

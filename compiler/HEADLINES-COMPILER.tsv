@@ -1,0 +1,74 @@
+# HEADLINES-COMPILER.tsv — the Lean arm's published COMPILER theorems (STATUS row 675), for
+#   python3 -I harness/headline_apps.py --list compiler/HEADLINES-COMPILER.tsv
+# A Lean-arm list: it lives here, never in the shared harness/. Derived by script at 72b2c48 (row671's tip), never typed; every
+# decl is re-checked by the tool at each run (a pin that is not that declaration is UNREADABLE, exit 2).
+# source (column 5, not read by the tool):
+#   a = the five statements of the 2026-12-03 compiler statement refuter pass;
+#   b = the ten driver theorems errata/ERRATA-COMPILER.md E-C2 calls VACUOUS (its defect bullets);
+#   c = a backticked name in SUMMARY-compiler.md that is a library theorem;
+#   d = the same in errata/ERRATA-COMPILER.md (the restatements it publishes and the lemmas it names);
+#   e = a chain-closure row: named by none of a-d, listed because the one library application of a listed theorem sits in it
+#       (router_triple_x86_proved_p, which RESULTS-15 names).
+# Each name resolves to exactly one library `theorem|lemma` (library = not probes/, mutants/, attempts/, Audit*). Three S3
+#   restatements are also declared as copies in k7/K7/DriverKS.lean (k7 pins s3, so it copied them); the errata qualifies them
+#   `S3.`, so the s3 declaration is pinned. Refused: `letE` (the errata names a term former; two same-named lemmas exist).
+# search: the theorem's project and every project that requires it (the lakefiles at the sha). A project that reaches it
+#   through a git pin (k5 and k7 pin compiler, s3 and deflate at 859bce8) is included only if the theorem is declared there at
+#   the pin: it builds the pinned sources, so a later theorem cannot be applied there, and a same-named hit there is a copy.
+# NOT in the population (measured at 72b2c48): 60 further library theorems that RESULTS-12..18 name (supporting lemmas), 5 of
+#   which resolve to more than one declaration. A headline not on this list is not counted.
+layer	name	decl	search	source
+compiler	compile_refines	compiler/VIRC/Compose.lean:37	compiler bridge s3 k5 k7	ad
+compiler	compile_refines_mem	compiler/VIRC/Driver.lean:31	compiler bridge s3 k5 k7	d
+compiler	compile_noovf	compiler/VIRC/NoOvfSrc.lean:302	compiler bridge s3 k5 k7	d
+compiler	s1_refines	compiler/VIRC/S1.lean:293	compiler bridge s3 k5 k7	a
+compiler	s2_init	compiler/VIRC/S2.lean:41	compiler bridge s3 k5 k7	d
+compiler	s2_refines	compiler/VIRC/S2.lean:56	compiler bridge s3 k5 k7	a
+s3	compile_x86_provedS	s3/S3/Contain.lean:105	s3 k7	c
+s3	lift3	s3/S3/Cross3.lean:15	s3 k7	d
+s3	compile_x86	s3/S3/Cross3.lean:41	s3 k7	acd
+s3	drv_iter	s3/S3/Driver3.lean:256	s3 k7	bd
+s3	driver_x86	s3/S3/Driver3.lean:318	s3 k7	bcd
+s3	drv_iter_N	s3/S3/DriverN.lean:14	s3 k7	bcd
+s3	drv_iterS	s3/S3/DriverS.lean:21	s3	d
+s3	driver_x86S	s3/S3/DriverS.lean:87	s3	d
+s3	drv_iter_RS	s3/S3/DriverS.lean:125	s3	d
+s3	driver_x86_RS	s3/S3/DriverS.lean:191	s3	d
+s3	drv_iter_NS	s3/S3/DriverS.lean:228	s3	d
+s3	compile_x86S	s3/S3/Entry.lean:29	s3 k7	d
+s3	compile_entry	s3/S3/Entry.lean:93	s3 k7	c
+s3	compile_entry_run	s3/S3/Entry.lean:199	s3 k7	c
+s3	compile_x86_noarith	s3/S3/NoArith.lean:449	s3	d
+s3	compile_x86_proved	s3/S3/Proved.lean:43	s3 k7	cd
+s3	resWhy_false	s3/S3/ResFree.lean:265	s3 k7	d
+s3	s3_refines_from_s2	s3/S3/Sem3.lean:249	s3 k7	a
+s3	drv_iter_R	s3/S3/SrcR.lean:81	s3 k7	bd
+s3	driver_x86_R	s3/S3/SrcR.lean:143	s3 k7	bd
+s3	compile_x86_tied	s3/S3/Tied3.lean:18	s3	d
+s3	compile_x86_noovf	s3/S3/Tied3.lean:76	s3	d
+s3	lift3S	s3/S3/Tied3S.lean:16	s3	d
+s3	compile_x86_tiedS	s3/S3/Tied3S.lean:37	s3	d
+s3	compile_x86_noovfS	s3/S3/Tied3S.lean:95	s3	d
+s3	drv_iter_tiedS	s3/S3/Tied3S.lean:151	s3	d
+k5	deflate_noovf_loaded	k5/K5/DeflateLoaded.lean:147	k5 k7	c
+k5	deflate_noovf	k5/K5/DeflateNoOvf.lean:40	k5 k7	c
+k7	deflate_x86	k7/K7/DeflateX86.lean:29	k7	bd
+k7	deflate_x86_N	k7/K7/DeflateX86N.lean:17	k7	bcd
+k7	drv_iter_D	k7/K7/DriverD.lean:16	k7	bcd
+k7	drv_iter_DS	k7/K7/DriverKS.lean:194	k7	d
+k7	router_driverS	k7/K7/DriverKS.lean:255	k7	d
+k7	router_served_x86S	k7/K7/DriverKS.lean:294	k7	d
+k7	deflate_x86S	k7/K7/DriverKS.lean:327	k7	d
+k7	deflate_x86_NS	k7/K7/DriverKS.lean:361	k7	d
+k7	router_inR	k7/K7/RouterAll.lean:80	k7	c
+k7	exit_code_all	k7/K7/RouterAll.lean:98	k7	c
+k7	router_driver	k7/K7/RouterDriver.lean:115	k7	bd
+k7	router_served_x86	k7/K7/RouterDriver.lean:153	k7	bcd
+k7	router_entry	k7/K7/RouterEntry.lean:147	k7	c
+k7	router_triple_x86_proved_p	k7/K7/RouterProved.lean:16	k7	e
+k7	router_R4_x86	k7/K7/RouterR4.lean:155	k7	c
+k7	router_triple_x86_p	k7/K7/RouterTriple86.lean:17	k7	c
+k7	router_triple_x86	k7/K7/RouterTriple86.lean:50	k7	c
+k7	router_x86	k7/K7/RouterX86.lean:21	k7	d
+deflate	safety_bytes	deflate/VIRDeflate/Bytes.lean:26	deflate k5 k7	c
+deflate	correct_bytes	deflate/VIRDeflate/Bytes.lean:35	deflate k5 k7	c
