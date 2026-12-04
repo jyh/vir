@@ -123,3 +123,17 @@ false. Predicted first (deca76a); both logs match, built on the second heavy slo
 - Witness-line counts that moved (3): `k5.loader_ok` (11 → 12), `k7.router_refines` (1 → 2), `k7.router_triple_x86_proved_p` (4 → 5) (the copied zero world names the other two).
 - No verdict moved: all 144 rows GROUNDED 134, UNGROUNDED 10, OPEN 0, as at 745002a.
 - LIMIT: the first clause only (the finishing case), at one world.
+
+**ADDENDUM 7 (STATUS row 692): `k7.deflate_driver` READ BEYOND k = 0, at 73cc1ab.** It lifts ADDENDUM 1's limit for that root
+(read at k = 0, no driver call). k7/probes/DeflateDriverWit2.lean reads its conclusion, a statement over every k-step
+iteration, at DEFLATE's own whole run on the empty stored block: the correctness theorem `deflate.correct` with the spec's
+acceptance gives a k-step iteration to DONE (chosen, never typed), k > 0 is proved, and every one of the k driver calls
+finishes. Its red (k7/attempts/DeflateDriverWit2Red.lean) changes the block's last byte, so the spec answer is false (row
+689's k5/probes/DeflateRunWitRedWhy.lean proves the negation for that block). Predicted first (eee1d04); both logs match,
+built on the second heavy slot (73cc1ab).
+- Witness-line counts that moved (2): `deflate.correct` (1 → 2), `k7.deflate_driver` (1 → 3).
+- No verdict moved: all 144 rows GROUNDED 134, UNGROUNDED 10, OPEN 0, as at 95dea2c.
+- LIMIT: one block; k is not displayed.
+- READ (the author's, against ADDENDA 1 and 2's LIMITS lines): ADDENDA 3, 4, 6 and 7 lift every limit those two named but
+  two: `five_exits` is applied at one rig, and the ModRep lemmas are read at two widths. Each new witness's own limits are
+  in its addendum.
