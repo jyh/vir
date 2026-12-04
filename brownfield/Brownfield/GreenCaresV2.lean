@@ -102,14 +102,12 @@ theorem v32 (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (ln : BitVec 64) (t m 
 theorem v6 (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) :
     TCV name q0 Ln Lq fn (bv32 (retC (P, false))) (put q0 P fq) 6 rv ln t m p b15 b31 (put q0 P fq) := by
   unfold TCV; refine goC 6 rfl rfl rfl ?_; vrunV FatC_subst
-  exact jC (v32 name q0 Ln Lq fn fq P false _ ln t m p b15 b31 (by rw [show retC (P, false) = BitVec.ofInt 32 (-1) by simp [retC]]
-      exact (by decide : (4294967295#32 : BitVec 32) = BitVec.ofInt 32 (-1)))) rfl rfl
+  exact jC (v32 name q0 Ln Lq fn fq P false _ ln t m p b15 b31 (by rw [show retC (P, false) = BitVec.ofInt 32 (-1) by simp [retC]]; exact (by decide : (4294967295#32 : BitVec 32) = BitVec.ofInt 32 (-1)))) rfl rfl
 
 theorem v17 (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) :
     TCV name q0 Ln Lq fn (bv32 (retC (P, false))) (put q0 P fq) 17 rv ln t m p b15 b31 (put q0 P fq) := by
   unfold TCV; refine goC 17 rfl rfl rfl ?_; vrunV FatC_subst
-  exact jC (v32 name q0 Ln Lq fn fq P false _ ln t m p b15 b31 (by rw [show retC (P, false) = BitVec.ofInt 32 (-1) by simp [retC]]
-      exact (by decide : (4294967295#32 : BitVec 32) = BitVec.ofInt 32 (-1)))) rfl rfl
+  exact jC (v32 name q0 Ln Lq fn fq P false _ ln t m p b15 b31 (by rw [show retC (P, false) = BitVec.ofInt 32 (-1) by simp [retC]]; exact (by decide : (4294967295#32 : BitVec 32) = BitVec.ofInt 32 (-1)))) rfl rfl
 
 /-- Block 31: the final zero at t (P ++ [0]), retval := t + 1, then block 32. -/
 theorem v31 (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) (h0 : 0 ≤ t)
