@@ -1,0 +1,36 @@
+# PREDICTIONS — STATUS-vir row 729: the MAIN side of all four conjuncts of `cares_versions_x86_closedV`
+
+Pinned 2026-12-05 by the 173rd vir head on local branch `brownfield-layer`, BEFORE Brownfield/S2B/WRunOk.lean or
+Brownfield/S2B/X86MainEv.lean exists and before any Lean for either. The price input is MEASURED and committed: bf-466
+(attempts/X86MainEvProbe.lean, c9571d0): at "a" the count's word run stops at **108**, each writer's at **608**, all end
+`done [3]`, at most 46 ENV words and 2 frames on the way. The size function's run is row 728's (33). The red's site is fixed in a
+dated addendum after the object is written and before the red is built; the predictions here do not move.
+
+## The price (why a new lemma)
+Row 728 checked `∀ j ≤ K, ¬ ResWhy` by recomputing the run from the start at every j: quadratic, about 34²/2 steps for the size
+function. At K = 608 that is about 185,000 evaluated steps per writer. A LINEAR check walks the run once. Price: 1 generic file, 1
+instance file, 1 red: **3–5 logs**.
+
+## The objects
+- **N1** Brownfield/S2B/WRunOk.lean (generic, names no program): `okRun L tbl : Nat → WSt × WMem → Bool` (fuel n: the state has no
+  reason to return RES, and either it has no step or `okRun` holds of its successor at n − 1; false at fuel 0);
+  `okRun_sound : okRun L tbl n s = true → ∀ j W, WN tbl j s W → ¬ S3.ResWhy L W.1` (induction on n, cases on WN); and
+  `left_of_noRes`: from `∃ mm, A mm ∨ ∃ j Wr, WN tbl j s Wr ∧ S3.ResWhy L Wr.1 ∧ E mm` and the no-RES fact, `∃ mm, A mm`.
+- **N2** Brownfield/S2B/X86MainEv.lean: the three start states (read from `cares_versions_x86_closedV`'s own statement, bf-461
+  :494); `okK : okRun layZ … 109 … = true`, `okW : okRun layW … 609 … = true`, `okE : okRun layW … 609 … = true`, each by
+  `decide +kernel` (fuel = K + 1, the states 0..K); `cares_versions_x86_mainV`: the four conjuncts' MAIN sides, its type INFERRED
+  from `closedV` through `left_of_noRes` (no statement typed by hand), the size conjunct by row 728's `noRes_of_runWS stopZ noResZ`.
+
+## Predictions
+| id | prediction |
+|---|---|
+| MV1 | N1 GREEN at its first build; `okRun_sound` and `left_of_noRes` within [propext, Classical.choice, Quot.sound]. |
+| MV2 | `okK`, `okW`, `okE` GREEN by `decide +kernel` at the fuels above; no reached state of any of the three runs has a reason to return RES (if one does, that conjunct's main side is NOT provable at its layout: a FINDING, posted with the state). |
+| MV3 | `#check @cares_versions_x86_mainV` prints a conjunction of four `∃ mm, ∃ ws m', S3.R3 … (.done ws, m') … ∧ VIRC.B.VRel …` with NO disjunct and NO hypothesis; axioms within the three; 0 `sorry`. |
+| MV4 | **The red** (attempts/X86MainEvMutF.lean, audit mode): `okW` at fuel 608 (one short: the walk runs out at the state that has no step). **Exactly ONE error, at `okW`'s `decide`**; `okE` and `okK` are untouched, and `mainV` elaborates against the failed `okW`. |
+| MV5 | **Budget ≤ 5 logs** at P2, never ahead of a runnable O95 row. Row 729's own commits ADD files only: `git diff --name-only --diff-filter=MDR` over EACH of this row's commits lists 0 files (scoped per commit, the defect row 728's MZ5 named). |
+
+## What would show this file wrong
+a reached state with `ResWhy` true at its layout; a kernel `decide` that cannot finish one 609-state walk (a measured wall,
+posted); an axiom beyond the three; a disjunct or hypothesis left on `mainV`; the red firing anywhere but `okW` or more than once;
+this file edited after either object exists, except the dated addendum.
