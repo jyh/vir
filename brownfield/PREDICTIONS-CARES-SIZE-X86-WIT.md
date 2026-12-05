@@ -36,3 +36,9 @@ the file is written and BEFORE the red is built; the predictions here do not mov
 - a premise of `cares_size_x86_value` that no closed term discharges at this input (the theorem would be vacuous here, which is
   a FINDING to post, not routed around); an axiom beyond the three; a hypothesis left on W6; the red firing anywhere but
   `words` or more than once; this file edited after X86WitZv exists in the tree, except the dated addendum for the red's site.
+
+## ADDENDUM 1 — the red's site (2026-12-04 16:04 PST, before any build of either file)
+X86WitZv.lean is written (332 lines; the census: 0 findings; no new import clash against Item5X86Ev's closure set). The red,
+attempts/X86WitZvMutW.lean, is the file with ONE line changed by an anchored replacement (the anchor occurs once; `diff` prints
+line 217 only): the argument word at env0 + 8 written as 3. **WZ4's site: :239:14**, the `decide` of `| 1, _ => decide` in
+`driverCall_z`'s `words` field (:235). No prediction above moves.
