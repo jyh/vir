@@ -25,3 +25,12 @@ with `hbyte`; the `#stmt_id G unesc_p1_x86j_value` check kept.
 ## What would show this file wrong
 a hypothesis beyond `hbyte`; a changed conclusion; `#stmt_id` failing (G's statement and the instance's no longer match up to the
 one allowance); an axiom beyond the three; this file edited after the object exists, except the addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 15:54 PST, before the red is built)
+- **bf-597** (target X86Upj): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; X86Upj 2.6 s; `upj_noFaultPV` and
+  `unesc_p1_x86j_value` on [propext, Classical.choice, Quot.sound]; `#stmt_id`: `unesc_p1_x86j_value: IDENTICAL (the allowance fired
+  1 time(s))`. The statement against `unesc_p1_x86_value`'s (scratch stmt_diff.py, the plain side renamed `eTyUp`/`Γp`/`upTr`): the
+  name and one inserted `hbyte` binder. GREEN at the first build.
+- **The red** attempts/X86UpjMutB.lean: ` hbyte` dropped from line 82's application of `upj_noFaultPV` by `sed` (`diff`: line 82
+  only). **HP13's site: :82:71**, the first argument after the dropped one (`σ`), by the rule UJ-1's red measured (bf-583), derived
+  by codepoint column from the red file. No prediction moves.
