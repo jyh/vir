@@ -31,3 +31,12 @@ the two dry files: 0 findings. `unesc_x86j`, `uj_noFaultP`, `unesc_cvj_compiled`
 a hypothesis beyond `hbyte`; a changed conclusion; an axiom beyond the three; a heartbeat limit (X86Uj builds over SrcUj, whose
 `y12R` carries UJ-2's disclosed budget, which is not inherited by importers); this file edited after the objects exist, except the
 addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 15:44 PST, before the red is built)
+- **bf-588** (target X86Uj): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; InstUj 0.9 s, X86Uj 1.0 s;
+  `unesc_cvj_compiled`, `uj_noFaultP`, `unesc_x86j` on [propext, Classical.choice, Quot.sound]. GREEN at the first build.
+  `unesc_x86j`'s statement against `unesc_x86`'s (scratch stmt_diff.py, the plain side renamed `eTyU`/`Γu`/`uv`): the name and one
+  inserted `hbyte` binder, nothing else. X86Uj declares no `args_of_seg` (`grep -c` 0).
+- **The red** attempts/X86UjMutB.lean: X86Uj with ` hbyte` dropped from line 82's application of `unesc_cvj_compiled` by `sed`
+  (`diff`: line 82 only). **HU20's site: :82:122**, the first argument after the dropped one (`σ`), by the rule UJ-1's red measured
+  (bf-583 at :45:93), derived by codepoint column from the red file. No prediction moves.
