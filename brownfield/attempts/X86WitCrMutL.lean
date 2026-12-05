@@ -301,9 +301,16 @@ theorem layCr_ok : layCr.Ok where
 
 /-! ### the machine at crc32's call -/
 
+/-- k cells from b, cell j written with the table's VALUE j (not a store lookup: bf-575 spent 17 min and ~22 GB evaluating the
+258-entry map per cell when the cells carried `scaleMem σCr`). -/
+def wrTblCr (b : W) (m : X86.Mem) : Nat → X86.Mem
+  | 0 => m
+  | k + 1 => (wrTblCr b m k).writeN (VIRC.cellAddr b (BitVec.ofNat 64 k))
+      (BitVec.ofInt 64 (tl_crc32_cv_crc_table_init.getD k 0)) 8
+
 /-- The driver's three words (memSc0), the buffer's 2 cells and the table's 256, then the arguments, the table first. -/
 def memCr : X86.Mem :=
-  ((((wrCellsSc σCr (scaleLay gTCr) (wrCellsSc σCr (scaleLay p0Z) memSc0 2) 256)
+  ((((wrTblCr (scaleLay gTCr) (wrCellsSc σCr (scaleLay p0Z) memSc0 2) 256)
     |>.writeN layCr.env0 (scaleLay gTCr) 8)
     |>.writeN (layCr.env0 + 8) (BitVec.ofNat 64 255) 8)
     |>.writeN (layCr.env0 + 16) (scaleLay p0Z) 8)
@@ -316,11 +323,33 @@ theorem repCr_S : ∀ i, i < 2 → cpuCr.mem.readN (VIRC.cellAddr (scaleLay p0Z)
     scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay p0Z) (BitVec.ofNat 64 i)) := by
   decide +kernel
 
+/-- The memory side of the table's read-back: no store map in it. -/
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 4000000 in
-theorem repCr_T : ∀ i, i < 256 → cpuCr.mem.readN (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) 8 =
-    scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) := by
+theorem memTCr : ∀ i, i < 256 → cpuCr.mem.readN (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) 8 =
+    BitVec.ofInt 64 (tl_crc32_cv_crc_table_init.getD i 0) := by
   decide +kernel
+
+/-- The store side, generically: the table cell i holds the table's entry i. -/
+theorem storeTCr : ∀ i, i < 256 → scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) =
+    BitVec.ofInt 64 (tl_crc32_cv_crc_table_init.getD i 0) := by
+  intro i hi
+  have hc := cellT_toNat i hi
+  have hk : (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)).toNat / 8 = 0x0E000000 + i := by omega
+  have h1 : ¬ Store.InRegion (((0x0E000000 + i : Nat)) : Int) p0Z 2 := by
+    simp only [Store.InRegion, p0Z]; omega
+  have h2 : Store.InRegion (((0x0E000000 + i : Nat)) : Int) gTCr 256 := by
+    simp only [Store.InRegion, gTCr]; omega
+  have hf : fgCr (((0x0E000000 + i : Nat)) : Int) = tl_crc32_cv_crc_table_init.getD i 0 := by
+    have e : ((((0x0E000000 + i : Nat)) : Int) - gTCr).toNat = i := by simp only [gTCr]; omega
+    simp only [fgCr, e]
+  show BitVec.ofInt 64 (((σCr ⊎ Store.empty).H.lookup
+    (((VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)).toNat / 8 : Nat) : Int)).getD 0) = _
+  rw [hk, uCr, HCr_lookup, if_neg h1, if_pos h2, Option.getD_some, hf]
+
+theorem repCr_T : ∀ i, i < 256 → cpuCr.mem.readN (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) 8 =
+    scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) := fun i hi =>
+  (memTCr i hi).trans (storeTCr i hi).symm
 
 theorem driverCall_cr :
     S3.DriverCall layCr [scaleLay gTCr, BitVec.ofNat 64 256, scaleLay p0Z, BitVec.ofNat 64 2] (scaleMem (σCr ⊎ Store.empty))
