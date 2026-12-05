@@ -1719,6 +1719,39 @@ def selftest():
         expect(not left, 'A25 FAULT left in poison_join chain terms: %r' % (left,))
     except Exception as e:
         expect(False, 'A25 raised %r' % (e,))
+    # A26 (row 737, PREDICTIONS-T-MOVEFORM MF1-MF2): movechk_formed probes a pointer FORMED in registers (a gep result) where it
+    # escapes unchecked: a ptrtoint, a `ret ptr`, a null compare. Over probes/movechk_formed, every mode, both movechk forms, each
+    # fixture's formed offset read from its C source: a fixture refused without the flag is refused with it; one that faults
+    # without it faults the same way; one accepted whose formed offset leaves [0, 16] (C's rule) FAULTS at its probe (offset - 1);
+    # every other outcome is unchanged. The set of fixtures that newly fault is the measured residue (logs/t-moveform-before.out).
+    try:
+        pf = os.path.join(here, '..', 'probes', 'movechk_formed')
+        newly = set()
+        for f in sorted(os.listdir(pf)):
+            if not f.endswith('.O0.ll'):
+                continue
+            nm = f[:-6]
+            ll = open(os.path.join(pf, f)).read()
+            sg, k_ = re.findall(r'p ([+-]) (\d+)', open(os.path.join(pf, nm + '.c')).read())[0]
+            o_ = int(k_) if sg == '+' else -int(k_)
+            for mode in itertools.product((False, True), repeat=3):
+                for mj in (False, True):
+                    def run26(**k):
+                        try:
+                            return interp(translate(ll, *mode, movechk=True, movechk_join=mj, **k)[0], {'p': ('cap', 0)},
+                                          {'H': dict(Hs), 'R': {0: 16}})[:2]
+                        except Reject as e:
+                            return ('REJ', str(e))
+                    off, on = run26(), run26(movechk_formed=True)
+                    if off[0] in ('REJ', 'stuck') or 0 <= o_ <= 16:
+                        expect(on == off, 'A26 %s %r mj=%s: the flag must not change %r, got %r' % (nm, mode, mj, off, on))
+                    else:
+                        newly.add(nm)
+                        expect(on[0] == 'stuck' and 'load index fault p=0 i=%d' % (o_ - 1) in on[1],
+                               'A26 %s %r mj=%s must fault at %d: %r' % (nm, mode, mj, o_ - 1, on))
+        expect(newly == {'mc_fdiff', 'mc_fret', 'mc_fnull'}, 'A26 the residue fixtures: %r' % (sorted(newly),))
+    except Exception as e:
+        expect(False, 'A26 raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
