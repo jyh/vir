@@ -32,3 +32,10 @@ the claim would assume cell values, which the plain one does not: a finding to s
   store, because `Store.load` at −1 has no value) and one step in z1B (`srcR_letE` + `srcR_iteB`; the rest as before). The
   claim stays "no cell value assumed". This is more than the price's "one step": a new generic file. **Budget: HS5's 4 will be
   exceeded by at least 1 (fix build + red); stated here before the build.** HS4's red site follows the green.
+
+## ADDENDUM 2 — the fix green, HS4's site (2026-12-05 11:09 PST, before the red is built)
+- **bf-481** (`EXIT=1`, ONE error): my helper `evalL_two_const`'s simp left a `match`; rewritten as a case split.
+- **bf-482** (`EXIT=0`, 0 errors, 0 `sorry`): SrcRJ, SrcZj, SrcTypedZj GREEN; 9 printed axiom sets, all [propext,
+  Classical.choice, Quot.sound]. `cares_size_cvj_srcInRange` keeps the plain claim's hypotheses: NO cell value assumed.
+- **The red** attempts/SrcZjMutL.lean: `hLn` weakened to `Ln ≤ 2 ^ 63` in `cares_size_cvj_srcInRange` only (`diff`: line 110).
+  **HS4's site: :112:31**, the `hLn` argument to `z0R`, which needs `Ln ≤ 2 ^ 60`. No prediction moves.
