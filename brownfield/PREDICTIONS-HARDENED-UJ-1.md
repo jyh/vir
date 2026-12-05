@@ -28,3 +28,12 @@ and names), and `hbyte` on `uj_value_typed`, passed to `UJ.unesc_packed_cvj_valu
 ## What would show this file wrong
 the typed checker refusing the hardened term (then a T or checker finding, not a rename); a hypothesis beyond `hbyte`; an axiom
 beyond the three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 15:33 PST, before the red is built)
+- **bf-582** (`saltbuild EXIT=0`; targets the four modules): 0 errors in both orders, 0 `sorry`; TypedUj 2.6 s, StaticsUj 5.1 s,
+  EnvUj 0.9 s, TransferUj 9.7 s; 19 axiom sets, 17 on [propext], `uj_compile_noovf` and `uj_value_typed` on [propext,
+  Classical.choice, Quot.sound]. GREEN at the first build.
+- **The red** attempts/TransferUjMutB.lean: TransferUj with ` hbyte` dropped from line 45's application of
+  `UJ.unesc_packed_cvj_value` by `sed` (`diff`: line 45 only). **HU12's site: :45:93**, the first argument after the dropped one
+  (`σ`), by the rule FJ-4's red measured (bf-516 at :49:99: column 99 of its line 49 is `σ`, re-derived from its file), derived by
+  codepoint column from the red file. No prediction moves.
