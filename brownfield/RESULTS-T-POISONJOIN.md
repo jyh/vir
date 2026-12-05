@@ -29,3 +29,9 @@ function, the S2-B checker now reads TRUE.
   instead of L2's zero fill. Adler's F1 shape (a pointer moved out and back) is NOT addressed here: `--movechk`, which the chain
   flags carry, checks a moved pointer only when it is STORED; one formed and never stored is not checked (RESULTS-T-MOVECHK).
 - The checker is S2-B's typing DECISION (`checkT`); its soundness for the hardened term is row 722's `checkT_sound`, unchanged.
+
+## Note (2026-12-05 12:12 PST, the 174th head): the F1 sentence above, superseded by row 737
+"One formed and never stored is not checked" was incomplete: T REFUSES a formed pointer brought back in registers (a gep of a gep)
+and a pointer compare; what it accepted unchecked were three escapes of a register-formed pointer (ptrtoint, `ret ptr`, a null
+compare), and T's opt-in `--movechk-formed` now probes them (RESULTS-T-MOVEFORM, 7/7; PRICE-T-TRUST ADDENDUM 4). The verdicts
+above do not move.

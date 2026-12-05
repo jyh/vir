@@ -118,3 +118,15 @@ validation of T's output against an LLVM-IR semantics of the subset, every IR UB
 fill was one rule among the subset's shapes; no measured basis to cut the band). A cheaper partial step now exists and is NOT C:
 a stored-move-independent `--movechk` (probe every formed pointer, not only stored ones) would close F1 for new intakes, priced the
 way row 730 was (measure acceptance, then the chain): an estimate of 2–6 logs, unmeasured.
+
+## ADDENDUM 4 — F1 CLOSED for hardened intakes; ADDENDUM 3's F1 sentence corrected (2026-12-05 12:11 PST, the 174th head; row 737)
+ADDENDUM 3 (blob 460952e017ea, the version the helm holds to 12-12) says adler's F1 shape "(a pointer moved out and back, never
+stored) is NOT" closed. **That overstated the gap, and the gap is now closed.** Measured (RESULTS-T-MOVEFORM, 7/7): T already
+REFUSES a pointer moved out and back in registers (`*(p + 20 - 19)`: "a GEP of a GEP", in every mode) and a compare between two
+pointers; a formed pointer stored into a slot is probed by `--movechk`. What T accepted unchecked were three ESCAPES of a pointer
+formed in registers: a `ptrtoint` into a difference, a `ret ptr`, and a null compare. T's new opt-in `--movechk-formed` probes each
+with the store probe's statement; every probe types in S2-B (bf-506), and no object in the corpus has such an escape (no committed
+or queued term changes). It cost 1 Lean log, inside the 2–6 estimate. **So both recorded safe-direction misses (§2) are now closed
+for an intake taken in the hardened mode (`--poison-join --movechk --movechk-formed`).** What stays: T is trusted; the closing
+argument rests on a text read of T's eight acceptances of a pointer operand, not a proof; the differentials remain samples. Option
+C's kind and its band (60–150) are unchanged; it loses one more rule to model for hardened terms (the formed-pointer escapes).
