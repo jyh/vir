@@ -48,6 +48,16 @@ theorem jZj {P : Assn} {Q : Atom₂ → Assn} {a a' v : Atom₂} (h : Triple P (
     (ha : Atom.eval a = some v) (ha' : Atom.eval a' = some v) : Triple P (.app FatZj a) Q :=
   jump_congr h ha ha'
 
+/-- Row 734: T's `--poison-join` statement `letE (ite a (ret 0) e) rest` when its test is TRUE: the rest runs at the
+  statement's value 0 (the store unchanged). `vstepV` has no rule for a `letE` whose head is an `ite`. -/
+theorem letIteT_rule {P : Assn} {τ : Ty₂} {a : Atom₂} {e rest : Tm₂} {Q : Atom₂ → Assn} {c : Const}
+    (ha : Atom.eval a = some (.const c)) (hb : S₂.toBool c = some true)
+    (h : Triple P (rest.subst 0 (.const (.int 0))) Q) :
+    Triple P (.letE τ (.ite a (.ret (.const (.int 0))) e) rest) Q :=
+  letE_rule (Q := fun v σ => v = .const (.int 0) ∧ P σ)
+    (ite_true_rule ha hb (ret_rule' rfl (fun σ hσ => ⟨rfl, hσ⟩)))
+    (fun v σ σf hv hd hwf => by obtain ⟨rfl, hP⟩ := hv; exact h σ σf hP hd hwf)
+
 section
 variable (name : Int) (Ln : Nat) (fn : Int → Int)
 
@@ -79,6 +89,8 @@ theorem z1 (z : Int) (hzL : z < (Ln : Int)) (hz63 : z < 2 ^ 63) (hz0 : BitVec.of
     -- never runs; both forms of the cell's address are in context for vrunV.
     have hbc : 0 ≤ fn (name + c) ∧ fn (name + c) ≤ 255 := hbyte c hc0 hcL
     have hbc' : 0 ≤ fn (name + (0 + c)) ∧ fn (name + (0 + c)) ≤ 255 := by simpa only [Int.zero_add] using hbc
+    vrunV FatZj_subst
+    refine letIteT_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hbc.1, hbc.2, hbc'.1, hbc'.2]) ?_
     vrunV FatZj_subst
     refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
     · -- name[c] ≠ 0: c < z (byte z is 0); block 2 (n++), then block 1 at c + 1
