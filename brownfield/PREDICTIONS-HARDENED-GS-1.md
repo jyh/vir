@@ -49,3 +49,16 @@ and before the reds are built. Price (PRICE-HARDENED-NEXT item 6): 10–20 logs 
 a premise of either theorem that no closed term discharges at this input (the theorem would be vacuous here: a FINDING to post,
 not routed around); an axiom beyond the three; a red firing anywhere but its named `decide`, or more than once; a census row
 moving beyond the one per list; this file edited after the objects exist, except the dated addenda.
+
+## ADDENDUM 1 — the objects and the reds' sites (2026-12-05 13:49 PST, at c92263a, before any build of any of the four files)
+- The objects are committed at **c92263a**: X86WitSf.lean (by hand, 66 declarations), X86WitSfj.lean (19, generated),
+  attempts/X86WitSfMutW.lean and attempts/X86WitSfjMutF.lean (generated); `tools/mk_sumcopy_wit_j.py --check` reads EQUAL for
+  the three generated files, each `cmp`-equal to the scratch dry run.
+- **The reds' sites**, printed by the tool from the committed mutant text (the finder that read row 740's :29:74): **red 1**
+  attempts/X86WitSfMutW.lean **:329:74** (the `decide` of `driverCall_sc`'s `words` arm `| 1, _`); **red 2**
+  attempts/X86WitSfjMutF.lean **:98:81** (`okScj`'s `decide`).
+- **GS1's census, measured now:** `tools/open_census.py` over the two objects (a dry dir holding only the generated twin):
+  **0 findings**. Over the two mutants: **85 findings, every one REDECLARED against the mutant's own source** (66 MutW ↔
+  X86WitSf.lean, 19 MutF ↔ X86WitSfj.lean): a mutant is a copy of its source by construction and is never imported beside
+  it. GS1 as pinned names "the four new .lean files", so its population clause is a DEFECT of the pin (it included the
+  mutants); it is scored at RESULTS as written, with this reading beside it.
