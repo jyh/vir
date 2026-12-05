@@ -21,3 +21,9 @@ Red 8 is regenerated from the edited object (same needle); its site goes in ADDE
 
 ## What would show this file wrong
 any other line changing; a depth error at either declaration despite the option; any other error; the red firing elsewhere.
+
+## ADDENDUM 1 — the edit and the red's site (2026-12-05 15:00 PST, at 4519def, before either build)
+- GY1 measured: `git diff 1a3e8a8 -- Brownfield/S2B/X86WitCr.lean` changes only items 1–3 (HTCr's attribute and docstring, two
+  `maxRecDepth` lines, `memTCr`'s docstring moved below its options). `tools/open_census.py` 0 findings (index 4,825);
+  `tools/mk_ground5_red.py --check` EQUAL.
+- **Red 8's site** (regenerated): attempts/X86WitCrMutL.lean **:376:74**.
