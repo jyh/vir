@@ -100,6 +100,8 @@ theorem y13R (ka : BitVec 64) (t o r : Int) (fl : Bool) (h0 : 0 ≤ t) (htL : t 
     | exact jR (y14R R ua fr Lf hf hLf sz kk sa ka t o r fl _ (by assumption)) rfl rfl
     | exact jR (H15 _ (by assumption)) rfl rfl
 
+-- row 745 (UJ-2 ADDENDUM 1): a disclosed budget, measured need 214,199 (bf-585)
+set_option maxHeartbeats 400000 in
 /-- Block 12 (if.end24): `*to++ = *from++` (from[o] loaded, so o < Lf; its probes read from[o] and user_args[t]), back to block 3
   at (t + 1, o + 1). -/
 theorem y12R (ka : BitVec 64) (t o r : Int) (fl : Bool) (h0 : 0 ≤ t) (hto : t ≤ o) (hoL : o ≤ Lf)

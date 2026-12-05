@@ -28,3 +28,20 @@ and `vrunRSNJ` for `vrunRSN` (21).
 ## What would show this file wrong
 a poison statement `vrunRSNJ` cannot step (then a StepJ finding); a hypothesis beyond the plain claim's; an axiom beyond the
 three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build is RED at the named risk; the measurement; the repair (2026-12-05 15:39 PST, before the repair build)
+- **bf-584** (the first build, targets SrcUj + SrcTypedUj): `saltbuild EXIT=1`, 4 errors (all in the `error: <file>:<l>:<c>:`
+  order; 0 in the other): **`y12R` timed out at 200000 heartbeats** (:103:0 `whnf`; :109:8 `jR`'s default `hA` not synthesized,
+  the same timeout), and `y10R` reports `unknown constant y12R` (:112:8, it applies `y12R`). Every other declaration built:
+  y18R, y17R, y3B and the rest printed their axiom sets. **HU15's first sentence is FALSE as worded; its second (an error is a
+  heartbeat limit in a declaration whose block gained a statement) HOLDS.** Block 12 is the one block holding a poison statement
+  in EACH arm of its `o + 1 = 0` test. The log carried one LEAN_PATH home path, redacted by `sed` before any commit.
+- **bf-585** (a MEASUREMENT, attempts/SrcUjHB12.lean, audit): SrcUj with `Elab.async false` and `y12R` alone under
+  `#count_heartbeats in set_option maxHeartbeats 3000000 in`: `saltbuild EXIT=0`, **`y12R` used 214,199 heartbeats** (elaboration
+  and the kernel's check; 7 % over 200000); Lean's suggestion at that reading: `set_option maxHeartbeats 400000 in`.
+- **The repair (a design fork, decided by the measurement):** (A) a DISCLOSED `set_option maxHeartbeats 400000 in` on `y12R` alone,
+  at its measured need; (B) split `y12R` (a seat card), a block surgery that p1's block 9 and m2's block 8,
+  the same two-arm shape, would need again. **(A) is taken**: tools/mk_unesc_d6_cvj_s3.py gains that one edit (anchor count 1)
+  and its docstring says so; the regenerated SrcUj differs from the committed one by exactly two added lines (a comment naming the
+  reading, and the `set_option`); SrcTypedUj is unchanged. Wrong if the repaired build times out anywhere or any other
+  declaration needs a budget. The red (HU16) and its site follow in ADDENDUM 2, after the repaired build.

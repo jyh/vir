@@ -1,6 +1,7 @@
 """STATUS-vir row 745, D6's stage 3 (PREDICTIONS-HARDENED-UJ-2): derive S2B/SrcUj and SrcTypedUj from SrcUv and SrcTypedUv by
 ORDERED renames (every token each rename touches is printed), one provenance line per file, and the hand edits below (each anchor
-must occur exactly the stated number of times): in SrcUj `import Brownfield.S2B.StepJ` and `vrunRSNJ` for `vrunRSN` (21). Its own
+must occur exactly the stated number of times): in SrcUj `import Brownfield.S2B.StepJ`, `vrunRSNJ` for `vrunRSN` (21), and (after
+bf-584, UJ-2 ADDENDUM 1) one DISCLOSED `set_option maxHeartbeats 400000 in` on y12R alone, at its measured need 214,199. Its own
 check: the derived text, every token mapped back through an injective per-token inverse, differs from the source only in the lines
 added or edited (printed); no plain name survives. Template: tools/mk_cares_fixed_cvj_s3.py (row 738).
 usage: python3 -I tools/mk_unesc_d6_cvj_s3.py BROWNFIELD_DIR OUT_DIR   (OUT_DIR/<name>.lean opened 'x')"""
@@ -15,7 +16,12 @@ RENAMES = [('GreenUnescD6Cv', 'GreenUnescD6CvJ'), ('tl_unesc_packed_fixed_mcv', 
            ('unesc_cv_', 'unesc_cvj_'), ('SRCU', 'SRCUJ'), ('UV', 'UJ'), ('eTyU', 'eTyUj'), ('uv', 'uj'), ('Uv', 'Uj')]
 EDITS = {
     'Src': [('vrunRSN FatUj_subst', 'vrunRSNJ FatUj_subst', 21),
-            ('import Brownfield.GreenUnescD6CvJ\n', 'import Brownfield.GreenUnescD6CvJ\nimport Brownfield.S2B.StepJ\n', 1)],
+            ('import Brownfield.GreenUnescD6CvJ\n', 'import Brownfield.GreenUnescD6CvJ\nimport Brownfield.S2B.StepJ\n', 1),
+            # UJ-2 ADDENDUM 1 (a DISCLOSED budget, one declaration): y12R timed out at 200000 in bf-584 (block 12 holds a poison
+            # statement in each arm of its `o + 1 = 0` test); bf-585 measured its need at 214,199 heartbeats (`#count_heartbeats`,
+            # Elab.async off, elaboration + kernel); 400000 is Lean's own suggestion at that reading. No other declaration moves.
+            ('/-- Block 12 (if.end24):', '-- row 745 (UJ-2 ADDENDUM 1): a disclosed budget, measured need 214,199 (bf-585)\n'
+             'set_option maxHeartbeats 400000 in\n/-- Block 12 (if.end24):', 1)],
     'SrcTyped': [],
 }
 NOTE = {'Src': '; then by hand: `vrunRSNJ` (StepJ) for `vrunRSN`, so the 8 poison statements are stepped with no hand step'}
