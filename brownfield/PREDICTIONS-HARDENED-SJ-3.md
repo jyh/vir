@@ -19,3 +19,10 @@ Dry run: the self-check (names mapped back) differs only in the provenance line;
 ## What would show this file wrong
 an x86 premise the hardened term needs beyond the plain ones (the 16 fill stores' lowering, the poison statements'); an axiom beyond
 the three; this file edited after the object exists, except the addendum.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 13:32 PST, before the red is built)
+- **bf-551** (`saltbuild EXIT=0`): GREEN at the FIRST build, 0 errors in both orders, 0 `sorry`; `sfj_noFaultP` and
+  `sumcopy_x86j` on [propext, Classical.choice, Quot.sound]; a token diff of `sumcopy_x86j`'s statement against `sumcopy_x86`'s:
+  614 tokens each, only the program's names (`eTyF` 12, `Γf` 11, `sfTr` 1) and the theorem's.
+- **The red** attempts/X86SfjMutB.lean: line 25 with `hf` dropped (`diff`: that line only). **SY3's site: :25:62**, the argument
+  `σ` where `hf` is expected, by codepoint column from the file. No prediction moves.
