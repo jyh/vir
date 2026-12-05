@@ -30,3 +30,12 @@ name survives (the tool asserts it). tools/open_census.py `--dry`: 0 findings ov
 ## What would show this file wrong
 a stage-1 or stage-2 proof that does not survive the renames (then it depended on the plain term's shape: a finding); the checker
 refusing the hardened count (a poison statement S2-B cannot type in this program); an axiom beyond the three.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 11:46 PST, before the red is built)
+- **bf-496** (TypedKj, StaticsKj, EnvKj, TransferKj): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`;
+  18 printed axiom sets for the four files (counted by `grep` over the log), 16 on [propext] and 2 (`kj_compile_noovf`,
+  `kj_value_typed`) on [propext, Classical.choice, Quot.sound]. `kj_typedB` is the checker's TRUE. StaticsKj
+  carries the plain StaticsKv's one linter warning (`<;>` in `kj_good`).
+- **The red** attempts/TransferKjMutB.lean: line 46 with `hbyte` dropped from the application (`diff`: that line only). **HJ4's
+  site: :46:82**, the argument `σ` now standing where `hbyte` is expected; the column by a codepoint rule that reproduces HY4's
+  measured :45:83 on TransferZjMutB. No prediction moves.
