@@ -40,3 +40,10 @@ the walk (fuel 2000) and the main side. **Red 8**, attempts/X86WitCrMutL.lean: O
 a premise of either statement that this store and machine cannot discharge (a vacuity FINDING); the run, count or walk
 differing from bf-573's; an axiom beyond the three; the red firing elsewhere or more than once, or aborting; a census row
 moving beyond the two; this file edited after the object exists, except the dated addendum.
+
+## ADDENDUM 1 — the object and the red's site (2026-12-05 14:20 PST, at 0de54f1, before any build of either file)
+- The object is committed at **0de54f1**, by hand. **GV1's census, measured now:** `tools/open_census.py` over it, an empty dry
+  dir: **0 findings** (index 4,821). `tools/mk_ground5_red.py --check`: EQUAL; the red is `cmp`-equal to the dry run and one
+  line from the object.
+- **Red 8's site**, printed by the tool from the committed mutant: attempts/X86WitCrMutL.lean **:335:74** (`driverCall_cr`'s
+  `words` arm `| 1, _`).
