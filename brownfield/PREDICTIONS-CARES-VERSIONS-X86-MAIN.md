@@ -41,3 +41,12 @@ the start states are `s0K`, `s0W`, `s0E` (row 728's `s0Z` form), because `Brownf
 file's CK open names `cntK` only; renamed so no reader has to check). The red attempts/X86MainEvMutF.lean is the file with ONE
 line changed by an anchored replacement (`diff`: the header line and :27 only), okW's fuel 608. **MV4's site: :27:69**, the
 `decide +kernel` of `okW`. No prediction above moves.
+
+## ADDENDUM 2 — bf-467 red, the fix, the red regenerated (2026-12-05 10:35 PST, before the next build and before the red)
+**bf-467: `saltbuild EXIT=1`, 4 errors in both orders.** WRunOk GREEN at its first build (`okRun_sound`, `left_of_noRes` on
+[propext, Quot.sound]); **`okK`, `okW`, `okE` GREEN** by `decide +kernel` (each on the three axioms; the file elaborated in 3.8 s).
+The errors are all `mainV`'s: my projections assumed a flat four-way conjunction, but `closedV` is `(count ∧ writer₁) ∧ (size ∧
+writer₂)` (one pair per version, as `cares_versions_x86` states it): `.1` was the PAIR (Application type mismatch :35:27), and
+`.2.1` met `okW`'s table against the size function's, which the unifier tried to reduce (maximum recursion depth :36:74); the
+other two are the `#check` and `#print` of the missing `mainV`. Fixed to `.1.1`, `.1.2`, `.2.1`, `.2.2` (47 lines). The red is
+deleted and regenerated from the fixed file by the same anchored replacement: **MV4's site stays :27:69.** No prediction moves.

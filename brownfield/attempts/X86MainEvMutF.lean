@@ -32,10 +32,11 @@ theorem okE : okRun layW (lower2T Γe eTyE []).2 609 s0E = true := by decide +ke
     its room, the 1.12.0 size function, the 1.12.0 writer in its room) has an x86 run R3-related to a word run that ends `done`
     with words VRel-related to its L2 value: `cares_versions_x86` on its MAIN side, with no hypothesis. -/
 def cares_versions_x86_mainV :=
-  And.intro (left_of_noRes cares_versions_x86_closedV.1 (okRun_sound okK))
-    (And.intro (left_of_noRes cares_versions_x86_closedV.2.1 (okRun_sound okW))
-      (And.intro (left_of_noRes cares_versions_x86_closedV.2.2.1 (noRes_of_runWS stopZ noResZ))
-        (left_of_noRes cares_versions_x86_closedV.2.2.2 (okRun_sound okE))))
+  And.intro
+    (And.intro (left_of_noRes cares_versions_x86_closedV.1.1 (okRun_sound okK))
+      (left_of_noRes cares_versions_x86_closedV.1.2 (okRun_sound okW)))
+    (And.intro (left_of_noRes cares_versions_x86_closedV.2.1 (noRes_of_runWS stopZ noResZ))
+      (left_of_noRes cares_versions_x86_closedV.2.2 (okRun_sound okE)))
 
 end Brownfield.S2BX
 
