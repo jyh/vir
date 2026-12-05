@@ -28,3 +28,15 @@ fixed in a dated addendum after the objects are written and before the red is bu
 a hardened term that differs from the plain one anywhere but the poison statement and the names; a value proof that needs the
 zero fill in a way `hbyte` does not replace (then the price's 0b band is low: post the wall); a premise no real input satisfies;
 an axiom beyond the three; this file edited after the objects exist, except the dated addendum.
+
+## ADDENDUM 1 — the builds so far, the red's site (2026-12-05 10:59 PST, before the red is built)
+- **bf-473** (`saltbuild EXIT=1`, 5 errors, one cause): the probe's import kept the PLAIN TL module: the rename matched
+  `tl_cares_size_fixed_mcv`, and the import line spells it `TL_` (capital). Fixed by hand (the import line only).
+- **bf-474** (`EXIT=1`, ONE error :83:25): stage 0a GREEN in the same build (`wf_zj`, `fn_zj`, `ok2_zj`, `wf_zj_short`, each on
+  [propext]). `vstepV` has no rule for a `letE` whose head is an `ite`, so z1's `ite_cases` met the poison statement. Fixed
+  by `letIteT_rule` (8 lines: `letE_rule`, `ite_true_rule`, `ret_rule'`) and one `refine` with the byte facts.
+- **bf-475** (`EXIT=0`, 0 errors, 0 `sorry`): `cares_size_cvj_value` on [propext, Classical.choice, Quot.sound]; the linter
+  names the simp facts used: `hbc.1`, `hbc.2` (the `fn (name + c)` form).
+- **The red** attempts/GreenCaresSizeCvJMutB.lean: the file with that one simp's byte facts removed (`diff`: line 93 only).
+  **HZ5's site: :93:29**, the `by` whose simp can no longer close `toBool … = some true` (unsolved goals). No prediction
+  above moves.
