@@ -1,0 +1,3 @@
+# the hardened brownfield x86 theorem (row 734 stage 4b): every column-0 theorem whose name contains x86j under brownfield/Brownfield at 74b994c
+layer	name	decl	search	source
+brownfield	cares_size_x86j_value	brownfield/Brownfield/S2B/X86Zj.lean:49	brownfield	git grep at 74b994c
