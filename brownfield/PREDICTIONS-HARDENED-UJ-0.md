@@ -67,3 +67,14 @@ the hardened list regenerated. Not planned: a twin of `unesc_x86_of_gen` (the ha
 ## What would show this file wrong
 a read whose bound is not in context where the stepper meets it (then a fact moves or becomes a lemma argument); a hand step
 needed for a poison statement; an axiom beyond the three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 15:30 PST, before the red is built)
+- **bf-580** (`saltbuild EXIT=0`, ~20 s, queue idle): 0 errors in both orders, 0 `sorry`; all four modules built (UnescD6CvjProbe
+  1.1 s, GreenUnescD6CvJ 3.7 s, V1 3.5 s, V2 2.3 s); the probe's four checks each on [propext]; `eUj'_eq` on [propext]; `d1`,
+  `unesc_packed_cvj_safe`, `d10V`, `d3V`, `d1V`, `unesc_packed_cvj_value` on [propext, Classical.choice, Quot.sound]. GREEN at the
+  first build. V2's two linter warnings (`tac1 <;> tac2`, :91:23 and :97:23) are the plain V2's tactic text, unchanged.
+- **The red** attempts/GreenUnescD6CvJMutB.lean: the green safety file with d3's `have hbo1 …` deleted by `awk` (one line;
+  `diff`: line 147 of the green only; V1's `hbo1` is in another file and untouched). **HU7's site: :154:29**, the second `rfl` of
+  the `ite_cases` after `refine goUj 5 …; vrunVJ`, by the rule FJ-0's red measured (bf-508 at :154:31, re-derived here from its
+  file: the second `rfl` of that line's `ite_cases` is column 31), derived by codepoint column from the red file. No prediction
+  moves.
