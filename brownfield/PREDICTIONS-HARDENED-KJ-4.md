@@ -27,3 +27,14 @@ definition, the two applications' `hKZk`, and the printed name. tools/open_censu
 ## What would show this file wrong
 a reused layout field that does not fit the hardened program (then the witness needs its own layout: a design cost); a premise of
 `cares_count_x86j_value` no closed term at "a" discharges (a vacuity finding, posted at once); an axiom beyond the three.
+
+## ADDENDUM 1 — the build, the census, the red's sites (2026-12-05 11:55 PST, before the red is built)
+- **bf-502** (X86WitKj): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; `hKZk` on [propext],
+  `cares_count_x86j_runK` and `cares_count_x86j_closedK` on the three; `#check @…closedK` (:96) prints `∃ mm, (∃ ws m', …) ∨ ∃ j
+  Wr, …`, no hypothesis. None of the three named risks fired. Its two warnings (`def` of a proposition) are X86WitZj's own.
+- **The census** (HV2): HEADLINES-BROWNFIELD-X86-HARDENED.tsv regenerated from the tree (every column-0 `x86j` theorem: 2), and
+  `harness/headline_apps.py --sha 78c774d` (selftest 25 arms, 0 failed): both GROUNDED, UNGROUNDED 0, OPEN 0
+  (logs/ground-brownfield-x86-hardened-78c774d.out).
+- **The red** attempts/X86WitKjMutK.lean: line 18 with `2 ^ 31` → `3` (`diff`: that line only). **HV3's sites: :18:40** (`decide`,
+  calibrated on row 727's measured :39:42 for `roomK`), **:58:86** and **:90:68** (the argument `hKZk` in `…_runK` and in the
+  `example`), each derived from the file by codepoint column. No prediction moves.
