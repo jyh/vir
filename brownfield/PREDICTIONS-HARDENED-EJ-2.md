@@ -24,3 +24,10 @@ and the claim `cares_p1_cv_value_tight`: the value under the domain `hlab` and t
 ## What would show this file wrong
 a read whose bound is not in context where the stepper meets it; a fact in a form the stepper does not meet; an axiom beyond the
 three; this file edited after the object exists, except the addendum.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 12:43 PST, before the red is built)
+- **bf-525** (`saltbuild EXIT=0`): GREEN at the first build, 0 errors in both orders, 0 `sorry`; `o4T` and
+  `cares_p1_cvj_value_tight` on [propext, Classical.choice, Quot.sound].
+- **The red** attempts/GreenCaresEncCvJVTMutB.lean: c19T's block-23 `have hbp1 …` deleted by `awk` (the line after the "block 23
+  reads" comment; `diff`: line 80 of the green only). **HY3's site: :81:31**, the second `rfl` of the `ite_cases` after `refine
+  goEj 23 …; vrunVJ`, derived by codepoint column from the file (SJ3's rule). No prediction moves.
