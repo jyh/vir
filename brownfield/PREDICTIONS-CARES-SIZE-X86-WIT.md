@@ -42,3 +42,11 @@ X86WitZv.lean is written (332 lines; the census: 0 findings; no new import clash
 attempts/X86WitZvMutW.lean, is the file with ONE line changed by an anchored replacement (the anchor occurs once; `diff` prints
 line 217 only): the argument word at env0 + 8 written as 3. **WZ4's site: :239:14**, the `decide` of `| 1, _ => decide` in
 `driverCall_z`'s `words` field (:235). No prediction above moves.
+
+## ADDENDUM 2 — bf-457 red, and the red's site moved (2026-12-04 16:06 PST, before the red is built)
+**bf-457 (X86WitZv, the first build): `saltbuild EXIT=1`, 6 errors, none of them the witness's content:** `interval_cases` is not
+imported in this closure (liveZ_eq, :128:3 and its unsolved goal :124:88); `decide` refused three goals with a free variable (the
+`words` arms' list-index proofs, :238:14 and :239:14; `1 ≤ ilen15 x` at :287:99 and :322:99). Every other declaration elaborated,
+the code facts and the `run₂` evaluation included. Fixed by a `match` for `interval_cases`, `simp only [List.getElem_cons_*]`
+before each `decide`, and row 526's ascription `(by decide : 1 ≤ 15)`; 333 lines. The red is regenerated from the fixed file
+by the same anchored replacement (line 218 only). **WZ4's site is now :240:74**, the `decide` of `| 1, _ =>` in `words` (:236).

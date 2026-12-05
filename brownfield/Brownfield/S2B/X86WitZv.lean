@@ -125,9 +125,10 @@ theorem liveZ_eq {c : W} (h : layZ.live c) : c = scaleLay p0Z ∨ c = scaleLay p
   obtain ⟨p, n, i, hp, hi, rfl⟩ := h
   rw [uZ] at hp
   obtain ⟨rfl, rfl⟩ := RZ_inv hp
-  interval_cases i
-  · left; decide
-  · right; decide
+  match i, hi with
+  | 0, _ => left; decide
+  | 1, _ => right; decide
+  | k + 2, h => exact absurd h (by omega)
 
 theorem liveZ_cases {c : W} (h : layZ.live c) : c.toNat = 0x60000000 ∨ c.toNat = 0x60000008 := by
   rcases liveZ_eq h with rfl | rfl
@@ -235,8 +236,8 @@ theorem driverCall_z : S3.DriverCall layZ [scaleLay p0Z, BitVec.ofNat 64 2] (sca
   words := by
     intro j hj
     match j, hj with
-    | 0, _ => decide
-    | 1, _ => decide
+    | 0, _ => simp only [List.getElem_cons_zero]; decide
+    | 1, _ => simp only [List.getElem_cons_succ, List.getElem_cons_zero]; decide
     | n + 2, h => simp only [List.length_cons, List.length_nil] at h; omega
   hi := by decide
   stk := by decide
@@ -284,7 +285,7 @@ theorem retcZ : X86.canonical layZ.ret0 = true := by decide
 /-- **cares_size_x86_runZ.** `cares_size_x86_value` at the name "a", the store σZ, `layZ`, ilen15, base0 and `cpuZ`: no x86
 premise is open. -/
 def cares_size_x86_runZ := cares_size_x86_value p0Z 1 2 fnZ hz0Z hzLZ hzeroZ hnzZ hz63Z σZ Store.empty regionZ dZ wfZu plZu
-  clZu hnRZ (ilen := ilen15) (base := base0) (C := CZ) (p := PZ) (Ly := layZ) rfl rfl (fun _ => by decide) hbytesZ
+  clZu hnRZ (ilen := ilen15) (base := base0) (C := CZ) (p := PZ) (Ly := layZ) rfl rfl (fun _ => (by decide : 1 ≤ 15)) hbytesZ
   needMainZ needTblZ layZ_ok hcanonZ retcZ stubZ (cpu := cpuZ) driverCall_z rfl hliveZ
 
 /-! ### W6: the finishing run by evaluation; nothing left -/
@@ -319,7 +320,7 @@ def cares_size_x86_closedZ := cares_size_x86_runZ aZ (run₂ NZ cZ).2 wZ stepsZ 
 /-- The ground (harness/headline_apps.py reads a library `example` that applies a listed theorem): `cares_size_x86_value`
 itself at every closed argument. -/
 example := cares_size_x86_value p0Z 1 2 fnZ hz0Z hzLZ hzeroZ hnzZ hz63Z σZ Store.empty regionZ dZ wfZu plZu
-  clZu hnRZ (ilen := ilen15) (base := base0) (C := CZ) (p := PZ) (Ly := layZ) rfl rfl (fun _ => by decide) hbytesZ
+  clZu hnRZ (ilen := ilen15) (base := base0) (C := CZ) (p := PZ) (Ly := layZ) rfl rfl (fun _ => (by decide : 1 ≤ 15)) hbytesZ
   needMainZ needTblZ layZ_ok hcanonZ retcZ stubZ (cpu := cpuZ) driverCall_z rfl hliveZ aZ (run₂ NZ cZ).2 wZ stepsZ evZ
 
 end Brownfield.S2BX
