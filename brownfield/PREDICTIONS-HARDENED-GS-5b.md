@@ -38,3 +38,9 @@ on the three, `bytesCr_eq` on [propext]); the main side's `#check` printed one `
 ## What would show this file wrong
 any line of X86WitCr other than the four named changing; the edited object red again; the red aborting, firing elsewhere or
 more than once; a census row moving beyond the two.
+
+## ADDENDUM 1 — the edit and the red's site (2026-12-05 14:27 PST, at 66015c8, before either build)
+- GW1 measured: `git diff 4fa8535 -- Brownfield/S2B/X86WitCr.lean` adds `HTCr` (with its docstring) and changes `σTCr`'s H,
+  `HTCr_lookup`'s proof and `repCr_T`'s two option lines; nothing else. `tools/open_census.py` over the object: 0 findings
+  (index 4,822). `tools/mk_ground5_red.py --check` EQUAL.
+- **Red 8's site** (regenerated): attempts/X86WitCrMutL.lean **:345:74** (`driverCall_cr`'s `words` arm `| 1, _`).
