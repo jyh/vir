@@ -45,3 +45,11 @@ three; this file edited after the objects exist, except the addendum.
   and its docstring says so; the regenerated SrcUj differs from the committed one by exactly two added lines (a comment naming the
   reading, and the `set_option`); SrcTypedUj is unchanged. Wrong if the repaired build times out anywhere or any other
   declaration needs a budget. The red (HU16) and its site follow in ADDENDUM 2, after the repaired build.
+
+## ADDENDUM 2 — the repaired build, the red's site (2026-12-05 15:41 PST, before the red is built)
+- **bf-586** (targets SrcUj + SrcTypedUj, the repair of ADDENDUM 1): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`;
+  SrcUj 60 s, SrcTypedUj 0.9 s; `y18R`, `y17R`, `y12R`, `y3B`, `y3R`, `y1R`, `unesc_cvj_srcInRange` and `uj_srcInRange_typed` on
+  [propext, Classical.choice, Quot.sound]. No other declaration needed a budget.
+- **The red** attempts/SrcUjMutL.lean: line 259 with `2 ^ 60` → `2 ^ 63` (`diff`: that line only). **HU16's site: :263:32**, the
+  `hLf` argument of `y0R` in the claim's proof, by the rule FJ-5's red measured (bf-518 at :454:34: column 34 of its line 454 is
+  `hLn`, re-derived from its file), derived by codepoint column from the red file. No prediction moves.
