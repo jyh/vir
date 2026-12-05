@@ -34,3 +34,11 @@ derivation's open census: 0 findings over the two files.
 ## What would show this file wrong
 a read whose bound is not in context where the stepper meets it (the price's named risk: then a fact becomes a lemma argument); a
 hand step needed for a poison statement; an axiom beyond the three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 12:16 PST, before the red is built)
+- **bf-507** (`saltbuild EXIT=0`): 0 errors in both orders, 0 `sorry`; CaresEncodeFixedCvjProbe's four checks each on [propext];
+  `d4` and `cares_fixed_cvj_safe` on [propext, Classical.choice, Quot.sound]; `eFj'_eq` on [propext]. GREEN at the first build.
+- **The red** attempts/GreenCaresFixedCvJMutB.lean: the green file with d19's block-23 `have hbp1 …` deleted by `awk` (the line
+  after the "block 23 reads" comment; `diff`: line 153 of the green only; d8's `hbp1` is untouched). **HF5's site: :154:31**, the
+  second `rfl` of the `ite_cases` after `refine goFj 23 …; vrunVJ`, by SJ3's measured rule, derived by codepoint column from the
+  file. No prediction moves.
