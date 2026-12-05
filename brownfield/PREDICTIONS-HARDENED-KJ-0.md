@@ -44,3 +44,11 @@ here do not move.
 a hardened term that differs from the plain one anywhere but the five statements and the names; a value proof that needs a hand
 step for a poison statement, or a fact `hbyte` does not give; a premise no real input satisfies; an axiom beyond the three; this
 file edited after the objects exist, except the dated addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 11:42 PST, before the red is built)
+- **bf-493** (`saltbuild EXIT=0`): 0 errors in both orders, 0 `sorry`; CaresCountCvjProbe's four checks each on [propext];
+  `k1` and `cares_count_cvj_value` on [propext, Classical.choice, Quot.sound]; `eKj'_eq` on [propext].
+- **The red** attempts/GreenCaresCountCvJMutB.lean: the green file with `have hbp1 …` deleted by `sed` (`diff`: line 157 of the
+  green only). **HK6's site: :158:29**, the second `rfl` of block 3's `refine ite_cases rfl rfl …` (the line after `refine goKj 3
+  …; vrunVJ`), by SJ3's measured rule (bf-492 fired at the second `rfl` of the same `ite_cases` line, :36:25, when `vrunVJ`
+  stopped at the statement). No prediction above moves.
