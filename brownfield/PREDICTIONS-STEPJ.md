@@ -19,3 +19,8 @@ Pinned 2026-12-05 by the 173rd vir head on local branch `brownfield-layer`, BEFO
 | SJ2 | The control GREEN: both proofs close with the extended steppers and no hand step for the statement. |
 | SJ3 | **The red** (attempts/StepJCtlMutB.lean, audit): the control with `hbc` and `hbc'` removed from `z1`: `vstepVJ` cannot decide the test, so `vrunVJ` stops at the statement and the next tactic fails: **errors in `z1` only**; their sites in the addendum. |
 | SJ4 | Budget ≤ 4 logs. `git diff --name-only --diff-filter=MDR <pin>^..HEAD -- '*.lean' tools/` lists 0. |
+
+## ADDENDUM 1 — the builds, SJ3's site (2026-12-05 11:31 PST, before the red is built)
+- **bf-490** (`EXIT=1`, ONE error): `srcR_iteB` is `Brownfield.SRS`'s, unqualified in StepJ; qualified. So StepJ was NOT green at its first build (SJ1 false as worded).
+- **bf-491** (`EXIT=0`, 0 errors, 0 `sorry`): StepJ GREEN (`letIteT_rule`, `srcR_pj` on the three axioms); the control GREEN: `z1_ctl` and `z1B_ctl` (the three axioms) close through `vrunVJ`/`vrunRSNJ` with no hand step.
+- **The red** attempts/StepJCtlMutB.lean (the byte facts removed from z1_ctl): **SJ3's site: :36:25**, the second `rfl` of the `ite_cases` that now meets the unstepped statement (bf-474's shape), ONE error; derived from the file by this command.
