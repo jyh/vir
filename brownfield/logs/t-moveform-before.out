@@ -1,0 +1,26 @@
+mc_fcmp        hardened       REJECTED a pointer used as a value
+mc_fcmp        hardened-join  REJECTED a pointer used as a value
+mc_fcmp_edge   hardened       REJECTED a pointer used as a value
+mc_fcmp_edge   hardened-join  REJECTED a pointer used as a value
+mc_fdiff       hardened       done ('bits', 32, 20)
+mc_fdiff       hardened-join  done ('bits', 32, 20)
+mc_fdiff_edge  hardened       done ('bits', 32, 16)
+mc_fdiff_edge  hardened-join  done ('bits', 32, 16)
+mc_fedge       hardened       REJECTED a GEP of a GEP (pointer arithmetic is one index from a region base in 
+mc_fedge       hardened-join  REJECTED a GEP of a GEP (pointer arithmetic is one index from a region base in 
+mc_fneg        hardened       REJECTED a GEP of a GEP (pointer arithmetic is one index from a region base in 
+mc_fneg        hardened-join  REJECTED a GEP of a GEP (pointer arithmetic is one index from a region base in 
+mc_fnull       hardened       done ('bits', 32, 1)
+mc_fnull       hardened-join  done ('bits', 32, 1)
+mc_fnull_edge  hardened       done ('bits', 32, 1)
+mc_fnull_edge  hardened-join  done ('bits', 32, 1)
+mc_fout        hardened       REJECTED a GEP of a GEP (pointer arithmetic is one index from a region base in 
+mc_fout        hardened-join  REJECTED a GEP of a GEP (pointer arithmetic is one index from a region base in 
+mc_fret        hardened       done ('pair', ('bool', True), ('int', 20))
+mc_fret        hardened-join  done ('pair', ('bool', True), ('int', 20))
+mc_fret_edge   hardened       done ('pair', ('bool', True), ('int', 16))
+mc_fret_edge   hardened-join  done ('pair', ('bool', True), ('int', 16))
+mc_fslot       hardened       stuck load index fault p=0 i=19
+mc_fslot       hardened-join  stuck load index fault p=0 i=19
+mc_fslotcmp    hardened       REJECTED a pointer used as a value
+mc_fslotcmp    hardened-join  REJECTED a pointer used as a value
