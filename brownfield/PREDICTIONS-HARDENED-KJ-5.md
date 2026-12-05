@@ -26,3 +26,10 @@ block 0 → 1 (reads name[0] = 97) → 2 (reads name[0]) → 5 → 6 (movechk pr
 ## What would show this file wrong
 a reached state with a reason to return RES at `layZ` (then the resource disjunct is live at "a": a finding about the layout); a
 stop index above 1000; an axiom beyond the three.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 11:56 PST, before the red is built)
+- **bf-504** (X86MainKj): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; `okKj` and
+  `cares_count_x86j_mainK` on the three; `#check` (:35) prints `∃ mm ws m', S3.R3 … (VIRC.WSt.done ws, m') … ∧ …` (0 `∨`, 0
+  `ResWhy` over the printed type). The two `#eval`s: **hardened `some 123` (:28), plain `some 108` (:32): 15 apart.**
+- **The red** attempts/X86MainKjMutF.lean: line 19 with fuel `1000` → `10` (`diff`: that line only). **HN3's site: :19:72**, the
+  `decide`, by the codepoint rule that reproduces HM3's measured :17:71 on X86MainZjMutF. No prediction moves.
