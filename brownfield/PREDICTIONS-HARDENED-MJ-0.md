@@ -38,3 +38,12 @@ whose index + 1 fits user_args), V1 (the loop's value) and V2 (`unesc_m2_cv_valu
 ## What would show this file wrong
 a read whose bound is not in context where the stepper meets it; a hand step; an axiom beyond the three; this file edited after the
 objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 15:59 PST, before the red is built)
+- **bf-601** (target GreenUnescM2CvJV2): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; UnescM2CvjProbe 1.1 s,
+  GreenUnescM2CvJ 2.9 s, V1 2.9 s, V2 1.4 s; the probe's four checks and `eMj'_eq` on [propext]; `w1`, `unesc_m2_cvj_safe`, `w8V`,
+  `w1V`, `w9V`, `unesc_m2_cvj_value`, `unesc_m2_cvj_value_hzc` on [propext, Classical.choice, Quot.sound]. Each claim's statement
+  against its plain twin (scratch stmt_diff.py): the name and one inserted `hbyte` binder. GREEN at the first build.
+- **The red** attempts/GreenUnescM2CvJMutB.lean: the green safety file with w1's `have hbo1 …` deleted by `awk` (`diff`: line 108 of
+  the green only). **HM5's site: :114:29**, the second `rfl` of the `ite_cases` after `refine goMj 3 …; vrunVJ`, by the rule UJ-0's
+  red measured (bf-581), derived by codepoint column from the red file. No prediction moves.
