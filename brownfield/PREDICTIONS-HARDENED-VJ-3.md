@@ -25,3 +25,12 @@ stop indices. `attempts/X86MainEjMutF.lean`: okWj at fuel 10. Dry run: 52 lines,
 a state on a hardened run with a reason to return RES at its layout (the walk false); a stop at or past its fuel; unequal writer
 differences (the two writers would then take different paths at "a"); an axiom beyond the three; this file edited after the
 objects exist, except the addendum.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 13:08 PST, before the red is built)
+- **bf-538** (`saltbuild EXIT=0`): GREEN at the FIRST build, 0 errors in both orders, 0 `sorry`; `okKj`, `okWj`, `okEj` and
+  `cares_versions_x86j_mainV` on [propext, Classical.choice, Quot.sound]; the `#check` (:48) prints four conjuncts, each `∃ mm ws
+  m'` with `S3.R3 … (VIRC.WSt.done ws, m')` and `VRel`, 0 `∨`, 0 `ResWhy` (counted in the #check's own block of the log). The
+  `#eval`s: **some 123** (:42), **some 647** (:43), **some 647** (:44).
+- **The red** attempts/X86MainEjMutF.lean (`diff`: line 28 only, fuel 2000 → 10). **HM4's site: :28:72**, okWj's `decide`, by
+  codepoint column from the MUTANT file (the green's column 74 less the two characters `10` is shorter than `2000`). No prediction
+  moves.
