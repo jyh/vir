@@ -205,14 +205,16 @@ theorem y0R (n : Int) (hn1 : -2147483648 ≤ n) (hn2 : n < 2147483648) : SRF R p
   (vstepRS; try vnorm FatF_subst)
   (vstepRS; try vnorm FatF_subst)
   (vstepRS; try vnorm FatF_subst)
+  -- SJ-2b: the run's store is now the 16th store's (bf-548: the jumps named the entry store σ)
+  rename_i σf hσf
   refine srcR_mop (vs := [b32 16, b32 n]) (c := .bool (decide (16 < n))) rfl
     (by rw [b32, b32, constsOf_two, Option.bind_some]; exact cmp_slt32 (by omega) (by omega) hn1 hn2) (inRL_of_noPrim rfl) ?_
   vnorm FatF_subst
   by_cases hn : 16 < n
   · refine srcR_ite_true rfl (by simp [S₂, Const.toBool, Const.ofL1, hn]) (inR_of_noPrim rfl) ?_
-    exact jF (y1R R p pb n n 0 0 σ hσ) rfl rfl
+    exact jF (y1R R p pb n n 0 0 σf hσf) rfl rfl
   · refine srcR_ite_false rfl (by simp [S₂, Const.toBool, Const.ofL1, hn]) (inR_of_noPrim rfl) ?_
-    exact jF (y2R R p pb n n hn1 (by omega) 0 0 σ hσ) rfl rfl
+    exact jF (y2R R p pb n n hn1 (by omega) 0 0 σf hσf) rfl rfl
 
 end
 
