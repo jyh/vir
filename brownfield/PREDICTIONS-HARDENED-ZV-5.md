@@ -15,3 +15,7 @@ INFERRED. WRunOk (row 729) is reused unchanged.
 | HM2 | The printed stop index is greater than the plain run's 33 (the poison statement adds word steps per loaded byte) and at most 1000. |
 | HM3 | **The red** (attempts/X86MainZjMutF.lean, audit): fuel 10 (below any stop index this run can have): **ONE error at `okZj`'s `decide`**; the site in the addendum. |
 | HM4 | Budget ≤ 3 logs. `git diff --name-only --diff-filter=MDR <pin>^..HEAD -- '*.lean' tools/` lists 0. |
+
+## ADDENDUM 1 — the red's site (2026-12-05 11:26 PST, before the red is built; X86MainZj's first build bf-488 is queued)
+- attempts/X86MainZjMutF.lean: `okZj` at fuel 10 (`diff`: that line only). **HM3's site: :17:71**, the `decide +kernel`
+  of `okZj` (line and column read from the file by this command). No prediction moves.
