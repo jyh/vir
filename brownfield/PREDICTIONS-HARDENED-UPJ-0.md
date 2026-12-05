@@ -37,3 +37,13 @@ fixed in a dated addendum after the objects exist and before the red is built.
 a read whose bound is not in context where the stepper meets it (p1 reads from[o + 1] after a backslash with no `from[1] != 0`
 test: the bound comes from o < z, which the plain proof already derives); a hand step; an axiom beyond the three; this file edited
 after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 15:47 PST, before the red is built)
+- **bf-590** (target GreenUnescD6P1CvJV): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; UnescD6P1CvjProbe 1.1 s,
+  GreenUnescD6P1CvJV 3.3 s; the probe's four checks and `eUpj'_eq` on [propext]; `d3V`, `d1V`, `unesc_packed_p1_cvj_value` on
+  [propext, Classical.choice, Quot.sound]. GREEN at the first build. The claim's statement against the plain one (scratch
+  stmt_diff.py): the name and one inserted `hbyte` binder. Its two linter warnings (`tac1 <;> tac2`, :79:23, :85:23) are the plain
+  file's tactic text, unchanged.
+- **The red** attempts/GreenUnescD6P1CvJVMutB.lean: the green file with d3V's `have hbo1 …` deleted by `awk` (one line; `diff`:
+  line 148 of the green only). **HP5's site: :191:29**, the second `rfl` of the `ite_cases` after `refine goUpj 5 …; vrunVJ`, by the
+  rule UJ-0's red measured (bf-581 at :154:29), derived by codepoint column from the red file. No prediction moves.
