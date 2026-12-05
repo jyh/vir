@@ -48,9 +48,9 @@ def gTCr : Int := 0x0E000000
 /-- The table region's contents: cell gTCr + j holds the CRC table's entry j. -/
 def fgCr (a : Int) : Int := tl_crc32_cv_crc_table_init.getD (a - gTCr).toNat 0
 
-/-- The table's 256 cells. IRREDUCIBLE to the elaborator (bf-574: a defeq check with a projection on one side unfolded the 256
-inserts one at a time past the recursion limit); the kernel, which every `decide +kernel` fact below uses, still unfolds it. -/
-@[irreducible] def HTCr : Finmap (fun _ : Int => Int) := insTCr tl_crc32_cv_crc_table_init gTCr 256
+/-- The table's 256 cells, named. Not irreducible: the source run's `rfl`s read the table out of the store (bf-576); the
+declarations whose defeq unfolds the 256 inserts carry `maxRecDepth` instead (bf-574's depth errors). -/
+def HTCr : Finmap (fun _ : Int => Int) := insTCr tl_crc32_cv_crc_table_init gTCr 256
 
 def σTCr : Store := ⟨HTCr, Finmap.singleton (β := fun _ : Int => Nat) gTCr 256⟩
 def σCr : Store := σZ ⊎ σTCr
@@ -63,6 +63,7 @@ theorem RTCr_inv {p : Int} {n : Nat} (h : σTCr.R.lookup p = some n) : p = gTCr 
   · have : σTCr.R.lookup p = none := Finmap.lookup_eq_none.mpr (by simp [σTCr, Finmap.mem_singleton, hp])
     rw [this] at h; cases h
 
+set_option maxRecDepth 200000 in
 theorem HTCr_lookup (a : Int) : σTCr.H.lookup a = if Store.InRegion a gTCr 256 then some (fgCr a) else none := by
   show HTCr.lookup a = _
   rw [HTCr, lookup_insTCr]
@@ -84,6 +85,7 @@ theorem apartZT (a : Int) (h1 : Store.InRegion a p0Z 2) (h2 : Store.InRegion a g
   simp only [Store.InRegion, p0Z, gTCr] at h1 h2
   omega
 
+set_option maxRecDepth 200000 in
 theorem dZT : Store.Disj σZ σTCr := by
   refine ⟨fun a h1 h2 => apartZT a ((memZSc_iff a).1 h1) ((memTCr_iff a).1 h2), fun p h1 h2 => ?_⟩
   have e1 : p = p0Z := by simpa [σZ, Finmap.mem_singleton] using h1
@@ -322,9 +324,9 @@ theorem repCr_S : ∀ i, i < 2 → cpuCr.mem.readN (VIRC.cellAddr (scaleLay p0Z)
     scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay p0Z) (BitVec.ofNat 64 i)) := by
   decide +kernel
 
-/-- The memory side of the table's read-back: no store map in it. -/
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 4000000 in
+/-- The memory side of the table's read-back: no store map in it. -/
 theorem memTCr : ∀ i, i < 256 → cpuCr.mem.readN (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) 8 =
     BitVec.ofInt 64 (tl_crc32_cv_crc_table_init.getD i 0) := by
   decide +kernel
