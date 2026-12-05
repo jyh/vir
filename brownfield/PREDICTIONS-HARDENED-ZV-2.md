@@ -21,3 +21,14 @@ Pinned 2026-12-05 by the 173rd vir head on local branch `brownfield-layer`, BEFO
 ## What would show this file wrong
 a red outside `z1B` (the poison statement is not the only change the stepper meets); a fix that needs the byte premise here (then
 the claim would assume cell values, which the plain one does not: a finding to state); an axiom beyond the three.
+
+## ADDENDUM 1 — HS1 measured red, the fix's scope (2026-12-05 11:08 PST, before the fix is built)
+- **bf-479** (`saltbuild EXIT=1`, 3 errors, all in `z1B` :75; `z3R`, `z2R` green): HS1's coin flip came out red, and its
+  fallback holds (z1B only). **bf-480** (attempts/SrcZjDiag.lean, `EXIT=0`): after `vrunRSN` ONE goal is left, `SrcInRange (letE
+  tunit (ite (0 ≤ x ∧ x ≤ 255) (ret 0) (letE (ret k) (load [var 0, −1]; ret 0))) rest, σ)` with x an arbitrary Int.
+  `vstepRSN` has no rule for a `letE` whose head is not a `ret`.
+- **No premise is needed:** `Atom.InR₂` constrains only Int RESULTS of prims; the test's results are Bools. The fix is a new
+  GENERIC file Brownfield/S2B/SrcRJ.lean (`srcR_letE` over `steps₂_letE`; `pj_head_ret`: the head returns only 0, on its
+  store, because `Store.load` at −1 has no value) and one step in z1B (`srcR_letE` + `srcR_iteB`; the rest as before). The
+  claim stays "no cell value assumed". This is more than the price's "one step": a new generic file. **Budget: HS5's 4 will be
+  exceeded by at least 1 (fix build + red); stated here before the build.** HS4's red site follows the green.

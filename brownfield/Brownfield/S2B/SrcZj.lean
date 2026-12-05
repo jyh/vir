@@ -10,6 +10,7 @@
   (tools/block_map.py, PREDICTIONS-CARES-SIZE-SRC). p1's SrcUp (row 705) is the template.
 -/
 import Brownfield.S2B.SrcRN
+import Brownfield.S2B.SrcRJ
 import Brownfield.GreenCaresSizeCvJ
 
 namespace Brownfield.SRCZJ
@@ -70,9 +71,17 @@ theorem z1B (c : Int) (h0 : 0 ≤ c) (hcL : c ≤ (Ln : Int))
   refine srcR_mop (vs := [bv (BitVec.ofInt 64 c)]) (c := .int c) rfl
     (by rw [bv, constsOf_one, Option.bind_some]; exact toIntS64 (by omega) (by omega)) (inRL_of_noPrim rfl) ?_
   vrunRSN FatZj_subst
-  all_goals first
-    | exact jR (H2 (by omega) _ (by assumption)) rfl rfl
-    | exact jR (z3R R name Ln hf hLn _ _ (by assumption)) rfl rfl
+  -- row 734: T's `--poison-join` statement (SrcRJ): its head is in range on both arms (the else arm stops at the load at −1),
+  -- and it returns only 0 on σ (`pj_head_ret`), so the rest runs as in the plain term. No cell value is assumed.
+  refine srcR_letE (srcR_iteB (by hinr [Atom.InR₂]) (srcR_ret (inR_of_noPrim rfl)) ?_) (fun a v σ' hs hv => ?_)
+  · vrunRSN FatZj_subst
+    all_goals first | exact srcR_ret (inR_of_noPrim rfl) | omega
+  · obtain ⟨rfl, rfl⟩ := pj_head_ret hs
+    cases hv
+    vrunRSN FatZj_subst
+    all_goals first
+      | exact jR (H2 (by omega) _ (by assumption)) rfl rfl
+      | exact jR (z3R R name Ln hf hLn _ _ (by assumption)) rfl rfl
 
 /-- The loop at block 1, by strong induction on (Ln − c).toNat: a pass loads name[c] (c < Ln) and returns through block 2 at
   c + 1. No walking here: the block lemmas are assembled in term mode. -/
