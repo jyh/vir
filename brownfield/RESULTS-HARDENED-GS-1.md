@@ -36,3 +36,20 @@ W4–W6 under token renames (tools/mk_sumcopy_wit_j.py); the store, layout, mach
 The plain list still has **24 UNGROUNDED** headlines. The row's next read: whether `compile_x86` / `compile_x86_proved`
 mentions in s3/ and k7/ are applications of the list's declarations (brownfield/Brownfield/S3T/) or of s3's own `S3.*`
 theorems of the same short name (k7/K7/RouterX86.lean applies `S3.compile_x86`, RouterProved.lean `S3.compile_x86_proved`).
+
+## ADDENDUM 1 — row 744's compile_x86 read (2026-12-05 13:53 PST, at b7aefde; no Lean)
+The question the row set: are `compile_x86` / `compile_x86_proved`'s mentions in s3/ and k7/ closed applications, so that the
+census should be WIDENED rather than a witness written? **No: they are applications of different declarations.**
+- The list's two rows are brownfield's thin-B copies: `compile_x86` at brownfield/Brownfield/S3T/Cross3.lean:48 and
+  `compile_x86_proved` at S3T/Proved.lean:49 are both in `namespace S3.B` (Cross3 :16, Proved :19), generated from s3's
+  originals, which are in `namespace S3` (s3/S3/Cross3.lean :9, theorem at :41).
+- Every code application of the name outside a comment is QUALIFIED to the original: k7/K7/RouterX86.lean:46
+  `exact S3.compile_x86 …`, k7/K7/RouterProved.lean:45 `S3.compile_x86_proved …`, and in brownfield itself
+  TypedLand.lean:196 (inside `land_x86_proved`) and TypedProbeX86.lean:53, both `S3.compile_x86_proved …`.
+- So widening the census to s3/ and k7/ would credit the S3.B copies with applications of the S3 originals: the census's
+  own printed LIMIT ("a qualified mention of another namespace's declaration … is still read as the list's") turned into
+  false GROUNDED verdicts. The same limit is already visible at b7aefde: `compile_x86_proved`'s lib m1 = 2 are exactly the
+  two brownfield sites above, both of `S3.compile_x86_proved`; its verdict is UNGROUNDED either way.
+- **Disposition:** no widening. `S3.B.compile_x86` and `S3.B.compile_x86_proved` have no application of their own anywhere
+  (the S3.B chain's users go through `S3.B.G.compile_x86_noovf`, X86Gen.lean, which is GROUNDED); each wants its own closed
+  application, like the other 22 UNGROUNDED rows.
