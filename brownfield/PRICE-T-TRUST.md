@@ -63,3 +63,20 @@ it belongs at council as an ask, not in this queue. B is blocked on a system ins
 ## What would show this price wrong
 A recorded acceptance of UB that A does not close (then A's scope is wrong); a stored term that `--movechk`-by-default changes in
 a way its theorem cannot absorb (then A's 6–20 is low); an LLVM interpreter already on the box (then B is open).
+
+## ADDENDUM 1 — option A MEASURED before any branch (2026-12-05 10:39 PST, row 730's first step; no Lean)
+Two read-only censuses over all 25 object .ll files (tools/harden_modes.sh over tools/t_modes.py; tools/harden_capvar.py):
+- **Hardening loses no program.** In the proof chain's mode (layer, no-default) the hardened mode (poison + movechk) accepts
+  exactly what the plain mode accepts: 20 ACCEPTED in both, 5 REJECTED in both; the same 20/5 split holds with `capvar` and with
+  `framecap` (six modes, 0 files whose outcome moves). In T's plain default the split is 6/19, also unmoved.
+  (logs/harden-modes-313d917.out, logs/harden-capvar-313d917.out; the capvar script counts any exception as a rejection, and its
+  5 rejections are the t_modes rejections, by file.)
+- **The default is not where the proofs live.** `translate()` defaults both flags off (llvm2s1.py:290), and the proof chain's
+  tools pass their modes explicitly; 8 of the 38 `translate(` call lines in tools/ name neither flag (some set it on a
+  continuation line). So flipping the default changes what a NEW user gets and what those few tools print, and changes no
+  theorem: a proof is about the term it names.
+- **A is therefore two steps, re-priced.** A1, flip the defaults (T, the CLI, the callers that rely on them, two selftest
+  arms; `tools/t_unchanged.py` over the explicit modes must read 0 differences): about a head-hour, 0 builds, low value on its
+  own. A2, the step with value: does the Lean chain accept a HARDENED term? Probe it on the smallest proved program
+  (cares_size_fixed, 4 blocks) through the S2-B entry checks before any campaign; priced at its first read of how row 709 built
+  those checks. **Recommendation: A2 first (row 730), A1 after it, only if A2 goes through.**
