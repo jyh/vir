@@ -99,3 +99,22 @@ obstacle). **Remedy, priced:** an opt-in `--poison-join`, row 558's statement fo
 no continuation. Off by default, so every committed term is unchanged (`tools/t_unchanged.py` must read 0 differences over the
 existing modes). Cost: T at the poison sites, one selftest arm run red first, one Lean probe that T's own output types: about
 2–3 logs. **Row 730 continues with that change (PREDICTIONS-T-POISONJOIN first).**
+
+## ADDENDUM 3 — the price RE-TAKEN after option A (2026-12-05 11:33 PST; for the helm, who holds option C to O95's 12-12 review "with your price re-taken after A")
+**What A delivered (rows 730, 733, 734, 736; every claim a scored RESULTS file):**
+- T's opt-in `--poison-join` (RESULTS-T-POISONJOIN, 6/6): an unwritten i8 read FAULTS, in a form the S2-B chain types; the
+  old T and the new agree on 4,096 runs over every recorded mode. Defaults stay off by decision (row 733), so every recorded command
+  still reprints its stored term byte for byte; the usage text names the hardened mode for any new intake.
+- One program carried end to end (row 734, RESULTS-HARDENED-ZV-0..5, 17 logs): c-ares 1.12.0's size function, hardened, proved
+  through x86, witnessed at a real input (GROUNDED), and on its main side. The theorem differs from the plain one by ONE premise:
+  every cell of the name's region is a byte. The in-range stage needs no cell premise.
+- The steppers step the hardened statement (row 736, RESULTS-STEPJ): no per-read hand step in later programs.
+**What it does NOT change:** T is still trusted. The two recorded safe-direction misses (§2): the zero fill is CLOSED for hardened
+intakes; adler's F1 shape (a pointer moved out and back, never stored) is NOT, `--movechk` checks only stored moves. The
+differentials remain samples (§3).
+**Option C re-priced:** its scope SHRINKS by one rule. A semantics of T's accepted subset no longer has to model L2's zero fill for
+hardened terms, and the hardened statement is ordinary L2 (`letE`, `ite`, `load`). The rest is unchanged: per-function translation
+validation of T's output against an LLVM-IR semantics of the subset, every IR UB a term fault. **60–150 builds stands** (the zero
+fill was one rule among the subset's shapes; no measured basis to cut the band). A cheaper partial step now exists and is NOT C:
+a stored-move-independent `--movechk` (probe every formed pointer, not only stored ones) would close F1 for new intakes, priced the
+way row 730 was (measure acceptance, then the chain): an estimate of 2–6 logs, unmeasured.
