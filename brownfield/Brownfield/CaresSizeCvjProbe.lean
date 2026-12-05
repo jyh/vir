@@ -5,7 +5,7 @@
   vacuous. ⊢₂ is still not met (S2-B, a later stage).
 -/
 import Brownfield.Lift
-import Brownfield.TL_cares_size_fixed_mcv
+import Brownfield.TL_cares_size_fixed_mcvj
 import VIRC.Fragment2
 
 namespace Brownfield.ZJ
