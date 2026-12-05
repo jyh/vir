@@ -22,3 +22,10 @@ Dry run: map-back diffs SrcFj 68 lines (provenance, import, 33 × 2), SrcTypedFj
 ## What would show this file wrong
 a block lemma that needs more than `vrunRSNJ` for a poison statement (the writer's 33-block term reaches shapes the count's did
 not); a byte premise needed in range; an axiom beyond the three.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 12:28 PST, before the red is built)
+- **bf-517** (SrcFj, SrcTypedFj): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; 12 printed axiom sets,
+  each [propext, Classical.choice, Quot.sound]; SrcFj took 84 s. Its warnings are linter notes (unused section variables, unused
+  names, one never-executed tactic, one `all_goals` that does nothing, as in the count's SrcKj).
+- **The red** attempts/SrcFjMutL.lean: line 452 with `2 ^ 60` → `2 ^ 63` (`diff`: that line only). **HW3's site: :454:34**, the
+  `hLn` argument of `f0R` in the claim's proof, by the codepoint rule that reproduced HS4 and HR3. No prediction moves.
