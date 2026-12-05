@@ -33,7 +33,7 @@ theorem srcR_pj {τ τ₁ τ₂ : Ty₂} {c k : Atom₂} {rest : Tm₂} {σ : St
     (hrest : SrcInRange (rest.subst 0 (.const (.int 0)), σ)) :
     SrcInRange (.letE τ (.ite c (.ret (.const (.int 0)))
       (.letE τ₁ (.ret k) (.letOp .load [.var 0, .const (.int (-1))] τ₂ (.ret (.const (.int 0)))))) rest, σ) :=
-  srcR_letE (srcR_iteB hc (srcR_ret (inR_of_noPrim rfl)) helse)
+  srcR_letE (Brownfield.SRS.srcR_iteB hc (srcR_ret (inR_of_noPrim rfl)) helse)
     (fun a v σ' hs hv => by obtain ⟨rfl, rfl⟩ := pj_head_ret hs; cases hv; exact hrest)
 
 end Brownfield.SR
