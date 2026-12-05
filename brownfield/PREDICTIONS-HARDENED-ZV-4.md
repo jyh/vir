@@ -20,3 +20,11 @@ and the ground `example`.
 
 ## What would show this file wrong
 a premise of the hardened theorem no closed term meets at "a" (vacuous: a finding); an axiom beyond the three.
+
+## ADDENDUM 1 — the green, HW3's site (2026-12-05 11:13 PST, before the red is built)
+- **bf-486** (`EXIT=0` at the FIRST build, 0 errors, 0 `sorry`): `stubZj` HELD, so the plain layout `layZ` serves the hardened
+  program (the named risk did not fire); `cares_size_x86j_closedZ : ∃ mm, …` with no hypothesis; `hbyteZ` on [propext,
+  Quot.sound], the run and closed defs on the three.
+- **The red** attempts/X86WitZjMutB.lean: hbyteZ's case split keeps j = 0 only (`diff`: lines 16-17). **HW3's site: :16:24**,
+  the `omega` that can no longer prove `j = 0` (j may be 1). The column is read from the file by the commit's own command. No
+  prediction moves.
