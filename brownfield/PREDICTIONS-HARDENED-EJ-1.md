@@ -24,3 +24,10 @@ the renames touch only the intended tokens; `tools/open_census.py --dry`: 0 find
 ## What would show this file wrong
 a read whose bound is not in context where the stepper meets it; a fact in a form the stepper does not meet (block 0 or 1); an axiom
 beyond the three; this file edited after the object exists, except the addendum.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 12:41 PST, before the red is built)
+- **bf-523** (`saltbuild EXIT=0`): GREEN at the first build, 0 errors in both orders, 0 `sorry`; `o4V` and `cares_p1_cvj_value` on
+  [propext, Classical.choice, Quot.sound].
+- **The red** attempts/GreenCaresEncCvJV2MutB.lean: o4V's block-27 `have hbp'' …` deleted by `awk` (the line after the "block 27
+  reads" comment; `diff`: line 156 of the green only). **HV3's site: :158:31**, the second `rfl` of the `ite_cases` after `refine
+  goEj 27 …; vrunVJ`, derived by codepoint column from the file (SJ3's rule). No prediction moves.
