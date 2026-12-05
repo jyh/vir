@@ -67,7 +67,13 @@ for stem in ['Src', 'SrcTyped']:
         t = edit(t, '  refine goF 0 rfl rfl rfl ?_\n  vnorm FatF_subst\n  refine srcR_mop (vs := [b32 16, b32 n])',
                  "  refine goF 0 rfl rfl rfl ?_\n  vnorm FatF_subst\n"
                  "  -- row 743: T's poison fill opens block 0: 16 × (the cap-var letE (ret cap), a store of −1), 32 steps\n"
-                 + STEP * 32 + '  refine srcR_mop (vs := [b32 16, b32 n])')
+                 + STEP * 32
+                 + "  -- SJ-2b: the run's store is now the 16th store's (bf-548: the jumps named the entry store σ)\n"
+                 + '  rename_i σf hσf\n'
+                 + '  refine srcR_mop (vs := [b32 16, b32 n])')
+        t = edit(t, '    exact jF (y1R R p pb n n 0 0 σ hσ) rfl rfl\n', '    exact jF (y1R R p pb n n 0 0 σf hσf) rfl rfl\n')
+        t = edit(t, '    exact jF (y2R R p pb n n hn1 (by omega) 0 0 σ hσ) rfl rfl\n',
+                 '    exact jF (y2R R p pb n n hn1 (by omega) 0 0 σf hσf) rfl rfl\n')
     prov = ('  [row 743 stage 3, PREDICTIONS-HARDENED-SJ-2: DERIVED from %sSf.lean by tools/mk_sumcopy_fcvj_s3.py for the HARDENED sum_copy%s]\n'
             % (stem, ': two srcR_pj steps in y4R, 32 fill steps in y0R' if stem == 'Src' else '; renames only'))
     assert t.startswith('/-\n')
