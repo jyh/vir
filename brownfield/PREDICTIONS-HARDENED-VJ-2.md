@@ -32,3 +32,12 @@ finishing runs, at their own fuel `NJ := 4000` (run₂ stops at the first config
 ## What would show this file wrong
 a hardened run that does not return within NJ (the fuel guess, not a measurement, would be the cause, and is named here); a code
 fact that needs a different tactic; an axiom beyond the three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the build, the red's sites (2026-12-05 13:07 PST, before the red is built)
+- **bf-536** (`saltbuild EXIT=0`): GREEN at the FIRST build (111 s), 0 errors in both orders, 0 `sorry`; `layW_ok`, `driverCall_w`
+  and `cares_versions_x86j_closedV` on [propext, Classical.choice, Quot.sound]; its `#check` (:495) opens with the conclusion,
+  `((∃ mm, (∃ ws m', S3.R3 Brownfield.S2BXJ.CKx …`, no hypothesis before it.
+- **The red** attempts/X86WitEjMutR.lean (the tool's `--mutant`, LQ := 2). HD4's 10 sites, each row 727's bf-463 site at the
+  hardened declaration's own line (the tool prints the lines and columns; `grep -n` agrees): `roomK` **:38:42**, `roomE`
+  **:39:47** (`decide`); `rW_eq` **:446:0 and :446:58**, `rE_eq` **:449:0 and :449:58**, `evW` **:469:0 and :469:40**, `evE`
+  **:472:0 and :472:40** (not-defeq at the declaration, type mismatch at its `rfl`). No prediction moves.
