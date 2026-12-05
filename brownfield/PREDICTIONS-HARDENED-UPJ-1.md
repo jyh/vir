@@ -1,0 +1,37 @@
+# PREDICTIONS — STATUS-vir row 745, p1's stages 1 + 2 and 3: typed, statics, env, the value on the typed instance, in range (HARDENED)
+
+Pinned 2026-12-05 by the 177th vir head on local branch `brownfield-layer`, BEFORE the objects below exist in the tree and before
+any Lean for them (the one measurement below is an attempts/ copy of the DRY stage-3 file, built before this pin and committed
+with it). After RESULTS-HARDENED-UPJ-0 (6/6). Templates: D6's stages 1 + 2 and 3 (RESULTS-HARDENED-UJ-1, 5/5; -UJ-2, 2/4, whose
+miss this pin answers from the first draft). The reds' sites are fixed in a dated addendum after the objects exist.
+
+## Measured before the pin (scratch, and one log)
+- tools/mk_unesc_p1_cvj_s123.py (committed with this pin) into scratch: token renames printed (24, 20, 14, 14, 20, 10 per file;
+  `Γp` → `Γpj` and `SRCP` → `SRCPJ` exactly; none renamed twice, asserted); its self-check finds the provenance line in every file,
+  TransferUpj's two `hbyte` lines, and in SrcUpj the StepJ import and the 15 `vrunRSN` → `vrunRSNJ` lines, nothing else.
+  tools/open_census.py over the six dry files: 0 findings. `Γpj`, `SRCPJ`, `eTyUpj`, `upj_typedB`, `upj_compile_noovf`,
+  `upj_value_typed`, `unesc_p1_cvj_srcInRange`, `upj_srcInRange_typed` occur 0 times in the tree.
+- **bf-592** (audit, attempts/SrcUpjHB9.lean: the dry SrcUpj with `Elab.async false` and `y9R` alone under `#count_heartbeats in
+  set_option maxHeartbeats 3000000 in`): `saltbuild EXIT=0`; **`y9R` used 203,091 heartbeats** (block 9 holds a poison statement in
+  each arm of its `o + 1 = 0` test, the shape of D6's `y12R`, 214,199 in bf-585); every other declaration built at the default.
+  So the generator is run with `--budget 400000 --reading 203,091`: ONE disclosed `set_option maxHeartbeats 400000 in` before
+  `y9R`'s docstring, two added lines against the no-budget dry run (`diff`).
+
+## The objects
+`Brownfield/S2B/TypedUpj.lean`, `StaticsUpj`, `EnvUpj`, `TransferUpj` (stages 1 + 2), `SrcUpj`, `SrcTypedUpj` (stage 3), by the tool
+from TypedUp … SrcTypedUp: token renames (`Up` → `Upj`, `up` → `upj`, `UP` → `UPJ`, `Γp` → `Γpj`, `SRCP` → `SRCPJ`, the stage-0
+modules and claim), `hbyte` on `upj_value_typed` passed to `unesc_packed_p1_cvj_value`, `vrunRSNJ` for `vrunRSN` (15), the StepJ
+import, and the disclosed budget on `y9R`.
+
+## Predictions
+| id | prediction |
+|---|---|
+| HP7 | The six committed files byte-equal to the budgeted dry run. |
+| HP8 | ONE build (the six modules as targets) GREEN at the first build: `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; `upj_typedB` and the controls as for the plain loop (`ctlUpj_untyped` false, `ctlUpj_bits` false, `ctlUpj_nostore` FALSE, `ownUpj_untracked` true; `lift_tyUpj` by `rfl`); `upj_value_typed` = the plain theorem's hypotheses plus `hbyte`; `unesc_p1_cvj_srcInRange` and `upj_srcInRange_typed` the plain claims renamed (no byte premise); every printed axiom set within the three. No declaration other than `y9R` needs a budget. |
+| HP9 | **Red A** (attempts/TransferUpjMutB.lean, audit): `hbyte` dropped from `upj_value_typed`'s application of `unesc_packed_p1_cvj_value`: **ONE error** there; the site in the addendum. |
+| HP10 | **Red B** (attempts/SrcUpjMutL.lean, audit): `hLf` weakened to `Lf ≤ 2 ^ 63` in `unesc_p1_cvj_srcInRange`'s statement only: **ONE error**, at the claim's use of `hLf` (`y0R`'s argument); the site in the addendum. |
+| HP11 | Budget ≤ 5 logs at P2 (bf-592 the measurement, the green, the two reds, one spare). `git diff --name-only --diff-filter=MDR <pin>^..HEAD -- '*.lean' brownfield/tools/` lists 0. |
+
+## What would show this file wrong
+the typed checker refusing the hardened term; a hypothesis beyond `hbyte`; another declaration over budget; an axiom beyond the
+three; this file edited after the objects exist, except the addendum.
