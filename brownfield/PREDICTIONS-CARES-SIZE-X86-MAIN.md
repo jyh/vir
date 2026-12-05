@@ -27,3 +27,13 @@ predictions here do not move.
 - a reached word state with `ResWhy layZ` true (the theorem's RES side live at this input); a kernel `decide` that cannot
   evaluate the run at any split (a measured wall, posted); an axiom beyond the three; a hypothesis left on the landing; the red
   firing anywhere but the stop fact or more than once; this file edited after either object exists, except the dated addenda.
+
+## ADDENDUM 1 — K measured, the final object and the red's site (2026-12-05 10:26 PST, before either is built)
+**bf-462** (the first build: WRunDet and X86MainZv's measurement form): `saltbuild EXIT=0`, 0 errors in both orders. WRunDet's
+three lemmas GREEN at their first build, each on [propext, Quot.sound]. The `#eval` printed **`(some 33, "done [3]", 18, 2)`**:
+the run stops at **K = 33**, its end state is `.done [3]`, and on the way no state holds more than 18 ENV words (with `grow`) or
+2 frames, against layZ's 8,190 words and about 4,095 frames. X86MainZv.lean is now its final form (47 lines), generated with
+its red by a replace script from one draft (K substituted once; the red is the same file with `def KZ : Nat := 32`, `diff`:
+the header line and :21 only). **MZ4's site: :24:70**, the `decide +kernel` of `stopZb` (the stop fact). `noResZ` at 32 is a
+sub-range of a true fact, so it holds in the red; `cares_size_x86_mainZ` elaborates against the failed `stopZb`. No
+prediction above moves.
