@@ -33,7 +33,7 @@ finishing runs, at their own fuel `NJ := 4000` (run₂ stops at the first config
 a hardened run that does not return within NJ (the fuel guess, not a measurement, would be the cause, and is named here); a code
 fact that needs a different tactic; an axiom beyond the three; this file edited after the objects exist, except the addendum.
 
-## ADDENDUM 1 — the build, the red's sites (2026-12-05 13:07 PST, before the red is built)
+## ADDENDUM 1 — the build, the red's sites (2026-12-05 13:04 PST, before the red is built; first committed as "13:07", a time I typed before the clock was read, corrected in the next commit)
 - **bf-536** (`saltbuild EXIT=0`): GREEN at the FIRST build (111 s), 0 errors in both orders, 0 `sorry`; `layW_ok`, `driverCall_w`
   and `cares_versions_x86j_closedV` on [propext, Classical.choice, Quot.sound]; its `#check` (:495) opens with the conclusion,
   `((∃ mm, (∃ ws m', S3.R3 Brownfield.S2BXJ.CKx …`, no hypothesis before it.
