@@ -48,7 +48,11 @@ def gTCr : Int := 0x0E000000
 /-- The table region's contents: cell gTCr + j holds the CRC table's entry j. -/
 def fgCr (a : Int) : Int := tl_crc32_cv_crc_table_init.getD (a - gTCr).toNat 0
 
-def σTCr : Store := ⟨insTCr tl_crc32_cv_crc_table_init gTCr 256, Finmap.singleton (β := fun _ : Int => Nat) gTCr 256⟩
+/-- The table's 256 cells. IRREDUCIBLE to the elaborator (bf-574: a defeq check with a projection on one side unfolded the 256
+inserts one at a time past the recursion limit); the kernel, which every `decide +kernel` fact below uses, still unfolds it. -/
+@[irreducible] def HTCr : Finmap (fun _ : Int => Int) := insTCr tl_crc32_cv_crc_table_init gTCr 256
+
+def σTCr : Store := ⟨HTCr, Finmap.singleton (β := fun _ : Int => Nat) gTCr 256⟩
 def σCr : Store := σZ ⊎ σTCr
 
 theorem RTCr_lookup : σTCr.R.lookup gTCr = some 256 := Finmap.lookup_singleton_eq
@@ -60,9 +64,13 @@ theorem RTCr_inv {p : Int} {n : Nat} (h : σTCr.R.lookup p = some n) : p = gTCr 
     rw [this] at h; cases h
 
 theorem HTCr_lookup (a : Int) : σTCr.H.lookup a = if Store.InRegion a gTCr 256 then some (fgCr a) else none := by
-  show (insTCr tl_crc32_cv_crc_table_init gTCr 256).lookup a = _
-  rw [lookup_insTCr]
-  first | rfl | simp [Store.InRegion, fgCr]
+  show HTCr.lookup a = _
+  rw [HTCr, lookup_insTCr]
+  by_cases hc : gTCr ≤ a ∧ a < gTCr + ((256 : Nat) : Int)
+  · have hc' : Store.InRegion a gTCr 256 := hc
+    simp only [if_pos hc, if_pos hc', fgCr]
+  · have hc' : ¬ Store.InRegion a gTCr 256 := hc
+    simp only [if_neg hc, if_neg hc']
 
 theorem regionTCr : RegionAt gTCr 256 fgCr σTCr := ⟨rfl, HTCr_lookup⟩
 
@@ -307,6 +315,8 @@ theorem repCr_S : ∀ i, i < 2 → cpuCr.mem.readN (VIRC.cellAddr (scaleLay p0Z)
     scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay p0Z) (BitVec.ofNat 64 i)) := by
   decide +kernel
 
+set_option maxRecDepth 200000 in
+set_option maxHeartbeats 4000000 in
 theorem repCr_T : ∀ i, i < 256 → cpuCr.mem.readN (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) 8 =
     scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) := by
   decide +kernel
