@@ -26,3 +26,11 @@ the four `hbyte` lines differ from the sources. `tools/open_census.py --dry` ove
 ## What would show this file wrong
 the checker refusing the hardened writer's typed term (a poison statement's shape outside the typing rules); a control flipping; an
 axiom beyond the three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 12:46 PST, before the red is built)
+- **bf-527** (the four files): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; 19 printed axiom sets, 16
+  on [propext] (`wj_typedB` and every control among them) and 3 (`wj_compile_noovf`, `wj_value_typed`, `wj_value_typed_tight`) on
+  [propext, Classical.choice, Quot.sound].
+- **The red** attempts/TransferEjMutB.lean: line 49 with `hbyte` dropped from `wj_value_typed`'s application (`diff`: that line
+  only). **HQ4's site: :49:96**, the argument `σ` standing where `hbyte` is expected, by codepoint column from the file (the fixed
+  writer's :49:99 less the 3 characters `cares_p1_` is shorter than `cares_fixed_`). No prediction moves.
