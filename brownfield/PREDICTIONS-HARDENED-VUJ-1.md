@@ -27,3 +27,12 @@ own layout, both return user_args itself or take the resource exit), each with `
 ## What would show this file wrong
 a hypothesis beyond `hbyte`; a changed conclusion; an axiom beyond the three; this file edited after the object exists, except the
 addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 15:56 PST, before the red is built)
+- **bf-599** (target Item5X86Upj): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; Item5X86Upj 1.2 s; `unesc_x86j_vT` and
+  `unesc_item5_x86j` on [propext, Classical.choice, Quot.sound]. Each statement against its plain twin (scratch stmt_diff.py, the
+  plain side's six names mapped; `unesc_item5_x86` is a term-mode proof, so its statement ends at ` :=`): the name and one inserted
+  `hbyte` binder. GREEN at the first build.
+- **The red** attempts/Item5X86UpjMutB.lean: ` hbyte` dropped from line 95's application of `unesc_p1_x86j_value` by `sed` (`diff`:
+  line 95 only). **HV2's site: :95:84**, the first argument after the dropped one (`σ`), by the rule UJ-1's red measured (bf-583),
+  derived by codepoint column from the red file. No prediction moves.
