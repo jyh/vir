@@ -1,5 +1,5 @@
 /-
-  [row 743 stage 0b, PREDICTIONS-HARDENED-SJ-0: DERIVED from GreenSumCopyFcv.lean by tools/mk_sumcopy_fcvj.py: asserted renames (namespace SF → SFJ), StepJ imported, and ONE `letIteT_rule` step at each of block 4's two poison statements]
+  [row 743 stage 0b, PREDICTIONS-HARDENED-SJ-0: DERIVED from GreenSumCopyFcv.lean by tools/mk_sumcopy_fcvj.py: asserted renames (namespace SF → SFJ), StepJ imported, ONE `letIteT_rule` step at each of block 4's two poison statements (the fact in both address forms), and greenF's 16 poison-fill stores into buf at entry (SJ-0b)]
   STATUS-vir row 594 stage 0b (PREDICTIONS-SUMCOPY-CV): sum_copy's FRAME-CAP term (TL_sum_copy_fcvj, T `--layer --no-default
   --cap-var --frame-cap`), closed by its two caps (`eSf'`: Γ₀ = [CAP_buf, CAP_src], buf the caller's frame pb, src the caller's
   p), is safe and returns the sum of the first min(n, 16) cells, on EVERY frame contents g. The frame's cells end as some bytes.
@@ -132,8 +132,9 @@ theorem loopF (p pb n0 m : Int) (L : Nat) (f : Int → Int) (hmL : m ≤ L) (hm0
     simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine ldL (j := 0 + i) rfl ⟨by omega, by omega⟩ ?_
     simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
-    -- row 743: T's poison statement after the load: the cell is f (p + (0 + i)), a byte (hfi), so its test takes `ret 0`
-    refine letIteT_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hfi.1, hfi.2]) ?_
+    -- row 743: T's poison statement after the load: the cell is f (p + (0 + i)), a byte (hfi), so its test takes `ret 0`;
+    -- the fact in both address forms (the simp line before it writes `0 + i` as `i`: SJ-0's bf-543 cause 1)
+    refine letIteT_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hfi.1, hfi.2, (hf (p + i)).1, (hf (p + i)).2]) ?_
     simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine mopR (vs := [.const (.int (f (p + (0 + i))))]) (c := .bits .w8 (BitVec.ofInt 8 (f (p + (0 + i))))) rfl
       (by rw [constsOf_one, Option.bind_some]; exact ofIntW .w8 _) ?_
@@ -162,8 +163,9 @@ theorem loopF (p pb n0 m : Int) (L : Nat) (f : Int → Int) (hmL : m ≤ L) (hm0
     refine ldR (j := 0 + i) rfl ⟨by omega, by omega⟩ ?_
     simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff,
       Function.update_self, FatF_subst, stL_subst, st0F_subst]
-    -- row 743: T's poison statement after the load: the cell is f (p + (0 + i)), a byte (hfi), so its test takes `ret 0`
-    refine letIteT_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hfi.1, hfi.2]) ?_
+    -- row 743: T's poison statement after the load: the cell is f (p + (0 + i)), a byte (hfi), so its test takes `ret 0`;
+    -- the fact in both address forms (the simp line before it writes `0 + i` as `i`: SJ-0's bf-543 cause 1)
+    refine letIteT_rule rfl (by simp [S₂, Const.toBool, Const.ofL1, hfi.1, hfi.2, (hf (p + i)).1, (hf (p + i)).2]) ?_
     simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine mopR (vs := [.const (.int (f (p + (0 + i))))]) (c := .bits .w8 (BitVec.ofInt 8 (f (p + (0 + i))))) rfl
       (by rw [constsOf_one, Option.bind_some]; exact ofIntW .w8 _) ?_
@@ -234,6 +236,72 @@ theorem greenF (p pb n : Int) (L : Nat) (f g : Int → Int) (hn1 : -2147483648 �
   simp only [DlF, tl_sum_copy_fcvj_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
     Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
   refine ite_true_rule rfl (by decide) ?_
+  -- row 743 (SJ-0b): T's `--poison-join` fills the frame array buf with −1 (an unwritten i8 cell faults): 16 stores, offsets
+  -- 0..15, each after its cap-var `letE (ret cap)`; buf's contents are existential in PostF and generic in loopF
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 0) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 1) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 2) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 3) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 4) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 5) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 6) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 7) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 8) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 9) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 10) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 11) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 12) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 13) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 14) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine letRet_rule rfl ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
+  refine stR (j := 15) (w := -1) rfl ⟨by omega, by omega⟩ ?_
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
   -- entry: c := 16 < n; if c then tag 1 (m := 16) else tag 2 (m := n). No alloc: the frame pb is already in the state.
   refine mopR (vs := [b32 16, b32 n]) (c := .bool (decide (16 < n))) rfl
     (by rw [b32, b32, constsOf_two, Option.bind_some]; exact cmp_slt32 (by omega) (by omega) hn1 hn2) ?_
