@@ -43,3 +43,10 @@ card; step 2's red 3 aborted without it).
 a premise of either theorem that the reused facts cannot discharge (a vacuity FINDING); a run, walk or count differing from
 bf-564's; an axiom beyond the three; a red aborting, firing elsewhere or more than once; a census row moving beyond the three;
 this file edited after the objects exist, except the dated addenda.
+
+## ADDENDUM 1 — the objects and the reds' sites (2026-12-05 14:06 PST, at 8bec6e7, before any build of any of the four files)
+- The objects are committed at **8bec6e7**, by hand. **GT1's census, measured now:** `tools/open_census.py` over the two
+  objects, an empty dry dir: **0 findings** (index 4,688). `tools/mk_ground3_reds.py --check`: EQUAL for both reds, each
+  `cmp`-equal to the dry run and one line from its object.
+- **The reds' sites**, printed by the tool from the committed mutant text: **red 5** attempts/X86WitStMutL.lean **:63:74**
+  (`driverCall_st`'s `words` arm `| 3, _`); **red 6** attempts/X86WitAdMutB.lean **:41:19** (`bytesAd_lt`'s small `decide`).
