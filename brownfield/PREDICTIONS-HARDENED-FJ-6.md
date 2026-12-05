@@ -19,3 +19,10 @@ by hand: `hbyte` on `fj_noFaultPV` and `cares_fixed_x86j_value` (beside `hroom`)
 
 ## What would show this file wrong
 a G application that needs a premise `hbyte` does not supply; an axiom beyond the three.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 12:30 PST, before the red is built)
+- **bf-519** (X86Fj): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; `fj_noFaultPV` and
+  `cares_fixed_x86j_value` on [propext, Classical.choice, Quot.sound].
+- **The red** attempts/X86FjMutB.lean: line 32 with `hbyte` dropped from `fj_noFaultPV`'s application (`diff`: that line only).
+  **HX2's site: :32:103**, the argument `σ` standing where `hbyte` is expected, by the codepoint rule that reproduced HX2 (row 734),
+  HQ2 and HU4. No prediction moves.
