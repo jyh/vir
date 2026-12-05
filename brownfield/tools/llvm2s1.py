@@ -13,6 +13,9 @@ region's cap and the offset expression. nsw/nuw arithmetic is followed by a rang
 
 usage: llvm2s1.py FILE.ll [--lean NAME] [--table OUT.tsv] [--eval ARGS]   (rc 0 ok, 3 rejected, 2 usage)
        llvm2s1.py --selftest
+THE HARDENED MODE FOR A NEW INTAKE (row 733, a decision, not a default): add `--poison-join` (an unwritten i8 cell FAULTS
+instead of reading L2's zero fill, in a form the S2-B chain types: RESULTS-T-POISONJOIN, RESULTS-HARDENED-ZV-5) and `--movechk`
+(or `--movechk-join`). The defaults stay OFF so every recorded command line reprints its stored term byte for byte.
 """
 import re
 import sys
