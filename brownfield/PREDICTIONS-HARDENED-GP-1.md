@@ -31,3 +31,10 @@ the walk's fuel 2000 → 10.
 ## What would show this file wrong
 a store fact of row 727's that does not fit the 1.11.0 writer's theorem at this room; a state on the walk with a reason to return
 RES; a census change beyond the one row; an axiom beyond the three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the build, the reds' sites (2026-12-05 13:13 PST, before the reds are built)
+- **bf-540** (both targets): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; `okWjE`,
+  `cares_p1_x86j_mainP`, `okWE`, `cares_p1_x86_mainP` on [propext, Classical.choice, Quot.sound]; each main side's `#check`, counted
+  in its own block of the log: one `∃ mm ws`, one `done ws`, one `VRel`, 0 `∨`, 0 `ResWhy`.
+- **The reds**, confirmed from the committed mutants by codepoint column: X86WitEjPMutF **:29:74**, X86WitEvPMutF **:28:70** (each
+  the walk's `decide`), as the pin stated. No prediction moves.
