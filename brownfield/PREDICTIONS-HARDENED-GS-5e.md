@@ -25,3 +25,7 @@ driver's argument words twice, each by `driverCall_cr`'s `words` proof text: `wo
 
 ## What would show this file wrong
 an error in `wordsCrC`; an error anywhere but `wordsCrM`'s arm 1, or more than one; an abort.
+
+## ADDENDUM 1 — the site (2026-12-05 15:16 PST, at 5f1d453, before the build)
+- The red's site, from the committed file (awk: the `| 1, _ =>` line after `theorem wordsCrM`, codepoint column of `decide`;
+  the line is ASCII before it): attempts/X86WitCrRedW.lean **:29:72**.
