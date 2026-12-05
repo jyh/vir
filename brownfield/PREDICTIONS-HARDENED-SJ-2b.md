@@ -19,3 +19,11 @@ every one against the SrcSfj.lean this pin replaces; no other finding.
 ## What would show this file wrong
 a second cause behind bf-548's two errors (the fix leaves an error); a premise the in-range claim needs; an axiom beyond the three;
 this file edited after the object exists, except the addendum.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 13:30 PST, before the red is built)
+- **bf-549** (SrcSfj, SrcTypedSfj): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; 9 axiom prints for
+  the two files' declarations, 7 on [propext, Classical.choice, Quot.sound] and 2 on [propext, Quot.sound]; a token diff of
+  `sfj_srcInRange`'s statement against `sf_srcInRange`'s: 27 tokens each, the theorem's name and `SF.eSf'` → `SFJ.eSf'` only.
+- **The red** attempts/SrcSfjMutF.lean: y0R's 32nd fill step deleted (`diff`: line 207 of the green only), so one store is left
+  unstepped before `rename_i σf hσf` and the `16 < n` test. **SX3's site: :209:73**, the `rfl` of `refine srcR_mop (vs := [b32 16,
+  b32 n]) (c := .bool (decide (16 < n))) rfl`, by codepoint column from the file. No prediction moves.
