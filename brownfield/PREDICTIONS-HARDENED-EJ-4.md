@@ -24,3 +24,10 @@ SrcTypedEj. `tools/open_census.py --dry`: 0 findings.
 ## What would show this file wrong
 a poison statement `vrunRSNJ` does not step (a hand step); a claim needing more than the plain one's premise; an axiom beyond the
 three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 12:49 PST, before the red is built)
+- **bf-529** (SrcEj, SrcTypedEj): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; 12 printed axiom sets
+  for the two files' declarations, each [propext, Classical.choice, Quot.sound].
+- **The red** attempts/SrcEjMutL.lean: line 452 with `2 ^ 60` → `2 ^ 63` (`diff`: that line only). **HZ3's site: :454:34**, the
+  `hLn` argument of `f0R` in the claim's proof, by codepoint column from the file (the fixed writer's measured site, same line and
+  column). No prediction moves.
