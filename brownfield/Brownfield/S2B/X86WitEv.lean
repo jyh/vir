@@ -349,10 +349,10 @@ set_option maxHeartbeats 4000000 in
 theorem bytesK_lt : S3.bytes CKx (S3.allCode CKx (lower2T Γk eTyK []).2 (lower2T Γk eTyK []).1) < 2 ^ 40 := by decide
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 4000000 in
-theorem bytesW_lt : S3.bytes CWx (S3.allCode CWx (lower2T Γw eTyW []).2 (lower2T Γw eTyW []).1) < 2 ^ 40 := by decide
+theorem bytesW_lt : S3.bytes CWx (S3.allCode CWx (lower2T Γw eTyW []).2 (lower2T Γw eTyW []).1) < 2 ^ 40 := by decide +kernel
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 4000000 in
-theorem bytesE_lt : S3.bytes CEx (S3.allCode CEx (lower2T Γe eTyE []).2 (lower2T Γe eTyE []).1) < 2 ^ 40 := by decide
+theorem bytesE_lt : S3.bytes CEx (S3.allCode CEx (lower2T Γe eTyE []).2 (lower2T Γe eTyE []).1) < 2 ^ 40 := by decide +kernel
 
 theorem hbytesK : S3.bytes CKx (S3.allCode CKx (lower2T Γk eTyK []).2 (lower2T Γk eTyK []).1) < 2 ^ 64 :=
   Nat.lt_trans bytesK_lt (by decide)

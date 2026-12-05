@@ -43,3 +43,13 @@ or unused table entry). The census: 0 findings. A paren count over `memW` caught
 fixed in the template, both files regenerated (whole file balanced in ( ), [ ] and ⟨ ⟩). The red X86WitEvMutR differs in ONE
 line (:30, `def LQ : Nat := 2`). **VW4's sites: :39:42** (`roomK`'s `decide`) **and :40:47** (`roomE`'s `decide`). No prediction
 above moves.
+
+## ADDENDUM 2 — bf-460 red, the fix in the template (2026-12-05 10:20 PST, before the second build and before the red is built)
+**bf-460 (X86WitEv, the first build): `saltbuild EXIT=1`, 2 errors, both `maximum recursion depth has been reached` at the
+elaborator's `decide` of the two WRITERS' byte bounds:** `bytesW_lt` (:352:111) and `bytesE_lt` (:355:111), at maxRecDepth
+200000. The count's `bytesK_lt` and every other declaration elaborated (the writers' buffer needs, stubs and canonical addresses
+included); `cares_versions_x86_closedV` printed `sorryAx` beside the three axioms because of those two. Fix (a seat
+card): both by `decide +kernel` (the kernel evaluates; the elaborator's recursion limit is not reached).
+Edited in tools/X86WitEv.lean.template only (lines 352 and 355); both outputs deleted and regenerated: the diff of each is
+those two lines; 497 lines. **VW4's sites do not move: :39:42 and :40:47** (the generator prints them). No prediction above
+moves; this is VW1's second build of three.
