@@ -40,3 +40,12 @@ file that steps). The red's site is fixed in a dated addendum after the objects 
 a read whose bound is not in context where the stepper meets it (the price's named risk); a hand step needed for a poison
 statement; the plumbing needing an edit beyond the renames (the hardened entry differing from the plain); an axiom beyond the three;
 this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 12:39 PST, before the red is built)
+- **bf-521** (`saltbuild EXIT=0`, target Brownfield.GreenCaresEncCvJV1, building the probe and the plumbing first): 0 errors in both
+  orders, 0 `sorry`; `wf_ej`, `fn_ej`, `ok2_ej`, `wf_ej_short` and `eEj'_eq` each on [propext]; `c8V` and `c19V` on [propext,
+  Classical.choice, Quot.sound]. GREEN at the first build.
+- **The red** attempts/GreenCaresEncCvJV1MutB.lean: the green file with c8V's block-12 `have hbp1 …` deleted by `awk` (the line
+  after the "block 12 reads" comment; `diff`: line 74 of the green only; c19V's `hbp1` is untouched). **HE5's site: :75:31**, the
+  second `rfl` of the `ite_cases` after `refine goEj 12 …; vrunVJ`, by SJ3's measured rule, derived by codepoint column from the
+  file. No prediction moves.
