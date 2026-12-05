@@ -42,8 +42,11 @@ def PSk : X86.Program := S3.lower3 ilen15 (lower2T Γf (eTyF 2) []).2 (lower2T �
 
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 4000000 in
-theorem bytesSk_lt : S3.bytes CSk (S3.allCode CSk (lower2T Γf (eTyF 2) []).2 (lower2T Γf (eTyF 2) []).1) < 2 ^ 40 := by
+theorem bytesSk_eq : S3.bytes CSk (S3.allCode CSk (lower2T Γf (eTyF 2) []).2 (lower2T Γf (eTyF 2) []).1) = 68095 := by
   decide +kernel
+
+theorem bytesSk_lt : S3.bytes CSk (S3.allCode CSk (lower2T Γf (eTyF 2) []).2 (lower2T Γf (eTyF 2) []).1) < 2 ^ 40 := by
+  rw [bytesSk_eq]; decide
 
 theorem hbytesSk : S3.bytes CSk (S3.allCode CSk (lower2T Γf (eTyF 2) []).2 (lower2T Γf (eTyF 2) []).1) < 2 ^ 64 :=
   Nat.lt_trans bytesSk_lt (by decide)
@@ -82,6 +85,7 @@ end Brownfield.S2BX
 
 #print axioms Brownfield.S2BX.sfG_provedSc
 #print axioms Brownfield.S2BX.sfG_checkedSc
+#print axioms Brownfield.S2BX.bytesSk_eq
 #print axioms Brownfield.S2BX.bytesSk_lt
 #print axioms Brownfield.S2BX.stubSk
 #print axioms Brownfield.S2BX.hcanonSk
