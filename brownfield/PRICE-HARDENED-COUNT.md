@@ -28,3 +28,9 @@ The value proof's byte facts are per ADDRESS: at each read the proof must have `
 A stepper cannot invent the address; the facts come from `hbyte` instantiated by hand, or a stepper alternative that tries
 `hbyte` on the address it finds (a `first` over `omega`-closed bounds). If neither works, step 2 is a hand insertion at seven
 sites, and its band widens to 14–20.
+
+## ADDENDUM 1 (2026-12-05, the 174th head, before row 735's stage-0 pin): FIVE poison statements, not seven
+"Seven" above counted `letOp .load` in the plain term and assumed each gains a statement. Measured on T's `--poison-join` print
+(a per-block census of the dispatcher, PREDICTIONS-HARDENED-KJ-0): blocks 1, 2, 3, 7 and 8 each have one data read and one
+statement; the loads in blocks 4 and 6 are movechk's probes of the moved pointer (their value is unused) and gain none. So five
+reads need byte facts, at offsets `p` (blocks 1, 2), `p + 1` (3), `0` (7) and `p + -1` (8). The route and the band are unchanged.
