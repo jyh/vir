@@ -287,22 +287,38 @@ def cap_var(prog, info):
     return out, dict(info, capvar=caps)
 
 
-def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False, framecap=False):
+def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False, framecap=False,
+              poison_join=False):
+    # poison_join (row 730, PREDICTIONS-T-POISONJOIN): poison's range test as a STATEMENT, row 558's form, so the term carries no
+    # FAULT (the S2-B checker's one obstacle to a poisoned term, PRICE-T-TRUST ADDENDUM 2). It implies poison. Off by default.
     # capvar (row 564, PREDICTIONS-T-CAPVAR): every cap enters as a Γ₀ VARIABLE and every memory op's cap operand is a variable, the
     # shape S2's compiler lowers (CENSUS-S2B). Off by default: every other output is unchanged.
     # framecap (row 593, PREDICTIONS-T-FRAMECAP; DESIGN-ALLOC route (B)): an entry-block array is a slot of the callee's FRAME, so it
     # is a caller-provided region: no alloc, no free, its state slot seeded with the cap constant ARG_<array> (a Γ₀ variable under
     # capvar). Off by default: every other output is unchanged (tools/t_unchanged.py).
-    prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap)
+    prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap, poison_join)
     if capvar:
         prog, info = cap_var(prog, info)
     return prog, info, table
 
 
-def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, framecap=False):
+def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, framecap=False,
+               poison_join=False):
     # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
     # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
     movechk = movechk or movechk_join
+    # poison_join (row 730): implies poison; see pz_test below.
+    poison = poison or poison_join
+
+    def pz_test(cap, v, x, rest):
+        # the poisoned-value test before `rest`. Plain poison: `ite (0 <= v <= 255) rest FAULT` (row 474). poison_join (row 730):
+        # `letE (ite (0 <= v <= 255) (ret 0) (load [cap, -1]; ret 0)) rest`: typable, it faults by the load (offset -1 is in no
+        # region), and the rest is not copied.
+        cond = ('prim', 'and', [('prim', 'le', [('int', 0), v]), ('prim', 'le', [v, ('int', 255)])])
+        if poison_join:
+            return ('letE', ('ite', cond, ('ret', ('int', 0)),
+                             ('letOp', 'load', [cap, ('int', -1)], 'pzl_' + x, ('ret', ('int', 0)))), 'pzj_' + x, rest)
+        return ('ite', cond, rest, FAULT)
     # movechk (row 536, PREDICTIONS-T-MOVECHK): a store into a MOVING slot (row 531's C1) probes its new offset; see the store below.
     # Off by default: the default term is unchanged.
     # nodefault (row 517, PREDICTIONS-TYPED-PROBE): the dispatcher's tag chain ends with the LAST block's body instead of the
@@ -614,8 +630,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             raw = x + '_raw'
             rest = ('letOp', ('m', ('ofInt', RANGES[ty])), [('var', raw)], x, nxt(dict(env, **{x: ('var', x)})))
             if poison and ty == 'i8':
-                r = ('var', raw)
-                rest = ('ite', ('prim', 'and', [('prim', 'le', [('int', 0), r]), ('prim', 'le', [r, ('int', 255)])]), rest, FAULT)
+                rest = pz_test(st['cap'][pv[1]], ('var', raw), raw, rest)
             return ('letOp', 'load', [st['cap'][pv[1]], pv[2]], raw, rest)
         m = re.match(r'%([\w.]+) = icmp (\w+) (i\d+) (\S+), (\S+)$', s)
         if m:
@@ -820,8 +835,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             elem_ok(pv[1], ty, 'access width')
             rest = go(ins, i + 1, dict(env, **{x: ('var', x)}), st, lab)
             if poison and ty == 'i8':
-                r = ('var', x)
-                rest = ('ite', ('prim', 'and', [('prim', 'le', [('int', 0), r]), ('prim', 'le', [r, ('int', 255)])]), rest, FAULT)
+                rest = pz_test(st['cap'][pv[1]], ('var', x), x, rest)
             return ('letOp', 'load', [st['cap'][pv[1]], pv[2]], x, rest)
         m = re.match(r'%([\w.]+) = icmp (\w+) (\S+) (\S+), (\S+)$', s)
         if m:
@@ -968,6 +982,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         info['movechk'] = probed
         if movechk_join:   # row 558
             info['movechk_join'] = True
+    if poison_join:   # row 730: named only when the flag is set, so every other output is unchanged
+        info['poison_join'] = True
     if nullable:   # row 542 G8 and G7: named only when present, so every other output is unchanged
         info['nullable'] = nullable
     if ret_region:
@@ -1186,7 +1202,7 @@ def main(argv):
         prog, info, table = translate(open(f).read(), poison='--poison' in argv, layer='--layer' in argv,
                                       nodefault='--no-default' in argv, movechk='--movechk' in argv,
                                       movechk_join='--movechk-join' in argv, capvar='--cap-var' in argv,
-                                      framecap='--frame-cap' in argv)
+                                      framecap='--frame-cap' in argv, poison_join='--poison-join' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
