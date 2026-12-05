@@ -27,3 +27,11 @@ EnvFj in 1, TransferFj in 9 (provenance; two binders and two applications, − a
 ## What would show this file wrong
 the checker refusing the hardened writer (a poison statement S2-B cannot type beside a store); a stage-1/2 proof that does not
 survive the renames; an axiom beyond the three.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 12:25 PST, before the red is built)
+- **bf-515** (the four files): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; 19 printed axiom sets
+  (counted by `grep`), 16 on [propext] (`fj_typedB` and every control among them) and 3 (`fj_compile_noovf`, `fj_value_typed`,
+  `fj_value_typed_tight`) on [propext, Classical.choice, Quot.sound].
+- **The red** attempts/TransferFjMutB.lean: line 49 with `hbyte` dropped from `fj_value_typed`'s application (`diff`: that line
+  only). **HU4's site: :49:99**, the argument `σ` standing where `hbyte` is expected, by the codepoint rule that reproduces HY4's
+  and HJ4's measured sites. No prediction moves.
