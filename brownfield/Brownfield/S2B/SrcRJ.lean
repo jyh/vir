@@ -35,9 +35,13 @@ theorem opStep_load_neg {x : Atom₂} {i : Int} {σ : Store} {r : Atom₂ × Sto
 /-- Evaluating `[a, const i]` gives `[x, const i]` for some x. -/
 theorem evalL_two_const {a : Atom₂} {i : Int} {vs : List Atom₂}
     (h : Atom.evalL [a, .const (.int i)] = some vs) : ∃ x, vs = [x, .const (.int i)] := by
-  simp [Atom.evalL, Atom.eval] at h
-  obtain ⟨x, -, rfl⟩ := h
-  exact ⟨x, rfl⟩
+  simp only [Atom.evalL] at h
+  cases ha : Atom.eval a with
+  | none => simp [ha] at h
+  | some x =>
+    simp [ha, Atom.eval] at h
+    subst h
+    exact ⟨x, rfl⟩
 
 /-- **pj_head_ret.** T's `--poison-join` head returns only `0`, on the store it started with. -/
 theorem pj_head_ret {τ τ' : Ty₂} {c k a : Atom₂} {σ σ' : Store}
