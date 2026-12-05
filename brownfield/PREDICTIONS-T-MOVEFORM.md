@@ -42,3 +42,14 @@ probe was emitted; the usage text names the flag in the hardened mode. Selftest 
 a fourth accepted escape of a formed pointer (a fixture T accepts with no probe under the flag); an object whose term the flag
 changes (then the residue was live in the corpus: a finding about the existing proofs); a probe that refuses a program; a typing
 refusal of the probe statement.
+
+## ADDENDUM 1 — the change's readings, MF6's object (2026-12-05 12:08 PST, before the Lean probe is built)
+- The change is in tools/llvm2s1.py only (42 lines in, 8 out: the signature, `formed`/`fprobed`/`fprobe`, the three sites,
+  info, header, CLI, usage). Readings, each in a committed log: selftest `0 arms failed` (logs/t-selftest-A26-green.out);
+  t_unchanged flag off `files 77, runs 4928, differ 0`, flag on `differ 320` in six files (logs/t-unchanged-moveform{,-on}.out);
+  tools/t_moveform_accept.py `accepted pairs identical 40, bad 0` (logs/t-moveform-accept.out); tools/t_moveform_mutants.py, one
+  line per mutant (logs/t-moveform-mutants.out). Scored in RESULTS-T-MOVEFORM.
+- **MF6's object:** attempts/MoveFormedProbe.lean, written by tools/mk_moveform_probe.py from T's printed files for mc_fdiff at
+  the hardened flags with `--movechk-formed` (`tl_mc_fdiff_mf`, `info['movechk_formed'] = ['add.ptr']`, the probe in the `ite`
+  form) and without (`tl_mc_fdiff_mc`, the control); tools/open_census.py 0 findings. Its two `#eval`s are the reading; MF6 is
+  the first. No prediction moves.

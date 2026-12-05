@@ -15,7 +15,9 @@ usage: llvm2s1.py FILE.ll [--lean NAME] [--table OUT.tsv] [--eval ARGS]   (rc 0 
        llvm2s1.py --selftest
 THE HARDENED MODE FOR A NEW INTAKE (row 733, a decision, not a default): add `--poison-join` (an unwritten i8 cell FAULTS
 instead of reading L2's zero fill, in a form the S2-B chain types: RESULTS-T-POISONJOIN, RESULTS-HARDENED-ZV-5) and `--movechk`
-(or `--movechk-join`). The defaults stay OFF so every recorded command line reprints its stored term byte for byte.
+(or `--movechk-join`), and `--movechk-formed` (row 737: a pointer formed in registers is probed where it escapes, by a ptrtoint,
+a `ret ptr` or a null compare: RESULTS-T-MOVEFORM). The defaults stay OFF so every recorded command line reprints its stored term
+byte for byte.
 """
 import re
 import sys
@@ -291,7 +293,10 @@ def cap_var(prog, info):
 
 
 def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False, framecap=False,
-              poison_join=False):
+              poison_join=False, movechk_formed=False):
+    # movechk_formed (row 737, PREDICTIONS-T-MOVEFORM): a pointer FORMED in registers (a gep result) that escapes by a ptrtoint, a
+    # `ret ptr` or a null compare is probed at (cap, o - 1) when its offset o != 0, the store probe's statement. Independent of
+    # movechk (a hardened intake passes both). Off by default: every other output is unchanged (tools/t_unchanged.py).
     # poison_join (row 730, PREDICTIONS-T-POISONJOIN): poison's range test as a STATEMENT, row 558's form, so the term carries no
     # FAULT (the S2-B checker's one obstacle to a poisoned term, PRICE-T-TRUST ADDENDUM 2). It implies poison. Off by default.
     # capvar (row 564, PREDICTIONS-T-CAPVAR): every cap enters as a Γ₀ VARIABLE and every memory op's cap operand is a variable, the
@@ -299,14 +304,14 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
     # framecap (row 593, PREDICTIONS-T-FRAMECAP; DESIGN-ALLOC route (B)): an entry-block array is a slot of the callee's FRAME, so it
     # is a caller-provided region: no alloc, no free, its state slot seeded with the cap constant ARG_<array> (a Γ₀ variable under
     # capvar). Off by default: every other output is unchanged (tools/t_unchanged.py).
-    prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap, poison_join)
+    prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap, poison_join, movechk_formed)
     if capvar:
         prog, info = cap_var(prog, info)
     return prog, info, table
 
 
 def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, framecap=False,
-               poison_join=False):
+               poison_join=False, movechk_formed=False):
     # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
     # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
     movechk = movechk or movechk_join
@@ -516,6 +521,24 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             raise Reject('ptr slot %s copies %s, whose region is unknown' % (d_, c_))
     promoted_undef = set()
     probed = []         # row 538: the slots a --movechk probe was emitted for (self and cross moves; a copy is never probed)
+    formed = set()      # row 737: the SSA names a getelementptr defines (a pointer formed in registers, never itself stored)
+    fprobed = []        # row 737: the formed pointers a --movechk-formed probe was emitted for, at their escape
+
+    def fprobe(name, pv, i, lab, st, rest):
+        # row 737 (PREDICTIONS-T-MOVEFORM): a pointer FORMED in registers that escapes by a ptrtoint, a `ret ptr` or a null compare
+        # is probed at (cap, o - 1) when o != 0, so a formed offset outside [0, R] faults (C's one-past-the-end rule): the store
+        # probe's two forms (row 536; row 558's statement under movechk_join). A pointer loaded from a slot is not FORMED here: its
+        # offset was probed at its store under movechk. Every other output is unchanged.
+        if not movechk_formed or name not in formed or pv[0] != 'ptr' or pv[2] == ('int', 0):
+            return rest
+        o2, lab_ = pv[2], 'mf%d_%s' % (i, lab.replace('.', '_'))
+        if name not in fprobed:
+            fprobed.append(name)
+        ld = ('letOp', 'load', [st['cap'][pv[1]], ('prim', 'sub', [o2, ('int', 1)])], lab_)
+        if movechk_join:
+            return ('letE', ('ite', ('prim', 'eq', [o2, ('int', 0)]), ('ret', ('int', 0)), ld + (('ret', ('int', 0)),)),
+                    'pj_' + lab_, rest)
+        return ('ite', ('prim', 'eq', [o2, ('int', 0)]), rest, ld + (rest,))
     table = []          # (path, line, col, instr)
 
     def jump(target, st, src=None, env=None):
@@ -716,13 +739,15 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             if operand('%' + cm.group(3), env)[0] != 'ptr':
                 raise Reject('icmp with null on a non-pointer: %s' % s)
             assumed_nonnull.append('%%%s at %s:%d' % (cm.group(3), lab, loc[0]))
-            return go(ins, i + 1, dict(env, **{cm.group(1): ('bool', cm.group(2) == 'ne')}), st, lab)
+            return fprobe(cm.group(3), operand('%' + cm.group(3), env), i, lab, st,   # row 737: a formed pointer's null compare
+                          go(ins, i + 1, dict(env, **{cm.group(1): ('bool', cm.group(2) == 'ne')}), st, lab))
         pm = re.match(r'%([\w.]+) = ptrtoint ptr %([\w.]+) to i64$', s)
         if pm:   # row 535 C5 (PREDICTIONS-T-STRLCPY): a pointer's (region, offset), for a difference within one region; no code
             pv = operand('%' + pm.group(2), env)
             if pv[0] != 'ptr':
                 raise Reject('ptrtoint of a non-pointer: %s' % s)
-            return go(ins, i + 1, dict(env, **{pm.group(1): ('ptrint', pv[1], pv[2])}), st, lab)
+            return fprobe(pm.group(2), pv, i, lab, st,   # row 737: a formed pointer escaping into arithmetic is probed
+                          go(ins, i + 1, dict(env, **{pm.group(1): ('ptrint', pv[1], pv[2])}), st, lab))
         dm = re.match(r'%([\w.]+) = sub i64 %([\w.]+), %([\w.]+)$', s)
         if dm and 'ptrint' in (env.get(dm.group(2), ('',))[0], env.get(dm.group(3), ('',))[0]):
             a_, b_ = env.get(dm.group(2), ('',)), env.get(dm.group(3), ('',))
@@ -892,6 +917,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         m = re.match(r'%([\w.]+) = getelementptr inbounds (?:nuw )?(\S+|\[\d+ x i\d+\]), ptr %([\w.]+), (.+)$', s)
         if m:
             x, ety, p, idxs = m.groups()
+            formed.add(x)   # row 737: x is a pointer formed in registers
             pv = operand('%' + p, env)
             if pv[0] != 'ptr':
                 raise Reject('gep on a non-pointer')
@@ -937,6 +963,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 out = ('ret', ('pair', ('bool', True), pv[2]))
                 if pv[0] == 'nptr':   # row 542 G8: NULL returns pair (bool false) (int 0)
                     out = ('ite', pv[3], ('ret', ('pair', ('bool', False), ('int', 0))), out)
+                out = fprobe(m.group(2)[1:], pv, i, lab, st, out)   # row 737: a formed pointer returned is probed
             else:
                 out = ('ret', val(pv))
             for a, _ in ([] if framecap else reversed(arrays)):   # row 593: a frame slot is popped, never freed
@@ -987,6 +1014,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             info['movechk_join'] = True
     if poison_join:   # row 730: named only when the flag is set, so every other output is unchanged
         info['poison_join'] = True
+    if fprobed:   # row 737: named only when a formed-pointer probe was emitted, so every other output is unchanged
+        info['movechk_formed'] = fprobed
     if nullable:   # row 542 G8 and G7: named only when present, so every other output is unchanged
         info['nullable'] = nullable
     if ret_region:
@@ -1033,6 +1062,9 @@ def lean_file(prog, info, name):
                 % ', '.join(info['movechk']))
         if info.get('movechk_join'):   # row 558
             nnl += '/- MOVECHK-JOIN (row 558): each probe is a statement (letE) before ONE copy of the rest, never a copy per arm. -/\n'
+    if info.get('movechk_formed'):   # row 737
+        nnl += ('/- MOVECHK-FORMED (row 737): every pointer formed in registers (%s) probes (cap, o - 1) where it escapes (ptrtoint, '
+                'ret, null compare) when its offset o != 0. -/\n' % ', '.join(info['movechk_formed']))
     if info.get('ret_region'):   # row 542
         nnl += ('/- RETURNS A POINTER (row 542): `pair (bool true) o` for offset o into region %s%s. -/\n'
                 % (info['ret_region'], '; NULL is `pair (bool false) 0` (nullable: %s)' % ', '.join(info['nullable'])
@@ -1205,14 +1237,16 @@ def main(argv):
         prog, info, table = translate(open(f).read(), poison='--poison' in argv, layer='--layer' in argv,
                                       nodefault='--no-default' in argv, movechk='--movechk' in argv,
                                       movechk_join='--movechk-join' in argv, capvar='--cap-var' in argv,
-                                      framecap='--frame-cap' in argv, poison_join='--poison-join' in argv)
+                                      framecap='--frame-cap' in argv, poison_join='--poison-join' in argv,
+                                      movechk_formed='--movechk-formed' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
     print('ACCEPTED %s: fn=%s blocks=%d layout=%s promoted=%s arrays=%s ptr_slots=%s undef_passed=%s' % (
         f, info['fname'], len(info['labels']), [n for _, n in info['layout']], info['slots'], info['arrays'],
         info['ptr_slots'], info['undef_passed']) + (' assumed_nonnull=%s' % info['assumed_nonnull'] if 'assumed_nonnull' in info else '')
-          + (' movechk=%s' % info['movechk'] if 'movechk' in info else ''))
+          + (' movechk=%s' % info['movechk'] if 'movechk' in info else '')
+          + (' movechk_formed=%s' % info['movechk_formed'] if 'movechk_formed' in info else ''))
     if '--lean' in argv:
         out = argv[argv.index('--lean') + 1]
         name = argv[argv.index('--name') + 1] if '--name' in argv else 'tProg'
