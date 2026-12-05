@@ -43,3 +43,10 @@ term, a closed application (`unesc_x86_closedUn`, `unesc_p1_x86_value_closedUp`,
 a premise of any of the seven that the reused store and machine cannot discharge (a vacuity FINDING); a run, count or walk
 differing from bf-568's; an axiom beyond the three; the red aborting, firing elsewhere or more than once; a census row moving
 beyond the seven; this file edited after the object exists, except the dated addendum.
+
+## ADDENDUM 1 — the object and the red's site (2026-12-05 14:13 PST, at 7c46859, before any build of either file)
+- The object is committed at **7c46859**, by hand. **GU1's census, measured now:** `tools/open_census.py` over it, an empty dry
+  dir: **0 findings** (index 4,755). `tools/mk_ground4_red.py --check`: EQUAL; the red is `cmp`-equal to the dry run and one
+  line from the object.
+- **Red 7's site**, printed by the tool from the committed mutant: attempts/X86WitUnMutB.lean **:89:19** (`bytesUm_lt`'s
+  small `decide`).
