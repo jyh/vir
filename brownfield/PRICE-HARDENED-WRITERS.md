@@ -38,3 +38,13 @@ KJ-0..5, 27/27, 13 logs) and 737 (`--movechk-formed`, RESULTS-T-MOVEFORM). Nothi
 - **Both: 15–24 logs at P2,** reds included. The risk, named: a read inside a loop lemma whose bound on `p` is not in context where
   the stepper reaches it (the count had them all; a writer's 33-block loop may not), which turns a one-line fact into a lemma
   argument per site; if so, the fixed writer's band widens to 14–20.
+
+## ADDENDUM 1 (2026-12-05 12:18 PST, the 174th head, after the fixed writer's stage 0b scored 6/6): the price MISSED the value files
+Stage 0b above priced ONE file per writer (the fixed writer's 298-line SAFETY proof, now RESULTS-HARDENED-FJ-0, 2 logs, the named
+risk did not occur). But stage 2 (TransferFv, TransferEv) carries a VALUE claim (`cares_fixed_cv_value{,_tight}`, the 1.11.0
+writer's VT), proved in three more files per writer, each layered on the previous: fixed V1 213 lines (18 `vrunV`), V2 282 (19), VT
+351 (22); 1.11.0 V1 212 (19), V2 287 (19), VT 357 (22) (`wc -l`, `grep -c 'vrunV '`). So each writer's stage 0b is FOUR files and
+78–82 stepper calls, not one. **Re-priced:** each value file is a row-735-sized stage 0b (1–3 logs, one generating tool, facts at
+the reads in its lemmas), so add 4–9 logs per writer: fixed writer stages 0a–4a **13–22 logs** (2 spent), 1.11.0 writer **10–19**,
+both **23–41** (was 15–24). The reads' bounds were all in context in the safety file; the value files re-walk the same blocks, so
+the named risk stays the same one.
