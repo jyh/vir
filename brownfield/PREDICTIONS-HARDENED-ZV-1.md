@@ -22,3 +22,10 @@ renaming the module and declaration names (`GreenCaresSizeCvV` → `GreenCaresSi
 ## What would show this file wrong
 a stage-1 or stage-2 proof that does not survive the renames (then it depended on the plain term's shape: a finding); the
 checker's TRUE not reproduced at the library level; an axiom beyond the three.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 11:01 PST, before the red is built)
+- **bf-477** (TypedZj, StaticsZj, EnvZj, TransferZj): `saltbuild EXIT=0` at the FIRST build, 0 errors, 0 `sorry`; 25 printed
+  axiom sets, 21 on [propext] and 4 on [propext, Classical.choice, Quot.sound]. Each derived file also differs from its source by
+  ONE provenance line (the header line naming it as derived), which HY1's wording did not list.
+- **The red** attempts/TransferZjMutB.lean: line 45 with `hbyte` dropped from the application (`diff`: that line only). **HY4's
+  site: :45:83**, the argument `σ` now standing where `hbyte` is expected (Application type mismatch). No prediction moves.
