@@ -18,3 +18,9 @@ Pinned 2026-12-05 by the 173rd vir head on local branch `brownfield-layer`, BEFO
 
 ## What would show this file wrong
 a stage-4 premise the hardened term does not meet that the plain one did (a finding); an axiom beyond the three.
+
+## ADDENDUM 1 — the green, HX2's site (2026-12-05 11:10 PST, before the red is built)
+- **bf-484** (`EXIT=0` at the FIRST build, 0 errors, 0 `sorry`): `zj_noFaultPV` and `cares_size_x86j_value` on [propext,
+  Classical.choice, Quot.sound].
+- **The red** attempts/X86ZjMutB.lean: line 29 with `hbyte` dropped (`diff`: that line only). **HX2's site: :29:87**, the
+  argument `σ` standing where `hbyte` is expected. No prediction moves.
