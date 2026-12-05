@@ -80,3 +80,22 @@ Two read-only censuses over all 25 object .ll files (tools/harden_modes.sh over 
   own. A2, the step with value: does the Lean chain accept a HARDENED term? Probe it on the smallest proved program
   (cares_size_fixed, 4 blocks) through the S2-B entry checks before any campaign; priced at its first read of how row 709 built
   those checks. **Recommendation: A2 first (row 730), A1 after it, only if A2 goes through.**
+
+## ADDENDUM 2 — A2 MEASURED: the chain refuses a hardened term for ONE reason (2026-12-05 10:50 PST; 2 probe logs)
+T's term for cares_size_fixed with row 722's flags plus `--poison` (the control re-print without `--poison` is byte-identical to
+the stored TL file), spliced by script into attempts/HardenZvProbe.lean and HardenZvProbe2.lean. bf-470 and bf-471 (`saltbuild
+EXIT=0` for the second; the first's 4 errors were its control line's unqualified name):
+
+| term | `wfB 1` · `fnOk` · `ok2` · `wfB 0` | the S2-B checker (`checkT`, row 722's typing decision) |
+|---|---|---|
+| hardened (T's output) | true · true · true · false | **false** |
+| plain (row 722's, control) | true · true · true · false | **true** |
+| hardened, its ONE poison else-branch swapped for a typable `.ret` (diagnostic) | true · true · true · — | **true** |
+
+**The only thing the checker refuses is poison's fault branch,** `.app (.const (.int 0)) (.const (.int 0))` (T's `FAULT`,
+llvm2s1.py:82): the same untypable shape `--no-default` removed from the dispatcher for the chain (the 12-04 page's ⊢₂
+obstacle). **Remedy, priced:** an opt-in `--poison-join`, row 558's statement form: `letE (ite (0 ≤ v ∧ v ≤ 255) (ret 0) (load
+[cap, −1]; ret 0)) rest`: typable (both branches int), it FAULTS on a poisoned value (offset −1 is in no region), and it copies
+no continuation. Off by default, so every committed term is unchanged (`tools/t_unchanged.py` must read 0 differences over the
+existing modes). Cost: T at the poison sites, one selftest arm run red first, one Lean probe that T's own output types: about
+2–3 logs. **Row 730 continues with that change (PREDICTIONS-T-POISONJOIN first).**
