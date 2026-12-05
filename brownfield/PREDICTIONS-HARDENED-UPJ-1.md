@@ -47,3 +47,14 @@ three; this file edited after the objects exist, except the addendum.
   token matching `Γp(?!j)` or `SRCP(?!J)`. A census of the six committed files for such tokens found exactly the one. The
   regenerated files differ from the committed ones in StaticsUpj line 50 only (`diff`); the pin's measured section's StaticsUpj
   rename count reads 20 and is 21 with the fix. Wrong if the repaired build errs anywhere. The reds' sites follow in ADDENDUM 2.
+
+## ADDENDUM 2 — the repaired build, the reds' sites (2026-12-05 15:52 PST, before the reds are built)
+- **bf-594** (the six modules as targets, the repair of ADDENDUM 1): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; 17
+  axiom sets on [propext] (TypedUpj's checks and controls, StaticsUpj's, the links), and `y12R`, `y9R`, `y3B`, `y3R`, `y1R`,
+  `unesc_p1_cvj_srcInRange`, `upj_compile_noovf`, `upj_value_typed`, `upj_srcInRange_typed` on [propext, Classical.choice,
+  Quot.sound]. No declaration but `y9R` carries a budget.
+- **Red A** attempts/TransferUpjMutB.lean: ` hbyte` dropped from line 49's application by `sed` (`diff`: line 49 only).
+  **HP9's site: :49:105**, the first argument after the dropped one (`σ`), by the rule UJ-1's red measured (bf-583).
+- **Red B** attempts/SrcUpjMutL.lean: line 213 (the claim's `hLf`, not the section variable at line 49) with `2 ^ 60` → `2 ^ 63`
+  (`diff`: that line only). **HP10's site: :216:32**, the `hLf` argument of `y0R` in the claim's proof, by the rule UJ-2's red
+  measured (bf-587 at :263:32). Both derived by codepoint column from the red files. No prediction moves.
