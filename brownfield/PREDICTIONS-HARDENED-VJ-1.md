@@ -24,3 +24,11 @@ RESULTS: VX1–VX5 HOLD). The red's site is fixed in a dated addendum after the 
 ## What would show this file wrong
 a slot whose hardened statement does not fit the generator's shape (rc 2); a statement differing from the plain one in more than
 `hbyte` and the four programs; an axiom beyond the three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 12:58 PST, before the red is built)
+- **bf-534** (`saltbuild EXIT=0`, `ticket P2`): GREEN at the first build, 0 errors in both orders, 0 `sorry`;
+  `cares_versions_x86j` on [propext, Classical.choice, Quot.sound]. Item5X86Ej is 11,867 B, the size the tool's dry run printed (a
+  scratch extraction of its `--print` carried one extra newline from `print` itself; the first 11,867 bytes `cmp` 0).
+- **The red** attempts/Item5X86EjMutR.lean (the tool's `--mutant`; `diff` against the green: 6 lines, all ₄'s room instance).
+  **HC3's site: :129:54**, the `omega` of `have hroom : z + 2 ≤ ((cntK name fn z) : Int)`, by codepoint column from the file (the
+  plain VX4's :126:54, three lines lower for the header and the `hbyte` line). No prediction moves.
