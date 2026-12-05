@@ -24,3 +24,10 @@ tools/open_census.py `--dry`: 0 findings.
 ## What would show this file wrong
 a G application that needs a premise `hbyte` does not supply (then the hardened term's no-fault half is not the value triple's: a
 finding); an axiom beyond the three.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 11:51 PST, before the red is built)
+- **bf-500** (X86Kj): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; `kj_noFaultPV` and
+  `cares_count_x86j_value` on [propext, Classical.choice, Quot.sound].
+- **The red** attempts/X86KjMutB.lean: line 30 with `hbyte` dropped from `kj_noFaultPV`'s application (`diff`: that line only).
+  **HQ2's site: :30:86**, the argument `σ` now standing where `hbyte` is expected; the column by the codepoint rule that
+  reproduces HX2's measured :29:87 on X86ZjMutB. No prediction moves.
