@@ -1667,6 +1667,39 @@ def selftest():
                 if not ok:
                     bad.append((nb[:8], r[:2]))
             expect(not bad, 'A24 cares_encode %r movechk=%s: %r' % (mode, mc, bad))
+    # A25 (row 730, PREDICTIONS-T-POISONJOIN PJ1-PJ2): poison_join tests a poisoned value as a STATEMENT, row 558's form
+    # `letE (ite (0 <= v <= 255) (ret 0) (load [cap, -1]; ret 0)) rest`, so the term carries no FAULT (the S2-B checker's one
+    # obstacle, PRICE-T-TRUST ADDENDUM 2) and copies no continuation; the unwritten read still faults, by the load at -1.
+    def has_fault(t):
+        if t == FAULT:
+            return True
+        return isinstance(t, (tuple, list)) and any(has_fault(u) for u in t)
+    try:
+        r = interp(translate(un, poison_join=True)[0], {'n': 3}, {'H': {}, 'R': {}})
+        expect(r[0] == 'stuck' and 'index fault' in r[1], 'A25 poison_join must fault on the unwritten read by its load: %r' % (r[:2],))
+        pj = translate(src, poison_join=True)[0]
+        for n_, want in ((5, 15), (99, sum(range(1, 17))), (0, 0), (-3, 0)):
+            r = interp(pj, {'src': ('cap', 0), 'n': n_}, stp)
+            expect(r[0] == 'done' and r[1] == ('int', want), 'A25 poison_join green n=%d: %r' % (n_, r[:2]))
+        r = interp(translate(open(os.path.join(obj, 'plant_R1.O0.ll')).read(), poison_join=True)[0], {'src': ('cap', 0), 'n': 16}, stp)
+        expect(r[0] == 'stuck' and 'index fault' in r[1], 'A25 poison_join plant_R1 n=16 must still fault: %r' % (r,))
+        import glob
+        left, ctl = [], []
+        for f in sorted(glob.glob(os.path.join(here, '..', 'object*', '*.ll'))):
+            ll = open(f).read()
+            try:
+                pp = translate(ll, layer=True, nodefault=True, poison=True)
+            except Reject:
+                continue
+            if has_fault(pp[0]) or has_fault(pp[2]):
+                ctl.append(os.path.basename(f))
+            pq = translate(ll, layer=True, nodefault=True, poison_join=True)
+            if has_fault(pq[0]) or has_fault(pq[2]):
+                left.append(os.path.basename(f))
+        expect(ctl, 'A25 control: some plain-poison chain term must carry FAULT, or the check below cannot fail')
+        expect(not left, 'A25 FAULT left in poison_join chain terms: %r' % (left,))
+    except Exception as e:
+        expect(False, 'A25 raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
