@@ -34,3 +34,10 @@ instance file, 1 red: **3–5 logs**.
 a reached state with `ResWhy` true at its layout; a kernel `decide` that cannot finish one 609-state walk (a measured wall,
 posted); an axiom beyond the three; a disjunct or hypothesis left on `mainV`; the red firing anywhere but `okW` or more than once;
 this file edited after either object exists, except the dated addendum.
+
+## ADDENDUM 1 — the objects written, the red's site (2026-12-05 10:34 PST, before any build of either)
+WRunOk.lean (49 lines) and X86MainEv.lean (46 lines) are written; open_census: 0 findings over both. One rename before any build:
+the start states are `s0K`, `s0W`, `s0E` (row 728's `s0Z` form), because `Brownfield.CK.sK` exists (not opened here: the
+file's CK open names `cntK` only; renamed so no reader has to check). The red attempts/X86MainEvMutF.lean is the file with ONE
+line changed by an anchored replacement (`diff`: the header line and :27 only), okW's fuel 608. **MV4's site: :27:69**, the
+`decide +kernel` of `okW`. No prediction above moves.
