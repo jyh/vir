@@ -20,3 +20,10 @@ are scored (RESULTS-HARDENED-FJ-0..2). The red's site is fixed in a dated addend
 
 ## What would show this file wrong
 a read whose bound is not in context; an axiom beyond the three; this file edited after the object exists, except the addendum.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 12:22 PST, before the red is built)
+- **bf-513** (`saltbuild EXIT=0`): GREEN at the first build, 0 errors in both orders, 0 `sorry`; `o4T` and
+  `cares_fixed_cvj_value_tight` on [propext, Classical.choice, Quot.sound].
+- **The red** attempts/GreenCaresFixedCvJVTMutB.lean: c19T's block-23 `have hbp1 …` deleted by `awk` (`diff`: line 78 of the green
+  only). **HT3's site: :79:31**, the second `rfl` of the `ite_cases` after `refine goFj 23 …; vrunVJ`, derived by codepoint column
+  from the file (SJ3's rule). No prediction moves.
