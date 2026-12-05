@@ -48,3 +48,15 @@ a premise of either S3.B theorem that sum_copy's witness cannot discharge (then 
 family theorem whose closed application does not elaborate at its existing input; an axiom beyond the three; a red firing
 elsewhere or a different number of times; any census row moving beyond the twelve; this file edited after the objects exist,
 except the dated addenda.
+
+## ADDENDUM 1 — the objects and the reds' sites (2026-12-05 13:58 PST, at 796f352, before any build of any of the four files)
+- The objects are committed at **796f352**, by hand. Beside its two `example`s, X86WitSfG carries the same two closed
+  applications as NAMED defs (`sfG_provedSc`, `sfG_checkedSc`) so their axioms are printed; red 3 does not reach them except
+  through `hbytesSk`, which takes no error of its own. X86WitLand carries NO named copy: a `def` applying `u32_add_x86_run` at
+  `stepsWU` would be a third site for red 4 (caught before the file existed in the tree, and removed), so its axiom prints are
+  of the closed runs (`stepsWL`, `stepsWU`, `evWL`, `evWU`). `tools/mk_ground2_reds.py --check`: EQUAL for both reds, each
+  `cmp`-equal to the scratch dry run; each red differs from its object in exactly one line.
+- **GG1's census, measured now:** `tools/open_census.py` over the two objects, an empty dry dir: **0 findings** (index 4,635).
+- **The reds' sites**, printed by the tool from the committed mutant text: **red 3** attempts/X86WitSfGMutB.lean **:47:2**
+  (`bytesSk_lt`'s `decide`); **red 4** attempts/X86WitLandMutU.lean **:70:79** (`u32_add_x86_run`'s example) and **:72:106**
+  (`u32_add_x86_concrete5`'s example), each the `stepsWU` argument.
