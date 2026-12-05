@@ -30,3 +30,9 @@ tools/mk_ground2b_red.py (committed with this pin) as attempts/X86WitSfGMutB2.le
 ## What would show this file wrong
 the exact count differing from 68,095; any line of X86WitSfG other than the two declarations and the one print changing; the
 red aborting again or firing elsewhere; a census row moving.
+
+## ADDENDUM 1 — the edit and the red's site (2026-12-05 14:00 PST, at 607bf74, before either build)
+- GB1 measured: `git diff 6d5efab -- Brownfield/S2B/X86WitSfG.lean` changes `bytesSk_lt` (now `rw [bytesSk_eq]; decide`), adds
+  `bytesSk_eq` (the two `set_option` lines now precede it) and one `#print axioms` line; nothing else.
+  `tools/mk_ground2b_red.py --check` EQUAL; the red differs from the object in one line.
+- **Red 3′'s site**, printed by the tool from the committed mutant: attempts/X86WitSfGMutB2.lean **:50:19** (the small `decide`).
