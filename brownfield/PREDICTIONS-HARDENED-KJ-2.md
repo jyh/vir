@@ -27,3 +27,12 @@ SrcTypedKj in 1 (the provenance line). tools/open_census.py `--dry`: 0 findings 
 ## What would show this file wrong
 a block lemma that needs more than `vrunRSNJ` for a poison statement (then the StepJ control's reach was one program: a finding); a
 byte premise needed for in-range evaluation; an axiom beyond the three.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 11:49 PST, before the red is built)
+- **bf-498** (SrcKj, SrcTypedKj): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; 8 printed axiom sets,
+  each [propext, Classical.choice, Quot.sound]. SrcKj's warnings are SrcKv's, but one moved: in k10R `vrunRSNJ` closes the final
+  `ret` itself (its `srcR_ret` alternative), so the whole `all_goals first …` line after it now "does nothing" (in SrcKv only its
+  second alternative did).
+- **The red** attempts/SrcKjMutL.lean: line 172 with `2 ^ 60` → `2 ^ 63` (`diff`: that line only). **HR3's site: :174:31**, the
+  `hLn` argument of `k0R` in the claim's proof; the column by the codepoint rule that reproduces HS4's measured :112:31 on
+  SrcZjMutL. No prediction moves.
