@@ -24,3 +24,9 @@ PREDICTIONS-HARDENED-GS-5 and -5b are not edited; RESULTS-HARDENED-GS-5b records
 ## What would show this file wrong
 any other line of X86WitCr changing; the build red, or past 10 minutes; the red aborting, firing elsewhere or more than once;
 a census row moving beyond the two.
+
+## ADDENDUM 1 — the edit and the red's site (2026-12-05 14:47 PST, at ae54850, before either build)
+- GX1 measured: `git diff 66015c8 -- Brownfield/S2B/X86WitCr.lean` adds `wrTblCr`, changes `memCr`'s table writer, and replaces
+  `repCr_T`'s proof by `memTCr`, `storeTCr` and the `trans`; nothing else. `tools/open_census.py` 0 findings (index 4,825);
+  `tools/mk_ground5_red.py --check` EQUAL.
+- **Red 8's site** (regenerated): attempts/X86WitCrMutL.lean **:374:74** (`driverCall_cr`'s `words` arm `| 1, _`).
