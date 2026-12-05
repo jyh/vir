@@ -24,3 +24,9 @@ injective inverse) differs only in the 4 provenance lines and that docstring; `t
 ## What would show this file wrong
 the checker refusing the hardened term (the fill stores or a poison statement outside the typing rules); a control flipping; an
 axiom beyond the three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 13:26 PST, before the red is built)
+- **bf-546** (the four files): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; 19 axiom prints for the
+  four files' declarations: 17 on [propext] (`sfj_typedB` and every control among them), 2 on [propext, Classical.choice, Quot.sound].
+- **The red** attempts/TransferSfjMutB.lean: line 40 with `hf` dropped (`diff`: that line only). **SQ4's site: :40:58**, the
+  argument `σ` standing where `hf` is expected, by codepoint column from the file. No prediction moves.
