@@ -21,3 +21,10 @@ are scored (RESULTS-HARDENED-FJ-0 6/6, FJ-1 4/4). The red's site is fixed in a d
 ## What would show this file wrong
 a read whose bound is not in context; a call whose `hbyte` the callee does not take where it is passed (an elaboration error in the
 derivation, not the term); an axiom beyond the three; this file edited after the object exists, except the addendum.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 12:21 PST, before the red is built)
+- **bf-511** (`saltbuild EXIT=0`): GREEN at the first build, 0 errors in both orders, 0 `sorry`; `o4V` and `cares_fixed_cvj_value`
+  on [propext, Classical.choice, Quot.sound].
+- **The red** attempts/GreenCaresFixedCvJV2MutB.lean: o4V's block-27 `have hbp'' …` deleted by `awk` (`diff`: line 154 of the
+  green only). **HH3's site: :156:31**, the second `rfl` of the `ite_cases` after `refine goFj 27 …; vrunVJ`, derived by codepoint
+  column from the file (SJ3's rule). No prediction moves.
