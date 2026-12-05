@@ -24,3 +24,11 @@ mapping names back (the provenance line and 5 `hbyte` lines each way). `tools/op
 ## What would show this file wrong
 the x86 composition needing a premise beyond `hbyte` for the hardened term (the poison statements' lowering); an axiom beyond the
 three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the build, the reds' sites (2026-12-05 12:53 PST, before the reds are built)
+- **bf-531** (X86Ej, X86TightEj): `saltbuild EXIT=0` at the FIRST build, 0 errors in both orders, 0 `sorry`; `wj_noFaultPV`,
+  `cares_p1_x86j_value`, `wj_noFaultPVT` and `cares_p1_x86j_value_tight` on [propext, Classical.choice, Quot.sound].
+- **Red 1** attempts/X86EjMutB.lean: line 32 with `hbyte` dropped from `wj_noFaultPV`'s application (`diff`: that line only).
+  **HN2's site: :32:100**, the argument `σ` standing where `hbyte` is expected (the fixed writer's :32:103 less 3 characters).
+- **Red 2** attempts/X86TightEjMutB.lean: line 31 with `hbyte` dropped from `wj_noFaultPVT`'s application (`diff`: that line
+  only). **HN3's site: :31:106**, likewise. Both by codepoint column from the files. No prediction moves.
