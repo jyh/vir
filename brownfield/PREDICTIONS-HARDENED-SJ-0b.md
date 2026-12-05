@@ -23,3 +23,11 @@ fixes both in the generator and predicts the regenerated file. The red's site is
 ## What would show this file wrong
 a fill store `stR` cannot take (the store's operand shape differs from block 4's); a heartbeat limit in greenF; a premise the claim
 needs beyond the plain one's; this file edited after the object exists, except the addendum.
+
+## ADDENDUM 1 — the build, the red's site (2026-12-05 13:23 PST, before the red is built)
+- **bf-544** (`saltbuild EXIT=0`): GREEN at the FIRST build, 0 errors in both orders, 0 `sorry`; `loopF_exit`, `loopF`, `greenF`
+  on [propext, Classical.choice, Quot.sound]; greenF's statement (3 lines) `cmp` 0 against the plain `SF.greenF`'s. The 64 added
+  steps stayed inside the heartbeat limit (no option raised).
+- **The red** attempts/GreenSumCopyFcvJMutB.lean: line 168 (the read-back step, the second `letIteT_rule`) with `hfi.2` and
+  `(hf (p + i)).2` removed (`diff`: that line only). **HT3's site: :168:29**, the step's `by`, by codepoint column from the file.
+  No prediction moves.
