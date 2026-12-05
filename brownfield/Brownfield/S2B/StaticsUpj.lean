@@ -47,7 +47,7 @@ theorem upj_good (fr ua : Int) : Good [.const (.cap fr), .const (.cap ua)] := by
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl <;> exact ⟨rfl, rfl, rfl⟩
 
-theorem upj_hlen (fr ua : Int) : ([.const (.cap fr), .const (.cap ua)] : List Atom₂).length = Γp.length := rfl
+theorem upj_hlen (fr ua : Int) : ([.const (.cap fr), .const (.cap ua)] : List Atom₂).length = Γpj.length := rfl
 
 set_option maxRecDepth 200000 in
 /-- PS2: S2B's source instance and the L2 proofs' `eUv'` differ only in annotations. -/

@@ -35,3 +35,15 @@ import, and the disclosed budget on `y9R`.
 ## What would show this file wrong
 the typed checker refusing the hardened term; a hypothesis beyond `hbyte`; another declaration over budget; an axiom beyond the
 three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build is RED by a renamer miss; the repair (2026-12-05 15:51 PST, before the repair build)
+- **bf-593** (the first build, the six modules as targets): `saltbuild EXIT=1`, ONE error: **StaticsUpj :50:94 `Unknown identifier
+  Γp.length`**. The token regex reads `Γp.length` as ONE token, so the exact rule `Γp` → `Γpj` missed it, and the stale check (exact
+  tokens `Γp`, `SRCP`) could not see it: a needle defect of mine. `upj_hlen` built on `sorryAx`; StaticsUpj's importers (EnvUpj,
+  TransferUpj, SrcTypedUpj) were not built; TypedUpj and SrcUpj were (SrcUpj 41 s, `y9R` and the claim on the three axioms, under
+  the pinned budget). **HP8 is FALSE as worded at the first build.** HP7 held at commit (the dry run carried the same defect).
+  The log carried one LEAN_PATH home path, redacted by `sed` before any commit.
+- **The repair:** tools/mk_unesc_p1_cvj_s123.py renames any `Γp.`-prefixed token to `Γpj.`, and its stale check now refuses ANY
+  token matching `Γp(?!j)` or `SRCP(?!J)`. A census of the six committed files for such tokens found exactly the one. The
+  regenerated files differ from the committed ones in StaticsUpj line 50 only (`diff`); the pin's measured section's StaticsUpj
+  rename count reads 20 and is 21 with the fix. Wrong if the repaired build errs anywhere. The reds' sites follow in ADDENDUM 2.

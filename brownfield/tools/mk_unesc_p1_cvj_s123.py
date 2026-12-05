@@ -28,6 +28,9 @@ HB = '(hbyte : ∀ j, 0 ≤ j → j < (Lf : Int) → 0 ≤ ff (fr + j) ∧ ff (f
 def ren_tok(x):
     if x in EXACT:
         return EXACT[x]
+    # UPJ-1 ADDENDUM 1 (bf-593): a dotted token (`Γp.length`) is one token here, so the exact rule missed it; prefix rule
+    if x.startswith('Γp.'):
+        return 'Γpj.' + x[3:]
     if x.startswith('SRCP.'):
         x = 'SRCPJ.' + x[5:]
     elif x.startswith('Brownfield.SRCP.'):
@@ -79,7 +82,8 @@ for stem in ['Typed', 'Statics', 'Env', 'Transfer', 'Src', 'SrcTyped']:
     again = sorted({x for x in TOK.findall(t) if ren_tok(x) != x and x not in touched.values()})
     assert not again, (stem, 'would rename again', again)
     stale = sorted({x for x in TOK.findall(t) if 'GreenUnescD6P1CvV' in x or 'UnescD6P1CvProbe' in x
-                    or ('mcv' in x and 'mcvj' not in x) or 'p1_cv_' in x or x in ('Γp', 'SRCP')})
+                    or ('mcv' in x and 'mcvj' not in x) or 'p1_cv_' in x
+                    or re.search(r'Γp(?!j)', x) or re.search(r'SRCP(?!J)', x)})
     assert not stale, (stem, stale)
     for old, new, n in EDITS[stem]:
         t = edit(t, old, new, n)
