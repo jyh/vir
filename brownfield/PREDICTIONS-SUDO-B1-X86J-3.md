@@ -52,3 +52,14 @@ committed before their builds.
 an error at the first build; a `#print axioms` line outside the three; a resource disjunct in the main side; either of B1's two
 x86 theorems not GROUNDED, or any other row changing state; a red at another site, more than one error, or none; this file edited
 after the object exists, except a dated addendum.
+
+## ADDENDUM 1 (2026-12-05 22:39 PST, 183rd head; after bf-693 and bf-694, BEFORE the replacement red exists)
+- **B1W5 is FALSIFIED, and the cause is mine.** bf-693 (R1, `bytesBj_eq` at p1's 453625) did not red at :25:2: `Stack overflow
+  detected. Aborting.`, `saltbuild EXIT=134`, 0 error lines, no axiom line for the file. A seat card records
+  this exact shape (a FALSE heavy `decide +kernel` over a large program aborts; the count/bound split exists so a red changes only
+  the SMALL decision), and I pinned R1 on the heavy half anyway. B1W6 (R2) held: bf-694, ONE error at :95:80.
+- **The replacement red, pinned here before it exists:** attempts/X86WitBjMutL.lean by tools/mk_sudo_b1_x86j_s5_red2.py (committed
+  with this addendum): `bytesBj_lt`'s bound `2 ^ 40` → `453626` (p1's count + 1), so the small `decide` after `rw [bytesBj_eq]`
+  must decide 488554 < 453626 ("B1's code does not fit in p1's"). **B1W5b:** `saltbuild EXIT=1`, **ONE error, at :28:19**
+  (`decide` proved the proposition false); `hbytesBj` and `hcanonBj` stay clean (a smaller bound only strengthens their premises).
+- B1W7's budget (≤ 4 logs) cannot hold now: the replacement is a fifth log (bf-695). It is scored as pinned.
