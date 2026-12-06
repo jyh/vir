@@ -28,3 +28,8 @@ bf-825 (green), bf-826 and bf-827 (reds), after five declared probes (bf-820 to 
   elaboration only, with the kernel skipped. bf-825 built under them with no timeout.
 - Arm B is queued: a splitter that walks T's guard and join branches (crc32's refuses them), 4–5 declarations per block,
   bridged by spliced tails.
+
+## ADDENDUM (192nd head, 2026-12-06): the two disclosed budgets are GONE
+Row 801 ARM B (RESULTS-CARES-WHOLE-X86-S3C2B-ARMB, 5 of 5 HOLD; pin 93169ce; bf-841 green, bf-842 red as pinned) cut blocks 46
+and 51 into pieces under the default budget. SrcWj4.lean has no `set_option`, and w51R, w46R and w46F are byte-identical to
+a8f8ad0's. The sentences above that name the budgets, or ARM B as queued, describe the state before that stage.

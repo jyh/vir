@@ -29,3 +29,8 @@ and bf-830 (red), after one declared probe (bf-828). **All three predictions HOL
   the next stage, and it has no closed witness: row 799 measured the code at 23.6× the largest count that closed, which makes
   it row 802's problem.
 - Two declarations (b46, b51) carry the disclosed budgets of S3c-2b. Arm B (cuts) is queued.
+
+## ADDENDUM (192nd head, 2026-12-06): the two disclosed budgets are GONE
+Row 801 ARM B (RESULTS-CARES-WHOLE-X86-S3C2B-ARMB, 5 of 5 HOLD; pin 93169ce; bf-841 green, bf-842 red as pinned) cut blocks 46
+and 51 into pieces under the default budget. SrcWj4.lean has no `set_option`, and w51R, w46R and w46F are byte-identical to
+a8f8ad0's. The sentences above that name the budgets, or ARM B as queued, describe the state before that stage.
