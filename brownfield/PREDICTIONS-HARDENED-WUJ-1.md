@@ -39,3 +39,9 @@ the version theorem hardened through x86 (RESULTS-HARDENED-UJ-*, -UPJ-*, -VUJ-1,
 a reading of bf-609 that does not hold in the build (a count, a run's return, a walk's fuel); a seventh hardened row or a missing
 one in the regenerated list; a headline UNGROUNDED or OPEN; an axiom beyond the three; this file edited after the objects exist,
 except the addendum.
+
+## ADDENDUM 1 — the first build, before the red (2026-12-05 16:17 PST)
+- **bf-610** (target X86WitUnj): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; X86WitUnj 62 s; six axiom lines: the
+  three `bytes…j_eq` on [propext], the three main sides on [propext, Classical.choice, Quot.sound]. Each main side's `#check` (read
+  from the log): one `∃ mm ws`, one `.done ws`, one `VRel`, no `∨`, no `ResWhy`. GREEN at the first build. The red's site stands as
+  pinned (HW4, :65:20). No prediction moves.
