@@ -44,3 +44,14 @@ capability supplied at entry (the `heapcap` flag), so (b) is a fourth region, no
 2. Then (b) by a generator, its layout red first.
 3. Then (c), and (a) last. Every kernel step runs under the footprint guard (fixed form, first use).
 4. Stop at a measured wall and post it, as row 805 did. The whole's x86 statements stay UNGROUNDED until all five parts close.
+
+## ADDENDUM 1 (2026-12-06, the same head): step 1 MEASURED by the interpreter (row 807; declared probes bf-854, bf-855)
+At `eTyWj 1 1 4660 1 0` (no OPT path) on the name "a", with call (64 cells), bufp and buflenp (1 cell each) as three more
+regions (attempts/WholeRunsProbe.lean):
+- **The source run stops at a `ret` after 1,789 steps** (`stepFn₂` iterated by a tail-recursive counter).
+- **The word machine stops after 1,872 steps** from the main code, with the four caps' words in Γ's order.
+Both runs are on adler's scale: its witness ran the source at fuel 1,000 and the walk at 2,000. So (a)'s fuel is about 2,000,
+and (c)'s run is short. (c)'s risk is now the cost PER STEP of substituting into the 323 KB term in the kernel, not the step
+count. Footprints read 229 MB and 240 MB (tools/footprint_guard.sh's fixed form, its first exercise; logs/footprint-bf-85x.out).
+bf-854 also carried a slip of mine: the second `#eval`'s `open` lacked the namespace of `Γwj` and `eTyWj` (2 errors). bf-855
+fixed it.
