@@ -53,3 +53,19 @@ in a dated addendum after the objects exist and before the reds are built.
 a poison statement `vrunRSNJ` or the hand `iterate` cannot step; a part whose bridge fails; a heartbeat error under the eight
 budgets or at the default elsewhere; an axiom beyond the three; a statement that differs from the plain beyond the renames (and
 `hbyte` in the value theorem); this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the reds' sites (2026-12-05, after bf-627, before the reds are built)
+- **bf-627** (`saltbuild EXIT=0`, P2, targets `Brownfield.S2B.SrcTypedAvj Brownfield.S2B.EnvAvj`): 0 errors in both orders,
+  0 `sorry`; the six modules built (TypedAvj 6.6 s, StaticsAvj 8.6 s, EnvAvj 1.1 s, TransferAvj 10 s, SrcAvj 99 s, SrcTypedAvj
+  0.9 s); the 27 warnings naming them are the plain files' own 27 lints (bf-296: 26 in SrcAv, 1 in StaticsAv, the same kinds and
+  counts). Every `#print axioms` line of the six within the three (the typed, statics and link facts on [propext];
+  `avj_compile_noovf`, `avj_value_typed`, SRCAJ's printed lemmas, `adler_cvj_srcInRange`, `avj_srcInRange_typed` on [propext,
+  Classical.choice, Quot.sound]). GREEN at the first build. The objects are byte-equal to the dry run (`cmp`, six files).
+- **Red A** attempts/TransferAvjMutB.lean: the green TransferAvj with `hbyte` dropped from line 44's application of
+  `adler_cvj_value` (`sed` on that line; `diff`: line 44 only). **HB6's site: :44:55**, the argument `len` that now takes
+  `hbyte`'s slot (row 746's red A rule, `:43:93`, the argument after the dropped one).
+- **Red B** attempts/SrcAvjMutI.lean: the green SrcAvj with z18p1's `iterate 38` lowered to `iterate 37` (line 312; `diff`: that
+  line only). **HB7's site: line 318**, z18p1's bridge `exact h` (the two `srcR_mopA` refines erase round 8's zext and first add,
+  one binding early, so the goal still holds the second add where `h` begins at the cut); column 8 (`h`) or 2 (`exact`), not
+  pinned. Named alternative: if `srcR_mopA` refuses the zext, the error is at line 313 instead; either way ONE error, in z18p1;
+  z18p1 and every lemma above it in the chain (z18, z18L, …, `adler_cvj_srcInRange`) then read `sorryAx`. No prediction moves.
