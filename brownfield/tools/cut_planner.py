@@ -76,7 +76,23 @@ EXTRA = [
      'Brownfield/TL_cares_whole_cv.lean'),
     ('cares_whole_j', 'object-CARES/cares_create_query_w.O0.ll',
      dict(BASE, movechk=True, poison_join=True, heapcap=True, outtag=True, gepchain=True), 'Brownfield/TL_cares_whole_mcvj.lean'),
-]
+] + [
+    # row 790, the WALKED retro-check: the HARDENED programs already proved through stage 3 (each the TL file its Src*j.lean
+    # reaches); the flags are the smallest set, searched over six, that regenerates the TL file byte for byte (CP1 re-checks it)
+    (tl[3:], ll, dict(BASE, **{f: True for f in extra}), 'Brownfield/%s.lean' % tl) for tl, ll, extra in [
+        ('TL_adler_cvj', 'object-ADLER/adler32_z.O0.ll', ['poison_join']),
+        ('TL_crc32_cvj', 'object-CRC32/crc32_z.O0.ll', ['poison_join']),
+        ('TL_strlcpy_mcvj', 'object-STRLCPY/strlcpy.O0.ll', ['movechk', 'poison_join']),
+        ('TL_sum_copy_fcvj', 'object/sum_copy.O0.ll', ['framecap', 'poison_join']),
+        ('TL_unesc_m2_mcvj', 'object-SUDO/unescape_one_m2.O0.ll', ['movechk', 'poison_join']),
+        ('TL_unesc_packed_fixed_mcvj', 'object-SUDO/unescape_packed_fixed.O0.ll', ['movechk', 'poison_join']),
+        ('TL_unesc_packed_mcvj', 'object-SUDO/unescape_packed.O0.ll', ['movechk', 'poison_join']),
+        ('TL_unesc_packed_b1_mcvj', 'object-SUDO/unescape_packed_b1.O0.ll', ['movechk', 'poison_join']),
+        ('TL_cares_count_mcvj', 'object-CARES/cares_count.O0.ll', ['movechk', 'poison_join']),
+        ('TL_cares_count_a1_mcvj', 'object-CARES/cares_count_a1.O0.ll', ['movechk', 'poison_join']),
+        ('TL_cares_encode_mcvj', 'object-CARES/cares_encode.O0.ll', ['movechk', 'poison_join']),
+        ('TL_cares_encode_fixed_mcvj', 'object-CARES/cares_encode_fixed.O0.ll', ['movechk', 'poison_join']),
+        ('TL_cares_size_fixed_mcvj', 'object-CARES/cares_size_fixed.O0.ll', ['poison_join'])]]
 
 
 class Refuse(Exception):
