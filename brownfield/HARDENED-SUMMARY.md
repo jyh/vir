@@ -97,3 +97,8 @@ file: GJ-1, "the first cut counted only bare tokens and refused strlcpy's `(by o
 open_census found ONE collision (a named open copied from the plain file, unused in the twin), cut before the pin.
 **A record error this range found:** packets/PACKETS.md (row 757's first half) said the c-ares diff has "one hunk"; the hunk map
 found FOUR (corrected and marked there; FIX-PACKET-AUDIT ADDENDUM 3). Nothing in this range is pushed (row 523's hold).
+
+**Note (after rows 759–760, the same head):** row 759 fixed tools/open_census.py (a wrapped named open was read as whole opens;
+red first, `--selftest` "4/4"); row 760 built `p1_value_needs_domain_j`: over the hardened cap-var instance the no-bug clause is
+still necessary, RESULTS-HARDENED-NJ-1 "4 of 4 HOLD", the red "ONE error, at :55:2", 3 logs (bf-657 probe, bf-658, bf-659).
+Its generator tools/mk_needs_domain_j.py joins the read list after mk_item5_j.py. With it, 18 of 18 predictions HOLD in rows 754–760.

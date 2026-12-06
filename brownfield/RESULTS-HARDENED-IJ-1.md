@@ -34,4 +34,5 @@ applied at closed arguments in the same file.
   first; `open_census.py --selftest` keeps the plant; over the library's 463 files the findings are unchanged (177 = 177) and
   exactly the 9 files with a wrapped open parse differently.]
 - Not in scope (the row's own exclusion): a hardened `p1_value_needs_domain` twin. RefuteJ's fault witnesses are over the `_mcj`
-  terms, not the cap-var instance this file composes.
+  terms, not the cap-var instance this file composes. [Later: built by row 760 over the cap-var instance itself,
+  `p1_value_needs_domain_j`, RESULTS-HARDENED-NJ-1.]

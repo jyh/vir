@@ -59,3 +59,7 @@ written (RESULTS-HARDENED-IJ-1). Gaps 3–4: packets/PACKETS.md (row 757's first
 Gap 4 is closed: tools/hunk_locs.py maps every hunk line to T's blocks through the extraction files and the .ll debug locations
 (packets/HUNK-LOCS.md). It found the c-ares diff has FOUR hunks, not the one PACKETS.md first said (corrected there); the three
 it added are writer exits the extraction drops.
+
+## ADDENDUM 4 (2026-12-05, after row 760)
+Part 5's plain companion `p1_value_needs_domain` (the no-bug clause is necessary) now has its hardened twin over the cap-var
+instance `unesc_item5_j` is about: `p1_value_needs_domain_j` (NeedsDomainJ.lean, RESULTS-HARDENED-NJ-1).
