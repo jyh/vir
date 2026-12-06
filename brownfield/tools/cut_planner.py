@@ -66,7 +66,20 @@ PROGRAMS = [
 ]
 CALIB_PROG, CALIB_SLOT_NAME = 'm2', 'to'   # PREDICTIONS-M2-SRC: "t is to's offset into user_args"
 FLAG_ARGV = dict(layer='--layer', nodefault='--no-default', capvar='--cap-var', movechk='--movechk', framecap='--frame-cap',
-                 poison_join='--poison-join', heapcap='--heap-cap', outtag='--out-tag', gepchain='--gep-chain')
+                 poison_join='--poison-join', heapcap='--heap-cap', outtag='--out-tag', gepchain='--gep-chain',
+                 intag='--in-tag', retheap='--ret-heap')
+
+
+def flag_argv(flags):
+    """T's command line for a flag dict (row 827): `--in-tag` carries its K, as T's main reads it; every other flag is bare.
+    A dict with no `intag` renders exactly as the join over FLAG_ARGV did before (the old call sites' bytes)."""
+    out = []
+    for f, v in flags.items():
+        if v:
+            out.append(FLAG_ARGV[f])
+            if f == 'intag':
+                out.append(str(int(v)))
+    return out
 # REGISTERED FOR PRICING, NEVER SCORED (STATUS-vir row 787 step 4): weighted_planner.py --price NAME reads these, with the same
 # subject control (CP1) against the committed TL file. They are in none of the pin's sets, and main() above never reads this list,
 # so every scored output is unchanged. The whole of c-ares ares_create_query 1.12.0 (the W twin, PRICE-CARES-WHOLE), as T
@@ -92,7 +105,13 @@ EXTRA = [
         ('TL_cares_count_a1_mcvj', 'object-CARES/cares_count_a1.O0.ll', ['movechk', 'poison_join']),
         ('TL_cares_encode_mcvj', 'object-CARES/cares_encode.O0.ll', ['movechk', 'poison_join']),
         ('TL_cares_encode_fixed_mcvj', 'object-CARES/cares_encode_fixed.O0.ll', ['movechk', 'poison_join']),
-        ('TL_cares_size_fixed_mcvj', 'object-CARES/cares_size_fixed.O0.ll', ['poison_join'])]]
+        ('TL_cares_size_fixed_mcvj', 'object-CARES/cares_size_fixed.O0.ll', ['poison_join'])]] + [
+    # row 827 (stage 3 of sudo set_cmnd's FIXED W twin): the term every row-823/825 Lean file reads, under W0A's flags
+    # (tools/unesc_w_labels.py's `w`, the hardened intake with --in-tag 2 and --ret-heap). DECLARED wherever it is cited: under
+    # --in-tag the caller's pointer array holds TAGS, not addresses, so the program is not byte-for-byte sudo's caller.
+    ('unesc_w_fixed_j', 'object-SUDO/unescape_fixed_w.O0.ll',
+     dict(BASE, movechk=True, poison_join=True, heapcap=True, outtag=True, gepchain=True, intag=2, retheap=True),
+     'Brownfield/TL_unesc_w_fixed_mcvj.lean')]
 
 
 class Refuse(Exception):
@@ -207,7 +226,7 @@ def blocks_of(prog, info, nodefault=True):
 
 
 def block_map_headers(ll, flags):
-    argv = ['block_map.py', os.path.join(ROOT, ll)] + [FLAG_ARGV[f] for f, v in flags.items() if v]
+    argv = ['block_map.py', os.path.join(ROOT, ll)] + flag_argv(flags)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         rc = BM.main(argv)
@@ -324,7 +343,7 @@ def main(argv):
         ok += same
         built[name] = (prog, info)
         print('  %-8s %s  %s --name %s  (%s %d B sha256/12=%s)' % (
-            name, 'IDENTICAL' if same else 'DIFFER   ', ' '.join(FLAG_ARGV[f] for f, v in flags.items() if v), lname, tl, n, sha))
+            name, 'IDENTICAL' if same else 'DIFFER   ', ' '.join(flag_argv(flags)), lname, tl, n, sha))
     print('  CP1 subject control: %d/%d IDENTICAL' % (ok, len(PROGRAMS)))
     if ok != len(PROGRAMS):
         print('REFUSED: the planner would count a term the proofs were not about')

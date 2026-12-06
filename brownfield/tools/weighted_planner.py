@@ -194,7 +194,7 @@ def price_rows(name, entry=None):
 def price(name):
     rows, (M, n, sha, lname, flags, ll, tl) = price_rows(name)
     print('PRICE %s: REGISTERED in cut_planner.EXTRA, NOT SCORED (in none of PREDICTIONS-CUT-PLANNER\'s sets)' % name)
-    print('  T: %s %s --name %s' % (ll, ' '.join(CP.FLAG_ARGV[f] for f, v in flags.items() if v), lname))
+    print('  T: %s %s --name %s' % (ll, ' '.join(CP.flag_argv(flags)), lname))
     print('  CP1 subject control: T --lean IDENTICAL to %s (%d B sha256/12=%s)' % (tl, n, sha))
     print('WEIGHTS from logs/bf-346.log (entry %.0f, JUMP leaf %d, ret leaf %d, θ %d)' % (M.entry, M.leaf_jump, M.leaf_ret, THETA))
     print('\n== BLOCKS: PINNED = the pinned rules as written (a joined letE priced at its condition\'s prims, its bound code unwalked);')

@@ -2,6 +2,7 @@
 """block_map.py — T's term, block by block, read from T's own AST (STATUS-vir row 586 stage 3; RESULTS-SUDO-D6-SRC).
 
 usage: python3 -I tools/block_map.py FILE.ll [--layer] [--no-default] [--movechk] [--movechk-join] [--cap-var] [--frame-cap] [--all-ops]
+       [--poison-join] [--movechk-formed] [--heap-cap] [--out-tag] [--gep-chain] [--in-tag K] [--ret-heap]   (T's names)
        (any cwd; T is tools/llvm2s1.py beside this file)
 
 Prints the entry's jump, then for every dispatcher block: its memory ops (load / store with their operands), its `ite` conditions
@@ -96,7 +97,10 @@ def main(argv):
                                 movechk='--movechk' in argv, movechk_join='--movechk-join' in argv,
                                 capvar='--cap-var' in argv, framecap='--frame-cap' in argv,
                                 poison_join='--poison-join' in argv, movechk_formed='--movechk-formed' in argv,
-                                heapcap='--heap-cap' in argv, outtag='--out-tag' in argv, gepchain='--gep-chain' in argv)
+                                heapcap='--heap-cap' in argv, outtag='--out-tag' in argv, gepchain='--gep-chain' in argv,
+                                # row 827 (the W twin's stage 3): T's --in-tag K and --ret-heap, parsed as T's own main parses them
+                                intag=int(argv[argv.index('--in-tag') + 1]) if '--in-tag' in argv else 0,
+                                retheap='--ret-heap' in argv)
     print('labels:', list(enumerate(info['labels'])))
     print('layout:', [n for _, n in info['layout']])
     entry = prog
