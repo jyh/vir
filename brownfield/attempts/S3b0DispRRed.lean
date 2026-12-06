@@ -18,7 +18,7 @@ example (t o p₁ p₂ : Int) (m₁ m₂ : Nat) (σ : Store) (R : Finmap (fun _ 
         (.ite (.prim .eq [.const (.int t), .const (.int 2)])
           (.letE tunit (.ret (.const (.cap p₂))) (.letOp .load [.var 0, .prim .add [.const (.int 0), .const (.int o)]] tunit (.ret (.var 0))))
           (.letE tunit (.ret (.const (.cap p₁))) (.letOp .load [.var 0, .const (.int (-1))] tunit (.ret (.var 0))))))
-      (.ret (.prim .add [.const (.int o), .const (.int 6917529027641081856)])), σ) := by
+      (.letOp .load [.const (.cap p₁), .prim .add [.const (.int o), .const (.int 6917529027641081856)]] tunit (.ret (.var 0))), σ) := by
   vrunRSNJGDR Nat.add_zero
 
 
@@ -31,7 +31,7 @@ example (t o p₁ p₂ : Int) (m₁ m₂ : Nat) (σ : Store) (R : Finmap (fun _ 
         (.ite (.prim .eq [.const (.int t), .const (.int 2)])
           (.letE tunit (.ret (.const (.cap p₂))) (.letOp .load [.var 0, .prim .add [.const (.int 0), .const (.int o)]] tunit (.ret (.var 0))))
           (.letE tunit (.ret (.const (.cap p₁))) (.letOp .load [.var 0, .const (.int 0)] tunit (.ret (.var 0))))))
-      (.ret (.prim .add [.const (.int o), .const (.int 6917529027641081856)])), σ) := by
+      (.letOp .load [.const (.cap p₁), .prim .add [.const (.int o), .const (.int 6917529027641081856)]] tunit (.ret (.var 0))), σ) := by
   vrunRSNJGDR Nat.add_zero
 
 

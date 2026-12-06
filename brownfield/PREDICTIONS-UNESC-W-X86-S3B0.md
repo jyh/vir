@@ -56,3 +56,31 @@ names no program and no tag.
 ## Not in this stage
 S3b (the frame over sWv's 12 slots and W's 29 block lemmas, generated; the four loops; b27 split by hand; b22 profiled before its
 pin) and S3d (the top, the typed transfer, hsrc discharged under La, Lc, L1, L2 ≤ 2^60).
+
+## ADDENDUM 1 (2026-12-06 15:5x PST, after bf-909 and bf-910, BEFORE bf-911): the witnesses' rest did not reach the axis
+- **bf-909 (THE ARM as pinned): S3B0-2 HOLDS as written**: `saltbuild EXIT=1`, 2 errors (`:L:C: error` 2, `^error:` 0) at 23:86
+  and 35:86, "unsolved goals", case `refine_4` (srcR_disp's rest) at a free `x✝ : ℤ`, no bound in context.
+- **bf-910 (SrcDispR.lean as pinned): `saltbuild EXIT=1`, two defects of the pin, both disclosed here.**
+  (1) `ldArmR_bound`'s `have hvs'` stated `Atom.evalL [.const (.cap p), …]` with no signature in reach: "Unknown constant
+  `VIRL1.Sig.C.cap`" at 41:42 and its `by` unsolved at 42:57 (Atom.evalL is generic in S). The hypothesis it rewrites printed as
+  `Atom.evalL [Atom.const (Const.cap p), Atom.subst i 0 (Atom.const (Const.cap p))]`, the form §1 predicted.
+  (2) **The witnesses' rest was a `ret` of a prim (`o + 3·2^61`), and NO stepper of this family closes one**: StepJ's `vstepRSNJ`
+  closes a `ret` only by `srcR_ret (inR_of_noPrim rfl)`, and the block lemmas close prim `ret`s by hand after the run. So the rest
+  would stay open WITH the bound, and bf-909's red did not test the axis it was pinned on. bf-910 shows it: at 143:86 and
+  155:86 the rest is open with `x✝¹ : 0 ≤ 0 + o ∧ 0 + o < ↑m₁ ∨ 0 ≤ 0 + o ∧ 0 + o < ↑m₂` (D1) and the same over `o + 1 − 1`
+  (D2) IN CONTEXT: `srcR_dispR` applied in both, its lookup facts found BY CAP in both orders (m₁ beside p₁'s arm), before any
+  omega ran. `ldArm_neg` closed (its axiom line has no sorryAx); the other three lines carry sorryAx from (1).
+- **The revision (no rule changed):** `hvs'` ascribed `: List Atom₂`; the unused simp argument `Nat.reduceEqDiff` dropped from the
+  two inversions (bf-910's linter); each witness's rest is now `letOp load [const (cap p₁), prim add [const (int o), const (int
+  6917529027641081856)]] tunit (ret (var 0))`: a LOAD whose argument the stepper proves in range by `hinr` (srcR_ldR/srcR_ld), so
+  the rest closes iff omega can use the read's bound. The two red files and the printout REGENERATED from the revised block (the
+  generator's anchors unchanged); sites from logs/mk-s3b0-dispr-reds.out.
+
+| id | prediction (replaces S3B0-2..5 for the builds from bf-911 on) |
+|---|---|
+| S3B0-1b | The regenerated red files and printout are byte-equal to a fresh regeneration into scratch (`cmp` 0 each). |
+| S3B0-2b | **THE ARM again, red FIRST** (before the revised SrcDispR.lean is built): bf-911 `attempts/S3b0DispRArm.lean`: `saltbuild EXIT=1`, exactly **2** errors in both orders, "unsolved goals", at **24:134** and **36:134**, the open goal the rest's LOAD (srcR_disp's `refine_4`, no bound in context). |
+| S3B0-3b | bf-912 `Brownfield.S2B.SrcDispR`: `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; 4 `#print axioms` lines, each a subset of `[propext, Classical.choice, Quot.sound]`; D1 and D2 close (omega splits the disjunction). |
+| S3B0-4b | Built ONLY after bf-912 reads `EXIT=0`. bf-913 `attempts/S3b0DispRRed.lean`: `saltbuild EXIT=1`, exactly **2** errors in both orders, "unsolved goals", at **21:134** (R1, the disjunction in context) and **34:134** (R2, none). |
+| S3B0-5b | 5 logs (bf-909..913): OVER the 2–4 estimate by one, the cost of the witness defect. |
+| S3B0-6 | Unchanged. |
