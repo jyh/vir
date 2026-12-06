@@ -6,11 +6,12 @@ spec = importlib.util.spec_from_file_location('T', sys.argv[1])
 T = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(T)
 n = 0
-for f in sys.argv[2:]:
+extra = {'retheap': True} if '--ret-heap' in sys.argv[2:] else {}   # row 817 (RH5): opt-in; without it, row 816's run unchanged
+for f in [a for a in sys.argv[2:] if not a.startswith('--')]:
     src = open(f).read()
     for mj, pj, mf in itertools.product((False, True), repeat=3):
         kw = dict(layer=True, nodefault=True, capvar=True, heapcap=True, outtag=True, gepchain=True, intag=2,
-                  movechk_join=mj, poison_join=pj, movechk_formed=mf)
+                  movechk_join=mj, poison_join=pj, movechk_formed=mf, **extra)
         try:
             T.translate(src, **kw)
             print('%s mj=%d pj=%d mf=%d ACCEPTED' % (f, mj, pj, mf))

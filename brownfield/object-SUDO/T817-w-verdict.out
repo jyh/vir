@@ -1,0 +1,17 @@
+object-SUDO/unescape_fixed_w.O0.ll mj=0 pj=0 mf=0 ACCEPTED
+object-SUDO/unescape_fixed_w.O0.ll mj=0 pj=0 mf=1 ACCEPTED
+object-SUDO/unescape_fixed_w.O0.ll mj=0 pj=1 mf=0 ACCEPTED
+object-SUDO/unescape_fixed_w.O0.ll mj=0 pj=1 mf=1 ACCEPTED
+object-SUDO/unescape_fixed_w.O0.ll mj=1 pj=0 mf=0 ACCEPTED
+object-SUDO/unescape_fixed_w.O0.ll mj=1 pj=0 mf=1 ACCEPTED
+object-SUDO/unescape_fixed_w.O0.ll mj=1 pj=1 mf=0 ACCEPTED
+object-SUDO/unescape_fixed_w.O0.ll mj=1 pj=1 mf=1 ACCEPTED
+object-SUDO/unescape_w.O0.ll mj=0 pj=0 mf=0 ACCEPTED
+object-SUDO/unescape_w.O0.ll mj=0 pj=0 mf=1 ACCEPTED
+object-SUDO/unescape_w.O0.ll mj=0 pj=1 mf=0 ACCEPTED
+object-SUDO/unescape_w.O0.ll mj=0 pj=1 mf=1 ACCEPTED
+object-SUDO/unescape_w.O0.ll mj=1 pj=0 mf=0 ACCEPTED
+object-SUDO/unescape_w.O0.ll mj=1 pj=0 mf=1 ACCEPTED
+object-SUDO/unescape_w.O0.ll mj=1 pj=1 mf=0 ACCEPTED
+object-SUDO/unescape_w.O0.ll mj=1 pj=1 mf=1 ACCEPTED
+runs 16

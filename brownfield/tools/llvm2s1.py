@@ -293,7 +293,7 @@ def cap_var(prog, info):
 
 
 def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False, framecap=False,
-              poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0):
+              poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0, retheap=False):
     # intag (row 816, PREDICTIONS-T-INTAG, PRICE-SUDO-SETCMND-B §3 IN-TAG; the helm's CONCUR @130,049,419): K = intag > 0 caller
     # string regions s1..sK. A pointer LOADED FROM DATA (a region cell, not a slot) is an Int TAG: 0 is NULL, j names s_j. A ptr
     # slot whose base store is such a pointer is a TAGGED slot (its tag and, if it moves, its offset are Int state components);
@@ -323,14 +323,14 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
     # is a caller-provided region: no alloc, no free, its state slot seeded with the cap constant ARG_<array> (a Γ₀ variable under
     # capvar). Off by default: every other output is unchanged (tools/t_unchanged.py).
     prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap, poison_join, movechk_formed,
-                                   heapcap, outtag, gepchain, intag)
+                                   heapcap, outtag, gepchain, intag, retheap)
     if capvar:
         prog, info = cap_var(prog, info)
     return prog, info, table
 
 
 def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, framecap=False,
-               poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0):
+               poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0, retheap=False):
     # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
     # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
     movechk = movechk or movechk_join
@@ -483,6 +483,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                         raise Reject('malloc in block %s, which is on a cycle (heapcap: one call, one caller region): %s' % (lab, s_))
                     heaps.append([hm_.group(1), hm_.group(2)])
     heap_names = [h for h, _ in heaps]
+    frees = [s_ for _, ins_ in blocks for s_, _ in ins_ if s_.startswith('call void @free(')]   # row 817: retheap's refusal
     outtag_regions = []   # row 787 (outtag): the pointer parameters a tag was written through, in program order
     chained = []          # row 788 (gepchain): the GEPs whose base was itself a formed pointer, in program order
     regions = ptr_params + [a for a, _ in arrays] + heap_names
@@ -1165,7 +1166,12 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             pv = operand(m.group(2), env)
             # row 542 G7: pair (bool true) offset, for a PARAMETER's region only: a local array is freed before the ret, so a pointer
             # into it dangles and stays refused (selftest A8's ret_local, which the first cut accepted). TS6's M-G7 undoes this line.
-            if m.group(1) == 'ptr' and pv[0] in ('ptr', 'nptr') and pv[1] in ptr_params:
+            # row 817 (retheap, PREDICTIONS-T-RETHEAP): also a HEAP-CAP region's, when the function never frees (heapcap emits
+            # nothing for `free`, so a pointer returned after a free would dangle unseen).
+            if m.group(1) == 'ptr' and pv[0] in ('ptr', 'nptr') and (pv[1] in ptr_params or (retheap and pv[1] in heap_names)):
+                if pv[1] in heap_names and frees:
+                    raise Reject('ret-heap: a returned pointer into %s, and the function frees (heapcap drops free, so it could '
+                                 'dangle unseen): %s' % (pv[1], frees[0]))
                 if ret_region.setdefault('r', pv[1]) != pv[1]:
                     raise Reject('returned pointers of two regions: %s' % s)
                 out = ('ret', ('pair', ('bool', True), pv[2]))
@@ -1298,6 +1304,9 @@ def lean_file(prog, info, name):
         nnl += ('/- RETURNS A POINTER (row 542): `pair (bool true) o` for offset o into region %s%s. -/\n'
                 % (info['ret_region'], '; NULL is `pair (bool false) 0` (nullable: %s)' % ', '.join(info['nullable'])
                    if info.get('nullable') else ''))
+        if info['ret_region'] in [h for h, _ in info.get('heapcap', [])]:   # row 817: only reachable under --ret-heap
+            nnl += ('/- RET-HEAP (row 817): %s is a HEAP-CAP region (the caller provides it, heapcap\'s trust); the function never '
+                    'frees (T refuses --ret-heap otherwise), so the returned pointer does not dangle. -/\n' % info['ret_region'])
     if cv:   # row 564: absent unless --cap-var, so every other output is unchanged
         nnl += ('/- CAP-VAR (row 564): the caps are Γ₀ VARIABLES, not parameters: Γ₀ = [%s] (index 0 first), each `tcap`, owned. Every '
                 'memory op\'s cap operand is a variable (a letE binds it first). -/\n' % ', '.join(g0))
@@ -1478,7 +1487,8 @@ def main(argv):
                                       gepchain='--gep-chain' in argv,
                                       poison_join='--poison-join' in argv,
                                       movechk_formed='--movechk-formed' in argv,
-                                      intag=int(argv[argv.index('--in-tag') + 1]) if '--in-tag' in argv else 0)
+                                      intag=int(argv[argv.index('--in-tag') + 1]) if '--in-tag' in argv else 0,
+                                      retheap='--ret-heap' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
@@ -2220,6 +2230,54 @@ def selftest():
                            'A31 %r %s k=%s s1=%s s2=%s av=%s faults (%s): %r' % (kw31, fn, k_, s1_, s2_, av_, want, r31[:2]))
     except Exception as e:
         expect(False, 'A31 raised %r' % (e,))
+    # A32 (row 817, PREDICTIONS-T-RETHEAP): under retheap, G7 takes a returned pointer into a HEAP-CAP region, `pair (bool true)
+    # o` (NULL `pair (bool false) 0`), and refuses a function that frees (heapcap drops free: a dangling return would be unseen).
+    # Fixtures probes/retheap/rh.c (NULL, or b + k for b = malloc(n), b[i] = i + 10) and rh_free.c (a dangling return). The
+    # expected column is the ASan -O0 binary's (rh.native.txt, written by run_native.py): NULL, BYTE v (the byte at the returned
+    # pointer), END (one past the end). Never typed here.
+    try:
+        pr32 = os.path.join(here, '..', 'probes', 'retheap')
+        rh32 = open(os.path.join(pr32, 'rh.O0.ll')).read()
+        rf32 = open(os.path.join(pr32, 'rh_free.O0.ll')).read()
+        for nm32, s32 in (('rh', rh32), ('rh_free', rf32)):
+            try:
+                translate(s32, heapcap=True, layer=True, capvar=True)
+                expect(False, 'A32 without retheap, %s must be rejected' % nm32)
+            except Reject as e:
+                expect('a pointer used as a value' in str(e), 'A32 without retheap, %s the old reason: %s' % (nm32, e))
+        rows32 = [l.split() for l in open(os.path.join(pr32, 'rh.native.txt')).read().splitlines() if l.strip()]
+        expect(len(rows32) == 8 and all(r_[2] == '->' for r_ in rows32), 'A32 native table: %d rows' % len(rows32))
+        chain32 = {'layer': True, 'nodefault': True, 'capvar': True}
+        try:   # the default (non-layer) subset refuses rh's `(char)(i + 10)` (a trunc): mode {} is out of A32's reach, said here
+            translate(rh32, heapcap=True, retheap=True)
+            expect(False, 'A32 {} rh: the default subset must refuse its trunc')
+        except Reject as e:
+            expect('trunc i64' in str(e), 'A32 {} rh, the reason is the trunc: %s' % (e,))
+        for kw32 in ({'layer': True, 'capvar': True}, chain32,
+                     dict(chain32, movechk_join=True, poison_join=True, movechk_formed=True)):
+            try:
+                translate(rf32, heapcap=True, retheap=True, **kw32)
+                expect(False, 'A32 %r rh_free must be refused under retheap' % (kw32,))
+            except Reject as e:
+                expect('free' in str(e), 'A32 %r rh_free, the reason names free: %s' % (kw32, e))
+            p32, i32, _ = translate(rh32, heapcap=True, retheap=True, **kw32)
+            expect(i32.get('ret_region') == 'call', 'A32 %r ret_region: %r' % (kw32, i32.get('ret_region')))
+            expect('RET-HEAP' in lean_file(p32, i32, 'rh'), 'A32 %r the Lean header names RET-HEAP' % (kw32,))
+            for r_ in rows32:
+                n_, k_, want = int(r_[0]), int(r_[1]), ' '.join(r_[3:])
+                r32 = interp(p32, {'n': n_, 'k': k_, 'call': ('cap', 100)},
+                             {'H': {100 + j: 171 for j in range(max(n_, 0))}, 'R': {100: max(n_, 0)}})
+                ok_ = r32[0] == 'done' and r32[1][0] == 'pair'
+                if want == 'NULL':
+                    ok_ = ok_ and r32[1] == ('pair', ('bool', False), ('int', 0))
+                elif want == 'END':
+                    ok_ = ok_ and r32[1] == ('pair', ('bool', True), ('int', n_))
+                else:
+                    o_ = r32[1][2][1] if ok_ and r32[1][1] == ('bool', True) and r32[1][2][0] == 'int' else None
+                    ok_ = o_ is not None and r32[3]['H'].get(100 + o_) == int(want.split()[1])
+                expect(ok_, 'A32 %r rh n=%d k=%d returns native %s: %r' % (kw32, n_, k_, want, r32[:2]))
+    except Exception as e:
+        expect(False, 'A32 raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
