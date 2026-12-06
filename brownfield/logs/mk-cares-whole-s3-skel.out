@@ -1,0 +1,3 @@
+sW: 20 scalar binders, caps placed by TWV's call: sW n s_dnsclass s_type s_id s_rd s_max_udp_size s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr s_len s_buflen s_w6 s_w6137 s_q s_name_addr s_p name bufp buflenp call s_48 s_65
+Brownfield/S2B/SrcWj0.lean: 81 lines
+attempts/SrcWj0Red.lean: 21 lines; the red exact at line [17]
