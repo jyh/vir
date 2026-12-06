@@ -190,3 +190,14 @@ theorem names one row of THIS list; this record had not said so.
   each of the two new router probes; neither applies it at a closed instance.
 - This list: 111 closed probe applications, all 111 log-confirmed at 4e97945 (as at 9c84f45).
 - No verdict moved: all 54 rows GROUNDED 44, UNGROUNDED 10, OPEN 0, as at 9c84f45.
+
+## ADDENDUM 5 (STATUS row 781): a closed library theorem is its own witness (GROUNDED-CLOSED), read at 79d685e by the tool at 8e8a7be. `harness/headline_apps.py` now credits a list theorem in a library file whose WRITTEN statement carries no
+premise (no binder but index groups; no `∀`, `Π`, `forall`, `→`, `->`, `let` or `have` before its `:=`; no `variable`
+above it; no `sorry` or `admit` in its block) as its own witness. The label names ROOTS only: a closed theorem that a
+grounded list theorem, a probe or an example applies reads GROUNDED (arms A26–A33, written with the shape, so red
+backwards: each fails under its mutant, eight mutants).
+Definitions are not unfolded (a named Prop or a triple can hide a premise), the probe rule's limit too; the report
+prints each root's written statement on a ROOT line.
+- This list, the tool before (the blob at 79d685e) and after, both at 79d685e: rows moved 0.
+- Read closed by the text: 0; roots (GROUNDED-CLOSED): 0.
+- No verdict moved: all 54 rows GROUNDED 44, UNGROUNDED 10, OPEN 0, GROUNDED-UNLOGGED 0, GROUNDED-CLOSED 0.

@@ -1,7 +1,8 @@
 # HEADLINE-APPS — applications per L1–L5 headline, 2026-12-03 (STATUS row 674)
 
 ⚠️ FOR QUOTING, the current figures are the LAST addenda's (ADDENDUM 4, read by the tool at 3c5c158; ADDENDUM 5, every ground
-log-confirmed by the tool at c47700e): all 70 rows GROUNDED, 0 UNGROUNDED, 0 OPEN. Every earlier block's figures are its own sha's.
+log-confirmed by the tool at c47700e; ADDENDUM 6, the same under the tool at 8e8a7be, which credits a closed theorem: 0 roots):
+all 70 rows GROUNDED, 0 UNGROUNDED, 0 OPEN. Every earlier block's figures are its own sha's.
 
 `harness/headline_apps.py` over `harness/HEADLINES-L1L5.tsv`, at two shas: 1cc677e, the sha the 2026-12-03 L1–L5 statement
 refuter pass read (its refuter C found ten headlines applied nowhere, by two search methods), and 4ba8e7f, after rows 671–673's
@@ -168,3 +169,19 @@ committed build log of that exact blob (logged-build.sh's header `file=` and `fi
 without sorryAx; otherwise the row is GROUNDED-UNLOGGED (arms A22–A25, red first; mutants `nologcheck`, `nosorry`).
 - This list: 54 closed probe applications, 54 of them log-confirmed; rows with an unlogged one: 0. GROUNDED-UNLOGGED
   rows at the tip: 0. No verdict moved.
+
+**ADDENDUM 6 (STATUS row 781): a closed library theorem is its own witness (GROUNDED-CLOSED), read at 79d685e by the tool at 8e8a7be.** `harness/headline_apps.py` now credits a list theorem in a library file whose WRITTEN statement carries no
+premise (no binder but index groups; no `∀`, `Π`, `forall`, `→`, `->`, `let` or `have` before its `:=`; no `variable`
+above it; no `sorry` or `admit` in its block) as its own witness. The label names ROOTS only: a closed theorem that a
+grounded list theorem, a probe or an example applies reads GROUNDED (arms A26–A33, written with the shape, so red
+backwards: each fails under its mutant, eight mutants).
+Definitions are not unfolded (a named Prop or a triple can hide a premise), the probe rule's limit too; the report
+prints each root's written statement on a ROOT line.
+- This list, the tool before (the blob at 79d685e) and after, both at 79d685e: rows moved 0.
+- Read closed by the text: 5; roots (GROUNDED-CLOSED): 0; every closed row that is not a root is grounded by an application too (a probe, an example or a grounded list theorem). The closed rows' written statements, copied by script:
+  - `L2.M5_typed`: `HasType₂ [] [] M5 tint`
+  - `L4.N1_S`: `Triple₄ I₁ (fun _ σ => σ = Store.empty) N1 (fun v _ _ => ∃ w, v = c4 w)`
+  - `L5.refine₅T`: `Refine₅T`
+  - `L5.correct₅`: `CorrectStmt₅`
+  - `L5.safety₅`: `SafetyStmt₅`
+- No verdict moved: all 70 rows GROUNDED 70, UNGROUNDED 0, OPEN 0, GROUNDED-UNLOGGED 0, GROUNDED-CLOSED 0.

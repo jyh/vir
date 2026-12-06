@@ -27,7 +27,7 @@ The second Lean-arm list beside `compiler/HEADLINES-COMPILER.tsv` (row 675): `co
 ⚠️ SUPERSEDED for quoting: these are the figures at 9675539. The current ones are ADDENDUM 5's (the tool at 3c5c158, which
 follows macros), every ground log-confirmed in ADDENDUM 8 (the tool at c47700e): all 144 rows 134 / 10 / 0, the 55
 RESULTS-named rows 55 / 0 / 0, and the 10 UNGROUNDED are the E-C2 rows. The witnesses' limits: ADDENDUM 10's READ (none of
-ADDENDA 1 and 2's remains).
+ADDENDA 1 and 2's remains). ADDENDUM 12: the same under the tool at 8e8a7be, which credits a closed theorem (0 roots).
 - **All 144 rows: GROUNDED 112, UNGROUNDED 32, OPEN 0.**
 - **The 55 RESULTS-named rows: GROUNDED 47, UNGROUNDED 8, OPEN 0.**
   UNGROUNDED: `k7.five_exits`, `k7.pletOp_rule`, `k7.pletRet_rule`, `k7.ppre_pure`, `s3.zx_add`, `s3.zx_neg`, `s3.zx_not`, `s3.zx_sub`.
@@ -199,3 +199,22 @@ overflow, no axiom lines), so the false part was moved to a small decision; that
   commit e98481d the tool read `k7.five_exits` with 5 closed applications, 3 logged: a negative control on the new blob.
 - No verdict moved: all 144 rows GROUNDED 134, UNGROUNDED 10, OPEN 0, as at bd610cd.
 - LIMIT: A.4's five inputs at two rigs; the counts are this program's at these layouts; the run is decided, not traced.
+
+**ADDENDUM 12 (STATUS row 781): a closed library theorem is its own witness (GROUNDED-CLOSED), read at 79d685e by the tool at 8e8a7be.** `harness/headline_apps.py` now credits a list theorem in a library file whose WRITTEN statement carries no
+premise (no binder but index groups; no `∀`, `Π`, `forall`, `→`, `->`, `let` or `have` before its `:=`; no `variable`
+above it; no `sorry` or `admit` in its block) as its own witness. The label names ROOTS only: a closed theorem that a
+grounded list theorem, a probe or an example applies reads GROUNDED (arms A26–A33, written with the shape, so red
+backwards: each fails under its mutant, eight mutants).
+Definitions are not unfolded (a named Prop or a triple can hide a premise), the probe rule's limit too; the report
+prints each root's written statement on a ROOT line.
+- This list, the tool before (the blob at 79d685e) and after, both at 79d685e: rows moved 0.
+- Read closed by the text: 8; roots (GROUNDED-CLOSED): 0; every closed row that is not a root is grounded by an application too (a probe, an example or a grounded list theorem). The closed rows' written statements, copied by script:
+  - `k7.F_wfB`: `Tm.wfB [tcap].length F = true`
+  - `k7.F_fnOk`: `Tm.fnOk F = true`
+  - `k7.F_ok2`: `Tm.ok2 F = true`
+  - `k7.F_table`: `(lower2T [tcap] F []).2.length < 2 ^ 64`
+  - `k7.F_need`: `S3.needW (lower2T [tcap] F []).1 ≤ 5`
+  - `k7.F_tbl_nil`: `(lower2T [tcap] F []).2 = []`
+  - `deflate.correct`: `CorrectStmt`
+  - `deflate.safety`: `SafetyStmt`
+- No verdict moved: all 144 rows GROUNDED 134, UNGROUNDED 10, OPEN 0, GROUNDED-UNLOGGED 0, GROUNDED-CLOSED 0.
