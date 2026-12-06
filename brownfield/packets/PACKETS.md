@@ -28,7 +28,8 @@ object-SUDO/sudoers.c.SUDO_1_9_5p1 → 5p2).
 one code line and its comment, against upstream's four hunks; chosen in DESIGN-CARES-AGENT-FIX by a native + T census of three
 candidates); its blocks in packets/HUNK-LOCS.md (third pair); the witness `\.` unchanged; `cares_count_a1_value`, `cares_rel_a1`
 (every name, no bug clause); `cares_versions_a1` (A1 and 1.12.0, one post on EVERY name, the bug's witness included). The packet
-whole: RESULTS-CARES-A1-VERSIONS.
+whole: RESULTS-CARES-A1-VERSIONS. Hardened at L2 (row 765, added by the 182nd head): `cares_count_a1_cvj_value` and
+`cares_versions_a1_j` (GreenCaresA1J.lean, each its plain twin plus `hbyte`, last), RESULTS-CARES-A1-J.
 
 ## sudo CVE-2021-3156 (`unescape` in `set_cmnd`, 1.9.5p1 → 1.9.5p2; the packed-arguments form)
 1. **The diff:** packets/sudo-CVE-2021-3156.diff (56 lines, 4 hunks). The verified fix is the LAST hunk (@@ -969,10 +970,22):
