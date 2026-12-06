@@ -26,3 +26,13 @@ by the hardened value transfer), each with `hbyte`; both `#stmt_id` checks kept 
 ## What would show this file wrong
 a hypothesis beyond `hbyte`; a changed conclusion; a `#stmt_id` verdict different from the plain file's; an axiom beyond the
 three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 16:10 PST, before the red is built)
+- **bf-607** (targets X86Mj, X86MjV): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; X86Mj 2.5 s, X86MjV 2.5 s;
+  `mj_noFaultP`, `unesc_m2_x86j`, `mj_noFaultPV`, `unesc_m2_x86j_value` on [propext, Classical.choice, Quot.sound]; `#stmt_id`:
+  `unesc_m2_x86j: IDENTICAL (the allowance fired 0 time(s))` and `unesc_m2_x86j_value: IDENTICAL (the allowance fired 1 time(s))`,
+  the plain files' verdicts (read from the earlier logs: X86Mv 0, X86MvV 1). Each statement against its plain twin (stmt_diff.py;
+  `unesc_m2_x86` is term-mode, its statement ends at ` :=`): the name and one inserted `hbyte` binder. GREEN at the first build.
+- **The red** attempts/X86MjVMutB.lean: ` hbyte` dropped from line 78's application of `mj_noFaultPV` (inside the tactic block's
+  `obtain`) by `sed` (`diff`: line 78 only). **HM13's site: :78:62**, the first argument after the dropped one (`σ`), by UJ-1's
+  measured rule (bf-583), derived by codepoint column from the red file. No prediction moves.
