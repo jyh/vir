@@ -10,9 +10,12 @@ log=${3:?usage: footprint_guard.sh NEEDLE LIMIT_GB LOG}
 seen=0; maxkb=0
 while :; do
   grep -qF 'saltbuild EXIT=' "$log" 2>/dev/null && break
-  # the lean process by its EXECUTABLE name (comm), audit (`lean -M …`) and module builds (`lean ./…/X.lean -R …`) alike;
-  # bf-852's first form required `lean -M` and so read NOTHING for a module build (MAX 0): fixed here, not yet exercised
-  pid=$(ps -axo pid=,comm=,command= | grep -F -- "$needle" | awk '$2 ~ /(^|\/)lean$/ {print $1}' | head -1)
+  # the lean process by its EXECUTABLE, read as the command line's FIRST WORD, for audit (`lean -M …`) and module builds alike.
+  # bf-852's first form required `lean -M` and read NOTHING for a module build. Its second form read `comm`, which
+  # `ps -axo pid=,comm=,command=` truncates to 16 characters (of the toolchain's absolute path) when lake runs lean by it. So it
+  # read NOTHING for module build bf-865 (MAX 0) while that build's footprint was 21 GB by hand. A control with a fake `lean`
+  # at a long path: the comm form matched nothing, this form matched its pid (row 807, the 193rd head).
+  pid=$(ps -axo pid=,command= | grep -F -- "$needle" | awk '$2 ~ /(^|\/)lean$/ {print $1}' | head -1)
   if [ -z "$pid" ]; then
     [ "$seen" = 1 ] && break
     sleep 2; continue

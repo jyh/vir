@@ -1,0 +1,8 @@
+footprint_guard control, row 807 (193rd head): a fake 'lean' (a symlink to /bin/sh) at a 105-character scratch path, run with the needle GuardCtlNeedle807.
+OLD match: []
+NEW match: [61046]
+end-to-end, the fixed guard (limit 1 GB) on the same fake for 12 s:
+1796585512 pid=56444 footprint=2192 KB
+1796585517 pid=56444 footprint=2192 KB
+1796585522 pid=56444 footprint=2192 KB
+MAX footprint_kb=2192
