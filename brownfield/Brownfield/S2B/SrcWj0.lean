@@ -68,7 +68,9 @@ theorem w54R (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16) (s
 theorem w4R (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16) (s_rd : BitVec 32) (s_max_udp_size : BitVec 32) (s_retval : BitVec 32) (s_dnsclass_addr : BitVec 32) (s_type_addr : BitVec 32) (s_id_addr : BitVec 16) (s_rd_addr : BitVec 32) (s_max_udp_size_addr : BitVec 32) (s_len : BitVec 64) (s_buflen : BitVec 64) (s_w6 : BitVec 64) (s_w6137 : BitVec 64) (s_q : Int) (s_name_addr : Int) (s_p : Int) (s_48 : Bool) (s_65 : Bool) (H6 : ∀ l : BitVec 64, SRW R name call bufp buflenp 6 s_dnsclass s_type s_id s_rd s_max_udp_size s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr l s_buflen s_w6 s_w6137 s_q s_name_addr s_p s_48 s_65) : SRW R name call bufp buflenp 4 s_dnsclass s_type s_id s_rd s_max_udp_size s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr s_len s_buflen s_w6 s_w6137 s_q s_name_addr s_p s_48 s_65 := by
   intro σ hσ
   refine goRW 4 rfl rfl rfl ?_; vrunRSNJS WJ.FatWj_subst
-  all_goals exact jRW (H6 _ _ (by assumption)) rfl rfl (inR_of_noPrim rfl)
+  all_goals first
+    | exact jRW (H6 _ _ (by assumption)) rfl rfl (inR_of_noPrim rfl)
+    | exact jRW (w5R R name call bufp buflenp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (by assumption)) rfl rfl (inR_of_noPrim rfl)
 
 end
 

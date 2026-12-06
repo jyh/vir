@@ -14,7 +14,9 @@ whole's own selects (two of the four sites). Smoke blocks: 55 (ret retval), 53 a
 The red: w5R's text whole with ONE change, its successor named at retval 16 where b5 sets 15. Refuses (rc 2) on any unexpected shape.
 ADDENDUM 1 (after bf-796): b4's jump passes its in-range fact as `inR_of_noPrim rfl`. The helper's default `hinr [WJ.sW]` timed out
 at 200000 heartbeats on a state whose len slot holds the size arithmetic's BitVec payload (simp rewrites payloads); the state has
-no prim, so `noPrim` by `rfl` is structural (card simp-payload)."""
+no prim, so `noPrim` by `rfl` is structural (card simp-payload).
+ADDENDUM 2 (after bf-798): b4's jumps go to 6 OR 5. The stage-3 stepper splits T's constant `true` test (the heap's NULL check,
+which the L2 chain decides: GreenCaresWholeJS3b w4n), so the ENOMEM arm is one more in-range obligation, closed by w5R."""
 import os
 import re
 import sys
@@ -133,8 +135,10 @@ theorem w54R %(B)s : SRW %(R)s 54 %(N)s := by
 theorem w4R %(B)s (H6 : ∀ l : BitVec 64, SRW %(R)s 6 %(H6)s) : SRW %(R)s 4 %(N)s := by
   intro σ hσ
   refine goRW 4 rfl rfl rfl ?_; vrunRSNJS WJ.FatWj_subst
-  all_goals exact jRW (H6 _ _ (by assumption)) rfl rfl (inR_of_noPrim rfl)
-''' % dict(B=B, R=R, N=N, H6=H6)
+  all_goals first
+    | exact jRW (H6 _ _ (by assumption)) rfl rfl (inR_of_noPrim rfl)
+    | exact jRW (w5R %(R)s %(us)s _ (by assumption)) rfl rfl (inR_of_noPrim rfl)
+''' % dict(B=B, R=R, N=N, H6=H6, us=us)
     tail = '''
 end
 

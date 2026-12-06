@@ -50,3 +50,20 @@ The red, `attempts/SrcWj0Red.lean` (21 lines), is w5R's text with its successor 
 - **Re-pinned:** SK1' bf-798 `Brownfield.S2B.SrcWj0`: `EXIT=0`, 0 errors in both orders, 0 `sorry`, the five lemmas on the
   standard axioms. SK2' w4R closes, inside SK1'. SK3' bf-799, the red, only after bf-798 reads EXIT=0: ONE error, line 17.
   SK4' 3 logs (bf-796 spent).
+
+## ADDENDUM 2 (after bf-798, before bf-800): SK1' and SK2' FALSE; b4 meets a second successor; re-pinned
+- **bf-798: `saltbuild EXIT=1`.** There is ONE distinct error, at **71:51**, "Application type mismatch" at the jump's `rfl`.
+  The state it was asked to match carries tag **5**, not 6. w4R reads `sorryAx`; the other four blocks are green as before.
+  ADDENDUM 1's change held: there is no timeout, and the in-range argument is no longer the failure.
+- **Why:** the stage-3 stepper splits T's constant `true` test, the heap's NULL check after the size computation, into both
+  arms. The L2 chain decides that test (GreenCaresWholeJS3b `w4n`: "T's `true` (C2), so block 6"). So in stage 3 the ENOMEM
+  arm, block 5, is one more in-range obligation. It is not a run the program takes. **Read from the message, not proved:** the
+  stepper split the test.
+- **The change (ADDENDUM 2 in the generator; by `diff`, one line replaced by three):** each of b4's jumps tries H6 first, then
+  `w5R` (green since bf-796). SrcWj0.lean is 83 lines. The printout differs only in that count. The red is unchanged
+  (`cmp` 0), so its line 17 stands.
+- **Re-pinned:** SK1'' bf-800 `Brownfield.S2B.SrcWj0`: `EXIT=0`, 0 errors in both orders, 0 `sorry`, the five lemmas on the
+  standard axioms. SK2'' w4R closes, inside SK1''. SK3'' bf-801, the red, only after bf-800 reads EXIT=0: ONE error, line 17.
+  SK4'' 4 logs (bf-796 and bf-798 spent).
+- **For S3b and S3c (PLAN §3):** the stage-3 stepper meets every arm of a constant test. A block lemma takes or calls a lemma
+  for each successor the TERM names, including arms that no run takes.
