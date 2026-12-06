@@ -45,7 +45,7 @@ def main():
         return None
 
     def classify(body):
-        c = {'st': {}, 'ld': {}, 'pzj': 0, 'gc': 0, 'mc': 0, 'vbr': 0, 'jumps': set()}
+        c = {'st': {}, 'ld': {}, 'pzj': 0, 'gc': 0, 'sel': 0, 'mc': 0, 'vbr': 0, 'jumps': set()}
 
         def walk(o, env, under_gc=False):
             if isinstance(o, tuple) and o:
@@ -60,6 +60,11 @@ def main():
                             c['pzj'] += 1
                         elif nm.startswith('pj_'):
                             c['gc'] += 1
+                        else:
+                            # a VALUE select (LLVM `select`): an ite on a computed Boolean whose arms are rets. The first
+                            # run of this census (748933d) lumped these with the probes and counted none (b4 and b52 hold
+                            # two each): a needle defect, found at S3b's design
+                            c['sel'] += 1
                         walk(bound, env, True)          # the probe arms are counted as probes, not as region ops
                         walk(o[3], env)
                         return
@@ -93,27 +98,30 @@ def main():
         return c
 
     bl = {k: (lab, b) for k, lab, b in CP.blocks_of(prog, info, nodefault=True)}
-    tot = {'pzj': 0, 'gc': 0, 'mc': 0, 'vbr': 0, 'cell_ld': 0}
-    print('block label            stores-by-region   loads-by-region  pzj  gc  mc  vbr  jumps   NO-RULE')
+    tot = {'pzj': 0, 'gc': 0, 'sel': 0, 'mc': 0, 'vbr': 0, 'cell_ld': 0}
+    print('block label            stores-by-region   loads-by-region  pzj  gc sel  mc  vbr  jumps   NO-RULE (at 748933d)')
     for k in BLOCKS:
         lab, b = bl[k]
         c = classify(b)
         norule = []
         if c['gc']:
             norule.append('gc×%d' % c['gc'])
+        if c['sel']:
+            norule.append('sel×%d' % c['sel'])
         cl = sum(v for r, v in c['ld'].items() if r in (3, 4, '?'))
         if cl:
             norule.append('cell/unknown load×%d' % cl)
         if c['st'].get('?'):
             norule.append('unknown store×%d' % c['st']['?'])
-        for key in ('pzj', 'gc', 'mc', 'vbr'):
+        for key in ('pzj', 'gc', 'sel', 'mc', 'vbr'):
             tot[key] += c[key]
         tot['cell_ld'] += cl
-        print('b%-4d %-18s %-18s %-16s %3d %3d %3d %4d  %-7s %s' % (
+        print('b%-4d %-18s %-18s %-16s %3d %3d %3d %3d %4d  %-7s %s' % (
             k, lab, dict(sorted(c['st'].items(), key=str)), dict(sorted(c['ld'].items(), key=str)), c['pzj'], c['gc'],
-            c['mc'], c['vbr'], sorted(c['jumps']), ', '.join(norule) or '-'))
-    print('TOTAL over %d blocks: pzj %d (letIteT, a byte fact each), gc %d (NO RULE), mc %d (ite by omega), value branches %d, '
-          'cell or unknown loads %d' % (len(BLOCKS), tot['pzj'], tot['gc'], tot['mc'], tot['vbr'], tot['cell_ld']))
+            c['sel'], c['mc'], c['vbr'], sorted(c['jumps']), ', '.join(norule) or '-'))
+    print('TOTAL over %d blocks: pzj %d (letIteT, a byte fact each), gc %d (no rule at 748933d; letIteF since S3a), '
+          'sel %d (value selects: NO RULE), mc %d (ite by omega), value branches %d, cell or unknown loads %d' % (
+              len(BLOCKS), tot['pzj'], tot['gc'], tot['sel'], tot['mc'], tot['vbr'], tot['cell_ld']))
     return 0
 
 
