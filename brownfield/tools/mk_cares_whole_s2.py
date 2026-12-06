@@ -192,6 +192,8 @@ import Brownfield.GreenCaresWholeJ
                 '(oC oB oL : Int → Int)\n    ' + fdecl + '\n    (gB gL : Int → Int)\n\n' + bodytxt + '\n\nend\n\nend ' + ns + '\n'
                 + ''.join('\n#print axioms %s.%s' % (ns, a) for a in axioms) + ('\n' if axioms else ''))
 
+    if '--v2' in argv[2:]:
+        return v2(outdir, red, prefix, fdecl, off, K, bl, names)
     green = head + module('Brownfield.WJ', twl_def(image), green_body, ['c%dW' % (8 + off), 'c%dW' % (19 + off)])
     files = [('GreenCaresWholeJV1.lean', green)]
     if red:
@@ -222,6 +224,198 @@ import Brownfield.GreenCaresWholeJ
             f.write(txt)
     print('wrote %s: off %d, K %d, frame %d (%s), edits %s' % (
         ', '.join(f for f, _ in files), off, K, len(frame), ' '.join(frame), counts))
+    return 0
+
+
+SRC2 = os.path.join(ROOT, 'Brownfield', 'GreenCaresFixedCvJV2.lean')
+
+
+def jumps(o, out):
+    """Every `self` jump's target tag in o."""
+    if isinstance(o, tuple) and o:
+        if o[0] == 'app' and o[1] == ('var', 'self') and o[2][0] == 'pair' and o[2][1][0] == 'int':
+            out.append(o[2][1][1])
+        for x in o:
+            jumps(x, out)
+    elif isinstance(o, list):
+        for x in o:
+            jumps(x, out)
+    return out
+
+
+def jump_state(o):
+    """The state components (tag first) of the first `self` application in o."""
+    if isinstance(o, tuple) and o:
+        if o[0] == 'app' and o[1] == ('var', 'self'):
+            comps, p = [], o[2]
+            while isinstance(p, tuple) and p[0] == 'pair':
+                comps.append(p[1])
+                p = p[2]
+            return comps
+        for x in o:
+            r = jump_state(x)
+            if r:
+                return r
+    elif isinstance(o, list):
+        for x in o:
+            r = jump_state(x)
+            if r:
+                return r
+    return None
+
+
+def v2(outdir, red, prefix, fdecl, off, K, bl, names):
+    """row 792 S2-2 (PREDICTIONS-CARES-WHOLE-S2-2): v16 and o4V of GreenCaresFixedCvJV2.lean as v31W and o19W, their exits
+    continuation-passing (Hfail at block 55 with retval 8; Hok at block 46 with the prefix before the root 0), the post
+    abstract (v0 oC oB oL), and the four whole exit blocks as lemmas w21 w32 w43 w45. Writes GreenCaresWholeJV2.lean (and with
+    --red, GreenCaresWholeJV2Red.lean)."""
+    src = open(SRC2, encoding='utf-8').read().split('\n')
+    vi = [i for i, s in enumerate(src) if s == 'variable (name q0 : Int) (Ln Lq : Nat) (fn fq : Int → Int)']
+    if len(vi) != 1:
+        die('V2: the section variable line is not unique')
+    opens = [s for s in src[:vi[0]] if s.startswith('open ') and s != 'open VIRC VIRL1 VIRL2']
+
+    def doc_before(i):
+        return max(j for j in range(i) if src[j].startswith('/--'))
+    i16 = [i for i, s in enumerate(src) if s.startswith('theorem v16 ')][0]
+    i0 = [i for i, s in enumerate(src) if s.startswith('theorem v0V ')][0]
+    body = '\n'.join(src[doc_before(i16):doc_before(i0)]).rstrip('\n')
+    if re.findall(r'^theorem (\w+)', body, re.M) != ['v16', 'o4V']:
+        die('V2: the cut is not v16 and o4V')
+    # the whole's exit blocks, read from T: b21 and b32 set retval to 8 and jump to 55; b43 and b45 jump to 46, nothing set
+    rpos = names.index('retval')
+    for k, tgt, rv in ((21, 55, ('bits', 32, 8)), (32, 55, ('bits', 32, 8)), (43, 46, None), (45, 46, None)):
+        js = sorted(set(jumps(bl[k], [])))
+        st = jump_state(bl[k])
+        if js != [tgt] or (rv is not None and st[rpos] != rv):
+            die('V2: b%d jumps to %s with retval %r; the lemma assumes %d and %r' % (k, js, st[rpos], tgt, rv))
+    P_ = prefix
+    hfail = ('∀ (P : List Nat) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool), Out = P → Ok = false →\n'
+             '      TWl %s 55 8#32 ln t m p b15 b31 (put call P fq)' % P_)
+    hok = ('∀ (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool), Out = P ++ [0] → Ok = true →\n'
+           '      (P.length : Int) = t → TWl %s 46 rv ln t m p b15 b31 (put call P fq)' % P_)
+    WPOST = 'name q0 Ln Lq fn (bv32 (retC (Out, Ok))) (put q0 Out fq)'
+    exact = [   # (label, the writer's text, the port's), each must occur EXACTLY once
+        ('call c8V', 'c8V ' + WPOST, 'c23W ' + P_),
+        ('call c19V', 'c19V ' + WPOST, 'c34W ' + P_),
+        ('call v16', "v16 name q0 Ln Lq fn fq Out Ok P rv _ t m p' b15' b31 ht0 htL hP hC64 ?_ ?_",
+         "v31W %s fq Out Ok P rv _ t m p' b15' b31 ht0 htL hP hC64 Hfail ?_ ?_" % P_),
+        ('exit v17', 'exact jFj (v17 name q0 Ln Lq fn fq P _ _ _ _ _ _ _) rfl rfl',
+         'exact jWj (w32 %s fq P _ _ _ _ _ _ _ (Hfail P _ _ _ _ _ _ rfl rfl)) rfl rfl' % P_),
+        ('exit v6', 'exact jFj (v6 name q0 Ln Lq fn fq P _ _ _ _ _ _ _) rfl rfl',
+         'exact jWj (w21 %s fq P _ _ _ _ _ _ _ (Hfail P _ _ _ _ _ _ rfl rfl)) rfl rfl' % P_),
+        ('exit v28', "exact jFj (v28 name q0 Ln Lq fn fq _ _ _ t'' m p'' b15' b31'' ht0'' (by omega) hWt) rfl rfl",
+         "exact jWj (w43 %s fq _ _ _ t'' m p'' b15' b31'' (Hok _ _ _ t'' m p'' b15' b31'' rfl rfl hWt)) rfl rfl" % P_),
+        ('exit v30', 'exact jFj (v30 name q0 Ln Lq fn fq P _ _ _ _ _ _ _ ht0 htL hP) rfl rfl',
+         'exact jWj (w45 %s fq P _ _ _ _ _ _ _ (Hok P _ _ _ _ _ _ _ rfl rfl hP)) rfl rfl' % P_),
+        ('name v16', 'theorem v16 (', 'theorem v%dW (' % (16 + off)),
+        ('name o4V', 'theorem o4V (', 'theorem o%dW (' % (4 + off)),
+        ('Hfail into v16', '(hP : (P.length : Int) = t) (hC64 : C < 2 ^ 64)\n',
+         '(hP : (P.length : Int) = t) (hC64 : C < 2 ^ 64)\n    (Hfail : %s)\n' % hfail),
+        ('Hfail, Hok into o4V', 'fn (name + j) ≤ 255) :\n    ∀ (k : Nat) (ln : BitVec 64)',
+         'fn (name + j) ≤ 255)\n    (Hfail : %s)\n    (Hok : %s) :\n    ∀ (k : Nat) (ln : BitVec 64)' % (hfail, hok)),
+    ]
+    counts, t = {}, body
+    for label, old, new in exact:
+        n = t.count(old)
+        if n != 1:
+            die('V2: %s: the writer\'s text occurs %d times' % (label, n))
+        t = t.replace(old, new)
+        counts[label] = 1
+
+    def sub(label, pat, rep, flags=0):
+        nonlocal t
+        t, n = re.subn(pat, rep, t, flags=flags)
+        counts[label] = n
+    sub('TFjV->TWl', re.escape('TFjV ' + WPOST) + r' (\d+)', lambda mm: 'TWl %s %d' % (P_, int(mm.group(1)) + off))
+    sub('unfold', r'unfold TFjV', 'unfold TWl TWV')
+    sub('goFj', r'goFj (\d+)', lambda mm: 'goWj %d' % (int(mm.group(1)) + off))
+    sub('vrun', r'vrunVJ FatFj_subst', 'vrunVW FatWj_subst')
+    sub('jFj', r'\bjFj\b', 'jWj')
+    sub('q0->call', r'\bput(_snoc)? q0\b', lambda mm: 'put%s call' % (mm.group(1) or ''))
+    sub('Lq->Lc', r'\(Lq : Int\)', '(Lc : Int)')
+    sub('K:t<=m', r't ≤ m(?= →)', 't ≤ m + %d' % K)
+    sub('K:room', r'z \+ 2 ≤ \(Lc : Int\)', 'z + 2 + %d ≤ (Lc : Int)' % K)
+    n = [0]
+    pmap = {'q0': 'call', 'c8V': 'c%dW' % (8 + off), 'c19V': 'c%dW' % (19 + off), 'v16': 'v%dW' % (16 + off),
+            'o4V': 'o%dW' % (4 + off), 'v6': 'w21', 'v17': 'w32', 'v28': 'w43', 'v30': 'w45'}
+
+    def prose(mm):
+        s, k = re.subn(r'(?<![A-Za-z0-9_])(' + '|'.join(pmap) + r')(?![A-Za-z0-9_])', lambda x: pmap[x.group(1)], mm.group(0))
+        n[0] += k
+        return s
+    t = re.sub(r'/-.*?-/|--[^\n]*', prose, t, flags=re.S)
+    counts['prose names'] = n[0]
+    for tok in ('q0', 'Lq', 'TFjV', 'goFj', 'jFj', 'FatFj', 'vrunVJ', 'retC', 'v6', 'v16', 'v17', 'v28', 'v30', 'c8V', 'c19V',
+                'o4V'):
+        if re.search(r'(?<![A-Za-z0-9_])' + tok + r'(?![A-Za-z0-9_])', t):
+            die('V2: a residual writer token %s in the port' % tok)
+    added = [x for x in (P_ + ' Hfail Hok').split() if x not in ('name', 'Ln', 'fn', 'v0')]
+    caught = [x for x in added if re.search(r"(?<![A-Za-z0-9_'.])" + re.escape(x) + r"(?![A-Za-z0-9_'])", body)]
+    if caught:
+        die('V2: the port adds names the source binds: %s' % caught)
+
+    def exits(sfx='', bad=8, okt=46):
+        out = ''
+        for k, why in ((21, "a '.' where a label starts"), (32, 'a label over 63 bytes')):
+            out += f'''
+/-- Block {k} ({why}): retval := 8 (ARES_EBADNAME), then block 55; in CPS. -/
+theorem w{k}{sfx} (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool)
+    (H : TWl {P_} 55 {bad}#32 ln t m p b15 b31 (put call P fq)) :
+    TWl {P_} {k} rv ln t m p b15 b31 (put call P fq) := by
+  unfold TWl TWV; refine goWj {k} rfl rfl rfl ?_; vrunVW FatWj_subst
+  exact jWj H rfl rfl
+'''
+        for k, why in ((43, 'the last label ended at the name\'s zero'), (45, 'the name ended where a label would start')):
+            out += f'''
+/-- Block {k} ({why}): then block 46 (the root label), nothing changed; in CPS. -/
+theorem w{k}{sfx} (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool)
+    (H : TWl {P_} {okt} rv ln t m p b15 b31 (put call P fq)) :
+    TWl {P_} {k} rv ln t m p b15 b31 (put call P fq) := by
+  unfold TWl TWV; refine goWj {k} rfl rfl rfl ?_; vrunVW FatWj_subst
+  exact jWj H rfl rfl
+'''
+        return out
+
+    section = ('section\nvariable (name call bufp buflenp : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) '
+               '(oC oB oL : Int → Int)\n    ' + fdecl + '\n    (gB gL : Int → Int) (fq : Int → Int)\n')
+    edits = ', '.join('%s %d' % kv for kv in counts.items())
+    green = (f'''/-
+  STATUS-vir row 792 S2-2 (PREDICTIONS-CARES-WHOLE-S2-2; GENERATED by tools/mk_cares_whole_s2.py --v2, do not edit): the
+  whole function's OUTER label loop (whole b{4 + off}) and its length test (b{16 + off}), PORTED from the 1.12.0 hardened writer's
+  o4V and v16 (GreenCaresFixedCvJV2.lean), the writer's own post (`retC (Out, Ok)`, `put q0 Out fq`) made ABSTRACT (v0 oC oB oL)
+  and its exits continuation-passing: Hfail, the triple at block 55 with retval 8 and the heap holding Out (= P), and Hok, the
+  triple at block 46 with the heap holding P where Out = P ++ [0] (the whole writes its root 0 at b46). The whole's four exit
+  blocks are w21 w32 (retval 8, to 55) and w43 w45 (to 46), each read from T. Edits, counted: {edits}. K = {K}.
+-/
+import Brownfield.GreenCaresV2
+import Brownfield.GreenCaresWholeJV1
+
+namespace Brownfield.WJ
+open VIRC VIRL1 VIRL2
+''' + '\n'.join(opens) + '\n\n' + section + exits() + '\n' + t + '\n\nend\n\nend Brownfield.WJ\n'
+             + ''.join('\n#print axioms Brownfield.WJ.%s' % a for a in ('w21', 'w32', 'w43', 'w45', 'v%dW' % (16 + off),
+                                                                        'o%dW' % (4 + off))) + '\n')
+    files = [('GreenCaresWholeJV2.lean', green)]
+    if red:
+        redtxt = (f'''/-
+  STATUS-vir row 792 S2-2 (PREDICTIONS-CARES-WHOLE-S2-2; GENERATED by tools/mk_cares_whole_s2.py --v2 --red, do not edit): the
+  four exit lemmas of GreenCaresWholeJV2 under two mutants, beside green twins: (8) w21_8/w32_8 continue at 55 with retval 0,
+  not 8; (46) w43_46/w45_46 continue at block 47, not 46; (g) the twins, unchanged.
+-/
+import Brownfield.GreenCaresWholeJV1
+
+namespace Brownfield.WJR2
+open VIRC VIRL1 VIRL2
+open Brownfield.SU (put)
+open Brownfield.WJ (TWl TWV goWj jWj FatWj_subst)
+
+''' + section + exits('_g') + exits('_8', bad=0) + exits('_46', okt=47) + '\nend\n\nend Brownfield.WJR2\n')
+        files.append(('GreenCaresWholeJV2Red.lean', redtxt))
+    for fn_, txt in files:
+        with open(os.path.join(outdir, fn_), 'x', encoding='utf-8') as f:
+            f.write(txt)
+    print('wrote %s: off %d, K %d, edits %s' % (', '.join(f for f, _ in files), off, K, counts))
     return 0
 
 
