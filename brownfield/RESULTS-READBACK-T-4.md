@@ -23,4 +23,4 @@ the output region's cells holds:
 - sum_copy: its Transfer post states only that its buffer holds SOME contents (`∃ g', RegionAt pb 16 g'`). An output claim
   there needs that post strengthened first.
 - LATER (2026-12-06, the 194th head, desk ADZ): both are done. m2's note was stale (row 812, RESULTS-READBACK-T-5); sum_copy's
-  post now names its frame (row 813, RESULTS-SUMCOPY-OUT). All eight hardened programs state their output at x86.
+  post now names its frame (row 813, RESULTS-SUMCOPY-OUT). All eight memory-writing hardened programs (row 804's) state their output at x86.

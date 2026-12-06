@@ -1,4 +1,4 @@
-# RESULTS-SUMCOPY-OUT — STATUS-vir row 813: sum_copy states its output at x86 (`sumcopy_x86j_out`), GROUNDED; all eight hardened programs now do
+# RESULTS-SUMCOPY-OUT — STATUS-vir row 813: sum_copy states its output at x86 (`sumcopy_x86j_out`), GROUNDED; all eight memory-writing hardened programs (row 804's family; nine `_out` statements with the whole's) now do
 
 Written 2026-12-06 by the 194th vir head on local branch `brownfield-layer`. Pin: PREDICTIONS-SUMCOPY-OUT at 003a9076 (objects at
 b7c6b606), its ADDENDUM 1 at 19b7f153 (after bf-880, before bf-881). **P1 and P3 FALSE as pinned; P1′, P2, P4 and P5 HOLD.** The row's claim (sumcopy_x86j_out green, its red as pinned, GROUNDED) stands; P3's three unbuilt modules are a known stale set (below).
@@ -14,7 +14,7 @@ b7c6b606), its ADDENDUM 1 at 19b7f153 (after bf-880, before bf-881). **P1 and P3
 | P5 | HOLDS | The pin commit modifies exactly one existing file, the list, and adds two (this row's predictions and the list's printout) |
 
 ## What stands
-- **ALL EIGHT hardened programs now state their output at x86** (row 804 is complete with sum_copy, the eighth). At x86, for
+- **ALL EIGHT memory-writing hardened programs now state their output at x86** (row 804's family; with the c-ares whole's, nine `_out` statements are on the list) (row 804 is complete with sum_copy, the eighth). At x86, for
   every i < 16, the CPU's 8-byte word at the frame buffer's cell i after the run is
   `BitVec.ofInt 64 ((SFJ.cpyF f p pb (min n 16) (SFJ.neg16 pb g)) (pb + i))`: the first min(n, 16) cells are src's, the rest −1.
 - **sum_copy's L2 post names its frame.** Plain: `SF.greenFc` leaves `cpyF f p pb (min n 16) g` (the first min(n, 16) cells copied,
