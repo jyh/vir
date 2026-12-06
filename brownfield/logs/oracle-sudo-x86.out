@@ -1,0 +1,61 @@
+population A: 40403 cases; p1 in its domain 16382; |S| <= D 20202; control (p1 model vs p2 proved tag) predicts 24021
+population B: 20202 cases; p1 in its domain 16382; |S| <= D 20202; control (p1 model vs p2 proved tag) predicts 2019
+OS1 A p1 build (-arch x86_64 -fsanitize=address -O0 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+native A: rc=0, 40403 case block(s) of 40403, 24021 ASan report(s)
+OS2 A p1 A: the return tag = the proved tag on 16382 of 16382 in-domain cases
+OS3 A p1 A: the user_args bytes = spec on 16382 of 16382 in-domain cases
+OS4 A p1 A: against the arm64-scored model, 0 disagreement(s) of 40403
+OS6 A p1 A: its x86 outcomes scored against p2's proved tag differ on 24021 (the model predicts 24021)
+native B: rc=0, 20202 case block(s) of 20202, 2019 ASan report(s)
+OS2 A p1 B: the return tag = the proved tag on 16382 of 16382 in-domain cases
+OS3 A p1 B: the user_args bytes = spec on 16382 of 16382 in-domain cases
+OS4 A p1 B: against the arm64-scored model, 0 disagreement(s) of 20202
+OS6 A p1 B: its x86 outcomes scored against p2's proved tag differ on 2019 (the model predicts 2019)
+OS1 A p2 build (-arch x86_64 -fsanitize=address -O0 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+native A: rc=0, 40403 case block(s) of 40403, 0 ASan report(s)
+OS2 A p2 A: the return tag = the proved tag on 40403 of 40403 in-domain cases
+OS3 A p2 A: the user_args bytes = spec on 40403 of 40403 in-domain cases
+OS4 A p2 A: against the arm64-scored model, 0 disagreement(s) of 40403
+native B: rc=0, 20202 case block(s) of 20202, 0 ASan report(s)
+OS2 A p2 B: the return tag = the proved tag on 20202 of 20202 in-domain cases
+OS3 A p2 B: the user_args bytes = spec on 20202 of 20202 in-domain cases
+OS4 A p2 B: against the arm64-scored model, 0 disagreement(s) of 20202
+OS1 A B1 build (-arch x86_64 -fsanitize=address -O0 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+native A: rc=0, 40403 case block(s) of 40403, 20201 ASan report(s)
+OS2 A B1 A: the return tag = the proved tag on 20202 of 20202 in-domain cases
+OS3 A B1 A: the user_args bytes = spec on 20202 of 20202 in-domain cases
+OS5 A B1 A: off its domain (|S| > D) 20201 cases: [('FAULT', 20201)]
+native B: rc=0, 20202 case block(s) of 20202, 0 ASan report(s)
+OS2 A B1 B: the return tag = the proved tag on 20202 of 20202 in-domain cases
+OS3 A B1 B: the user_args bytes = spec on 20202 of 20202 in-domain cases
+OS5 A B1 B: off its domain (|S| > D) 0 cases: []
+OS1 B p1 build (-arch x86_64 -fsanitize=address -O2 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+native A: rc=0, 40403 case block(s) of 40403, 24021 ASan report(s)
+OS2 B p1 A: the return tag = the proved tag on 16382 of 16382 in-domain cases
+OS3 B p1 A: the user_args bytes = spec on 16382 of 16382 in-domain cases
+OS4 B p1 A: against the arm64-scored model, 0 disagreement(s) of 40403
+OS6 B p1 A: its x86 outcomes scored against p2's proved tag differ on 24021 (the model predicts 24021)
+native B: rc=0, 20202 case block(s) of 20202, 2019 ASan report(s)
+OS2 B p1 B: the return tag = the proved tag on 16382 of 16382 in-domain cases
+OS3 B p1 B: the user_args bytes = spec on 16382 of 16382 in-domain cases
+OS4 B p1 B: against the arm64-scored model, 0 disagreement(s) of 20202
+OS6 B p1 B: its x86 outcomes scored against p2's proved tag differ on 2019 (the model predicts 2019)
+OS1 B p2 build (-arch x86_64 -fsanitize=address -O2 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+native A: rc=0, 40403 case block(s) of 40403, 0 ASan report(s)
+OS2 B p2 A: the return tag = the proved tag on 40403 of 40403 in-domain cases
+OS3 B p2 A: the user_args bytes = spec on 40403 of 40403 in-domain cases
+OS4 B p2 A: against the arm64-scored model, 0 disagreement(s) of 40403
+native B: rc=0, 20202 case block(s) of 20202, 0 ASan report(s)
+OS2 B p2 B: the return tag = the proved tag on 20202 of 20202 in-domain cases
+OS3 B p2 B: the user_args bytes = spec on 20202 of 20202 in-domain cases
+OS4 B p2 B: against the arm64-scored model, 0 disagreement(s) of 20202
+OS1 B B1 build (-arch x86_64 -fsanitize=address -O2 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+native A: rc=0, 40403 case block(s) of 40403, 20201 ASan report(s)
+OS2 B B1 A: the return tag = the proved tag on 20202 of 20202 in-domain cases
+OS3 B B1 A: the user_args bytes = spec on 20202 of 20202 in-domain cases
+OS5 B B1 A: off its domain (|S| > D) 20201 cases: [('FAULT', 20201)]
+native B: rc=0, 20202 case block(s) of 20202, 0 ASan report(s)
+OS2 B B1 B: the return tag = the proved tag on 20202 of 20202 in-domain cases
+OS3 B B1 B: the user_args bytes = spec on 20202 of 20202 in-domain cases
+OS5 B B1 B: off its domain (|S| > D) 0 cases: []
+VERDICT: HOLDS
