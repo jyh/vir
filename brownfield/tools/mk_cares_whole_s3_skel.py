@@ -11,7 +11,10 @@ the retval slot's (`s_retval`, b5/b53/b54 set it). The helpers are SrcFj's goR /
 default (55) and the in-range hint `hinr [WJ.sW]`. The block lemmas use S3a's stepper `vrunRSNJS`, so b4 is its first run on the
 whole's own selects (two of the four sites). Smoke blocks: 55 (ret retval), 53 and 5 (retval := 8, 15, then 55), 54 (*buflenp and
 *bufp at offset 0, retval := 0, then 55), 4 (sizes, two selects, then 6 at a new len, taken as a hypothesis over every len).
-The red: w5R's text whole with ONE change, its successor named at retval 16 where b5 sets 15. Refuses (rc 2) on any unexpected shape."""
+The red: w5R's text whole with ONE change, its successor named at retval 16 where b5 sets 15. Refuses (rc 2) on any unexpected shape.
+ADDENDUM 1 (after bf-796): b4's jump passes its in-range fact as `inR_of_noPrim rfl`. The helper's default `hinr [WJ.sW]` timed out
+at 200000 heartbeats on a state whose len slot holds the size arithmetic's BitVec payload (simp rewrites payloads); the state has
+no prim, so `noPrim` by `rfl` is structural (card simp-payload)."""
 import os
 import re
 import sys
@@ -130,7 +133,7 @@ theorem w54R %(B)s : SRW %(R)s 54 %(N)s := by
 theorem w4R %(B)s (H6 : ∀ l : BitVec 64, SRW %(R)s 6 %(H6)s) : SRW %(R)s 4 %(N)s := by
   intro σ hσ
   refine goRW 4 rfl rfl rfl ?_; vrunRSNJS WJ.FatWj_subst
-  all_goals exact jRW (H6 _ _ (by assumption)) rfl rfl
+  all_goals exact jRW (H6 _ _ (by assumption)) rfl rfl (inR_of_noPrim rfl)
 ''' % dict(B=B, R=R, N=N, H6=H6)
     tail = '''
 end

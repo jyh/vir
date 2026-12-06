@@ -33,3 +33,20 @@ The red, `attempts/SrcWj0Red.lean` (21 lines), is w5R's text with its successor 
   in this stepper, but that is read, not measured.
 - A helper whose default `hinr [WJ.sW]` cannot close a stepped state's in-range goal. That would break every block of S3b and
   S3c, so it is worth one log here.
+
+## ADDENDUM 1 (after bf-796, before bf-798): SK1 and SK2 FALSE as pinned; one line changed; re-pinned
+- **bf-796: `saltbuild EXIT=1`.** Errors: 0 in the `:L:C: error` form and 3 in the `^error:` form, all at **line 71**,
+  b4's jump. The three are: "could not synthesize default value for parameter 'hA'" (71:18); a deterministic timeout at
+  `whnf` (71:18); and a deterministic timeout at "synthesize pending MVars" (71:51), each at 200,000 heartbeats. w4R reads
+  `sorryAx`. w55R, w53R, w5R and w54R are green, on the three standard axioms. So **SK1 FALSE** (EXIT=1) and **SK2 FALSE**
+  (w4R did not close).
+- **Read from the sites, not proved:** the errors are at the jump, after the stepper. A select the stepper could not take would
+  have left a `letE` goal, and `exact jRW …` would then fail on its conclusion, not on its default argument. So `vrunRSNJS`
+  reached b4's jump in every branch. What timed out is `jRW`'s DEFAULT in-range proof, `hinr [WJ.sW]`: its simp rewrites the
+  BitVec payload that the size arithmetic leaves in the len slot.
+- **The change (tools/mk_cares_whole_s3_skel.py ADDENDUM 1; one line, by `diff`):** b4's jump passes
+  `(inR_of_noPrim rfl)`. The state has no prim, so `noPrim` reduces structurally. The red file and the printout are unchanged
+  (`cmp` 0); the red's line 17 stands.
+- **Re-pinned:** SK1' bf-798 `Brownfield.S2B.SrcWj0`: `EXIT=0`, 0 errors in both orders, 0 `sorry`, the five lemmas on the
+  standard axioms. SK2' w4R closes, inside SK1'. SK3' bf-799, the red, only after bf-798 reads EXIT=0: ONE error, line 17.
+  SK4' 3 logs (bf-796 spent).
