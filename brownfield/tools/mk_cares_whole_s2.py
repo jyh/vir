@@ -110,16 +110,16 @@ def main(argv):
         return 's_' + n.replace('.', '_')
     fb = ['f' + sb(n)[1:] for n in frame]                 # f_dnsclass, …
     fdecl = ' '.join('(%s : %s)' % (f, btype[sb(n)]) for f, n in zip(fb, frame))
-    prefix = '%s Ln Lc fn v0 hC hB hL %s gB gL' % (REGIONS, ' '.join(fb))
+    prefix = '%s Ln Lc fn v0 oC oB oL %s gB gL' % (REGIONS, ' '.join(fb))
 
     def twl_def(img, name='TWl'):
         state = ' '.join(img[n] if n in img else 'f' + sb(n)[1:] for n in hnc)
         return (f'/-- The writer\'s TFjV re-targeted (row 792 S2-1): the whole\'s value triple at tag n, the writer\'s seven state '
                 f'arguments at the\n  whole\'s slots by S2a\'s map, the frame and the two cells passed through. -/\n'
-                f'def {name} ({REGIONS} : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) (hC hB hL : Int → Int)\n'
+                f'def {name} ({REGIONS} : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) (oC oB oL : Int → Int)\n'
                 f'    {fdecl}\n    (gB gL : Int → Int)\n'
                 f'    (n : Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) (g : Int → Int) : Prop :=\n'
-                f'  TWV {REGIONS} Ln Lc fn v0 hC hB hL n {state} g gB gL\n')
+                f'  TWV {REGIONS} Ln Lc fn v0 oC oB oL n {state} g gB gL\n')
 
     # the source: c8V and c19V, from the first docstring after the section's `variable` line to the section's `end`
     src = open(SRC, encoding='utf-8').read().split('\n')
@@ -132,6 +132,12 @@ def main(argv):
     decls = re.findall(r'^theorem (\w+)', body, re.M)
     if decls != ['c8V', 'c19V']:
         die('the cut holds %s, not c8V and c19V' % decls)
+    # bf-703: the writer's proof binds a local `hC`, which captured a section variable of the same name. Every name the port
+    # ADDS to the section (beyond the writer's own name, Ln, fn, v0) must be absent from the source as an identifier.
+    added = [x for x in prefix.split() if x not in ('name', 'Ln', 'fn', 'v0')]
+    caught = [x for x in added if re.search(r"(?<![A-Za-z0-9_'.])" + re.escape(x) + r"(?![A-Za-z0-9_'])", body)]
+    if caught:
+        die('the port adds names the source binds: %s' % caught)
 
     def port(text, tagoff, twl='TWl', gooff=None):
         gooff = tagoff if gooff is None else gooff
@@ -183,7 +189,7 @@ import Brownfield.GreenCaresWholeJ
     def module(ns, tw_defs, bodytxt, axioms):
         return (f'\nnamespace {ns}\nopen VIRC VIRL1 VIRL2\n' + '\n'.join(opens) + '\nopen Brownfield.WJ (TWV goWj jWj FatWj_subst)\n\n'
                 + tw_defs + '\nsection\nvariable (' + REGIONS + ' : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) '
-                '(hC hB hL : Int → Int)\n    ' + fdecl + '\n    (gB gL : Int → Int)\n\n' + bodytxt + '\n\nend\n\nend ' + ns + '\n'
+                '(oC oB oL : Int → Int)\n    ' + fdecl + '\n    (gB gL : Int → Int)\n\n' + bodytxt + '\n\nend\n\nend ' + ns + '\n'
                 + ''.join('\n#print axioms %s.%s' % (ns, a) for a in axioms) + ('\n' if axioms else ''))
 
     green = head + module('Brownfield.WJ', twl_def(image), green_body, ['c%dW' % (8 + off), 'c%dW' % (19 + off)])

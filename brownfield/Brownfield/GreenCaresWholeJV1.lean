@@ -18,14 +18,14 @@ open Brownfield.WJ (TWV goWj jWj FatWj_subst)
 
 /-- The writer's TFjV re-targeted (row 792 S2-1): the whole's value triple at tag n, the writer's seven state arguments at the
   whole's slots by S2a's map, the frame and the two cells passed through. -/
-def TWl (name call bufp buflenp : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) (hC hB hL : Int → Int)
+def TWl (name call bufp buflenp : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) (oC oB oL : Int → Int)
     (f_dnsclass : BitVec 32) (f_type : BitVec 32) (f_id : BitVec 16) (f_rd : BitVec 32) (f_max_udp_size : BitVec 32) (f_dnsclass_addr : BitVec 32) (f_type_addr : BitVec 32) (f_id_addr : BitVec 16) (f_rd_addr : BitVec 32) (f_max_udp_size_addr : BitVec 32) (f_buflen : BitVec 64) (f_w6 : BitVec 64) (f_w6137 : BitVec 64)
     (gB gL : Int → Int)
     (n : Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) (g : Int → Int) : Prop :=
-  TWV name call bufp buflenp Ln Lc fn v0 hC hB hL n f_dnsclass f_type f_id f_rd f_max_udp_size rv f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr ln f_buflen f_w6 f_w6137 t m p b15 b31 g gB gL
+  TWV name call bufp buflenp Ln Lc fn v0 oC oB oL n f_dnsclass f_type f_id f_rd f_max_udp_size rv f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr ln f_buflen f_w6 f_w6137 t m p b15 b31 g gB gL
 
 section
-variable (name call bufp buflenp : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) (hC hB hL : Int → Int)
+variable (name call bufp buflenp : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) (oC oB oL : Int → Int)
     (f_dnsclass : BitVec 32) (f_type : BitVec 32) (f_id : BitVec 16) (f_rd : BitVec 32) (f_max_udp_size : BitVec 32) (f_dnsclass_addr : BitVec 32) (f_type_addr : BitVec 32) (f_id_addr : BitVec 16) (f_rd_addr : BitVec 32) (f_max_udp_size_addr : BitVec 32) (f_buflen : BitVec 64) (f_w6 : BitVec 64) (f_w6137 : BitVec 64)
     (gB gL : Int → Int)
 
@@ -35,10 +35,10 @@ theorem c23W (rv : BitVec 32) (t m : Int) (b31 : Bool) (g : Int → Int) (z : In
     (hz0 : BitVec.ofInt 8 (fn (name + z)) = 0) (hnz : NoZ name fn z) (hbyte : ∀ j, 0 ≤ j → j < (Ln : Int) → 0 ≤ fn (name + j) ∧ fn (name + j) ≤ 255)
     (C : Nat) (Rst : List Nat)
     (H16 : ∀ (p : Int) (b15 : Bool), bsR name fn z p = Rst → m ≤ p → p ≤ z →
-      TWl name call bufp buflenp Ln Lc fn v0 hC hB hL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 31 rv (BitVec.ofNat 64 C) t m p b15 b31 g) :
+      TWl name call bufp buflenp Ln Lc fn v0 oC oB oL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 31 rv (BitVec.ofNat 64 C) t m p b15 b31 g) :
     ∀ (k : Nat) (ln : BitVec 64) (c : Nat) (p : Int) (b15 : Bool), k = (z - p).toNat → 0 ≤ p → m ≤ p → p ≤ z →
       ln = BitVec.ofNat 64 c → c + (lab (bsR name fn z p)).1.length = C → (lab (bsR name fn z p)).2 = Rst →
-      TWl name call bufp buflenp Ln Lc fn v0 hC hB hL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 23 rv ln t m p b15 b31 g := by
+      TWl name call bufp buflenp Ln Lc fn v0 oC oB oL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 23 rv ln t m p b15 b31 g := by
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
@@ -57,7 +57,7 @@ theorem c23W (rv : BitVec 32) (t m : Int) (b31 : Bool) (g : Int → Int) (z : In
       -- the count and the advance, from block 14 with p' (p, or p + 1 after an escape)
       have H14 : ∀ (p' : Int) (b15' : Bool), p ≤ p' → p' < z →
           c + 1 + (lab (bsR name fn z (p' + 1))).1.length = C → (lab (bsR name fn z (p' + 1))).2 = Rst →
-          TWl name call bufp buflenp Ln Lc fn v0 hC hB hL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 29 rv ln t m p' b15' b31 g := fun p' b15' h1 h2 hC' hR' => by
+          TWl name call bufp buflenp Ln Lc fn v0 oC oB oL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 29 rv ln t m p' b15' b31 g := fun p' b15' h1 h2 hC' hR' => by
         have hp'L : p' < (Ln : Int) := by omega
         unfold TWl TWV; refine goWj 29 rfl rfl rfl ?_; vrunVW FatWj_subst
         refine goWj 30 rfl rfl rfl ?_; vrunVW FatWj_subst
@@ -131,10 +131,10 @@ theorem c34W (rv : BitVec 32) (ln : BitVec 64) (m : Int) (b15 : Bool) (hm : 0 �
     (hroom : z + 2 + 12 ≤ (Lc : Int)) (fq : Int → Int)
     (Wf Rst : List Nat)
     (H27 : ∀ (t p : Int) (b31 : Bool), (Wf.length : Int) = t → bsR name fn z p = Rst → 0 ≤ t → t ≤ p + 1 + 12 → m ≤ p →
-      p ≤ z → TWl name call bufp buflenp Ln Lc fn v0 hC hB hL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 42 rv ln t m p b15 b31 (put call Wf fq)) :
+      p ≤ z → TWl name call bufp buflenp Ln Lc fn v0 oC oB oL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 42 rv ln t m p b15 b31 (put call Wf fq)) :
     ∀ (k : Nat) (t p : Int) (b31 : Bool) (W : List Nat), k = (z - p).toNat → m ≤ p → p ≤ z → 0 ≤ t → t ≤ p + 1 + 12 →
       (W.length : Int) = t → W ++ (lab (bsR name fn z p)).1 = Wf → (lab (bsR name fn z p)).2 = Rst →
-      TWl name call bufp buflenp Ln Lc fn v0 hC hB hL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 34 rv ln t m p b15 b31 (put call W fq) := by
+      TWl name call bufp buflenp Ln Lc fn v0 oC oB oL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 34 rv ln t m p b15 b31 (put call W fq) := by
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
@@ -154,7 +154,7 @@ theorem c34W (rv : BitVec 32) (ln : BitVec 64) (m : Int) (b15 : Bool) (hm : 0 �
       -- the copy and the advance, from block 25 with p' (p, or p + 1 after an escape), p' < z
       have H25 : ∀ (p' : Int) (b31' : Bool), p ≤ p' → p' < z → t ≤ p' + 1 + 12 →
           W ++ [byt name fn p'] ++ (lab (bsR name fn z (p' + 1))).1 = Wf → (lab (bsR name fn z (p' + 1))).2 = Rst →
-          TWl name call bufp buflenp Ln Lc fn v0 hC hB hL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 40 rv ln t m p' b15 b31' (put call W fq) := fun p' b31' h1 h2 h3 hWf' hR' => by
+          TWl name call bufp buflenp Ln Lc fn v0 oC oB oL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 40 rv ln t m p' b15 b31' (put call W fq) := fun p' b31' h1 h2 h3 hWf' hR' => by
         have hp'L : p' < (Ln : Int) := by omega
         have htL : t < (Lc : Int) := by omega
         -- row 738: block 25 reads name[p']
