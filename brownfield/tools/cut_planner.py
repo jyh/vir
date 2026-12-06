@@ -65,7 +65,18 @@ PROGRAMS = [
     ('m2', 'object-SUDO/unescape_one_m2.O0.ll', dict(BASE, movechk=True), 'Brownfield/TL_unesc_m2_mcv.lean'),
 ]
 CALIB_PROG, CALIB_SLOT_NAME = 'm2', 'to'   # PREDICTIONS-M2-SRC: "t is to's offset into user_args"
-FLAG_ARGV = dict(layer='--layer', nodefault='--no-default', capvar='--cap-var', movechk='--movechk', framecap='--frame-cap')
+FLAG_ARGV = dict(layer='--layer', nodefault='--no-default', capvar='--cap-var', movechk='--movechk', framecap='--frame-cap',
+                 poison_join='--poison-join', heapcap='--heap-cap', outtag='--out-tag', gepchain='--gep-chain')
+# REGISTERED FOR PRICING, NEVER SCORED (STATUS-vir row 787 step 4): weighted_planner.py --price NAME reads these, with the same
+# subject control (CP1) against the committed TL file. They are in none of the pin's sets, and main() above never reads this list,
+# so every scored output is unchanged. The whole of c-ares ares_create_query 1.12.0 (the W twin, PRICE-CARES-WHOLE), as T
+# accepts it (row 788) and with the hardened intake flags of PREDICTIONS-HARDENED-KJ-0's recipe added (movechk, poison_join).
+EXTRA = [
+    ('cares_whole', 'object-CARES/cares_create_query_w.O0.ll', dict(BASE, heapcap=True, outtag=True, gepchain=True),
+     'Brownfield/TL_cares_whole_cv.lean'),
+    ('cares_whole_j', 'object-CARES/cares_create_query_w.O0.ll',
+     dict(BASE, movechk=True, poison_join=True, heapcap=True, outtag=True, gepchain=True), 'Brownfield/TL_cares_whole_mcvj.lean'),
+]
 
 
 class Refuse(Exception):
