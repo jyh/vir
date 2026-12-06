@@ -293,7 +293,12 @@ def cap_var(prog, info):
 
 
 def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False, framecap=False,
-              poison_join=False, movechk_formed=False):
+              poison_join=False, movechk_formed=False, heapcap=False):
+    # heapcap (row 786, PRICE-CARES-WHOLE route H, the frame route's twin): an ENTRY-block `malloc` result is a region whose cap the
+    # CALLER provides, its state slot seeded with ARG_<name> (a Γ₀ variable under capvar), as framecap's array is. `free` of it (at
+    # offset 0) emits nothing; a null test of it folds as C2's. TRUSTED, stated wherever a result is cited: the allocator returns a
+    # fresh, disjoint region of the size asked (named in info['heapcap']); the NULL path is outside the contract; a use after
+    # `free` is NOT checked. Off by default: every other output is unchanged.
     # movechk_formed (row 737, PREDICTIONS-T-MOVEFORM): a pointer FORMED in registers (a gep result) that escapes by a ptrtoint, a
     # `ret ptr` or a null compare is probed at (cap, o - 1) when its offset o != 0, the store probe's statement. Independent of
     # movechk (a hardened intake passes both). Off by default: every other output is unchanged (tools/t_unchanged.py).
@@ -304,14 +309,15 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
     # framecap (row 593, PREDICTIONS-T-FRAMECAP; DESIGN-ALLOC route (B)): an entry-block array is a slot of the callee's FRAME, so it
     # is a caller-provided region: no alloc, no free, its state slot seeded with the cap constant ARG_<array> (a Γ₀ variable under
     # capvar). Off by default: every other output is unchanged (tools/t_unchanged.py).
-    prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap, poison_join, movechk_formed)
+    prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap, poison_join, movechk_formed,
+                                   heapcap)
     if capvar:
         prog, info = cap_var(prog, info)
     return prog, info, table
 
 
 def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, framecap=False,
-               poison_join=False, movechk_formed=False):
+               poison_join=False, movechk_formed=False, heapcap=False):
     # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
     # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
     movechk = movechk or movechk_join
@@ -443,7 +449,17 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             nm_ = re.match(r'store ptr null, ptr %([\w.]+)$', s_)
             if nm_ and nm_.group(1) in ptr_slots and nm_.group(1) not in nullable:
                 nullable.append(nm_.group(1))   # G8's guard line (TS6's M-G8 undoes it)
-    regions = ptr_params + [a for a, _ in arrays]
+    heaps = []   # row 786 (heapcap): (name, size token) of each entry-block malloc; empty without the flag
+    if heapcap:
+        for lab, ins in blocks:
+            for s_, _ in ins:
+                hm_ = re.match(r'%([\w.]+) = call (?:noalias )?ptr @malloc\(i64 (?:noundef )?(\S+)\)(?: #\d+)?$', s_)
+                if hm_:
+                    if lab != labels[0]:
+                        raise Reject('malloc outside the entry block (heapcap): %s' % s_)
+                    heaps.append([hm_.group(1), hm_.group(2)])
+    heap_names = [h for h, _ in heaps]
+    regions = ptr_params + [a for a, _ in arrays] + heap_names
     # row 531 (PREDICTIONS-T-ADLER C1): a ptr slot that stores a gep of ITS OWN loaded pointer (`buf++`, `buf += 16`) is MOVING: it
     # still holds one region, and its OFFSET is a state component. Only that shape: any other non-base store is refused as before.
     ld_slot, gep_base = {}, {}
@@ -587,6 +603,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             env[r] = ('ptr', r, ('int', 0))
         for a, _ in arrays:
             env[a] = ('ptr', a, ('int', 0))
+        for h in heap_names:   # row 786: a malloc result names its region, as an array's alloca does
+            env[h] = ('ptr', h, ('int', 0))
         for (b, n) in phi_in:   # row 516: this block's phis read their slot (the incoming edge wrote it)
             if b == lab:
                 env[n] = st['phi'][n]
@@ -734,6 +752,17 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         pm = re.match(r'%([\w.]+) = phi i1 ', s)
         if pm and (lab, pm.group(1)) in phi_in:   # row 516: bound from the state at the block's entry; no code
             return go(ins, i + 1, env, st, lab)
+        if heap_names:   # row 786 (heapcap): the malloc emits nothing (the caller's region); `free` of it at offset 0 emits nothing
+            hm = re.match(r'%([\w.]+) = call (?:noalias )?ptr @malloc\(', s)
+            if hm and hm.group(1) in heap_names:
+                return go(ins, i + 1, env, st, lab)
+            fm = re.match(r'call void @free\(ptr (?:noundef )?%([\w.]+)\)(?: #\d+)?$', s)
+            if fm:
+                pv = operand('%' + fm.group(1), env)
+                if pv[0] == 'ptr' and pv[1] in heap_names:
+                    if pv[2] != ('int', 0):
+                        raise Reject('free of an interior pointer of %s (C frees only what malloc returned): %s' % (pv[1], s))
+                    return go(ins, i + 1, env, st, lab)
         cm = re.match(r'%([\w.]+) = icmp (eq|ne) ptr %([\w.]+), null$', s)
         if cm:   # row 531 C2: a region pointer is never null in T's model. T's ASSUMPTION; the triple's precondition carries it
             if operand('%' + cm.group(3), env)[0] != 'ptr':
@@ -997,6 +1026,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             init.append(('bool', False))   # row 542 G8: never read before a store sets it (the load is refused until then)
         elif n in ptr_params:
             init.append(('cap', 'ARG_' + n))
+        elif kind == 'cap' and n in heap_names:   # row 786: the malloc's region, provided by the caller (heapcap)
+            init.append(('cap', 'ARG_' + n))
         elif framecap and kind == 'cap':   # row 593: the array's frame region, provided by the caller. Kind 'cap' only: the
             init.append(('cap', 'ARG_' + n))   # else below also takes a moving slot's 'off' (its 0), which framecap must not touch
         else:
@@ -1024,6 +1055,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         info['globals'] = globals_init
     if framecap and arrays:   # row 593: named only when present, so every other output is unchanged
         info['framecap'] = [a for a, _ in arrays]
+    if heaps:   # row 786: [name, malloc's size token]; named only when present, so every other output is unchanged
+        info['heapcap'] = heaps
     return prog, info, table
 
 
@@ -1054,6 +1087,9 @@ def lean_file(prog, info, name):
     fr = info.get('framecap')   # row 593: a frame array is a trailing argument unless capvar made it a Γ₀ variable
     if fr:
         args = ' '.join(([args] if args else []) + ['(%s : Int)' % ('ARG_' + a) for a in fr if not (cv and ('ARG_' + a) in cv)])
+    hp = [h for h, _ in info.get('heapcap', [])]   # row 786: a heap region is a trailing argument too, as a frame array is
+    if hp:
+        args = ' '.join(([args] if args else []) + ['(%s : Int)' % ('ARG_' + a) for a in hp if not (cv and ('ARG_' + a) in cv)])
     nn = info.get('assumed_nonnull')   # row 531 Add. 1 (evidence READ-531 Q2): a folded null compare is named where the term is read
     nnl = ('/- ASSUMED NON-NULL by T (C2): ' + ', '.join(nn) + '. A proof about this term must take each as a precondition. -/\n'
            if nn else '')
@@ -1237,7 +1273,8 @@ def main(argv):
         prog, info, table = translate(open(f).read(), poison='--poison' in argv, layer='--layer' in argv,
                                       nodefault='--no-default' in argv, movechk='--movechk' in argv,
                                       movechk_join='--movechk-join' in argv, capvar='--cap-var' in argv,
-                                      framecap='--frame-cap' in argv, poison_join='--poison-join' in argv,
+                                      framecap='--frame-cap' in argv, heapcap='--heap-cap' in argv,
+                                      poison_join='--poison-join' in argv,
                                       movechk_formed='--movechk-formed' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
@@ -1786,6 +1823,50 @@ def selftest():
         expect(newly == {'mc_fdiff', 'mc_fret', 'mc_fnull'}, 'A26 the residue fixtures: %r' % (sorted(newly),))
     except Exception as e:
         expect(False, 'A26 raised %r' % (e,))
+    # A27 (row 786, PRICE-CARES-WHOLE route H): under heapcap, an entry-block `malloc` result is a region whose cap the caller
+    # provides (ARG_<name>, as framecap's array); `free` of it emits nothing; its null test folds as C2's (assumed_nonnull). The
+    # plants are clang -O0 output (CMD.txt's flags without -g) of hc.c and hi.c, embedded verbatim: hc mallocs 4 bytes, writes
+    # and reads buf[2], frees, returns buf[2] + n; hi frees an INTERIOR pointer (buf + 1), which must be refused.
+    try:
+        hc27 = 'define i32 @hc(i32 noundef %n) #0 {\nentry:\n  %retval = alloca i32, align 4\n  %n.addr = alloca i32, align 4\n  %buf = alloca ptr, align 8\n  %r = alloca i32, align 4\n  store i32 %n, ptr %n.addr, align 4\n  %call = call ptr @malloc(i64 noundef 4) #3\n  store ptr %call, ptr %buf, align 8\n  %0 = load ptr, ptr %buf, align 8\n  %tobool = icmp ne ptr %0, null\n  br i1 %tobool, label %if.end, label %if.then\n\nif.then:                                          ; preds = %entry\n  store i32 -1, ptr %retval, align 4\n  br label %return\n\nif.end:                                           ; preds = %entry\n  %1 = load ptr, ptr %buf, align 8\n  %arrayidx = getelementptr inbounds i8, ptr %1, i64 2\n  store i8 7, ptr %arrayidx, align 1\n  %2 = load ptr, ptr %buf, align 8\n  %arrayidx1 = getelementptr inbounds i8, ptr %2, i64 2\n  %3 = load i8, ptr %arrayidx1, align 1\n  %conv = zext i8 %3 to i32\n  %4 = load i32, ptr %n.addr, align 4\n  %add = add nsw i32 %conv, %4\n  store i32 %add, ptr %r, align 4\n  %5 = load ptr, ptr %buf, align 8\n  call void @free(ptr noundef %5)\n  %6 = load i32, ptr %r, align 4\n  store i32 %6, ptr %retval, align 4\n  br label %return\n\nreturn:                                           ; preds = %if.end, %if.then\n  %7 = load i32, ptr %retval, align 4\n  ret i32 %7\n}\n'
+        hi27 = 'define i32 @hi(i32 noundef %n) #0 {\nentry:\n  %n.addr = alloca i32, align 4\n  %buf = alloca ptr, align 8\n  store i32 %n, ptr %n.addr, align 4\n  %call = call ptr @malloc(i64 noundef 4) #3\n  store ptr %call, ptr %buf, align 8\n  %0 = load ptr, ptr %buf, align 8\n  %arrayidx = getelementptr inbounds i8, ptr %0, i64 1\n  store i8 7, ptr %arrayidx, align 1\n  %1 = load ptr, ptr %buf, align 8\n  %add.ptr = getelementptr inbounds i8, ptr %1, i64 1\n  call void @free(ptr noundef %add.ptr)\n  %2 = load i32, ptr %n.addr, align 4\n  ret i32 %2\n}\n'
+        try:
+            translate(hc27, layer=True, nodefault=True, capvar=True)
+            expect(False, 'A27 without heapcap, hc must be rejected at the malloc')
+        except Reject as e:
+            expect('not a region base' in str(e), 'A27 without heapcap, the old reason: %s' % (e,))
+        for kw27 in ({}, {'layer': True, 'capvar': True}, {'layer': True, 'nodefault': True, 'capvar': True}):
+            ph27, ih27, _ = translate(hc27, heapcap=True, **kw27)
+            n27 = {'alloc': 0, 'free': 0}
+
+            def walk27(o):
+                if isinstance(o, tuple):
+                    if len(o) == 5 and o[0] == 'letOp' and o[1] in n27:
+                        n27[o[1]] += 1
+                    for x in o:
+                        walk27(x)
+                elif isinstance(o, list):
+                    for x in o:
+                        walk27(x)
+            walk27(ph27)
+            expect(n27 == {'alloc': 0, 'free': 0}, 'A27 %r heapcap alloc/free letOps: %r' % (kw27, n27))
+            expect(ih27.get('heapcap') == [['call', '4']], 'A27 %r heapcap info: %r' % (kw27, ih27.get('heapcap')))
+            expect(any(a.startswith('%0 ') for a in ih27.get('assumed_nonnull', [])),
+                   'A27 %r the null test folds (C2): %r' % (kw27, ih27.get('assumed_nonnull')))
+            for n_ in (0, 5, 100):
+                r27 = interp(ph27, {'n': n_, 'call': ('cap', 100)}, {'H': {100 + j: 171 for j in range(4)}, 'R': {100: 4}})
+                v27 = r27[1][-1] if r27[0] == 'done' and isinstance(r27[1], tuple) else None
+                expect(v27 == 7 + n_, 'A27 %r n=%d returns buf[2] + n = %d: %r' % (kw27, n_, 7 + n_, r27[:2]))
+            r27 = interp(ph27, {'n': 1, 'call': ('cap', 100)}, {'H': {100: 171, 101: 171}, 'R': {100: 2}})
+            expect(r27[0] == 'stuck' and 'store index fault' in r27[1],
+                   'A27 %r a 2-cell region (smaller than the malloc asked) faults at the store: %r' % (kw27, r27[:2]))
+        try:
+            translate(hi27, heapcap=True)
+            expect(False, 'A27 hi (free of buf + 1) must be rejected')
+        except Reject as e:
+            expect('interior pointer' in str(e), 'A27 hi, the reason: %s' % (e,))
+    except Exception as e:
+        expect(False, 'A27 raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
