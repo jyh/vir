@@ -108,3 +108,15 @@ its own `decide +kernel` (+2–4 logs).
   for the whole, so 4–8 in all.
 - The alternative, a per-block split of the body's `gsz` into separate declarations, still evaluates every list. It only
   spreads the memory across declarations, and it needs its own generic lemma over the dispatcher. It is second choice.
+
+## ADDENDUM 2 (2026-12-06, the same head): method S′ MEASURED — the structural bound closes the whole's `hbytes` and `hcanon`
+Four more declared probes (bf-848 to bf-851; PREDICTIONS-BYTES-BOUND lists them).
+- **bf-851, EXIT=0, 0 errors, 0 sorry: the whole's code bytes are < 2 ^ 40.**
+  - The route is generic: `gsz ≤ gszB`, a term-for-term mirror with each piece's bytes replaced by 15 times its closed-form
+    length. The kernel then decides arithmetic over the word program.
+  - The bound took 7.26 s, at a peak physical footprint of 2,449,408 KB (tools/footprint_guard.sh). The evaluation route
+    passed 64 GB.
+- S′'s price (4–8 logs) is met: 4 logs to the green probe, and its record is pinned as PREDICTIONS-BYTES-BOUND.
+- With bf-846's buffer needs, four of the five code facts are closed at one instance: `hbytes`, `hcanon`, and `hNm`/`hNt`
+  under a layout with `bufN ≥ 59`. `hstub` belongs to the layout.
+- The rest of a closed witness is unchanged from this page's list. It is unpriced.
