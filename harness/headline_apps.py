@@ -45,7 +45,9 @@ LIMITS (printed beside the table):
     that set it false themselves, on its AUTOIMPLICIT line: row 793, where row 789 had typed "eleven" lakefiles and kent
     counted 15 at 52d31ba, with 0 lines and 9 s3/ files; since row 794 the line draws the default's conclusion only when 0
     lakefile lines name it, and its arms read the printed text; since row 795 an arm reads the boundary at ONE line, an arm
-    runs main() itself on the fixture repo (`--repo`), and the fixture's second lakefile is a lakefile.lean). Since row 693 the BUILD LOG is read too: the application grounds only if
+    runs main() itself on the fixture repo (`--repo`), and the fixture's second lakefile is a lakefile.lean; since row 796 the
+    fixture has an EARLIER commit whose census and table differ from HEAD's, and arms run main() at that sha, so a read at
+    HEAD where the sha was asked is seen; an empty or missing option value is refused). Since row 693 the BUILD LOG is read too: the application grounds only if
     the probe's code writes no `sorry` and a committed log of that exact blob (logged-build.sh's header file= and file_sha256=)
     reads `saltbuild EXIT=0` and prints no sorryAx; otherwise it, and any chain reaching it, is GROUNDED-UNLOGGED, reported
     apart. A log written by another wrapper (no such header) is not read.
@@ -586,8 +588,16 @@ def selftest():
                             'theorem pw2 : True ∧\n' + '    True ∧\n' * 38 + '    True := by trivial\n'),           # 41-80
         'lx/VIRLX/G2.lean': 'section\n  variable (hv : 1 = 1)\n  include hv\ntheorem pv2 : True := trivial\nend\n',  # indented
     }
+    # row 796 (kent's NOTE 1 on #129, UNSAFE: the sha binding was read by no arm): the fixture is TWO commits. The first, c1,
+    # differs from HEAD in every figure the arms at --sha c1 read: a third lakefile (lx/old, deleted at HEAD) naming
+    # autoImplicit once, I.lean setting nothing false yet, and a library file (Old.lean, deleted at HEAD) applying foo once
+    # more. c1's census reads (3, 4, 0) where HEAD's reads (2, 3, 1); foo's lib m1 reads 3 at c1 and 2 at HEAD.
+    old_only = {'lx/old/lakefile.toml': 'name = "old"\n# autoImplicit named once here\n',
+                'lx/VIRLX/Old.lean': 'theorem oldfoo : True := foo rfl\n'}
+    c1_over = {'lx/VIRLX/I.lean': '-- not yet: set_option autoImplicit false\ntheorem pz : True := trivial\n'}
     os.makedirs(f'{d}/lx/logs')
-    for p, s in files.items():
+    os.makedirs(f'{d}/lx/old')
+    for p, s in {**files, **c1_over, **old_only}.items():
         with open(f'{d}/{p}', 'w', encoding='utf-8') as f:
             f.write(s)
     # row 693: build logs, in logged-build.sh's header form, for the probes that must ground (a clean log of the exact blob),
@@ -605,6 +615,14 @@ def selftest():
             f.write(f'logged-build: mode=audit project=lx root=x file={rel} file_sha256={h} imports=X\n'
                     f"'X.w' depends on axioms: {ax}\nsaltbuild EXIT=0\n")
     git(d, 'init', '-q'); git(d, 'add', '.')
+    git(d, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'c1')
+    c1 = git(d, 'rev-parse', 'HEAD').strip()
+    for p in c1_over:
+        with open(f'{d}/{p}', 'w', encoding='utf-8') as f:
+            f.write(files[p])
+    for p in old_only:
+        os.remove(f'{d}/{p}')
+    git(d, 'add', '-A')
     git(d, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'fixture')
     rows = [('LX', 'foo', 'lx/VIRLX/A.lean', 1, ['lx']), ('LX', 'zap', 'lx/VIRLX/A.lean', 2, ['lx']),
             ('LX', 'qux', 'lx/VIRLX/A.lean', 3, ['lx']), ('LX', 'rec', 'lx/VIRLX/A.lean', 13, ['lx']),
@@ -753,12 +771,51 @@ def selftest():
     finally:
         sys.stdout = old
     l55 = [ln for ln in out.getvalue().splitlines() if ln.startswith('AUTOIMPLICIT at HEAD:')]
+    # row 796 (kent's NOTE 3 on #129): a figure's needle has a left boundary, so `1 .lean files` is not read inside `11 …`
+    fig = lambda s, ln: re.search(r'(?<![0-9])' + re.escape(s), ln) is not None
     arms += [
         ('A54 with ONE line naming autoImplicit the line draws no conclusion (the boundary next to 0)',
          'holds in every file' not in l54 and 'no conclusion is drawn' in l54),
         ('A55 main() run on the fixture repo prints the census under its labels: 2 lakefiles, 3 lines, 1 .lean file',
-         rc55 == 0 and len(l55) == 1 and '2 lakefiles, 3 lines' in l55[0] and '1 .lean files' in l55[0]
+         rc55 == 0 and len(l55) == 1 and fig('2 lakefiles, 3 lines', l55[0]) and fig('1 .lean files', l55[0])
          and 'no conclusion is drawn' in l55[0]),
+    ]
+    # row 796 (kent's NOTE 1 on #129, UNSAFE): main() at --sha c1, the fixture's EARLIER commit, so a census or a table read at
+    # HEAD instead of the sha prints HEAD's figures (or crashes on a file HEAD lacks: a crash is this arm's FAIL, not the run's)
+    out56 = io.StringIO()
+    sys.stdout = out56
+    try:
+        rc56 = main(['--repo', d, '--sha', c1, '--list', f'{d}/lx-list.tsv'])
+    except Exception:
+        rc56 = None
+    finally:
+        sys.stdout = old
+    o56 = out56.getvalue().splitlines()
+    l56 = [ln for ln in o56 if ln.startswith(f'AUTOIMPLICIT at {c1}:')]
+    t57 = [ln.split('\t') for ln in o56 if ln.startswith('LX\tfoo\t')]
+    # row 796 (kent's NOTE 2 on #129): an empty or missing value is refused (rc 2, a message), never a silent default
+    err = io.StringIO()
+    olderr = sys.stderr
+    sys.stderr = err
+    rc58 = []
+    try:
+        for argv58 in (['--repo', '', '--list', f'{d}/lx-list.tsv'], ['--list', f'{d}/lx-list.tsv', '--sha']):
+            try:
+                rc58.append(main(argv58))
+            except Exception:   # a fallback to a checkout that is no repo (a mutant's temp dir) is this arm's FAIL
+                rc58.append(None)
+    finally:
+        sys.stderr = olderr
+    arms += [
+        ('A56 main() at --sha <the fixture\'s FIRST commit> prints THAT commit\'s census under its own sha: 3 lakefiles, '
+         '4 lines, 0 .lean files (HEAD reads 2, 3, 1)',
+         rc56 == 0 and len(l56) == 1 and fig('3 lakefiles, 4 lines', l56[0]) and fig('0 .lean files', l56[0])),
+        ('A57 main() at --sha <the first commit> reads the TABLE at that commit: its header names the sha and foo\'s lib m1 is '
+         '3 (HEAD reads 2: Old.lean applies foo only there)',
+         rc56 == 0 and sum(1 for ln in o56 if ln.startswith(f'headline_apps at {c1}:')) == 1
+         and len(t57) == 1 and t57[0][2] == '3'),
+        ('A58 `--repo \'\'` and a trailing `--sha` with no value are each refused: rc 2 and a message naming the option',
+         rc58 == [2, 2] and err.getvalue().count('needs a value') == 2),
     ]
     fails = 0
     for label, ok in arms:
@@ -849,6 +906,26 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
     # which the harness rightly refuses to count as red): it reads the repo of the working directory instead
     'norepo': ("    repo = repo or git(HERE, 'rev-parse', '--show-toplevel').strip()\n",
                "    repo = git(os.getcwd(), 'rev-parse', '--show-toplevel').strip()\n"),
+    # row 796 (kent's NOTE 1 on #129, UNSAFE: Pm35-Pm41, each a read at HEAD where the sha was asked), the report's own label,
+    # and NOTE 2's refusal; each must red A56, A57 or A58
+    'labelhead': ("    print(autoimplicit_line(sha, *autoimplicit_census(repo, sha)))\n",
+                  "    print(autoimplicit_line('HEAD', *autoimplicit_census(repo, sha)))\n"),
+    'censushead': ("    print(autoimplicit_line(sha, *autoimplicit_census(repo, sha)))\n",
+                   "    print(autoimplicit_line(sha, *autoimplicit_census(repo, 'HEAD')))\n"),
+    'lslakehead': ("    files = git(repo, 'ls-tree', '-r', '--name-only', sha).splitlines()\n",
+                   "    files = git(repo, 'ls-tree', '-r', '--name-only', 'HEAD').splitlines()\n"),
+    'lakereadhead': ("    lines = sum(1 for f in lake for ln in git(repo, 'show', f'{sha}:{f}').split('\\n') if 'autoImplicit' in ln)\n",
+                     "    lines = sum(1 for f in lake for ln in git(repo, 'show', f'HEAD:{f}').split('\\n') if 'autoImplicit' in ln)\n"),
+    'grephead': ("                        sha, '--', '*.lean'], capture_output=True)   # rc 1 is \"no match\": counted as 0, never "
+                 "raised\n",
+                 "                        'HEAD', '--', '*.lean'], capture_output=True)\n"),
+    'tablelshead': ("    files = [f for f in git(repo, 'ls-tree', '-r', '--name-only', sha).splitlines() if f.endswith('.lean')]\n",
+                    "    files = [f for f in git(repo, 'ls-tree', '-r', '--name-only', 'HEAD').splitlines() if f.endswith('.lean')]\n"),
+    'tableblobhead': ("            cache[f] = git(repo, 'show', f'{sha}:{f}')\n",
+                      "            cache[f] = git(repo, 'show', f'HEAD:{f}')\n"),
+    'reporthead': ("    report(sha, rows, res)\n", "    report('HEAD', rows, res)\n"),
+    'emptyrepo': ("            if not v:   # row 796 (kent's NOTE 2 on #129): `--repo ''` fell back silently, a trailing option raised\n",
+                  "            if v is None:\n"),
 }
 
 
@@ -865,7 +942,9 @@ def mutants():
         p = os.path.join(d, f'mut_{k}.py')
         with open(p, 'w', encoding='utf-8') as f:
             f.write(src.replace(old, new))
-        r = subprocess.run([sys.executable, '-I', p, '--selftest'], capture_output=True, text=True)
+        # row 796 (kent's NOTE 4 on #129): run from the tool's own checkout, so a mutant reading the cwd's repo (norepo) is
+        # judged by its arms, not by a crash of a cwd that is no repo
+        r = subprocess.run([sys.executable, '-I', p, '--selftest'], capture_output=True, text=True, cwd=HERE)
         fails = [ln.split()[1] for ln in r.stdout.splitlines() if ln.strip().startswith('FAIL')]
         ok = r.returncode == 1 and fails
         print(f"   {k}: selftest rc={r.returncode}, FAIL arms {fails} {'(RED, as required)' if ok else '(NOT red)'}")
@@ -882,12 +961,17 @@ def main(argv):
     sha, lst, repo = 'HEAD', os.path.join(HERE, 'HEADLINES-L1L5.tsv'), None
     it = iter(argv)
     for a in it:
+        if a in ('--sha', '--list', '--repo'):
+            v = next(it, None)
+            if not v:   # row 796 (kent's NOTE 2 on #129): `--repo ''` fell back silently, a trailing option raised
+                print(f'{a} needs a value', file=sys.stderr)
+                return 2
         if a == '--sha':
-            sha = next(it)
+            sha = v
         elif a == '--list':
-            lst = next(it)
+            lst = v
         elif a == '--repo':   # row 795: another checkout (the selftest runs main() on its fixture repo this way)
-            repo = next(it)
+            repo = v
         else:
             print(f'unknown argument {a}', file=sys.stderr)
             return 2
