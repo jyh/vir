@@ -42,3 +42,11 @@ row 744's X86WitSt (the plain strlcpy witness).
 ## What would show this file wrong
 a reading of bf-620 that does not hold in the build (the count, the run's return, the walk's fuel); a fifteenth hardened row or a
 missing one; a headline UNGROUNDED or OPEN; an axiom beyond the three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build (2026-12-05 16:47 PST, before the red is built)
+- **bf-621** (`Brownfield.S2B.X86WitSvj`): `saltbuild EXIT=0`, 54 s by the log's stamps (X86WitSvj 18 s), 0 errors in both orders,
+  0 `sorry`, no `Stack overflow`; `bytesStj_eq` on [propext]; `stubStj`, `okStj`, `strlcpy_x86j_closedStj`,
+  `strlcpy_x86j_mainStj` on [propext, Classical.choice, Quot.sound]. GREEN at the first build. Its two warnings (`def` of a
+  proposition, :91 and :106) are X86WitSt's own (:145, :160 in the logs that build it). The main side's `#check` reads
+  `∃ mm ws m', S3.R3 … (done ws, m') … ∧ VRel … (bits 64 (ofInt 64 1)) ws`.
+- **The red's site** stands as pinned (HS4 :32:20, printed by the tool from the red file); the red is byte-equal to the dry run.
