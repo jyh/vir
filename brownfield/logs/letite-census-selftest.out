@@ -1,0 +1,7 @@
+S-sel: PASS (got ['sel'])
+S-pj: PASS (got ['pj'])
+S-gc: PASS (got ['gc'])
+S-disp: PASS (got ['disp'])
+S-NONE: PASS (got ['NONE'])
+S-nested: PASS (got ['disp', 'sel'])
+selftest: 6 of 6
