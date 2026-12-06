@@ -293,7 +293,10 @@ def cap_var(prog, info):
 
 
 def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False, framecap=False,
-              poison_join=False, movechk_formed=False, heapcap=False):
+              poison_join=False, movechk_formed=False, heapcap=False, outtag=False):
+    # outtag (row 787, PRICE-CARES-WHOLE G5, B-narrow): a `store ptr` of null, or of a heap-cap base at offset 0, through a pointer
+    # PARAMETER writes an int TAG into that parameter's cell (0 null, 1 + the heap region's index in info['heapcap']), so an
+    # out-parameter (c-ares' `*bufp`) is in the term; any other pointer written through a parameter is refused. Off by default.
     # heapcap (row 786, PRICE-CARES-WHOLE route H, the frame route's twin): an ENTRY-block `malloc` result is a region whose cap the
     # CALLER provides, its state slot seeded with ARG_<name> (a Γ₀ variable under capvar), as framecap's array is. `free` of it (at
     # offset 0) emits nothing; a null test of it folds as C2's. TRUSTED, stated wherever a result is cited: the allocator returns a
@@ -310,14 +313,14 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
     # is a caller-provided region: no alloc, no free, its state slot seeded with the cap constant ARG_<array> (a Γ₀ variable under
     # capvar). Off by default: every other output is unchanged (tools/t_unchanged.py).
     prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap, poison_join, movechk_formed,
-                                   heapcap)
+                                   heapcap, outtag)
     if capvar:
         prog, info = cap_var(prog, info)
     return prog, info, table
 
 
 def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, framecap=False,
-               poison_join=False, movechk_formed=False, heapcap=False):
+               poison_join=False, movechk_formed=False, heapcap=False, outtag=False):
     # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
     # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
     movechk = movechk or movechk_join
@@ -459,6 +462,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                         raise Reject('malloc outside the entry block (heapcap): %s' % s_)
                     heaps.append([hm_.group(1), hm_.group(2)])
     heap_names = [h for h, _ in heaps]
+    outtag_regions = []   # row 787 (outtag): the pointer parameters a tag was written through, in program order
     regions = ptr_params + [a for a, _ in arrays] + heap_names
     # row 531 (PREDICTIONS-T-ADLER C1): a ptr slot that stores a gep of ITS OWN loaded pointer (`buf++`, `buf += 16`) is MOVING: it
     # still holds one region, and its OFFSET is a state component. Only that shape: any other non-base store is refused as before.
@@ -763,6 +767,22 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                     if pv[2] != ('int', 0):
                         raise Reject('free of an interior pointer of %s (C frees only what malloc returned): %s' % (pv[1], s))
                     return go(ins, i + 1, env, st, lab)
+        om = re.match(r'store ptr (\S+), ptr %([\w.]+)$', s) if outtag else None
+        if om and om.group(2) not in slots:   # row 787 (outtag): a pointer written THROUGH a pointer parameter, as a tag
+            pv = operand('%' + om.group(2), env)
+            if pv[0] == 'ptr' and pv[1] in ptr_params:
+                if om.group(1) == 'null':
+                    tag = 0
+                else:
+                    vv = operand(om.group(1), env)
+                    if not (vv[0] == 'ptr' and vv[1] in heap_names and vv[2] == ('int', 0)):
+                        raise Reject('out-tag: only null or a heap-cap base is written through a pointer parameter: %s' % s)
+                    tag = 1 + heap_names.index(vv[1])
+                elem_ok(pv[1], 'ptr', 'access width')   # the parameter's cells hold tags; any other width on it is refused
+                if pv[1] not in outtag_regions:
+                    outtag_regions.append(pv[1])
+                return ('letOp', 'store', [st['cap'][pv[1]], pv[2], ('int', tag)], 'st%d_%s' % (i, lab.replace('.', '_')),
+                        go(ins, i + 1, env, st, lab))
         cm = re.match(r'%([\w.]+) = icmp (eq|ne) ptr %([\w.]+), null$', s)
         if cm:   # row 531 C2: a region pointer is never null in T's model. T's ASSUMPTION; the triple's precondition carries it
             if operand('%' + cm.group(3), env)[0] != 'ptr':
@@ -1057,6 +1077,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         info['framecap'] = [a for a, _ in arrays]
     if heaps:   # row 786: [name, malloc's size token]; named only when present, so every other output is unchanged
         info['heapcap'] = heaps
+    if outtag_regions:   # row 787: named only when present
+        info['outtag'] = outtag_regions
     return prog, info, table
 
 
@@ -1273,7 +1295,7 @@ def main(argv):
         prog, info, table = translate(open(f).read(), poison='--poison' in argv, layer='--layer' in argv,
                                       nodefault='--no-default' in argv, movechk='--movechk' in argv,
                                       movechk_join='--movechk-join' in argv, capvar='--cap-var' in argv,
-                                      framecap='--frame-cap' in argv, heapcap='--heap-cap' in argv,
+                                      framecap='--frame-cap' in argv, heapcap='--heap-cap' in argv, outtag='--out-tag' in argv,
                                       poison_join='--poison-join' in argv,
                                       movechk_formed='--movechk-formed' in argv)
     except Reject as e:
@@ -1867,6 +1889,35 @@ def selftest():
             expect('interior pointer' in str(e), 'A27 hi, the reason: %s' % (e,))
     except Exception as e:
         expect(False, 'A27 raised %r' % (e,))
+    # A28 (row 787, PRICE-CARES-WHOLE G5, B-narrow): under outtag, a `store ptr` of null or of a heap-cap base (offset 0) through
+    # a pointer PARAMETER writes an int TAG into that parameter's cell (0 null, 1 + the heap region's index), so an out-parameter
+    # like c-ares' `*bufp` is in the term; any other pointer written through a parameter is refused. Plants: clang -O0 output of
+    # ot.c (`*bufp = NULL`; malloc; on n > 0 free and return 2; else `*bufp = buf`, return 0) and ob.c (`*bufp = p`, a parameter).
+    try:
+        ot28 = 'define i32 @ot(i32 noundef %n, ptr noundef %bufp) #0 {\nentry:\n  %retval = alloca i32, align 4\n  %n.addr = alloca i32, align 4\n  %bufp.addr = alloca ptr, align 8\n  %buf = alloca ptr, align 8\n  store i32 %n, ptr %n.addr, align 4\n  store ptr %bufp, ptr %bufp.addr, align 8\n  %0 = load ptr, ptr %bufp.addr, align 8\n  store ptr null, ptr %0, align 8\n  %call = call ptr @malloc(i64 noundef 4) #3\n  store ptr %call, ptr %buf, align 8\n  %1 = load ptr, ptr %buf, align 8\n  %tobool = icmp ne ptr %1, null\n  br i1 %tobool, label %if.end, label %if.then\n\nif.then:                                          ; preds = %entry\n  store i32 1, ptr %retval, align 4\n  br label %return\n\nif.end:                                           ; preds = %entry\n  %2 = load ptr, ptr %buf, align 8\n  %arrayidx = getelementptr inbounds i8, ptr %2, i64 0\n  store i8 9, ptr %arrayidx, align 1\n  %3 = load i32, ptr %n.addr, align 4\n  %cmp = icmp sgt i32 %3, 0\n  br i1 %cmp, label %if.then1, label %if.end2\n\nif.then1:                                         ; preds = %if.end\n  %4 = load ptr, ptr %buf, align 8\n  call void @free(ptr noundef %4)\n  store i32 2, ptr %retval, align 4\n  br label %return\n\nif.end2:                                          ; preds = %if.end\n  %5 = load ptr, ptr %buf, align 8\n  %6 = load ptr, ptr %bufp.addr, align 8\n  store ptr %5, ptr %6, align 8\n  store i32 0, ptr %retval, align 4\n  br label %return\n\nreturn:                                           ; preds = %if.end2, %if.then1, %if.then\n  %7 = load i32, ptr %retval, align 4\n  ret i32 %7\n}\n'
+        ob28 = 'define i32 @ob(ptr noundef %bufp, ptr noundef %p) #0 {\nentry:\n  %bufp.addr = alloca ptr, align 8\n  %p.addr = alloca ptr, align 8\n  store ptr %bufp, ptr %bufp.addr, align 8\n  store ptr %p, ptr %p.addr, align 8\n  %0 = load ptr, ptr %p.addr, align 8\n  %1 = load ptr, ptr %bufp.addr, align 8\n  store ptr %0, ptr %1, align 8\n  ret i32 0\n}\n'
+        try:
+            translate(ot28, heapcap=True)
+            expect(False, 'A28 without outtag, ot must be rejected at *bufp = NULL')
+        except Reject as e:
+            expect('null' in str(e), 'A28 without outtag, the old reason: %s' % (e,))
+        for kw28 in ({}, {'layer': True, 'capvar': True}, {'layer': True, 'nodefault': True, 'capvar': True}):
+            pt28, it28, _ = translate(ot28, heapcap=True, outtag=True, **kw28)
+            expect(it28.get('outtag') == ['bufp'], 'A28 %r outtag info: %r' % (kw28, it28.get('outtag')))
+            for n_, want_ret, want_tag in ((0, 0, 1), (5, 2, 0)):
+                r28 = interp(pt28, {'n': n_, 'bufp': ('cap', 200), 'call': ('cap', 100)},
+                             {'H': {200: 77, 100: 171, 101: 171, 102: 171, 103: 171}, 'R': {200: 1, 100: 4}})
+                v28 = r28[1][-1] if r28[0] == 'done' and isinstance(r28[1], tuple) else None
+                tag28 = r28[3]['H'].get(200) if r28[0] == 'done' else None
+                expect(v28 == want_ret and tag28 == want_tag,
+                       'A28 %r n=%d returns %d with *bufp tag %d: %r tag %r' % (kw28, n_, want_ret, want_tag, r28[:2], tag28))
+        try:
+            translate(ob28, heapcap=True, outtag=True)
+            expect(False, 'A28 ob (a parameter written through *bufp) must be rejected')
+        except Reject as e:
+            expect('out-tag' in str(e), 'A28 ob, the reason: %s' % (e,))
+    except Exception as e:
+        expect(False, 'A28 raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
