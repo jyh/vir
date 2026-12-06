@@ -1,0 +1,46 @@
+# PRICE-CARES-WHOLE-X86-WITNESS-REST — STATUS-vir row 806: the rest of a CLOSED witness for the whole's x86 statements (no Lean)
+
+Written 2026-12-06 by the 192nd vir head on local branch `brownfield-layer`, after row 805 (RESULTS-BYTES-BOUND). Nothing here is
+a prediction.
+
+## Where the witness stands
+Row 805 closed four of the five x86 CODE facts of `cares_whole_x86j_value` / `_out` at one instance (`eTyWj 1 1 4660 1 1280`,
+ilen15, base0). They are `hbytes`, `hcanon`, and `hNm`/`hNt` under a layout with `bufN ≥ 59`. They re-decide in seconds at
+any instance. What a closed witness still needs, read against the template X86WitEj (row 739: a closed witness of a
+two-region c-ares statement, about 300 lines from its store to its driver call):
+| part | what | template |
+|---|---|---|
+| (b) store | a concrete store with FOUR regions (name, call, bufp, buflenp), its WF, Placed, CellsInR and pairwise disjointness, and the region facts the statement names | X86WitEj's σZ ⊎ σQ (two regions), `RW_inv`, `wfW`, `plW`, `clW` |
+| (b) layout | `Ly` with `Ly.Ok`; live cells = the four regions' scaled words; `bufN ≥ 59`; `hstub` (the stub's return point) and `retc` | X86WitEj's `layW`, `layW_ok`, `liveW_eq`, `retcW`; X86WitAdj's `stubAdj` |
+| (b) machine | memory and CPU with the four regions' words and NINE argument words (five ints, four caps); `DriverCall`; `hlive` | X86WitEj's `memW`, `cpuW`, `driverCall_w`, `hliveW` |
+| (c) source run | the finishing run `run₂ N` and its `Steps₂`, the answer's `Atom.eval` | X86WitAdj's `rAdj_eq` (an elaborator `rfl` at 4M heartbeats), `stepsAdj`, `evAdj` |
+| (a) the walk | `okRun … = true` for the main side | X86WitAdj's `okAdj` (fuel 2000, `decide +kernel`) |
+
+**No allocation.** T's term has no `alloc` or `free` op (PRICE-CARES-WHOLE-X86's population census). The query buffer is a
+capability supplied at entry (the `heapcap` flag), so (b) is a fourth region, not allocation semantics.
+
+## The price
+- **(b) 3–5 logs.**
+  - Generate the four-region store, layout and machine from X86WitEj by a generator, as tools/mk_cares_versions_wit_j.py
+    generated its own.
+  - Disjointness grows by pairs: six where X86WitEj has one, and `layW_ok`'s env/stack/buf/cb-versus-live facts grow with the
+    region count.
+  - A red first for the layout, as the template's.
+- **(a) 1–3 logs.** The walk's word-step count at the instance is UNMEASURED. ONE interpreter probe counts it (`stepW` from the
+  initial state, no kernel) before any pin. Then `decide +kernel` at that fuel, under tools/footprint_guard.sh.
+- **(c) 2–6 logs, the RISK.**
+  - X86WitAdj finishes its source run by an elaborator `rfl`. On the whole's 323 KB term, an elaborator `rfl` hung for
+    14 min (bf-790).
+  - The run's length at the instance is UNMEASURED. The same interpreter probe counts it.
+  - The kernel route (a Boolean check of the run's end, decided by `decide +kernel`) needs the configuration's equality to be
+    decidable. That is unread.
+- **Total 6–14 logs.**
+- Choosing the instance: `max_udp_size = 0` skips the OPT path (its memset and record), so the run is shorter. Row 805's
+  code facts re-decide at the new instance in seconds.
+
+## Recommendation (the seat's, an internal order)
+1. ONE interpreter probe first: the source run's step count and the word machine's step count at a small instance. Use bf-768's
+   sizing-context lesson: no address field is forced in the interpreter.
+2. Then (b) by a generator, its layout red first.
+3. Then (c), and (a) last. Every kernel step runs under the footprint guard (fixed form, first use).
+4. Stop at a measured wall and post it, as row 805 did. The whole's x86 statements stay UNGROUNDED until all five parts close.
