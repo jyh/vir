@@ -19,7 +19,7 @@ object-SUDO/sudoers.c.SUDO_1_9_5p1 → 5p2).
    `cares_fixed_x86_value`, `cares_size_x86_value` (x86); hardened `cares_fixed_cvj_safe`, `cares_fixed_cvj_value`,
    `cares_size_cvj_value`, `cares_fixed_x86j_value`, `cares_size_x86j_value`.
 5. **Nothing changes off the bug:** `cares_item5`, `cares_versions` (L2); `cares_versions_x86` and hardened `cares_versions_x86j`
-   (x86). The hardened L2 twin is not built (STATUS-vir row 756).
+   (x86); hardened at L2 `cares_item5_j`, `cares_versions_j` (Item5J.lean, row 756, RESULTS-HARDENED-IJ-1).
 
 ## sudo CVE-2021-3156 (`unescape` in `set_cmnd`, 1.9.5p1 → 1.9.5p2; the packed-arguments form)
 1. **The diff:** packets/sudo-CVE-2021-3156.diff (56 lines, 4 hunks). The verified fix is the LAST hunk (@@ -969,10 +970,22):
@@ -32,8 +32,8 @@ object-SUDO/sudoers.c.SUDO_1_9_5p1 → 5p2).
 4. **The patched code is safe and computes its value:** `unesc_packed_safe`, `unesc_packed_value` (L2); `unesc_x86`,
    `unesc_x86_vT` (x86); hardened `unesc_packed_cvj_safe`, `unesc_packed_cvj_value`, `unesc_x86j`, `unesc_x86j_vT`.
 5. **Nothing changes off the bug:** `unesc_item5` (L2; `p1_value_needs_domain` shows it false without the no-bug clause);
-   `unesc_item5_x86` and hardened `unesc_item5_x86j` (x86: return values only, Item5X86Up.lean:5–7). The hardened L2 twin, the only
-   part-5 statement about the bytes written, is not built (row 756).
+   `unesc_item5_x86` and hardened `unesc_item5_x86j` (x86: return values only, Item5X86Up.lean:5–7); hardened at L2
+   `unesc_item5_j` (Item5J.lean, row 756, RESULTS-HARDENED-IJ-1), the hardened part-5 statement about the bytes written.
 
 ## Not done here (row 757's second half)
 The mapping from each diff hunk to the translated term's debug locations is in prose (the extraction notes above), not made by

@@ -49,3 +49,8 @@ file touches a hardened term). Paths are under brownfield/ and Brownfield/.
 
 ## ADDENDUM 1 (2026-12-05, after row 755)
 Gap 1 is closed: `p1_refuted_j`, `p1_refuted_V1j`, `p1_refuted_V2j` (RefuteJ, over the `--poison-join` terms) hold, so part 3 exists hardened for both pairs (RESULTS-HARDENED-RJ-1). The tables above describe the tree at 7c8b008 and stand as written.
+
+## ADDENDUM 2 (2026-12-05, after row 756)
+Gap 2 is closed: `cares_item5_j`, `cares_versions_j`, `unesc_item5_j` (Item5J.lean, over the hardened cap-var instances, each
+its plain twin plus `hbyte`) hold, so part 5 exists hardened at L2 for both pairs, for sudo the statement about the bytes
+written (RESULTS-HARDENED-IJ-1). Gaps 3–4: packets/PACKETS.md (row 757's first half); the hunk-to-debug-location tool remains.

@@ -25,4 +25,4 @@ neither bug. The fix packet's part 3 now exists hardened for both pairs (FIX-PAC
 - The red shows the probe's location is load-bearing in the run (`decide` sees index 2, not 3); it does not test the fuel,
   which the refutation also uses (a fuel mutant would red the refutation's application as well: two errors).
 - FIX-PACKET-AUDIT's gap 1 is closed; gaps 2 (hardened L2 item 5) and 3–4 (the c-ares sentence, generated diffs) remain
-  (rows 756, 757).
+  (rows 756, 757). [Later: gap 2 closed by row 756, RESULTS-HARDENED-IJ-1; FIX-PACKET-AUDIT ADDENDUM 2.]
