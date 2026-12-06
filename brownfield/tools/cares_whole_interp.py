@@ -2,7 +2,8 @@
 """cares_whole_interp.py — STATUS-vir row 788's acceptance: T's TERM for the whole of c-ares ares_create_query 1.12.0 (the W twin,
 --heap-cap --out-tag --gep-chain, layer modes) computes what the C computes, case by case. No Lean.
 usage: python3 -I tools/cares_whole_interp.py OUTDIR [--hardened]   (from brownfield/; OUTDIR must not exist: the native binary
-       goes there; --hardened runs ONE mode instead, layer + no-default + PREDICTIONS-HARDENED-KJ-0's --movechk --poison-join)
+       goes there; --hardened runs ONE mode instead, layer + no-default + PREDICTIONS-HARDENED-KJ-0's --movechk --poison-join;
+       --bound runs ONLY the six boundary names of cares_whole_spec.py, around the 255-byte check, in all three modes)
 
 The native side is the VERBATIM function (cares_create_query_whole.c, which cares_w_check.py ties to the W twin on every case),
 built with a driver that prints, per case, the return code, *buflenp and the buffer's bytes. The term side is T's interp on the
@@ -123,18 +124,22 @@ def main(argv):
     sys.path.insert(0, HERE)
     T = load('llvm2s1', 'llvm2s1.py')
     cn = load('cares_native', 'cares_native.py')
-    pop = cn.names()
+    bound = '--bound' in argv[2:]
+    # --bound (row 791): ONLY cares_whole_spec.bound_names(), the six names around the 255-byte check (:234) that cares_native's
+    # population never reaches, in all three modes
+    pop = load('cares_whole_spec', 'cares_whole_spec.py').bound_names() if bound else cn.names()
     nat = native(out, pop)
     text = open(os.path.join(OBJ, 'cares_create_query_w.O0.ll'), encoding='utf-8').read()
     hard = '--hardened' in argv[2:]
-    modes = HARDENED if hard else MODES
+    modes = MODES + HARDENED if bound else HARDENED if hard else MODES
     res = compare(T, text, pop, nat, 'term', modes)
     anchor = 'store i8 0, ptr %arrayidx'
     first = text.find(anchor)
     mut = text[:first] + 'store i8 1, ptr %arrayidx' + text[first + len(anchor):] if first >= 0 else None
     mres = compare(T, mut, pop, nat, 'mutant', modes) if mut else None
     ok = (all(b == 0 for _, b, _ in res.values()) and mres is not None and all(b > 0 for _, b, _ in mres.values()))
-    where, where_m = ('both layer modes', 'both') if not hard else (('mode ' + modes[0][0],) * 2)
+    where, where_m = (('modes ' + ', '.join(m for m, _ in modes),) * 2 if bound else ('both layer modes', 'both') if not hard
+                      else ('mode ' + modes[0][0],) * 2)
     print(f'VERDICT: names={len(pop)}; the term agrees with the C on every case in {where}: '
           f'{all(b == 0 for _, b, _ in res.values())}; the mutant (first `store i8 0` -> 1) disagrees in {where_m}: '
           f'{mres is not None and all(b > 0 for _, b, _ in mres.values())} -> {"HOLDS" if ok else "FAILS"}')

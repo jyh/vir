@@ -1,0 +1,6 @@
+SPEC vs the native C: cases=21908 disagreements=0
+mutant M1: cases exercising its shape 7034; disagreements 7034 -> RED
+mutant M2: cases exercising its shape 7034; disagreements 7034 -> RED
+mutant M3: cases exercising its shape 8; disagreements 8 -> RED
+VERDICT: names=5477; the spec agrees with the C on every case: True; every mutant with a case reds: True -> HOLDS
+LEAN: 12 examples from 6 names (each a population case, its right side the native output); NOT IN THE POPULATION: [[97, 46, 98]]
