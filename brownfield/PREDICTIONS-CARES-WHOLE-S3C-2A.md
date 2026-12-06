@@ -33,3 +33,18 @@ The stepper leaves a chain of `Function.update`s over the memset's `put` heap. T
 | WS3C2A-3 | bf-727, `PRIO=P2 ./logged-build.sh bf-727 Brownfield.GreenCaresWholeJS3c2aRed`, ends with `saltbuild EXIT≠0`:<br>• `hdrW_rd`: exactly 4 errors, one at each leaf's `exact` line (:33, :36, :45, :48), each the closed byte against the inverted claim;<br>• `hdrW_qid`: at least 4 errors, every one at a leaf's `exact` line (:67, :70, :79, :82);<br>• no error on any other line. |
 | WS3C2A-4 | 2 object logs: green at the first build. Priced 2–6, since this is the first exact-heap block. |
 | WS3C2A-5 | `git diff --name-only --diff-filter=MDR <pin>^..<last object commit>` lists exactly `brownfield/tools/mk_cares_whole_s1.py`. |
+
+## ADDENDUM 1 (after bf-738's green, BEFORE any build of the red file)
+- WS3C2A-2 failed as pinned. bf-726 to bf-737 were red, and the fixes, all in the generator, were:
+  - `import Brownfield.S2B.StepS` (bf-726);
+  - a byte bound for a stored byte read back (`byte8_le`/`byte8_le8`, `WPair.lo`/`WPair.hi`/`Width.n` in the discharge, and
+    `exact byte8_le8 _` after it, because the cast does not match syntactically);
+  - H15 now names b0 and b1 by equations, discharged by `qid_hi _` and `qid_lo _` under `exact`. The stepped term's implicit
+    source width is not syntactically the lemma's 16, so `simp only [qid_hi, qid_lo]` made no progress (bf-737).
+  - Probes bf-730, bf-731 (probe 6), bf-733 (probe 7), bf-735 (probe 8) and bf-736 (probe 9) located each stop.
+- bf-738 is green.
+- The red file's leaf lines moved with the template. **WS3C2A-3' (replaces WS3C2A-3):** bf-739,
+  `PRIO=P2 ./logged-build.sh bf-739 Brownfield.GreenCaresWholeJS3c2aRed`, ends with `saltbuild EXIT≠0`:
+  - `hdrW_rd`: exactly 4 errors, one at each leaf's `exact` line (:32, :34, :42, :44);
+  - `hdrW_qid`: at least 4 errors, every one on a leaf's `exact` line (:62, :64, :72, :74);
+  - no error on any other line.

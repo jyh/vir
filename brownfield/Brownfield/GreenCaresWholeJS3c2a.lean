@@ -4,6 +4,7 @@
   `put` (vfoldP), so the continuation at block 15 holds the 12 header bytes by name.
 -/
 import Brownfield.GreenCaresWholeJS3c1
+import Brownfield.S2B.StepS   -- bf-726: vrunVWS lives here
 
 namespace Brownfield.WJ
 open VIRC VIRL1 VIRL2
@@ -74,9 +75,26 @@ macro "vfoldP" : tactic => `(tactic| simp (disch := first | omega | simp) only [
   Brownfield.WJ.put_set_jI, Brownfield.WJ.put_get_j, Int.toNat_natCast, List.set_cons_zero, List.set_cons_succ,
   List.getD_cons_zero, List.getD_cons_succ, Int.reduceAdd, Int.reduceToNat])
 
+/-- A stored byte is at most 255 (bf-728: block 11 reads back the byte block 10 stored, a `setWidth 8 … .toNat`, and the
+  poison join's discharge could not bound it). -/
+theorem byte8_le (y : BitVec WPair.p8_32.lo.n) : ((y.toNat : Nat) : Int) ≤ 255 := by
+  have h : y.toNat < 256 := y.isLt
+  omega
+
+/-- The same at the literal width 8: the discharge's simp unfolds `WPair.p8_32.lo.n` first (probe 7, bf-733). -/
+theorem byte8_le8 (y : BitVec 8) : ((y.toNat : Nat) : Int) ≤ 255 := by
+  have h : y.toNat < 256 := y.isLt
+  omega
+
+syntax "vstepVWSP " ident : tactic
+macro_rules
+  | `(tactic| vstepVWSP $h) => `(tactic| first
+      | vstepVWS $h
+      | (refine Brownfield.SJ.letIteT_rule rfl ?_ ?_; (simp [S₂, Const.toBool, Const.ofL1, WPair.lo, WPair.hi, Width.n] <;> first | vomega | exact Brownfield.WJ.byte8_le8 _)))
+
 syntax "vrunVWSP " ident : tactic
 macro_rules
-  | `(tactic| vrunVWSP $h) => `(tactic| (vrunVWS $h; repeat (vfoldP; vrunVWS $h)))
+  | `(tactic| vrunVWSP $h) => `(tactic| ((try vnorm $h); repeat (any_goals (first | (vstepVWSP $h; try vnorm $h) | vfoldP))))
 
 section
 variable (name call bufp buflenp : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) (hC hB hL : Int → Int)
@@ -84,9 +102,9 @@ variable (name call bufp buflenp : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : A
 /-- The HEADER (blocks 10–14) from 12 zero bytes at q = 0: the QID (big-endian), the RD bit, QDCOUNT 1 and ARCOUNT 1 iff
   max_udp_size ≠ 0, each block's stores folded back into `put`; in CPS, the two value bytes named by their spec. -/
 theorem hdrW (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16) (s_rd : BitVec 32) (s_max_udp_size : BitVec 32) (s_retval : BitVec 32) (s_dnsclass_addr : BitVec 32) (s_type_addr : BitVec 32) (s_id_addr : BitVec 16) (s_rd_addr : BitVec 32) (s_max_udp_size_addr : BitVec 32) (s_len : BitVec 64) (s_buflen : BitVec 64) (s_w6 : BitVec 64) (s_w6137 : BitVec 64) (s_name_addr : Int) (s_p : Int) (s_48 : Bool) (s_65 : Bool) (g gB gL : Int → Int) (hroom : 12 ≤ (Lc : Int))
-    (H15 : ∀ b2 b11 : Nat, b2 = (if s_rd_addr = 0#32 then 0 else 1) → b11 = (if s_max_udp_size_addr = 0#32 then 0 else 1) →
+    (H15 : ∀ b0 b1 b2 b11 : Nat, b0 = s_id_addr.toNat / 256 % 256 → b1 = s_id_addr.toNat % 256 → b2 = (if s_rd_addr = 0#32 then 0 else 1) → b11 = (if s_max_udp_size_addr = 0#32 then 0 else 1) →
       TWV name call bufp buflenp Ln Lc fn v0 hC hB hL 15 s_dnsclass s_type s_id s_rd s_max_udp_size s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr s_len s_buflen s_w6 s_w6137 0 s_name_addr s_p s_48 s_65
-        (put call [s_id_addr.toNat / 256 % 256, s_id_addr.toNat % 256, b2, 0, 0, 1, 0, 0, 0, 0, 0, b11] g) gB gL) :
+        (put call [b0, b1, b2, 0, 0, 1, 0, 0, 0, 0, 0, b11] g) gB gL) :
     TWV name call bufp buflenp Ln Lc fn v0 hC hB hL 10 s_dnsclass s_type s_id s_rd s_max_udp_size s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr s_len s_buflen s_w6 s_w6137 0 s_name_addr s_p s_48 s_65 (put call [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] g) gB gL := by
   unfold TWV; refine goWj 10 rfl rfl rfl ?_; vrunVWSP FatWj_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
@@ -97,11 +115,9 @@ theorem hdrW (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16) (s
     refine ite_cases rfl rfl (fun hc2 => ?_) (fun hc2 => ?_)
     · have hu : ¬ s_max_udp_size_addr = 0#32 := not_dec_true hc2
       refine goWj 14 rfl rfl rfl ?_; vrunVWSP FatWj_subst
-      simp only [qid_hi, qid_lo]
-      exact jWj (H15 _ _ (by rw [if_neg hrd]; try decide) (by rw [if_neg hu]; try decide)) rfl rfl
+      exact jWj (H15 _ _ _ _ (qid_hi _) (qid_lo _) (by rw [if_neg hrd]; try decide) (by rw [if_neg hu]; try decide)) rfl rfl
     · have hu : s_max_udp_size_addr = 0#32 := dec_false hc2
-      simp only [qid_hi, qid_lo]
-      exact jWj (H15 _ _ (by rw [if_neg hrd]; try decide) (by rw [if_pos hu])) rfl rfl
+      exact jWj (H15 _ _ _ _ (qid_hi _) (qid_lo _) (by rw [if_neg hrd]; try decide) (by rw [if_pos hu])) rfl rfl
   · -- rd = 0: block 12 leaves it clear
     have hrd : s_rd_addr = 0#32 := dec_false hc
     refine goWj 12 rfl rfl rfl ?_; vrunVWSP FatWj_subst
@@ -109,11 +125,9 @@ theorem hdrW (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16) (s
     refine ite_cases rfl rfl (fun hc2 => ?_) (fun hc2 => ?_)
     · have hu : ¬ s_max_udp_size_addr = 0#32 := not_dec_true hc2
       refine goWj 14 rfl rfl rfl ?_; vrunVWSP FatWj_subst
-      simp only [qid_hi, qid_lo]
-      exact jWj (H15 _ _ (by rw [if_pos hrd]; try decide) (by rw [if_neg hu]; try decide)) rfl rfl
+      exact jWj (H15 _ _ _ _ (qid_hi _) (qid_lo _) (by rw [if_pos hrd]; try decide) (by rw [if_neg hu]; try decide)) rfl rfl
     · have hu : s_max_udp_size_addr = 0#32 := dec_false hc2
-      simp only [qid_hi, qid_lo]
-      exact jWj (H15 _ _ (by rw [if_pos hrd]; try decide) (by rw [if_pos hu])) rfl rfl
+      exact jWj (H15 _ _ _ _ (qid_hi _) (qid_lo _) (by rw [if_pos hrd]; try decide) (by rw [if_pos hu])) rfl rfl
 
 end
 
@@ -124,4 +138,6 @@ end Brownfield.WJ
 #print axioms Brownfield.WJ.put_get_j
 #print axioms Brownfield.WJ.qid_lo
 #print axioms Brownfield.WJ.qid_hi
+#print axioms Brownfield.WJ.byte8_le
+#print axioms Brownfield.WJ.byte8_le8
 #print axioms Brownfield.WJ.hdrW
