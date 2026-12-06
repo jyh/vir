@@ -1,9 +1,15 @@
-# the hardened brownfield x86 theorems (rows 734, 735, 738 and 739): every column-0 theorem whose name contains x86j under brownfield/Brownfield at c92263a (tools/mk_headlines_x86j.py)
+# the hardened brownfield x86 theorems (rows 734, 735, 738 and 739): every column-0 theorem whose name contains x86j under brownfield/Brownfield at 67aa49c (tools/mk_headlines_x86j.py)
 layer	name	decl	search	source
-brownfield	cares_count_x86j_value	brownfield/Brownfield/S2B/X86Kj.lean:50	brownfield	git grep at c92263a
-brownfield	cares_fixed_x86j_value	brownfield/Brownfield/S2B/X86Fj.lean:53	brownfield	git grep at c92263a
-brownfield	cares_p1_x86j_value	brownfield/Brownfield/S2B/X86Ej.lean:53	brownfield	git grep at c92263a
-brownfield	cares_p1_x86j_value_tight	brownfield/Brownfield/S2B/X86TightEj.lean:52	brownfield	git grep at c92263a
-brownfield	cares_size_x86j_value	brownfield/Brownfield/S2B/X86Zj.lean:49	brownfield	git grep at c92263a
-brownfield	cares_versions_x86j	brownfield/Brownfield/S2B/Item5X86Ej.lean:30	brownfield	git grep at c92263a
-brownfield	sumcopy_x86j	brownfield/Brownfield/S2B/X86Sfj.lean:45	brownfield	git grep at c92263a
+brownfield	cares_count_x86j_value	brownfield/Brownfield/S2B/X86Kj.lean:50	brownfield	git grep at 67aa49c
+brownfield	cares_fixed_x86j_value	brownfield/Brownfield/S2B/X86Fj.lean:53	brownfield	git grep at 67aa49c
+brownfield	cares_p1_x86j_value	brownfield/Brownfield/S2B/X86Ej.lean:53	brownfield	git grep at 67aa49c
+brownfield	cares_p1_x86j_value_tight	brownfield/Brownfield/S2B/X86TightEj.lean:52	brownfield	git grep at 67aa49c
+brownfield	cares_size_x86j_value	brownfield/Brownfield/S2B/X86Zj.lean:49	brownfield	git grep at 67aa49c
+brownfield	cares_versions_x86j	brownfield/Brownfield/S2B/Item5X86Ej.lean:30	brownfield	git grep at 67aa49c
+brownfield	sumcopy_x86j	brownfield/Brownfield/S2B/X86Sfj.lean:45	brownfield	git grep at 67aa49c
+brownfield	unesc_item5_x86j	brownfield/Brownfield/S2B/Item5X86Upj.lean:53	brownfield	git grep at 67aa49c
+brownfield	unesc_m2_x86j	brownfield/Brownfield/S2B/X86Mj.lean:47	brownfield	git grep at 67aa49c
+brownfield	unesc_m2_x86j_value	brownfield/Brownfield/S2B/X86MjV.lean:50	brownfield	git grep at 67aa49c
+brownfield	unesc_p1_x86j_value	brownfield/Brownfield/S2B/X86Upj.lean:52	brownfield	git grep at 67aa49c
+brownfield	unesc_x86j	brownfield/Brownfield/S2B/X86Uj.lean:47	brownfield	git grep at 67aa49c
+brownfield	unesc_x86j_vT	brownfield/Brownfield/S2B/Item5X86Upj.lean:20	brownfield	git grep at 67aa49c
