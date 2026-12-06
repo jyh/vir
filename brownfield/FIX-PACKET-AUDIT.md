@@ -54,3 +54,8 @@ Gap 1 is closed: `p1_refuted_j`, `p1_refuted_V1j`, `p1_refuted_V2j` (RefuteJ, ov
 Gap 2 is closed: `cares_item5_j`, `cares_versions_j`, `unesc_item5_j` (Item5J.lean, over the hardened cap-var instances, each
 its plain twin plus `hbyte`) hold, so part 5 exists hardened at L2 for both pairs, for sudo the statement about the bytes
 written (RESULTS-HARDENED-IJ-1). Gaps 3–4: packets/PACKETS.md (row 757's first half); the hunk-to-debug-location tool remains.
+
+## ADDENDUM 3 (2026-12-05, after row 757's second half)
+Gap 4 is closed: tools/hunk_locs.py maps every hunk line to T's blocks through the extraction files and the .ll debug locations
+(packets/HUNK-LOCS.md). It found the c-ares diff has FOUR hunks, not the one PACKETS.md first said (corrected there); the three
+it added are writer exits the extraction drops.
