@@ -1,0 +1,9 @@
+Γ₀ (index 0 first, read from the header): ['call', 'buflenp', 'bufp', 'name']
+entry parameters: ['dnsclass', 'type', 'id', 'rd', 'max_udp_size']  conversions (width, param): [('32', 'dnsclass'), ('32', 'type'), ('16', 'id'), ('32', 'rd'), ('32', 'max_udp_size')]
+sW binder types agree with the conversions: 5 of 5
+precondition (TWV's): (RegionAt name Ln fn ∗ RegionAt call Lc gC ∗ RegionAt bufp 1 gB ∗ RegionAt buflenp 1 gL)
+queryW: statement lines 125-134 of Brownfield/GreenCaresWholeJS4c2.lean (hypotheses 126-128, TWV at 129); 20 s_ binders
+replacements per parameter (hypotheses + post values): {'dnsclass': 4, 'type': 4, 'id': 4, 'rd': 4, 'max_udp_size': 5}
+witnesses: instance (dnsclass, type, id, rd) = ('1', '1', '4660', '1') ; max_udp_size, Ln, Lc = [('0', '2', '19'), ('1280', '2', '30')]
+Brownfield/GreenCaresWholeJTop.lean: 73 lines; the exact line(s): [49]
+attempts/GreenCaresWholeJTopRed.lean: 32 lines; the exact line(s): [30]
