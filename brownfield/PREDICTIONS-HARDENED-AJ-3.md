@@ -45,3 +45,11 @@ probes, bf-632 and bf-633, are attempts/ files built before this pin and committ
 a literal of X86WitAd that does not hold for the hardened term (a return after 1000 steps, a walk past 2000, a need over 64); an
 `example` that does not elaborate with `hbyteZ`; an axiom beyond the three; this file edited after the objects exist, except the
 addendum.
+
+## ADDENDUM 1 — the first build (2026-12-05, after bf-634, before the red is built)
+- **bf-634** (`saltbuild EXIT=0`, P2, target `Brownfield.S2B.X86WitAdj`): 0 errors in both orders, 0 `sorry`; X86WitAdj built
+  (46 s); its 2 warnings are the plain file's own two (`def … is a proposition` on the closed application and the main side, as
+  X86WitAd's at :101 and :116); `bytesAdj_eq` on [propext]; `stubAdj`, `okAdj`, `adler_x86j_closedAdj`, `adler_x86j_mainAdj` on
+  [propext, Classical.choice, Quot.sound]. GREEN at the first build; both files are the dry run byte for byte (`cmp`).
+- The red's site was pinned in HD3 itself (:35:20, by the generator from the red file's text); it is unchanged. No prediction
+  moves.
