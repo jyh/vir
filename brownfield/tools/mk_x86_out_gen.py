@@ -17,11 +17,20 @@ import sys
 
 bf, srcname, thm, new, desc, out_m, out_r = sys.argv[1:8]
 src = open(os.path.join(bf, 'Brownfield', 'S2B', srcname + '.lean'), encoding='utf-8').read()
-a = src.index('/-- **%s.**' % thm)
-b = src.index('\nend Brownfield.S2BX', a)
+t0 = src.index('theorem %s ' % thm)
+a = src.rfind('/--', 0, t0)   # the docstring immediately before the theorem
+assert src.count('theorem %s ' % thm) == 1 and '-/' in src[a:t0] and src[a:t0].count('/--') == 1
+end_ns = src.find('\nend Brownfield.S2BX', t0)
+end_sec = src.find('\nend\n', t0)   # X86GenCSj: each twin closes its own `section`
+b = min(x for x in (end_ns, end_sec) if x >= 0)
 body = src[a:b + 1]
 ns = src.index('namespace Brownfield.S2BX')
-opens = src[ns:src.index('\n/--', ns) + 1]
+sec = src.rfind('\nsection\n', 0, a)
+if sec < ns:   # no section: the namespace's opens, as rows 803-804's first programs had them (unchanged output)
+    opens = src[ns:src.index('\n/--', ns) + 1]
+else:          # inside a `section` (X86GenCSj's _of_gen twins): the namespace line and THAT section's open lines only
+    opens = 'namespace Brownfield.S2BX\n' + ''.join(l + '\n' for l in src[sec:a].split('\n') if l.startswith('open '))
+    print('  section-local opens: %s' % [l for l in opens.split('\n')[1:] if l])
 
 
 def edit(t, old, new_):
@@ -30,7 +39,7 @@ def edit(t, old, new_):
     return t.replace(old, new_)
 
 
-m = re.search(r"  rw \[\((\w+_value_typed [^()]*)\)\.1\] at h\n  exact ⟨mm, h⟩\n", body)
+m = re.search(r"  rw \[\((\w+_value_typed [^\n]*)\)\.1\] at h\n  exact ⟨mm, h⟩\n", body)
 assert m and body.count(m.group(0)) == 1, 'the value rewrite was not found exactly once'
 call = m.group(1)
 tname = call.split()[0]
@@ -68,9 +77,14 @@ print('  Transfer theorem %s in %s: output region %s of %s cells, contents (%s);
 dl = [l for l in body.split('\n') if l.endswith('ws) ∨')]
 assert len(dl) == 1, ('done-branch lines', dl)
 VAL = 'BitVec.ofInt 64 (%s (%s + (i : Int)))' % ('(' + F + ')', BASE)
-body = edit(body, '/-- **%s.** ' % thm,
-            '/-- **%s.** (%s, carried, through G_mem) WITH THE OUTPUT: for every i < %s, the CPU\'s 8-byte word at %s\'s cell\n'
-            '    i is the final store\'s (by the Transfer stage). ' % (new, thm, LEN, BASE))
+DOC = ('/-- **%s.** (%s, carried, through G_mem) WITH THE OUTPUT: for every i < %s, the CPU\'s 8-byte word at %s\'s cell\n'
+       '    i is the final store\'s (by the Transfer stage). ' % (new, thm, LEN, BASE))
+if body.startswith('/-- **%s.** ' % thm):
+    body = edit(body, '/-- **%s.** ' % thm, DOC)
+else:   # a docstring without the bold name (X86GenCSj's twins): the new head goes before the old text
+    assert body.startswith('/-- ')
+    body = DOC + body[len('/-- '):]
+    print('  docstring: the new head prepended to the twin\'s own text')
 body = edit(body, 'theorem %s ' % thm, 'theorem %s ' % new)
 body = edit(body, dl[0], dl[0][:-len('ws) ∨')] + 'ws ∧\n'
             '          ∀ i : Nat, i < %s → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay %s) (BitVec.ofNat 64 i)) 8 =\n'
