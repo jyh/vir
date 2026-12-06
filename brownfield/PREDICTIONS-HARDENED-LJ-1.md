@@ -51,3 +51,16 @@ disclosed budget on `s3R`.
 ## What would show this file wrong
 the typed checker refusing the hardened term; a hypothesis beyond `hbyte`; a hand step or an added tactic line in SrcSvj; another
 declaration over budget (`y12R` above all); an axiom beyond the three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the reds' sites (2026-12-05 16:39 PST, before the reds are built)
+- **bf-615** (the seven modules as targets): `saltbuild EXIT=0`, 112 s by the log's stamps (most of it queued behind another seat's
+  ticket), 0 errors in both orders, 0 `sorry`; all seven built (StepJS 1.1 s, TypedSvj 2.3 s, StaticsSvj 3.8 s, EnvSvj 1.0 s,
+  TransferSvj 7.0 s, SrcSvj 29 s, SrcTypedSvj 0.9 s); 18 axiom sets on [propext] (TypedSvj's checks and controls, StaticsSvj's,
+  the links) and `svj_compile_noovf`, `svj_value_typed`, the nine SRCSJ declarations and `svj_srcInRange_typed` on [propext,
+  Classical.choice, Quot.sound]. GREEN at the first build. SrcSvj's two warnings (unused section variables in `y15R` :51 and
+  `s5R` :112) are the plain SrcSv's own (:49, :110 in every log that builds it), two lines down.
+- **Red A** attempts/TransferSvjMutB.lean: ` hbyte` dropped from line 43's application of `strlcpy_cvj_value` (`diff`: line 43
+  only). **HL12's site: :43:93**, the first argument after the dropped one (`σ`), by the rule UJ-1's red measured (bf-583).
+- **Red B** attempts/SrcSvjMutL.lean: line 175 (the claim's `hLs`, not the section variable) with `2 ^ 60` → `2 ^ 63` (`diff`:
+  that line only). **HL13's site: :179:30**, the `hLs` argument of `s0R` in the claim's proof, by the rule UJ-2's red measured
+  (bf-587). Both derived by codepoint column from the red files (scratch mk_reds1.py). No prediction moves.
