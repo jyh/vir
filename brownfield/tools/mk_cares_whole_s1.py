@@ -388,6 +388,357 @@ end
 
 end Brownfield.WJR
 '''
+    if '--s3c2d' in argv[2:]:
+        # row 792 S3c-2d (PREDICTIONS-CARES-WHOLE-S3C-2D): b46 (the question's tail: the root 0, then type and class, each store
+        # an APPEND past the label output P, |P| = q; then the max_udp_size test) and b51 (the OPT record: its stores land INSIDE
+        # the memset's K zeros), each ONE lemma in CPS with an exact heap. Everything the statements say is READ from T and
+        # refused otherwise: the movechk guard heading each block, the jump targets, the slots a jump changes (q alone), q's
+        # increment, and each store in the arm the guard takes (q + 1 ≠ 0): its offset from q and its byte (a literal, or a
+        # slot's high or low byte through T's ashr / and 255 / trunc 8 / toIntU chain). Probes 10 and 11 (bf-750, bf-751) read
+        # both stops first.
+        BM = load('block_map')
+        qn = 'x.%d' % names.index('q')
+        by_slot = {s: b for s, b, _, _ in slots}
+        wid = {s: w for s, _, _, w in slots}
+
+        def offq(o):
+            """an offset q + c as c; None for anything else."""
+            if slot_name(o) == 'q':
+                return 0
+            if isinstance(o, tuple) and o[0] == 'prim' and o[1] == 'add' and len(o[2]) == 2 and o[2][1][0] == 'int':
+                c = offq(o[2][0])
+                return None if c is None else c + o[2][1][1]
+            return None
+
+        def lean_off(o):
+            """T's own text of an offset q + c (`q + 1 + 4`), so a jump's state matches it by rfl."""
+            if slot_name(o) == 'q':
+                return 'q'
+            return '%s + %d' % (lean_off(o[2][0]), o[2][1][1])
+
+        def guard(k):
+            b = bl[k][1]
+            if b[0] != 'ite' or BM.short(b[1]) != 'eq[add[%s, (1,)], (0,)]' % qn:
+                die('b%d does not open with the movechk guard q + 1 = 0' % k)
+            return b[3]          # the arm the guard takes: q ≥ 0, so q + 1 ≠ 0
+
+        env = {}
+
+        def bind_all(o):
+            if isinstance(o, tuple) and o:
+                if o[0] == 'letOp' and o[1] not in ('load', 'store'):
+                    v = (o[1], o[2])
+                    if env.setdefault(o[3], v) != v:
+                        die('%s is bound twice, differently' % o[3])
+                for x in o:
+                    bind_all(x)
+            elif isinstance(o, list):
+                for x in o:
+                    bind_all(x)
+        bind_all(bl[46][1])
+        bind_all(bl[51][1])
+
+        def byte(v):
+            if v[0] == 'int':
+                return ('lit', v[1])
+            if v[0] != 'var' or env.get(v[1], (None,))[0] != ('m', ('toIntU', 8)):
+                die('a stored value %r is not a literal or a toIntU 8' % (v,))
+            a = env[v[1]][1][0]
+            if a[0] != 'var' or env.get(a[1], (None,))[0] != ('m', ('trunc', 8, 32)):
+                die('%r is not a trunc 8 32' % (a,))
+            b = env[a[1]][1][0]
+            if b[0] != 'var' or env.get(b[1], (None,))[0] != ('m', ('bin', 'and', 32)) or env[b[1]][1][1] != ('bits', 32, 255):
+                die('%r is not an and 255' % (b,))
+            x = env[b[1]][1][0]
+            if slot_name(x) is not None:
+                return ('lo', slot_name(x))
+            if (x[0] == 'var' and env.get(x[1], (None,))[0] == ('m', ('chk', 'ashr', 32))
+                    and env[x[1]][1][1] == ('bits', 32, 8) and slot_name(env[x[1]][1][0]) is not None):
+                return ('hi', slot_name(env[x[1]][1][0]))
+            die('the and-255 operand %r is neither a slot nor its ashr 8' % (x,))
+
+        def stores(k):
+            out = []
+
+            def walk(o):
+                if o[0] == 'letE':
+                    walk(o[3])                     # a slot read, or a poison join's probe (its value unused)
+                elif o[0] == 'letOp':
+                    if o[1] == 'store':
+                        _, ofs, v = o[2]           # the region: heap_regions checks it is call
+                        c = offq(ofs)
+                        if c is None:
+                            die('b%d stores at %r, not q + c' % (k, ofs))
+                        out.append((c, byte(v)))
+                    walk(o[4])
+                elif o[0] != 'ite':
+                    die('b%d: %s before the jump section' % (k, o[0]))
+            walk(guard(k))
+            return out
+
+        def heap_regions(k):
+            regs = [c for op, c, probe in memops(bl[k][1], {}, []) if op == 'store']
+            if set(regs) != {'call'}:
+                die('b%d stores into %s, not the heap alone' % (k, sorted(set(regs))))
+
+        def jump_info(k):
+            """{target: (q's T text, q's increment)}; refused unless each jump changes q alone."""
+            info_, seen = {}, []
+
+            def walk(o):
+                if isinstance(o, tuple) and o:
+                    if o[0] == 'app' and o[1] == ('var', 'self') and o[2][0] == 'pair' and o[2][1][0] == 'int':
+                        comps, p = [], o[2][2]
+                        while isinstance(p, tuple) and p[0] == 'pair':
+                            comps.append(p[1])
+                            p = p[2]
+                        ch = [s for (s, _, _, _), c in zip(slots, comps) if slot_name(c) != s]
+                        if ch != ['q']:
+                            die('b%d -> %d changes %s, not q alone' % (k, o[2][1][1], ch))
+                        qc = comps[[s for s, _, _, _ in slots].index('q')]
+                        got = (lean_off(qc), offq(qc))
+                        if info_.setdefault(o[2][1][1], got) != got:
+                            die('b%d: two jumps to %d with different q' % (k, o[2][1][1]))
+                    for x in o:
+                        walk(x)
+                elif isinstance(o, list):
+                    for x in o:
+                        walk(x)
+            walk(guard(k))
+            return info_
+
+        def udp_test(k):
+            """the then-target and else-target of b46's `not[cmp eq slot 0]` tests (one per probe arm), and the slot."""
+            found = []
+
+            def walk(o):
+                if isinstance(o, tuple) and o:
+                    if o[0] == 'ite' and o[1][0] == 'prim' and o[1][1] == 'not':
+                        t = o[1][2][0]
+                        e = env.get(t[1]) if t[0] == 'var' else None
+                        if e is None or e[0] != ('m', ('cmp', 'eq', 32)) or e[1][1] != ('bits', 32, 0) or slot_name(e[1][0]) is None:
+                            die('b%d tests %r, not a 32-bit slot against 0' % (k, o[1]))
+                        found.append((slot_name(e[1][0]), sorted(set(jumps(o[2], []))), sorted(set(jumps(o[3], [])))))
+                    for x in o:
+                        walk(x)
+                elif isinstance(o, list):
+                    for x in o:
+                        walk(x)
+            walk(guard(k))
+            if len(set(map(repr, found))) != 1:
+                die('b%d: the udp tests differ or are missing: %s' % (k, found))
+            return found[0]
+
+        for k in (46, 51):
+            heap_regions(k)
+        s46, s51 = stores(46), stores(51)
+        j46, j51 = jump_info(46), jump_info(51)
+        if sorted(j46) != [47, 52] or sorted(j51) != [52]:
+            die('b46 jumps %s, b51 %s; the lemmas assume [47, 52] and [52]' % (sorted(j46), sorted(j51)))
+        if len(set(j46.values())) != 1:
+            die('b46 moves q differently to 47 and 52: %s' % j46)
+        q46t, n46 = j46[47]
+        q51t, K = j51[52]
+        if [c for c, _ in s46] != list(range(len(s46))) or n46 != len(s46):
+            die('b46 stores at %s and moves q by %d: the lemma assumes appends at q + 0, 1, … and q moved past them' % (
+                [c for c, _ in s46], n46))
+        if not all(0 <= c < K for c, _ in s51) or len({c for c, _ in s51}) != len(s51):
+            die('b51 stores at %s, not distinct cells of the %d-zero suffix' % ([c for c, _ in s51], K))
+        u_slot, u_then, u_else = udp_test(46)
+        if (u_then, u_else) != ([47], [52]):
+            die('b46: udp ≠ 0 jumps %s, = 0 jumps %s; the lemma assumes [47] / [52]' % (u_then, u_else))
+        if 'w6137' not in by_slot:
+            die('b51\'s precondition names w6137, not a slot of T\'s layout')
+        uw = wid[u_slot]
+        ub = by_slot[u_slot]
+        qp = "q'"
+
+        def spec(bytes_, swap=None):
+            """the byte binders' equations and their proofs, from T's stores (`swap`: the mutant's slot, its hi/lo exchanged)."""
+            eqs, prfs, names_ = [], [], []
+            for _, (kind, x) in bytes_:
+                if kind == 'lit':
+                    continue
+                nm_ = 'b%d' % len(names_)
+                names_.append(nm_)
+                kk = kind if swap != x else {'hi': 'lo', 'lo': 'hi'}[kind]
+                eqs.append('%s = %s.toNat%s %% 256' % (nm_, by_slot[x], ' / 256' if kk == 'hi' else ''))
+                prfs.append('(tc_%s _)' % kind)
+            return names_, eqs, prfs
+
+        def items(bytes_, names_, lit_sub=None):
+            it, i = [], 0
+            for c, (kind, x) in bytes_:
+                if kind == 'lit':
+                    it.append(str(lit_sub.get(c, x) if lit_sub else x))
+                else:
+                    it.append(names_[i])
+                    i += 1
+            return it
+
+        sec5 = ('section\nvariable (' + ' '.join(REGION_ORDER) + ' : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) '
+                '(hC hB hL : Int → Int)\n')
+        db46 = binders(lambda s, k: k != 'cap' and s != 'q')
+        db51 = binders(lambda s, k: k != 'cap' and s not in ('q', 'w6137'))
+        w11 = '(BitVec.ofNat 64 %d)' % K
+        kind46 = ', '.join('%s %s' % (k_, x) if k_ != 'lit' else str(x) for _, (k_, x) in s46)
+        kind51 = ', '.join('q+%d: %s' % (c, ('%s %s' % (k_, x) if k_ != 'lit' else str(x))) for c, (k_, x) in s51)
+
+        def end_lemma(nm, swap=None, noroot=False):
+            names_, eqs, prfs = spec(s46, swap)
+            it = items(s46, names_)
+            dq = n46
+            if noroot:
+                it = it[1:]
+                dq = n46 - 1
+            lst = '[' + ', '.join(it) + ']'
+            bnd = ' '.join(names_)
+            pre = ' → '.join(["q' = q + %d" % dq] + eqs)
+            leaf = ' '.join(prfs)
+
+            def cont(t, hyp):
+                return (f"(H{t} : ∀ (q' : Int) ({bnd} : Nat), {pre} → {hyp} →\n"
+                        f"      {TW} v0 hC hB hL {t} {twv_args({'q': qp})} (put call (P ++ {lst}) g) gB gL)")
+            return f'''
+/-- Block 46 (`{bl[46][0]}`, the question's tail) from the label output P, |P| = q (the name's root 0 not yet written): T stores
+  {kind46} at q + 0, …, each an APPEND past P (put_app_j), so the heap stays exact; then max_udp_size ≠ 0 → 47,
+  = 0 → 52, both with q + {n46}; in CPS, each byte named by its spec. -/
+theorem {nm} (P : List Nat) (g : Int → Int) (q : Int) (hP : (P.length : Int) = q) (hq0 : 0 ≤ q) (hroom : q + {n46} ≤ (Lc : Int))
+    {db46} (gB gL : Int → Int)
+    {cont(47, '¬ %s = 0#%d' % (ub, uw))}
+    {cont(52, '%s = 0#%d' % (ub, uw))} :
+    {TW} v0 hC hB hL 46 {twv_args({'q': 'q'})} (put call P g) gB gL := by
+  unfold TWV; refine goWj 46 rfl rfl rfl ?_; vrunVWSPA FatWj_subst
+  refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
+  · have hu : ¬ {ub} = 0#{uw} := not_dec_true hc
+    exact jWj (H47 ({q46t}) {' '.join('_' for _ in names_)} (by omega) {leaf} hu) rfl rfl
+  · have hu : {ub} = 0#{uw} := dec_false hc
+    exact jWj (H52 ({q46t}) {' '.join('_' for _ in names_)} (by omega) {leaf} hu) rfl rfl
+'''
+
+        def opt_lemma(nm, lit_sub=None):
+            names_, eqs, prfs = spec(s51)
+            cells = ['0'] * K
+            for c, it in zip([c for c, _ in s51], items(s51, names_, lit_sub)):
+                cells[c] = it
+            lst = '[' + ', '.join(cells) + ']'
+            bnd = ' '.join(names_)
+            pre = ' → '.join(["q' = q + %d" % K] + eqs)
+            return f'''
+/-- Block 51 (`{bl[51][0]}`, the OPT record) from P followed by the memset's {K} zeros, |P| = q: T stores {kind51}, each INTO
+  the suffix (put_set_k), so the heap stays exact; then block 52 with q + {K}; in CPS, each byte named by its spec. -/
+theorem {nm} (P : List Nat) (g : Int → Int) (q : Int) (hP : (P.length : Int) = q) (hq0 : 0 ≤ q) (hroom : q + {K} ≤ (Lc : Int))
+    {db51} (gB gL : Int → Int)
+    (H52 : ∀ (q' : Int) ({bnd} : Nat), {pre} →
+      {TW} v0 hC hB hL 52 {twv_args({'w6137': w11, 'q': qp})} (put call (P ++ {lst}) g) gB gL) :
+    {TW} v0 hC hB hL 51 {twv_args({'w6137': w11, 'q': 'q'})} (put call (P ++ List.replicate {K} 0) g) gB gL := by
+  unfold TWV; refine goWj 51 rfl rfl rfl ?_; vrunVWSPK FatWj_subst
+  exact jWj (H52 ({q51t}) {' '.join('_' for _ in names_)} (by omega) {' '.join(prfs)}) rfl rfl
+'''
+        tools2d = r'''
+/-- A 16-bit field's low byte from a 32-bit int, in the stepper's form (blocks 46 and 51; probe bf-747). -/
+theorem tc_lo (x : BitVec 32) :
+    (BitVec.setWidth WPair.p8_32.lo.n (Bin.and.ap x 255#Width.w32.n)).toNat = x.toNat % 256 := by
+  show (BitVec.setWidth 8 (x &&& 255#32)).toNat = x.toNat % 256
+  have h255 : ∀ y : Nat, y &&& 255 = y % 256 := fun y => Nat.and_two_pow_sub_one_eq_mod y 8
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_and, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod, h255]
+  omega
+
+/-- Its high byte: T's arithmetic shift, with the msb SET or clear (a negative type or class still gives its byte). -/
+theorem tc_hi (x : BitVec 32) :
+    (BitVec.setWidth WPair.p8_32.lo.n
+      (Bin.and.ap (x.sshiftRight (8#Width.w32.n).toNat) 255#Width.w32.n)).toNat = x.toNat / 256 % 256 := by
+  show (BitVec.setWidth 8 ((x.sshiftRight 8) &&& 255#32)).toNat = x.toNat / 256 % 256
+  have h255 : ∀ y : Nat, y &&& 255 = y % 256 := fun y => Nat.and_two_pow_sub_one_eq_mod y 8
+  have hx := x.isLt
+  cases hm : x.msb
+  · rw [BitVec.sshiftRight_eq_of_msb_false hm]
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_and, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.reducePow,
+      Nat.reduceMod, h255, Nat.shiftRight_eq_div_pow]
+    omega
+  · rw [BitVec.sshiftRight_eq_of_msb_true hm]
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_and, BitVec.toNat_not, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
+      Nat.reducePow, Nat.reduceMod, h255, Nat.shiftRight_eq_div_pow]
+    omega
+
+/-- A store just past P appends to it (block 46). -/
+theorem put_app_j (ua : Int) (P : List Nat) (g : Int → Int) (j : Int) (n : Nat) (hj : j = P.length) :
+    Function.update (put ua P g) (ua + j) (n : Int) = put ua (P ++ [n]) g := by
+  rw [put_snoc ua P g n (t := j) hj.symm]
+
+/-- The same for an Int value not written as a cast (T's literal store `0`). -/
+theorem put_app_jI (ua : Int) (P : List Nat) (g : Int → Int) (j v : Int) (hv : 0 ≤ v) (hj : j = P.length) :
+    Function.update (put ua P g) (ua + j) v = put ua (P ++ [v.toNat]) g := by
+  have h := put_app_j ua P g j v.toNat hj
+  rw [Int.toNat_of_nonneg hv] at h
+  exact h
+
+/-- A store into the suffix L of `P ++ L`, at |P| + k (block 51; probe 11, bf-751). -/
+theorem put_set_k (ua : Int) (P L : List Nat) (g : Int → Int) (t k : Int) (n : Nat) (ht : t = P.length) (hk0 : 0 ≤ k)
+    (hkl : k < L.length) :
+    Function.update (put ua (P ++ L) g) (ua + (t + k)) (n : Int) = put ua (P ++ L.set k.toNat n) g := by
+  have h := put_set_j ua (P ++ L) g (t + k) n (by omega) (by simp only [List.length_append]; omega)
+  rw [h]
+  congr 1
+  have hk : (t + k).toNat = P.length + k.toNat := by omega
+  rw [hk, List.set_append_right _ _ (by omega)]
+  congr 2
+  omega
+
+/-- The same for an Int value not written as a cast (T's literal stores `0`, `41`). -/
+theorem put_set_kI (ua : Int) (P L : List Nat) (g : Int → Int) (t k v : Int) (hv : 0 ≤ v) (ht : t = P.length)
+    (hk0 : 0 ≤ k) (hkl : k < L.length) :
+    Function.update (put ua (P ++ L) g) (ua + (t + k)) v = put ua (P ++ L.set k.toNat v.toNat) g := by
+  have h := put_set_k ua P L g t k v.toNat ht hk0 hkl
+  rw [Int.toNat_of_nonneg hv] at h
+  exact h
+
+/-- vfoldP with appends (block 46, probe 10, bf-750): a store at |P| appends; the list stays right-associated, so the next
+  store's length is read by simp. -/
+macro "vfoldA" : tactic => `(tactic| simp (disch := first | omega | (simp only [List.length_append, List.length_cons, List.length_nil]; omega) | simp) only [Brownfield.WJ.put_set_j,
+  Brownfield.WJ.put_set_jI, Brownfield.WJ.put_get_j, Brownfield.WJ.put_app_j, Brownfield.WJ.put_app_jI, Int.toNat_natCast,
+  List.set_cons_zero, List.set_cons_succ, List.getD_cons_zero, List.getD_cons_succ, List.append_assoc, List.cons_append,
+  List.nil_append, Int.reduceAdd, Int.reduceToNat])
+
+/-- The fold into a suffix (block 51, probe 11, bf-751): Int.add_assoc takes T's `q + 1 + 0` to `q + 1`, so put_set_k reads
+  t = q and k = 1; the suffix's replicate is unfolded so List.set computes. -/
+macro "vfoldK" : tactic => `(tactic| simp (disch := first | omega | (simp only [List.length_append, List.length_cons, List.length_nil, List.length_replicate, List.length_set]; omega) | simp) only [Brownfield.WJ.put_set_k,
+  Brownfield.WJ.put_set_kI, Int.add_assoc, Int.reduceAdd, Int.reduceToNat, Int.toNat_natCast, List.replicate_succ,
+  List.replicate_zero, List.set_cons_zero, List.set_cons_succ])
+
+syntax "vrunVWSPA " ident : tactic
+macro_rules
+  | `(tactic| vrunVWSPA $h) => `(tactic| ((try vnorm $h); repeat (any_goals (first | (vstepVWSP $h; try vnorm $h) | vfoldA))))
+
+syntax "vrunVWSPK " ident : tactic
+macro_rules
+  | `(tactic| vrunVWSPK $h) => `(tactic| ((try vnorm $h); repeat (any_goals (first | (vstepVWSP $h; try vnorm $h) | vfoldK))))
+'''
+        g9 = ('/-\n  STATUS-vir row 792 S3c-2d (PREDICTIONS-CARES-WHOLE-S3C-2D; GENERATED by tools/mk_cares_whole_s1.py --s3c2d, do '
+              'not edit): the\n  whole\'s block 46 (the question\'s tail, appended past the label output) and block 51 (the OPT '
+              'record, into the memset\'s\n  zeros), each in CPS with an exact heap.\n-/\nimport Brownfield.GreenCaresWholeJS3c2a\n\n'
+              'namespace Brownfield.WJ\nopen VIRC VIRL1 VIRL2\nopen Brownfield.SL (not_dec_true)\n'
+              'open Brownfield.SU (put put_snoc dec_false)\n' + tools2d + '\n' + sec5
+              + end_lemma('endW') + opt_lemma('optW') + '\nend\n\nend Brownfield.WJ\n\n'
+              + ''.join('#print axioms Brownfield.WJ.%s\n' % a for a in (
+                  'tc_lo', 'tc_hi', 'put_app_j', 'put_app_jI', 'put_set_k', 'put_set_kI', 'endW', 'optW')))
+        first_pair = [x for _, (k_, x) in s46 if k_ != 'lit'][0]
+        lit51 = [c for c, (k_, x) in s51 if k_ == 'lit' and x != 0]
+        if len(lit51) != 1:
+            die('b51 stores %d nonzero literals; the red file\'s optW_type assumes one (the OPT type)' % len(lit51))
+        r9 = ('/-\n  STATUS-vir row 792 S3c-2d (PREDICTIONS-CARES-WHOLE-S3C-2D; GENERATED by tools/mk_cares_whole_s1.py --s3c2d, do '
+              'not edit): the\n  RED file: endW_type (the type stored little-endian), endW_root (no root 0, q + 4) and optW_type '
+              '(the OPT type claimed\n  one more than T stores).\n-/\nimport Brownfield.GreenCaresWholeJS3c2d\n\n'
+              'namespace Brownfield.WJR9\nopen VIRC VIRL1 VIRL2\nopen Brownfield.WJ (TWV goWj jWj FatWj_subst tc_lo tc_hi)\n'
+              'open Brownfield.SL (not_dec_true)\nopen Brownfield.SU (put dec_false)\n\n' + sec5
+              + end_lemma('endW_type', swap=first_pair) + end_lemma('endW_root', noroot=True)
+              + opt_lemma('optW_type', lit_sub={lit51[0]: dict(s51)[lit51[0]][1] + 1}) + '\nend\n\nend Brownfield.WJR9\n')
+        for fn_, txt in (('GreenCaresWholeJS3c2d.lean', g9), ('GreenCaresWholeJS3c2dRed.lean', r9)):
+            with open(os.path.join(outdir, fn_), 'x', encoding='utf-8') as f:
+                f.write(txt)
+        print('wrote GreenCaresWholeJS3c2d.lean, GreenCaresWholeJS3c2dRed.lean: b46 stores %s, q +%d to %s; udp test on %s; '
+              'b51 stores %s into %d zeros, q +%d' % (s46, n46, sorted(j46), u_slot, s51, K, K))
+        return 0
     if '--s3c2c' in argv[2:]:
         # row 792 S3c-2c (PREDICTIONS-CARES-WHOLE-S3C-2C): b0 (the entry: *buflenp := 0, *bufp := NULL, the initial state) and
         # b5 (ENOMEM: retval := 15, then the return), in CPS. b0's jump state is READ from T's tuple: each component is a slot
