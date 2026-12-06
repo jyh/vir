@@ -5,7 +5,7 @@ without a refuter pass (the 2026-12-03 L1–L5 statement pass found ten such by 
 Every count is read from git objects at a named sha, never from the working tree. Usage:
   python3 -I harness/headline_apps.py [--sha HEAD] [--list harness/HEADLINES-L1L5.tsv]
   python3 -I harness/headline_apps.py --selftest     # each arm is a plant the instrument must SEE; prints the arm count
-  python3 -I harness/headline_apps.py --mutants      # eleven copies, each with one shape switched off: each selftest must FAIL
+  python3 -I harness/headline_apps.py --mutants      # one copy per entry of MUTANTS, one shape off in each: each selftest must FAIL
 Exit: 0 read; 1 a selftest arm failed; 2 a list row could not be read (its pin is not that declaration: UNREADABLE).
 
 The list (tab-separated): layer, name, decl (path:line of THE declaration), search (the project directories whose .lean files
@@ -40,13 +40,28 @@ LIMITS (printed beside the table):
     (a word match; a macro invoked inside a macro is followed). `macro_rules`, `syntax`, `elab` and `notation` bodies are
     not followed, and an ordinary identifier spelled like a token reads as an invocation.
   - GROUND: a probe application grounds only from a CLOSED declaration (no binder before its type but `(k : Nat)` index
-    groups); the closedness is read from text. Since row 693 the BUILD LOG is read too: the application grounds only if the
-    probe's code writes no `sorry` and a committed log of that exact blob (logged-build.sh's header file= and file_sha256=)
+    groups); the closedness is read from text, and an auto-bound implicit (Lean's default `autoImplicit`, which brownfield
+    turns off) is a binder the text does not show. Since row 693 the BUILD LOG is read too: the application grounds only if
+    the probe's code writes no `sorry` and a committed log of that exact blob (logged-build.sh's header file= and file_sha256=)
     reads `saltbuild EXIT=0` and prints no sorryAx; otherwise it, and any chain reaching it, is GROUNDED-UNLOGGED, reported
     apart. A log written by another wrapper (no such header) is not read.
     An application inside a probe theorem with premises goes to OPEN. A file that declares its own same-named copy is SKIPPED and
     listed with its count of qualified mentions (which could be of the original); a same-named binder, or a qualified mention
     of another namespace's declaration in a file that declares no copy, is still read as the list's.
+  - GROUNDED-CLOSED (row 781): a list theorem in a library file that is itself CLOSED is its own witness: no premise is
+    WRITTEN in its statement, so no written premise can be unsatisfiable. Definitions are NOT unfolded: a statement that
+    names a Prop (`CorrectStmt₅`, `SafetyStmt`) or a triple can hide a premise inside that definition, which this reading
+    does not see; the probe rule above has the same limit (under it, a closed `example : SafetyStmt := safety` grounds
+    `safety`). So the report prints each root's written statement beside its verdict, for the reader to judge which kind
+    it is. A root grounds what it applies, as an `example` does, and the label names the ROOTS
+    only (a closed theorem that a grounded list theorem, a probe or an example applies reads GROUNDED). Closed means: no
+    binder before its type but index groups (the probe reading above); a statement (the text from its colon to the first `:=` at bracket depth
+    0) that writes no `∀`, `Π`, `forall`, `→` or `->` (a premise in the type) and no `let` or `have` (which end that text
+    early); no `variable` command above it in its file (a section variable is a binder the header does not show, whether or
+    not Lean includes it); no `sorry` or `admit` in its own block. A closed theorem with a `∀` in its statement is not
+    credited and reads by its applications, as before row 781. The library is trusted to build, as for an `example`; a
+    closed list theorem pinned in a probe file is not credited (a probe grounds only through its log). A closed declaration
+    NOT on the list does not ground what it applies (the chain leaves the list: OPEN).
 """
 import hashlib
 import io
@@ -169,6 +184,42 @@ def closed_decl(raw, j):
         i = k + 1
 
 
+PREMISE = re.compile(r'∀|Π|→|->|(?<!' + IDC + r')(?:forall|let|have)(?!' + IDC + r')')
+VARIABLE = re.compile(r'^\s*variable(?!' + IDC + r')')
+SORRY = re.compile(r'(?<!' + IDC + r')(?:sorry|admit)(?!' + IDC + r')')
+
+
+def own_statement(code, j):
+    """The statement of the declaration at code[j] (comment-stripped lines, 0-based), after its binder groups: the text from
+    the first colon at bracket depth 0 to the first `:=` at depth 0; None if there is no such pair within 40 lines (an
+    equation-compiler definition, a `where` structure) or no declaration header at code[j] (row 781)."""
+    m = DECL.match(code[j])
+    if not m:
+        return None
+    s, depth, start = '\n'.join(code[j:j + 40])[m.end():], 0, None
+    for i, c in enumerate(s):
+        if c in '([{⦃⟨':
+            depth += 1
+        elif c in ')]}⦄⟩':
+            depth -= 1
+        elif depth == 0 and c == ':':
+            if s.startswith(':=', i):
+                return s[start:i] if start is not None else None
+            if start is None:
+                start = i + 1
+    return None
+
+
+def self_closed(raw, code, dline):
+    """True if the list theorem pinned at raw[dline - 1] is CLOSED, so its own witness (row 781; the conditions are the
+    module docstring's GROUNDED-CLOSED limit, one per line)."""
+    stmt = own_statement(code, dline - 1)
+    return (stmt is not None and closed_decl(raw, dline - 1)
+            and not PREMISE.search(stmt)
+            and not any(VARIABLE.match(c) for c in code[:dline - 1])
+            and not any(SORRY.search(code[k - 1]) for k in own_block(raw, dline)))
+
+
 def count_file(text, name, skip_line=None, hits=None):
     """(m1, m2) for one file's text: m1 lines of comment-stripped code using `name`; m2 raw occurrences. If `hits` is a list,
     (enclosing declaration's short name, closed?) is appended for each m1 line (for the grounding verdict)."""
@@ -278,7 +329,9 @@ def measure(repo, sha, rows):
         if not (0 < dline <= len(lines)) or not re.search(r'\b(theorem|lemma)\s+(?:' + IDC + r'+\.)*' + re.escape(name)
                                                            + r'(?!' + IDC + r')', lines[dline - 1]):
             raise ValueError(f'UNREADABLE: {layer} {name}: {dpath}:{dline} is not its declaration at {sha}')
-        acc = {'lib': [0, 0], 'wit': [0, 0], 'red': [0, 0], 'by': set(), 'copies': [], 'wclosed': 0, 'wlogged': 0}
+        acc = {'lib': [0, 0], 'wit': [0, 0], 'red': [0, 0], 'by': set(), 'copies': [], 'wclosed': 0, 'wlogged': 0,
+               'selfclosed': kind(dpath) == 'lib' and self_closed(lines, strip_comments(blob(dpath)).split('\n'), dline)}
+        acc['stmt'] = ' '.join((own_statement(strip_comments(blob(dpath)).split('\n'), dline - 1) or '').split())
         for f in files:
             if f.split('/', 1)[0] not in search or '/.lake/' in f or f.startswith('.lake'):
                 continue
@@ -304,14 +357,19 @@ def measure(repo, sha, rows):
     return res
 
 
+GROUNDS = ('GROUNDED', 'GROUNDED-CLOSED')
+
+
 def ground(rows, res):
-    """GROUNDED: a probe applies it, or a library `example` does, or a GROUNDED theorem of the list applies it in its own
-    block (a least fixed point). OPEN: not grounded, and some library application sits in a declaration NOT on the list, so
-    this list cannot decide it. UNGROUNDED: every library application sits in a list theorem that is itself not grounded,
-    or there is none: no chain of applications reaches a closed instance."""
+    """GROUNDED: a probe applies it, or a library `example` does, or a GROUNDED or GROUNDED-CLOSED theorem of the list
+    applies it in its own block (a least fixed point). GROUNDED-CLOSED (row 781): nothing above grounds it, and it is itself
+    a closed library theorem, its own witness. OPEN: not grounded, and some library application sits in a declaration NOT on
+    the list, so this list cannot decide it. UNGROUNDED: every library application sits in a list theorem that is itself not
+    grounded, or there is none: no chain of applications reaches a closed instance."""
     names = {n for _, n, *_ in rows}
-    st = {(l, n): 'GROUNDED' if res[(l, n)].get('wlogged', 0) or '<example>' in res[(l, n)]['by'] else 'UNGROUNDED'
-          for l, n, *_ in rows}
+    st = {(l, n): 'GROUNDED' if res[(l, n)].get('wlogged', 0) or '<example>' in res[(l, n)]['by']
+          else 'GROUNDED-CLOSED' if res[(l, n)].get('selfclosed')
+          else 'UNGROUNDED' for l, n, *_ in rows}
     byname = {}
     for (l, n) in st:
         byname.setdefault(n, []).append((l, n))
@@ -324,7 +382,13 @@ def ground(rows, res):
                 if st[(l, n)] == 'UNGROUNDED' and any(rule(e) for e in res[(l, n)]['by']):
                     st[(l, n)] = state
                     changed = True
-    fix('GROUNDED', lambda e: e in names and any(st[k] == 'GROUNDED' for k in byname[e]))
+    fix('GROUNDED', lambda e: e in names and any(st[k] in GROUNDS for k in byname[e]))
+    # row 781: a closed theorem that a grounded list theorem also applies reads GROUNDED; GROUNDED-CLOSED names the roots only
+    # (one pass: the move keeps the state in GROUNDS, so no other row's reading changes)
+    for l, n, *_ in rows:
+        if st[(l, n)] == 'GROUNDED-CLOSED' and any(e in names and any(st[k] in GROUNDS for k in byname[e])
+                                                   for e in res[(l, n)]['by']):
+            st[(l, n)] = 'GROUNDED'
     # row 693: a closed probe application with no clean committed log of its exact blob grounds only as GROUNDED-UNLOGGED,
     # and so does a chain that reaches one; never as GROUNDED
     for l, n, *_ in rows:
@@ -356,12 +420,21 @@ def report(sha, rows, res):
     print(f'VERDICT: GROUNDED-UNLOGGED (a closed probe application, or a chain to one, but no committed log of that probe blob '
           f'reads EXIT=0 without sorryAx, or its code writes sorry): {len(unl)} {unl}')
     print(f'VERDICT: OPEN (a chain leaves this list, so the list cannot decide it): {len(opn)} {opn}')
+    gcl = [f'{l}.{n}' for l, n, *_ in rows if gr[(l, n)] == 'GROUNDED-CLOSED']
+    print(f'VERDICT: GROUNDED-CLOSED (nothing else grounds it; a closed library theorem, its own witness: row 781): '
+          f'{len(gcl)} {gcl}')
+    for l, n, *_ in rows:   # the limit rides with the verdict: the WRITTEN statement, definitions not unfolded
+        if gr[(l, n)] == 'GROUNDED-CLOSED':
+            s = res[(l, n)].get('stmt', '')
+            print(f'  ROOT {l}.{n}, its written statement (a named Prop is not unfolded): {s[:240]}{" …" if len(s) > 240 else ""}')
     cps = {f'{l}.{n}': res[(l, n)]['copies'] for l, n, *_ in rows if res[(l, n)]['copies']}
     print(f'SKIPPED (a file that declares its own same-named copy; its unqualified mentions are of the copy; a qualified '
           f'mention X.name, counted per file, could be of the original and is read by hand): {len(cps)} {cps}')
     print('LIMITS: text, not elaborated terms (a same-named binder counts; a name never written is not seen); the population '
           'is the search directories only; the list is a snapshot; a `macro "tok"` body counts for tok\'s invokers, other '
-          'macro forms are not followed (row 690).')
+          'macro forms are not followed (row 690); closedness is read from text (a list theorem with a `∀`, `→`, `let` or '
+          '`have` in its statement, or a `variable` above it, is not credited as closed; an auto-bound implicit is not seen; '
+          'a named Prop in a statement is not unfolded, for a probe as for a root; row 781).')
 
 
 def list_rows_ok(d):
@@ -386,9 +459,11 @@ def selftest():
     d = tempfile.mkdtemp(prefix='headline-apps-selftest-')
     os.makedirs(f'{d}/lx/VIRLX'); os.makedirs(f'{d}/lx/probes'); os.makedirs(f'{d}/lx/mutants'); os.makedirs(f'{d}/lx/attempts')
     files = {
-        'lx/VIRLX/A.lean': ('theorem foo : True := trivial\n'          # 1  the declaration (excluded)
-                            'theorem zap : True := trivial\n'           # 2  declared, never used
-                            'theorem qux : True := trivial\n'           # 3  declared, named only in comments
+        # every list row's own declaration carries a hypothesis binder `(h : 1 = 1)`: a premised theorem, which only an
+        # application can ground (row 781: a CLOSED library theorem is its own witness; arms A26-A30 plant that shape)
+        'lx/VIRLX/A.lean': ('theorem foo (h : 1 = 1) : True := trivial\n'          # 1  the declaration (excluded)
+                            'theorem zap (h : 1 = 1) : True := trivial\n'           # 2  declared, never used
+                            'theorem qux (h : 1 = 1) : True := trivial\n'           # 3  declared, named only in comments
                             '-- foo and qux in a line comment\n'        # 4
                             '/- foo in a block /- nested foo -/ still -/\n'  # 5
                             '/-- doc: foo -/\n'                          # 6
@@ -398,44 +473,53 @@ def selftest():
                             'def foo_bar := "foo in a string"\n'        # 10 not foo (identifier and string)
                             '#print axioms foo\n'                        # 11 audit (excluded)
                             '#closure foo\n'                             # 12 any #-command (excluded)
-                            'theorem rec : True := by\n'                 # 13 rec's declaration
+                            'theorem rec (h : 1 = 1) : True := by\n'     # 13 rec's declaration
                             '  exact rec\n'                              # 14 its recursive call: inside its own block
                             'theorem after : True := rec\n'              # 15 ONE application of rec
-                            'theorem att : True := trivial\n'            # 16 applied only in an attempts file
-                            'theorem mx : True := trivial\n'             # 17 applied only by a Mut*/Ctl* control in probes/
-                            'theorem cp : True := trivial\n'             # 18 a probe declares its OWN cp and applies that
-                            'theorem hx : True := trivial\n'             # 19 applied only inside a probe theorem WITH a hypothesis
-                            'theorem nx : True := trivial\n'),           # 20 applied inside a probe theorem over (k : Nat) only
+                            'theorem att (h : 1 = 1) : True := trivial\n'   # 16 applied only in an attempts file
+                            'theorem mx (h : 1 = 1) : True := trivial\n'    # 17 applied only by a Mut*/Ctl* control in probes/
+                            'theorem cp (h : 1 = 1) : True := trivial\n'    # 18 a probe declares its OWN cp and applies that
+                            'theorem hx (h : 1 = 1) : True := trivial\n'    # 19 applied only inside a probe theorem WITH a hypothesis
+                            'theorem nx (h : 1 = 1) : True := trivial\n'),  # 20 applied inside a probe theorem over (k : Nat) only
         'lx/probes/W.lean': 'example : True := foo\n',
         'lx/mutants/R.lean': 'example : True := foo\n',
         'lx/attempts/T.lean': 'example : True := att\n',               # a red control the library does not build
-        'lx/VIRLX/B.lean': ('theorem inner : True := trivial\n'         # 1  applied by mid only
-                            'theorem mid : True := inner\n'             # 2  applied by top only
-                            'theorem top : True := mid\n'               # 3  applied by nothing: the chain ends here
-                            'theorem g_inner : True := trivial\n'       # 4  applied by g_mid
-                            'theorem g_mid : True := g_inner\n'         # 5  applied by a probe
-                            'theorem o_inner : True := o_low\n'         # 6  applied by helper, which is NOT on the list
-                            'theorem helper : True := o_inner\n'        # 7
-                            'theorem o_low : True := trivial\n'),       # 8  applied only by o_inner (OPEN)
+        'lx/VIRLX/B.lean': ('theorem inner (h : 1 = 1) : True := trivial\n'     # 1  applied by mid only
+                            'theorem mid (h : 1 = 1) : True := inner\n'         # 2  applied by top only
+                            'theorem top (h : 1 = 1) : True := mid\n'           # 3  applied by nothing: the chain ends here
+                            'theorem g_inner (h : 1 = 1) : True := trivial\n'   # 4  applied by g_mid
+                            'theorem g_mid (h : 1 = 1) : True := g_inner\n'     # 5  applied by a probe
+                            'theorem o_inner (h : 1 = 1) : True := o_low\n'     # 6  applied by helper, which is NOT on the list
+                            'theorem helper : True := o_inner\n'        # 7  CLOSED, but not on the list: still OPEN (row 781)
+                            'theorem o_low (h : 1 = 1) : True := trivial\n'),   # 8  applied only by o_inner (OPEN)
         'lx/probes/W2.lean': 'example : True := g_mid\n',
         'lx/probes/MutX.lean': 'example : True := mx\n',              # a red control filed in probes/ (Mut*)
         'lx/probes/CtlX.lean': 'example : True := mx\n',              # its unmutated control twin (Ctl*)
         'lx/probes/CopyCp.lean': 'theorem cp : True := trivial\nexample : True := cp\n',   # a same-named copy, used
         'lx/probes/Hyp.lean': 'theorem hv {n : Nat}\n    (h : n = n + 1) : True := hx\n',   # not closed: a hypothesis binder
         'lx/probes/Idx.lean': 'theorem iv (k : Nat) : True := nx\n',                     # closed but for an index
-        'lx/VIRLX/C.lean': 'theorem NS.pre : True := trivial\ntheorem usepre : True := NS.pre\n',  # a prefixed header (row 682)
-        'lx/VIRLX/D.lean': ('theorem mrule : True := trivial\n'                    # 1  applied only inside a macro body
+        'lx/VIRLX/C.lean': 'theorem NS.pre (h : 1 = 1) : True := trivial\ntheorem usepre : True := NS.pre\n',  # row 682
+        'lx/VIRLX/D.lean': ('theorem mrule (h : 1 = 1) : True := trivial\n'        # 1  applied only inside a macro body
                             'macro "usem" : tactic => `(tactic| exact mrule)\n'    # 2  the macro (its token is a string)
-                            'theorem viam : True := by usem\n'),                   # 3  invokes the macro: applies mrule
+                            'theorem viam (h : 1 = 1) : True := by usem\n'),       # 3  invokes the macro: applies mrule
         'lx/probes/W3.lean': 'example : True := viam\n',                         # grounds viam (row 690)
-        'lx/VIRLX/E.lean': ('theorem sx : True := trivial\n'          # 1  its probe's only log prints sorryAx (row 693)
-                            'theorem ux : True := trivial\n'          # 2  its probe has no log
-                            'theorem tx : True := trivial\n'          # 3  its probe's log is of another blob (stale)
-                            'theorem vx : True := trivial\n'),        # 4  its probe writes `sorry` (log clean)
+        'lx/VIRLX/E.lean': ('theorem sx (h : 1 = 1) : True := trivial\n'   # 1  its probe's only log prints sorryAx (row 693)
+                            'theorem ux (h : 1 = 1) : True := trivial\n'   # 2  its probe has no log
+                            'theorem tx (h : 1 = 1) : True := trivial\n'   # 3  its probe's log is of another blob (stale)
+                            'theorem vx (h : 1 = 1) : True := trivial\n'), # 4  its probe writes `sorry` (log clean)
         'lx/probes/S1.lean': 'example : True := sx\n',
         'lx/probes/S2.lean': 'example : True := ux\n',
         'lx/probes/S3.lean': 'example : True := tx\n',
         'lx/probes/S4.lean': 'theorem w4 : True := by sorry\nexample : True := vx\n',
+        'lx/VIRLX/F.lean': ('theorem cl : True := And.left ⟨pr rfl, cc⟩\n'   # 1  CLOSED: its own witness; applies pr, cc
+                            'theorem pr (h : 1 = 1) : True := trivial\n'     # 2  premised, applied only by cl (row 781)
+                            'theorem op (h : 1 = 1) : True := trivial\n'     # 3  cl's premised twin, applied by nothing
+                            'theorem pt : 1 = 1 → True := fun _ => trivial\n'   # 4  no binder, a premise in its TYPE
+                            'theorem ps : True := by sorry\n'                # 5  no binder, its proof writes sorry
+                            'theorem cc : True := trivial\n'),               # 6  CLOSED, and applied by cl: not a root
+
+        'lx/VIRLX/G.lean': 'variable (hv : 1 = 1)\ninclude hv\ntheorem pv : True := trivial\n',   # a section variable
+        'lx/probes/P.lean': 'theorem pp : True := trivial\n',                # a closed list theorem pinned in a probe
     }
     os.makedirs(f'{d}/lx/logs')
     for p, s in files.items():
@@ -529,6 +613,26 @@ def selftest():
         ('A25 a probe whose code writes `sorry` does not ground, even with a clean log: GROUNDED-UNLOGGED',
          lg[('LX', 'vx')] == 'GROUNDED-UNLOGGED'),
     ]
+    clrows = [('LX', n, 'lx/VIRLX/F.lean', k, ['lx']) for k, n in enumerate(['cl', 'pr', 'op', 'pt', 'ps', 'cc'], start=1)]
+    clrows += [('LX', 'pv', 'lx/VIRLX/G.lean', 3, ['lx']), ('LX', 'pp', 'lx/probes/P.lean', 1, ['lx'])]   # row 781
+    cg = ground(clrows, measure(d, 'HEAD', clrows))
+    arms += [
+        ('A26 a CLOSED library theorem nothing applies is its own witness: cl GROUNDED-CLOSED, while its premised twin op '
+         'reads UNGROUNDED', cg[('LX', 'cl')] == 'GROUNDED-CLOSED' and cg[('LX', 'op')] == 'UNGROUNDED'),
+        ('A27 a closed library theorem grounds what it applies: pr GROUNDED', cg[('LX', 'pr')] == 'GROUNDED'),
+        ('A28 a premise in the TYPE (`: 1 = 1 → True`, no binder) is no closed theorem: pt UNGROUNDED',
+         cg[('LX', 'pt')] == 'UNGROUNDED'),
+        ('A29 a closed theorem whose proof writes `sorry` is not its own witness: ps UNGROUNDED', cg[('LX', 'ps')] == 'UNGROUNDED'),
+        ('A30 a `variable` above the declaration is a binder its header does not show: pv UNGROUNDED',
+         cg[('LX', 'pv')] == 'UNGROUNDED'),
+        ('A31 a closed list theorem pinned in a probe file is not credited (a probe grounds only through its log): pp '
+         'UNGROUNDED', cg[('LX', 'pp')] == 'UNGROUNDED'),
+        ('A32 a closed theorem that a grounded list theorem applies reads GROUNDED (GROUNDED-CLOSED names the roots only): '
+         'cc GROUNDED', cg[('LX', 'cc')] == 'GROUNDED'),
+    ]
+    rc = measure(d, 'HEAD', clrows)
+    arms.append(('A33 the report carries each root\'s WRITTEN statement (colon to `:=`): cl reads `True`, pt reads '
+                 '`1 = 1 → True`', rc[('LX', 'cl')]['stmt'] == 'True' and rc[('LX', 'pt')]['stmt'] == '1 = 1 → True'))
     fails = 0
     for label, ok in arms:
         print(('   PASS ' if ok else '   FAIL ') + label)
@@ -547,7 +651,7 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
     'nocols': ("        if len(cols) not in (4, 5):\n", "        if False:\n"),
     'noclosed': ("        if ':' not in grp or grp.split(':', 1)[1].strip() != 'Nat':\n", "        if False:\n"),
     'nocopy': ("            if f != dpath and declares(blob(f), name):\n", "            if False:\n"),
-    'nochain': ("    fix('GROUNDED', lambda e: e in names and any(st[k] == 'GROUNDED' for k in byname[e]))\n",
+    'nochain': ("    fix('GROUNDED', lambda e: e in names and any(st[k] in GROUNDS for k in byname[e]))\n",
                 "    fix('GROUNDED', lambda e: True)\n"),
     'noopen': ("    fix('OPEN', lambda e: e not in names or any(st[k] == 'OPEN' for k in byname[e]))\n",
                "    fix('OPEN', lambda e: e not in names)\n"),
@@ -555,6 +659,17 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
     'nomacro': ("        mm = MACRO.match(raw[j])\n", "        mm = None\n"),
     'nologcheck': ("        return loggrep[key]\n", "        return True\n"),
     'nosorry': ("        if re.search(r'(?<!' + IDC + r')sorry(?!' + IDC + r')', strip_comments(blob(f))):\n", "        if False:\n"),
+    # row 781: the GROUNDED-CLOSED shape, and each of its four conditions beside the binder reading (noclosed's)
+    'noselfclosed': ("          else 'GROUNDED-CLOSED' if res[(l, n)].get('selfclosed')\n", "          else 'UNGROUNDED' if True\n"),
+    'noselfchain': ("GROUNDS = ('GROUNDED', 'GROUNDED-CLOSED')\n", "GROUNDS = ('GROUNDED',)\n"),
+    'noroots': ("            st[(l, n)] = 'GROUNDED'\n", "            pass\n"),
+    'nostmt': ("        acc['stmt'] = ' '.join((own_statement(strip_comments(blob(dpath)).split('\\n'), dline - 1) or '').split())\n",
+               "        acc['stmt'] = ''\n"),
+    'nopremise': ("            and not PREMISE.search(stmt)\n", "            and True\n"),
+    'novariable': ("            and not any(VARIABLE.match(c) for c in code[:dline - 1])\n", "            and True\n"),
+    'noselfsorry': ("            and not any(SORRY.search(code[k - 1]) for k in own_block(raw, dline)))\n", "            and True)\n"),
+    'noselflib': ("               'selfclosed': kind(dpath) == 'lib' and self_closed(lines, strip_comments(blob(dpath)).split('\\n'), "
+                  "dline)}\n", "               'selfclosed': self_closed(lines, strip_comments(blob(dpath)).split('\\n'), dline)}\n"),
 }
 
 
