@@ -56,3 +56,27 @@ SrcSfj, X86WitSfG), and each of their hits is a docstring or comment; no file op
 - **P1 or P3 with a Built line outside its set:** a module stale before this change (the count is a claim about the import graph).
 - **P2 at another position, or green:** the twin's read-back does not tie the CPU's words to the Transfer contents.
 - **P4 OPEN for sumcopy_x86j_out:** the ground's example is not seen as an application (it is OutGroundSfj, in the library).
+
+## ADDENDUM 1 (2026-12-06 12:29 -0800, after bf-880 and BEFORE any later build): P1 FALSE as pinned; the generator fixed; P1′ pinned
+- **P1 as pinned: FALSE.** bf-880 `saltbuild EXIT=1`, ONE error in both orders, at Brownfield/S2B/X86OutSfj.lean:36:40:
+  `X86.runP p` with `p : ℤ` where an `X86.Program` is expected. Its Built lines are 17 of the 19: X86OutSfj failed and
+  OutGroundSfj was not reached. 0 `declaration uses 'sorry'` lines. Every listed axiom line is on a subset of the three except
+  `sumcopy_x86j_out`'s, which carries `sorryAx` from that error.
+- **The cause, a typed value in the generator:** tools/mk_x86_out_gen.py wrote the program as the literal `p` in the read-back
+  clause. In the five earlier twins it made, the program's binder IS `p`. sum_copy's theorem names its program `pr`, because its
+  `p` is src's address. The tool now READS the name from the theorem's own `(X86.runP <name> mm cpu)` terms, asserted to be one.
+  Its five earlier outputs (X86OutBj, X86OutMjV, X86OutSvj, X86OutUj, X86OutUpj) and their reds regenerate byte-identical.
+  X86OutSfj and its red each change by that one token (line 36 and the red's same line); the red's read-back site is still line
+  55, `hHq` at 0-based column 55 (printout logs/mk-x86-out-gen-sfj-2.out).
+- What bf-880 shows beyond P1: both green files, both Transfer stages, X86Sf, X86Sfj and AllocLinkSf built green, so the corollary
+  form kept every existing statement. Their own axiom lines are on a subset of the three.
+
+| id | prediction (pinned now; P2, P3 and P4 keep their text and move one log number on) |
+|---|---|
+| P1′ | bf-881, target `Brownfield.S2B.OutGroundSfj`: `saltbuild EXIT=0`, 0 errors in both orders, 0 sorry. Its Built lines name exactly X86OutSfj and OutGroundSfj (the 17 others are current). `sumcopy_x86j_out`'s own axiom line is on a subset of `[propext, Classical.choice, Quot.sound]`. |
+| P2 | now bf-882 (only after bf-881 reads EXIT=0): the red, ONE error at 55:55. |
+| P3 | now bf-883 (only after bf-882 ends): the seven tops, exactly the 37. |
+| P4 | as pinned, read at 003a9076 (the list and the ground's text there are the ones this addendum keeps). |
+
+- **WRONG IF:** P1′ red in X86OutSfj at another site means G_mem's premises or the read-back lemmas do not meet sum_copy (the
+  pin's second "what would show it wrong"); a Built line beyond the two means an import moved.

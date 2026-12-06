@@ -1,0 +1,11 @@
+  captured Transfer call: sfj_value_typed pb p n L f g hn1 hn2 hL hf σ σf hP hd hw a w σ' hs hwv
+  opens added from the Transfer file: none
+  Transfer theorem sfj_value_typed in Brownfield/S2B/TransferSfj.lean: output region pb of 16 cells, contents (SFJ.cpyF f p pb (min n 16) (SFJ.neg16 pb g)); old contents g
+  the program binder, read from the run term: pr
+  edit: '/-- **sumcopy_x86j.** ' -> '/-- **sumcopy_x86j_out.** (sumcopy_x86j, carried, through G_mem) WITH '
+  edit: 'theorem sumcopy_x86j ' -> 'theorem sumcopy_x86j_out '
+  edit: "          VIRC.B.VRel (lower2T Γsfj (eTySfj n) []).2 scaleLay σ' sfjTr" -> "          VIRC.B.VRel (lower2T Γsfj (eTySfj n) []).2 scaleLay σ' sfjTr"
+  edit: 'S3.B.G.compile_x86_noovf' -> 'S3.B.G.compile_x86_mem'
+  edit: "  rw [(sfj_value_typed pb p n L f g hn1 hn2 hL hf σ σf hP hd hw a w σ'" -> "  obtain ⟨hval, σq, -, hσ', hQ⟩ :=\n    sfj_value_typed pb p n L f g hn"
+wrote Brownfield/S2B/X86OutSfj.lean: 61 lines
+wrote attempts/X86OutSfjMutF.lean: 60 lines; the read-back line is 55 (hHq at 0-based column 55)

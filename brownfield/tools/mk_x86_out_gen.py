@@ -76,6 +76,12 @@ print('  Transfer theorem %s in %s: output region %s of %s cells, contents (%s);
       % (tname, os.path.relpath(tf, bf), BASE, LEN, F, FOLD))
 dl = [l for l in body.split('\n') if l.endswith('ws) ∨')]
 assert len(dl) == 1, ('done-branch lines', dl)
+# row 813 (bf-880, P1 FALSE): the program's binder was TYPED as `p`; sum_copy's theorem names it `pr` (its `p` is src's address,
+# an Int), so the read-back clause read `X86.runP p` at type ℤ. The name is now READ from the theorem's own run term, asserted unique.
+PROG = sorted(set(re.findall(r'\(X86\.runP (\S+) mm cpu\)', body)))
+assert len(PROG) == 1, ('program names in the run terms', PROG)
+PROG = PROG[0]
+print('  the program binder, read from the run term: %s' % PROG)
 VAL = 'BitVec.ofInt 64 (%s (%s + (i : Int)))' % ('(' + F + ')', BASE)
 DOC = ('/-- **%s.** (%s, carried, through G_mem) WITH THE OUTPUT: for every i < %s, the CPU\'s 8-byte word at %s\'s cell\n'
        '    i is the final store\'s (by the Transfer stage). ' % (new, thm, LEN, BASE))
@@ -87,8 +93,8 @@ else:   # a docstring without the bold name (X86GenCSj's twins): the new head go
     print('  docstring: the new head prepended to the twin\'s own text')
 body = edit(body, 'theorem %s ' % thm, 'theorem %s ' % new)
 body = edit(body, dl[0], dl[0][:-len('ws) ∨')] + 'ws ∧\n'
-            '          ∀ i : Nat, i < %s → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay %s) (BitVec.ofNat 64 i)) 8 =\n'
-            '            %s) ∨' % (LEN, BASE, VAL))
+            '          ∀ i : Nat, i < %s → (X86.runP %s mm cpu).mem.readN (cellAddr (scaleLay %s) (BitVec.ofNat 64 i)) 8 =\n'
+            '            %s) ∨' % (LEN, PROG, BASE, VAL))
 body = edit(body, 'S3.B.G.compile_x86_noovf', 'S3.B.G.compile_x86_mem')
 body = edit(body, m.group(0),
             '  obtain ⟨hval, σq, -, hσ\', hQ⟩ :=\n'

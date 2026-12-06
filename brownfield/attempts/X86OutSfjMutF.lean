@@ -32,7 +32,7 @@ theorem sumcopy_x86j_outMutF (pb p n : Int) (L : Nat) (f g : Int → Int) (hn1 :
     ∀ a σ' w, Steps₂ (instL 0 [.const (.cap pb), .const (.cap p)] (eTySfj n), σ ⊎ σf) (.ret a, σ') → Atom.eval a = some w →
       ∃ mm, (∃ ws m', S3.R3 C pr Ly (.done ws, m') (X86.runP pr mm cpu) ∧
           VIRC.B.VRel (lower2T Γsfj (eTySfj n) []).2 scaleLay σ' sfjTr (valOf (b32 (sumTo f p (min n 16)))) ws ∧
-          ∀ i : Nat, i < 16 → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay pb) (BitVec.ofNat 64 i)) 8 =
+          ∀ i : Nat, i < 16 → (X86.runP pr mm cpu).mem.readN (cellAddr (scaleLay pb) (BitVec.ofNat 64 i)) 8 =
             BitVec.ofInt 64 (g (pb + (i : Int)))) ∨
         (∃ j Wr, WN (lower2T Γsfj (eTySfj n) []).2 j
             (.run (lower2T Γsfj (eTySfj n) []).1 [scaleLay pb, BitVec.ofNat 64 16, scaleLay p, BitVec.ofNat 64 L] [],
