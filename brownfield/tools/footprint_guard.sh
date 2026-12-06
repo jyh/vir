@@ -10,7 +10,9 @@ log=${3:?usage: footprint_guard.sh NEEDLE LIMIT_GB LOG}
 seen=0; maxkb=0
 while :; do
   grep -qF 'saltbuild EXIT=' "$log" 2>/dev/null && break
-  pid=$(ps -axo pid,command | grep -F -- "$needle" | grep -F 'lean -M' | grep -vF 'lake env' | grep -v grep | awk '{print $1}' | head -1)
+  # the lean process by its EXECUTABLE name (comm), audit (`lean -M …`) and module builds (`lean ./…/X.lean -R …`) alike;
+  # bf-852's first form required `lean -M` and so read NOTHING for a module build (MAX 0): fixed here, not yet exercised
+  pid=$(ps -axo pid=,comm=,command= | grep -F -- "$needle" | awk '$2 ~ /(^|\/)lean$/ {print $1}' | head -1)
   if [ -z "$pid" ]; then
     [ "$seen" = 1 ] && break
     sleep 2; continue
