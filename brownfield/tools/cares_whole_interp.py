@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """cares_whole_interp.py — STATUS-vir row 788's acceptance: T's TERM for the whole of c-ares ares_create_query 1.12.0 (the W twin,
 --heap-cap --out-tag --gep-chain, layer modes) computes what the C computes, case by case. No Lean.
-usage: python3 -I tools/cares_whole_interp.py OUTDIR    (from brownfield/; OUTDIR must not exist: the native binary goes there)
+usage: python3 -I tools/cares_whole_interp.py OUTDIR [--hardened]   (from brownfield/; OUTDIR must not exist: the native binary
+       goes there; --hardened runs ONE mode instead, layer + no-default + PREDICTIONS-HARDENED-KJ-0's --movechk --poison-join)
 
 The native side is the VERBATIM function (cares_create_query_whole.c, which cares_w_check.py ties to the W twin on every case),
 built with a driver that prints, per case, the return code, *buflenp and the buffer's bytes. The term side is T's interp on the
@@ -45,6 +46,9 @@ int main(void) {
 '''
 FLAGS = dict(heapcap=True, outtag=True, gepchain=True, capvar=True)
 MODES = [('layer', dict(layer=True)), ('layer-nodefault', dict(layer=True, nodefault=True))]
+# --hardened (row 787 step 4): the term a hardened chain would prove, PREDICTIONS-HARDENED-KJ-0's intake flags added; the default
+# run is unchanged (two modes), and the mutant must disagree in every mode that runs
+HARDENED = [('layer-nodefault-mcvj', dict(layer=True, nodefault=True, movechk=True, poison_join=True))]
 
 
 def load(name, fn):
@@ -89,9 +93,9 @@ def run_term(T, prog, heap, nm, udp, rd):
     return (rc, bl, st.get(1000), data)
 
 
-def compare(T, text, pop, nat, label):
+def compare(T, text, pop, nat, label, modes=MODES):
     out = {}
-    for mname, mkw in MODES:
+    for mname, mkw in modes:
         prog, info, _ = T.translate(text, **mkw, **FLAGS)
         heap = info['heapcap'][0][0]
         bad, shown, k = 0, [], 0
@@ -122,14 +126,17 @@ def main(argv):
     pop = cn.names()
     nat = native(out, pop)
     text = open(os.path.join(OBJ, 'cares_create_query_w.O0.ll'), encoding='utf-8').read()
-    res = compare(T, text, pop, nat, 'term')
+    hard = '--hardened' in argv[2:]
+    modes = HARDENED if hard else MODES
+    res = compare(T, text, pop, nat, 'term', modes)
     anchor = 'store i8 0, ptr %arrayidx'
     first = text.find(anchor)
     mut = text[:first] + 'store i8 1, ptr %arrayidx' + text[first + len(anchor):] if first >= 0 else None
-    mres = compare(T, mut, pop, nat, 'mutant') if mut else None
+    mres = compare(T, mut, pop, nat, 'mutant', modes) if mut else None
     ok = (all(b == 0 for _, b, _ in res.values()) and mres is not None and all(b > 0 for _, b, _ in mres.values()))
-    print(f'VERDICT: names={len(pop)}; the term agrees with the C on every case in both layer modes: '
-          f'{all(b == 0 for _, b, _ in res.values())}; the mutant (first `store i8 0` -> 1) disagrees in both: '
+    where, where_m = ('both layer modes', 'both') if not hard else (('mode ' + modes[0][0],) * 2)
+    print(f'VERDICT: names={len(pop)}; the term agrees with the C on every case in {where}: '
+          f'{all(b == 0 for _, b, _ in res.values())}; the mutant (first `store i8 0` -> 1) disagrees in {where_m}: '
           f'{mres is not None and all(b > 0 for _, b, _ in mres.values())} -> {"HOLDS" if ok else "FAILS"}')
     return 0 if ok else 1
 
