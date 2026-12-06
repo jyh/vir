@@ -509,10 +509,16 @@ theorem put_rep_snoc (ua : Int) (P : List Nat) (g : Int → Int) (i : Nat) {q : 
     put ua (P ++ List.replicate (i + 1) 0) g = Function.update (put ua (P ++ List.replicate i 0) g) (ua + (q + i)) 0 := by
   have h := put_snoc ua (P ++ List.replicate i 0) g 0 (t := q + i)
     (by simp only [List.length_append, List.length_replicate]; push_cast; omega)
-  rw [List.replicate_succ', ← List.append_assoc, h, Nat.cast_zero]
+  rw [List.replicate_succ', ← List.append_assoc]
+  exact h   -- bf-714: `Nat.cast_zero` is not in scope here; `((0 : Nat) : Int)` and `0` agree by defeq
 '''
-        lnb = nb(['len', 'name_addr'])
-        l_over = {'len': 'n', 'name_addr': '0'}
+        # bf-714: the layout's slot is `name.addr`; the key `name_addr` matched nothing, so l1W stated a free s_name_addr and
+        # the load at s_name_addr + c had no bound. Every override key is now checked against the layout.
+        lnb = nb(['len', 'name.addr'])
+        l_over = {'len': 'n', 'name.addr': '0'}
+        for key in ('len', 'name.addr', 'q', H[3], O[3]):
+            if key not in [s for s, _, _, _ in slots]:
+                die('an override names %s, which is not a slot of T\'s layout' % key)
 
         def l1(sfx, exit_len):
             return f'''
@@ -521,7 +527,7 @@ theorem put_rep_snoc (ua : Int) (P : List Nat) (g : Int → Int) (i : Nat) {q : 
 theorem l1W{sfx} {lnb} (gC gB gL : Int → Int) (z : Int) (hzL : z < (Ln : Int)) (hz63 : z < 2 ^ 63)
     (hz0 : BitVec.ofInt 8 (fn (name + z)) = 0) (hnz : NoZ name fn z)
     (hbyte : ∀ j, 0 ≤ j → j < (Ln : Int) → 0 ≤ fn (name + j) ∧ fn (name + j) ≤ 255)
-    (H4 : {TW} v0 hC hB hL 4 {twv_args({'len': '(BitVec.ofInt 64 (%s))' % exit_len, 'name_addr': '0'})} gC gB gL) :
+    (H4 : {TW} v0 hC hB hL 4 {twv_args({'len': '(BitVec.ofInt 64 (%s))' % exit_len, 'name.addr': '0'})} gC gB gL) :
     ∀ (k : Nat) (n : BitVec 64) (c : Int), k = (z - c).toNat → 0 ≤ c → c ≤ z → n = BitVec.ofInt 64 c →
       {TW} v0 hC hB hL 1 {twv_args(l_over)} gC gB gL := by
   intro k

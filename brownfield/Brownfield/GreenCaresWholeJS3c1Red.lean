@@ -45,12 +45,12 @@ theorem m7W_K13 (P : List Nat) (g : Int → Int) (q : Int) (hP : (P.length : Int
 
 /-- The strlen loop (blocks 1–3, W4) by strong induction on z − c, len = ofInt 64 c and name.addr = 0: name's bytes before z are
   nonzero (NoZ), so the loop counts c up to z, and at z (the zero) it leaves for block 4 with len = ofInt 64 z; in CPS. -/
-theorem l1W_z1 (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16) (s_rd : BitVec 32) (s_max_udp_size : BitVec 32) (s_retval : BitVec 32) (s_dnsclass_addr : BitVec 32) (s_type_addr : BitVec 32) (s_id_addr : BitVec 16) (s_rd_addr : BitVec 32) (s_max_udp_size_addr : BitVec 32) (s_buflen : BitVec 64) (s_w6 : BitVec 64) (s_w6137 : BitVec 64) (s_q : Int) (s_name_addr : Int) (s_p : Int) (s_48 : Bool) (s_65 : Bool) (gC gB gL : Int → Int) (z : Int) (hzL : z < (Ln : Int)) (hz63 : z < 2 ^ 63)
+theorem l1W_z1 (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16) (s_rd : BitVec 32) (s_max_udp_size : BitVec 32) (s_retval : BitVec 32) (s_dnsclass_addr : BitVec 32) (s_type_addr : BitVec 32) (s_id_addr : BitVec 16) (s_rd_addr : BitVec 32) (s_max_udp_size_addr : BitVec 32) (s_buflen : BitVec 64) (s_w6 : BitVec 64) (s_w6137 : BitVec 64) (s_q : Int) (s_p : Int) (s_48 : Bool) (s_65 : Bool) (gC gB gL : Int → Int) (z : Int) (hzL : z < (Ln : Int)) (hz63 : z < 2 ^ 63)
     (hz0 : BitVec.ofInt 8 (fn (name + z)) = 0) (hnz : NoZ name fn z)
     (hbyte : ∀ j, 0 ≤ j → j < (Ln : Int) → 0 ≤ fn (name + j) ∧ fn (name + j) ≤ 255)
-    (H4 : TWV name call bufp buflenp Ln Lc fn v0 hC hB hL 4 s_dnsclass s_type s_id s_rd s_max_udp_size s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr (BitVec.ofInt 64 (z + 1)) s_buflen s_w6 s_w6137 s_q s_name_addr s_p s_48 s_65 gC gB gL) :
+    (H4 : TWV name call bufp buflenp Ln Lc fn v0 hC hB hL 4 s_dnsclass s_type s_id s_rd s_max_udp_size s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr (BitVec.ofInt 64 (z + 1)) s_buflen s_w6 s_w6137 s_q 0 s_p s_48 s_65 gC gB gL) :
     ∀ (k : Nat) (n : BitVec 64) (c : Int), k = (z - c).toNat → 0 ≤ c → c ≤ z → n = BitVec.ofInt 64 c →
-      TWV name call bufp buflenp Ln Lc fn v0 hC hB hL 1 s_dnsclass s_type s_id s_rd s_max_udp_size s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr n s_buflen s_w6 s_w6137 s_q s_name_addr s_p s_48 s_65 gC gB gL := by
+      TWV name call bufp buflenp Ln Lc fn v0 hC hB hL 1 s_dnsclass s_type s_id s_rd s_max_udp_size s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr n s_buflen s_w6 s_w6137 s_q 0 s_p s_48 s_65 gC gB gL := by
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
