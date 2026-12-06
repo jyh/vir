@@ -70,3 +70,6 @@ GROUNDED / 0 UNGROUNDED / 0 OPEN (CJ-3); the plain list 32 GROUNDED / 0 (row 744
   and rows 746 and 748's two misses are a range (HS6) and a red's error count (HC4). Each later pin carries the rule drawn.
 - It does not say the hardened programs are correct at any input other than the claims' own premises, nor that `--poison-join`
   is the only reasonable hardening; the plain claims remain as they were. Nothing in this range is pushed (row 523's hold).
+
+**Note (2026-12-05, after row 754):** the hardened list's 16 above is its figure at be8624d; row 754 added the three `_of_gen` twins
+(X86GenCSj, X86WitGenj): 19 GROUNDED / 0 at 1f7cb94 (RESULTS-HARDENED-GJ-1).

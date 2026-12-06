@@ -26,3 +26,7 @@ script with a control that fires; none is recalled.
 ## Limits
 - The census reads the two committed lists and the named files' text; a headline absent from both lists is not seen.
 - "Reads no memory" is T's verdict on the toys' committed objects (probes/int/*.O0.ll), not a reading of their C source.
+
+## ADDENDUM 1 (2026-12-05, after row 754)
+The gap in §2 is closed: `crc32_x86j_of_gen`, `strlcpy_x86j_of_gen`, `unesc_x86j_of_gen` (X86GenCSj, by G) with closed examples
+(X86WitGenj); the hardened list is 19 / 0 at 1f7cb94 (RESULTS-HARDENED-GJ-1). §1–§2 describe the lists at 7bb719d and stand as written.
