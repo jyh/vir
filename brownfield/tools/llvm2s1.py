@@ -779,6 +779,14 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                     if pv[2] != ('int', 0):
                         raise Reject('free of an interior pointer of %s (C frees only what malloc returned): %s' % (pv[1], s))
                     return go(ins, i + 1, env, st, lab)
+        sm9 = re.match(r'%([\w.]+) = select i1 (\S+), (i\d+) (\S+), (i\d+) (\S+)$', s)
+        if sm9 and sm9.group(3) == sm9.group(5) and sm9.group(3) in RANGES:   # row 785 part 2 (A29): an integer select is
+            x9, ty9 = sm9.group(1), sm9.group(3)                             # row 558's joined form, one copy of the rest
+
+            def opd9(t):   # each mode's operand form: layer's `bits` constants (lop), the default's ints
+                return lop(t, ty9, env) if layer else val(operand(t, env))
+            return ('letE', ('ite', val(operand(sm9.group(2), env)), ('ret', opd9(sm9.group(4))), ('ret', opd9(sm9.group(6)))),
+                    x9, go(ins, i + 1, dict(env, **{x9: ('var', x9)}), st, lab))
         om = re.match(r'store ptr (\S+), ptr %([\w.]+)$', s) if outtag else None
         if om and om.group(2) not in slots:   # row 787 (outtag): a pointer written THROUGH a pointer parameter, as a tag
             pv = operand('%' + om.group(2), env)
@@ -1951,6 +1959,33 @@ def selftest():
             expect('cycle' in str(e), 'A27b hk, the reason: %s' % (e,))
     except Exception as e:
         expect(False, 'A27b raised %r' % (e,))
+    # A29 (row 785 part 2, the whole of ares_create_query: `max_udp_size ? EDNSFIXEDSZ : 0`): an integer `select` is
+    # `letE (ite c (ret a) (ret b)) x rest`, row 558's joined form: ONE copy of the rest, never one per arm. Plant: clang -O0
+    # output of sl.c (`k = n + (c ? 11 : 0)`), embedded verbatim.
+    try:
+        sl29 = 'define i32 @sl(i32 noundef %c, i32 noundef %n) #0 {\nentry:\n  %c.addr = alloca i32, align 4\n  %n.addr = alloca i32, align 4\n  %k = alloca i32, align 4\n  store i32 %c, ptr %c.addr, align 4\n  store i32 %n, ptr %n.addr, align 4\n  %0 = load i32, ptr %n.addr, align 4\n  %1 = load i32, ptr %c.addr, align 4\n  %tobool = icmp ne i32 %1, 0\n  %2 = zext i1 %tobool to i64\n  %cond = select i1 %tobool, i32 11, i32 0\n  %add = add nsw i32 %0, %cond\n  store i32 %add, ptr %k, align 4\n  %3 = load i32, ptr %k, align 4\n  ret i32 %3\n}\n'
+        for kw29 in ({}, {'layer': True, 'capvar': True}, {'layer': True, 'nodefault': True, 'capvar': True}):
+            ps29 = translate(sl29, **kw29)[0]
+            nl29 = [0]
+
+            def walk29(o):
+                if isinstance(o, tuple):
+                    if len(o) == 4 and o[0] == 'letE' and o[2] == 'cond':   # the select's own letE, by its bound name (a
+                        nl29[0] += 1                                        # `zext i1` makes one of the same shape: `%2`)
+                    for x in o:
+                        walk29(x)
+                elif isinstance(o, list):
+                    for x in o:
+                        walk29(x)
+            walk29(ps29)
+            expect(nl29[0] == 1, 'A29 %r one letE for the one select: %r' % (kw29, nl29[0]))
+            for c_ in (0, 1, 7):
+                for n_ in (0, 5):
+                    r29 = interp(ps29, {'c': c_, 'n': n_}, {'H': {}, 'R': {}})
+                    v29 = r29[1][-1] if r29[0] == 'done' and isinstance(r29[1], tuple) else None
+                    expect(v29 == n_ + (11 if c_ else 0), 'A29 %r c=%d n=%d: %r' % (kw29, c_, n_, r29[:2]))
+    except Exception as e:
+        expect(False, 'A29 raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
