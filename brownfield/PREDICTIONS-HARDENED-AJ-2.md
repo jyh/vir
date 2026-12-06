@@ -30,3 +30,12 @@ hardened typed instance, from `adler_cvj_safe`) and `adler_x86j` (G at the harde
 ## What would show this file wrong
 an error at G's application (a premise the hardened instance cannot meet); an axiom beyond the three; a statement differing from
 the plain beyond the renames and `hbyte`; this file edited after the object exists, except the addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05, after bf-630, before the red is built)
+- **bf-630** (`saltbuild EXIT=0`, P2, target `Brownfield.S2B.X86Avj`): 0 errors in both orders, 0 `sorry`, 0 warnings naming the
+  file; X86Avj built (1.1 s); `avj_noFaultP` and `adler_x86j` on [propext, Classical.choice, Quot.sound]. GREEN at the first
+  build; the object is the dry run byte for byte (`cmp`). It ended before my job registry call (an idle queue): that call's
+  empty pid was refused and no row was written (a seat card; the red runs in the foreground).
+- **The red** attempts/X86AvjMutB.lean: the green X86Avj with `hbyte` dropped from line 80's application of `avj_value_typed`
+  (`sed` on that line; `diff`: line 80 only). **HC4's site: :80:35**, the argument `len` in `hbyte`'s slot (ASCII before it,
+  so byte and codepoint columns agree). No prediction moves.
