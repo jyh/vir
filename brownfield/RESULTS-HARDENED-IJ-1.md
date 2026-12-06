@@ -30,6 +30,8 @@ applied at closed arguments in the same file.
 - Pre-pin census (tools/open_census.py on the dry file): the first cut had ONE finding, `encW` from GreenCaresVersions' opens
   COLLIDES with VIRC.encW (unused in the twin); the generator now cuts each named open to the names its section uses, and the
   second cut read 0. Observation for the census's owner, not fixed here: it reads a named open WRAPPED across lines as whole
-  opens of its tokens (GreenUnescD6P1V's `open Brownfield.SU (…` continued on the next line).
+  opens of its tokens (GreenUnescD6P1V's `open Brownfield.SU (…` continued on the next line). [Later: fixed by row 759, red
+  first; `open_census.py --selftest` keeps the plant; over the library's 463 files the findings are unchanged (177 = 177) and
+  exactly the 9 files with a wrapped open parse differently.]
 - Not in scope (the row's own exclusion): a hardened `p1_value_needs_domain` twin. RefuteJ's fault witnesses are over the `_mcj`
   terms, not the cap-var instance this file composes.

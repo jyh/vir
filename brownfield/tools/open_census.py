@@ -3,6 +3,7 @@
 
 usage: python3 -I tools/open_census.py [--dry DIR] FILE...   (any cwd; the declaration index is read from this repo; --dry DIR
        resolves an import the tree does not hold by its last component in DIR, for a generator's dry run)
+       python3 -I tools/open_census.py --selftest   (row 759's plant, its control and the old reading as a mutant)
 
 bf-433 (GreenCaresFixedCvV2): `open Brownfield.CS (… encW …)` and `open VIRC` both gave `encW` at the same level, so every use
 was `Ambiguous term`. No pre-pin check had looked for it. This tool is that check, for any Lean file (in the tree or a dry run):
@@ -20,6 +21,11 @@ REDECLARED is tree-wide. LIMITS (printed with every verdict): Lean core and math
 not indexed; a constructor, a structure field, a `where` auxiliary or a `mutual` block's inner names are not declarations here;
 an `export` is not followed. A COLLIDES/SHADOWED/REDECLARED line is a finding; "0" is a claim only about the index.
 Exit 0 with no finding, 1 with any, 2 on a usage error.
+
+Row 759 (found at row 756): an `open P (a b` whose `(` closes on a LATER line was read one line at a time, so `P` and `(a` were
+taken as WHOLE opens and the continuation's names were never read (a wrapped `open Brownfield.CS (bv32` / `  encW)` beside
+`open VIRC` read 0 findings; on one line it reads COLLIDES). An `open` whose parentheses do not balance is now joined with its
+continuation lines (each with its `--` comment cut) before it is parsed.
 """
 import os
 import re
@@ -64,10 +70,30 @@ def decls_of(text):
     return out
 
 
+def open_lines(text):
+    """The file's lines, with an `open` whose parentheses do not balance joined to its continuation lines (row 759)."""
+    out, buf = [], None
+    for line in text.split('\n'):
+        code = line.split('--')[0]
+        if buf is not None:
+            buf += ' ' + code.strip()
+            if buf.count('(') <= buf.count(')'):
+                out.append(buf)
+                buf = None
+            continue
+        if OPEN.match(line) and code.count('(') > code.count(')'):
+            buf = code.rstrip()
+            continue
+        out.append(line)
+    if buf is not None:
+        out.append(buf)
+    return out
+
+
 def opens_of(text):
     """(whole-opened namespaces, [(namespace, name)] named opens, the file's first namespace)."""
     whole, named, first = [], [], None
-    for line in text.split('\n'):
+    for line in open_lines(text):
         m = NS.match(line)
         if m and first is None:
             first = m.group(1)
@@ -203,5 +229,51 @@ def main(argv):
     return 1 if findings else 0
 
 
+PLANT = ('import Brownfield.Item5J\n\nnamespace Brownfield.ZZT\nopen VIRC\n%s\nend Brownfield.ZZT\n')
+
+
+def selftest():
+    """Row 759's plant, kept: `encW` opened from Brownfield.CS beside `open VIRC` (the bf-433 shape), on one line (the control)
+    and WRAPPED; both must read COLLIDES. Then the old line-by-line reading restored as a MUTANT: the wrapped plant must read 0."""
+    import contextlib
+    import io
+    import tempfile
+    global open_lines
+    d = tempfile.mkdtemp(prefix='open_census_selftest_')
+    one = os.path.join(d, 'PlantOneLine.lean')
+    wrapped = os.path.join(d, 'PlantWrapped.lean')
+    with open(one, 'x', encoding='utf-8') as f:
+        f.write(PLANT % 'open Brownfield.CS (bv32 encW)')
+    with open(wrapped, 'x', encoding='utf-8') as f:
+        f.write(PLANT % 'open Brownfield.CS (bv32\n  encW)')
+
+    def run(p):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main(['open_census', p])
+        return rc, buf.getvalue()
+    arms, ok = [], 0
+    rc, out = run(one)
+    arms.append(('S1 control (one line): COLLIDES encW, rc 1', rc == 1 and 'COLLIDES  encW (opened from Brownfield.CS) vs VIRC.encW' in out))
+    rc, out = run(wrapped)
+    arms.append(('S2 wrapped: COLLIDES encW, rc 1', rc == 1 and 'COLLIDES  encW (opened from Brownfield.CS) vs VIRC.encW' in out))
+    arms.append(('S3 wrapped: no garbage whole open', "opened whole ['VIRC']" in out))
+    fixed = open_lines
+    open_lines = lambda text: text.split('\n')   # the MUTANT: the reading before row 759
+    try:
+        rc, out = run(wrapped)
+    finally:
+        open_lines = fixed
+    arms.append(('S4 RED (the old reading restored): the wrapped plant reads 0 findings, rc 0', rc == 0 and '0 finding(s)' in out))
+    for p in (one, wrapped):
+        os.remove(p)
+    os.rmdir(d)
+    for label, good in arms:
+        ok += good
+        print('  %s %s' % ('PASS' if good else 'FAIL', label))
+    print('open_census selftest: %d/%d' % (ok, len(arms)))
+    return 0 if ok == len(arms) else 1
+
+
 if __name__ == '__main__':
-    sys.exit(main(sys.argv))
+    sys.exit(selftest() if '--selftest' in sys.argv else main(sys.argv))
