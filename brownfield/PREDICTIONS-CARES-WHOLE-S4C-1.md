@@ -52,3 +52,16 @@ max_udp_size = 0, and S4c-2 adds the OPT branch and the final theorem. Three pro
 ## Owed beyond this pin
 - A closed WITNESS for `queryW0`'s hypotheses (a seat card): one concrete name, region and
   state that satisfies them all, so the theorem is not vacuous. It is due with S4c-2's final theorem.
+
+## ADDENDUM 1 (after bf-762's green, BEFORE any build of the red file)
+- **WS4C1-1 failed as pinned.** bf-761 ended with `saltbuild EXIT=1` and exactly 2 errors, both `omega could not prove the
+  goal`, at :238 and :247. Those are query_long's and query_ok's length side conditions.
+  - `rw [hu0]` also rewrote `s_max_udp_size.toNat` inside `qbytes …`'s own argument, so omega saw `(qbytes … 0).length` and
+    `(qbytes … s_max_udp_size.toNat).length` as two atoms.
+  - The fix rewrites only the `if`: `rw [if_pos hu0]`, at both sites.
+- bf-762 is green: `saltbuild EXIT=0`, 0 errors, 0 `sorry`, 0 timeout lines. All 13 theorems print axioms within the standard
+  three.
+- The red file was regenerated from the fixed green text by the same splice script. It differs from the pinned red file at
+  exactly those two lines (94, 103), and its sites do not move.
+- **WS4C1-2' (replaces WS4C1-2):** bf-763, `PRIO=P2 ./logged-build.sh bf-763 Brownfield.GreenCaresWholeJS4c1Red`, ends with
+  `saltbuild EXIT≠0` and exactly 3 errors, at :65, :98 and :110. There is no timeout and no error on any other line.

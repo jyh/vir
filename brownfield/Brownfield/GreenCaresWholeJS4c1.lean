@@ -235,7 +235,7 @@ theorem queryW0 (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16)
       · -- 53: the buffer is too long
         intro h271
         have hQ := query_long (bsR name fn z 0) s_id.toNat s_rd.toNat s_type.toNat s_dnsclass.toNat s_max_udp_size.toNat
-          (by rw [hu0, if_pos rfl]; omega)
+          (by rw [if_pos hu0]; omega)
         refine w53E name call bufp buflenp Ln Lc fn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?_ ?_ ?_ ?_
         · rw [hQ] <;> rfl
         · rw [heapW, if_pos hok, ← hL52]
@@ -244,7 +244,7 @@ theorem queryW0 (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16)
       · -- 54: the buffer, both cells and retval 0
         intro h271
         have hQ := query_ok (bsR name fn z 0) s_id.toNat s_rd.toNat s_type.toNat s_dnsclass.toNat s_max_udp_size.toNat hok
-          (by rw [hu0, if_pos rfl]; omega)
+          (by rw [if_pos hu0]; omega)
         refine w54X name call bufp buflenp Ln Lc fn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?_
         have hbl : (((BitVec.setWidth 32 (BitVec.ofInt 64 (q' - 0))).toNat : Nat) : Int) = q' :=
           bl32 q' (by omega) (by omega)
