@@ -293,7 +293,10 @@ def cap_var(prog, info):
 
 
 def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False, framecap=False,
-              poison_join=False, movechk_formed=False, heapcap=False, outtag=False):
+              poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False):
+    # gepchain (row 788, A30): a GEP of a GEP composes its offsets, and the INTERMEDIATE pointer is probed at (cap, o1 - 1) when
+    # o1 != 0 (row 737's probe, row 558's joined form), so an intermediate outside [0, R] faults (C's one-past-the-end rule) even
+    # when the final index brings the access back in range. Off by default: refuter probe A6 refuses the fold without it.
     # outtag (row 787, PRICE-CARES-WHOLE G5, B-narrow): a `store ptr` of null, or of a heap-cap base at offset 0, through a pointer
     # PARAMETER writes an int TAG into that parameter's cell (0 null, 1 + the heap region's index in info['heapcap']), so an
     # out-parameter (c-ares' `*bufp`) is in the term; any other pointer written through a parameter is refused. Off by default.
@@ -314,14 +317,14 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
     # is a caller-provided region: no alloc, no free, its state slot seeded with the cap constant ARG_<array> (a Γ₀ variable under
     # capvar). Off by default: every other output is unchanged (tools/t_unchanged.py).
     prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap, poison_join, movechk_formed,
-                                   heapcap, outtag)
+                                   heapcap, outtag, gepchain)
     if capvar:
         prog, info = cap_var(prog, info)
     return prog, info, table
 
 
 def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, framecap=False,
-               poison_join=False, movechk_formed=False, heapcap=False, outtag=False):
+               poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False):
     # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
     # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
     movechk = movechk or movechk_join
@@ -475,6 +478,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                     heaps.append([hm_.group(1), hm_.group(2)])
     heap_names = [h for h, _ in heaps]
     outtag_regions = []   # row 787 (outtag): the pointer parameters a tag was written through, in program order
+    chained = []          # row 788 (gepchain): the GEPs whose base was itself a formed pointer, in program order
     regions = ptr_params + [a for a, _ in arrays] + heap_names
     # row 531 (PREDICTIONS-T-ADLER C1): a ptr slot that stores a gep of ITS OWN loaded pointer (`buf++`, `buf += 16`) is MOVING: it
     # still holds one region, and its OFFSET is a state component. Only that shape: any other non-base store is refused as before.
@@ -571,6 +575,13 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             return ('letE', ('ite', ('prim', 'eq', [o2, ('int', 0)]), ('ret', ('int', 0)), ld + (('ret', ('int', 0)),)),
                     'pj_' + lab_, rest)
         return ('ite', ('prim', 'eq', [o2, ('int', 0)]), rest, ld + (rest,))
+
+    def gc_wrap(pv, i, lab, st, rest):
+        # row 788 (gepchain): the INTERMEDIATE pointer of a GEP of a GEP, probed at (cap, o1 - 1) when o1 != 0, in row 558's joined
+        # form (one copy of the rest): an intermediate outside [0, R] faults, whatever the final index
+        o1, lab_ = pv[2], 'gc%d_%s' % (i, lab.replace('.', '_'))
+        ld = ('letOp', 'load', [st['cap'][pv[1]], ('prim', 'sub', [o1, ('int', 1)])], lab_, ('ret', ('int', 0)))
+        return ('letE', ('ite', ('prim', 'eq', [o1, ('int', 0)]), ('ret', ('int', 0)), ld), 'pj_' + lab_, rest)
     table = []          # (path, line, col, instr)
 
     def jump(target, st, src=None, env=None):
@@ -990,8 +1001,14 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             pv = operand('%' + p, env)
             if pv[0] != 'ptr':
                 raise Reject('gep on a non-pointer')
-            if pv[2] != ('int', 0) and p not in slot_ptrs:   # row 531 C1: one index from a moving slot's (region, offset)
-                raise Reject('a GEP of a GEP (pointer arithmetic is one index from a region base in the first subset): %s' % s)
+            chain = pv[2] != ('int', 0) and p not in slot_ptrs   # row 531 C1: one index from a moving slot's (region, offset)
+            if chain:
+                if not gepchain:
+                    raise Reject('a GEP of a GEP (pointer arithmetic is one index from a region base in the first subset): %s' % s)
+                chained.append(x)   # row 788: offsets compose; the intermediate pv is probed before the rest
+
+            def wrap(t):
+                return gc_wrap(pv, i, lab, st, t) if chain else t
             ix = [t.strip().split() for t in idxs.split(',')]
             if ety.startswith('['):
                 if len(ix) != 2 or ix[0][1] != '0':
@@ -1010,10 +1027,10 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                     raise Reject('gep index of %s' % kt)
                 ixn = x + '_ix'
                 off = ('prim', 'add', [pv[2], ('var', ixn)])
-                return ('letOp', ('m', ('toIntS', RANGES[kt])), [ko], ixn,
-                        go(ins, i + 1, dict(env, **{x: ('ptr', pv[1], off)}), st, lab))
+                return wrap(('letOp', ('m', ('toIntS', RANGES[kt])), [ko], ixn,
+                             go(ins, i + 1, dict(env, **{x: ('ptr', pv[1], off)}), st, lab)))
             off = ('prim', 'add', [pv[2], ko])
-            return go(ins, i + 1, dict(env, **{x: ('ptr', pv[1], off)}), st, lab)
+            return wrap(go(ins, i + 1, dict(env, **{x: ('ptr', pv[1], off)}), st, lab))
         m = re.match(r'br i1 (\S+), label %([\w.]+), label %([\w.]+)$', s)
         if m:
             c, a, b = m.groups()
@@ -1099,6 +1116,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         info['heapcap'] = heaps
     if outtag_regions:   # row 787: named only when present
         info['outtag'] = outtag_regions
+    if chained:   # row 788: named only when present
+        info['gepchain'] = chained
     return prog, info, table
 
 
@@ -1316,6 +1335,7 @@ def main(argv):
                                       nodefault='--no-default' in argv, movechk='--movechk' in argv,
                                       movechk_join='--movechk-join' in argv, capvar='--cap-var' in argv,
                                       framecap='--frame-cap' in argv, heapcap='--heap-cap' in argv, outtag='--out-tag' in argv,
+                                      gepchain='--gep-chain' in argv,
                                       poison_join='--poison-join' in argv,
                                       movechk_formed='--movechk-formed' in argv)
     except Reject as e:
@@ -1986,6 +2006,30 @@ def selftest():
                     expect(v29 == n_ + (11 if c_ else 0), 'A29 %r c=%d n=%d: %r' % (kw29, c_, n_, r29[:2]))
     except Exception as e:
         expect(False, 'A29 raised %r' % (e,))
+    # A30 (row 788, the whole of ares_create_query: `DNS__SET16BIT((h) + 4, v)`): under gepchain a GEP of a GEP composes its
+    # offsets, and the INTERMEDIATE pointer is probed at (cap, o1 - 1) when o1 != 0 (row 737's probe), so an intermediate outside
+    # [0, R] faults (C's one-past-the-end rule) even when the final index brings the access back in range: the reason refuter
+    # probe A6 refuses the fold without the flag. Plant: clang -O0 output of gc.c (`(h + k)[j] = 7; return h[4];`), verbatim.
+    try:
+        gc30 = 'define i32 @gc(ptr noundef %h, i32 noundef %k, i32 noundef %j) #0 {\nentry:\n  %h.addr = alloca ptr, align 8\n  %k.addr = alloca i32, align 4\n  %j.addr = alloca i32, align 4\n  store ptr %h, ptr %h.addr, align 8\n  store i32 %k, ptr %k.addr, align 4\n  store i32 %j, ptr %j.addr, align 4\n  %0 = load ptr, ptr %h.addr, align 8\n  %1 = load i32, ptr %k.addr, align 4\n  %idx.ext = sext i32 %1 to i64\n  %add.ptr = getelementptr inbounds i8, ptr %0, i64 %idx.ext\n  %2 = load i32, ptr %j.addr, align 4\n  %idxprom = sext i32 %2 to i64\n  %arrayidx = getelementptr inbounds i8, ptr %add.ptr, i64 %idxprom\n  store i8 7, ptr %arrayidx, align 1\n  %3 = load ptr, ptr %h.addr, align 8\n  %arrayidx1 = getelementptr inbounds i8, ptr %3, i64 4\n  %4 = load i8, ptr %arrayidx1, align 1\n  %conv = zext i8 %4 to i32\n  ret i32 %conv\n}\n'
+        try:
+            translate(gc30, layer=True, capvar=True)
+            expect(False, 'A30 without gepchain, gc must be rejected (A6)')
+        except Reject as e:
+            expect('GEP of a GEP' in str(e), 'A30 without gepchain, the old reason: %s' % (e,))
+        for kw30 in ({}, {'layer': True, 'capvar': True}, {'layer': True, 'nodefault': True, 'capvar': True}):
+            pg30, ig30, _ = translate(gc30, gepchain=True, **kw30)
+            expect(ig30.get('gepchain') == ['arrayidx'], 'A30 %r gepchain info: %r' % (kw30, ig30.get('gepchain')))
+            for k_, j_, ok_ in ((4, 0, True), (8, -4, True), (0, 4, True), (100, -96, False), (9, -5, False), (-1, 5, False)):
+                r30 = interp(pg30, {'h': ('cap', 0), 'k': k_, 'j': j_}, {'H': {c: 0 for c in range(8)}, 'R': {0: 8}})
+                v30 = r30[1][-1] if r30[0] == 'done' and isinstance(r30[1], tuple) else None
+                if ok_:
+                    expect(v30 == 7, 'A30 %r k=%d j=%d (intermediate in [0, 8]) returns 7: %r' % (kw30, k_, j_, r30[:2]))
+                else:
+                    expect(r30[0] == 'stuck' and 'load index fault' in r30[1],
+                           'A30 %r k=%d j=%d (intermediate outside [0, 8]) faults at the probe: %r' % (kw30, k_, j_, r30[:2]))
+    except Exception as e:
+        expect(False, 'A30 raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
