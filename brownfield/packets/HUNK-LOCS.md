@@ -166,6 +166,28 @@ Extractions: old side object-CARES/cares_count.c, object-CARES/cares_encode.c; n
 | · | 207 | 201 | `return ARES_SUCCESS;` | — | — |
 | · | 208 | 202 | `}` | — | — |
 
+## c-ares CVE-2016-5180, the AGENT-WRITTEN fix A1 (row 762; DESIGN-CARES-AGENT-FIX) (packets/cares-CVE-2016-5180-agentA1.diff; 1 hunk)
+
+Extractions: old side object-CARES/cares_count.c; new side object-CARES/cares_count_a1.c.
+
+### hunk 1 of 1: `@@ -107,9 +107,9 @@`
+
+**Changed lines: 4 (2 removed, 2 added); mapped 4, UNMAPPED 0.** T blocks reached by the changed lines: new `cares_count_a1.c (cares_count_a1)` blocks 7 for.end; old `cares_count.c (cares_count)` blocks 7 for.end, 8 land.lhs.true8.
+
+| | old | new | upstream text | extraction:line | T blocks (tag label) |
+|---|---|---|---|---|---|
+| · | 107 | 107 | `}` | cares_count.c:31<br>cares_count_a1.c:31 | 5 if.end<br>5 if.end |
+| · | 108 | 108 | `/* If there are n periods in the name, there are n + 1 labels, and` | cares_count.c:32<br>cares_count_a1.c:32 | (no located instruction)<br>(no located instruction) |
+| · | 109 | 109 | `* thus n + 1 length fields, unless the name is empty or ends with a` | cares_count.c:33<br>cares_count_a1.c:33 | (no located instruction)<br>(no located instruction) |
+| - | 110 |  | `* period.  So add 1 unless name is empty or ends with a period.` | cares_count.c:34 | (no located instruction) |
+| + |  | 110 | `* period.  Add 1 unless the name is empty: its final '.' may be escaped.` | cares_count_a1.c:34 | (no located instruction) |
+| · | 111 | 111 | `*/` | cares_count.c:35<br>cares_count_a1.c:35 | (no located instruction)<br>(no located instruction) |
+| - | 112 |  | `if (*name && *(p - 1) != '.')` | cares_count.c:36 | 7 for.end, 8 land.lhs.true8 |
+| + |  | 112 | `if (*name)` | cares_count_a1.c:36 | 7 for.end |
+| · | 113 | 113 | `len++;` | cares_count.c:37<br>cares_count_a1.c:37 | 9 if.then13<br>8 if.then7 |
+| · | 114 | 114 | ` ` | — | — |
+| · | 115 | 115 | `/* Immediately reject names that are longer than the maximum of 255` | — | — |
+
 ## sudo CVE-2021-3156 (packets/sudo-CVE-2021-3156.diff; 4 hunks)
 
 Extractions: old side object-SUDO/unescape_packed.c; new side object-SUDO/unescape_packed_fixed.c.
