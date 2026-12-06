@@ -54,7 +54,8 @@ From logs/weighted-planner-price-cares_whole_j.out, verbatim:
     (`∃ σq … RegionAt q0 Lq (put q0 (enc s).1 fq)`).
   - Its x86 stage applies G and rewrites by the value alone. G is `S3.B.G.compile_x86_noovf` (S2B/X86Gen.lean:17).
   - G concludes `R3 C p L (.done ws, m') … ∧ VRel … σ' τ (valOf w) ws`, taking `m'` from `VIRC.B.compile_refines_noovf`
-    (S2B/NoOvfSrcB.lean:318), where `m'` is unconstrained.
+    (S2B/NoOvfSrcT.lean:41, the THIN chain G imports), where `m'` is unconstrained. [Corrected by the same head: the first
+    commit cited the FAT twin, S2B/NoOvfSrcB.lean:318, which states the same conclusion in namespace `VIRC`.]
   - R3's done case carries `Common`, which includes `VIRBridge.Rep m' cpu.mem L.live` (s3/S3/Rel3.lean:105, :113). So the
     CPU memory represents `m'`, but nothing ties `m'` to the source's final store `σ'`.
   - **Measured:** `MemRel` occurs 0 times in all 36 hardened x86 files (`S2B/X86*j.lean`, `S2B/Item5X86*j.lean`, by
@@ -74,7 +75,8 @@ From logs/weighted-planner-price-cares_whole_j.out, verbatim:
   - `VIRC.compile_refines_mem` (compiler/VIRC/Driver.lean:31, DR-1) and `S3.compile_refines_mem_R` (s3/S3/SrcR.lean:32) add
     `Layout σ' lay ∧ MemRel lay σ' m'` (and `σ'.R = σ.R`) to the finish branch. Both are stated for `HasType₂` programs.
   - `S3.driver_x86_R` (s3/S3/SrcR.lean:143) carries this to x86 for the router's `[tcap] → tcap` loop.
-  - The B variant's `SRel` (S2B/Sim2B.lean:651) carries `Layout` and `MemRel` on its run case exactly as VIRC's does.
+  - The THIN B chain's `SRel` (S2B/Sim2T.lean:398, namespace `VIRC.B`) carries `Layout` and `MemRel` on its run case
+    exactly as VIRC's does. [Corrected: the first commit cited the FAT twin, S2B/Sim2B.lean:651, which has the same case.]
     `noAF_of_srel` (S3T/Sem3.lean:151) and `srel_reach_R` (:161) are already ported.
   - So a B twin of DR-1 (with `_R`) and a **G_mem** (G's proof with that twin in place of `compile_refines_noovf`; `lift3u`
     and `word_no_fault` unchanged) are generic: one proof each, once.
