@@ -53,3 +53,29 @@ Under both readings, no class-C block is flagged. The maximum is b40 (if.end108,
 - An `omega` under K failing in the outer or copy loop. That would be a bound the writer derived from `t ≤ m` and the port
   does not state, as `0 ≤ m` was at L2 (bf-706).
 - A jump whose in-range fact neither `inR_of_noPrim rfl` nor `hinr [WJ.sW]` closes.
+
+## ADDENDUM 1 (after bf-802, before any rebuild): S3B1, S3B2 and S3B3 FALSE, all at ONE block, b40
+- **bf-802 `Brownfield.S2B.SrcWj1`: `saltbuild EXIT=1`** (module 58 s). Errors: 0 in the `:L:C: error` form; 6 `^error:` lines.
+  - Four are in the file, at three sites. At **85:18** (w40R's jump) there are two: "could not synthesize default value for
+    parameter 'hA'" and a deterministic timeout at `isDefEq`. At **79:0** (w40R's head) there is a timeout at `whnf`. Each
+    timeout is at 200,000 heartbeats.
+  - The fourth is at **149:8**: "(kernel) unknown constant 'Brownfield.SRCWJ.w40R'", in w34R, the copy loop, which calls w40R.
+  - The other two are "Lean exited with code 1" and "build failed".
+  - 0 `sorry`.
+- **Axioms, 11 lines of 12.** w43R, w45R, w44R, w33R, w29R, w24R, w23R and w18R are on `[propext, Classical.choice, Quot.sound]`.
+  w40R printed none (a seat card). w34R, w19R and w15R list `Brownfield.SRCWJ.w34R` itself: the kernel added the
+  rejected loop as an axiom. So those three are NOT proved, and they fail only through w40R. No other declaration has an
+  error.
+- **Scored:** S3B1 FALSE (EXIT=1). S3B2 FALSE (two timeout lines, both in w40R). S3B3 FALSE at w40R only: the other 29 ported
+  declarations and the 4 hand blocks raised no error of their own. That includes w18R's movechk guard and w15R's entry; w15R is
+  unproved only through w34R. S3B4 not reached. S3B5 FALSE (more than 2 logs).
+- **Read from the sites, not proved:** heartbeats are counted per declaration, so a timeout's site
+  is where the budget ran out, not necessarily the costly step. By the block map, b40 (if.end108) is b33's shape plus a
+  four-step prefix: `letE cv60`, the load of name[p], the poison join, and `ofInt 8`. b33 is green. The planner priced b40 at
+  162,585 WALKED, the class-C maximum, with its weights from a 9-slot state.
+- **Next, a MEASUREMENT, not a fix:** probe bf-803 (`attempts/SrcWj1B40Probe.lean`, tools/mk_srcwj1_b40_probe.py, not of record).
+  It counts w40R's walk round by round (`#count_heartbeats` with `Elab.async false` and `debug.skipKernelTC`, so the reading is
+  the elaboration alone). Its positive control is w40R whole (over 200,000 here) and its negative control is w33R whole (green
+  here, so its reading must be under 200,000). The change is pinned in ADDENDUM 2, from the probe's numbers. The pin's
+  remedy stands unless those numbers show it cannot work: a cut (a seat card), or a cheaper structural check at the
+  step that costs.
