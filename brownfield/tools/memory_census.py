@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 
+CALL = r'(?:^|= )(?:tail |musttail |notail )?call\b'
 NEEDLES = [   # (key, regex over one instruction line); the order is the table's
     ('alloca.scalar', r'= alloca (?:i\d+|ptr|float|double)\b'),
     ('alloca.array', r'= alloca \['),
@@ -41,10 +42,13 @@ NEEDLES = [   # (key, regex over one instruction line); the order is the table's
     ('phi.ptr', r'= phi ptr\b'),
     ('select.ptr', r'= select i1 [^,]+, ptr\b'),
     ('icmp.ptr', r'= icmp \w+ ptr\b'),
-    ('call.alloc', r'\bcall\b.*@(?:malloc|calloc|realloc|free)\('),
-    ('call.mem', r'\bcall\b.*@(?:llvm\.mem(?:cpy|set|move)[\w.]*|mem(?:cpy|set|move)|strlen)\('),
-    ('call.lifetime', r'\bcall\b.*@llvm\.lifetime\.'),
-    ('call.other', r'\bcall\b'),   # every call; the three above are subtracted in the table
+    # `call` as the OPCODE (line start, or after `= `), never a value named %call (row 783 met `add i64 %call, 2`); the
+    # fortified forms (`__memset_chk` with its `llvm.objectsize`, Apple clang's default through <string.h>) are mem calls
+    ('call.alloc', CALL + r'.*@(?:malloc|calloc|realloc|free)\('),
+    ('call.mem', CALL + r'.*@(?:llvm\.mem(?:cpy|set|move)[\w.]*|__mem(?:cpy|set|move)_chk|mem(?:cpy|set|move)|strlen'
+                        r'|llvm\.objectsize[\w.]*)\('),
+    ('call.lifetime', CALL + r'.*@llvm\.lifetime\.'),
+    ('call.other', CALL),   # every call; the three above are subtracted in the table
 ]
 COMPILED = [(k, re.compile(r)) for k, r in NEEDLES]
 
@@ -137,16 +141,20 @@ SELFTEST_IR = '\n'.join([
     '  call void @llvm.memcpy.p0.p0.i64(ptr %b, ptr %p, i64 4, i1 false)',
     '  call void @llvm.lifetime.start.p0(i64 4, ptr %a)',
     '  %r = call i32 @g(ptr %p)',
+    '  %os = call i64 @llvm.objectsize.i64.p0(ptr %b, i1 false, i1 true, i1 false)   ; call.mem (fortify)',
+    '  %call = call ptr @__memset_chk(ptr %b, i32 0, i64 4, i64 %os)                  ; call.mem (fortify)',
+    '  %add = add i64 %call.len, 2          ; NOT a call: the needle must not read a value named %call…',
+    '  %use = getelementptr inbounds i8, ptr %call, i64 1   ; NOT a call either (and one more gep.i8)',
     '  ret i32 %y',
     '}',
     'declare i32 @g(ptr)',
 ])
 SELFTEST_EXPECT = {'alloca.scalar': 2, 'alloca.array': 1, 'alloca.struct': 1, 'load.i8': 1, 'load.wide': 1, 'load.ptr': 2,
                    'load.ptr.slot': 1, 'load.ptr.mem': 1, 'store.ptr.slot': 1, 'store.ptr.mem': 1,
-                   'store.i8': 1, 'store.wide': 1, 'store.ptr': 2, 'gep.i8': 1, 'gep.wide': 1, 'gep.array': 1,
+                   'store.i8': 1, 'store.wide': 1, 'store.ptr': 2, 'gep.i8': 2, 'gep.wide': 1, 'gep.array': 1,
                    'gep.struct': 1, 'ptrtoint': 1, 'inttoptr': 1, 'bitcast': 1, 'phi.ptr': 1, 'select.ptr': 1, 'icmp.ptr': 1,
-                   'call.alloc': 2, 'call.mem': 1, 'call.lifetime': 1, 'call.other': 1,
-                   'instr': 29}   # 4 alloca, 4 load, 4 store, 4 gep, 3 casts, br, phi, select, icmp, 5 calls, ret
+                   'call.alloc': 2, 'call.mem': 3, 'call.lifetime': 1, 'call.other': 1,
+                   'instr': 33}   # 4 alloca, 4 load, 4 store, 5 gep, 3 casts, br, phi, select, icmp, 7 calls, add, ret
 
 
 def selftest():
