@@ -36,3 +36,13 @@ the tool from TypedMv … SrcTypedMv: token renames, `hbyte` on the value transf
 ## What would show this file wrong
 the typed checker refusing the hardened term; a hypothesis beyond `hbyte`; `y8R` over the limit (then UJ-2's repair, measured);
 an axiom beyond the three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the reds' sites (2026-12-05 16:06 PST, before the reds are built)
+- **bf-604** (the seven modules as targets): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; all seven built; 17 axiom sets
+  on [propext], and `mj_compile_noovf`, `mj_value_typed`, `y9R`, `y8R`, `y1B`, `y1R`, `unesc_m2_cvj_srcInRange`,
+  `mj_srcInRange_typed` on [propext, Classical.choice, Quot.sound]. `y8R` built at the default budget. GREEN at the first build.
+- **Red A** attempts/TransferMjVMutB.lean: ` hbyte` dropped from line 32's application of `unesc_m2_cvj_value` by `sed` (`diff`:
+  line 32 only). **HM9's site: :32:89**, the first argument after the dropped one (`σ`), by UJ-1's measured rule (bf-583).
+- **Red B** attempts/SrcMjMutL.lean: line 180 (the claim) with `2 ^ 60` → `2 ^ 63` (`diff`: that line only). **HM10's site:
+  :184:32**, the `hLf` argument of `y0R` in the claim's proof, by UJ-2's measured rule (bf-587). Both derived by codepoint column
+  from the red files. No prediction moves.
