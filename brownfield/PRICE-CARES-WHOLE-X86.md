@@ -128,6 +128,16 @@ Priority stays P2, behind any O95 act.
 - The order in §4 stands. Row 800 (G_mem, generic) comes next. The whole's chain (row 801) then runs to its x86 statement
   without a closed witness, and the witness's method is priced as its own row.
 
+## ADDENDUM 2 (2026-12-06, the same head): §3's limit, for the reader who cites a headline
+§3's finding stands of every value-only headline: each states its return value, not its output. Rows 800 and 803–804 add,
+beside six of them, an OUTPUT twin with the same binders, which states the output region's contents in the CPU's memory at the
+x86 done state:
+- `cares_p1_x86j_out` and `cares_fixed_x86j_out` (the c-ares writers);
+- `unesc_p1_x86j_out`, `unesc_b1_x86j_out` and `unesc_x86j_out` (sudo's p1, B1 and D6 unescapes);
+- `strlcpy_x86j_out`.
+They are built on G_mem (RESULTS-COMPOSE-MEM-T) and two generic read-back lemmas (RESULTS-READBACK-T, -T-2, -T-3, -T-4).
+m2 and sum_copy have none yet (RESULTS-READBACK-T-4, its last section).
+
 ## Limits
 - The census is syntax. A feature the population carries can still be new in combination (a store into a fourth cap). The
   typing, statics and stage-3 verdicts are Lean's, and only 0a's are measured on this term.
