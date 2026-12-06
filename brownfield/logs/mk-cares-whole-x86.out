@@ -1,0 +1,2 @@
+Brownfield/S2B/X86Wj.lean: 90 lines; caps ['call', 'buflenp', 'bufp', 'name']; driver [scaleLay call, BitVec.ofNat 64 Lc, scaleLay buflenp, BitVec.ofNat 64 1, scaleLay bufp, BitVec.ofNat 64 1, scaleLay name, BitVec.ofNat 64 Ln]; ranges hr1 hr2 hr3 hr4 hr5
+attempts/X86WjRed.lean: 56 lines; the swapped envRel_cap4 on line(s) [48]
