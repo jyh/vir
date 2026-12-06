@@ -76,13 +76,13 @@ theorem w27V (sa d7 : BitVec 64) (av tg : Int) (hsz : sa.toNat ≤ Lc) (t o r : 
     obtain ⟨σ1, σ2, hd, he, h1', h2⟩ := h
     refine ⟨σ1, σ2, hd, he, h1', ?_⟩
     rw [hput]
-    convert h2 using 1 <;> (funext a; simp only [Function.update_apply]; try (split_ifs <;> first | rfl | omega))
+    convert h2 using 2 <;> (funext a; simp only [Function.update_apply]; try (split_ifs <;> first | rfl | omega))
   · vrunVW4 FatWv_subst
     refine jWv (pre_conseq (fun σ h => ?_) (w28T (put call (S'.dropLast ++ [0]) fu) sa d7 av tg _ o)) rfl rfl
     obtain ⟨σ1, σ2, hd, he, h1', h2⟩ := h
     refine ⟨σ1, σ2, hd, he, h1', ?_⟩
     rw [hput]
-    convert h2 using 1 <;> (funext a; simp only [Function.update_apply]; try (split_ifs <;> first | rfl | omega))
+    convert h2 using 2 <;> (funext a; simp only [Function.update_apply]; try (split_ifs <;> first | rfl | omega))
 
 end
 

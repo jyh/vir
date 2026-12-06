@@ -10,6 +10,8 @@ each refused unless found at its stated count:
   (av tg : Int)`; every other `sz kk sa ka` (4) → `sa d7 av tg` (15 in all);
 - the dispatcher: `goUj N` (3) → `goWv N+10`, `goRUj` (2) → `goRWv`, `jUj` (4) → `jWv`, `FatUj_subst` (6) → `FatWv_subst`, `vrunVJ`
   (6) → `vrunVW4`, `unfold TVdv` (5) → `unfold TVwg TWv`, `unfold dRet` (2) → `unfold dRetWv`;
+- ADDENDUM 1 (after bf-893): `convert h2 using 1` (2) → `using 2`: W's call region is one `∗` deeper than D6's user_args, so the
+  congruence to its contents is one level deeper;
 - the names: d18F/d18T/d11V/d14V/nullV/d17V → w28F/w28T/w21V/w24V/nullW/w27V; the regions token-bounded (ua → call, Lu → Lc;
   fr, ff, Lf occur only in the triple and the section's variables, which become W's four regions); `dRet` leaves the SD open.
 Refused if any D6 token survives. Comments keep D6's block numbers; W's are D6's + 10.
@@ -64,6 +66,9 @@ def main(argv):
     t = sub_n(r'goUj (\d+)', lambda m: 'goWv %d' % (int(m.group(1)) + 10), t, 3, 'goUj', True)
     t = sub_n('unfold TVdv', 'unfold TVwg TWv', t, 5, 'unfold TVdv')
     t = sub_n('unfold dRet', 'unfold dRetWv', t, 2, 'unfold dRet')
+    # ADDENDUM 1 (bf-893): W's precondition has four regions, so call's contents sit one `∗` deeper than user_args's in D6's two;
+    # the same congruence (to the contents function) is depth 2, not 1 (at depth 1 the funext variable is a Store).
+    t = sub_n('convert h2 using 1', 'convert h2 using 2', t, 2, 'convert depth')
     for x, y, n in (('goRUj', 'goRWv', 2), ('jUj', 'jWv', 4), ('FatUj_subst', 'FatWv_subst', 6), ('vrunVJ', 'vrunVW4', 6),
                     ('d18F', 'w28F', None), ('d18T', 'w28T', None), ('d11V', 'w21V', None), ('d14V', 'w24V', None),
                     ('nullV', 'nullW', None), ('d17V', 'w27V', None), ('ua', 'call', None), ('Lu', 'Lc', None)):

@@ -35,3 +35,17 @@ are **S3b**, by hand.
 ## What would show it wrong
 - w27V red: W's block 27 is not D6's b17 up to the map (S2a scored it EQUAL), or its movechk probe on `to` moved.
 - w28F/w28T red: W's default is not D6's `dRet` up to the map (W's is the nullable return on the flag; D6's the same).
+
+## ADDENDUM 1 (the same head, after bf-893, before any further build): US3A-2 FALSE as pinned; one generated replacement added
+- **bf-893** (`Brownfield.GreenUnescWJV2a`): `saltbuild EXIT=1`, exactly 2 errors (A 0, B 2), both in `w27V`: 79:38 and 85:38,
+  `` `simp` made no progress ``, the `simp only [Function.update_apply]` after `convert h2 using 1` in each arm of D6's
+  `by_cases ht1`. The other five lemmas green, each `[propext, Classical.choice, Quot.sound]`; `w27V` reads `sorryAx`.
+- **The cause, read from the text, not guessed:** D6's precondition is `RegionAt fr … ∗ RegionAt ua … g`, so after the split h2 IS
+  user_args's `RegionAt` and `convert … using 1` leaves `contents = contents'`. W's is `NewArgv ∗ (call ∗ (s1 ∗ s2))`, so h2 is
+  `call ∗ (s1 ∗ s2)` and depth 1 leaves an equation of ASSERTIONS: `funext a` binds a Store and the simp has nothing to rewrite
+  (column 38 is that simp). The congruence to call's contents is depth 2. Not the stepper and not the map: the block stepped.
+- **The replacement, in tools/mk_unesc_w_s3a.py:** `convert h2 using 1` (stated 2) → `convert h2 using 2`. The regenerated
+  GreenUnescWJV2a.lean differs from the pin's at exactly lines 79 and 85; the red file is byte-identical.
+- **Pinned now:** US3A-2′: bf-894, `PRIO=P1 ./logged-build.sh bf-894 Brownfield.GreenUnescWJV2a`: `saltbuild EXIT=0`, 0 errors in
+  both orders, 0 `sorry`, the 6 axiom lines within the three. US3A-3′: bf-895 is the red build (US3A-3's statement, line 22).
+  US3A-4 FALSE as pinned: 3 logs, not 2. US3A-1 is re-read at scoring against the addendum's generator.
