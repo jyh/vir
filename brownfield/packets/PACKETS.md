@@ -52,7 +52,8 @@ four hunks; chosen in DESIGN-SUDO-AGENT-FIX by a native + T census over sudo_ite
 its sizing hypothesis stated); its blocks in packets/HUNK-LOCS.md (its section "the AGENT-WRITTEN fix B1"); the witness V2, where p1 sticks, now a closed instance of B1's value triple;
 `unesc_packed_b1_value` (no domain clause; S fits size) and `b1_removes_domain` (p1's value statement without its domain: false for
 p1, true for B1); `unesc_versions_b1` (B1 and 1.9.5p2, one post on every input whose S fits size, the bug's included). All in
-GreenUnescD6B1V.lean, L2, plain term only. The packet whole: RESULTS-SUDO-B1-VALUE. Where the caller under-sizes, p2 returns NULL
+GreenUnescD6B1V.lean, L2. The packet whole: RESULTS-SUDO-B1-VALUE. Hardened at L2 (row 768): `unesc_packed_b1_cvj_value`,
+`unesc_versions_b1_j`, `b1_removes_domain_j` (GreenUnescD6B1J.lean, each its plain twin plus `hbyte`, last), RESULTS-SUDO-B1-J. Where the caller under-sizes, p2 returns NULL
 and B1 faults (row 763); no theorem here speaks there.
 
 ## The hunk map (row 757's second half)
