@@ -44,7 +44,8 @@ LIMITS (printed beside the table):
     `autoImplicit` defaults on; the report MEASURES, at its sha, the lakefiles and their lines naming it and the .lean files
     that set it false themselves, on its AUTOIMPLICIT line: row 793, where row 789 had typed "eleven" lakefiles and kent
     counted 15 at 52d31ba, with 0 lines and 9 s3/ files; since row 794 the line draws the default's conclusion only when 0
-    lakefile lines name it, and its arms read the printed text). Since row 693 the BUILD LOG is read too: the application grounds only if
+    lakefile lines name it, and its arms read the printed text; since row 795 an arm reads the boundary at ONE line, an arm
+    runs main() itself on the fixture repo (`--repo`), and the fixture's second lakefile is a lakefile.lean). Since row 693 the BUILD LOG is read too: the application grounds only if
     the probe's code writes no `sorry` and a committed log of that exact blob (logged-build.sh's header file= and file_sha256=)
     reads `saltbuild EXIT=0` and prints no sorryAx; otherwise it, and any chain reaching it, is GROUNDED-UNLOGGED, reported
     apart. A log written by another wrapper (no such header) is not read.
@@ -576,7 +577,8 @@ def selftest():
         'lx/lakefile.toml': 'name = "lx"\n# autoImplicit is named on this line only\n',   # row 793: the census's subject
         # row 794 (kent's NOTE 1 on #127): the census reads (2, 3, 1), three DISTINCT figures, so a swap or a duplicated
         # figure reds A49; I.lean sets it false on TWO lines, so a count of lines (not files) reds it too
-        'lx/sub/lakefile.toml': 'name = "sub"\n# autoImplicit named here\n# and autoImplicit again\n',
+        # row 795 (kent's NOTE 3 on #128): the second lakefile is a lakefile.LEAN, so a census reading .toml only reds A49
+        'lx/sub/lakefile.lean': 'import Lake\n-- autoImplicit named here\n-- and autoImplicit again\n',
         'lx/VIRLX/I.lean': ('set_option autoImplicit false\ntheorem pz : True := trivial\n'
                             'set_option autoImplicit false in\ntheorem pz2 : True := trivial\n'),  # sets it false itself
         # row 794 (kent's NOTE 3 on #127): two statements of exactly the window's 40 lines, their `:=` on the 40th
@@ -739,6 +741,25 @@ def selftest():
         ('A53 a premise-free statement whose `:=` is on its 40th line is closed: pw2 GROUNDED-CLOSED',
          hg[('LX', 'pw2')] == 'GROUNDED-CLOSED'),
     ]
+    # row 795 (kent's NOTES 1-2 on #128): the conclusion's boundary at ONE line, and main() itself run on the fixture repo
+    l54 = autoimplicit_line('S', 2, 1, 1)
+    with open(f'{d}/lx-list.tsv', 'w', encoding='utf-8') as f:   # outside the fixture's commit: the census reads the commit
+        f.write('LX\tfoo\tlx/VIRLX/A.lean:1\tlx\n')
+    out = io.StringIO()
+    old = sys.stdout
+    sys.stdout = out
+    try:
+        rc55 = main(['--repo', d, '--sha', 'HEAD', '--list', f'{d}/lx-list.tsv'])
+    finally:
+        sys.stdout = old
+    l55 = [ln for ln in out.getvalue().splitlines() if ln.startswith('AUTOIMPLICIT at HEAD:')]
+    arms += [
+        ('A54 with ONE line naming autoImplicit the line draws no conclusion (the boundary next to 0)',
+         'holds in every file' not in l54 and 'no conclusion is drawn' in l54),
+        ('A55 main() run on the fixture repo prints the census under its labels: 2 lakefiles, 3 lines, 1 .lean file',
+         rc55 == 0 and len(l55) == 1 and '2 lakefiles, 3 lines' in l55[0] and '1 .lean files' in l55[0]
+         and 'no conclusion is drawn' in l55[0]),
+    ]
     fails = 0
     for label, ok in arms:
         print(('   PASS ' if ok else '   FAIL ') + label)
@@ -818,6 +839,16 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
                     "            and not PREMISE.search('\\n'.join(stmt.split('\\n')[:39]))\n"),
     'window39': ("    s, depth, start = '\\n'.join(code[j:j + 40])[m.end():], 0, None\n",
                  "    s, depth, start = '\\n'.join(code[j:j + 39])[m.end():], 0, None\n"),
+    # row 795 (kent's three survivors on #128, Pm27-Pm29, and the arm that runs main())
+    'conclude3': ("    if nln == 0:\n", "    if nln < 3:\n"),
+    'callrev': ("    print(autoimplicit_line(sha, *autoimplicit_census(repo, sha)))\n",
+                "    print(autoimplicit_line(sha, *reversed(autoimplicit_census(repo, sha))))\n"),
+    'lakefiletoml': ("    lake = [f for f in files if f.rsplit('/', 1)[-1].startswith('lakefile')]\n",
+                     "    lake = [f for f in files if f.rsplit('/', 1)[-1] == 'lakefile.toml']\n"),
+    # main() ignoring --repo, as a RUNNABLE mutant (the first form, dropping the assignment, crashed in the mutant's temp dir,
+    # which the harness rightly refuses to count as red): it reads the repo of the working directory instead
+    'norepo': ("    repo = repo or git(HERE, 'rev-parse', '--show-toplevel').strip()\n",
+               "    repo = git(os.getcwd(), 'rev-parse', '--show-toplevel').strip()\n"),
 }
 
 
@@ -848,17 +879,19 @@ def main(argv):
         return selftest()
     if argv[:1] == ['--mutants']:
         return mutants()
-    sha, lst = 'HEAD', os.path.join(HERE, 'HEADLINES-L1L5.tsv')
+    sha, lst, repo = 'HEAD', os.path.join(HERE, 'HEADLINES-L1L5.tsv'), None
     it = iter(argv)
     for a in it:
         if a == '--sha':
             sha = next(it)
         elif a == '--list':
             lst = next(it)
+        elif a == '--repo':   # row 795: another checkout (the selftest runs main() on its fixture repo this way)
+            repo = next(it)
         else:
             print(f'unknown argument {a}', file=sys.stderr)
             return 2
-    repo = git(HERE, 'rev-parse', '--show-toplevel').strip()
+    repo = repo or git(HERE, 'rev-parse', '--show-toplevel').strip()
     rows = read_list(lst)
     try:
         res = measure(repo, sha, rows)
