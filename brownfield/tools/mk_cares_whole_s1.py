@@ -388,6 +388,196 @@ end
 
 end Brownfield.WJR
 '''
+    if '--s4a' in argv[2:]:
+        # row 792 S4a (PREDICTIONS-CARES-WHOLE-S4A): the EXACT tail. S3b's w52 drops the 255-byte condition and S1's w54 forgets
+        # both cells, so S4 first needs b52 with its test read back (w52X: max_udp_size = 0, w52nX: ≠ 0) and b54 with both cells
+        # and retval (w54X). Read from T, refused otherwise: b52's base (271), its select's arms (11 / 0) on the udp test, the
+        # test `ult (sext (base + sel)) buflen` with buflen := ofInt 64 (q - 0) the only slot either jump changes, then 53 / 54;
+        # b54's two cell stores (buflenp := toIntU 32 (trunc 32 buflen), bufp := 1) and its jump setting retval := 0 alone.
+        # Probes 12 and 13 (bf-754, bf-755) read the forms and proved the tools first.
+        BM = load('block_map')
+        env = {}
+
+        def bind_all(o):
+            if isinstance(o, tuple) and o:
+                if o[0] == 'letOp' and o[1] not in ('load', 'store'):
+                    v = (o[1], o[2])
+                    if env.setdefault(o[3], v) != v:
+                        die('%s is bound twice, differently' % o[3])
+                if o[0] == 'letE' and isinstance(o[1], tuple) and o[1][0] == 'ite':
+                    v = ('sel', o[1])
+                    if env.setdefault(o[2], v) != v:
+                        die('%s is bound twice, differently' % o[2])
+                for x in o:
+                    bind_all(x)
+            elif isinstance(o, list):
+                for x in o:
+                    bind_all(x)
+        b52, b54 = bl[52][1], bl[54][1]
+        bind_all(b52)
+        bind_all(b54)
+        if b52[0] == 'ite':
+            die('b52 opens with an ite: not the straight-line test this lemma assumes')
+        e = b52
+        while e[0] in ('letOp', 'letE'):
+            e = e[4] if e[0] == 'letOp' else e[3]
+        if e[0] != 'ite' or e[1][0] != 'var':
+            die('b52 does not end in an ite on a bound test')
+        cmpv = env.get(e[1][1])
+        if cmpv is None or cmpv[0] != ('m', ('cmp', 'ult', 64)):
+            die('b52 tests %r, not an ult 64' % (cmpv,))
+        conv, blv = cmpv[1]
+        sx = env.get(conv[1]) if conv[0] == 'var' else None
+        if sx is None or sx[0] != ('m', ('sext', 32, 64)):
+            die('the ult\'s left operand is not a sext 32 64')
+        ad = env.get(sx[1][0][1]) if sx[1][0][0] == 'var' else None
+        if ad is None or ad[0] != ('m', ('chk', 'addNsw', 32)) or ad[1][0][0] != 'bits':
+            die('the bound is not base + select by a checked add')
+        base = ad[1][0][2]
+        sel = env.get(ad[1][1][1]) if ad[1][1][0] == 'var' else None
+        if sel is None or sel[0] != 'sel':
+            die('the bound\'s second operand is not a select')
+        scond, sthen, selse = sel[1][1], sel[1][2], sel[1][3]
+        if scond[0] != 'prim' or scond[1] != 'not' or sthen[0] != 'ret' or selse != ('ret', ('bits', 32, 0)):
+            die('the select is not `not[udp = 0] ? E : 0`: %r' % (sel[1],))
+        eadd = sthen[1][2]
+        tv = env.get(scond[2][0][1])
+        if tv is None or tv[0] != ('m', ('cmp', 'eq', 32)) or tv[1][1] != ('bits', 32, 0):
+            die('the select tests %r, not a 32-bit slot against 0' % (tv,))
+        u_slot = slot_name(tv[1][0])
+        bv = env.get(blv[1]) if blv[0] == 'var' else None
+        if bv is None or bv[0] != ('m', ('ofInt', 64)) or BM.short(bv[1][0]) != 'sub[x.%d, (0,)]' % names.index('q'):
+            die('buflen is not ofInt 64 (q - 0): %r' % (bv,))
+        then_j, else_j = sorted(set(jumps(e[2], []))), sorted(set(jumps(e[3], [])))
+        if (then_j, else_j) != ([53], [54]):
+            die('b52: the test jumps %s / %s, not [53] / [54]' % (then_j, else_j))
+
+        def chg(k, t):
+            out = set()
+
+            def walk(o):
+                if isinstance(o, tuple) and o:
+                    if o[0] == 'app' and o[1] == ('var', 'self') and o[2][0] == 'pair' and o[2][1] == ('int', t):
+                        comps, p = [], o[2][2]
+                        while isinstance(p, tuple) and p[0] == 'pair':
+                            comps.append(p[1])
+                            p = p[2]
+                        out.update((s, BM.short(c)) for (s, _, _, _), c in zip(slots, comps) if slot_name(c) != s)
+                    for x in o:
+                        walk(x)
+                elif isinstance(o, list):
+                    for x in o:
+                        walk(x)
+            walk(bl[k][1])
+            return sorted(out)
+        if [s for s, _ in chg(52, 53)] != ['buflen'] or [s for s, _ in chg(52, 54)] != ['buflen']:
+            die('b52\'s jumps change %s / %s, not buflen alone' % (chg(52, 53), chg(52, 54)))
+        if chg(54, 55) != [('retval', '(32, 0)')]:
+            die('b54 -> 55 changes %s, not retval := 0 alone' % (chg(54, 55),))
+        st54 = []
+
+        def walk54(o):
+            if isinstance(o, tuple) and o:
+                if o[0] == 'letE' and isinstance(o[1], tuple) and o[1][0] == 'ret':
+                    env54[o[2]] = slot_name(o[1][1])
+                if o[0] == 'letOp' and o[1] == 'store':
+                    st54.append((env54.get(o[2][0][1]), o[2][1], o[2][2]))
+                for x in o:
+                    walk54(x)
+        env54 = {}
+        walk54(b54)
+        if len(st54) != 2 or st54[0][0] != 'buflenp' or st54[1][0] != 'bufp' or st54[0][1] != ('int', 0) \
+                or st54[1][1] != ('int', 0) or st54[1][2] != ('int', 1):
+            die('b54 stores %r, not *buflenp then *bufp := 1' % (st54,))
+        lv = env.get(st54[0][2][1])
+        tr = env.get(lv[1][0][1]) if lv and lv[0] == ('m', ('toIntU', 32)) else None
+        if tr is None or tr[0] != ('m', ('trunc', 32, 64)) or slot_name(tr[1][0]) != 'buflen':
+            die('*buflenp is not toIntU 32 (trunc 32 buflen): %r' % (lv,))
+        ub = {s: b for s, b, _, _ in slots}[u_slot]
+        b0, b1 = base, base + eadd
+        sec6 = ('section\nvariable (' + ' '.join(REGION_ORDER) + ' : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) '
+                '(hC hB hL : Int → Int)\n')
+        dbq = binders(lambda s, k: k != 'cap' and s != 'q')
+        tools4a = f'''
+/-- Block 52's 255-byte test with {u_slot} = 0, in the stepper's form (probe 12, bf-754), read back (probe 13, bf-755). -/
+theorem rdCap0 (q : Int) (hq0 : 0 ≤ q) (hq : q < 9223372036854775808) :
+    Cmp.ult.ap (BitVec.signExtend WPair.p32_64.hi.n ({base}#Width.w32.n + 0#Width.w32.n)) (BitVec.ofInt Width.w64.n (q - 0))
+      = decide ({b0} < q) := by
+  show BitVec.ult (BitVec.signExtend 64 ({base}#32 + 0#32)) (BitVec.ofInt 64 (q - 0)) = decide ({b0} < q)
+  have h1 : BitVec.signExtend 64 ({base}#32 + 0#32) = {b0}#64 := by decide
+  rw [h1]
+  simp only [BitVec.ult, BitVec.toNat_ofNat, BitVec.toNat_ofInt, Int.sub_zero]
+  apply decide_eq_decide.mpr
+  constructor <;> intro h <;> omega
+
+/-- The same with {u_slot} ≠ 0: the bound is {base} + {eadd}. -/
+theorem rdCap{eadd} (q : Int) (hq0 : 0 ≤ q) (hq : q < 9223372036854775808) :
+    Cmp.ult.ap (BitVec.signExtend WPair.p32_64.hi.n ({base}#Width.w32.n + {eadd}#Width.w32.n)) (BitVec.ofInt Width.w64.n (q - 0))
+      = decide ({b1} < q) := by
+  show BitVec.ult (BitVec.signExtend 64 ({base}#32 + {eadd}#32)) (BitVec.ofInt 64 (q - 0)) = decide ({b1} < q)
+  have h1 : BitVec.signExtend 64 ({base}#32 + {eadd}#32) = {b1}#64 := by decide
+  rw [h1]
+  simp only [BitVec.ult, BitVec.toNat_ofNat, BitVec.toNat_ofInt, Int.sub_zero]
+  apply decide_eq_decide.mpr
+  constructor <;> intro h <;> omega
+
+/-- Block 54's stored length, `toIntU 32 (trunc 32 buflen)` with buflen = `ofInt 64 (q - 0)`, reads back as q. -/
+theorem bl32 (q : Int) (hq0 : 0 ≤ q) (hq : q < 4294967296) :
+    (((BitVec.setWidth WPair.p32_64.lo.n (BitVec.ofInt Width.w64.n (q - 0))).toNat : Nat) : Int) = q := by
+  show (((BitVec.setWidth 32 (BitVec.ofInt 64 (q - 0))).toNat : Nat) : Int) = q
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofInt, Int.sub_zero]
+  omega
+'''
+
+        def w52x(nm, zero, bound, flip=False):
+            hu = '%s = 0#32' % ub if zero else '%s ≠ 0#32' % ub
+            rd = 'rdCap0' if zero else 'rdCap%d' % eadd
+            t53, t54 = ('¬ %d < q' % bound, '%d < q' % bound) if flip else ('%d < q' % bound, '¬ %d < q' % bound)
+            blt = '(BitVec.ofInt 64 (q - 0))'
+            return f'''
+/-- Block 52 (`{bl[52][0]}`) with {u_slot} {'= 0' if zero else '≠ 0'}: buflen := q, then the 255-byte test READ BACK: 53 when
+  {b0 if zero else b1} < q (too long), else 54; in CPS. -/
+theorem {nm} {dbq} (q : Int) (gC gB gL : Int → Int) (hu : {hu}) (hq0 : 0 ≤ q) (hq : q < 9223372036854775808)
+    (H53 : {t53} → {TW} v0 hC hB hL 53 {twv_args({'buflen': blt, 'q': 'q'})} gC gB gL)
+    (H54 : {t54} → {TW} v0 hC hB hL 54 {twv_args({'buflen': blt, 'q': 'q'})} gC gB gL) :
+    {TW} v0 hC hB hL 52 {twv_args({'q': 'q'})} gC gB gL := by
+  unfold TWV; refine goWj 52 rfl rfl rfl ?_; vrunVWS FatWj_subst
+  refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
+  · exact jWj (H53 (of_decide_eq_true (({rd} q hq0 hq).symm.trans hc))) rfl rfl
+  · exact jWj (H54 (of_decide_eq_false (({rd} q hq0 hq).symm.trans hc))) rfl rfl
+'''
+
+        def w54x(nm, cell='1'):
+            return f'''
+/-- Block 54 (`{bl[54][0]}`): *buflenp := toIntU 32 (trunc 32 buflen) (region 4), *bufp := 1 (region 3), retval := 0, then
+  block 55; in CPS, both cells and retval exact (S1's w54 forgot them). -/
+theorem {nm} {nc_bind} (gC gB gL : Int → Int)
+    (H55 : {TW} v0 hC hB hL 55 {twv_args({'retval': '(BitVec.ofNat 32 0)'})} gC (Function.update gB (bufp + 0) {cell})
+      (Function.update gL (buflenp + 0) (((BitVec.setWidth 32 s_buflen).toNat : Nat) : Int))) :
+    {TW} v0 hC hB hL 54 {twv_args()} gC gB gL := by
+  unfold TWV; refine goWj 54 rfl rfl rfl ?_; vrunVW FatWj_subst
+  exact jWj H55 rfl rfl
+'''
+        g10 = ('/-\n  STATUS-vir row 792 S4a (PREDICTIONS-CARES-WHOLE-S4A; GENERATED by tools/mk_cares_whole_s1.py --s4a, do not edit): '
+               'the\n  whole\'s EXACT tail: block 52 with its 255-byte test read back (both max_udp_size cases) and block 54 with '
+               'both cells\n  and retval, in CPS.\n-/\nimport Brownfield.GreenCaresWholeJS3b\n\n'
+               'namespace Brownfield.WJ\nopen VIRC VIRL1 VIRL2\n' + tools4a + '\n' + sec6
+               + w52x('w52X', True, b0) + w52x('w52nX', False, b1) + w54x('w54X') + '\nend\n\nend Brownfield.WJ\n\n'
+               + ''.join('#print axioms Brownfield.WJ.%s\n' % a for a in (
+                   'rdCap0', 'rdCap%d' % eadd, 'bl32', 'w52X', 'w52nX', 'w54X')))
+        r10 = ('/-\n  STATUS-vir row 792 S4a (PREDICTIONS-CARES-WHOLE-S4A; GENERATED by tools/mk_cares_whole_s1.py --s4a, do not edit): '
+               'the\n  RED file: w52X_flip (the two branches\' conditions exchanged), w52nX_off (the OPT bound one less) and '
+               'w54X_cell0 (*bufp := 0\n  claimed).\n-/\nimport Brownfield.GreenCaresWholeJS4a\n\n'
+               'namespace Brownfield.WJR10\nopen VIRC VIRL1 VIRL2\n'
+               'open Brownfield.WJ (TWV goWj jWj FatWj_subst rdCap0 rdCap%d)\n\n' % eadd + sec6
+               + w52x('w52X_flip', True, b0, flip=True) + w52x('w52nX_off', False, b1 - 1) + w54x('w54X_cell0', cell='0')
+               + '\nend\n\nend Brownfield.WJR10\n')
+        for fn_, txt in (('GreenCaresWholeJS4a.lean', g10), ('GreenCaresWholeJS4aRed.lean', r10)):
+            with open(os.path.join(outdir, fn_), 'x', encoding='utf-8') as f:
+                f.write(txt)
+        print('wrote GreenCaresWholeJS4a.lean, GreenCaresWholeJS4aRed.lean: b52 base %d, select %d on %s, buflen := ofInt 64 '
+              '(q - 0); b54 stores %s' % (base, eadd, u_slot, [(r, BM.short(v)) for r, _, v in st54]))
+        return 0
     if '--s3c2d' in argv[2:]:
         # row 792 S3c-2d (PREDICTIONS-CARES-WHOLE-S3C-2D): b46 (the question's tail: the root 0, then type and class, each store
         # an APPEND past the label output P, |P| = q; then the max_udp_size test) and b51 (the OPT record: its stores land INSIDE
