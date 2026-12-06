@@ -430,6 +430,8 @@ end Brownfield.WJR
         def dot(nm, mdot, with_bytes=True):
             facts = ('''  have hb0 : 0 ≤ fn (name + 0) ∧ fn (name + 0) ≤ 255 := hbyte 0 (le_refl 0) (by omega)
   have hb0' : 0 ≤ fn (name + (0 + 0)) ∧ fn (name + (0 + 0)) ≤ 255 := by simpa only [Int.add_zero] using hb0
+  -- bf-740: the poison join's simp takes `name + (0 + 0)` all the way to `name`
+  have hb0n : 0 ≤ fn name ∧ fn name ≤ 255 := by simpa only [Int.add_zero] using hb0
 ''' if with_bytes else '')
             facts1 = ('''    have hb1 : 0 ≤ fn (name + 1) ∧ fn (name + 1) ≤ 255 := hbyte 1 (by omega) (hLn h46)
     have hb1' : 0 ≤ fn (name + (0 + 1)) ∧ fn (name + (0 + 1)) ≤ 255 := by simpa only [Int.zero_add] using hb1
@@ -449,25 +451,25 @@ theorem {nm} {db} (G gB gL : Int → Int) (hroom : 12 ≤ (Lc : Int)) (hL0 : 0 <
   · -- name[0] = '.': block 16 reads name[1]
     have h46 : byt name fn 0 = 46 := by
       have h := of_decide_eq_true ((rd_dot _).symm.trans hc)
-      simpa only [byt, Int.add_zero] using h
+      simpa only [byt, Int.add_zero, Width.n] using h
 {facts1}    refine goWj 16 rfl rfl rfl ?_; vrunVWSP FatWj_subst
     refine ite_cases rfl rfl (fun hc2 => ?_) (fun hc2 => ?_)
     · -- name[1] = 0: the name is ".", so block 17 moves name past it, then block 18
       have hz : BitVec.ofInt 8 (fn (name + 1)) = 0 := by
         have h := sext8_eq (of_decide_eq_true hc2)
-        simpa only [Int.zero_add] using h
+        simpa only [Int.zero_add, Width.n] using h
       refine goWj 17 rfl rfl rfl ?_; vrunVWSP FatWj_subst
       refine goWj 18 rfl rfl rfl ?_; vrunVWSP FatWj_subst
       exact jWj (H19 _ (Or.inl ⟨rfl, h46, hz⟩)) rfl rfl
     · have hnz : ¬ BitVec.ofInt 8 (fn (name + 1)) = 0 := by
         have h := sext8_ne (not_dec_true' hc2)
-        simpa only [Int.zero_add] using h
+        simpa only [Int.zero_add, Width.n] using h
       refine goWj 18 rfl rfl rfl ?_; vrunVWSP FatWj_subst
       exact jWj (H19 _ (Or.inr ⟨rfl, fun h => hnz h.2⟩)) rfl rfl
   · -- name[0] ≠ '.': block 18
     have hn46 : ¬ byt name fn 0 = 46 := by
       have h := of_decide_eq_false ((rd_dot _).symm.trans hc)
-      simpa only [byt, Int.add_zero] using h
+      simpa only [byt, Int.add_zero, Width.n] using h
     refine goWj 18 rfl rfl rfl ?_; vrunVWSP FatWj_subst
     exact jWj (H19 _ (Or.inr ⟨rfl, fun h => hn46 h.1⟩)) rfl rfl
 '''

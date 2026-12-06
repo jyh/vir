@@ -24,3 +24,14 @@ Written 2026-12-06 by the 187th vir head on local branch `brownfield-layer`. **P
 | WS3C2B-3 | bf-741, `PRIO=P2 ./logged-build.sh bf-741 Brownfield.GreenCaresWholeJS3c2bRed`, ends with `saltbuild EXIT≠0` and exactly 2 errors: `dotW_m2` at :45 (the "." leaf's `exact`) and `dotW_nobyte` at :68 (its first `ite_cases`, where the stepper stopped at the poison join). There is no error on any other line. |
 | WS3C2B-4 | 2 object logs: green at the first build. Priced 2–5. |
 | WS3C2B-5 | `git diff --name-only --diff-filter=MDR <pin>^..<last object commit>` lists exactly `brownfield/tools/mk_cares_whole_s1.py`. |
+
+## ADDENDUM 1 (after bf-743's green, BEFORE any build of the red file)
+- WS3C2B-2 failed as pinned. bf-740 was red (1 error): the poison join's simp takes `name + (0 + 0)` all the way to `name`,
+  and the byte facts named only `name + 0` and `name + (0 + 0)`. A third form, `fn name`, was added.
+- bf-742 was then red with 4 errors: `simpa` would not identify `Width.w8.n` with `8`, so `Width.n` joined those four simp sets.
+- bf-743 is green. bf-741 was never run.
+- My sed for the second fix also matched two identical lines in the S3c-1 strlen template. They were reverted before any
+  build, and all twelve files of the six modes regenerate `cmp` 0.
+- The red file's lines moved by +2 (the added fact). **WS3C2B-3' (replaces WS3C2B-3):** bf-744,
+  `PRIO=P2 ./logged-build.sh bf-744 Brownfield.GreenCaresWholeJS3c2bRed`, ends with `saltbuild EXIT≠0` and exactly 2 errors:
+  `dotW_m2` at :47 and `dotW_nobyte` at :70. There is no error on any other line.
