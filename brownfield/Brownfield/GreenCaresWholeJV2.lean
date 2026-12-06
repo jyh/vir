@@ -4,7 +4,7 @@
   o4V and v16 (GreenCaresFixedCvJV2.lean), the writer's own post (`retC (Out, Ok)`, `put q0 Out fq`) made ABSTRACT (v0 oC oB oL)
   and its exits continuation-passing: Hfail, the triple at block 55 with retval 8 and the heap holding Out (= P), and Hok, the
   triple at block 46 with the heap holding P where Out = P ++ [0] (the whole writes its root 0 at b46). The whole's four exit
-  blocks are w21 w32 (retval 8, to 55) and w43 w45 (to 46), each read from T. Edits, counted: call c8V 1, call c19V 1, call v16 1, exit v17 1, exit v6 1, exit v28 1, exit v30 1, name v16 1, name o4V 1, Hfail into v16 1, Hfail, Hok into o4V 1, TFjV->TWl 3, unfold 4, goFj 7, vrun 7, jFj 3, q0->call 5, Lq->Lc 3, K:t<=m 1, K:room 1, prose names 7. K = 12.
+  blocks are w21 w32 (retval 8, to 55) and w43 w45 (to 46), each read from T. Edits, counted: call c8V 1, call c19V 1, call v16 1, exit v17 1, exit v6 1, exit v28 1, exit v30 1, name v16 1, name o4V 1, Hfail into v16 1, Hfail, Hok into o4V 1, 0 ≤ m into o4V 1, 0 ≤ m intro 1, 0 ≤ m to ih 1, TFjV->TWl 3, unfold 4, goFj 7, vrun 7, jFj 3, q0->call 5, Lq->Lc 3, K:t<=m 1, K:room 1, prose names 7. K = 12.
 -/
 import Brownfield.GreenCaresV2
 import Brownfield.GreenCaresWholeJV1
@@ -79,13 +79,13 @@ theorem o19W (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (z : Int) (hzL : z < 
       TWl name call bufp buflenp Ln Lc fn v0 oC oB oL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 55 8#32 ln t m p b15 b31 (put call P fq))
     (Hok : ∀ (P : List Nat) (rv : BitVec 32) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool), Out = P ++ [0] → Ok = true →
       (P.length : Int) = t → TWl name call bufp buflenp Ln Lc fn v0 oC oB oL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 46 rv ln t m p b15 b31 (put call P fq)) :
-    ∀ (k : Nat) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) (P : List Nat), k = (z - m).toNat → 0 ≤ t → t ≤ m + 12 →
+    ∀ (k : Nat) (ln : BitVec 64) (t m p : Int) (b15 b31 : Bool) (P : List Nat), k = (z - m).toNat → 0 ≤ t → 0 ≤ m → t ≤ m + 12 →
       m ≤ z → (P.length : Int) = t → P ++ (CS.encW (bsR name fn z m)).1 = Out → (CS.encW (bsR name fn z m)).2 = Ok →
       TWl name call bufp buflenp Ln Lc fn v0 oC oB oL f_dnsclass f_type f_id f_rd f_max_udp_size f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr f_buflen f_w6 f_w6137 gB gL 19 rv ln t m p b15 b31 (put call P fq) := by
   intro k
   induction k using Nat.strong_induction_on with
   | _ k ih =>
-    intro ln t m p b15 b31 P hk ht0 htm hmz hP hOut hOk
+    intro ln t m p b15 b31 P hk ht0 hm0 htm hmz hP hOut hOk
     have hm : 0 ≤ m := by omega
     have hmL : m < (Ln : Int) := by omega
     have htL : t < (Lc : Int) := by omega
@@ -160,7 +160,7 @@ theorem o19W (Out : List Nat) (Ok : Bool) (rv : BitVec 32) (z : Int) (hzL : z < 
             refine goWj 44 rfl rfl rfl ?_; vrunVW FatWj_subst
             refine jWj (ih _ (by omega) _ t'' (p'' + 1) p'' b15' b31''
               (P ++ [(BitVec.setWidth 8 (BitVec.ofNat 64 (lab (bsR name fn z m)).1.length)).toNat] ++
-                (lab (bsR name fn z m)).1) rfl ht0'' htp'' (by omega) hWt ?_ ?_) rfl rfl
+                (lab (bsR name fn z m)).1) rfl ht0'' (by omega) htp'' (by omega) hWt ?_ ?_) rfl rfl
             · have h1 := hOut
               rw [hE, if_neg hle', hRd] at h1
               rw [lenbyte hle]

@@ -314,6 +314,12 @@ def v2(outdir, red, prefix, fdecl, off, K, bl, names):
          '(hP : (P.length : Int) = t) (hC64 : C < 2 ^ 64)\n    (Hfail : %s)\n' % hfail),
         ('Hfail, Hok into o4V', 'fn (name + j) ≤ 255) :\n    ∀ (k : Nat) (ln : BitVec 64)',
          'fn (name + j) ≤ 255)\n    (Hfail : %s)\n    (Hok : %s) :\n    ∀ (k : Nat) (ln : BitVec 64)' % (hfail, hok)),
+        # bf-706: the writer derives `0 ≤ m` from `0 ≤ t → t ≤ m`; under K (`t ≤ m + K`) it does not follow, so the whole's outer
+        # invariant states it: a premise in o19W's chain, its intro, and the induction call's argument (by omega: m' = p'' + 1)
+        ('0 ≤ m into o4V', 'k = (z - m).toNat → 0 ≤ t → t ≤ m →', 'k = (z - m).toNat → 0 ≤ t → 0 ≤ m → t ≤ m →'),
+        ('0 ≤ m intro', 'intro ln t m p b15 b31 P hk ht0 htm hmz hP hOut hOk',
+         'intro ln t m p b15 b31 P hk ht0 hm0 htm hmz hP hOut hOk'),
+        ('0 ≤ m to ih', "rfl ht0'' htp'' (by omega) hWt ?_ ?_", "rfl ht0'' (by omega) htp'' (by omega) hWt ?_ ?_"),
     ]
     counts, t = {}, body
     for label, old, new in exact:
@@ -350,7 +356,7 @@ def v2(outdir, red, prefix, fdecl, off, K, bl, names):
                 'o4V'):
         if re.search(r'(?<![A-Za-z0-9_])' + tok + r'(?![A-Za-z0-9_])', t):
             die('V2: a residual writer token %s in the port' % tok)
-    added = [x for x in (P_ + ' Hfail Hok').split() if x not in ('name', 'Ln', 'fn', 'v0')]
+    added = [x for x in (P_ + ' Hfail Hok hm0').split() if x not in ('name', 'Ln', 'fn', 'v0')]
     caught = [x for x in added if re.search(r"(?<![A-Za-z0-9_'.])" + re.escape(x) + r"(?![A-Za-z0-9_'])", body)]
     if caught:
         die('V2: the port adds names the source binds: %s' % caught)
