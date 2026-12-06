@@ -9,7 +9,7 @@ open VIRC VIRL1 VIRL2 Brownfield.S2BS Brownfield.S2BE Brownfield.LoaderB
 open Brownfield.SD (Seg joinS)
 open Brownfield.SU (vT)
 open Brownfield.SP1 (NoBug)
-
+open Brownfield.SU (put)
 
 /-- **unesc_p1_x86j_out.** (unesc_p1_x86j_value, carried, through G_mem) WITH THE OUTPUT: for every i < Lu, the CPU's 8-byte word at ua's cell
     i is the final store's (by the Transfer stage). Every terminating source run of p1's typed instance (sudo 1.9.5p1's VULNERABLE unescape loop over k

@@ -35,3 +35,22 @@ Transfer theorem.
 strlcpy (`strlcpy_x86j`), the D6 unescape (`unesc_x86j`) and m2 are proved in another shape: no single value rewrite, so the
 generator refuses them. sum_copy's Transfer post states only that its buffer holds SOME contents. Each needs a read of its
 own proof first (row 804's remainder).
+
+## ADDENDUM 1 (2026-12-06, after bf-776 … bf-779, BEFORE bf-780): RD1 FALSE, two logs spent, the cause and the re-pin
+- **Observed (scored in RESULTS, not here):** bf-776 and bf-777 each `saltbuild EXIT=1`, one error:
+  `X86OutUpj.lean:43:30` / `X86OutBj.lean:42:30: Unknown identifier put`. Each theorem prints `sorryAx`.
+- **The cause is the generator's, so mine:** it copied the value file's opens. X86Upj and X86Bj never open `put`, because
+  their value theorems do not name it; the Transfer files open it (`open Brownfield.SU (put vT)`). A seat card on ports
+  applied, and the first generator did not do it.
+- **Two logs spent, also mine:** my build runner ran bf-778 and bf-779 (the reds) after both modules were red, against
+  RD4's own words ("more only if RD1 is red"). Each red imports its failed module and shows that module's one error.
+- **The fix:** tools/mk_x86_out_gen.py now derives the opens. Each name that a SELECTIVE open of the Transfer file brings,
+  that occurs in the output contents, and that is not opened yet gets its own line, printed. It added exactly
+  `open Brownfield.SU (put)` to each program. Both modules and both reds are regenerated: `git diff` shows the one open line
+  and one blank line per file; line counts and the reds' sites are unchanged; binders still IDENTICAL.
+- **Re-pinned, and the runner now stops at a red module:**
+  - **RD1′:** bf-780 `Brownfield.S2B.X86OutUpj` and bf-781 `Brownfield.S2B.X86OutBj`: each `EXIT=0`, 0 errors in both
+    orders, 0 `sorry`, standard axioms.
+  - **RD3′:** only if RD1′ holds for its program: bf-782 `attempts/X86OutUpjMutF.lean` ONE error at 60:55; bf-783
+    `attempts/X86OutBjMutF.lean` ONE error at 59:55.
+  - **RD4** is FALSE as pinned: 8 logs, not 4.

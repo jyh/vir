@@ -51,6 +51,18 @@ pre = re.findall(r'\(hP : \(RegionAt \w+ \w+ \w+ ∗ RegionAt (\w+) (\w+) (\w+)\
 assert len(pre) == 1 and pre[0][0] == BASE and pre[0][1] == LEN, ('pre right region', pre)
 FOLD = pre[0][2]
 print('  captured Transfer call: %s' % call)
+# The opens the output contents need (row 804 ADDENDUM 1: bf-776/777 read `put` as unknown; X86Upj never opened it): every
+# name a SELECTIVE `open NS (…)` of the Transfer file brings that occurs as a token in F and as no token of the value file's
+# opens gets its own `open NS (name)` line, printed. Non-selective opens are never copied.
+tok = set(re.findall(r"[A-Za-z_][A-Za-z0-9_'.]*", F))
+have = set(re.findall(r"[A-Za-z_][A-Za-z0-9_'.]*", opens))
+extra = []
+for nsname, names in re.findall(r'^open ([\w.]+) \(([^)]*)\)', tt, re.M):
+    for nm in names.split():
+        if nm in tok and nm not in have:
+            extra.append('open %s (%s)\n' % (nsname, nm))
+print('  opens added from the Transfer file: %s' % ([e.strip() for e in extra] or 'none'))
+opens = opens.rstrip('\n') + '\n' + ''.join(extra)
 print('  Transfer theorem %s in %s: output region %s of %s cells, contents (%s); old contents %s'
       % (tname, os.path.relpath(tf, bf), BASE, LEN, F, FOLD))
 dl = [l for l in body.split('\n') if l.endswith('ws) ∨')]

@@ -9,7 +9,7 @@ namespace Brownfield.S2BX
 open VIRC VIRL1 VIRL2 Brownfield.S2BS Brownfield.S2BE Brownfield.LoaderB
 open Brownfield.SD (Seg joinS)
 open Brownfield.SU (vT)
-
+open Brownfield.SU (put)
 
 /-- **unesc_b1_x86j_out.** (unesc_b1_x86j_value, carried, through G_mem) WITH THE OUTPUT: for every i < Lu, the CPU's 8-byte word at ua's cell
     i is the final store's (by the Transfer stage). Every terminating source run of B1's typed instance (the agent-written fix's unescape loop over k
