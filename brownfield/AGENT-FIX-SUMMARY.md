@@ -51,3 +51,39 @@ Caught before a pin, by the generators' own refusals: a docstring needle that di
 and two legitimate name mentions the survivor checks had to be narrowed for. After the red bf-669, my first axiom read used a
 lowercase-only name class and missed `d3V`/`d1V`; re-read with the full class (clean, as pinned).
 **Not done:** B1 over its hardened term (row 768); x86 for either agent fix (row 769, a price first). Nothing is pushed.
+*(All DONE since, with A1's x86 theorems grounded at a concrete name: ADDENDUM 2 below. B1's x86 theorems are not yet grounded.)*
+
+## ADDENDUM 2 — rows 768–771 (STATUS-vir row 773; 183rd head, at 8aecec4)
+
+Written for the same Monday read; it adds no measurement. **What is new:** B1 over its hardened term; x86 priced; BOTH
+agent-written fixes, hardened, proved THROUGH x86 by G, each with its version theorem against the shipped fix and no domain or
+off-bug hypothesis; and A1's two x86 theorems grounded at the name "a" with no resource exit. Every figure below is quoted from the
+file beside it.
+
+| row | what | the record | builds | the red |
+|---|---|---|---|---|
+| 768 | `unesc_packed_b1_cvj_value`, `unesc_versions_b1_j`, `b1_removes_domain_j`: B1 over its hardened term | RESULTS-SUDO-B1-J, "5 of 5 HOLD" | 4 (probe bf-673, bf-674, bf-675 SPENT, bf-676) | "ONE error, at :167:29" |
+| 769 | x86 for both agent fixes priced from six measured template chains | PRICE-AGENT-FIX-X86, "Recommendation: H." (hardened only; "18–30" logs, an estimate) | none (no Lean) | — |
+| 770.1 | B1's hardened x86 stages 1–3: six S2B/*Bj files | RESULTS-SUDO-B1-X86J-1, "5 of 5 HOLD." | 2 (bf-677, bf-678) | "ONE error, at :113:19" |
+| 770.2 | `unesc_b1_x86j_value` (G's statement) and `unesc_versions_b1_x86j` (B1 and p2 at x86) | RESULTS-SUDO-B1-X86J-2, "4 of 5 HOLD; Y4 PART FALSE." | 2 (bf-679, bf-680) | "TWO errors", not one: ":62:76" as pinned and a whnf timeout at ":17:0" |
+| 771.1 | A1's hardened x86 stages 1–3: six S2B/*KA1j files, block 8 dropped | RESULTS-CARES-A1-X86J-1, "4 of 5 HOLD; Z4 PART FALSE (its column)." | 2 (bf-681, bf-682) | "exactly ONE error", at ":57:23" (pinned :57:19) |
+| 771.2a | `cares_count_a1_x86j_value` (G's statement) and `cares_versions_a1_x86j` (A1 and 1.12.0 at x86, every name) | RESULTS-CARES-A1-X86J-2, "5 of 5 HOLD." | 2 (bf-683, bf-684) | "ONE error, at :122:4" |
+| 771.2b | A1's two x86 theorems grounded at "a": closed witnesses and main sides | RESULTS-CARES-A1-X86J-3, "9 of 9 HOLD." | 6 (probes bf-685, bf-686; bf-687; reds bf-688..690) | "3 errors" (R1); "ONE error, at :19:81" (R2); "ONE error, at :24:77" (R3) |
+
+**Read first (generators before their outputs):** the two places proof text is composed, both B1's block 5:
+tools/mk_sudo_b1_j.py (row 766's block-5 arm with the hardened names and `vrunVJ`, in place of d3V's domain step) and
+tools/mk_sudo_b1_x86j_s123.py's Src delta (p2's own block-5 lemma from S2B/SrcUj.lean, p2's two extra state slots dropped);
+everything else in the range is a token twin or a listed replacement: tools/mk_sudo_b1_x86j_s4.py, tools/mk_cares_a1_x86j_s123.py (A1 drops block 8: a lemma removed,
+none added), tools/mk_cares_a1_x86j_s4.py, and tools/mk_cares_a1_x86j_s5.py (its two versions files are DELTAS that import row
+739's; a control checks the derived blocks against X86WitEj.lean byte for byte).
+
+**Failed predictions in this range:** Y4 (row 770 stage 2: the backward red added a whnf timeout, and the failed theorem printed
+no axioms; the rule: an axiom line counts only beside its log's EXIT=0 and zero errors) and Z4 (row 771 stage 1: the red's
+column; A1's default tag is 9, so the block lookup fails before the tag check). Each in its RESULTS file with its rule. 32 of 34
+predictions hold across the six pins. bf-675 is a spent log, not a measurement (RESULTS-SUDO-B1-J).
+**A miss in the price (row 769), found by row 771 stage 2b's instrument:** its template table lists the hardened p1 chain (row
+745) without its closed-witness stage (S2B/X86WitUnj.lean, tools/mk_unesc_wit_j.py, PREDICTIONS-HARDENED-WUJ-1), so option H
+priced B1 without one. harness/headline_apps.py reads `unesc_b1_x86j_value` and `unesc_versions_b1_x86j` UNGROUNDED
+(RESULTS-CARES-A1-X86J-3, Q5): STATUS-vir row 774.
+**Not done:** B1's closed x86 witnesses (row 774); the plain x86 chains (row 772, option P, held to this read). Nothing is pushed
+(row 523's hold).
