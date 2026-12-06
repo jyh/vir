@@ -5,6 +5,9 @@ unchanged. The plain family (`sf…`, `Γf`, `eTyF`, `ctlF_`, `ownF_`, `lift_tyF
 `ctlSfj_`, `ownSfj_`, `lift_tySfj` (free in the tree, checked before the pin; `Γfj`/`eTyFj` are row 738's). Lines naming loads or
 stores are printed for a read against the hardened term. Its own check: the derived text, every token mapped back through an
 injective per-token inverse, differs from the source only in the provenance line (printed); no plain name survives.
+Row 813 (PRICE-SUMCOPY-OUT ADDENDUM 1): the claims now differ in ONE place. The plain Transfer post names the frame's contents
+`SF.cpyF f p pb (min n 16) g`; the hardened frame enters the loop filled with −1, so TransferSfj's names `(SFJ.neg16 pb g)` as
+the base (one asserted statement edit, no proof edit; the self-check prints that line too).
 usage: python3 -I tools/mk_sumcopy_fcvj_s12.py BROWNFIELD_DIR OUT_DIR   (OUT_DIR/<name>.lean opened 'x')"""
 import difflib
 import os
@@ -50,13 +53,18 @@ for stem in ['Typed', 'Statics', 'Env', 'Transfer']:
         old = '(the store into the frame included)'
         assert t.count(old) == 1, 'SY2 anchor'
         t = t.replace(old, "(the copy's store into the frame and T's 16 poison-fill stores included)")
-    left = sorted({x for x in TOK.findall(t) if stale(x)})
+    if stem == 'Transfer':   # row 813: greenFc's hardened post is over the FILLED frame (GreenSumCopyFcvJ's neg16)
+        old = '(SFJ.cpyF f p pb (min n 16) g)'
+        assert t.count(old) == 1, 'row 813 anchor'
+        t = t.replace(old, '(SFJ.cpyF f p pb (min n 16) (SFJ.neg16 pb g))')
+    left =sorted({x for x in TOK.findall(t) if stale(x)})
     assert not left, (stem, left)
     for ln in t.splitlines():
         if re.search(r'\b(loads?|stores?)\b', ln):
             print('  NOTE a line naming loads/stores (read it against the hardened term):', ln.strip()[:130])
     prov = ('  [row 743 stages 1+2, PREDICTIONS-HARDENED-SJ-1: DERIVED from %sSf.lean by ordered renames for the HARDENED '
-            '(`--movechk --poison-join --movechk-formed`) sum_copy; no proof edit]\n' % stem)
+            '(`--movechk --poison-join --movechk-formed`) sum_copy; no proof edit%s]\n'
+            % (stem, '; row 813: the frame\'s base is the filled `SFJ.neg16 pb g`' if stem == 'Transfer' else ''))
     assert t.startswith('/-\n')
     t = '/-\n' + prov + t[3:]
     inv = {}

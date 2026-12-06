@@ -10,6 +10,9 @@
   (3) each load and store is preceded by T's cap-var `letE (ret cap) …`, one `letRet_rule` step;
   (4) the entry is the closed instance, its equation spliced from tools/splice_entry_cv.py's output.
   The heartbeat and recursion options are the source's own, per declaration.
+  Row 813 (PRICE-SUMCOPY-OUT): the frame's contents are EXPLICIT. `cpyF f p pb i g` (the first i cells of src copied into the
+  frame, the rest g's) is the loop's invariant and `PostFx … G` the post with the frame holding G; `greenFc` states the frame
+  at min(n, 16), and `greenF` (the frame holding some bytes) is its corollary, its statement unchanged.
 -/
 import Brownfield.TLGreen2
 import Brownfield.SumCopyFcvProbe
@@ -50,13 +53,34 @@ theorem post_exF {p pb : Int} {L : Nat} {f g : Int → Int} {σ : Store} (h : (R
   obtain ⟨σ₁, σ₂, hd, he, h1, h2⟩ := h
   exact ⟨σ₁, σ₂, hd, he, h1, g, h2⟩
 
+/-- sum_copy's frame after its first i trips: cells pb … pb+i−1 hold src's cells p … p+i−1; every other cell is g's. -/
+def cpyF (f : Int → Int) (p pb i : Int) (g : Int → Int) : Int → Int :=
+  fun a => if pb ≤ a ∧ a < pb + i then f (p + (a - pb)) else g a
+
+/-- The loop's store at cell i extends the copied prefix by one. -/
+theorem cpyF_succ (f : Int → Int) (p pb i : Int) (g : Int → Int) (hi : 0 ≤ i) :
+    Function.update (cpyF f p pb i g) (pb + (0 + i)) (f (p + (0 + i))) = cpyF f p pb (i + 1) g := by
+  funext a
+  simp only [Function.update_apply, cpyF]
+  split_ifs <;> first | rfl | omega | (congr 1; omega)
+
+/-- No cell is copied before the first trip (and none when the count is not positive). -/
+theorem cpyF_nonpos (f : Int → Int) (p pb i : Int) (g : Int → Int) (hi : i ≤ 0) : cpyF f p pb i g = g := by
+  funext a
+  simp only [cpyF]
+  split_ifs <;> first | rfl | omega
+
+/-- The post with the frame's contents EXPLICIT: the answer, src unchanged, and the frame holding G. -/
+def PostFx (p pb : Int) (L : Nat) (f : Int → Int) (m : Int) (G : Int → Int) : Atom₂ → Assn :=
+  fun v σ => v = b32 (sumTo f p m) ∧ (RegionAt p L f ∗ RegionAt pb 16 G) σ
+
 /- The loop's exit for any i ≥ m on the i32 range: tag 3's compare is false, then tag 6 (the default) returns s. -/
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 20000 in
 theorem loopF_exit (p pb n0 m s i : Int) (L : Nat) (f : Int → Int) (g : Int → Int)
     (hm1 : -2147483648 ≤ m) (hm2 : m < 2147483648) (hi1 : -2147483648 ≤ i) (hi2 : i < 2147483648) (hge : ¬ i < m)
     (hsv : s = sumTo f p m) :
-    Triple (RegionAt p L f ∗ RegionAt pb 16 g) ((DlF.subst 0 (stL 3 n0 m s i p pb)).subst 0 FatF) (PostF p pb L f m) := by
+    Triple (RegionAt p L f ∗ RegionAt pb 16 g) ((DlF.subst 0 (stL 3 n0 m s i p pb)).subst 0 FatF) (PostFx p pb L f m g) := by
   simp only [DlF, tl_sum_copy_fcv_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
     Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
   refine ite_false_rule rfl (by decide) ?_
@@ -76,27 +100,28 @@ theorem loopF_exit (p pb n0 m s i : Int) (L : Nat) (f : Int → Int) (g : Int �
   refine ite_false_rule rfl (by decide) ?_
   refine ite_false_rule rfl (by decide) ?_
   refine ite_false_rule rfl (by decide) ?_
-  refine ret_rule' rfl (fun σ hσ => ⟨?_, post_exF hσ⟩)
+  refine ret_rule' rfl (fun σ hσ => ⟨?_, hσ⟩)
   simp only [b32, hsv]
 
 /-! The loop: T's dispatcher entered at tag 3 with i of m done, by induction on the remaining trip count (TLGreen's `loopL`). -/
 
 set_option maxHeartbeats 50000000 in
 set_option maxRecDepth 20000 in
-theorem loopF (p pb n0 m : Int) (L : Nat) (f : Int → Int) (hmL : m ≤ L) (hm0 : 0 ≤ m) (hm16 : m ≤ 16)
+theorem loopF (p pb n0 m : Int) (L : Nat) (f g0 : Int → Int) (hmL : m ≤ L) (hm0 : 0 ≤ m) (hm16 : m ≤ 16)
     (hf : ∀ j, 0 ≤ f j ∧ f j ≤ 255) :
-    ∀ (k : Nat) (i s : Int) (g : Int → Int), k = (m - i).toNat → 0 ≤ i → i ≤ m →
+    ∀ (k : Nat) (i s : Int), k = (m - i).toNat → 0 ≤ i → i ≤ m →
       s = sumTo f p i → 0 ≤ s → s ≤ 255 * i →
-      Triple (RegionAt p L f ∗ RegionAt pb 16 g) ((DlF.subst 0 (stL 3 n0 m s i p pb)).subst 0 FatF) (PostF p pb L f m) := by
+      Triple (RegionAt p L f ∗ RegionAt pb 16 (cpyF f p pb i g0)) ((DlF.subst 0 (stL 3 n0 m s i p pb)).subst 0 FatF)
+        (PostFx p pb L f m (cpyF f p pb m g0)) := by
   intro k
   induction k with
   | zero =>
-    intro i s g hk hi0 him hs hs0 hs1
+    intro i s hk hi0 him hs hs0 hs1
     have him' : i = m := by omega
     subst him'
-    exact loopF_exit p pb n0 i s i L f g (by omega) (by omega) (by omega) (by omega) (by omega) hs
+    exact loopF_exit p pb n0 i s i L f (cpyF f p pb i g0) (by omega) (by omega) (by omega) (by omega) (by omega) hs
   | succ k ih =>
-    intro i s g hk hi0 him hs hs0 hs1
+    intro i s hk hi0 him hs hs0 hs1
     have hlt : i < m := by omega
     have hfi := hf (p + (0 + i))
     simp only [DlF, tl_sum_copy_fcv_body, raiseT, raiseA, raiseL, Tm.subst, Atom.subst, Atom.substL, ↓reduceIte,
@@ -184,18 +209,21 @@ theorem loopF (p pb n0 m : Int) (L : Nat) (f : Int → Int) (hmL : m ≤ L) (hm0
     simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub, Nat.reduceEqDiff, FatF_subst, stL_subst, st0F_subst]
     refine app_fix_ruleF (v := stL 3 n0 m (s + f (p + (0 + i))) (i + 1) p pb) rfl ?_
     have hs' : s + f (p + (0 + i)) = sumTo f p (i + 1) := by rw [sumTo_succ f p i hi0, hs, Int.zero_add]
-    exact ih (i + 1) (s + f (p + (0 + i))) (Function.update g (pb + (0 + i)) (f (p + (0 + i)))) (by omega) (by omega)
-      (by omega) hs' (by omega) (by omega)
+    rw [cpyF_succ f p pb i g0 hi0]
+    exact ih (i + 1) (s + f (p + (0 + i))) (by omega) (by omega) (by omega) hs' (by omega) (by omega)
 
 /-- From tag 3 with nothing summed yet: `loopF` when 0 ≤ m, the exit when m < 0 (TLGreen2's `fromTag3`). -/
 theorem fromTag3F (p pb n0 m : Int) (L : Nat) (f : Int → Int) (g : Int → Int) (hm1 : -2147483648 ≤ m) (hm16 : m ≤ 16)
     (hmL : m ≤ L) (hf : ∀ j, 0 ≤ f j ∧ f j ≤ 255) :
-    Triple (RegionAt p L f ∗ RegionAt pb 16 g) ((DlF.subst 0 (stL 3 n0 m 0 0 p pb)).subst 0 FatF) (PostF p pb L f m) := by
+    Triple (RegionAt p L f ∗ RegionAt pb 16 g) ((DlF.subst 0 (stL 3 n0 m 0 0 p pb)).subst 0 FatF)
+      (PostFx p pb L f m (cpyF f p pb m g)) := by
   by_cases hm0 : 0 ≤ m
-  · exact loopF p pb n0 m L f hmL hm0 hm16 hf _ 0 0 g rfl le_rfl hm0 (sumTo_zero f p).symm le_rfl (by omega)
+  · have h := loopF p pb n0 m L f g hmL hm0 hm16 hf _ 0 0 rfl le_rfl hm0 (sumTo_zero f p).symm le_rfl (by omega)
+    rwa [cpyF_nonpos f p pb 0 g le_rfl] at h
   · have hz : sumTo f p m = 0 := by
       have : m.toNat = 0 := by omega
       simp [sumTo, this, sumN]
+    rw [cpyF_nonpos f p pb m g (by omega)]
     exact loopF_exit p pb n0 m 0 0 L f g hm1 (by omega) (by omega) (by omega) (by omega) hz.symm
 
 /-- The CLOSED instance of sum_copy's frame-cap term: Γ₀ = [CAP_buf, CAP_src] (index 0 first), each substituted in turn
@@ -210,12 +238,13 @@ theorem eSf'_eq (pb p n : Int) : eSf' pb p n =
 
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 20000 in
-/-- **sum_copy over its frame (BF5 with the frame a caller region):** for every frame contents g, the closed frame-cap term is
-  safe, returns the sum of the first min(n, 16) cells of src as a `bits 32`, leaves src unchanged and the frame holding some
-  bytes. TLGreen2's `greenL`, with differences (1)–(4). -/
-theorem greenF (p pb n : Int) (L : Nat) (f g : Int → Int) (hn1 : -2147483648 ≤ n) (hn2 : n < 2147483648)
+/-- **sum_copy over its frame, its contents explicit (row 813):** for every frame contents g, the closed frame-cap term is safe,
+  returns the sum of the first min(n, 16) cells of src as a `bits 32`, leaves src unchanged, and leaves the frame holding
+  `cpyF f p pb (min n 16) g`: its first min(n, 16) cells copied from src, the rest as they were. TLGreen2's `greenL`, with
+  differences (1)–(4). -/
+theorem greenFc (p pb n : Int) (L : Nat) (f g : Int → Int) (hn1 : -2147483648 ≤ n) (hn2 : n < 2147483648)
     (hL : min n 16 ≤ L) (hf : ∀ j, 0 ≤ f j ∧ f j ≤ 255) :
-    Triple (RegionAt p L f ∗ RegionAt pb 16 g) (eSf' pb p n) (PostF p pb L f (min n 16)) := by
+    Triple (RegionAt p L f ∗ RegionAt pb 16 g) (eSf' pb p n) (PostFx p pb L f (min n 16) (cpyF f p pb (min n 16) g)) := by
   rw [eSf'_eq]
   refine mopR (vs := [.const (.int n)]) (c := .bits .w32 (BitVec.ofInt 32 n)) rfl
     (by rw [constsOf_one, Option.bind_some]; exact ofIntW .w32 n) ?_
@@ -258,9 +287,21 @@ theorem greenF (p pb n : Int) (L : Nat) (f g : Int → Int) (hn1 : -2147483648 �
     rw [hm]
     exact fromTag3F p pb n n L f _ hn1 (by omega) (by omega) hf
 
+/-- **sum_copy over its frame (BF5 with the frame a caller region):** for every frame contents g, the closed frame-cap term is
+  safe, returns the sum of the first min(n, 16) cells of src as a `bits 32`, leaves src unchanged and the frame holding some
+  bytes. Since row 813 a corollary of `greenFc` (the frame's contents forgotten); the statement is unchanged. -/
+theorem greenF (p pb n : Int) (L : Nat) (f g : Int → Int) (hn1 : -2147483648 ≤ n) (hn2 : n < 2147483648)
+    (hL : min n 16 ≤ L) (hf : ∀ j, 0 ≤ f j ∧ f j ≤ 255) :
+    Triple (RegionAt p L f ∗ RegionAt pb 16 g) (eSf' pb p n) (PostF p pb L f (min n 16)) :=
+  conseq (fun _ h => h) (fun _ _ h => ⟨h.1, post_exF h.2⟩) (greenFc p pb n L f g hn1 hn2 hL hf)
+
 end Brownfield.SF
 
 #print axioms Brownfield.SF.eSf'_eq
+#print axioms Brownfield.SF.cpyF_succ
+#print axioms Brownfield.SF.cpyF_nonpos
 #print axioms Brownfield.SF.loopF_exit
 #print axioms Brownfield.SF.loopF
+#print axioms Brownfield.SF.fromTag3F
+#print axioms Brownfield.SF.greenFc
 #print axioms Brownfield.SF.greenF
