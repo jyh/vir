@@ -1,0 +1,29 @@
+block label            stores-by-region   loads-by-region  pzj  gc  mc  vbr  jumps   NO-RULE
+b0    entry              {3: 1, 4: 1}       {}                 0   0   0    0  [1]     -
+b1    for.cond           {}                 {1: 1}             1   0   0    1  [2, 4]  -
+b2    for.body           {}                 {}                 0   0   0    0  [3]     -
+b3    for.inc            {}                 {}                 0   0   0    0  [1]     -
+b4    for.end            {}                 {}                 0   0   0    1  [5, 6]  -
+b5    if.then            {}                 {}                 0   0   0    0  [55]    -
+b6    if.end             {}                 {}                 0   0   0    0  [7]     -
+b7    for.cond6          {}                 {}                 0   0   0    1  [8, 10] -
+b8    for.body8          {2: 1}             {}                 0   0   0    0  [9]     -
+b9    for.inc10          {}                 {}                 0   0   0    0  [7]     -
+b10   for.end12          {2: 3}             {2: 1}             1   0   0    1  [11, 12] -
+b11   if.then24          {2: 1}             {2: 1}             1   0   0    0  [13]    -
+b12   if.else            {2: 1}             {2: 1}             1   0   0    0  [13]    -
+b13   if.end33           {2: 2}             {}                 0   2   0    1  [14, 15] gc×2
+b14   if.then38          {2: 2}             {}                 0   2   0    0  [15]    gc×2
+b15   if.end43           {}                 {1: 1}             1   0   0    1  [16, 18] -
+b16   land.lhs.true      {}                 {1: 1}             1   0   0    1  [17, 18] -
+b17   if.then52          {}                 {1: 1}             0   0   1    0  [18]    -
+b18   if.end53           {}                 {2: 1}             0   0   1    0  [19]    -
+b46   while.end          {2: 10}            {2: 3}             0   4   3    4  [47, 52] gc×4
+b47   if.then136         {}                 {}                 0   0   0    0  [48]    -
+b48   for.cond138        {}                 {}                 0   0   0    1  [49, 51] -
+b49   for.body141        {2: 1}             {}                 0   0   0    0  [50]    -
+b50   for.inc143         {}                 {}                 0   0   0    0  [48]    -
+b51   for.end145         {2: 8}             {2: 3}             0   4   3    0  [52]    gc×4
+b52   if.end159          {}                 {}                 0   0   0    1  [53, 54] -
+b53   if.then166         {}                 {}                 0   0   0    0  [55]    -
+TOTAL over 27 blocks: pzj 6 (letIteT, a byte fact each), gc 12 (NO RULE), mc 8 (ite by omega), value branches 13, cell or unknown loads 0
