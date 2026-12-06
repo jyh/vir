@@ -44,3 +44,19 @@ S4 is PRICE-UNESC-W-0B's last stage: the claim against S1b's spec (`joinW`, `siz
 - the claim red at `hD`/`hle`: the size word's reading not reducing to sizeW under `simp` and `omega` at 0 ≤ sizeW < 2^64.
 - `w_witness` red: a premise of the claim false at the native instance (then the claim is vacuous there), or a `decide` with no
   instance (a premise not in a decidable form).
+
+## ADDENDUM 1 (the same head, after bf-901, before any further build): US4-2 FALSE as pinned; one named argument added
+- **bf-901** (`Brownfield.GreenUnescWJV3`): `saltbuild EXIT=1`, exactly 1 error (A 0, B 1), at 105:91, `omega could not prove
+  the goal`: the `(by omega)` for w0V's `|ts| + 2 ≤ La` premise inside `unesc_w_cvj_value`. `unesc_w_cvj_value` and
+  `w_witness` read `sorryAx` (the witness through the claim); the other six lemmas are within the three, among them
+  **`eWv'_eq` [propext] (the 68 KB fold by `rfl` held)** and **`w_heap` [propext] (the spec's heap at the native row IS the
+  native output)**.
+- **The cause, read from omega's counterexample, not guessed:** the goal's La is `↑?m.193`, a METAVARIABLE: `have H := w0V …`
+  has no expected type, and w0V's implicit `La` occurs in no argument elaborated before that `by omega` (the call names
+  NewArgv, call and fu, not La).
+- **The change, in tools/mk_unesc_w_s4.py:** `(call := call) (fu := fu)` (stated 2: the claim and the red file's copy of it) →
+  `(call := call) (La := La) (fu := fu)`. The regenerated files each differ from the pin's at exactly that one line (105 in the
+  green, 34 in the red); no line moves, so the red's pinned sites (40, 43) stand.
+- **Pinned now:** US4-2′: bf-902, `PRIO=P1 ./logged-build.sh bf-902 Brownfield.GreenUnescWJV3`: `saltbuild EXIT=0`, 0 errors in
+  both orders, 0 `sorry`, the 8 axiom lines within the three. US4-3′: bf-903 is the red build (US4-3's statement, lines 40
+  and 43). US4-1 is re-read at scoring against the addendum's generator. US4-4 FALSE as pinned: 3 logs, not 2.

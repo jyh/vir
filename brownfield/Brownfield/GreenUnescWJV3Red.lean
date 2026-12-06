@@ -31,7 +31,7 @@ theorem unesc_w_value_noNul (NewArgv call s1 s2 : Int) (La Lc L1 L2 : Nat) (fa f
     have := joinW_len s1 s2 f1 f2 z1 z2 hz1 hz2 ts; omega
   have hsz : (BitVec.ofInt 64 (sizeW z1 z2 ts)).toNat ≤ Lc := by omega
   have hLa : ts.length + 2 ≤ La := by obtain ⟨h, _⟩ := hT; exact h
-  have H := w0V (NewArgv := NewArgv) (call := call) (fu := fu) ts (tagsAt_of_tagsW hT) (by omega) hne hbyte1 hbyte2
+  have H := w0V (NewArgv := NewArgv) (call := call) (La := La) (fu := fu) ts (tagsAt_of_tagsW hT) (by omega) hne hbyte1 hbyte2
     z1 z2 hz1 hz1L hz1_63 hzz1 hnz1 hz2 hz2L hz2_63 hzz2 hnz2 hNlt hsz (BitVec.ofNat 64 0) (BitVec.ofNat 64 0) 0 0 0 0
     false 0
   simp only [vOfP, hOfP, if_pos hle] at H
