@@ -40,8 +40,8 @@ LIMITS (printed beside the table):
     (a word match; a macro invoked inside a macro is followed). `macro_rules`, `syntax`, `elab` and `notation` bodies are
     not followed, and an ordinary identifier spelled like a token reads as an invocation.
   - GROUND: a probe application grounds only from a CLOSED declaration (no binder before its type but `(k : Nat)` index
-    groups); the closedness is read from text, and an auto-bound implicit (Lean's default `autoImplicit`, which brownfield
-    turns off) is a binder the text does not show. Since row 693 the BUILD LOG is read too: the application grounds only if
+    groups); the closedness is read from text, and an auto-bound implicit is a binder the text does not show (Lean's
+    `autoImplicit` defaults on, and no lakefile in this tree names it: 0 lines in the eleven project lakefiles, row 789). Since row 693 the BUILD LOG is read too: the application grounds only if
     the probe's code writes no `sorry` and a committed log of that exact blob (logged-build.sh's header file= and file_sha256=)
     reads `saltbuild EXIT=0` and prints no sorryAx; otherwise it, and any chain reaching it, is GROUNDED-UNLOGGED, reported
     apart. A log written by another wrapper (no such header) is not read.
@@ -421,8 +421,8 @@ def report(sha, rows, res):
           f'reads EXIT=0 without sorryAx, or its code writes sorry): {len(unl)} {unl}')
     print(f'VERDICT: OPEN (a chain leaves this list, so the list cannot decide it): {len(opn)} {opn}')
     gcl = [f'{l}.{n}' for l, n, *_ in rows if gr[(l, n)] == 'GROUNDED-CLOSED']
-    print(f'VERDICT: GROUNDED-CLOSED (nothing else grounds it; a closed library theorem, its own witness: row 781): '
-          f'{len(gcl)} {gcl}')
+    print(f'VERDICT: GROUNDED-CLOSED (nothing else grounds it; a closed library theorem, its own witness: row 781; closed '
+          f'means its WRITTEN statement has no premise, a named Prop is not unfolded, row 789): {len(gcl)} {gcl}')
     for l, n, *_ in rows:   # the limit rides with the verdict: the WRITTEN statement, definitions not unfolded
         if gr[(l, n)] == 'GROUNDED-CLOSED':
             s = res[(l, n)].get('stmt', '')
@@ -520,6 +520,20 @@ def selftest():
 
         'lx/VIRLX/G.lean': 'variable (hv : 1 = 1)\ninclude hv\ntheorem pv : True := trivial\n',   # a section variable
         'lx/probes/P.lean': 'theorem pp : True := trivial\n',                # a closed list theorem pinned in a probe
+        # row 789 (kent's NOTE 1 on #125): one plant per premise marker, so each marker has an arm that a mutant can red
+        'lx/VIRLX/H.lean': ('theorem pa : ∀ n : Nat, n = n := fun _ => rfl\n'           # 1  ∀
+                            'theorem pb : (Π n : Nat, n = n) := fun _ => rfl\n'         # 2  Π
+                            'theorem pc : 1 = 1 -> True := fun _ => trivial\n'          # 3  ->
+                            'theorem pd : forall n : Nat, n = n := fun _ => rfl\n'      # 4  forall
+                            'theorem pe : let k := 1; k = k := rfl\n'                   # 5  let (ends the statement early)
+                            'theorem pf : have k : 1 = 1 := rfl; True := trivial\n'     # 6  have
+                            'theorem pg : True := by admit\n'                           # 7  admit in its block
+                            'theorem ph : True ∧\n'                                     # 8  → on the statement's 2nd line
+                            '    (1 = 1 → True) := ⟨trivial, fun _ => trivial⟩\n'      # 9
+                            'theorem pk : True ∧\n'                                     # 10 a premise-free statement, 2 lines
+                            '    True := ⟨trivial, trivial⟩\n'                          # 11
+                            'theorem pj : Outlet.forallOk = Outlet.forallOk := rfl\n'), # 12 forall, let INSIDE identifiers
+        'lx/VIRLX/G2.lean': 'section\n  variable (hv : 1 = 1)\n  include hv\ntheorem pv2 : True := trivial\nend\n',  # indented
     }
     os.makedirs(f'{d}/lx/logs')
     for p, s in files.items():
@@ -633,6 +647,24 @@ def selftest():
     rc = measure(d, 'HEAD', clrows)
     arms.append(('A33 the report carries each root\'s WRITTEN statement (colon to `:=`): cl reads `True`, pt reads '
                  '`1 = 1 → True`', rc[('LX', 'cl')]['stmt'] == 'True' and rc[('LX', 'pt')]['stmt'] == '1 = 1 → True'))
+    hrows = [('LX', n, 'lx/VIRLX/H.lean', k, ['lx']) for n, k in
+             (('pa', 1), ('pb', 2), ('pc', 3), ('pd', 4), ('pe', 5), ('pf', 6), ('pg', 7), ('ph', 8), ('pk', 10), ('pj', 12))]
+    hrows.append(('LX', 'pv2', 'lx/VIRLX/G2.lean', 4, ['lx']))
+    hg = ground(hrows, measure(d, 'HEAD', hrows))   # row 789: each marker's own arm (kent's NOTE 1 on #125)
+    arms += [
+        ('A34 `∀` in the statement is a premise: pa UNGROUNDED', hg[('LX', 'pa')] == 'UNGROUNDED'),
+        ('A35 `Π` in the statement is a premise: pb UNGROUNDED', hg[('LX', 'pb')] == 'UNGROUNDED'),
+        ('A36 the ASCII arrow `->` is a premise: pc UNGROUNDED', hg[('LX', 'pc')] == 'UNGROUNDED'),
+        ('A37 `forall` is a premise: pd UNGROUNDED', hg[('LX', 'pd')] == 'UNGROUNDED'),
+        ('A38 `let` in the statement (it ends the text early) refuses closedness: pe UNGROUNDED', hg[('LX', 'pe')] == 'UNGROUNDED'),
+        ('A39 `have` in the statement refuses closedness: pf UNGROUNDED', hg[('LX', 'pf')] == 'UNGROUNDED'),
+        ('A40 `admit` in the block is a sorry: pg UNGROUNDED', hg[('LX', 'pg')] == 'UNGROUNDED'),
+        ('A41 `→` on the statement\'s SECOND line is a premise: ph UNGROUNDED', hg[('LX', 'ph')] == 'UNGROUNDED'),
+        ('A42 a premise-free statement over two lines is closed: pk GROUNDED-CLOSED', hg[('LX', 'pk')] == 'GROUNDED-CLOSED'),
+        ('A43 `forall` and `let` inside identifiers (Outlet.forallOk) are no premise: pj GROUNDED-CLOSED',
+         hg[('LX', 'pj')] == 'GROUNDED-CLOSED'),
+        ('A44 an INDENTED `variable` above (inside a section) is a binder: pv2 UNGROUNDED', hg[('LX', 'pv2')] == 'UNGROUNDED'),
+    ]
     fails = 0
     for label, ok in arms:
         print(('   PASS ' if ok else '   FAIL ') + label)
@@ -663,6 +695,22 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
     'noselfclosed': ("          else 'GROUNDED-CLOSED' if res[(l, n)].get('selfclosed')\n", "          else 'UNGROUNDED' if True\n"),
     'noselfchain': ("GROUNDS = ('GROUNDED', 'GROUNDED-CLOSED')\n", "GROUNDS = ('GROUNDED',)\n"),
     'noroots': ("            st[(l, n)] = 'GROUNDED'\n", "            pass\n"),
+    # row 789 (kent's eight surviving mutants on #125, each now with an arm that must go red)
+    'nofasym': ("PREMISE = re.compile(r'∀|Π|→|->|(?<!' + IDC + r')(?:forall|let|have)(?!' + IDC + r')')\n",
+                "PREMISE = re.compile(r'Π|→|->|(?<!' + IDC + r')(?:forall|let|have)(?!' + IDC + r')')\n"),
+    'nopi': ("PREMISE = re.compile(r'∀|Π|→|->|(?<!' + IDC + r')(?:forall|let|have)(?!' + IDC + r')')\n",
+             "PREMISE = re.compile(r'∀|→|->|(?<!' + IDC + r')(?:forall|let|have)(?!' + IDC + r')')\n"),
+    'noascii': ("PREMISE = re.compile(r'∀|Π|→|->|(?<!' + IDC + r')(?:forall|let|have)(?!' + IDC + r')')\n",
+                "PREMISE = re.compile(r'∀|Π|→|(?<!' + IDC + r')(?:forall|let|have)(?!' + IDC + r')')\n"),
+    'nowords': ("PREMISE = re.compile(r'∀|Π|→|->|(?<!' + IDC + r')(?:forall|let|have)(?!' + IDC + r')')\n",
+                "PREMISE = re.compile(r'∀|Π|→|->|(?<!' + IDC + r')(?:zzzzz)(?!' + IDC + r')')\n"),
+    'noguards': ("PREMISE = re.compile(r'∀|Π|→|->|(?<!' + IDC + r')(?:forall|let|have)(?!' + IDC + r')')\n",
+                 "PREMISE = re.compile(r'∀|Π|→|->|(?:forall|let|have)')\n"),
+    'noadmit': ("SORRY = re.compile(r'(?<!' + IDC + r')(?:sorry|admit)(?!' + IDC + r')')\n",
+                "SORRY = re.compile(r'(?<!' + IDC + r')(?:sorry)(?!' + IDC + r')')\n"),
+    'window1': ("    s, depth, start = '\\n'.join(code[j:j + 40])[m.end():], 0, None\n",
+                "    s, depth, start = '\\n'.join(code[j:j + 1])[m.end():], 0, None\n"),
+    'varcol0': ("VARIABLE = re.compile(r'^\\s*variable(?!' + IDC + r')')\n", "VARIABLE = re.compile(r'^variable(?!' + IDC + r')')\n"),
     'nostmt': ("        acc['stmt'] = ' '.join((own_statement(strip_comments(blob(dpath)).split('\\n'), dline - 1) or '').split())\n",
                "        acc['stmt'] = ''\n"),
     'nopremise': ("            and not PREMISE.search(stmt)\n", "            and True\n"),
