@@ -43,7 +43,8 @@ LIMITS (printed beside the table):
     groups); the closedness is read from text, and an auto-bound implicit is a binder the text does not show (Lean's
     `autoImplicit` defaults on; the report MEASURES, at its sha, the lakefiles and their lines naming it and the .lean files
     that set it false themselves, on its AUTOIMPLICIT line: row 793, where row 789 had typed "eleven" lakefiles and kent
-    counted 15 at 52d31ba, with 0 lines and 9 s3/ files). Since row 693 the BUILD LOG is read too: the application grounds only if
+    counted 15 at 52d31ba, with 0 lines and 9 s3/ files; since row 794 the line draws the default's conclusion only when 0
+    lakefile lines name it, and its arms read the printed text). Since row 693 the BUILD LOG is read too: the application grounds only if
     the probe's code writes no `sorry` and a committed log of that exact blob (logged-build.sh's header file= and file_sha256=)
     reads `saltbuild EXIT=0` and prints no sorryAx; otherwise it, and any chain reaching it, is GROUNDED-UNLOGGED, reported
     apart. A log written by another wrapper (no such header) is not read.
@@ -233,6 +234,20 @@ def autoimplicit_census(repo, sha):
     if r.returncode not in (0, 1):
         raise ValueError(f'git grep rc {r.returncode}: {r.stderr.decode("utf-8", "replace")[:200]}')
     return len(lake), lines, len([ln for ln in r.stdout.decode('utf-8', 'replace').splitlines() if ln.strip()])
+
+
+def autoimplicit_line(sha, nl, nln, noff):
+    """row 794 (kent's NOTE 2 on #127): the AUTOIMPLICIT line. Its conclusion is drawn only when the figures support it: Lean's
+    default (on) holds in every file that does not set it only if NO lakefile line names autoImplicit; otherwise the line says
+    no conclusion is drawn. With nln = 0 the text is row 793's, byte for byte."""
+    if nln == 0:
+        why = ("so Lean's default, on, holds in every file that does not set it, and GROUNDED-CLOSED's text reading cannot see "
+               "an auto-bound implicit there")
+    else:
+        why = ("a lakefile may set it for a whole library, so no conclusion is drawn here: read those lines before "
+               "trusting GROUNDED-CLOSED")
+    return (f'AUTOIMPLICIT at {sha}: {nl} lakefiles, {nln} lines in them naming autoImplicit ({why}); '
+            f'{noff} .lean files set `autoImplicit false` themselves (the safe direction for that reading). Row 793.')
 
 
 def count_file(text, name, skip_line=None, hits=None):
@@ -473,6 +488,7 @@ def selftest():
     print('== selftest (each arm is a plant the instrument must SEE)')
     d = tempfile.mkdtemp(prefix='headline-apps-selftest-')
     os.makedirs(f'{d}/lx/VIRLX'); os.makedirs(f'{d}/lx/probes'); os.makedirs(f'{d}/lx/mutants'); os.makedirs(f'{d}/lx/attempts')
+    os.makedirs(f'{d}/lx/sub')   # row 794: a second lakefile, so the census's three figures are distinct
     files = {
         # every list row's own declaration carries a hypothesis binder `(h : 1 = 1)`: a premised theorem, which only an
         # application can ground (row 781: a CLOSED library theorem is its own witness; arms A26-A30 plant that shape)
@@ -558,7 +574,14 @@ def selftest():
                             '    True ∧\n'                                              # 19
                             '    (1 = 1 → True) := ⟨trivial, trivial, fun _ => trivial⟩\n'),  # 20
         'lx/lakefile.toml': 'name = "lx"\n# autoImplicit is named on this line only\n',   # row 793: the census's subject
-        'lx/VIRLX/I.lean': 'set_option autoImplicit false\ntheorem pz : True := trivial\n',  # sets it false itself
+        # row 794 (kent's NOTE 1 on #127): the census reads (2, 3, 1), three DISTINCT figures, so a swap or a duplicated
+        # figure reds A49; I.lean sets it false on TWO lines, so a count of lines (not files) reds it too
+        'lx/sub/lakefile.toml': 'name = "sub"\n# autoImplicit named here\n# and autoImplicit again\n',
+        'lx/VIRLX/I.lean': ('set_option autoImplicit false\ntheorem pz : True := trivial\n'
+                            'set_option autoImplicit false in\ntheorem pz2 : True := trivial\n'),  # sets it false itself
+        # row 794 (kent's NOTE 3 on #127): two statements of exactly the window's 40 lines, their `:=` on the 40th
+        'lx/VIRLX/W.lean': ('theorem pw1 : True ∧\n' + '    True ∧\n' * 38 + '    (1 = 1 → True) := by trivial\n'   # 1-40
+                            'theorem pw2 : True ∧\n' + '    True ∧\n' * 38 + '    True := by trivial\n'),           # 41-80
         'lx/VIRLX/G2.lean': 'section\n  variable (hv : 1 = 1)\n  include hv\ntheorem pv2 : True := trivial\nend\n',  # indented
     }
     os.makedirs(f'{d}/lx/logs')
@@ -677,6 +700,7 @@ def selftest():
              (('pa', 1), ('pb', 2), ('pc', 3), ('pd', 4), ('pe', 5), ('pf', 6), ('pg', 7), ('ph', 8), ('pk', 10), ('pj', 12),
               ('pl', 13), ('pm', 14), ('pn', 15), ('po', 18))]
     hrows.append(('LX', 'pv2', 'lx/VIRLX/G2.lean', 4, ['lx']))
+    hrows += [('LX', 'pw1', 'lx/VIRLX/W.lean', 1, ['lx']), ('LX', 'pw2', 'lx/VIRLX/W.lean', 41, ['lx'])]   # row 794
     hg = ground(hrows, measure(d, 'HEAD', hrows))   # row 789: each marker's own arm (kent's NOTE 1 on #125)
     arms += [
         ('A34 `∀` in the statement is a premise: pa UNGROUNDED', hg[('LX', 'pa')] == 'UNGROUNDED'),
@@ -699,8 +723,21 @@ def selftest():
         ('A47 a premise-free statement whose `:=` is on its THIRD line is closed: pn GROUNDED-CLOSED',
          hg[('LX', 'pn')] == 'GROUNDED-CLOSED'),
         ('A48 `→` on the statement\'s THIRD line is a premise: po UNGROUNDED', hg[('LX', 'po')] == 'UNGROUNDED'),
-        ('A49 the AUTOIMPLICIT census at the fixture: 1 lakefile, 1 line naming autoImplicit, 1 .lean file setting it false',
-         autoimplicit_census(d, 'HEAD') == (1, 1, 1)),
+        ('A49 the AUTOIMPLICIT census at the fixture: 2 lakefiles, 3 lines naming autoImplicit, 1 .lean file setting it false '
+         '(on two lines)', autoimplicit_census(d, 'HEAD') == (2, 3, 1)),
+    ]
+    # row 794 (kent's NOTES 2-3 on #127): the printed line is read, and the window is bounded at its last line
+    l50, l51 = autoimplicit_line('S', *autoimplicit_census(d, 'HEAD')), autoimplicit_line('S', 15, 0, 9)
+    arms += [
+        ('A50 the printed AUTOIMPLICIT line at the fixture carries its figures under their labels and, with lines naming '
+         'autoImplicit, draws NO conclusion', '2 lakefiles, 3 lines' in l50 and '1 .lean files' in l50
+         and 'holds in every file' not in l50 and 'no conclusion is drawn' in l50),
+        ('A51 with 0 lines naming it (15 lakefiles, 9 files) the line draws the default\'s conclusion',
+         '15 lakefiles, 0 lines' in l51 and '9 .lean files' in l51 and 'holds in every file' in l51),
+        ('A52 `→` on the 40th line of a 40-line statement (the window\'s last) is a premise: pw1 UNGROUNDED',
+         hg[('LX', 'pw1')] == 'UNGROUNDED'),
+        ('A53 a premise-free statement whose `:=` is on its 40th line is closed: pw2 GROUNDED-CLOSED',
+         hg[('LX', 'pw2')] == 'GROUNDED-CLOSED'),
     ]
     fails = 0
     for label, ok in arms:
@@ -765,6 +802,22 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
     'stmt2lines': ("            and not PREMISE.search(stmt)\n",
                    "            and not PREMISE.search('\\n'.join(stmt.split('\\n')[:2]))\n"),
     'nolakefile': ("    lake = [f for f in files if f.rsplit('/', 1)[-1].startswith('lakefile')]\n", "    lake = []\n"),
+    # row 794 (kent's surviving mutants on #127, each now red at its arm): Pm21-Pm25, the fixed conclusion, and the window
+    'censusswap': ("    return len(lake), lines, len([ln for ln in r.stdout.decode('utf-8', 'replace').splitlines() if ln.strip()])\n",
+                   "    return lines, len(lake), len([ln for ln in r.stdout.decode('utf-8', 'replace').splitlines() if ln.strip()])\n"),
+    'censuslake2': ("    return len(lake), lines, len([ln for ln in r.stdout.decode('utf-8', 'replace').splitlines() if ln.strip()])\n",
+                    "    return len(lake), len(lake), len([ln for ln in r.stdout.decode('utf-8', 'replace').splitlines() if ln.strip()])\n"),
+    'censusgrepl': ("    r = subprocess.run(['git', '-C', repo, 'grep', '-l', '-E', r'^[[:space:]]*set_option[[:space:]]+autoImplicit"
+                    "[[:space:]]+false',\n",
+                    "    r = subprocess.run(['git', '-C', repo, 'grep', '-E', r'^[[:space:]]*set_option[[:space:]]+autoImplicit"
+                    "[[:space:]]+false',\n"),
+    'labelswap': ("    return (f'AUTOIMPLICIT at {sha}: {nl} lakefiles, {nln} lines in them naming autoImplicit ({why}); '\n",
+                  "    return (f'AUTOIMPLICIT at {sha}: {nln} lakefiles, {nl} lines in them naming autoImplicit ({why}); '\n"),
+    'fixedtext': ("    if nln == 0:\n", "    if True:\n"),
+    'stmt39lines': ("            and not PREMISE.search(stmt)\n",
+                    "            and not PREMISE.search('\\n'.join(stmt.split('\\n')[:39]))\n"),
+    'window39': ("    s, depth, start = '\\n'.join(code[j:j + 40])[m.end():], 0, None\n",
+                 "    s, depth, start = '\\n'.join(code[j:j + 39])[m.end():], 0, None\n"),
 }
 
 
@@ -813,10 +866,7 @@ def main(argv):
         print(e)
         return 2
     report(sha, rows, res)
-    nl, nln, noff = autoimplicit_census(repo, sha)
-    print(f'AUTOIMPLICIT at {sha}: {nl} lakefiles, {nln} lines in them naming autoImplicit (so Lean\'s default, on, holds in '
-          f'every file that does not set it, and GROUNDED-CLOSED\'s text reading cannot see an auto-bound implicit there); '
-          f'{noff} .lean files set `autoImplicit false` themselves (the safe direction for that reading). Row 793.')
+    print(autoimplicit_line(sha, *autoimplicit_census(repo, sha)))
     return 0
 
 
