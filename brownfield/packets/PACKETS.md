@@ -24,6 +24,12 @@ object-SUDO/sudoers.c.SUDO_1_9_5p1 → 5p2).
 5. **Nothing changes off the bug:** `cares_item5`, `cares_versions` (L2); `cares_versions_x86` and hardened `cares_versions_x86j`
    (x86); hardened at L2 `cares_item5_j`, `cares_versions_j` (Item5J.lean, row 756, RESULTS-HARDENED-IJ-1).
 
+**The AGENT-WRITTEN fix A1 (rows 761–762), the same five parts:** the diff packets/cares-CVE-2016-5180-agentA1.diff (ONE hunk:
+one code line and its comment, against upstream's four hunks; chosen in DESIGN-CARES-AGENT-FIX by a native + T census of three
+candidates); its blocks in packets/HUNK-LOCS.md (third pair); the witness `\.` unchanged; `cares_count_a1_value`, `cares_rel_a1`
+(every name, no bug clause); `cares_versions_a1` (A1 and 1.12.0, one post on EVERY name, the bug's witness included). The packet
+whole: RESULTS-CARES-A1-VERSIONS.
+
 ## sudo CVE-2021-3156 (`unescape` in `set_cmnd`, 1.9.5p1 → 1.9.5p2; the packed-arguments form)
 1. **The diff:** packets/sudo-CVE-2021-3156.diff (56 lines, 4 hunks). The verified fix is the LAST hunk (@@ -969,10 +970,22):
    `from[1] != '\0'` and the two room checks (D6, extracted as object-SUDO/unescape_packed_fixed.c, lines 36–37, 40, 45, against
