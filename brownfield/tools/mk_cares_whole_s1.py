@@ -388,6 +388,278 @@ end
 
 end Brownfield.WJR
 '''
+    if '--s3c1' in argv[2:]:
+        # row 792 S3c-1 (PREDICTIONS-CARES-WHOLE-S3C-1): the whole's three LOOPS, each read from T and refused unless it is the
+        # shape its lemma assumes: strlen b1-b3 (exit b4); the header memset b6-b9 (exit b10) and the OPT memset b47-b50 (exit
+        # b51) from ONE template whose tags, counter slot and count are read from T; b6 and b47 (the counters' zeroing) in CPS.
+        def jtuple(k, t):
+            """The state tuple of block k's jump to t (one such jump, refused otherwise)."""
+            found = []
+
+            def walk(o):
+                if isinstance(o, tuple) and o:
+                    if o[0] == 'app' and o[1] == ('var', 'self') and o[2][0] == 'pair' and o[2][1] == ('int', t):
+                        comps, p = [], o[2][2]
+                        while isinstance(p, tuple) and p[0] == 'pair':
+                            comps.append(p[1])
+                            p = p[2]
+                        found.append(comps)
+                    for x in o:
+                        walk(x)
+                elif isinstance(o, list):
+                    for x in o:
+                        walk(x)
+            walk(bl[k][1])
+            if len(found) != 1:
+                die('b%d has %d jumps to %d, not one' % (k, len(found), t))
+            return found[0]
+
+        def chg(k, t):
+            """{slot: component} for every slot block k's jump to t changes."""
+            return {s: c for (s, _, _, _), c in zip(slots, jtuple(k, t)) if slot_name(c) != s}
+
+        def ults(k):
+            out = []
+
+            def walk(o):
+                if isinstance(o, tuple) and o:
+                    if (o[0] == 'letOp' and isinstance(o[1], tuple) and o[1][0] == 'm' and isinstance(o[1][1], tuple)
+                            and o[1][1][:2] == ('cmp', 'ult')):
+                        out.append((slot_name(o[2][0]), o[2][1]))
+                    for x in o:
+                        walk(x)
+                elif isinstance(o, list):
+                    for x in o:
+                        walk(x)
+            walk(bl[k][1])
+            return out
+
+        def shape(k, js, ms):
+            gj = sorted(set(jumps(bl[k][1], [])))
+            gm = [(op, c) for op, c, probe in memops(bl[k][1], {}, []) if not probe]
+            if gj != js or gm != ms:
+                die('b%d: jumps %s and memory %s, the loop lemma assumes %s and %s' % (k, gj, gm, js, ms))
+
+        # strlen: b1 loads name (with its poison join) and leaves for 2 or 4; b2 -> 3; b3 counts len and returns to 1
+        shape(1, [2, 4], [('load', 'name')])
+        shape(2, [3], [])
+        shape(3, [1], [])
+        if list(chg(3, 1)) != ['len'] or chg(1, 2) or chg(1, 4) or chg(2, 3):
+            die('the strlen loop changes %s / %s / %s / %s, not len at b3 alone' % (chg(3, 1), chg(1, 2), chg(1, 4), chg(2, 3)))
+
+        def mloop(z, c):
+            """The memset whose zeroing block is z and whose test block is c = z + 1: (body, inc, exit, counter slot, K, the
+            slots z sets, each to a zero constant)."""
+            b, i_ = c + 1, c + 2
+            js = sorted(set(jumps(bl[c][1], [])))
+            if len(js) != 2 or js[0] != b:
+                die('b%d jumps %s: not the body %d then an exit' % (c, js, b))
+            x = js[1]
+            shape(z, [c], [])
+            shape(c, [b, x], [])
+            shape(b, [i_], [('store', 'call')])
+            shape(i_, [c], [])
+            u = ults(c)
+            if len(u) != 1 or u[0][1][0] != 'bits' or u[0][1][1] != 64:
+                die('b%d: its ult tests %s, not one `ctr <u K` at 64 bits' % (c, u))
+            ctr, K = u[0][0], u[0][1][2]
+            if list(chg(i_, c)) != [ctr] or chg(c, b) or chg(c, x) or chg(b, i_):
+                die('the memset at b%d changes %s at b%d, not its counter %s alone' % (c, chg(i_, c), i_, ctr))
+            zs = chg(z, c)
+            if ctr not in zs or any(v not in (('bits', 64, 0), ('int', 0)) for v in zs.values()):
+                die('b%d sets %s, not the counter %s (and offsets) to 0' % (z, zs, ctr))
+            return b, i_, x, ctr, K, sorted(zs, key=[s for s, _, _, _ in slots].index)
+
+        H = mloop(6, 7)
+        O = mloop(47, 48)
+        if H[3:5] != ('w6', 12) or O[3:5] != ('w6137', 11) or H[5] != ['w6', 'q'] or O[5] != ['w6137']:
+            die('the memsets read %s / %s: not w6 x 12 (q := 0) and w6137 x 11' % (H, O))
+        sec = ('section\nvariable (' + ' '.join(REGION_ORDER) + ' : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) '
+               '(hC hB hL : Int → Int)\n')
+        S10 = '%s Ln Lc fn v0 hC hB hL' % reg_b    # the section's ten, by position
+
+        def nb(excl):
+            return binders(lambda s, k: k != 'cap' and s not in excl)
+
+        def pos(excl, over):
+            """The lemma's own explicit arguments for its non-cap binders (excl dropped), by position."""
+            return ' '.join(over.get(s, b) for s, b, k, w in nc if s not in excl)
+
+        helpers = '''
+/-- A `w <u K` test read back, for a counter and a bound under 2^64 (CS.rd63's form). -/
+theorem rdUlt {i K : Nat} (hi : i < 18446744073709551616) (hK : K < 18446744073709551616) :
+    Cmp.ult.ap (BitVec.ofNat 64 i) (BitVec.ofNat 64 K) = decide (i < K) := by
+  have hi' : i % 18446744073709551616 = i := Nat.mod_eq_of_lt hi
+  have hK' : K % 18446744073709551616 = K := Nat.mod_eq_of_lt hK
+  show BitVec.ult _ _ = _
+  simp [BitVec.ult, hi', hK']
+
+/-- `toInt_s 64` of a counter under 2^63 is that natural (TLOps.toIntS64's form, for `ofNat`). -/
+theorem toIntS64N {i : Nat} (hi : i < 9223372036854775808) :
+    (MOp.toIntS .w64).apply [.bits .w64 (BitVec.ofNat 64 i)] = some (.int (i : Int)) := by
+  have hm : i % 18446744073709551616 = i := Nat.mod_eq_of_lt (by omega)
+  have hn : (BitVec.ofNat 64 i).toNat = i := by simp [BitVec.toNat_ofNat, hm]
+  have ht : (BitVec.ofNat 64 i).toInt = (i : Int) := by
+    rw [BitVec.toInt_eq_toNat_of_lt (x := BitVec.ofNat 64 i) (by rw [hn]; show 2 * i < 18446744073709551616; omega), hn]
+  show some (Const.int (BitVec.ofNat 64 i).toInt) = _
+  rw [ht]
+
+/-- A 0 stored just past P and i zeros extends the zeros by one (put_snoc at P ++ replicate i 0). -/
+theorem put_rep_snoc (ua : Int) (P : List Nat) (g : Int → Int) (i : Nat) {q : Int} (hP : (P.length : Int) = q) :
+    put ua (P ++ List.replicate (i + 1) 0) g = Function.update (put ua (P ++ List.replicate i 0) g) (ua + (q + i)) 0 := by
+  have h := put_snoc ua (P ++ List.replicate i 0) g 0 (t := q + i)
+    (by simp only [List.length_append, List.length_replicate]; push_cast; omega)
+  rw [List.replicate_succ', ← List.append_assoc, h, Nat.cast_zero]
+'''
+        lnb = nb(['len', 'name_addr'])
+        l_over = {'len': 'n', 'name_addr': '0'}
+
+        def l1(sfx, exit_len):
+            return f'''
+/-- The strlen loop (blocks 1–3, W4) by strong induction on z − c, len = ofInt 64 c and name.addr = 0: name's bytes before z are
+  nonzero (NoZ), so the loop counts c up to z, and at z (the zero) it leaves for block 4 with len = ofInt 64 z; in CPS. -/
+theorem l1W{sfx} {lnb} (gC gB gL : Int → Int) (z : Int) (hzL : z < (Ln : Int)) (hz63 : z < 2 ^ 63)
+    (hz0 : BitVec.ofInt 8 (fn (name + z)) = 0) (hnz : NoZ name fn z)
+    (hbyte : ∀ j, 0 ≤ j → j < (Ln : Int) → 0 ≤ fn (name + j) ∧ fn (name + j) ≤ 255)
+    (H4 : {TW} v0 hC hB hL 4 {twv_args({'len': '(BitVec.ofInt 64 (%s))' % exit_len, 'name_addr': '0'})} gC gB gL) :
+    ∀ (k : Nat) (n : BitVec 64) (c : Int), k = (z - c).toNat → 0 ≤ c → c ≤ z → n = BitVec.ofInt 64 c →
+      {TW} v0 hC hB hL 1 {twv_args(l_over)} gC gB gL := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    intro n c hk hc0 hcz hn
+    subst hn
+    have hcL : c < (Ln : Int) := by omega
+    unfold TWV; refine goWj 1 rfl rfl rfl ?_; vnorm FatWj_subst
+    -- `toIntS len`: c is in the i64 range (z < 2^63)
+    refine mopR (vs := [.const (.bits .w64 (BitVec.ofInt 64 c))]) (c := .int c) rfl
+      (by rw [constsOf_one, Option.bind_some]
+          exact toIntS64 (by omega) (by have h63 : z < 9223372036854775808 := hz63; omega)) ?_
+    -- the poison join after the load: name[c] is a byte (hbyte), in both forms of the cell's address
+    have hbc : 0 ≤ fn (name + c) ∧ fn (name + c) ≤ 255 := hbyte c hc0 hcL
+    have hbc' : 0 ≤ fn (name + (0 + c)) ∧ fn (name + (0 + c)) ≤ 255 := by simpa only [Int.zero_add] using hbc
+    vrunVW FatWj_subst
+    refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
+    · -- name[c] ≠ 0: c < z (byte z is 0); block 2, then block 3 (len++), then block 1 at c + 1
+      have hb : BitVec.ofInt Width.w8.n (fn (name + c)) ≠ 0#Width.w8.n := by
+        have h := not_dec_true hc
+        simpa only [Int.zero_add] using h
+      have hcz' : c < z := by
+        rcases Int.lt_or_eq_of_le hcz with h | h
+        · exact h
+        · exfalso; rw [h] at hb; exact hb hz0
+      refine goWj 2 rfl rfl rfl ?_; vrunVW FatWj_subst
+      refine goWj 3 rfl rfl rfl ?_; vrunVW FatWj_subst
+      exact jWj (ih _ (by omega) _ (c + 1) rfl (by omega) (by omega) (by rw [BitVec.ofInt_add]; rfl)) rfl rfl
+    · -- name[c] = 0: c = z by NoZ; block 4
+      have hz : BitVec.ofInt Width.w8.n (fn (name + c)) = 0#Width.w8.n := by
+        have h := dec_false hc
+        simpa only [Int.zero_add] using h
+      have hce : c = z := by
+        rcases Int.lt_or_eq_of_le hcz with h | h
+        · exact absurd hz (hnz c hc0 h)
+        · exact h
+      subst hce
+      exact jWj H4 rfl rfl
+'''
+
+        def mset(nm, sfx, Lp, z, c, room, exit_k=None, step_room=None):
+            b, i_, x, ctr, K, zs = Lp
+            excl = [ctr, 'q']
+            ek = K if exit_k is None else exit_k
+            rm = K if step_room is None else step_room
+            return f'''
+/-- The memset (W6) at blocks {c}–{i_} by strong induction on {K} − i, the counter {ctr} = ofNat 64 i and q fixed: the heap holds
+  P (|P| = q) then i zeros; block {b} stores 0 at q + i, block {i_} counts, and at i = {K} block {c} leaves for {x}; in CPS. -/
+theorem {nm}{sfx} (P : List Nat) (g : Int → Int) (q : Int) (hP : (P.length : Int) = q) (hq0 : 0 ≤ q)
+    (hroom : q + {rm} ≤ (Lc : Int)) {nb(excl)} (gB gL : Int → Int)
+    (H{x} : {TW} v0 hC hB hL {x} {twv_args({ctr: '(BitVec.ofNat 64 %d)' % K, 'q': 'q'})} (put call (P ++ List.replicate {ek} 0) g) gB gL) :
+    ∀ (k i : Nat) (w : BitVec 64) (G : Int → Int), k = {K} - i → i ≤ {K} → w = BitVec.ofNat 64 i →
+      G = put call (P ++ List.replicate i 0) g → {TW} v0 hC hB hL {c} {twv_args({ctr: 'w', 'q': 'q'})} G gB gL := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    intro i w G hk hi hw hG
+    subst hw; subst hG
+    unfold TWV; refine goWj {c} rfl rfl rfl ?_; vrunVW FatWj_subst
+    refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
+    · -- i < {K}: block {b} stores 0 at q + i (region 2), block {i_} counts, then block {c} at i + 1
+      have hlt : i < {K} := of_decide_eq_true ((rdUlt (K := {K}) (by omega) (by omega)).symm.trans hc)
+      refine goWj {b} rfl rfl rfl ?_; vnorm FatWj_subst
+      refine mopR (vs := [.const (.bits .w64 (BitVec.ofNat 64 i))]) (c := .int (i : Int)) rfl
+        (by rw [constsOf_one, Option.bind_some]; exact toIntS64N (by omega)) ?_
+      vrunVW FatWj_subst
+      refine goWj {i_} rfl rfl rfl ?_; vrunVW FatWj_subst
+      exact jWj (ih _ (by omega) (i + 1) _ _ rfl (by omega) (by rw [BitVec.ofNat_add]; rfl)
+        (put_rep_snoc call P g i hP).symm) rfl rfl
+    · -- i = {K}: block {x}
+      have hge : ¬ i < {K} := of_decide_eq_false ((rdUlt (K := {K}) (by omega) (by omega)).symm.trans hc)
+      have hiK : i = {K} := by omega
+      subst hiK
+      exact jWj H{x} rfl rfl
+'''
+
+        def zblk(nm, Lp, z, c, q0):
+            b, i_, x, ctr, K, zs = Lp
+            over = {s: ('(BitVec.ofNat 64 0)' if s == ctr else '0') for s in zs}
+            return f'''
+/-- Block {z} (`{bl[z][0]}`): {', '.join('%s := 0' % s for s in zs)}, then block {c}; in CPS. -/
+theorem {nm} {nc_bind} (gC gB gL : Int → Int)
+    (H{c} : {TW} v0 hC hB hL {c} {twv_args(over)} gC gB gL) :
+    {TW} v0 hC hB hL {z} {twv_args()} gC gB gL := by
+  unfold TWV; refine goWj {z} rfl rfl rfl ?_; vrunVW FatWj_subst
+  exact jWj H{c} rfl rfl
+'''
+
+        Hb, Hi, Hx, Hc, HK, Hz = H
+        Ob, Oi, Ox, Oc, OK, Oz = O
+        # the composites: the zeroing block, then the loop from i = 0 (P = [] and q = 0 for the header)
+        comp = f'''
+/-- The header (W6, `memset(q, 0, {HK})`) from block 6: the heap gC becomes {HK} zeros from the region's base, w6 = {HK}, q = 0,
+  then block {Hx}; in CPS. -/
+theorem hdr6W {nc_bind} (gC gB gL : Int → Int) (hroom : {HK} ≤ (Lc : Int))
+    (H{Hx} : {TW} v0 hC hB hL {Hx} {twv_args({'w6': '(BitVec.ofNat 64 %d)' % HK, 'q': '0'})} (put call ([] ++ List.replicate {HK} 0) gC) gB gL) :
+    {TW} v0 hC hB hL 6 {twv_args()} gC gB gL :=
+  w6W {S10} {pos([], {})} gC gB gL
+    (m7W {S10} [] gC 0 rfl (le_refl 0) (by omega) {pos(['w6', 'q'], {})} gB gL H{Hx} _ 0 _ _ rfl (Nat.zero_le _) rfl
+      (by rw [List.replicate_zero, List.append_nil, put_nil]))
+
+/-- The OPT record's zeros (W6, `memset(q, 0, {OK})`) from block 47: the heap holds P (|P| = q), then {OK} zeros, w6137 = {OK},
+  then block {Ox}; in CPS. -/
+theorem opt47W (P : List Nat) (g : Int → Int) (q : Int) (hP : (P.length : Int) = q) (hq0 : 0 ≤ q) (hroom : q + {OK} ≤ (Lc : Int))
+    {nb(['q'])} (gB gL : Int → Int)
+    (H{Ox} : {TW} v0 hC hB hL {Ox} {twv_args({'w6137': '(BitVec.ofNat 64 %d)' % OK, 'q': 'q'})} (put call (P ++ List.replicate {OK} 0) g) gB gL) :
+    {TW} v0 hC hB hL 47 {twv_args({'q': 'q'})} (put call P g) gB gL :=
+  w47W {S10} {pos([], {'q': 'q'})} (put call P g) gB gL
+    (m48W {S10} P g q hP hq0 hroom {pos(['w6137', 'q'], {})} gB gL H{Ox} _ 0 _ _ rfl (Nat.zero_le _) rfl
+      (by rw [List.replicate_zero, List.append_nil]))
+'''
+        g5 = ('/-\n  STATUS-vir row 792 S3c-1 (PREDICTIONS-CARES-WHOLE-S3C-1; GENERATED by tools/mk_cares_whole_s1.py --s3c1, do not '
+              'edit): the\n  whole\'s three LOOPS, read from T: strlen (b1-b3 -> b4, W4), the header memset (b6 zeroes %s, b7-b9 -> '
+              'b%d, count %d)\n  and the OPT memset (b47 zeroes %s, b48-b50 -> b%d, count %d), the two memsets from one template; '
+              'each a\n  strong induction in CPS, the memsets\' heap `put call (P ++ replicate i 0) g`.\n-/\n'
+              'import Brownfield.GreenCaresV1\nimport Brownfield.GreenCaresWholeJ\n\nnamespace Brownfield.WJ\n'
+              'open VIRC VIRL1 VIRL2\nopen Brownfield.SL (NoZ not_dec_true)\nopen Brownfield.SU (put put_nil put_snoc dec_false)\n'
+              % (Hz, Hx, HK, Oz, Ox, OK)
+              + helpers + '\n' + sec + l1('', 'z') + mset('m7W', '', H, 6, 7, HK) + mset('m48W', '', O, 47, 48, OK)
+              + zblk('w6W', H, 6, 7, True) + zblk('w47W', O, 47, 48, False) + comp
+              + '\nend\n\nend Brownfield.WJ\n\n'
+              + ''.join('#print axioms Brownfield.WJ.%s\n' % a for a in (
+                  'rdUlt', 'toIntS64N', 'put_rep_snoc', 'l1W', 'm7W', 'm48W', 'w6W', 'w47W', 'hdr6W', 'opt47W')))
+        r5 = ('/-\n  STATUS-vir row 792 S3c-1 (PREDICTIONS-CARES-WHOLE-S3C-1; GENERATED by tools/mk_cares_whole_s1.py --s3c1, do not '
+              'edit): the\n  RED file, three statement mutants: m7W_K13 (the exit claims 13 zeros), l1W_z1 (the exit claims len = '
+              'z + 1) and\n  m7W_room11 (room for 11 bytes, not 12: the store at q + 11 has no rule). No green twin: the green '
+              'file is the twin.\n-/\nimport Brownfield.GreenCaresWholeJS3c1\n\nnamespace Brownfield.WJR5\n'
+              'open VIRC VIRL1 VIRL2\nopen Brownfield.WJ (TWV goWj jWj FatWj_subst rdUlt toIntS64N put_rep_snoc)\n'
+              'open Brownfield.SL (NoZ not_dec_true)\nopen Brownfield.SU (put put_nil put_snoc dec_false)\n\n' + sec
+              + mset('m7W', '_K13', H, 6, 7, HK, exit_k=13) + l1('_z1', 'z + 1') + mset('m7W', '_room11', H, 6, 7, HK, step_room=11)
+              + '\nend\n\nend Brownfield.WJR5\n')
+        for fn_, txt in (('GreenCaresWholeJS3c1.lean', g5), ('GreenCaresWholeJS3c1Red.lean', r5)):
+            with open(os.path.join(outdir, fn_), 'x', encoding='utf-8') as f:
+                f.write(txt)
+        print('wrote GreenCaresWholeJS3c1.lean, GreenCaresWholeJS3c1Red.lean: strlen b1-b3 -> b4 (len); header b6 zeroes %s, '
+              'b7-b9 -> b%d on %s x %d; OPT b47 zeroes %s, b48-b50 -> b%d on %s x %d' % (Hz, Hx, Hc, HK, Oz, Ox, Oc, OK))
+        return 0
     if '--s3b' in argv[2:]:
         # row 792 S3b (PREDICTIONS-CARES-WHOLE-S3B): b4 and b52, the blocks holding the whole's four selects, each under
         # max_udp_size.addr = 0 and ≠ 0; a jump's continuation quantifies exactly the slots that jump CHANGES (read from T)
