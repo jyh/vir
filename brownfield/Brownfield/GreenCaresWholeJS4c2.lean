@@ -147,7 +147,7 @@ example (call bufp buflenp : Int) (s_dnsclass s_type : BitVec 32) (s_id : BitVec
   queryW 0 call bufp buflenp 2 19 (fun a => if a = 0 then 97 else 0) s_dnsclass s_type s_id s_rd 0#32 s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr s_len s_buflen s_w6 s_w6137 s_q s_name_addr s_p s_48 s_65 gC gB gL
     1 (by decide) (by decide) (by decide) (by decide)
     (fun j h0 h1 => by obtain rfl : j = 0 := (by omega); decide)
-    (fun j h0 h1 => by by_cases hj : (0 : Int) + j = 0 <;> simp [hj])
+    (fun j h0 h1 => by by_cases hj : j = 0 <;> simp [hj])
     (by decide)
 
 /-- max_udp_size = 1280: the region is 30 bytes. -/
@@ -155,7 +155,7 @@ example (call bufp buflenp : Int) (s_dnsclass s_type : BitVec 32) (s_id : BitVec
   queryW 0 call bufp buflenp 2 30 (fun a => if a = 0 then 97 else 0) s_dnsclass s_type s_id s_rd 1280#32 s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr s_len s_buflen s_w6 s_w6137 s_q s_name_addr s_p s_48 s_65 gC gB gL
     1 (by decide) (by decide) (by decide) (by decide)
     (fun j h0 h1 => by obtain rfl : j = 0 := (by omega); decide)
-    (fun j h0 h1 => by by_cases hj : (0 : Int) + j = 0 <;> simp [hj])
+    (fun j h0 h1 => by by_cases hj : j = 0 <;> simp [hj])
     (by decide)
 
 end Brownfield.WJ

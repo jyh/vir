@@ -34,3 +34,16 @@ S4c-1 proved `queryW0`, the whole against `CWS.query` with max_udp_size = 0 (gre
 | WS4C2-2 | bf-765, `PRIO=P2 ./logged-build.sh bf-765 Brownfield.GreenCaresWholeJS4c2Red`, ends with `saltbuild EXIT≠0` and exactly 3 errors, one at each terminal's *bufp bullet: :64 (Hfail), :104 (53) and :116 (54/55). There is no timeout and no error on any other line. If WS4C2-1 fails, the red file is regenerated from the fixed text and re-pinned by ADDENDUM before its build. |
 | WS4C2-3 | 2–4 object logs. queryW1 follows queryW0's green text. What is new is unmeasured: the opt47W and optW links, the OPT tail's list equation, the 282 arithmetic, and the witnesses' concrete discharges. |
 | WS4C2-4 | No file that existed before the pin is modified: `git diff --name-only --diff-filter=MDR <pin>^..<last object commit>` lists, at most, the two S4c-2 files themselves. |
+
+## ADDENDUM 1 (after bf-765's green, BEFORE any build of the red file)
+- **WS4C2-1 failed as pinned.** bf-764 ended with `saltbuild EXIT=1` and exactly 2 errors, both `unsolved goals`, at :150 and
+  :158, in the two witnesses' `hbyte` (case neg).
+  - simp took `0 + j` to `j` in the goal but not in the case hypothesis `¬0 + j = 0`. This is the simp-zero form again.
+  - The fix splits on `j = 0`.
+  - `queryW1` and `queryW` already checked at bf-764 and printed the standard three axioms.
+- bf-765 is green: `saltbuild EXIT=0`, 0 errors, 0 `sorry`, 0 timeout lines; both theorems print the standard three, and both
+  witnesses elaborate.
+- The fix touches only the witnesses. The red file splices queryW1 alone, and a fresh splice from the fixed text is `cmp` 0 to
+  it.
+- **WS4C2-2′ (replaces WS4C2-2):** bf-766, `PRIO=P2 ./logged-build.sh bf-766 Brownfield.GreenCaresWholeJS4c2Red`, ends with
+  `saltbuild EXIT≠0` and exactly 3 errors, at :64, :104 and :116. There is no timeout and no error on any other line.
