@@ -388,6 +388,178 @@ end
 
 end Brownfield.WJR
 '''
+    if '--s3c2a' in argv[2:]:
+        # row 792 S3c-2a (PREDICTIONS-CARES-WHOLE-S3C-2A): the HEADER blocks b10-b14 as ONE lemma with an EXACT heap. The stepper
+        # leaves Function.update chains; `vfoldP` folds each store back into `put` (put_set_j / put_set_jI) and reads a load
+        # (put_get_j) at every stop, and `vrunVWSP` alternates the two. Shapes read from T and refused otherwise: b10 -> {11, 12}
+        # on rd.addr, b11 and b12 -> 13, b13 -> {14, 15} on max_udp_size.addr, b14 -> 15, no slot changed by any of the jumps.
+        def jt(k):
+            return sorted(set(jumps(bl[k][1], [])))
+        want_j = {10: [11, 12], 11: [13], 12: [13], 13: [14, 15], 14: [15]}
+        for k, js in want_j.items():
+            if jt(k) != js:
+                die('b%d jumps %s, the header lemma assumes %s' % (k, jt(k), js))
+
+        def unchanged(k, t):
+            found = []
+
+            def walk(o):
+                if isinstance(o, tuple) and o:
+                    if o[0] == 'app' and o[1] == ('var', 'self') and o[2][0] == 'pair' and o[2][1] == ('int', t):
+                        comps, p = [], o[2][2]
+                        while isinstance(p, tuple) and p[0] == 'pair':
+                            comps.append(p[1])
+                            p = p[2]
+                        found.append(all(slot_name(c) == s for (s, _, _, _), c in zip(slots, comps)))
+                    for x in o:
+                        walk(x)
+                elif isinstance(o, list):
+                    for x in o:
+                        walk(x)
+            walk(bl[k][1])
+            return found and all(found)
+        for k, js in want_j.items():
+            for t in js:
+                if not unchanged(k, t):
+                    die('b%d -> %d changes a slot: the header lemma assumes none' % (k, t))
+        hb = binders(lambda s, k: k != 'cap' and s != 'q')
+        over0 = {'q': '0'}
+        tools = '''
+/-- A store into a cell P already holds (q + k folded into one offset j, so it matches before or after simp adds them). -/
+theorem put_set_j (ua : Int) (P : List Nat) (g : Int → Int) (j : Int) (n : Nat) (h0 : 0 ≤ j) (hl : j < P.length) :
+    Function.update (put ua P g) (ua + j) (n : Int) = put ua (P.set j.toNat n) g := by
+  funext a
+  by_cases ha : a = ua + j
+  · subst ha
+    rw [Function.update_self]
+    simp only [put, List.length_set]
+    rw [if_pos (by omega)]
+    have hk : (ua + j - ua).toNat = j.toNat := by omega
+    rw [hk, List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega)]
+    simp
+  · rw [Function.update_of_ne ha]
+    simp only [put, List.length_set]
+    by_cases h1 : ua ≤ a ∧ a < ua + P.length
+    · rw [if_pos h1, if_pos h1, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
+        List.getElem?_set_ne (by omega)]
+    · rw [if_neg h1, if_neg h1]
+
+/-- The same for an Int value that is not written as a cast (T's literal stores `0`, `1`). -/
+theorem put_set_jI (ua : Int) (P : List Nat) (g : Int → Int) (j v : Int) (hv : 0 ≤ v) (h0 : 0 ≤ j) (hl : j < P.length) :
+    Function.update (put ua P g) (ua + j) v = put ua (P.set j.toNat v.toNat) g := by
+  have h := put_set_j ua P g j v.toNat h0 hl
+  rw [Int.toNat_of_nonneg hv] at h
+  exact h
+
+/-- A read of a cell P holds. -/
+theorem put_get_j (ua : Int) (P : List Nat) (g : Int → Int) (j : Int) (h0 : 0 ≤ j) (hl : j < P.length) :
+    put ua P g (ua + j) = ((P.getD j.toNat 0 : Nat) : Int) := by
+  simp only [put]
+  rw [if_pos (by omega)]
+  have hk : (ua + j - ua).toNat = j.toNat := by omega
+  rw [hk]
+
+/-- The QID's low byte, in the stepper's form (block 10). -/
+theorem qid_lo (x : BitVec 16) :
+    (BitVec.setWidth WPair.p8_32.lo.n (Bin.and.ap (BitVec.setWidth WPair.p16_32.hi.n x) 255#Width.w32.n)).toNat
+      = x.toNat % 256 := by
+  show (BitVec.setWidth 8 ((BitVec.setWidth 32 x) &&& 255#32)).toNat = x.toNat % 256
+  have h255 : ∀ y : Nat, y &&& 255 = y % 256 := fun y => Nat.and_two_pow_sub_one_eq_mod y 8
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_and, BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod, h255]
+  have hx := x.isLt
+  omega
+
+/-- The QID's high byte, in the stepper's form (block 10): an arithmetic shift of a clear msb is a logical one. -/
+theorem qid_hi (x : BitVec 16) :
+    (BitVec.setWidth WPair.p8_32.lo.n
+      (Bin.and.ap ((BitVec.setWidth WPair.p16_32.hi.n x).sshiftRight (8#Width.w32.n).toNat) 255#Width.w32.n)).toNat
+      = x.toNat / 256 % 256 := by
+  show (BitVec.setWidth 8 (((BitVec.setWidth 32 x).sshiftRight 8) &&& 255#32)).toNat = x.toNat / 256 % 256
+  have hm : (BitVec.setWidth 32 x).msb = false := by
+    simp [BitVec.msb_setWidth]
+  rw [BitVec.sshiftRight_eq_of_msb_false hm]
+  have h255 : ∀ y : Nat, y &&& 255 = y % 256 := fun y => Nat.and_two_pow_sub_one_eq_mod y 8
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_and, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat, Nat.reducePow,
+    Nat.reduceMod, h255, Nat.shiftRight_eq_div_pow]
+  have hx := x.isLt
+  omega
+
+/-- Fold the stepper's stores into `put` and read its loads (probe 5, bf-725). -/
+macro "vfoldP" : tactic => `(tactic| simp (disch := first | omega | simp) only [Brownfield.WJ.put_set_j,
+  Brownfield.WJ.put_set_jI, Brownfield.WJ.put_get_j, Int.toNat_natCast, List.set_cons_zero, List.set_cons_succ,
+  List.getD_cons_zero, List.getD_cons_succ, Int.reduceAdd, Int.reduceToNat])
+
+syntax "vrunVWSP " ident : tactic
+macro_rules
+  | `(tactic| vrunVWSP $h) => `(tactic| (vrunVWS $h; repeat (vfoldP; vrunVWS $h)))
+'''
+        L12 = '[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]'
+
+        def hdr(nm, rd_b, udp_b, hi, lo):
+            """rd_b / udp_b: the bytes the continuation claims; hi / lo: the QID bytes, in order (a mutant swaps them)."""
+            return f'''
+/-- The HEADER (blocks 10–14) from 12 zero bytes at q = 0: the QID (big-endian), the RD bit, QDCOUNT 1 and ARCOUNT 1 iff
+  max_udp_size ≠ 0, each block's stores folded back into `put`; in CPS, the two value bytes named by their spec. -/
+theorem {nm} {hb} (g gB gL : Int → Int) (hroom : 12 ≤ (Lc : Int))
+    (H15 : ∀ b2 b11 : Nat, b2 = {rd_b} → b11 = {udp_b} →
+      {TW} v0 hC hB hL 15 {twv_args(over0)}
+        (put call [{hi}, {lo}, b2, 0, 0, 1, 0, 0, 0, 0, 0, b11] g) gB gL) :
+    {TW} v0 hC hB hL 10 {twv_args(over0)} (put call {L12} g) gB gL := by
+  unfold TWV; refine goWj 10 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+  refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
+  · -- rd ≠ 0: block 11 sets the RD bit
+    have hrd : ¬ s_rd_addr = 0#32 := not_dec_true hc
+    refine goWj 11 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+    refine goWj 13 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+    refine ite_cases rfl rfl (fun hc2 => ?_) (fun hc2 => ?_)
+    · have hu : ¬ s_max_udp_size_addr = 0#32 := not_dec_true hc2
+      refine goWj 14 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+      simp only [qid_hi, qid_lo]
+      exact jWj (H15 _ _ (by rw [if_neg hrd]; try decide) (by rw [if_neg hu]; try decide)) rfl rfl
+    · have hu : s_max_udp_size_addr = 0#32 := dec_false hc2
+      simp only [qid_hi, qid_lo]
+      exact jWj (H15 _ _ (by rw [if_neg hrd]; try decide) (by rw [if_pos hu])) rfl rfl
+  · -- rd = 0: block 12 leaves it clear
+    have hrd : s_rd_addr = 0#32 := dec_false hc
+    refine goWj 12 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+    refine goWj 13 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+    refine ite_cases rfl rfl (fun hc2 => ?_) (fun hc2 => ?_)
+    · have hu : ¬ s_max_udp_size_addr = 0#32 := not_dec_true hc2
+      refine goWj 14 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+      simp only [qid_hi, qid_lo]
+      exact jWj (H15 _ _ (by rw [if_pos hrd]; try decide) (by rw [if_neg hu]; try decide)) rfl rfl
+    · have hu : s_max_udp_size_addr = 0#32 := dec_false hc2
+      simp only [qid_hi, qid_lo]
+      exact jWj (H15 _ _ (by rw [if_pos hrd]; try decide) (by rw [if_pos hu])) rfl rfl
+'''
+        HI, LO = 's_id_addr.toNat / 256 % 256', 's_id_addr.toNat % 256'
+        RD = '(if s_rd_addr = 0#32 then 0 else 1)'
+        UDP = '(if s_max_udp_size_addr = 0#32 then 0 else 1)'
+        sec2 = ('section\nvariable (' + ' '.join(REGION_ORDER) + ' : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) '
+                '(hC hB hL : Int → Int)\n')
+        g6 = ('/-\n  STATUS-vir row 792 S3c-2a (PREDICTIONS-CARES-WHOLE-S3C-2A; GENERATED by tools/mk_cares_whole_s1.py --s3c2a, do '
+              'not edit): the\n  whole\'s HEADER, blocks 10–14, as ONE lemma with an EXACT heap: each stepper stop\'s stores '
+              'folded back into\n  `put` (vfoldP), so the continuation at block 15 holds the 12 header bytes by name.\n-/\n'
+              'import Brownfield.GreenCaresWholeJS3c1\n\nnamespace Brownfield.WJ\nopen VIRC VIRL1 VIRL2\n'
+              'open Brownfield.SL (not_dec_true)\nopen Brownfield.SU (put dec_false)\n'
+              + tools + '\n' + sec2 + hdr('hdrW', RD, UDP, HI, LO)
+              + '\nend\n\nend Brownfield.WJ\n\n'
+              + ''.join('#print axioms Brownfield.WJ.%s\n' % a for a in (
+                  'put_set_j', 'put_set_jI', 'put_get_j', 'qid_lo', 'qid_hi', 'hdrW')))
+        r6 = ('/-\n  STATUS-vir row 792 S3c-2a (PREDICTIONS-CARES-WHOLE-S3C-2A; GENERATED by tools/mk_cares_whole_s1.py --s3c2a, do '
+              'not edit): the\n  RED file, two statement mutants of hdrW: the RD byte inverted (hdrW_rd) and the QID bytes '
+              'swapped (hdrW_qid).\n-/\nimport Brownfield.GreenCaresWholeJS3c2a\n\nnamespace Brownfield.WJR6\n'
+              'open VIRC VIRL1 VIRL2\nopen Brownfield.WJ (TWV goWj jWj FatWj_subst qid_hi qid_lo)\n'
+              'open Brownfield.SL (not_dec_true)\nopen Brownfield.SU (put dec_false)\n\n' + sec2
+              + hdr('hdrW_rd', '(if s_rd_addr = 0#32 then 1 else 0)', UDP, HI, LO)
+              + hdr('hdrW_qid', RD, UDP, LO, HI)
+              + '\nend\n\nend Brownfield.WJR6\n')
+        for fn_, txt in (('GreenCaresWholeJS3c2a.lean', g6), ('GreenCaresWholeJS3c2aRed.lean', r6)):
+            with open(os.path.join(outdir, fn_), 'x', encoding='utf-8') as f:
+                f.write(txt)
+        print('wrote GreenCaresWholeJS3c2a.lean, GreenCaresWholeJS3c2aRed.lean: header b10-b14 jumps %s, no slot changed' % (
+            want_j,))
+        return 0
     if '--s3c1' in argv[2:]:
         # row 792 S3c-1 (PREDICTIONS-CARES-WHOLE-S3C-1): the whole's three LOOPS, each read from T and refused unless it is the
         # shape its lemma assumes: strlen b1-b3 (exit b4); the header memset b6-b9 (exit b10) and the OPT memset b47-b50 (exit
