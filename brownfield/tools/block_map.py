@@ -90,9 +90,13 @@ def main(argv):
     spec = importlib.util.spec_from_file_location('llvm2s1', os.path.join(HERE, 'llvm2s1.py'))
     T = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(T)
+    # row 801 stage 3: T's later flags pass through by the same names T's command line uses (absent = T's default, so every
+    # earlier invocation translates exactly as before)
     prog, info, _ = T.translate(open(argv[1]).read(), layer='--layer' in argv, nodefault='--no-default' in argv,
                                 movechk='--movechk' in argv, movechk_join='--movechk-join' in argv,
-                                capvar='--cap-var' in argv, framecap='--frame-cap' in argv)
+                                capvar='--cap-var' in argv, framecap='--frame-cap' in argv,
+                                poison_join='--poison-join' in argv, movechk_formed='--movechk-formed' in argv,
+                                heapcap='--heap-cap' in argv, outtag='--out-tag' in argv, gepchain='--gep-chain' in argv)
     print('labels:', list(enumerate(info['labels'])))
     print('layout:', [n for _, n in info['layout']])
     entry = prog
