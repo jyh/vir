@@ -12,7 +12,7 @@ two-region c-ares statement, about 300 lines from its store to its driver call):
 |---|---|---|
 | (b) store | a concrete store with FOUR regions (name, call, bufp, buflenp), its WF, Placed, CellsInR and pairwise disjointness, and the region facts the statement names | X86WitEj's σZ ⊎ σQ (two regions), `RW_inv`, `wfW`, `plW`, `clW` |
 | (b) layout | `Ly` with `Ly.Ok`; live cells = the four regions' scaled words; `bufN ≥ 59`; `hstub` (the stub's return point) and `retc` | X86WitEj's `layW`, `layW_ok`, `liveW_eq`, `retcW`; X86WitAdj's `stubAdj` |
-| (b) machine | memory and CPU with the four regions' words and NINE argument words (five ints, four caps); `DriverCall`; `hlive` | X86WitEj's `memW`, `cpuW`, `driverCall_w`, `hliveW` |
+| (b) machine | memory and CPU with the four regions' words and EIGHT argument words, each cap's scaled address and length (CORRECTED in ADDENDUM 1: this read "nine, five ints and four caps" at 00f3d54, but the five ints are the instance's constants, `ofInt` of literals inside `eTyWj`); `DriverCall`; `hlive` | X86WitEj's `memW`, `cpuW`, `driverCall_w`, `hliveW` |
 | (c) source run | the finishing run `run₂ N` and its `Steps₂`, the answer's `Atom.eval` | X86WitAdj's `rAdj_eq` (an elaborator `rfl` at 4M heartbeats), `stepsAdj`, `evAdj` |
 | (a) the walk | `okRun … = true` for the main side | X86WitAdj's `okAdj` (fuel 2000, `decide +kernel`) |
 
@@ -55,3 +55,4 @@ and (c)'s run is short. (c)'s risk is now the cost PER STEP of substituting into
 count. Footprints read 229 MB and 240 MB (tools/footprint_guard.sh's fixed form, its first exercise; logs/footprint-bf-85x.out).
 bf-854 also carried a slip of mine: the second `#eval`'s `open` lacked the namespace of `Γwj` and `eTyWj` (2 errors). bf-855
 fixed it.
+- CORRECTION (the same head): the (b) machine row said nine argument words (five ints, four caps). The probe's initial state passes EIGHT, each cap's scaled address and length. The five ints are constants of the instance. The row is corrected in place, and no other copy exists (`git grep -F NINE` over brownfield/*.md and STATUS-vir).
