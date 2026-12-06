@@ -388,6 +388,113 @@ end
 
 end Brownfield.WJR
 '''
+    if '--s3c2b' in argv[2:]:
+        # row 792 S3c-2b (PREDICTIONS-CARES-WHOLE-S3C-2B): blocks 15-18, the "." name test (W5) and q + 12, as ONE lemma dotW in
+        # CPS: the heap passes through (b18 only probes it), name.addr becomes 1 exactly when name is "." (46 then 0), else 0,
+        # and q becomes 12. Shapes read from T and refused otherwise.
+        want_j = {15: [16, 18], 16: [17, 18], 17: [18], 18: [19]}
+        for k, js in want_j.items():
+            gj = sorted(set(jumps(bl[k][1], [])))
+            if gj != js:
+                die('b%d jumps %s, dotW assumes %s' % (k, gj, js))
+
+        def chg2(k, t):
+            out = set()
+
+            def walk(o):
+                if isinstance(o, tuple) and o:
+                    if o[0] == 'app' and o[1] == ('var', 'self') and o[2][0] == 'pair' and o[2][1] == ('int', t):
+                        comps, p = [], o[2][2]
+                        while isinstance(p, tuple) and p[0] == 'pair':
+                            comps.append(p[1])
+                            p = p[2]
+                        out.update(s for (s, _, _, _), c in zip(slots, comps) if slot_name(c) != s)
+                    for x in o:
+                        walk(x)
+                elif isinstance(o, list):
+                    for x in o:
+                        walk(x)
+            walk(bl[k][1])
+            return sorted(out)
+        expect = {(15, 16): [], (15, 18): [], (16, 17): [], (16, 18): [], (17, 18): ['name.addr'], (18, 19): ['q']}
+        for (k, t), ch in expect.items():
+            if chg2(k, t) != ch:
+                die('b%d -> %d changes %s, dotW assumes %s' % (k, t, chg2(k, t), ch))
+        for key in ('name.addr', 'q'):
+            if key not in [s for s, _, _, _ in slots]:
+                die('dotW names %s, not a slot of T\'s layout' % key)
+        db = binders(lambda s, k: k != 'cap' and s not in ('name.addr', 'q'))
+        sec3 = ('section\nvariable (' + ' '.join(REGION_ORDER) + ' : Int) (Ln Lc : Nat) (fn : Int → Int) (v0 : Atom₂) '
+                '(hC hB hL : Int → Int)\n')
+
+        def dot(nm, mdot, with_bytes=True):
+            facts = ('''  have hb0 : 0 ≤ fn (name + 0) ∧ fn (name + 0) ≤ 255 := hbyte 0 (le_refl 0) (by omega)
+  have hb0' : 0 ≤ fn (name + (0 + 0)) ∧ fn (name + (0 + 0)) ≤ 255 := by simpa only [Int.add_zero] using hb0
+''' if with_bytes else '')
+            facts1 = ('''    have hb1 : 0 ≤ fn (name + 1) ∧ fn (name + 1) ≤ 255 := hbyte 1 (by omega) (hLn h46)
+    have hb1' : 0 ≤ fn (name + (0 + 1)) ∧ fn (name + (0 + 1)) ≤ 255 := by simpa only [Int.zero_add] using hb1
+''' if with_bytes else '')
+            return f'''
+/-- Blocks 15–18 (W5, the "." name; then q + 12): name.addr becomes 1 exactly when the name is "." (byte 46, then 0), else 0;
+  q becomes 12; the heap passes through (block 18 only probes it); in CPS. -/
+theorem {nm} {db} (G gB gL : Int → Int) (hroom : 12 ≤ (Lc : Int)) (hL0 : 0 < (Ln : Int))
+    (hbyte : ∀ j, 0 ≤ j → j < (Ln : Int) → 0 ≤ fn (name + j) ∧ fn (name + j) ≤ 255)
+    (hLn : byt name fn 0 = 46 → 1 < (Ln : Int))
+    (H19 : ∀ m : Int, (m = {mdot} ∧ byt name fn 0 = 46 ∧ BitVec.ofInt 8 (fn (name + 1)) = 0) ∨
+        (m = 0 ∧ ¬ (byt name fn 0 = 46 ∧ BitVec.ofInt 8 (fn (name + 1)) = 0)) →
+      {TW} v0 hC hB hL 19 {twv_args({'name.addr': 'm', 'q': '12'})} G gB gL) :
+    {TW} v0 hC hB hL 15 {twv_args({'name.addr': '0', 'q': '0'})} G gB gL := by
+{facts}  unfold TWV; refine goWj 15 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+  refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
+  · -- name[0] = '.': block 16 reads name[1]
+    have h46 : byt name fn 0 = 46 := by
+      have h := of_decide_eq_true ((rd_dot _).symm.trans hc)
+      simpa only [byt, Int.add_zero] using h
+{facts1}    refine goWj 16 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+    refine ite_cases rfl rfl (fun hc2 => ?_) (fun hc2 => ?_)
+    · -- name[1] = 0: the name is ".", so block 17 moves name past it, then block 18
+      have hz : BitVec.ofInt 8 (fn (name + 1)) = 0 := by
+        have h := sext8_eq (of_decide_eq_true hc2)
+        simpa only [Int.zero_add] using h
+      refine goWj 17 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+      refine goWj 18 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+      exact jWj (H19 _ (Or.inl ⟨rfl, h46, hz⟩)) rfl rfl
+    · have hnz : ¬ BitVec.ofInt 8 (fn (name + 1)) = 0 := by
+        have h := sext8_ne (not_dec_true' hc2)
+        simpa only [Int.zero_add] using h
+      refine goWj 18 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+      exact jWj (H19 _ (Or.inr ⟨rfl, fun h => hnz h.2⟩)) rfl rfl
+  · -- name[0] ≠ '.': block 18
+    have hn46 : ¬ byt name fn 0 = 46 := by
+      have h := of_decide_eq_false ((rd_dot _).symm.trans hc)
+      simpa only [byt, Int.add_zero] using h
+    refine goWj 18 rfl rfl rfl ?_; vrunVWSP FatWj_subst
+    exact jWj (H19 _ (Or.inr ⟨rfl, fun h => hn46 h.1⟩)) rfl rfl
+'''
+        helper = '''
+/-- `decide p = false` as `¬ p`, in the form sext8_ne takes (a false `Cmp.eq.ap` test). -/
+theorem not_dec_true' {p : Prop} [Decidable p] (h : decide p = false) : ¬ p := of_decide_eq_false h
+'''
+        g7 = ('/-\n  STATUS-vir row 792 S3c-2b (PREDICTIONS-CARES-WHOLE-S3C-2B; GENERATED by tools/mk_cares_whole_s1.py --s3c2b, do '
+              'not edit): the\n  whole\'s blocks 15–18 (W5\'s "." name, then q + 12) as ONE lemma dotW in CPS, the heap passed '
+              'through.\n-/\nimport Brownfield.GreenCaresWholeJS3c2a\nimport Brownfield.GreenCaresV1\n\n'
+              'namespace Brownfield.WJ\nopen VIRC VIRL1 VIRL2\nopen Brownfield.SL (NoZ sext8_ne sext8_eq not_dec_true)\n'
+              'open Brownfield.SU (put byt dec_false)\nopen Brownfield.CS (rd_dot)\n' + helper + '\n' + sec3
+              + dot('dotW', '1') + '\nend\n\nend Brownfield.WJ\n\n'
+              + ''.join('#print axioms Brownfield.WJ.%s\n' % a for a in ("not_dec_true'", 'dotW')))
+        r7 = ('/-\n  STATUS-vir row 792 S3c-2b (PREDICTIONS-CARES-WHOLE-S3C-2B; GENERATED by tools/mk_cares_whole_s1.py --s3c2b, do '
+              'not edit): the\n  RED file: dotW_m2 (the "." case claims name.addr = 2) and dotW_nobyte (no byte facts: the '
+              'stepper stops at\n  block 15\'s poison join).\n-/\nimport Brownfield.GreenCaresWholeJS3c2b\n\n'
+              'namespace Brownfield.WJR7\nopen VIRC VIRL1 VIRL2\nopen Brownfield.WJ (TWV goWj jWj FatWj_subst not_dec_true\')\n'
+              'open Brownfield.SL (NoZ sext8_ne sext8_eq not_dec_true)\nopen Brownfield.SU (put byt dec_false)\n'
+              'open Brownfield.CS (rd_dot)\n\n' + sec3
+              + dot('dotW_m2', '2') + dot('dotW_nobyte', '1', with_bytes=False) + '\nend\n\nend Brownfield.WJR7\n')
+        for fn_, txt in (('GreenCaresWholeJS3c2b.lean', g7), ('GreenCaresWholeJS3c2bRed.lean', r7)):
+            with open(os.path.join(outdir, fn_), 'x', encoding='utf-8') as f:
+                f.write(txt)
+        print('wrote GreenCaresWholeJS3c2b.lean, GreenCaresWholeJS3c2bRed.lean: b15-b18 jumps %s; changes %s' % (
+            want_j, {'%d->%d' % kt: v for kt, v in expect.items() if v}))
+        return 0
     if '--s3c2a' in argv[2:]:
         # row 792 S3c-2a (PREDICTIONS-CARES-WHOLE-S3C-2A): the HEADER blocks b10-b14 as ONE lemma with an EXACT heap. The stepper
         # leaves Function.update chains; `vfoldP` folds each store back into `put` (put_set_j / put_set_jI) and reads a load
