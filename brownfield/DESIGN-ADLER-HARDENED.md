@@ -75,3 +75,18 @@ Each reading block of `TL_adler_cv` against the same block of the `--poison-join
 | 27 | 417 → 542 | +125 = 1 × 125 (11 shifts) | 1 → 2 | 0 → 0 |
 So each DO16 block grows by exactly its 16 statements and nothing of another kind. Inside blocks 18 and 24 difflib still aligns
 the repeated loads badly (one 573-token replace each), so the exact check there is the arithmetic, not the hunk list.
+
+## ADDENDUM 2 — stage 3's cut parts are GENERATED, and the generator refuses the hardened block (2026-12-05 17:45 PST)
+- SrcAv's block-18 and block-24 parts (`z18p1..p3`, `z24p1..p3`) walk sub-terms of T's block printed by tools/split_block_cv.py at
+  fixed binding counts (18 at 24 / 48 / 72; 24 at 25 / 49 / 73: four rounds of six bindings, block 24 one more). Measured in
+  scratch: on `TL_adler_cv` the control `split_block_cv.py … 18 72` prints its LIVE/TEXT (rc 0); on the `--poison-join` print it
+  **REFUSES at 18 72 and at 18 84 (rc 1, ".ite inside the suffix")**: its walk does not handle the `.ite` a poison statement binds.
+  So stage 3 is not a rename: **the tool must first learn the poison statement** (walk it as one binding whose bound term carries
+  its own inner binders, renumbering free indices through them), red first by its own selftest, and the hardened cut points
+  re-derived (each statement adds one spine binder, so a round is seven bindings, not six; derive the counts from the term, never
+  type them). +1–3 logs on §5's stage 1–3 range.
+- The two stepper twins, as StepJS's pattern gives them (text for the pin, not yet a file):
+  `macro "vstepJ" : tactic => `(tactic| first | vstep | (refine Brownfield.SJ.letIteT_rule rfl ?_ ?_; (simp [S₂, Const.toBool,
+  Const.ofL1] <;> vomega)))` with `vrunJ` over it (exactly `vstepVJ`'s second alternative), and `macro "vstepRSAJ"` = `first |
+  refine srcR_mopA rfl rfl (inRL_of_noPrim rfl) (fun _ => ?_) | vstepRSNJ` with `vrunRSAJ` over it (`vstepRSA` with `vstepRSN`'s
+  hardened twin as its fallback).
