@@ -58,3 +58,19 @@ a statement `vrunRJ` or the hand `iterate` cannot step; s4's bridge failing on t
 see (it skipped the kernel); a heartbeat error under the two budgets or at the default elsewhere; an axiom beyond the three; a
 statement that differs from the plain beyond the renames (and `hbyte` in the value theorem); this file edited after the objects
 exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the reds' sites (2026-12-05, after bf-641, before the reds are built)
+- **bf-641** (`saltbuild EXIT=0`, P2, targets `Brownfield.S2B.SrcTypedCvj Brownfield.S2B.EnvCvj`): 0 errors in both orders,
+  0 `sorry`; the six modules built (TypedCvj 2.7 s, StaticsCvj 4.5 s, EnvCvj 1.0 s, TransferCvj 6.4 s, SrcCvj 39 s, SrcTypedCvj
+  0.9 s); the 4 warnings naming them are the plain SrcCv's own 4 lints (bf-299: `hB` unused in s9, three unused simp arguments in
+  s4's bridge; the same kinds, at the lines the added text moved). Every `#print axioms` line of the six (25) within the three:
+  the typed, statics and link facts on [propext]; `cvj_compile_noovf`, `cvj_value_typed`, SRCJ's six printed lemmas and
+  `cvj_srcInRange_typed` on [propext, Classical.choice, Quot.sound]. GREEN at the first build, kernel included. The objects are
+  byte-equal to the budgeted dry run (`cmp`, six files).
+- **Red A** attempts/TransferCvjMutB.lean: the green TransferCvj with `hbyte` dropped from line 43's application of
+  `crc32_cvj_value` (`sed` on that line; `diff`: line 43 only). **HF6's site: :43:65**, the argument `hlen` that now takes
+  `hbyte`'s slot (computed by a scratch script whose control reproduces AJ-1's measured :44:55 on TransferAvj).
+- **Red B** attempts/SrcCvjMutI.lean: the green SrcCvj with s4's `iterate 68` lowered to `iterate 67` (line 119; `diff`: that line
+  only). **HF7's site: :127:2**, s4's bridge `exact h` (AJ-1's measured column for a short walk: the `exact`, not the `h`). Named
+  alternative: if the second `srcR_mopB` or the `vstepR` refuses the binding it now meets (the xor, the shift), the error is at
+  line 121 or 122 instead; either way ONE error, in s4. No prediction moves.
