@@ -90,5 +90,16 @@ second risk stands (tactic text naming tuple positions), since this compares ter
   - VIRL2's `∗` is `infixr:35` (l2/VIRL2/Logic.lean:47), so `A ∗ B ∗ C ∗ D` is `A ∗ (B ∗ (C ∗ D))`.
   - `post_ex` (GreenStrlcpy2) turns ONE trailing region existential. For three, the return lemma needs a `post_ex3`, from
     `sep_mono` and `sep_assoc` (l2/VIRL2/OwnAll.lean:14–26). That is the one new lemma S1 owes.
+    **SUPERSEDED (ADDENDUM 3):** S1 owes no `post_ex3`, because the value post is exact. It owed four STEPPER rules instead.
 - **The heap's size in the pre-condition** is the C's: strlen + 2 + 12 + 4, + 11 when max_udp_size ≠ 0 (route H's contract,
   cares_whole_interp.py's `size`). It is stated over the name's zero at z, as the writer states its room `z + 2`.
+
+## ADDENDUM 3 (186th head): S1 DONE (RESULTS-CARES-WHOLE-S1: 4 HOLD, 3 FALSE (WS1-2 as pinned, WS1-6, WS1-7 as worded), green at bf-701), and two corrections to ADDENDUM 2
+- **No `post_ex3`.** The template's VALUE files (GreenCaresV1/V2/VT) name 0 of GreenCaresSafe's safety lemmas, so the whole's
+  per-block triple `TWV` follows `TFjV`: an EXACT post over four regions, its return lemma closed by `⟨rfl, h⟩`. S4 weakens the
+  exact post to `query`'s form.
+- **Four regions needed stepper RULES, not a lemma.** `ldR`/`stR` match only a top-level two-region `∗`. Brownfield/S2B/StepW.lean
+  adds `ldM`, `stM`, `st3` and `st4`, and `vrunVW`. Each rule is needed: one mutant each is red beside a green twin (bf-702).
+- **For S2:** regions in the order name, call, bufp, buflenp. A heap byte fact in the form
+  `0 ≤ gC (call + (s_q + k)) ∧ gC (call + (s_q + k)) ≤ 255` closes a poison join under `vrunVW` (w11).
+- **The price.** S1 took 3 logs against its 1–3. 0b stands at 8–25.
