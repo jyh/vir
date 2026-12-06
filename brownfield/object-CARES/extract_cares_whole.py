@@ -105,11 +105,39 @@ def main(d):
                'DNS_RR_SET_CLASS'):
         out += one(dns, r'^#define ' + nm + r'\(', nm)
     out += [''] + fn + ['']
+    if '--w' in sys.argv:   # row 785: the W4-W6 twin, written beside the verbatim file, never over it
+        text = '\n'.join(out)
+        for old, new in W:
+            if text.count(old) != 1:
+                sys.exit(f'REFUSED: a W anchor read {text.count(old)} times: {old!r}')
+            text = text.replace(old, new)
+        text = text.replace(' * copied verbatim from the c-ares headers at the same tag (the script names each blob). Deviations: W1, W2. */',
+                            ' * copied verbatim from the c-ares headers at the same tag (the script names each blob). Deviations: W1, W2,\n'
+                            ' * and W4-W6 (libc calls as the loops T reads; extract_cares_whole.py --w names each). */')
+        path = os.path.join(d, 'cares_create_query_w.c')
+        with open(path, 'x', encoding='utf-8') as f:
+            f.write(text)
+        print(f'wrote {path}: W4-W6 applied, each anchor read once')
+        return 0
     path = os.path.join(d, 'cares_create_query_whole.c')
     with open(path, 'x', encoding='utf-8') as f:
         f.write('\n'.join(out))
     print(f'wrote {path}: {len(out)} lines, the function {len(fn)} lines')
     return 0
+
+
+# row 785 (PRICE-CARES-WHOLE G8, the design fork's arm (ii)): each libc call the whole function makes, as the loop or compare
+# T already reads, so T need not model calls. Each is checked natively against the verbatim build on the oracle's names.
+W = [
+    ('  len = strlen(name) + 2 + HFIXEDSZ + QFIXEDSZ +\n',
+     '  for (len = 0; name[len]; len++)   /* W4: strlen(name) */\n    ;\n  len = len + 2 + HFIXEDSZ + QFIXEDSZ +\n'),
+    ('  if (strcmp(name, ".") == 0)\n',
+     "  if (name[0] == '.' && name[1] == '\\0')   /* W5: strcmp(name, \".\") == 0 */\n"),
+    ('  memset(q, 0, HFIXEDSZ);\n',
+     '  for (size_t w6 = 0; w6 < HFIXEDSZ; w6++)   /* W6: memset(q, 0, HFIXEDSZ) */\n    q[w6] = 0;\n'),
+    ('      memset(q, 0, EDNSFIXEDSZ);\n',
+     '      for (size_t w6 = 0; w6 < EDNSFIXEDSZ; w6++)   /* W6: memset(q, 0, EDNSFIXEDSZ) */\n        q[w6] = 0;\n'),
+]
 
 
 if __name__ == '__main__':

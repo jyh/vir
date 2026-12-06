@@ -297,7 +297,8 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
     # outtag (row 787, PRICE-CARES-WHOLE G5, B-narrow): a `store ptr` of null, or of a heap-cap base at offset 0, through a pointer
     # PARAMETER writes an int TAG into that parameter's cell (0 null, 1 + the heap region's index in info['heapcap']), so an
     # out-parameter (c-ares' `*bufp`) is in the term; any other pointer written through a parameter is refused. Off by default.
-    # heapcap (row 786, PRICE-CARES-WHOLE route H, the frame route's twin): an ENTRY-block `malloc` result is a region whose cap the
+    # heapcap (row 786, PRICE-CARES-WHOLE route H, the frame route's twin; row 785: in any block on NO cycle, so it runs at most once,
+    # first written as the entry block only): a `malloc` result is a region whose cap the
     # CALLER provides, its state slot seeded with ARG_<name> (a Γ₀ variable under capvar), as framecap's array is. `free` of it (at
     # offset 0) emits nothing; a null test of it folds as C2's. TRUSTED, stated wherever a result is cited: the allocator returns a
     # fresh, disjoint region of the size asked (named in info['heapcap']); the NULL path is outside the contract; a use after
@@ -452,14 +453,25 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             nm_ = re.match(r'store ptr null, ptr %([\w.]+)$', s_)
             if nm_ and nm_.group(1) in ptr_slots and nm_.group(1) not in nullable:
                 nullable.append(nm_.group(1))   # G8's guard line (TS6's M-G8 undoes it)
-    heaps = []   # row 786 (heapcap): (name, size token) of each entry-block malloc; empty without the flag
+    heaps = []   # row 786 (heapcap): (name, size token) of each malloc; empty without the flag
+
+    def on_cycle(lab0):   # row 785's finding (A27b): a block that can run twice; a malloc there would get ONE caller region twice
+        seen, todo = set(), list(succ.get(lab0, []))
+        while todo:
+            x = todo.pop()
+            if x == lab0:
+                return True
+            if x not in seen:
+                seen.add(x)
+                todo.extend(succ.get(x, []))
+        return False
     if heapcap:
         for lab, ins in blocks:
             for s_, _ in ins:
                 hm_ = re.match(r'%([\w.]+) = call (?:noalias )?ptr @malloc\(i64 (?:noundef )?(\S+)\)(?: #\d+)?$', s_)
                 if hm_:
-                    if lab != labels[0]:
-                        raise Reject('malloc outside the entry block (heapcap): %s' % s_)
+                    if on_cycle(lab):
+                        raise Reject('malloc in block %s, which is on a cycle (heapcap: one call, one caller region): %s' % (lab, s_))
                     heaps.append([hm_.group(1), hm_.group(2)])
     heap_names = [h for h, _ in heaps]
     outtag_regions = []   # row 787 (outtag): the pointer parameters a tag was written through, in program order
@@ -1845,7 +1857,8 @@ def selftest():
         expect(newly == {'mc_fdiff', 'mc_fret', 'mc_fnull'}, 'A26 the residue fixtures: %r' % (sorted(newly),))
     except Exception as e:
         expect(False, 'A26 raised %r' % (e,))
-    # A27 (row 786, PRICE-CARES-WHOLE route H): under heapcap, an entry-block `malloc` result is a region whose cap the caller
+    # A27 (row 786, PRICE-CARES-WHOLE route H): under heapcap, a `malloc` result (here in the entry block; A27b: any block on no
+    # cycle) is a region whose cap the caller
     # provides (ARG_<name>, as framecap's array); `free` of it emits nothing; its null test folds as C2's (assumed_nonnull). The
     # plants are clang -O0 output (CMD.txt's flags without -g) of hc.c and hi.c, embedded verbatim: hc mallocs 4 bytes, writes
     # and reads buf[2], frees, returns buf[2] + n; hi frees an INTERIOR pointer (buf + 1), which must be refused.
@@ -1918,6 +1931,26 @@ def selftest():
             expect('out-tag' in str(e), 'A28 ob, the reason: %s' % (e,))
     except Exception as e:
         expect(False, 'A28 raised %r' % (e,))
+    # A27b (row 785's finding, the W4 twin of ares_create_query): heapcap needs a malloc that runs AT MOST ONCE, not one in the
+    # entry block: a malloc after a loop (hl.c, in for.end) is a heap region; a malloc INSIDE a loop (hk.c, in for.body) would
+    # get the same caller region at every call, so it is refused. Plants: clang -O0 output of hl.c and hk.c, embedded verbatim.
+    try:
+        hl27 = 'define i32 @hl(i32 noundef %n) #0 {\nentry:\n  %retval = alloca i32, align 4\n  %n.addr = alloca i32, align 4\n  %s = alloca i32, align 4\n  %i = alloca i32, align 4\n  %buf = alloca ptr, align 8\n  store i32 %n, ptr %n.addr, align 4\n  store i32 0, ptr %s, align 4\n  store i32 0, ptr %i, align 4\n  br label %for.cond\n\nfor.cond:                                         ; preds = %for.inc, %entry\n  %0 = load i32, ptr %i, align 4\n  %1 = load i32, ptr %n.addr, align 4\n  %cmp = icmp slt i32 %0, %1\n  br i1 %cmp, label %for.body, label %for.end\n\nfor.body:                                         ; preds = %for.cond\n  %2 = load i32, ptr %s, align 4\n  %add = add nsw i32 %2, 1\n  store i32 %add, ptr %s, align 4\n  br label %for.inc\n\nfor.inc:                                          ; preds = %for.body\n  %3 = load i32, ptr %i, align 4\n  %inc = add nsw i32 %3, 1\n  store i32 %inc, ptr %i, align 4\n  br label %for.cond, !llvm.loop !6\n\nfor.end:                                          ; preds = %for.cond\n  %call = call ptr @malloc(i64 noundef 4) #3\n  store ptr %call, ptr %buf, align 8\n  %4 = load ptr, ptr %buf, align 8\n  %tobool = icmp ne ptr %4, null\n  br i1 %tobool, label %if.end, label %if.then\n\nif.then:                                          ; preds = %for.end\n  store i32 0, ptr %retval, align 4\n  br label %return\n\nif.end:                                           ; preds = %for.end\n  %5 = load ptr, ptr %buf, align 8\n  %arrayidx = getelementptr inbounds i8, ptr %5, i64 1\n  store i8 3, ptr %arrayidx, align 1\n  %6 = load i32, ptr %s, align 4\n  %7 = load ptr, ptr %buf, align 8\n  %arrayidx1 = getelementptr inbounds i8, ptr %7, i64 1\n  %8 = load i8, ptr %arrayidx1, align 1\n  %conv = zext i8 %8 to i32\n  %add2 = add nsw i32 %6, %conv\n  store i32 %add2, ptr %s, align 4\n  %9 = load ptr, ptr %buf, align 8\n  call void @free(ptr noundef %9)\n  %10 = load i32, ptr %s, align 4\n  store i32 %10, ptr %retval, align 4\n  br label %return\n\nreturn:                                           ; preds = %if.end, %if.then\n  %11 = load i32, ptr %retval, align 4\n  ret i32 %11\n}\n'
+        hk27 = 'define i32 @hk(i32 noundef %n) #0 {\nentry:\n  %retval = alloca i32, align 4\n  %n.addr = alloca i32, align 4\n  %i = alloca i32, align 4\n  %buf = alloca ptr, align 8\n  store i32 %n, ptr %n.addr, align 4\n  store i32 0, ptr %i, align 4\n  br label %for.cond\n\nfor.cond:                                         ; preds = %for.inc, %entry\n  %0 = load i32, ptr %i, align 4\n  %1 = load i32, ptr %n.addr, align 4\n  %cmp = icmp slt i32 %0, %1\n  br i1 %cmp, label %for.body, label %for.end\n\nfor.body:                                         ; preds = %for.cond\n  %call = call ptr @malloc(i64 noundef 4) #3\n  store ptr %call, ptr %buf, align 8\n  %2 = load ptr, ptr %buf, align 8\n  %tobool = icmp ne ptr %2, null\n  br i1 %tobool, label %if.end, label %if.then\n\nif.then:                                          ; preds = %for.body\n  store i32 0, ptr %retval, align 4\n  br label %return\n\nif.end:                                           ; preds = %for.body\n  %3 = load ptr, ptr %buf, align 8\n  %arrayidx = getelementptr inbounds i8, ptr %3, i64 0\n  store i8 1, ptr %arrayidx, align 1\n  %4 = load ptr, ptr %buf, align 8\n  call void @free(ptr noundef %4)\n  br label %for.inc\n\nfor.inc:                                          ; preds = %if.end\n  %5 = load i32, ptr %i, align 4\n  %inc = add nsw i32 %5, 1\n  store i32 %inc, ptr %i, align 4\n  br label %for.cond, !llvm.loop !6\n\nfor.end:                                          ; preds = %for.cond\n  %6 = load i32, ptr %n.addr, align 4\n  store i32 %6, ptr %retval, align 4\n  br label %return\n\nreturn:                                           ; preds = %for.end, %if.then\n  %7 = load i32, ptr %retval, align 4\n  ret i32 %7\n}\n'
+        for kw27 in ({}, {'layer': True, 'capvar': True}, {'layer': True, 'nodefault': True, 'capvar': True}):
+            pl27, il27, _ = translate(hl27, heapcap=True, **kw27)
+            expect(il27.get('heapcap') == [['call', '4']], 'A27b %r hl heapcap info: %r' % (kw27, il27.get('heapcap')))
+            for n_ in (0, 3):
+                r27 = interp(pl27, {'n': n_, 'call': ('cap', 100)}, {'H': {100: 171, 101: 171, 102: 171, 103: 171}, 'R': {100: 4}})
+                v27 = r27[1][-1] if r27[0] == 'done' and isinstance(r27[1], tuple) else None
+                expect(v27 == n_ + 3, 'A27b %r hl n=%d returns n + 3: %r' % (kw27, n_, r27[:2]))
+        try:
+            translate(hk27, heapcap=True)
+            expect(False, 'A27b hk (a malloc inside a loop) must be rejected')
+        except Reject as e:
+            expect('cycle' in str(e), 'A27b hk, the reason: %s' % (e,))
+    except Exception as e:
+        expect(False, 'A27b raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
