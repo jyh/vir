@@ -1,0 +1,34 @@
+population: 5471 names; ends_esc: 191; names where cntA1 and cntS differ: 1369
+OA1 A p1 build (-arch x86_64 -fsanitize=address -O0 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+native p1-A: rc=0, 5471 case block(s) of 5471, 191 ASan report(s)
+OA2 A p1: room = the proved value on 5471 of 5471 names
+OA3 A p1: the writer returns the proved retC (enc s) on 5280 of 5280 in-domain names
+OA4 A p1: off the domain, a WRITE one byte past the room on 191 of 191
+OA5 A p1: against the arm64-scored model, 0 disagreement(s) of 5471
+OA1 A p2 build (-arch x86_64 -fsanitize=address -O0 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+native p2-A: rc=0, 5471 case block(s) of 5471, 0 ASan report(s)
+OA2 A p2: room = the proved value on 5471 of 5471 names
+OA3 A p2: the writer returns the proved retC (enc s) on 5471 of 5471 in-domain names
+OA5 A p2: against the arm64-scored model, 0 disagreement(s) of 5471
+OA1 A A1 build (-arch x86_64 -fsanitize=address -O0 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+native A1-A: rc=0, 5471 case block(s) of 5471, 0 ASan report(s)
+OA2 A A1: room = the proved value on 5471 of 5471 names
+OA3 A A1: the writer returns the proved retC (enc s) on 5471 of 5471 in-domain names
+OA6 A A1: its x86 rooms scored against p1's cntS differ on 1369 (the population predicts 1369)
+OA1 B p1 build (-arch x86_64 -fsanitize=address -O2 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+native p1-B: rc=0, 5471 case block(s) of 5471, 191 ASan report(s)
+OA2 B p1: room = the proved value on 5471 of 5471 names
+OA3 B p1: the writer returns the proved retC (enc s) on 5280 of 5280 in-domain names
+OA4 B p1: off the domain, a WRITE one byte past the room on 191 of 191
+OA5 B p1: against the arm64-scored model, 0 disagreement(s) of 5471
+OA1 B p2 build (-arch x86_64 -fsanitize=address -O2 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+native p2-B: rc=0, 5471 case block(s) of 5471, 0 ASan report(s)
+OA2 B p2: room = the proved value on 5471 of 5471 names
+OA3 B p2: the writer returns the proved retC (enc s) on 5471 of 5471 in-domain names
+OA5 B p2: against the arm64-scored model, 0 disagreement(s) of 5471
+OA1 B A1 build (-arch x86_64 -fsanitize=address -O2 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+native A1-B: rc=0, 5471 case block(s) of 5471, 0 ASan report(s)
+OA2 B A1: room = the proved value on 5471 of 5471 names
+OA3 B A1: the writer returns the proved retC (enc s) on 5471 of 5471 in-domain names
+OA6 B A1: its x86 rooms scored against p1's cntS differ on 1369 (the population predicts 1369)
+VERDICT: HOLDS
