@@ -35,3 +35,5 @@ and bf-853 (red), after nine declared probes (bf-843 to bf-851). **All five pred
   another `decide`, at the same cost.
 - ilen15 counts every non-branch instruction as 15 bytes, so the bound is in x86lean's coarse length model, as every
   witness here is.
+
+**LATER (2026-12-06, the 193rd head; desk ADZ):** the "UNGROUNDED / no closed witness" reading above is SUPERSEDED. At one instance the whole's two x86 statements are CLOSED (RESULTS-CARES-WHOLE-X86-WIT4-RUN), their main side holds with no resource exit (RESULTS-CARES-WHOLE-X86-MAIN), and the harness reads both GROUNDED (RESULTS-HEADLINE-WHOLE-GROUND).

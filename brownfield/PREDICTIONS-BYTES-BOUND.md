@@ -44,3 +44,5 @@ The method and its first measurements: PRICE-CARES-WHOLE-X86-WITNESS-CODE (row 8
 - **What this does NOT give:** a closed witness. The layout (`bufN ≥ 59`, `hstub`), the four-region store with the
   allocation, the source run and the walk remain, as the price page says. The whole's x86 statements stay UNGROUNDED until
   they exist.
+
+**LATER (2026-12-06, the 193rd head; desk ADZ):** the "UNGROUNDED / no closed witness" reading above is SUPERSEDED. At one instance the whole's two x86 statements are CLOSED (RESULTS-CARES-WHOLE-X86-WIT4-RUN), their main side holds with no resource exit (RESULTS-CARES-WHOLE-X86-MAIN), and the harness reads both GROUNDED (RESULTS-HEADLINE-WHOLE-GROUND).

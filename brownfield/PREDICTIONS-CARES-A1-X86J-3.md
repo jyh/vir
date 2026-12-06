@@ -60,3 +60,5 @@ Brownfield/S2B/X86WitKA1j.lean, X86MainKA1j.lean, X86WitEA1j.lean, X86MainEA1j.l
 an error at the first build; a `#print axioms` line outside the three; a resource disjunct (`∨`, `ResWhy`) in either main side; a
 writer stop other than 647; any headline other than A1's two changing state, or either of A1's two not GROUNDED; a red at another
 site, more than predicted, or not at all; this file edited after the objects exist, except a dated addendum.
+
+**LATER (2026-12-06, the 193rd head; desk ADZ):** the UNGROUNDED readings above are superseded. At df01d820 the harness reads A1's two and B1's two (`unesc_b1_x86j_value`, `unesc_versions_b1_x86j`) GROUNDED, and all 31 hardened x86 headlines GROUNDED (logs/headline-apps-810-df01d820.out, RESULTS-OUT-GROUND).

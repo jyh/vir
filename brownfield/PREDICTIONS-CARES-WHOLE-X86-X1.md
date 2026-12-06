@@ -31,3 +31,5 @@ equals bf-831's probe, namespace aside).
 ## What remains (PLAN §1)
 X2, the OUTPUT at x86: the done branch also states the CPU's words at the heap's cells (`heapW …`), at *bufp and at *buflenp,
 through `G_mem` and the read-back lemmas (row 803/804's generators re-aimed at three outputs).
+
+**LATER (2026-12-06, the 193rd head; desk ADZ):** the "UNGROUNDED / no closed witness" reading above is SUPERSEDED. At one instance the whole's two x86 statements are CLOSED (RESULTS-CARES-WHOLE-X86-WIT4-RUN), their main side holds with no resource exit (RESULTS-CARES-WHOLE-X86-MAIN), and the harness reads both GROUNDED (RESULTS-HEADLINE-WHOLE-GROUND).

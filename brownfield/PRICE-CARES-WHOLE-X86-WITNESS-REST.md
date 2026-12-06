@@ -66,3 +66,7 @@ fixed it.
   UNMEASURED at σ4. (c) begins with one interpreter count at σ4.
 - **(a) is not a premise of either statement.** It strengthens the result by removing the resource-exit branch
   (X86WitAdj:111). It is optional for c-ares.
+
+## ADDENDUM 3 (2026-12-06, the 193rd head): ALL of it done; the "stay UNGROUNDED" lines above are superseded
+- (c) RESULTS-CARES-WHOLE-X86-WIT4-RUN (4 logs) and (a) RESULTS-CARES-WHOLE-X86-MAIN (5 logs): at `eTyWj 1 1 4660 1 0` on "a", both statements are CLOSED and their main side holds (no resource exit). The harness reads both GROUNDED (RESULTS-HEADLINE-WHOLE-GROUND). (a)+(b)+(c) took 16 logs against 6–14.
+- ONE copy of the old claim is left on purpose: the GENERATED docstring of Brownfield/S2B/X86Wj.lean (tools/mk_cares_whole_x86.py, "there is no closed witness (row 802)"). Rewriting it rebuilds every module that imports it, the 22 GB source run included. It is named here so that a reader who meets it finds the correction.

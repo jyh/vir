@@ -50,3 +50,5 @@ code facts and walks are reused; the one new walk is the writer's in A1's room.
 - My first dry-run census listed 25 findings, all against the mutants written into the same scratch directory (the census
   indexes `--dry DIR`); re-run over the four objects alone: 0. Not a finding about the objects.
 - One empty heredoc to an interpreter, refused by the harness hook before anything ran.
+
+**LATER (2026-12-06, the 193rd head; desk ADZ):** the UNGROUNDED readings above are superseded. At df01d820 the harness reads A1's two and B1's two (`unesc_b1_x86j_value`, `unesc_versions_b1_x86j`) GROUNDED, and all 31 hardened x86 headlines GROUNDED (logs/headline-apps-810-df01d820.out, RESULTS-OUT-GROUND).
