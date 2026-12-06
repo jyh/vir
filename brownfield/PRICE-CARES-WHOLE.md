@@ -35,6 +35,9 @@ cannot fire. W3 removes a check that cannot fire; it is a build flag, recorded i
 fortified and W3 binaries on the oracle's names would turn the argument into a measurement (step 2b below).
 
 ## 3. The price, in order (a branch: internal and reversible)
+**ORDER CORRECTED (the same head, before any step was taken): H comes FIRST.** T stops at its first reject, and the malloc
+(G1) is first, so the G8 rules could only be tried on planted text until H passes; with H first, T's next reject on the real
+object names the next rule to write. Read the steps below in the order 2, 1, 3, 4 (step 2b goes with step 1, beside W3).
 1. **W3 + the three G8 rules** (Python, red first, a selftest arm each, no build): memset unrolled, strlen's loop, strcmp's
    idiom. Acceptance: T's interpreter computes the native extract's bytes on the cares_xm_native names.
 2. **H: T `--heap-cap`** (Python, red first): arm "the whole function's heap-cap term has 0 alloc and 0 free, Γ₀ carries
