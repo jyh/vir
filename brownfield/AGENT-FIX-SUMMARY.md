@@ -24,3 +24,30 @@ tools/mk_cares_count_a1.py (15 renames, the tail by listed replacements, the i8 
 **Failed predictions in this range:** AR2 (axioms a strict subset of the pin) and AR3 (6 errors, not 5: one where `simp` cannot
 unfold `lastB` on a TRUE goal), both in RESULTS-CARES-A1-REL with the rule each draws. Every other prediction holds (10 of 12).
 **Not done:** A1's hardened twins (row 765); the same design for sudo (row 763). Nothing is pushed (row 523's hold).
+*(Both DONE since, with sudo's packet (row 766): ADDENDUM 1 below. Nothing is pushed still.)*
+
+## ADDENDUM 1 — rows 763, 765, 766 (STATUS-vir row 767; 182nd head, at 6ce0a1a)
+
+Written for the same Monday read; it adds no measurement. **What is new:** the second agent-written fix (sudo, B1: upstream's
+escape test alone, one line), proved through the same chain as the shipped fix; and the first agent-written fix (A1) carried to
+the HARDENED term, as rows 735–756 carried the upstream fixes.
+
+| row | what | the record | builds | the red |
+|---|---|---|---|---|
+| 763 | B1 measured natively and through T over sudo_item5's two populations; chosen with its sizing hypothesis stated | DESIGN-SUDO-AGENT-FIX; logs/cand763-sudo-fix.out: population B (every case sized) B1 "FAULT 0 of 20202", against p2 "BUG/EQ 3820, IN/EQ 16382"; population A B1 "FAULT 20201 of 40403" (the caller under-sizes); T "disagrees with native on 0" in both | none (no Lean) | — |
+| 766.1 | B1's objects and its ONE-line diff against the pinned 1.9.5p1 blob; its T blocks | tools/mk_sudo_b1.py; packets/HUNK-LOCS.md (B1's section: "mapped 2, UNMAPPED 0") | none | — |
+| 766.2–3 | `unesc_packed_b1_value` (no domain clause), `unesc_versions_b1` (B1 and 1.9.5p2, one post on every caller-sized input, the bug's included), `b1_removes_domain` (p1's no-domain statement: false for p1, true for B1) | RESULTS-SUDO-B1-VALUE, "4 of 4 HOLD" | 3 (probe bf-667, bf-668, bf-669) | "EXACTLY THREE errors, at 305:11, 318:10 and 334:3" |
+| 765 | `cares_count_a1_cvj_value`, `cares_versions_a1_j`: A1 over its hardened term, each its plain twin + `hbyte` last | RESULTS-CARES-A1-J, "5 of 5 HOLD" | 3 (probe bf-670, bf-671, bf-672) | "ONE error, at :87:23" |
+
+**Read first (generators before their outputs; nothing in this range is a hand proof):** tools/sudo_fix_candidates.py (the
+census B1's choice rests on); tools/mk_sudo_b1.py (the patch applied to the blob and the extraction identically);
+tools/mk_sudo_b1_value.py — its `BS5` text is the one place new proof text enters: B1's block 5, composed from GreenUnescD6V1's
+two arms (lines 95–143, p2's own block 5) and placed where p1's proof used its domain clause; then tools/mk_cares_a1_j.py (two
+deltas composed on text: the A1 delta of mk_cares_count_a1.py on the hardened count, mk_cares_versions_a1.py's on Item5J's
+hardened version theorem) and tools/check_a1j_twins.py (the "plain twin + `hbyte`" check, red-first selftest).
+
+**Failed predictions in this range:** none (9 of 9 across the two pins; row 763 had no prediction file: it is a design census).
+Caught before a pin, by the generators' own refusals: a docstring needle that did not match its source, a rename with no target,
+and two legitimate name mentions the survivor checks had to be narrowed for. After the red bf-669, my first axiom read used a
+lowercase-only name class and missed `d3V`/`d1V`; re-read with the full class (clean, as pinned).
+**Not done:** B1 over its hardened term (row 768); x86 for either agent fix (row 769, a price first). Nothing is pushed.
