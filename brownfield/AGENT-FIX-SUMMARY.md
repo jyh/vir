@@ -87,3 +87,6 @@ priced B1 without one. harness/headline_apps.py reads `unesc_b1_x86j_value` and 
 (RESULTS-CARES-A1-X86J-3, Q5): STATUS-vir row 774.
 **Not done:** B1's closed x86 witnesses (row 774); the plain x86 chains (row 772, option P, held to this read). Nothing is pushed
 (row 523's hold).
+*(Row 774 DONE since, same head: RESULTS-SUDO-B1-X86J-3, "5 of 7 HOLD; B1W5 FALSIFIED; B1W7 PART FALSE" (a red on the heavy
+exact byte count aborted, bf-693; its pinned replacement held); S2B/X86WitBj grounds both of B1's x86 theorems; all 23 hardened x86
+headline theorems read GROUNDED. Read tools/mk_sudo_b1_x86j_s5.py before its output.)*
