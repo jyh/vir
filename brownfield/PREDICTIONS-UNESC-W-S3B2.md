@@ -44,3 +44,22 @@ for ANY incoming state (block 0 overwrites every scalar slot).
 - w7V red: neither the decided nor the value-branch arm closes the size test (then the test's form is other than `decide`).
 - w0V red at the bridges: w11V's TVwg conclusion not meeting TWv after `put_nil`, or `0 + 1` (b0's and b10's av) not
   reducing to 1 in the jump's `rfl`.
+
+## ADDENDUM 1 (the same head, after bf-898, before any further build): US3B2-1 FALSE as pinned; one lemma added
+- **bf-898** (`Brownfield.GreenUnescWJV2c`): `saltbuild EXIT=1`, exactly 3 errors (A 0, B 3), each `failed to synthesize
+  Decidable (0#Width.w64.n = BitVec.ofInt 64 0)`: at 178:32 and 191:32 (w1V's call of w3V1/w3V2, the premise d7 = ofInt 64 0
+  after block 2's `d7 := 0`) and 248:44 (w0V's call of w1V, the premise size = ofInt 64 0 after block 0). `w1V` and `w0V` read
+  `sorryAx`; the other five declarations are within {propext, Classical.choice, Quot.sound} (`sizeW_pos` within
+  {propext, Quot.sound}). Nothing else red: the manual steps, the explicit `toIntS`, the poison join, the strlen loop, the
+  sizing sum and all four bridges held.
+- **The cause, read from the error, not guessed:** the premise's left side is the STEPPED zero, typed `BitVec Width.w64.n`, and
+  instance search does not reduce `Width.w64.n` to 64, so `decide` has no `Decidable` instance (a seat card:
+  discharge such an equation by `exact` of a lemma stated at `BitVec 64`).
+- **The change:** one lemma `ofNat0_ofInt0 : BitVec.ofNat 64 0 = BitVec.ofInt 64 0 := by decide` (at `BitVec 64`, after
+  `sizeW_pos`), passed in place of `(by decide)` at the three sites (exactly 3 in the file; the red file has none). The red
+  file is byte-identical.
+- **Also read in bf-898 (not a prediction):** w7V's `first` closed on its FIRST arm: the stepper decided `size == 0` from
+  `hN0` in context (the linter reports the second arm never executed).
+- **Pinned now:** US3B2-1′: bf-899, `PRIO=P1 ./logged-build.sh bf-899 Brownfield.GreenUnescWJV2c`: `saltbuild EXIT=0`, 0 errors
+  in both orders, 0 `sorry`; the 8 axiom lines (7 + `ofNat0_ofInt0`) within the three. US3B2-2′: bf-900 is the red build
+  (US3B2-2's statement, lines 27 and 51). US3B2-3 FALSE as pinned: 3 logs, not 2.

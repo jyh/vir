@@ -37,6 +37,10 @@ theorem sizeW_pos (z1 z2 : Int) (h1 : 0 ≤ z1) (h2 : 0 ≤ z2) (ts : List Int) 
   | nil => exact absurd rfl hne
   | cons t ts => have := sizeW_nonneg z1 z2 h1 h2 ts; simp only [sizeW]; split <;> omega
 
+/-- The zero word as T writes it (`ofNat`) is `ofInt 64 0`; stated at `BitVec 64` and passed by `exact`, because a `decide` at
+  the stepped width `Width.w64.n` finds no `Decidable` instance (bf-898, ADDENDUM 1). -/
+theorem ofNat0_ofInt0 : BitVec.ofNat 64 0 = BitVec.ofInt 64 0 := by decide
+
 section
 variable {NewArgv call s1 s2 : Int} {La Lc L1 L2 : Nat} {fa f1 f2 fu : Int → Int}
 
@@ -175,7 +179,7 @@ theorem w1V (v0 : Atom₂) (hC : Int → Int) (t o r : Int) (fl : Bool) (tg : In
       unfold TWv; refine goWv 1 rfl rfl rfl ?_; vrunVW4 FatWv_subst
       refine goWv 2 rfl rfl rfl ?_; vrunVW4 FatWv_subst
       exact jWv (w3V1 v0 hC _ av t o r fl tg g hfa ha0 (by omega) hbyte1 z1 hz1L hz1_63 hzz1 hnz1 H5 _ _ 0 rfl
-        (Int.le_refl 0) hz1 (by decide)) rfl rfl
+        (Int.le_refl 0) hz1 ofNat0_ofInt0) rfl rfl
     · -- tag 2: strlen on s2
       have hs : acc + sizeW z1 z2 (2 :: ts') = acc + (z2 + 1) + sizeW z1 z2 ts' := by simp [sizeW] <;> omega
       rw [hs] at H7
@@ -188,7 +192,7 @@ theorem w1V (v0 : Atom₂) (hC : Int → Int) (t o r : Int) (fl : Bool) (tg : In
       unfold TWv; refine goWv 1 rfl rfl rfl ?_; vrunVW4 FatWv_subst
       refine goWv 2 rfl rfl rfl ?_; vrunVW4 FatWv_subst
       exact jWv (w3V2 v0 hC _ av t o r fl tg g hfa ha0 (by omega) hbyte2 z2 hz2L hz2_63 hzz2 hnz2 H5 _ _ 0 rfl
-        (Int.le_refl 0) hz2 (by decide)) rfl rfl
+        (Int.le_refl 0) hz2 ofNat0_ofInt0) rfl rfl
 
 /-- Blocks 7, 8, 10: the size test (size = ofInt 64 N ≠ 0), heapcap's `ite false` (the allocator's contract: call is the
   region), and the copy loop's set-up (to := 0, av := 1, av's probe at 0), to block 11 (H11). Whether the stepper decides the
@@ -245,7 +249,7 @@ theorem w0V (ts : List Int) (hT : TagsAt NewArgv fa 1 ts) (hLa : (ts.length : In
     exact w7V _ _ (sizeW z1 z2 ts) (ofInt64_ne0 hpos hNlt) (by omega) d7' av' 0 0 0 false 0 fu (H11 d7')
   unfold TWv; refine goWv 0 rfl rfl rfl ?_; vrunVW4 FatWv_subst
   exact jWv (w1V _ _ 0 0 0 false 0 fu hbyte1 hbyte2 z1 z2 hz1 hz1L hz1_63 hzz1 hnz1 hz2 hz2L hz2_63 hzz2 hnz2
-    ts 0 _ _ 1 hT (by omega) (by omega) (by decide) H7) rfl rfl
+    ts 0 _ _ 1 hT (by omega) (by omega) ofNat0_ofInt0 H7) rfl rfl
 
 end
 
@@ -253,6 +257,7 @@ end Brownfield.WV
 
 #print axioms Brownfield.WV.ofInt64_ne0
 #print axioms Brownfield.WV.sizeW_pos
+#print axioms Brownfield.WV.ofNat0_ofInt0
 #print axioms Brownfield.WV.w3V1
 #print axioms Brownfield.WV.w3V2
 #print axioms Brownfield.WV.w1V
