@@ -1,0 +1,10 @@
+  captured Transfer call: mj_value_typed ua fr size Lu Lf fu ff L hL0 hLL hLz hLn hU hbyte σ σf hP hd hw a w σ' hs hwv
+  opens added from the Transfer file: ['open Brownfield.SU (put)']
+  Transfer theorem mj_value_typed in Brownfield/S2B/TransferMjV.lean: output region ua of Lu cells, contents (put ua (allU fr ff L ++ [0]) fu); old contents fu
+  edit: '/-- **unesc_m2_x86j_value.** ' -> '/-- **unesc_m2_x86j_out.** (unesc_m2_x86j_value, carried, through G_me'
+  edit: 'theorem unesc_m2_x86j_value ' -> 'theorem unesc_m2_x86j_out '
+  edit: "          VIRC.B.VRel (lower2T Γmj (eTyMj size) []).2 scaleLay σ' mjTr" -> "          VIRC.B.VRel (lower2T Γmj (eTyMj size) []).2 scaleLay σ' mjTr"
+  edit: 'S3.B.G.compile_x86_noovf' -> 'S3.B.G.compile_x86_mem'
+  edit: '  rw [(mj_value_typed ua fr size Lu Lf fu ff L hL0 hLL hLz hLn hU hbyt' -> "  obtain ⟨hval, σq, -, hσ', hQ⟩ :=\n    mj_value_typed ua fr size Lu Lf"
+wrote Brownfield/S2B/X86OutMjV.lean: 63 lines
+wrote attempts/X86OutMjVMutF.lean: 62 lines; the read-back line is 57 (hHq at 0-based column 55)
