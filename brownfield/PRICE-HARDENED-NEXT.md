@@ -45,3 +45,11 @@ x86, its version theorem witnessed, every hardened headline grounded). Nothing h
    s3/k7 mentions are closed applications (then a wider census, not a new witness, is the fix).
 
 **Recommendation:** take 1 (sum_copy) now; queue 6 (grounding) and 2 (sudo) behind it; 4 and 5 wait for their design notes.
+
+## ADDENDUM 1 — CORRECTIONS to items 4 and 5 by their design notes (2026-12-05, the 179th head)
+- **Item 4 (adler):** 35 statements at the cv chain's own flags (`--cap-var --poison-join`), not 37 (DESIGN-ADLER-HARDENED §1);
+  DONE as row 748 in 13 logs (RESULTS-HARDENED-AJ-0 … AJ-3).
+- **Item 5 (crc32):** the table above counts a `--movechk` term (1,792 loads, 512 statements); the crc32 chain through x86 is over
+  `TL_crc32_cv`, whose flags are `--cap-var` (derived by reprint), and its hardened twin `--cap-var --poison-join` has **9
+  statements, one per byte read of buf** (block 4: 8, block 7: 1); the table reads take none (DESIGN-CRC32-HARDENED §1). So item 5
+  IS priced by this pattern: **12–16 logs** (DESIGN-CRC32-HARDENED §5).
