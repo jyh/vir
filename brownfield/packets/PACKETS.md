@@ -53,7 +53,9 @@ its sizing hypothesis stated); its blocks in packets/HUNK-LOCS.md (its section "
 `unesc_packed_b1_value` (no domain clause; S fits size) and `b1_removes_domain` (p1's value statement without its domain: false for
 p1, true for B1); `unesc_versions_b1` (B1 and 1.9.5p2, one post on every input whose S fits size, the bug's included). All in
 GreenUnescD6B1V.lean, L2. The packet whole: RESULTS-SUDO-B1-VALUE. Hardened at L2 (row 768): `unesc_packed_b1_cvj_value`,
-`unesc_versions_b1_j`, `b1_removes_domain_j` (GreenUnescD6B1J.lean, each its plain twin plus `hbyte`, last), RESULTS-SUDO-B1-J. Where the caller under-sizes, p2 returns NULL
+`unesc_versions_b1_j`, `b1_removes_domain_j` (GreenUnescD6B1J.lean, each its plain twin plus `hbyte`, last), RESULTS-SUDO-B1-J.
+Hardened through x86 (row 770): `unesc_b1_x86j_value` (S2B/X86Bj.lean, G's statement by `#stmt_id`) and
+`unesc_versions_b1_x86j` (S2B/Item5X86Bj.lean, B1 and p2 at x86), RESULTS-SUDO-B1-X86J-1 and -2. Where the caller under-sizes, p2 returns NULL
 and B1 faults (row 763); no theorem here speaks there.
 
 ## The hunk map (row 757's second half)
