@@ -68,3 +68,14 @@ and the hardened list regenerated. Not planned: a twin of `strlcpy_x86_of_gen` (
 a read whose bound is not in context where the stepper meets it (then a fact moves or becomes a lemma argument); a hand step
 needed for a poison statement; an `ite_cases` needed for src's movechk test; an axiom beyond the three; this file edited after the
 objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 16:30 PST, before the red is built)
+- **bf-612** (`saltbuild EXIT=0`, 18 s by the log's start/end stamps, P2): 0 errors in both orders, 0 `sorry`, no warning in any
+  of the six new files; all six modules built (TL_strlcpy_mcvj 1.6 s, StrlcpyCvjProbe 1.1 s, GreenStrlcpyCvJ1 2.9 s, CvJ2 1.9 s,
+  CvJV1 2.9 s, CvJV2 1.9 s); the probe's four checks and `eSvj'_eq` each on [propext]; `s2`, `strlcpy_of_b8`, `y12`, `y8`,
+  `strlcpy_cvj_safe`, `s2V`, `strlcpy_v1`, `y12V`, `y8V`, `strlcpy_cvj_value` on [propext, Classical.choice, Quot.sound]. GREEN at
+  the first build. The objects are byte-equal to the dry run (`cmp`, five files) and the TL file to the scratch print (HL1).
+- **The red** attempts/GreenStrlcpyCvJ1MutB.lean: the green GreenStrlcpyCvJ1 with s2's `have hbo …` deleted by `awk` (one line;
+  `diff`: line 75 of the green only; V1's `hbo` is in another file and untouched). **HL7's site: :77:25**, the second `rfl` of the
+  `ite_cases` after `refine goSvj 3 …; vrunVJ` (row 745's rule, held there four times), derived by codepoint column from the red
+  file (line 77, columns 21 and 25 for the two `rfl`). No prediction moves.
