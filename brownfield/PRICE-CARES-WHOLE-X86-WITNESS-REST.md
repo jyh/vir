@@ -56,3 +56,13 @@ count. Footprints read 229 MB and 240 MB (tools/footprint_guard.sh's fixed form,
 bf-854 also carried a slip of mine: the second `#eval`'s `open` lacked the namespace of `Γwj` and `eTyWj` (2 errors). bf-855
 fixed it.
 - CORRECTION (the same head): the (b) machine row said nine argument words (five ints, four caps). The probe's initial state passes EIGHT, each cap's scaled address and length. The five ints are constants of the instance. The row is corrected in place, and no other copy exists (`git grep -F NINE` over brownfield/*.md and STATUS-vir).
+
+## ADDENDUM 2 (2026-12-06, the 193rd head): (b) DONE; ADDENDUM 1's step counts were measured at the wrong call region
+- **(b) DONE** in 7 logs (the price said 3–5): RESULTS-CARES-WHOLE-X86-WIT4 (pin 516b0526; 5 of 6 HOLD, P2 FALSE in a log-only
+  clause). The GENERIC StoreUnion and X86WitW4 apply `cares_whole_x86j_value` and `_out` to all 34 premises at
+  `eTyWj 1 1 4660 1 0` on "a". The source run is the only hypothesis left.
+- **ADDENDUM 1's call region is not the statement's.** The probe gave call 64 cells. The statement's `hLc` fixes it at
+  z + 18 = 19 at this instance (RedS, bf-862, reds both applications). The 1,789 and 1,872 step counts are therefore
+  UNMEASURED at σ4. (c) begins with one interpreter count at σ4.
+- **(a) is not a premise of either statement.** It strengthens the result by removing the resource-exit branch
+  (X86WitAdj:111). It is optional for c-ares.
