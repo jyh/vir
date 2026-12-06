@@ -1,0 +1,21 @@
+MAP (derived): slot:size.addr->slot:size, off:to->off:to, off:from.addr->off:from, off:retval->off:retval, cap:user_args->cap:call, cap:from->cap:s1, nul:retval->nul:retval; unmapped D6 slots: ['param:size', 'param:k', 'slot:k.addr']; FRAME (W slots the loop must pass through): ['cap:NewArgv', 'cap:s2', 'off:av', 'slot:d7', 'tag:from']
+  D6 b1  for.cond           W b11 for.cond5          arms 2/2  DIFF
+  D6 b2  for.body           W b12 for.body7          arms 1/1  EQUAL
+  D6 b3  while.cond         W b13 while.cond8        arms 2/2  EQUAL
+  D6 b4  while.body         W b14 while.body10       arms 2/2  EQUAL
+  D6 b5  land.lhs.true      W b15 land.lhs.true      arms 2/2  EQUAL
+  D6 b6  land.lhs.true7     W b16 land.lhs.true18    arms 2/2  EQUAL
+  D6 b7  lor.lhs.false      W b17 lor.lhs.false23    arms 2/2  EQUAL
+  D6 b8  land.lhs.true16    W b18 land.lhs.true28    arms 2/2  EQUAL
+  D6 b9  if.then            W b19 if.then33          arms 2/2  EQUAL
+  D6 b10 if.end             W b20 if.end35           arms 2/2  EQUAL
+  D6 b11 if.then23          W b21 if.then38          arms 1/1  EQUAL
+  D6 b12 if.end24           W b22 if.end39           arms 4/4  EQUAL
+  D6 b13 while.end          W b23 while.end42        arms 2/2  EQUAL
+  D6 b14 if.then33          W b24 if.then49          arms 1/1  EQUAL
+  D6 b15 if.end34           W b25 if.end50           arms 2/2  EQUAL
+  D6 b16 for.inc            W b26 for.inc52          arms 2/2  DIFF
+  D6 b17 for.end            W b27 for.end54          arms 2/2  EQUAL
+  D6 b18 return             W b28 return             arms 2/2  EQUAL
+S2a: 16 of 18 mapped blocks EQUAL up to the slot map and the dispatch; DIFF: b1/b11, b16/b26
+LIMITS: cares_whole_s2a's (arm text as cut_planner prints it, short; bound names by BOUND); the dispatch is rewritten only in its exact shape, so a read T emits otherwise reads as a difference, never as an equality; the map is by (kind, name).

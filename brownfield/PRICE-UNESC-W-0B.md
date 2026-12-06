@@ -47,3 +47,23 @@ The x86 stages follow (PRICE-SUDO-SETCMND-B §4 step 4: 8–15 logs). The origin
 - The dispatch lemma not closing by `vrunV` deciding the ite (a tag known only as `t = j` in a hypothesis, not in the state's
   normal form: then each read needs a case split on t, as bf-798's stage-3 const tests did).
 - D6's tactic text naming tuple positions that move under the map (c-ares 0B's second risk, unmeasured here).
+
+## ADDENDUM 1 (the same head, row 821): S2a DONE — 16 of 18 mapped blocks EQUAL
+`tools/unesc_w_s2a.py` (logs/unesc-w-s2a.out; its `--selftest` T1–T6 PASS, logs/unesc-w-s2a-selftest.out) compares D6 b1–b18 with
+the W fixed twin's b11–b28, arm by arm, in cares_whole_s2a's form, under:
+- a map by (kind, slot) derived from both layouts: size.addr → size, from.addr → from (both moving), user_args → the heap cap
+  `call`, D6's `from` region → `s1`, to, retval (offset and flag) to themselves. D6's `size` and `k` parameters and `k.addr`
+  have no W counterpart; W's `d7`, `av`, `NewArgv`, `s2` and from's TAG are FRAME, passed through unchanged by every EQUAL block;
+- the tag DISPATCH rewritten to D6's capvar load, only in its exact shape (every branch j tests t = j and reads at the same
+  offset; the last else reads at −1). T6 refuses a dispatch whose second branch reads elsewhere; T5 reads a planted o + 1 inside
+  a dispatch as a DIFF; T4: the rewrite is the identity on D6's term; T3: b3/b13 is EQUAL with the rewrite and DIFF without it.
+
+**16 of 18 are EQUAL up to the map and the dispatch: the whole inner loop, its room checks, both exits, `for.end` and `return`.**
+The 2 DIFFs are the two named differences, nothing else: b1/b11 `for.cond` (D6 tests `k != 0`; W loads the tag from `*av`, sets
+from's tag and offset 0, and tests the tag) and b16/b26 `for.inc` (D6 steps `k--, from++`; W steps `av++`).
+
+**For S2:** the port is D6's value proof under this map plus ONE lemma (a read through the dispatch under tag = j is a read of
+s_j); the two DIFF blocks are written by hand with the 11 new ones (S3). S2 stays at 4–10 logs, now with evidence for its low
+end. The third risk stands, unmeasured: D6's tactic text naming tuple positions (W's state has 12 components, D6's 10).
+**Red backwards (scratch, not of record):** the per-branch offset check removed, T6 fails, alone; the per-occurrence binder naming
+reverted, the main run reads b12/b22 as DIFF again (a FAIL-SAFE survivor of the selftest: it can only add a difference).
