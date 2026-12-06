@@ -11,10 +11,13 @@ bf-764 (EXIT=1), bf-765 (EXIT=0) and bf-766 (EXIT=1, the red as re-pinned).
 - every name byte is in 0..255;
 - the heap region is the C's own allocation: z + 2 + 12 + 4, + 11 when max_udp_size ≠ 0.
 
-From the entry, with any initial state:
-- the function returns `BitVec.ofInt 32` of query's code;
+From the entry, with any initial state, no reachable configuration faults, and at EVERY return reached:
+- the value is `BitVec.ofInt 32` of query's code;
 - *bufp holds query's tag, and *buflenp its length;
 - the heap holds query's buffer, or the header and the writer's partial output when the name does not encode.
+
+(Corrected by the same head, before any push: the first line first said "the function returns". `Triple`, in
+l2/VIRL2/Logic.lean, is fault-freedom plus partial correctness, so termination is not stated. CARES-WHOLE-SUMMARY says the same.)
 
 Two closed witnesses apply `queryW` to the name "a" (19- and 30-byte regions) with every hypothesis discharged concretely, so
 the theorem is not vacuous.

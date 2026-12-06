@@ -8,9 +8,12 @@ bf-761 (EXIT=1), bf-762 (EXIT=0) and bf-763 (EXIT=1, the red as re-pinned).
 **`queryW0` is proved: the WHOLE of c-ares ares_create_query 1.12.0, over its hardened term, against `CWS.query`, for
 max_udp_size = 0.**
 - From the entry, with any initial state, a name whose NUL is at z (z < 2^31, NoZ before it) and a heap region of the C's own
-  size z + 18, the function returns `BitVec.ofInt 32` of query's code.
-- *bufp holds query's tag, and *buflenp its length.
+  size z + 18, no reachable configuration faults, and EVERY return reached yields `BitVec.ofInt 32` of query's code.
+- *bufp then holds query's tag, and *buflenp its length.
 - The heap holds query's buffer. When the name does not encode, it holds the header and the writer's partial output.
+- (Corrected by the same head, before any push: this line first said "the function returns". `Triple`, in
+  l2/VIRL2/Logic.lean, is fault-freedom plus partial correctness, so termination is not stated. CARES-WHOLE-SUMMARY says the
+  same.)
 - All three outcomes are covered: the name fails to encode (8), the buffer is longer than 271 (8), and success (0).
 
 | id | verdict | the measurement |
