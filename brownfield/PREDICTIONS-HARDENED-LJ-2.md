@@ -29,3 +29,11 @@ red's site is fixed in a dated addendum after the objects exist.
 ## What would show this file wrong
 a hypothesis beyond `hbyte`; a conclusion that differs from the plain one beyond the hardened term's names; an axiom beyond the
 three; this file edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05 16:42 PST, before the red is built)
+- **bf-618** (`Brownfield.S2B.X86Svj`): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`, no warning in either file;
+  InstSvj (1.0 s) and X86Svj (1.0 s) built; `strlcpy_cvj_compiled`, `svj_noFaultP`, `strlcpy_x86j` on [propext,
+  Classical.choice, Quot.sound]. GREEN at the first build.
+- **The red** attempts/X86SvjMutB.lean: ` hbyte` dropped from line 73's application of `strlcpy_cvj_compiled` (`diff`: line 73
+  only). **HL17's site: :73:120**, the first argument after the dropped one (`σ`), by the rule UJ-1's and this row's red A
+  measured (bf-583, bf-616), derived by codepoint column from the red file. No prediction moves.
