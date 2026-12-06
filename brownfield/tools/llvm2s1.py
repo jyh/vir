@@ -293,7 +293,13 @@ def cap_var(prog, info):
 
 
 def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False, framecap=False,
-              poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False):
+              poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0):
+    # intag (row 816, PREDICTIONS-T-INTAG, PRICE-SUDO-SETCMND-B §3 IN-TAG; the helm's CONCUR @130,049,419): K = intag > 0 caller
+    # string regions s1..sK. A pointer LOADED FROM DATA (a region cell, not a slot) is an Int TAG: 0 is NULL, j names s_j. A ptr
+    # slot whose base store is such a pointer is a TAGGED slot (its tag and, if it moves, its offset are Int state components);
+    # a load through a tagged pointer dispatches K ways, and tag 0 or a tag past K faults by a load at -1 (no FAULT constant).
+    # DECLARED DEVIATION, stated wherever a result is cited: the caller's pointer array holds tags, not addresses (at x86 too).
+    # Off (0) by default: every other output is unchanged.
     # gepchain (row 788, A30): a GEP of a GEP composes its offsets, and the INTERMEDIATE pointer is probed at (cap, o1 - 1) when
     # o1 != 0 (row 737's probe, row 558's joined form), so an intermediate outside [0, R] faults (C's one-past-the-end rule) even
     # when the final index brings the access back in range. Off by default: refuter probe A6 refuses the fold without it.
@@ -317,14 +323,14 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
     # is a caller-provided region: no alloc, no free, its state slot seeded with the cap constant ARG_<array> (a Γ₀ variable under
     # capvar). Off by default: every other output is unchanged (tools/t_unchanged.py).
     prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap, poison_join, movechk_formed,
-                                   heapcap, outtag, gepchain)
+                                   heapcap, outtag, gepchain, intag)
     if capvar:
         prog, info = cap_var(prog, info)
     return prog, info, table
 
 
 def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, framecap=False,
-               poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False):
+               poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0):
     # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
     # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
     movechk = movechk or movechk_join
@@ -480,6 +486,20 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
     outtag_regions = []   # row 787 (outtag): the pointer parameters a tag was written through, in program order
     chained = []          # row 788 (gepchain): the GEPs whose base was itself a formed pointer, in program order
     regions = ptr_params + [a for a, _ in arrays] + heap_names
+    K = int(intag)   # row 816 (intag): the caller's string regions s1..sK; INTAG is the pseudo-region a tagged pointer reads
+    INTAG = '#in-tag'
+    tag_regions = ['s%d' % j for j in range(1, K + 1)]
+    dataload, tagged, tag_cells = set(), [], []   # ptr loads from data; tagged slots; the regions whose cells hold tags
+    if K:
+        for r_ in tag_regions:
+            if r_ in regions or r_ in slots or any(re.search(r'%' + r_ + r'(?![\w.])', s_) for _, ins_ in blocks for s_, _ in ins_):
+                raise Reject('in-tag: the string region name %s clashes with a name in the function' % r_)
+        for lab, ins in blocks:
+            for s_, _ in ins:
+                dl_ = re.match(r'%([\w.]+) = load ptr, ptr %([\w.]+)$', s_)
+                if dl_ and dl_.group(2) not in slots:
+                    dataload.add(dl_.group(1))
+        regions = regions + tag_regions   # their caps ride in the state (the dispatcher is closed), seeded with ARG_sj
     # row 531 (PREDICTIONS-T-ADLER C1): a ptr slot that stores a gep of ITS OWN loaded pointer (`buf++`, `buf += 16`) is MOVING: it
     # still holds one region, and its OFFSET is a state component. Only that shape: any other non-base store is refused as before.
     ld_slot, gep_base = {}, {}
@@ -544,6 +564,14 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 if sm.group(2) in moving and cross_move(r):
                     copies.append((sm.group(2), cross_move(r)))
                     continue   # row 708: a cross move's region is its source slot's, as a copy's is
+                if K and r in dataload:   # row 816 (intag): the slot holds a TAG; its pseudo-region is INTAG
+                    if sm.group(2) in nullable:
+                        raise Reject('in-tag: slot %s is both nullable and tagged' % sm.group(2))
+                    if sm.group(2) not in tagged:
+                        tagged.append(sm.group(2))
+                    if pslot_region.setdefault(sm.group(2), INTAG) != INTAG:
+                        raise Reject('ptr slot %s holds two regions' % sm.group(2))
+                    continue
                 if r not in regions:
                     raise Reject('ptr slot %s holds %s, which is not a region base' % (sm.group(2), r))
                 if pslot_region.setdefault(sm.group(2), r) != r:
@@ -555,6 +583,20 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
     for d_, c_ in copies:
         if c_ not in pslot_region:
             raise Reject('ptr slot %s copies %s, whose region is unknown' % (d_, c_))
+        if pslot_region[c_] == INTAG and K:   # row 816: a copy or cross move of a tagged slot is outside the rule
+            raise Reject('in-tag: ptr slot %s copies the tagged slot %s' % (d_, c_))
+    if tagged and any(pslot_region.get(s_) != INTAG for s_ in tagged):
+        raise Reject('in-tag: a tagged slot also holds a region pointer: %s' % [s_ for s_ in tagged if pslot_region.get(s_) != INTAG])
+    layout.extend(('tag', s_) for s_ in tagged)   # row 816: each tagged slot's tag, an Int, last in the layout (none: unchanged)
+
+    def tdisp(st, t, o, nm):
+        # row 816 (intag): the K-way read through a tagged pointer (tag t, offset o). Tag j in 1..K loads (s_j's cap, o); any
+        # other tag (0 is NULL) loads (s1's cap, -1), which faults (offset -1 is in no region): poison_join's form, no FAULT.
+        out = ('letOp', 'load', [st['cap']['s1'], ('int', -1)], nm + '_f', ('ret', ('var', nm + '_f')))
+        for j in reversed(range(1, K + 1)):
+            out = ('ite', ('prim', 'eq', [t, ('int', j)]),
+                   ('letOp', 'load', [st['cap']['s%d' % j], o], '%s_%d' % (nm, j), ('ret', ('var', '%s_%d' % (nm, j)))), out)
+        return out
     promoted_undef = set()
     probed = []         # row 538: the slots a --movechk probe was emitted for (self and cross moves; a copy is never probed)
     formed = set()      # row 737: the SSA names a getelementptr defines (a pointer formed in registers, never itself stored)
@@ -607,12 +649,17 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             elif kind == 'nul':   # row 542 G8: a nullable slot's flag; false before any store (its load is refused until then)
                 v = st['nul'].get(n)
                 vals.append(('bool', False) if v is None else v)
+            elif kind == 'tag':   # row 816: a tagged slot's tag; 0 (NULL) before its base store (its load is refused until then)
+                v = st['tag'].get(n)
+                if v is None:
+                    promoted_undef.add((target, n)); v = ('int', 0)
+                vals.append(v)
             else:
                 vals.append(st['cap'][n])
         return ('app', ('var', 'self'), ('pair', ('int', tag[target]), tup(vals)))
 
     def block(lab, ins):
-        st = {'param': {}, 'slot': {}, 'cap': {}, 'phi': {}, 'off': {}, 'nul': {}}
+        st = {'param': {}, 'slot': {}, 'cap': {}, 'phi': {}, 'off': {}, 'nul': {}, 'tag': {}}
         S = ('snd', ('var', 'x'))
         for k, (kind, n) in enumerate(layout):
             st[kind if kind != 'param' else 'param'][n] = proj(S, k)
@@ -623,6 +670,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 st['off'][n] = None    # row 531 C1: likewise a moving slot's offset, until its base store
             for n in nullable:
                 st['nul'][n] = None    # row 542 G8: likewise a nullable slot's flag
+            for n in tagged:
+                st['tag'][n] = None    # row 816: likewise a tagged slot's tag
         env = {}
         for n in val_params:
             env[n] = st['param'][n]
@@ -638,7 +687,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         return go(ins, 0, env, st, lab)
 
     def val(o):
-        if o[0] in ('ptr', 'ptrint', 'nptr'):   # row 535 C5: a ptrtoint value has no other use; row 542 G8: nor a nullable one
+        if o[0] in ('ptr', 'ptrint', 'nptr', 'tptr'):   # row 535 C5: a ptrtoint value has no other use; row 542 G8: nor a nullable
+            # one; row 816: nor a tagged one
             raise Reject('a pointer used as a value')
         return o
 
@@ -798,6 +848,75 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 return lop(t, ty9, env) if layer else val(operand(t, env))
             return ('letE', ('ite', val(operand(sm9.group(2), env)), ('ret', opd9(sm9.group(4))), ('ret', opd9(sm9.group(6)))),
                     x9, go(ins, i + 1, dict(env, **{x9: ('var', x9)}), st, lab))
+        if K:   # row 816 (intag): a pointer loaded from data, reads through a tagged pointer, a tagged slot, a tag's null test
+            m = re.match(r'%([\w.]+) = load ptr, ptr %([\w.]+)$', s)
+            if m and m.group(2) not in slots:   # a pointer loaded from DATA: an Int tag, at offset 0
+                x, p = m.groups()
+                pv = env.get(p, ('',))
+                if pv[0] != 'ptr':
+                    raise Reject('in-tag: a pointer loaded through a non-region pointer: %s' % s)
+                elem_ok(pv[1], 'ptr', 'access width')
+                if pv[1] not in tag_cells:
+                    tag_cells.append(pv[1])
+                return ('letOp', 'load', [st['cap'][pv[1]], pv[2]], x,
+                        go(ins, i + 1, dict(env, **{x: ('tptr', ('var', x), ('int', 0))}), st, lab))
+            m = re.match(r'%([\w.]+) = load (\S+), ptr %([\w.]+)$', s)
+            if m and env.get(m.group(3), ('',))[0] == 'tptr':   # a read through a tagged pointer: the K-way dispatch
+                x, ty, p = m.groups()
+                if ty not in RANGES:
+                    raise Reject('in-tag: a load of %s through a tagged pointer: %s' % (ty, s))
+                tv = env[p]
+                elem_ok(INTAG, ty, 'access width')
+                raw = x + '_raw' if layer else x
+                env2 = dict(env, **{x: ('var', x)})
+                rest = (('letOp', ('m', ('ofInt', RANGES[ty])), [('var', raw)], x, go(ins, i + 1, env2, st, lab)) if layer
+                        else go(ins, i + 1, env2, st, lab))
+                if poison and ty == 'i8':
+                    rest = pz_test(st['cap']['s1'], ('var', raw), raw, rest)
+                return ('letE', tdisp(st, tv[1], tv[2], raw), raw, rest)
+            m = re.match(r'store \S+ \S+, ptr %([\w.]+)$', s)
+            if m and env.get(m.group(1), ('',))[0] == 'tptr':
+                raise Reject('in-tag: a store through a tagged pointer (the caller\'s strings are read only): %s' % s)
+            m = re.match(r'store ptr (\S+), ptr %([\w.]+)$', s)
+            if m and m.group(2) in tagged:   # a tagged slot's store sets its tag and, if it moves, its offset
+                v, p = m.groups()
+                tv = operand(v, env)
+                if tv[0] != 'tptr':
+                    raise Reject('in-tag: the tagged slot %s holds a non-tagged pointer: %s' % (p, s))
+                if p not in moving and tv[2] != ('int', 0):
+                    raise Reject('in-tag: a tagged slot that does not move holds an offset: %s' % s)
+                st2 = dict(st, tag=dict(st['tag'], **{p: tv[1]}))
+                if p in moving:
+                    st2 = dict(st2, off=dict(st['off'], **{p: tv[2]}))
+                rest = go(ins, i + 1, env, st2, lab)
+                if not (movechk and p in moving and cross_move(v[1:])):
+                    return rest
+                # row 536's probe of a moved pointer, through the dispatch: (s_t, o' - 1) when o' != 0
+                o2, lab_ = tv[2], 'mc%d_%s' % (i, lab.replace('.', '_'))
+                if p not in probed:
+                    probed.append(p)
+                pr = tdisp(st, tv[1], ('prim', 'sub', [o2, ('int', 1)]), lab_)
+                if movechk_join:
+                    return ('letE', ('ite', ('prim', 'eq', [o2, ('int', 0)]), ('ret', ('int', 0)),
+                                     ('letE', pr, lab_, ('ret', ('int', 0)))), 'pj_' + lab_, rest)
+                return ('ite', ('prim', 'eq', [o2, ('int', 0)]), rest, ('letE', pr, lab_, rest))
+            m = re.match(r'%([\w.]+) = load ptr, ptr %([\w.]+)$', s)
+            if m and m.group(2) in tagged:   # a tagged slot's load: (tag, offset)
+                x, p = m.groups()
+                t, o = st['tag'].get(p), (st['off'].get(p) if p in moving else ('int', 0))
+                if t is None or o is None:
+                    raise Reject('load of a ptr slot before its store: %s' % s)
+                if p in moving:
+                    slot_ptrs.add(x)
+                return go(ins, i + 1, dict(env, **{x: ('tptr', t, o)}), st, lab)
+            m = re.match(r'%([\w.]+) = icmp (eq|ne) ptr %([\w.]+), null$', s)
+            if m and env.get(m.group(3), ('',))[0] == 'tptr':   # a REAL null test (tag = 0), not C2's assumption
+                x, pred, p = m.groups()
+                tv = env[p]
+                if tv[2] != ('int', 0):
+                    raise Reject('in-tag: a null compare of a tagged pointer at a nonzero offset: %s' % s)
+                z = ('prim', 'eq', [tv[1], ('int', 0)])
+                return go(ins, i + 1, dict(env, **{x: z if pred == 'eq' else ('prim', 'not', [z])}), st, lab)
         om = re.match(r'store ptr (\S+), ptr %([\w.]+)$', s) if outtag else None
         if om and om.group(2) not in slots:   # row 787 (outtag): a pointer written THROUGH a pointer parameter, as a tag
             pv = operand('%' + om.group(2), env)
@@ -999,9 +1118,12 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             x, ety, p, idxs = m.groups()
             formed.add(x)   # row 737: x is a pointer formed in registers
             pv = operand('%' + p, env)
-            if pv[0] != 'ptr':
+            if pv[0] != 'ptr' and not (K and pv[0] == 'tptr'):
                 raise Reject('gep on a non-pointer')
+            reg = pv[1] if pv[0] == 'ptr' else INTAG   # row 816: a tagged pointer's element type is the strings' (INTAG's)
             chain = pv[2] != ('int', 0) and p not in slot_ptrs   # row 531 C1: one index from a moving slot's (region, offset)
+            if chain and pv[0] == 'tptr':
+                raise Reject('in-tag: a GEP of a GEP on a tagged pointer: %s' % s)
             if chain:
                 if not gepchain:
                     raise Reject('a GEP of a GEP (pointer arithmetic is one index from a region base in the first subset): %s' % s)
@@ -1014,12 +1136,12 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 if len(ix) != 2 or ix[0][1] != '0':
                     raise Reject('array gep must be [.., 0, k]: %s' % s)
                 k = ix[1][1]
-                elem_ok(pv[1], re.fullmatch(r'\[\d+ x (i\d+)\]', ety).group(1), 'GEP scale')
+                elem_ok(reg, re.fullmatch(r'\[\d+ x (i\d+)\]', ety).group(1), 'GEP scale')
             else:
-                if len(ix) != 1 or ety not in RANGES:
+                if len(ix) != 1 or (ety not in RANGES and not (K and ety == 'ptr')):   # row 816: a `ptr` element is one cell
                     raise Reject('gep form: %s' % s)
                 k = ix[0][1]
-                elem_ok(pv[1], ety, 'GEP scale')
+                elem_ok(reg, ety, 'GEP scale')
             ko = val(operand(k, env))
             if layer and ko[0] != 'int':   # D4: a `bits N` index is read signed, so a negative index is still an INDEX fault
                 kt = (ix[1] if ety.startswith('[') else ix[0])[0]
@@ -1028,9 +1150,9 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 ixn = x + '_ix'
                 off = ('prim', 'add', [pv[2], ('var', ixn)])
                 return wrap(('letOp', ('m', ('toIntS', RANGES[kt])), [ko], ixn,
-                             go(ins, i + 1, dict(env, **{x: ('ptr', pv[1], off)}), st, lab)))
+                             go(ins, i + 1, dict(env, **{x: (pv[0], pv[1], off)}), st, lab)))
             off = ('prim', 'add', [pv[2], ko])
-            return wrap(go(ins, i + 1, dict(env, **{x: ('ptr', pv[1], off)}), st, lab))
+            return wrap(go(ins, i + 1, dict(env, **{x: (pv[0], pv[1], off)}), st, lab))
         m = re.match(r'br i1 (\S+), label %([\w.]+), label %([\w.]+)$', s)
         if m:
             c, a, b = m.groups()
@@ -1081,9 +1203,13 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             init.append(('bool', False))   # row 516: never read before its edge writes it (a phi is defined on every edge in)
         elif kind == 'nul':
             init.append(('bool', False))   # row 542 G8: never read before a store sets it (the load is refused until then)
+        elif kind == 'tag':
+            init.append(('int', 0))   # row 816: a tagged slot's tag, never read before its base store (the load is refused)
         elif n in ptr_params:
             init.append(('cap', 'ARG_' + n))
         elif kind == 'cap' and n in heap_names:   # row 786: the malloc's region, provided by the caller (heapcap)
+            init.append(('cap', 'ARG_' + n))
+        elif kind == 'cap' and n in tag_regions:   # row 816: the caller's string region s_j (intag)
             init.append(('cap', 'ARG_' + n))
         elif framecap and kind == 'cap':   # row 593: the array's frame region, provided by the caller. Kind 'cap' only: the
             init.append(('cap', 'ARG_' + n))   # else below also takes a moving slot's 'off' (its 0), which framecap must not touch
@@ -1118,6 +1244,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         info['outtag'] = outtag_regions
     if chained:   # row 788: named only when present
         info['gepchain'] = chained
+    if K:   # row 816: named only when the flag is set
+        info['intag'] = {'k': K, 'slots': tagged, 'cells': tag_cells}
     return prog, info, table
 
 
@@ -1151,6 +1279,10 @@ def lean_file(prog, info, name):
     hp = [h for h, _ in info.get('heapcap', [])]   # row 786: a heap region is a trailing argument too, as a frame array is
     if hp:
         args = ' '.join(([args] if args else []) + ['(%s : Int)' % ('ARG_' + a) for a in hp if not (cv and ('ARG_' + a) in cv)])
+    it = info.get('intag')   # row 816: the caller's string regions s1..sK, trailing arguments unless capvar made them Γ₀
+    if it:
+        args = ' '.join(([args] if args else []) + ['(ARG_s%d : Int)' % j for j in range(1, it['k'] + 1)
+                                                      if not (cv and ('ARG_s%d' % j) in cv)])
     nn = info.get('assumed_nonnull')   # row 531 Add. 1 (evidence READ-531 Q2): a folded null compare is named where the term is read
     nnl = ('/- ASSUMED NON-NULL by T (C2): ' + ', '.join(nn) + '. A proof about this term must take each as a precondition. -/\n'
            if nn else '')
@@ -1173,6 +1305,14 @@ def lean_file(prog, info, name):
         nnl += ('/- FRAME-CAP (row 593): the entry-block array(s) %s are slots of the callee\'s frame, so each is a CALLER-PROVIDED '
                 'region (%s): no alloc and no free. A proof about this term takes each region\'s length as the array\'s, and '
                 'assumes nothing of its contents. -/\n' % (', '.join(fr), 'a Γ₀ cap' if cv else 'a trailing argument'))
+    if it:   # row 816: absent unless --in-tag, so every other output is unchanged
+        nnl += ('/- IN-TAG (row 816): the cells of %s hold Int TAGS, not addresses: 0 is NULL, and j in 1..%d names the caller\'s '
+                'string region s_j (%s). A load through a tagged pointer dispatches %d ways; tag 0 or a tag past %d faults (a load '
+                'at -1). Tagged slots: %s. DECLARED DEVIATION: the caller\'s pointer array holds tags, at x86 too, so the program '
+                'verified is not byte-for-byte the C caller\'s. -/\n'
+                % (', '.join(it['cells']) or '(no region)', it['k'],
+                   ', '.join(('CAP_s%d' if cv else 'ARG_s%d') % j for j in range(1, it['k'] + 1)), it['k'], it['k'],
+                   ', '.join(it['slots']) or 'none'))
     gtext = ''
     for g, gty, vals in info.get('globals', []):   # row 557: absent unless a global was entered, so every other output is unchanged
         where_ = ('the Γ₀ variable CAP_%s' % g) if (cv and ('ARG_' + g) in cv) else ('the trailing argument ARG_%s' % g)   # row 564
@@ -1337,7 +1477,8 @@ def main(argv):
                                       framecap='--frame-cap' in argv, heapcap='--heap-cap' in argv, outtag='--out-tag' in argv,
                                       gepchain='--gep-chain' in argv,
                                       poison_join='--poison-join' in argv,
-                                      movechk_formed='--movechk-formed' in argv)
+                                      movechk_formed='--movechk-formed' in argv,
+                                      intag=int(argv[argv.index('--in-tag') + 1]) if '--in-tag' in argv else 0)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
@@ -1345,7 +1486,8 @@ def main(argv):
         f, info['fname'], len(info['labels']), [n for _, n in info['layout']], info['slots'], info['arrays'],
         info['ptr_slots'], info['undef_passed']) + (' assumed_nonnull=%s' % info['assumed_nonnull'] if 'assumed_nonnull' in info else '')
           + (' movechk=%s' % info['movechk'] if 'movechk' in info else '')
-          + (' movechk_formed=%s' % info['movechk_formed'] if 'movechk_formed' in info else ''))
+          + (' movechk_formed=%s' % info['movechk_formed'] if 'movechk_formed' in info else '')
+          + (' intag=%s' % info['intag'] if 'intag' in info else ''))
     if '--lean' in argv:
         out = argv[argv.index('--lean') + 1]
         name = argv[argv.index('--name') + 1] if '--name' in argv else 'tProg'
@@ -2030,6 +2172,54 @@ def selftest():
                            'A30 %r k=%d j=%d (intermediate outside [0, 8]) faults at the probe: %r' % (kw30, k_, j_, r30[:2]))
     except Exception as e:
         expect(False, 'A30 raised %r' % (e,))
+    # A31 (row 816, PREDICTIONS-T-INTAG): under intag K, a pointer LOADED FROM DATA is an Int TAG (0 NULL, j for the caller's
+    # string region s_j); a dereference dispatches K ways, and tag 0 or a tag past K faults by a load at -1. Fixtures
+    # probes/intag/it_walk.c (sudo's copy-loop shape: `from = *av` stored before its NULL test, `from++`, `av++`) and it_index.c
+    # (`av[0][k]`). The expected column is the ASan -O0 binary's (probes/intag/it.native.txt, written by run_native.py), never
+    # typed here: a number is the native result, `ASAN:*` must fault in T, and a T-ONLY row (a tag past K) must fault.
+    try:
+        pi31 = os.path.join(here, '..', 'probes', 'intag')
+        src31 = {fn: open(os.path.join(pi31, 'it_%s.O0.ll' % fn)).read() for fn in ('walk', 'index')}
+        for fn, old_ in (('walk', 'not a region base'), ('index', 'gep form')):
+            try:
+                translate(src31[fn], layer=True, capvar=True)
+                expect(False, 'A31 without intag, it_%s must be rejected' % fn)
+            except Reject as e:
+                expect(old_ in str(e), 'A31 without intag, it_%s the old reason: %s' % (fn, e))
+        rows31 = [l.split() for l in open(os.path.join(pi31, 'it.native.txt')).read().splitlines() if l.strip()]
+        expect(len(rows31) == 19 and all(len(r_) == 7 and r_[5] == '->' for r_ in rows31), 'A31 native table: %d rows' % len(rows31))
+
+        def num31(v):
+            return _sx(v[2], v[1]) if v[0] == 'bits' else v[1]
+        chain31 = {'layer': True, 'nodefault': True, 'capvar': True}
+        for kw31 in ({}, {'layer': True, 'capvar': True}, chain31,
+                     dict(chain31, movechk_join=True, poison_join=True, movechk_formed=True)):
+            pg31 = {}
+            for fn in ('walk', 'index'):
+                p31, i31, _ = translate(src31[fn], intag=2, **kw31)
+                pg31[fn] = p31
+                want_ = {'k': 2, 'slots': ['from'] if fn == 'walk' else [], 'cells': ['av']}
+                expect(i31.get('intag') == want_, 'A31 %r it_%s intag info: %r' % (kw31, fn, i31.get('intag')))
+                lt31 = lean_file(p31, i31, 'it_' + fn)
+                expect('IN-TAG' in lt31, 'A31 %r it_%s: the Lean header names IN-TAG' % (kw31, fn))
+                if kw31.get('capvar'):
+                    expect('CAP_s1' in lt31 and 'CAP_s2' in lt31, 'A31 %r it_%s: Γ₀ holds CAP_s1, CAP_s2' % (kw31, fn))
+                if kw31.get('nodefault'):
+                    expect(repr(FAULT) not in repr(p31), 'A31 %r it_%s: the chain term has no FAULT' % (kw31, fn))
+            for fn, k_, s1_, s2_, av_, _arrow, want in rows31:
+                b1, b2, tg = [int(x, 16) for x in s1_.split(',')], [int(x, 16) for x in s2_.split(',')], [int(t) for t in av_.split(',')]
+                H31 = dict([(j, t) for j, t in enumerate(tg)] + [(100 + j, b) for j, b in enumerate(b1)] +
+                           [(200 + j, b) for j, b in enumerate(b2)])
+                r31 = interp(pg31[fn], {'av': ('cap', 0), 's1': ('cap', 100), 's2': ('cap', 200), 'k': int(k_)},
+                             {'H': H31, 'R': {0: len(tg), 100: len(b1), 200: len(b2)}})
+                if re.fullmatch(r'-?\d+', want):
+                    expect(r31[0] == 'done' and num31(r31[1]) == int(want),
+                           'A31 %r %s k=%s s1=%s s2=%s av=%s returns native %s: %r' % (kw31, fn, k_, s1_, s2_, av_, want, r31[:2]))
+                else:
+                    expect(r31[0] == 'stuck' and 'load index fault' in r31[1],
+                           'A31 %r %s k=%s s1=%s s2=%s av=%s faults (%s): %r' % (kw31, fn, k_, s1_, s2_, av_, want, r31[:2]))
+    except Exception as e:
+        expect(False, 'A31 raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)

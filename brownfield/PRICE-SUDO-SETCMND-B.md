@@ -18,7 +18,7 @@ the function is not read by T past it.
 | `load ptr` / `store ptr` (slots and data) | 21 / 15 | 62 / 22 |
 | calls | 3: `strlen`, `malloc`, `isspace` | 10 |
 It is CVE-2021-3156's loop (`from[0] == '\\'` then `from++` past a final NUL). What exists for it: `--heap-cap` (malloc), the
-`strlen` rule (the c-ares whole's G8), and the sudo rows so far: D6's k arguments packed in ONE region (SURVEY-SUDO-D6) through
+`strlen` rule (the c-ares whole's G8) [LATER, row 816: FALSE, T has no strlen rule; ADDENDUM 1], and the sudo rows so far: D6's k arguments packed in ONE region (SURVEY-SUDO-D6) through
 x86 at row 586, and the narrowed files' values through x86 (p1 at row 705; the hardened twins on the 33-row list). What does not: G4, and an `isspace` rule (SURVEY-SUDO's D4 inlined
 the C locale's definition by hand; T has no rule).
 
@@ -53,3 +53,14 @@ per-K proof is per instance; a ∀-K statement is unpriced.
 the pointer array that D6 drops. WRONG IF: T's next refusal after `--in-tag` is not `isspace` or the sizing loop's `strlen(*av)`
 (then the page under-read the function); or the helm reads the tag array as the object fork SURVEY-SUDO routed to him (then it
 waits for his word, and D6 stands as the in-lane form).
+
+## ADDENDUM 1 (2026-12-06, the 195th vir head, row 816: RESULTS-T-INTAG)
+- **§2's "the `strlen` rule (the c-ares whole's G8)" is FALSE.** T has no call rule but malloc and free. The c-ares whole ran
+  on its W twin, whose libc calls are source loops (W4 `strlen`, W5, W6). I read the price's G8 row as built; I did not read T.
+  So row 816 took the campaign's precedent for both calls: `extract.py --w` writes sudo's W twins under D4 (isspace, the C
+  locale's macro, already declared) and a new D7 (`strlen(*av)` as a loop), and T gained one rule, `--in-tag`.
+- **The WRONG IF above FIRED.** T's next refusal after `--in-tag` is not isspace or the sizing loop's strlen: it is the
+  RETURN. `set_cmnd` returns `user_args` (a heap pointer) or NULL, and G7 takes a returned pointer into a PARAMETER region only
+  (16 of 16 runs, object-SUDO/T816-w-verdict.out). This page under-read the function: §2 counted the calls and the array and
+  never read the `ret`. The next rule, a returned pointer into a never-freed heap-cap region in G7's form, is row 817.
+- The price in §4 is not re-estimated here: one more Python rule before step 2, and its scale stays an estimate.

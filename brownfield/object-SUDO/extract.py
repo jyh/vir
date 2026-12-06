@@ -21,6 +21,12 @@ Row 541's NARROWED pair (SURVEY-SUDO's default), from the same loop lines, writt
   Two MUTANTS of unescape_one_fixed.c, each one of the maintainers' two changes undone, mechanically:
   unescape_one_m1.c  `from[1] != '\\0' &&` deleted from the unescape test (the room checks kept);
   unescape_one_m2.c  both room checks (`if (size - (to - user_args) < 1) {`, its D1 `return NULL;`, its `}`) deleted.
+
+With `--w` (row 816, PREDICTIONS-T-INTAG; the c-ares whole's W twin, extract_cares_whole.py --w), also the W TWINS of the two
+whole files, written beside them and never over them: unescape_w.c and unescape_fixed_w.c, the same text under D1-D3, and:
+  D4  as above: `#include <ctype.h>` becomes the C locale's isspace macro;
+  D7  `size += strlen(*av) + 1;` becomes `{ size_t d7 = 0; while ((*av)[d7]) d7++; size += d7 + 1; }` (strlen as the loop T
+      reads, c-ares W4's form). Each anchor is read exactly once, or the run is refused.
 """
 import hashlib, pathlib, sys
 
@@ -71,7 +77,20 @@ def main():
         ] + body(lines, *SIZING) + body(lines, *LOOP[tag]) + ['\t    return user_args;', '}', '']
         (outdir / name).write_text('\n'.join(text), encoding='utf-8')
         print(f'extract: wrote {name} ({len(text)} lines)')
-    narrowed = {tag: narrow(body(src[tag], *LOOP[tag])) for tag in ('p1', 'p2')}
+        if '--w' in sys.argv[4:]:   # row 816: the W twin, beside the verbatim file
+            wtext = text
+            hdr = text[23]   # the header's second line, as written above; it must end with the D1-D3 clause
+            if not hdr.endswith(' verbatim except D1-D3 (see extract.py). */'):
+                refuse(f'the W header anchor is not the D1-D3 line: {hdr!r}')
+            hdr_new = hdr.replace('D1-D3 (see extract.py)', 'D1-D3, D4 and D7 (see extract.py --w)')
+            for old, new in ((hdr, hdr_new), (D4_OLD, D4_NEW), (D7_OLD, D7_NEW)):
+                if wtext.count(old) != 1:
+                    refuse(f'the W anchor {old!r} occurs {wtext.count(old)} times in {name}')
+                wtext = [new if ln == old else ln for ln in wtext]
+            wname = name.replace('.c', '_w.c')
+            (outdir / wname).write_text('\n'.join(wtext), encoding='utf-8')
+            print(f'extract: wrote {wname} ({len(wtext)} lines): D4, D7 applied, each anchor read once')
+    narrowed ={tag: narrow(body(src[tag], *LOOP[tag])) for tag in ('p1', 'p2')}
     fixed = narrowed['p2']
     m1 = [ln.replace(M1_OLD, M1_NEW) for ln in fixed]
     if sum(ln != f for ln, f in zip(m1, fixed)) != 1:
@@ -106,6 +125,10 @@ def main():
         print(f'extract: wrote {name} ({len(text)} lines)')
 
 
+D4_OLD = '#include <ctype.h>'
+D4_NEW = "#define isspace(c) ((c) == ' ' || ((c) >= '\\t' && (c) <= '\\r'))   /* D4: the C locale's isspace */"
+D7_OLD = '\t\tsize += strlen(*av) + 1;'
+D7_NEW = '\t\t{ size_t d7 = 0; while ((*av)[d7]) d7++; size += d7 + 1; }   /* D7: strlen(*av) */'
 HEADER = '\t\tfor (to = user_args, av = NewArgv + 1; (from = *av); av++) {'
 TERM = "\t\t*--to = '\\0';"
 ROOM = 'if (size - (to - user_args) < 1) {'
