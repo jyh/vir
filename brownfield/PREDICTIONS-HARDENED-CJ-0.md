@@ -45,3 +45,11 @@ DESIGN-CRC32-HARDENED (§3–5) prices the row at 12–16 logs (stage 0: 3–4).
 a statement the steppers cannot close with the facts in context; a heartbeat error under the two budgets or at the default; an
 axiom beyond the three; a statement differing from the plain beyond the renames and `hbyte`; this file edited after the objects
 exist, except an addendum.
+
+## ADDENDUM 1 — the first build (2026-12-05, after bf-638, before the red is built)
+- **bf-638** (`saltbuild EXIT=0`, P2): 0 errors in both orders, 0 `sorry`, 0 warnings naming a new file; StepJC 1.1 s, TL_crc32_cvj
+  1.6 s, GreenCrc32CvJ 18 s, GreenCrc32CvJV 19 s; `eCvj'_eq` on [propext]; `v3`, `v4body`, `crc32_cvj_safe`, `u4`,
+  `crc32_cvj_value` on [propext, Classical.choice, Quot.sound]. GREEN at the first build; the objects are the dry run (`cmp`,
+  three files) and the TL file the scratch print.
+- The red attempts/GreenCrc32CvJMutB.lean: the green with lines 103–104 (`hb4n`, `hb4`) deleted by `awk`; `diff`: those two lines
+  only; line 110 of the red is the jump refine. HE6's site stands (:110:26). No prediction moves.
