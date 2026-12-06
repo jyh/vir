@@ -137,6 +137,9 @@ x86 done state:
 - `strlcpy_x86j_out`.
 They are built on G_mem (RESULTS-COMPOSE-MEM-T) and two generic read-back lemmas (RESULTS-READBACK-T, -T-2, -T-3, -T-4).
 m2 and sum_copy have none yet (RESULTS-READBACK-T-4, its last section).
+LATER (2026-12-06, the 194th head, desk ADZ): both have one now, so ALL EIGHT hardened programs state their output at x86:
+`unesc_m2_x86j_out` (row 812, RESULTS-READBACK-T-5) and `sumcopy_x86j_out` (row 813, RESULTS-SUMCOPY-OUT; the frame's contents
+are over T's −1 fill at entry). The limit above still rides with any citation of a value-only headline.
 
 ## Limits
 - The census is syntax. A feature the population carries can still be new in combination (a store into a fourth cap). The

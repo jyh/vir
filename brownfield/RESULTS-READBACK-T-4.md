@@ -22,3 +22,5 @@ the output region's cells holds:
 - m2 (`unesc_m2_x86j`): its value is `valOf w`, so the proof has no value rewrite to replace.
 - sum_copy: its Transfer post states only that its buffer holds SOME contents (`∃ g', RegionAt pb 16 g'`). An output claim
   there needs that post strengthened first.
+- LATER (2026-12-06, the 194th head, desk ADZ): both are done. m2's note was stale (row 812, RESULTS-READBACK-T-5); sum_copy's
+  post now names its frame (row 813, RESULTS-SUMCOPY-OUT). All eight hardened programs state their output at x86.
