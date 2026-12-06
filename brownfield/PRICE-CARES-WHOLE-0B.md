@@ -50,3 +50,26 @@ elaboration or the source-side checks, and 0b's risk was never there.
 - The writer's tactic text naming tuple positions that move under the slot map (a `show` or a `simp` list over `.fst`/`.snd`
   chains). The generator then needs per-lemma edits, and S2 moves toward its top.
 - b46 or b51 over the heartbeat budget at 0b as well as at stage 3. Then S3 gains cuts that are not priced here.
+
+## ADDENDUM 1 (the same head): S2a DONE, taken before S1 (it needs no Lean and could reprice S2)
+`tools/cares_whole_s2a.py` (logs/cares-whole-s2a.out) compares the 1.12.0 writer's b0–b29 with the whole's b15–b44, arm by arm,
+under a slot map derived from T's info:
+- the map: same-named slots; the writer's buffer cap `q0` to the whole's heap cap `call`; the two numbered booleans in order;
+- every other whole slot (15 of them: dnsclass, type, id, rd, max_udp_size, their .addr slots, buflen, w6, w6137, bufp,
+  buflenp) is a FRAME, which a mapped block must pass through unchanged;
+- each block's binders are renamed in first-appearance order;
+- joined `letE`s are compared whole.
+`--selftest` T1–T4: a block equals itself; a pair one block off DIFFERS; the map sends `q0` to the heap cap; and the binder
+renaming does work (b4/b19 EQUAL with it, DIFF without).
+
+**26 of 30 mapped blocks are EQUAL up to the slot map: the whole label loop and its exits but two.** The 4 DIFFs are each a named
+difference between the writer as cut and the whole function, none in the loop body:
+- b0/b15: the writer's ENTRY initialises len, p, q and name.addr and reads offset 0, where the whole reaches the "." test
+  mid-function;
+- b3/b18: the whole's `q += HFIXEDSZ` (:175) and its probe; the writer starts at the name;
+- b6/b21 and b17/b32: the two bad-name exits. The writer returns −1 (extract_cares.py's D3) where the whole sets `retval` to 8,
+  ARES_EBADNAME, and jumps to its own return.
+
+**For S2:** the frame passes through every mapped loop block, so the port's slot map is exactly the one measured here. The four
+DIFF blocks are written by hand, as S3's straight-line blocks are. S2 stays at 2–6 logs, now with evidence for its low end. The
+second risk stands (tactic text naming tuple positions), since this compares terms, not proofs.
