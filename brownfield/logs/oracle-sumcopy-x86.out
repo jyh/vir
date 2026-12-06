@@ -1,0 +1,12 @@
+TIE: X86Sfj.lean names 'valOf (b32 (sumTo f p (min n 16)))' 1 time(s); Green.lean holds sumN's definition 1 time(s) and sumTo's 1 time(s)
+census: 260 cases, every one in the domain (min n 16 <= L checked: 0 violations)
+OM1 N build (-fsanitize=address -O0 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable arm64
+OM2 N: 260 of 260 cases equal to the proved value (b32 (sumTo f p (min n 16))); ASan reports 0; rc 0
+OM3 N: the spec mutant (clamp 15) differs from this run on 56 of 260 cases
+OM1 A build (-arch x86_64 -fsanitize=address -O0 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+OM2 A: 260 of 260 cases equal to the proved value (b32 (sumTo f p (min n 16))); ASan reports 0; rc 0
+OM3 A: the spec mutant (clamp 15) differs from this run on 56 of 260 cases
+OM1 B build (-arch x86_64 -fsanitize=address -O2 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+OM2 B: 260 of 260 cases equal to the proved value (b32 (sumTo f p (min n 16))); ASan reports 0; rc 0
+OM3 B: the spec mutant (clamp 15) differs from this run on 56 of 260 cases
+VERDICT: HOLDS
