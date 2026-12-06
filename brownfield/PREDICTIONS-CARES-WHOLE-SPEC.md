@@ -40,3 +40,27 @@ committed with this file, and nothing is edited after it.
   native row the mirror already matched, so that would be a transcription fault between the mirror and the Lean.
 - The definition is only tested on the 12 examples here. Its agreement with the C on the other 21,896 cases is the MIRROR's,
   tied to the Lean through `enc`'s transcription and these examples, not proved.
+
+## ADDENDUM 1 (after bf-696, before any other build)
+**bf-696 read:** `saltbuild EXIT=1`, exactly 2 errors in both orders: `:71:2` and `:75:2`. Both are `simp` failing with "maximum
+recursion depth has been reached", in cases 10 and 11 (the 64-byte label). No other error; the three definitions and cases 0–9
+elaborate.
+- **WS2 is FALSE as pinned** (EXIT=1).
+- **Its named failure mode HELD exactly:** every error falls in cases 10 and 11, as a recursion limit.
+- **WS3 cannot hold as pinned:** the mutant carries the same two cases, so bf-697 on it would show 3 errors, not 1. It is
+  re-pinned below.
+
+**The change, by the generator, in BOTH objects, superseding this pin's "nothing is edited after it" for these two files only:**
+`tools/cares_whole_spec.py` writes `set_option maxRecDepth 200000 in` before each example whose name is longer than 63 bytes.
+- That is cases 10 and 11, and nothing else.
+- 200000 is the tree's most common value: 637 of the 651 `maxRecDepth N` occurrences under Brownfield/ (`git grep -o`).
+- `git diff` shows the two added lines in each of `Brownfield/CaresWholeSpec.lean` and `attempts/CaresWholeSpecMut.lean`, and
+  nothing else.
+- The mutant's changed example stays on line 34. The regenerated spec equals a fresh regeneration (WS1').
+
+| id | prediction |
+|---|---|
+| WS1' | `Brownfield/CaresWholeSpec.lean` equals a fresh regeneration by the tool at this commit, byte for byte. |
+| WS2' | bf-697, `PRIO=P2 ./logged-build.sh bf-697 Brownfield.CaresWholeSpec`: `saltbuild EXIT=0`; 0 errors in both orders; 0 `sorry`. |
+| WS3' | bf-698, `PRIO=P2 ./logged-build.sh bf-698 attempts/CaresWholeSpecMut.lean`: `saltbuild EXIT=1` with exactly ONE error in both orders, on line 34 or 35, and none elsewhere. |
+| WS4' | 3 logs in all (bf-696, bf-697, bf-698), at the original bound of 3. At scoring, `git diff --name-only --diff-filter=MDR <this addendum's commit>^..HEAD` lists 0 files. |

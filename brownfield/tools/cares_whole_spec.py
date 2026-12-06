@@ -158,6 +158,8 @@ def lean_file(picks):
     for k, (s, udp, rd, r) in enumerate(picks):
         rc, bl, nn, buf = r
         out.append('-- case %d: name bytes %s, max_udp_size %d, rd %d\n' % (k, s, udp, rd))
+        if len(s) > 63:   # bf-696: `lab`'s unfolding over a 64-byte label passes the default maxRecDepth (ADDENDUM 1); the tree's value
+            out.append('set_option maxRecDepth 200000 in\n')
         out.append('example : query %s %d %d %d %d %d = (%d, %d, %d, %s) := by\n  simp [query, qbytes, be16, enc, encW, lab]\n\n'
                    % (s, QID, rd, TYPE, CLASS, udp, rc, bl, nn, buf))
     out.append('end Brownfield.CWS\n')
