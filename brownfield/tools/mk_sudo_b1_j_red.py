@@ -22,7 +22,8 @@ def main():
     if not lines[k].startswith('theorem d3V '):
         raise SystemExit('mk_sudo_b1_j_red: REFUSED, the fact is not in d3V (%r)' % lines[k][:40])
     out = lines[:L - 1] + lines[L:]
-    if len(out) != len(lines) - 1 or ''.join(out).count('hbo1') != 0:
+    # the `have`, not the name: B1's block-5 comment names `hbo1` on purpose (row 768's first run refused on it)
+    if len(out) != len(lines) - 1 or ''.join(out).count('have hbo1') != 0:
         raise SystemExit('mk_sudo_b1_j_red: REFUSED, the output is not the green file minus the fact')
     with open(OUT, 'x', encoding='utf-8') as f:
         f.write(''.join(out))
