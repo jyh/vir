@@ -1,0 +1,60 @@
+POPULATION (cut_planner.EXTRA row-790 entries, each CP1 byte-identical to its TL file): 14 terms
+  adler_cvj                    TL    56480 B  sha256/12 5029d164d39e  blocks  31  Γ₀ caps 1
+  cares_count_a1_mcvj          TL     7155 B  sha256/12 b13cd39abd7f  blocks  10  Γ₀ caps 1
+  cares_count_mcvj             TL     8209 B  sha256/12 0a8ab6c4b1cb  blocks  11  Γ₀ caps 1
+  cares_encode_fixed_mcvj      TL    49672 B  sha256/12 2e064959f893  blocks  33  Γ₀ caps 2
+  cares_encode_mcvj            TL    49651 B  sha256/12 129c5ccf4967  blocks  33  Γ₀ caps 2
+  cares_size_fixed_mcvj        TL     2259 B  sha256/12 e703039283b8  blocks   4  Γ₀ caps 1
+  cares_whole_j                TL   323692 B  sha256/12 68019956664c  blocks  56  Γ₀ caps 4
+  crc32_cvj                    TL    23222 B  sha256/12 66a78edb52c6  blocks  10  Γ₀ caps 2
+  strlcpy_mcvj                 TL    23285 B  sha256/12 6812f99f413b  blocks  16  Γ₀ caps 2
+  sum_copy_fcvj                TL     8659 B  sha256/12 e5cd00546091  blocks   7  Γ₀ caps 2
+  unesc_m2_mcvj                TL    17861 B  sha256/12 9b50146a215a  blocks  10  Γ₀ caps 2
+  unesc_packed_b1_mcvj         TL    25142 B  sha256/12 a77dbc6ebbbe  blocks  14  Γ₀ caps 2
+  unesc_packed_fixed_mcvj      TL    36326 B  sha256/12 2fd39c854553  blocks  19  Γ₀ caps 2
+  unesc_packed_mcvj            TL    23349 B  sha256/12 11c982b0a11c  blocks  13  Γ₀ caps 2
+SUBJECT unesc_w_fixed_j: TL 68757 B  sha256/12 35efdc326b4e  blocks 29  Γ₀ caps 4  (Γ₀ = ['ARG_NewArgv', 'ARG_call', 'ARG_s1', 'ARG_s2'])
+SIZE: the subject TL is 0.21x the largest population TL (cares_whole_j, 323692 B)
+feature                             subject  pop max  carriers  verdict
+code:app                                 52       96     14/14  
+code:ite                                 83      129     14/14  
+code:letE                                81      134     14/14  
+code:letOp:load                          53       70     14/14  
+code:letOp:m.bin                          5       83      9/14  
+code:letOp:m.cmp                         10       26     14/14  
+code:letOp:m.ofInt                       11       37     14/14  
+code:letOp:m.sext                         2       13     11/14  
+code:letOp:m.toIntS                       1        9      4/14  
+code:letOp:m.toIntU                       4       22      9/14  
+code:letOp:m.zext                         3       35      8/14  
+code:letOp:store                          8       37      9/14  
+code:ret                                114      169     14/14  
+gamma0:4                                  1        1      1/14  
+info:assumed_nonnull                      1        1      3/14  
+info:heapcap                              1        1      1/14  
+info:intag                                1        0      0/14  NEW
+info:movechk                              1        1     10/14  
+info:nullable                             1        1      1/14  
+info:poison_join                          1        1     14/14  
+info:ret_region                           1        1      4/14  
+letE<-ite:letE/ite                       11        0      0/14  NEW
+letE<-ite:ret/letE                        9       35     14/14  
+letE<-ret                                61      100     14/14  
+opd:bits:w32                              5       59     12/14  
+opd:bits:w64                             12       35     10/14  
+opd:bits:w8                               2        3     11/14  
+opd:bool                                 11        8      9/14  MORE
+opd:code:fix                              1        1     14/14  
+opd:fst                                 743     2550     14/14  
+opd:int                                 326      622     14/14  
+opd:pair                                678     2400     14/14  
+opd:prim:add/2                           58      183     14/14  
+opd:prim:and/2                            9       35     14/14  
+opd:prim:eq/2                            62       82     14/14  
+opd:prim:le/2                            18       70     14/14  
+opd:prim:not/1                            5       19     13/14  
+opd:prim:sub/2                           14       28     10/14  
+opd:snd                                4774    32337     14/14  
+opd:var                                 964     2962     14/14  
+VERDICT: 2 NEW feature(s) ['info:intag', 'letE<-ite:letE/ite']; 1 MORE feature(s) ['opd:bool']
+LIMITS: syntax only. A feature the population carries can be new to the checker in combination (a fourth cap); the typing, statics and stage-3 verdicts are Lean's and are not read here; `.m` ops are folded by head word.
