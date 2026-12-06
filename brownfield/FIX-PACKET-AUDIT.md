@@ -46,3 +46,6 @@ file touches a hardened term). Paths are under brownfield/ and Brownfield/.
   L2 item 5, every `theorem …item5…|…versions…` under Brownfield/ (L2: `cares_item5`, `cares_versions`, `unesc_item5` only).
 - "Checked by running it" is satisfied by `decide` over T's term and by the native runs; the c-ares native output is not
   committed, so that part rests on the recorded figures.
+
+## ADDENDUM 1 (2026-12-05, after row 755)
+Gap 1 is closed: `p1_refuted_j`, `p1_refuted_V1j`, `p1_refuted_V2j` (RefuteJ, over the `--poison-join` terms) hold, so part 3 exists hardened for both pairs (RESULTS-HARDENED-RJ-1). The tables above describe the tree at 7c8b008 and stand as written.
