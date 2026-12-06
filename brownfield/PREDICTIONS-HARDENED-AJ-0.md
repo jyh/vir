@@ -65,3 +65,18 @@ is built.
 a statement the stepper cannot close with the facts in context (then a fact is missing or in the wrong form); a hand step needed
 for a poison statement; a heartbeat error under the four budgets, or anywhere at the default; an axiom beyond the three; this file
 edited after the objects exist, except the addendum.
+
+## ADDENDUM 1 — the first build, the red's site (2026-12-05, after bf-624, before the red is built)
+- **bf-624** (`saltbuild EXIT=0`, P2, target `Brownfield.GreenAdlerCvJV4`): 0 errors in both orders, 0 `sorry`; all eight new
+  modules built (StepJB 0.97 s, TL_adler_cvj 3.6 s, AdlerCvjProbe 1.5 s, GreenAdlerCvJ 36 s, CvJV1 1.6 s, CvJV2 2.1 s, CvJV3 23 s,
+  CvJV4 23 s); 0 of the log's 155 warnings names a new file (all are pre-existing modules' lints). The probe's four checks and
+  `eAvj'_eq` on [propext]; `b16`, `b24body`, `adler_cvj_safe`, `v3`, `adler_cvj_value1`, `w10`, `adler_cvj_value_short`, `x16`,
+  `y23`, `adler_cvj_value` on [propext, Classical.choice, Quot.sound]; `inv_step` on [propext, Quot.sound]. GREEN at the first
+  build. The objects are byte-equal to the dry run (`cmp`, seven files) and the TL file to the scratch print (HA1).
+- **The red** attempts/GreenAdlerCvJMutB.lean: the green GreenAdlerCvJ with line 180 (b24body's `have hb7 …`, the fact at
+  `b + (o + 7)`) deleted by `awk`; `diff`: that line only (b18body's `hb7`, line 245 of the green, untouched). **HA7's site: line
+  189 of the red file**, `  refine jAvj (H23 _ _ _ ?_) rfl rfl`, the tactic after b24body's `vrunJ`. Its COLUMN is not pinned:
+  every earlier red of this kind met an `ite_cases` after the stopped stepper (its second `rfl`), and none has met a jump's
+  `refine`; the candidates by codepoint are 9 (`jAvj`, the application's type mismatch), 29 and 33 (the two `rfl`). Pinned: ONE
+  error, in b24body, on line 189; the red file's `#print axioms` lines then read `eAvj'_eq` [propext] and `b16`, `b24body`,
+  `adler_cvj_safe` with `sorryAx` beside the three. No prediction moves.
