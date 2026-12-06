@@ -1,0 +1,65 @@
+# DESIGN — STATUS-vir row 747: adler32_z HARDENED (`--poison-join`), before any pin (no Lean)
+
+Written 2026-12-05 by the 178th vir head on local branch `brownfield-layer`, after rows 745 (the sudo trio) and 746 (strlcpy), at
+PRICE-HARDENED-NEXT item 4's request ("a design note on block 18 first"). Every figure re-derives from the command named (scratch).
+Nothing here is a prediction.
+
+## 1. Which term (a correction to the price's census)
+The plain adler chain through x86 (GreenAdlerCv … X86Av) is over `TL_adler_cv`, printed at `--layer --no-default --cap-var`, with
+NO `--movechk` (PREDICTIONS-ADLER-CV0); the movechk chain (GreenAdlerMC …) is not cap-var and does not reach x86. T, measured:
+| flags added to the cv chain's | loads | `.letE` | `.letOp` | stores | statements |
+|---|---|---|---|---|---|
+| none (control: = Brownfield/TL_adler_cv.lean, `cmp` modulo the name) | 35 | 35 | 210 | 0 | 0 |
+| `--poison-join` | 70 | 105 | 245 | 0 | **35** |
+| `--poison-join --movechk-formed` | 70 | 105 | 245 | 0 | 35 (identical: `--movechk-formed` is inert without `--movechk`) |
+| `--movechk --poison-join --movechk-formed` (the price's census) | 78 | 115 | 261 | 0 | 37 |
+
+**The hardened twin of the cv chain is `--cap-var --poison-join`: 35 statements, one per load.** The price's 37 belongs to a
+movechk term no adler proof walks. T ACCEPTED: 31 blocks, `arrays=[]` (no frame array, so no poison fill), 0 `FAULT`.
+
+## 2. Where the statements are (tools/poison_census.py)
+| block | statements | reads (offsets from the state's o) | L2 safety (GreenAdlerCv) | L2 value | stage 3 (SrcAv) |
+|---|---|---|---|---|---|
+| 1 | 1 | `o + 0` | `b1` | V1 `v1` | `z1B` |
+| 11 | 1 | `o + 0` | `b10` | V2 `w10` | `z11` |
+| 18 (NMAX's DO16) | **16** | `o + 0` … `o + 15` | `b18body` (one trip, its own lemma since bf-125) | V3 `x18body` | `z18` over `z18p1..p3` (cut in three) |
+| 24 (the tail's DO16) | **16** | `o + 0` … `o + 15` | `b23` (the loop lemma steps one trip INLINE) | V4 `y24body` | `z24` over `z24p1..p3` |
+| 27 | 1 | `o + 0` | `b26` | V4 `y26` | `z27` |
+The whole-body token diff (scratch body_tokdiff.py) does not separate cleanly here: 16,789 → 20,884 tokens over 304 hunks, with
+two 529-token replaces where difflib misaligns the repeated DO16 bodies. **The pin owes a per-block token diff** (a seat
+card), block 18 and 24 each against their plain block.
+
+## 3. What the port needs beyond renames
+- **Byte facts.** One per read in the stepper's simp-normal form (a seat card): a DO16 trip needs 17 one-line facts
+  (`b + o` beside `b + (o + 0)`, then `b + (o + 1)` … `b + (o + 15)`), each from `hbyte` and the trip's `ho : 0 ≤ o`,
+  `hoL : o + 16 ≤ L`; blocks 1, 11, 27 need 2 each (`b + o`, `b + (o + 0)`). Two trips × 17 at each layer that reads.
+- **Two steppers the tree lacks.** GreenAdlerCv walks with the OLD `vrun` (38 uses), and StepJ has a twin only for `vrunV`, so
+  the hardened safety file needs a `vrunJ` (`vstep`, then StepJ's `letIteT_rule` alternative, as `vstepVJ` is built). SrcAv uses
+  `vrunRSN` (32, twin `vrunRSNJ` exists), `vstepRSN` by hand (8, twin `vstepRSNJ` exists) and `vrunRSA`/`vstepRSA` (2 + 2, NO
+  twin). Row 746's StepJS is the pattern (a seat card): one new macros-only module, `vrunJ` and `vrunRSAJ`.
+- **The named risk is heartbeats in the two DO16 trips,** at every layer: each trip now steps 16 more statements with 17 facts
+  in context. History (a seat card): two trips in one declaration timed out (bf-115); one trip held, then tipped when
+  `--movechk` added a probe per trip (bf-125); stage 3 already needed a three-way cut (`z18p1..p3`). And block 24's L2 safety trip
+  sits INSIDE the loop lemma `b23`, not in a body lemma.
+
+## 4. The design (arms, with the recommendation)
+- **(R) Restructure first, then measure:** before any pin, the hardened copy of GreenAdlerCv takes block 24's trip out of `b23`
+  into its own `b24body` (b18body's shape, a continuation hypothesis), a hand edit to the generated hardened file only. Then a dry
+  attempts copy of every file holding a DO16 trip (GreenAdlerCvJ, V3, V4, SrcAv's six parts) is measured with `#count_heartbeats`
+  under `Elab.async false` (row 746's bf-614 method), per declaration.
+- **(A) A disclosed budget** on a trip declaration over 200,000 at its measured need: rows 745/746's taken arm (y12R, y9R, s3R),
+  legal for a measured exception, and the cheapest.
+- **(B) A cut** of the trip into two half-trips (8 reads each, the second spliced verbatim: a seat card): the card's
+  default, more surgery, and the only arm if a measured need exceeds 400,000 (arm A's ceiling at row 536 was not enough, bf-231).
+**Recommendation: (R), then (A) where the measured need is under 400,000 and (B) above it,** with every measurement committed
+before its pin.
+
+## 5. The price
+Stage 0 (GreenAdlerCvJ + V1..V4 + the probe + the new macro module; the b24body restructure; one measurement): 3–6 logs. Stages
+1–3 (SrcAv is 517 lines with six cut parts; one measurement; a cut if any part needs B): 3–8. Stage 4a: 2–3. The witness (X86WitAd
+exists for the plain; a hardened twin by the generator pattern of rows 745/746): 2–4. **10–21 logs**, against the price's 20–40
+(which counted 37 statements and no stepper reuse). The arm (B) branch is the top of the range.
+
+## What would show this note wrong
+a statement outside blocks 1, 11, 18, 24, 27; a stepper the hardened port needs beyond `vrunJ` and `vrunRSAJ`; a trip whose
+measured need is under 200,000 at every layer (then (R) and (A) are unneeded and the price falls toward its floor).
