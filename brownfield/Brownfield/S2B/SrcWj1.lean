@@ -21,9 +21,11 @@ def SRWl (R : Finmap (fun _ : Int => Nat)) (name call bufp buflenp : Int) (f_dns
   SRW R name call bufp buflenp k f_dnsclass f_type f_id f_rd f_max_udp_size rv f_dnsclass_addr f_type_addr f_id_addr f_rd_addr f_max_udp_size_addr ln f_buflen f_w6 f_w6137 t m p b15 b31
 
 /-- `jRW` with its in-range fact tried STRUCTURALLY first (`inR_of_noPrim rfl` never reads a payload), then `hinr`: the
-  skeleton's ADDENDUM 1 (bf-796) and card first-timeout-uncaught (the cheap check before the one that can time out). -/
+  skeleton's ADDENDUM 1 (bf-796) and card first-timeout-uncaught (the cheap check before the one that can time out).
+  ADDENDUM 2 (bf-803): a jump state that holds one prim (`q + 1`) is SPLIT at default transparency first, each prim-free
+  component closed by `inR_of_noPrim rfl`, so only the prim reaches `hinr`. On the 24-slot state hinr alone cost ~55k a jump. -/
 theorem jRWn {σ : Store} {a a' v : Atom₂} (h : SrcInRange (.app WJ.FatWj a', σ)) (ha : Atom.eval a = some v)
-    (ha' : Atom.eval a' = some v) (hA : Atom.InR₂ a := by first | exact inR_of_noPrim rfl | hinr [WJ.sW]) :
+    (ha' : Atom.eval a' = some v) (hA : Atom.InR₂ a := by first | exact inR_of_noPrim rfl | ((repeat' (first | exact inR_of_noPrim rfl | refine inR_pair ?_ ?_)); all_goals hinr [WJ.sW])) :
     SrcInRange (.app WJ.FatWj a, σ) :=
   jumpR h ha ha' hA
 

@@ -1,4 +1,4 @@
 K 12; image rv->retval, ln->len, t->q, m->name.addr, p->p, b15->48, b31->65; frame 13: dnsclass type id rd max_udp_size dnsclass.addr type.addr id.addr rd.addr max_udp_size.addr buflen w6 w6137
-Brownfield/S2B/SrcWj1.lean: 433 lines, 36 theorems
+Brownfield/S2B/SrcWj1.lean: 435 lines, 36 theorems
 attempts/SrcWj1Red.lean: 25 lines, 1 theorems; the red exact at line 21, its last rfl at column 43
 edits: outer: H46 premise 1, outer: 0 ≤ m and K 1, outer: intro 1, outer: ih 1, outer: exit b28 -> CPS 1, outer: exit b30 -> CPS 1, exits b6/b17: ret -1 -> retval 8 2, exits b6/b17: prose 2, prose: copy-loop bounds 1, prose: copy-loop store 1, prose: outer bounds 1, prose: outer store 1, prose: outer return 1, K: t ≤ p + 1 3, t bound 2^60 -> 2^61 (premise) 2, t bound 2^60 -> 2^61 (numeral) 2, t bound 2^60 -> 2^61 (H46) 1, le60 -> le61 4, SRF -> SRWl 74, calls 29, names 30, hypothesis names 95, goR 27, jR -> jRWn 40, stepper 27, prose: docstring heads 27, prose: block numbers 59, prose: names 4, prose: q0 -> call 4

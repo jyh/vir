@@ -79,3 +79,33 @@ Under both readings, no class-C block is flagged. The maximum is b40 (if.end108,
   here, so its reading must be under 200,000). The change is pinned in ADDENDUM 2, from the probe's numbers. The pin's
   remedy stands unless those numbers show it cannot work: a cut (a seat card), or a cheaper structural check at the
   step that costs.
+
+## ADDENDUM 2 (after probes bf-803 and bf-804, before bf-805): the cost was the JUMP's in-range fact; one change; re-pinned
+- **bf-803** (`attempts/SrcWj1B40Probe.lean`, `saltbuild EXIT=0`, elaboration only). w40R's walk, counted round by round with
+  each remaining goal closed by `sorry`, read 6,064 · 8,783 · 40,936 · 43,830 · 91,415 · 95,086 · 120,231 · 121,141 · 122,032 ·
+  124,461 · 126,871 · 129,300 heartbeats after rounds 1–12. **w40R whole read 238,644.** So the walk is 129,300, and the two
+  jumps (`all_goals exact jRWn …`) cost about 109,000, roughly 55,000 each.
+  - The negative control w33R whole read 192,803: green at 200,000 in bf-802, but near the limit for the same reason.
+- **Read from the block map and the helper, not proved:** each jump state is 24 projections of the 24-slot state plus ONE prim
+  (`q + 1`). So `inR_of_noPrim rfl` fails, and `hinr` pays for the whole atom. The writer's state has 9 slots, so the same
+  text was cheap there.
+- **The change (tools/mk_cares_whole_s3b.py ADDENDUM 2; `diff` of SrcWj1.lean against the pin: jRWn's default and its docstring
+  only, 6 lines):** jRWn's default first tries `inR_of_noPrim rfl` on the whole atom. Then it SPLITS the pairs at default
+  transparency (`refine inR_pair ?_ ?_`), closes each prim-free component by `inR_of_noPrim rfl`, and hands only what is
+  left to `hinr`. The red file is unchanged (`cmp` 0), so its line 21:43 stands. SrcWj1.lean is 435 lines.
+- **bf-804** (`attempts/SrcWj1HbProbe.lean`, tools/mk_srcwj1_hb_probe.py, from a dry run of the changed generator,
+  `saltbuild EXIT=0`, 0 errors): every one of the 34 block declarations under `#count_heartbeats`, elaboration only.
+  - The maximum is **w40R 179,203**, down from 238,644. Next: w35R 154,043; w24R 145,935; w41R 139,367; w28R 139,162;
+    w39R 139,145; w30R 138,972; w33R 134,766 (down from 192,803).
+  - **None at or over 200,000.**
+  - The instrument agrees with bf-802 at both controls: w40R whole over 200,000 and red, w33R under and green.
+- **The pin's remedy, revisited:** the pin named a cut. The probe shows that the walk (129,300) fits the budget and the jump's
+  in-range fact did not. So the cut would have split the wrong thing. The change is the cheap-structural-check-first rule
+  (a seat card), applied to the jump, as the skeleton's ADDENDUM 1 applied it to b4. No limit is raised.
+- **Re-pinned:**
+  - S3B1'': bf-805 `Brownfield.S2B.SrcWj1`: `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`. Each of the 12
+    `#print axioms` lines is on a subset of `[propext, Classical.choice, Quot.sound]`.
+  - S3B2'': no timeout. w40R closes at the default budget; measured at 179,203 of 200,000, a 10 % margin.
+  - S3B3'': the 30 ported declarations and the 4 hand blocks close as written.
+  - S3B4'': bf-806, the red, only after bf-805 reads EXIT=0: `saltbuild EXIT=1`, exactly ONE error, at **21:43**.
+  - S3B5'': 5 logs. bf-802 was spent; bf-803 and bf-804 are probes. PLAN §4 priced S3b at 2–4, so this is one over.

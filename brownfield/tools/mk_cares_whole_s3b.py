@@ -30,6 +30,11 @@ Hand (4): w43R, w45R (to 46, nothing changed; CPS), w18R (b18: q += K, its movec
 writer's entry, but the state is passed through, so the load is name[m]; it assembles 16, 17, 18 and the outer loop).
 The red (attempts/SrcWj1Red.lean): w22R's text whole with ONE change, its successor's p slot named t where block 22 sets
 p := name.addr (a slot-map mutant at a single-arm jump). Its predicted line:col is printed (the last `rfl` of that line).
+ADDENDUM 2 (after bf-802 and probe bf-803): ONE change, jRWn's default. bf-802 was red at w40R only, over its 200000 budget. bf-803
+read w40R's walk at 129,300 heartbeats through every round but the whole declaration at 238,644, and w33R (green) at 192,803: the
+two jumps cost ~55k each. A jump state is 24 projections of the 24-slot state plus one prim (q + 1), so `inR_of_noPrim rfl` fails and
+hinr pays for the whole atom. The default now splits pairs at default transparency, closes each prim-free component by
+`inR_of_noPrim rfl`, and hands only what is left to hinr.
 """
 import importlib.util
 import os
@@ -294,9 +299,11 @@ def SRWl (R : Finmap (fun _ : Int => Nat)) (name call bufp buflenp : Int) %(fdec
   SRW R name call bufp buflenp k %(srw)s
 
 /-- `jRW` with its in-range fact tried STRUCTURALLY first (`inR_of_noPrim rfl` never reads a payload), then `hinr`: the
-  skeleton's ADDENDUM 1 (bf-796) and card first-timeout-uncaught (the cheap check before the one that can time out). -/
+  skeleton's ADDENDUM 1 (bf-796) and card first-timeout-uncaught (the cheap check before the one that can time out).
+  ADDENDUM 2 (bf-803): a jump state that holds one prim (`q + 1`) is SPLIT at default transparency first, each prim-free
+  component closed by `inR_of_noPrim rfl`, so only the prim reaches `hinr`. On the 24-slot state hinr alone cost ~55k a jump. -/
 theorem jRWn {σ : Store} {a a' v : Atom₂} (h : SrcInRange (.app WJ.FatWj a', σ)) (ha : Atom.eval a = some v)
-    (ha' : Atom.eval a' = some v) (hA : Atom.InR₂ a := by first | exact inR_of_noPrim rfl | hinr [WJ.sW]) :
+    (ha' : Atom.eval a' = some v) (hA : Atom.InR₂ a := by first | exact inR_of_noPrim rfl | ((repeat' (first | exact inR_of_noPrim rfl | refine inR_pair ?_ ?_)); all_goals hinr [WJ.sW])) :
     SrcInRange (.app WJ.FatWj a, σ) :=
   jumpR h ha ha' hA
 
