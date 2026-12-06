@@ -62,6 +62,12 @@ From logs/weighted-planner-price-cares_whole_j.out, verbatim:
   - **This is a LIMIT, not an error.** Each statement says exactly this. It must ride with any citation of a hardened x86
     headline for a program that writes memory: both writers, strlcpy, sum_copy and the unescapes. Each claims its return value
     at x86, not its output.
+  - **Its copies, searched:** `python3 -I tools/x86_mem_prose_census.py .` (logs/x86-mem-prose-census.out) flattens the 631
+    tracked pages and prints every sentence that names x86 and an output-memory word (a planted control is found). Of its
+    45 sentences, 8 are this page's and none says an x86 THEOREM covers output memory; most are "writes the red".
+    RESULTS-ORACLE-SUDO's headline, "clang's x86-64 code returns … the tag our x86 theorems prove our code returns, and writes
+    spec's bytes", has clang's native code as the subject of "writes", which its oracle measured. It is read as correct, not
+    edited.
 - **For the whole, the return value alone is the return CODE** (0 or EBADNAME). That is the least of what `queryW` proves:
   `*bufp`'s tag, `*buflenp` and the heap's query bytes would not reach x86 by the template.
 - **What exists to carry memory:**
