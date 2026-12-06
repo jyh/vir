@@ -63,3 +63,15 @@ exists for the plain; a hardened twin by the generator pattern of rows 745/746):
 ## What would show this note wrong
 a statement outside blocks 1, 11, 18, 24, 27; a stepper the hardened port needs beyond `vrunJ` and `vrunRSAJ`; a trip whose
 measured need is under 200,000 at every layer (then (R) and (A) are unneeded and the price falls toward its floor).
+
+## ADDENDUM 1 — the per-block token diff §2 owed (2026-12-05 17:24 PST; scratch block_tokdiff.py, poison_census.py's parser)
+Each reading block of `TL_adler_cv` against the same block of the `--poison-join` print, tokens split on `( ) [ ]` and space:
+| block | tokens | growth | `.load` | `.store` |
+|---|---|---|---|---|
+| 1 | 666 → 791 | +125 = 1 × 125 (one 124-token statement and its `)`; 20 single-token shifts) | 1 → 2 | 0 → 0 |
+| 11 | 417 → 542 | +125 = 1 × 125 (11 shifts) | 1 → 2 | 0 → 0 |
+| 18 | 2,950 → 4,950 | **+2,000 = 16 × 125** | 16 → 32 | 0 → 0 |
+| 24 | 2,979 → 4,979 | **+2,000 = 16 × 125** | 16 → 32 | 0 → 0 |
+| 27 | 417 → 542 | +125 = 1 × 125 (11 shifts) | 1 → 2 | 0 → 0 |
+So each DO16 block grows by exactly its 16 statements and nothing of another kind. Inside blocks 18 and 24 difflib still aligns
+the repeated loads badly (one 573-token replace each), so the exact check there is the arithmetic, not the hunk list.
