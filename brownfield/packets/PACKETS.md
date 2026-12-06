@@ -29,7 +29,9 @@ one code line and its comment, against upstream's four hunks; chosen in DESIGN-C
 candidates); its blocks in packets/HUNK-LOCS.md (third pair); the witness `\.` unchanged; `cares_count_a1_value`, `cares_rel_a1`
 (every name, no bug clause); `cares_versions_a1` (A1 and 1.12.0, one post on EVERY name, the bug's witness included). The packet
 whole: RESULTS-CARES-A1-VERSIONS. Hardened at L2 (row 765, added by the 182nd head): `cares_count_a1_cvj_value` and
-`cares_versions_a1_j` (GreenCaresA1J.lean, each its plain twin plus `hbyte`, last), RESULTS-CARES-A1-J.
+`cares_versions_a1_j` (GreenCaresA1J.lean, each its plain twin plus `hbyte`, last), RESULTS-CARES-A1-J. Hardened through x86
+(row 771): `cares_count_a1_x86j_value` (S2B/X86KA1j.lean, G's statement by `#stmt_id`) and `cares_versions_a1_x86j`
+(S2B/Item5X86EA1j.lean, on every name), RESULTS-CARES-A1-X86J-1 and -2; its closed witnesses at x86 are not yet built.
 
 ## sudo CVE-2021-3156 (`unescape` in `set_cmnd`, 1.9.5p1 → 1.9.5p2; the packed-arguments form)
 1. **The diff:** packets/sudo-CVE-2021-3156.diff (56 lines, 4 hunks). The verified fix is the LAST hunk (@@ -969,10 +970,22):
