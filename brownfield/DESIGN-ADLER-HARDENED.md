@@ -104,3 +104,13 @@ the repeated loads badly (one 573-token replace each), so the exact check there 
   with 25 / 49 / 73, which are SrcAv's cuts (the control); the hardened blocks have 112 and 113, a round is seven bindings, and the
   same rounds start at **28 / 56 / 84** (block 18) and **29 / 57 / 85** (block 24). At those cuts the extended tool prints (rc 0)
   LIVE lists of the plain's shape (the two newest bindings, block 24's `binding0`, the state, the fix atom).
+
+## ADDENDUM 4 — a CORRECTION to §3, §4's "what would show this note wrong" and ADDENDUM 2 (2026-12-05, the 179th head, row 748)
+- **`vrunRSA`/`vstepRSA` are DEFINED in SrcAv and used 0 times** (tools/SrcAv.lean.template: the two `macro`/`syntax` lines and
+  their `macro_rules`; no proof line names either). §3's "`vrunRSA`/`vstepRSA` (2 + 2, NO twin)" counted the definition lines,
+  so no `vrunRSAJ` was owed: SrcAvj keeps the local macro, renamed, over `vstepRSNJ`, and walks with `vrunRSNJ` (StepJ's, existing)
+  as SrcAv walks with `vrunRSN`. The one new stepper was `vrunJ` (S2B/StepJB). PREDICTIONS-HARDENED-AJ-0 and -AJ-1 state this.
+- What stage 3 owed instead was a COUNT: each DO16 part's hand `iterate 22 (vstepRSN; …)` became `iterate 38 (vstepRSNJ; …)`
+  (a poison statement costs 4 in-range steps), shown exact by AJ-1's red B.
+- The row's outcome (RESULTS-HARDENED-AJ-0 … AJ-3): 13 logs against §5's 10–21; (R) taken; arm (A) on twelve declarations
+  (measured 227–303k), no cut (B).
