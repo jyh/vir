@@ -108,6 +108,24 @@ Priority stays P2, behind any O95 act.
 - DR-1 not porting to the B variant by renaming. Its proof reads SRel's run case, `s2_init`, `s2_run`, `sim2_step` and
   `stepW_done_mem`; a B difference in any of these moves M's generic row up.
 
+## ADDENDUM 1 (2026-12-06, the same head): the size probe measured (row 799, RESULTS-CARES-WHOLE-X86-SIZE)
+- **The whole's compiled code is 23,001,894 bytes**, 23.6× hardened adler's 973,681. Its one table body has 1,534,504
+  instructions, 23.4× adler's 65,651 (bf-768, controlled by adler's total reproducing X86WitAdj's count).
+  - §1's "5.7× to 11×" was too low by half; §1's SIZE risk stands, larger.
+  - Why the lowering grows faster than the term is not measured.
+- **Stage 1 by evaluation:** the checker ACCEPTS the four-cap typed lift, selects included (bf-767, `(false, true, false)`).
+  §1's reading holds as far as `#eval` reaches; the kernel's `rfl` on it is not run.
+- **The witness row is re-priced.** The template's witness evaluates the code facts in the kernel: an exact byte count, a
+  bound, and a concrete walk at a fuel over the program.
+  - At 23× the largest count that closed, that is unmeasured.
+  - bf-767 shows the generic byte sum already exceeds the interpreter's stack on this program.
+  - So the witness's code facts need a NEW method before any witness pin. One candidate is a structural bound proved once
+    over the lowering, in place of an evaluated count. Its price is unread.
+  - Option M's witness row "3–6" is withdrawn. M reads **17–37 logs plus the witness, unpriced**. Its stages before the
+    witness (generic pair, top bridge, stages 1–4) are unchanged.
+- The order in §4 stands. Row 800 (G_mem, generic) comes next. The whole's chain (row 801) then runs to its x86 statement
+  without a closed witness, and the witness's method is priced as its own row.
+
 ## Limits
 - The census is syntax. A feature the population carries can still be new in combination (a store into a fourth cap). The
   typing, statics and stage-3 verdicts are Lean's, and only 0a's are measured on this term.
