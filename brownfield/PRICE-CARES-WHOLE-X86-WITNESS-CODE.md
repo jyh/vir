@@ -73,3 +73,38 @@ its own `decide +kernel` (+2–4 logs).
      Brownfield/: adler, crc32, strlcpy, sum_copy, the unescapes, the c-ares versions and counts);
    - the whole's hypotheses differ from theirs only in the region count and in the code size, and method S addresses the second.
    That is an argument, not a witness, and the census will keep reading the whole UNGROUNDED until one exists.
+
+## ADDENDUM 1 (2026-12-06, the same head): method S MEASURED by five declared probes (row 805). S1 and S2 hold, and S3 meets a MEMORY wall at the table body
+| probe | what | reading |
+|---|---|---|
+| bf-843 | S1's closed form (generic; one `simp only`), and adler's count through it by `decide +kernel` beside the flat route | EXIT=0. The tree route proves **973,681** (= `bytesAdj_eq`). Kernel 17.3 s against the flat route's 56.1 s (profiler, file order). `bytes_allCode` and the tree theorem rest on `[propext, Quot.sound]` |
+| bf-844 | the whole: `#eval` of the closed form at the REAL context, then the kernel | EXIT=134 in the INTERPRETER, 1,290,378 frames: compiled code builds `ctxOfB`'s body addresses strictly, and those are the flat byte sum (bf-767's wall again). The kernel was never reached. Log trimmed (tools/trim_stacktrace_log.py) |
+| bf-845 | the `#eval`s at bf-768's sizing context `C0of` (no addresses); then the kernel at the real context | The interpreter: prologue 219, main 2,842, the one table body 22,998,833, **total 23,001,894 = bf-768's flat count**. Buffer needs: main 31, body 59. Then the kernel's `decide` of `< 2 ^ 40`: EXIT=134 with NO message, under the audit's `-M 24000` |
+| bf-846 | the kernel on the LOWERING without the sizing: main's need ≤ 31, main's size = 2,842, the body's need ≤ 59 | EXIT=0, all three. Kernel 3.61 s and 9.62 s (the third under the profiler's threshold); each rests on `[propext]`. **The kernel builds the whole's word program in seconds** |
+| bf-847 | bf-845's kernel theorem alone at `saltbuild --cap 43000` (the lock's memory law) | Ran **9 min 48 s**. My own samples read RSS only, up to 36,750,512 KB. **kent measured the PHYSICAL FOOTPRINT** (the bus @129,829,147, by `footprint`): 63 GB at 08:34:21, 66 GB at 08:35:53, **69 GB at 08:37:34 on the 64 GB box**, 54 GB of it compressed. Swap was 14,093 of 14,336 MiB, and RSS read 17.9 GB at the same moment. **The `-M 43000` cap did not bound it.** vm_stat read 7,973 free pages. **Stopped by its owner** by pid at about 08:38: EXIT=143, 607,647 ms wall. Free pages then read 3,087,405 |
+
+**Read:**
+- The kernel's cost is in SIZING the body's instruction pieces, not in lowering the program (bf-846 against bf-845/847).
+- Deciding the whole's structural size by evaluation took more than 24 GB (the audit cap's abort), more than 9.8 min, and a
+  footprint past the box's 64 GB, still rising. **That route is WITHDRAWN.** No further probe of this shape runs here: it put
+  the box into swap, and an audit's `-M` is no bound on it.
+- **A slip, mine:** I sized and watched bf-847 by RSS, which the box's compressor halves. The fleet's rule is to read the
+  physical footprint beside RSS for any large job (the fleet's rules for heavy jobs). kent read it.
+- What does hold:
+  - S1, generic and proved;
+  - S2's control, the tree route equal to the flat count on adler and 3.2× faster in the kernel;
+  - three of the whole's facts: main's buffer need, main's size, and the body's buffer need. With `bufN ≥ 59`, these discharge `hNm` and `hNt`.
+  - `hstub` reads no program size (unchanged).
+- **Open: `hbytes` and `hcanon`, both from one bound on the body's 22,998,833 bytes.**
+
+**The fallback, re-priced (method S′, not taken yet):** a structural UPPER bound that builds no instruction list.
+- Generic: one lemma per emitted piece (`bytes C l ≤ 15 · l.length` under ilen15; the length of an operand's fetch code, and
+  of the mop and dispatch preludes, as arithmetic in the operand's width).
+- Then `gszB`, mirroring `gsz` with each piece's bytes replaced by its bound, and `gsz C c ≤ gszB C c` by induction over the
+  word program's eight forms.
+- The whole then decides `gszB … < 2 ^ 40`. That evaluation has needW's shape (bf-846: about 10 s), because it allocates no
+  lists.
+- The price turns on the operand-fetch code's definition, which is unread here. Estimate 3–6 logs for the generic half and 1–2
+  for the whole, so 4–8 in all.
+- The alternative, a per-block split of the body's `gsz` into separate declarations, still evaluates every list. It only
+  spreads the memory across declarations, and it needs its own generic lemma over the dispatcher. It is second choice.
