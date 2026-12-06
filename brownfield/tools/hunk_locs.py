@@ -51,6 +51,11 @@ PAIRS = [
       [('object-SUDO/unescape_packed.c', 'object-SUDO/unescape_packed.O0.ll')]),
      ('object-SUDO/sudoers.c.SUDO_1_9_5p2.upstream',
       [('object-SUDO/unescape_packed_fixed.c', 'object-SUDO/unescape_packed_fixed.O0.ll')])),
+    ('sudo CVE-2021-3156, the AGENT-WRITTEN fix B1 (row 766; DESIGN-SUDO-AGENT-FIX)', 'packets/sudo-CVE-2021-3156-agentB1.diff',
+     ('object-SUDO/sudoers.c.SUDO_1_9_5p1.upstream',
+      [('object-SUDO/unescape_packed.c', 'object-SUDO/unescape_packed.O0.ll')]),
+     ('object-SUDO/sudoers.c.SUDO_1_9_5p1.agentB1',
+      [('object-SUDO/unescape_packed_b1.c', 'object-SUDO/unescape_packed_b1.O0.ll')])),
 ]
 
 

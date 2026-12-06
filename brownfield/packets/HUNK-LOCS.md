@@ -270,3 +270,22 @@ Extractions: old side object-SUDO/unescape_packed.c; new side object-SUDO/unesca
 | · | 977 | 990 | `}` | unescape_packed.c:41<br>unescape_packed_fixed.c:49 | 10 while.end<br>15 if.end34 |
 | · | 978 | 991 | `*--to = '\0';` | unescape_packed.c:42<br>unescape_packed_fixed.c:50 | 12 for.end<br>17 for.end |
 
+## sudo CVE-2021-3156, the AGENT-WRITTEN fix B1 (row 766; DESIGN-SUDO-AGENT-FIX) (packets/sudo-CVE-2021-3156-agentB1.diff; 1 hunk)
+
+Extractions: old side object-SUDO/unescape_packed.c; new side object-SUDO/unescape_packed_b1.c.
+
+### hunk 1 of 1: `@@ -969,7 +969,7 @@`
+
+**Changed lines: 2 (1 removed, 1 added); mapped 2, UNMAPPED 0.** T blocks reached by the changed lines: new `unescape_packed_b1.c (unescape_packed)` blocks 4 while.body, 5 land.lhs.true, 6 land.lhs.true7, 7 lor.lhs.false, 8 land.lhs.true16; old `unescape_packed.c (unescape_packed)` blocks 4 while.body, 5 land.lhs.true, 6 lor.lhs.false, 7 land.lhs.true11.
+
+| | old | new | upstream text | extraction:line | T blocks (tag label) |
+|---|---|---|---|---|---|
+| · | 969 | 969 | `*/` | — | — |
+| · | 970 | 970 | `for (to = user_args, av = NewArgv + 1; (from = *av); av++) {` | — | — |
+| · | 971 | 971 | `while (*from) {` | unescape_packed.c:35<br>unescape_packed_b1.c:35 | 2 for.body, 3 while.cond, 9 if.end<br>2 for.body, 3 while.cond, 10 if.end |
+| - | 972 |  | `if (from[0] == '\\' && !isspace((unsigned char)from[1]))` | unescape_packed.c:36 | 4 while.body, 5 land.lhs.true, 6 lor.lhs.false, 7 land.lhs.true11 |
+| + |  | 972 | `if (from[0] == '\\' && from[1] != '\0' && !isspace((unsigned char)from[1]))` | unescape_packed_b1.c:36 | 4 while.body, 5 land.lhs.true, 6 land.lhs.true7, 7 lor.lhs.false, 8 land.lhs.true16 |
+| · | 973 | 973 | `from++;` | unescape_packed.c:37<br>unescape_packed_b1.c:37 | 8 if.then<br>9 if.then |
+| · | 974 | 974 | `*to++ = *from++;` | unescape_packed.c:38<br>unescape_packed_b1.c:38 | 9 if.end<br>10 if.end |
+| · | 975 | 975 | `}` | unescape_packed.c:39<br>unescape_packed_b1.c:39 | (no located instruction)<br>(no located instruction) |
+
