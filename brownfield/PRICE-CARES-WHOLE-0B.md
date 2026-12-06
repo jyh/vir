@@ -73,3 +73,22 @@ difference between the writer as cut and the whole function, none in the loop bo
 **For S2:** the frame passes through every mapped loop block, so the port's slot map is exactly the one measured here. The four
 DIFF blocks are written by hand, as S3's straight-line blocks are. S2 stays at 2–6 logs, now with evidence for its low end. The
 second risk stands (tactic text naming tuple positions), since this compares terms, not proofs.
+
+## ADDENDUM 2 (the same head): S1's design facts, measured, for the head that writes it
+- **The template to follow:** GreenCaresFixedCvJ (the hardened cap-var writer) lines 1–60, which is GreenCaresSafe's skeleton
+  re-targeted. Its pieces: `Dl`/`Fat`; the chain theorem and its block count by `rfl`; the default by `rfl`; `Fat_subst`; the
+  state; the triple `T…`; `go…`/`goR…`/`j…`; the return lemma, stepped by `vrunVJ`.
+- **Chain and default.** The whole has 55 tested blocks and a default (56 labels, `--no-default`), so its chain is
+  `splitN 110` (the writer's 32 is `splitN 64`). The default, spliced by `tools/splice_default.py
+  Brownfield/TL_cares_whole_mcvj.lean tl_cares_whole_mcvj_body 54`, is `(.ret (.fst (.snd (.snd (.snd (.snd (.snd (.snd (.var
+  0)))))))))`: `ret retval`, slot 6 in T's layout. That is the writer's `dRetC` shape, five slots deeper.
+- **The state** has 24 slots after the tag (T's layout, cares_whole_s2a.py's MAP line). Generate it from `info['layout']` by
+  each slot's LLVM type (i32 `bits 32`, i64 `bits 64`, a pointer's offset Int, a cap, i1 Bool), as `sC` was written for the
+  writer's 9. Never type it.
+- **FOUR regions** (name, the heap `call`, the cells `bufp` and `buflenp`), where every brownfield chain so far has at most
+  two. A `git grep` over Brownfield/ for three `RegionAt … ∗` in one pre-condition finds none.
+  - VIRL2's `∗` is `infixr:35` (l2/VIRL2/Logic.lean:47), so `A ∗ B ∗ C ∗ D` is `A ∗ (B ∗ (C ∗ D))`.
+  - `post_ex` (GreenStrlcpy2) turns ONE trailing region existential. For three, the return lemma needs a `post_ex3`, from
+    `sep_mono` and `sep_assoc` (l2/VIRL2/OwnAll.lean:14–26). That is the one new lemma S1 owes.
+- **The heap's size in the pre-condition** is the C's: strlen + 2 + 12 + 4, + 11 when max_udp_size ≠ 0 (route H's contract,
+  cares_whole_interp.py's `size`). It is stated over the name's zero at z, as the writer states its room `z + 2`.
