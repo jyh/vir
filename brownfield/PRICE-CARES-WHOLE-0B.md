@@ -103,3 +103,26 @@ second risk stands (tactic text naming tuple positions), since this compares ter
 - **For S2:** regions in the order name, call, bufp, buflenp. A heap byte fact in the form
   `0 ≤ gC (call + (s_q + k)) ∧ gC (call + (s_q + k)) ≤ 255` closes a poison join under `vrunVW` (w11).
 - **The price.** S1 took 3 logs against its 1–3. 0b stands at 8–25.
+
+## ADDENDUM 4 (186th head): S2 DONE in 6 logs (the top of its 2–6); what S3 inherits
+- **S2-1 and S2-2.** RESULTS-CARES-WHOLE-S2-1 and RESULTS-CARES-WHOLE-S2-2 report the whole's label loop as proved, b19–b45.
+  The four theorems are `o19W`, `v31W`, `c23W` and `c34W`. They are ported from the hardened writer by tools/mk_cares_whole_s2.py
+  with its tactic text, under counted edits:
+  - the abstract post `v0 oC oB oL`;
+  - the continuations Hfail (b55, retval 8) and Hok (b46);
+  - K = 12 for the header;
+  - one premise the writer derived and the whole must state, `0 ≤ m`.
+- **What the census said.** It split S2 before any build: the inner loops ported by renames, the outer loop by restatement. Its
+  "tuple positions in tactic text" risk measured 0.
+- **What the logs found.** Two of S2's six logs were defects the predictions had not foreseen: a name capture (bf-703) and the
+  `0 ≤ m` premise (bf-706). Each was fixed in the generator, never by hand.
+- **S3, re-scoped.** The blocks no proof covers yet:
+  - b0 (the cells := 0);
+  - the strlen loop b1–b3;
+  - b4–b5 (the heap cap and its NULL test);
+  - the header memset loop b6–b9 and its stores b10–b14;
+  - b15–b18 (the "." test and `q += 12`: the writer's v0V analog, now with the header as P's first 12 bytes);
+  - b46 (the root 0 and the question);
+  - the OPT memset loop and record b47–b51;
+  - the 255-byte check b52–b53.
+  w53, w54 and w55 exist from S1. The price stays 4–12 logs. b46 and b51 carry stage 3's flags.
