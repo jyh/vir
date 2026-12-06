@@ -15,7 +15,10 @@ is typed:
   targets are read from T's block and refused unless they are the shape the lemma assumes.
 - the RED file (the control and the four rule mutants): w11/w54 again under `vrunVJ` and under `vrunVW` less ONE rule each, beside
   green copies under `vrunVW` itself.
-usage: python3 -I tools/mk_cares_whole_s1.py OUTDIR   (writes OUTDIR/GreenCaresWholeJ.lean and OUTDIR/GreenCaresWholeJRed.lean;
+bf-700 (the pin's first build): w53 called w55 as `w55 (s_retval := 8#32) ..`, and the ellipsis kept filling explicit binders PAST
+TWV, into Triple's own ∀ (35 arguments for 30), so the argument was the unfolded Triple body: one error, the build's only one. w55
+is now applied to its 30 arguments by name and position (the section's ten, then one per non-cap slot).
+usage: python3 -I tools/mk_cares_whole_s1.py OUTDIR  (writes OUTDIR/GreenCaresWholeJ.lean and OUTDIR/GreenCaresWholeJRed.lean;
        either existing is refused)"""
 import importlib.util
 import os
@@ -316,7 +319,7 @@ theorem w55 {nc_bind} :
 theorem w53 {nc_bind} :
     {TW} (.const (.bits .w32 8#32)) hC hB hL 53 {twv_args()} hC hB hL := by
   unfold TWV; refine goWj 53 rfl rfl rfl ?_; vrunVJ FatWj_subst
-  exact jWj (w55 (s_retval := 8#32) ..) rfl rfl
+  exact jWj (w55 {reg_b} Ln Lc fn hC hB hL {twv_args({s: ('8#32' if s == 'retval' else '_') for s, _, _, _ in nc})}) rfl rfl
 ''' + smoke('w54', 'vrunVW') + smoke('w11', 'vrunVW') + '''
 end
 

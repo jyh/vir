@@ -73,7 +73,7 @@ theorem w55 (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16) (s_
 theorem w53 (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16) (s_rd : BitVec 32) (s_max_udp_size : BitVec 32) (s_retval : BitVec 32) (s_dnsclass_addr : BitVec 32) (s_type_addr : BitVec 32) (s_id_addr : BitVec 16) (s_rd_addr : BitVec 32) (s_max_udp_size_addr : BitVec 32) (s_len : BitVec 64) (s_buflen : BitVec 64) (s_w6 : BitVec 64) (s_w6137 : BitVec 64) (s_q : Int) (s_name_addr : Int) (s_p : Int) (s_48 : Bool) (s_65 : Bool) :
     TWV name call bufp buflenp Ln Lc fn (.const (.bits .w32 8#32)) hC hB hL 53 s_dnsclass s_type s_id s_rd s_max_udp_size s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr s_len s_buflen s_w6 s_w6137 s_q s_name_addr s_p s_48 s_65 hC hB hL := by
   unfold TWV; refine goWj 53 rfl rfl rfl ?_; vrunVJ FatWj_subst
-  exact jWj (w55 (s_retval := 8#32) ..) rfl rfl
+  exact jWj (w55 name call bufp buflenp Ln Lc fn hC hB hL _ _ _ _ _ 8#32 _ _ _ _ _ _ _ _ _ _ _ _ _ _) rfl rfl
 
 /-- Block 54 (`if.end167`): *buflenp := buflen (region 4), *bufp := 1 (region 3), retval := 0, then block 55; in CPS. -/
 theorem w54 (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16) (s_rd : BitVec 32) (s_max_udp_size : BitVec 32) (s_retval : BitVec 32) (s_dnsclass_addr : BitVec 32) (s_type_addr : BitVec 32) (s_id_addr : BitVec 16) (s_rd_addr : BitVec 32) (s_max_udp_size_addr : BitVec 32) (s_len : BitVec 64) (s_buflen : BitVec 64) (s_w6 : BitVec 64) (s_w6137 : BitVec 64) (s_q : Int) (s_name_addr : Int) (s_p : Int) (s_48 : Bool) (s_65 : Bool) (gC gB gL : Int → Int)
