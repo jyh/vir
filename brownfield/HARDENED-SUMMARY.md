@@ -73,3 +73,27 @@ GROUNDED / 0 UNGROUNDED / 0 OPEN (CJ-3); the plain list 32 GROUNDED / 0 (row 744
 
 **Note (2026-12-05, after row 754):** the hardened list's 16 above is its figure at be8624d; row 754 added the three `_of_gen` twins
 (X86GenCSj, X86WitGenj): 19 GROUNDED / 0 at 1f7cb94 (RESULTS-HARDENED-GJ-1).
+
+## ADDENDUM 1 (2026-12-05, 181st head; STATUS-vir row 758): rows 754–757, for the same Monday read
+Every figure below is quoted from the file named beside it. All four rows close the gaps FIX-PACKET-AUDIT ranked (gap 1: row
+755; gap 2: row 756; gaps 3–4: row 757) or the gap HARDENED-CENSUS found (row 754). Each proof was GENERATED from its plain
+twin by a tool that checks the derivation; the tools are the first thing to read.
+
+| row | what | the record | builds | the red |
+|---|---|---|---|---|
+| 754 | the hardened `_of_gen` twins: `crc32_x86j_of_gen`, `strlcpy_x86j_of_gen`, `unesc_x86j_of_gen` "state their hardened x86 theorems byte for byte and are each ONE application of G and ONE rewrite" | RESULTS-HARDENED-GJ-1, 5 of 5 HOLD; list "19 GROUNDED, 0 UNGROUNDED" | 2 (bf-650, bf-651) | "ONE error, at :50:39" |
+| 755 | the hardened fault witnesses `p1_refuted_j`, `p1_refuted_V1j`, `p1_refuted_V2j`: both bugs stick "at the plain refutations' own probes, a few steps later (667 against 622; 209 and 297 against 182 and 252)" | RESULTS-HARDENED-RJ-1, 5 of 5 HOLD | 3 (bf-652 … bf-654) | "ONE error, at :28:2" |
+| 756 | hardened L2 item 5: `cares_item5_j`, `cares_versions_j`, `unesc_item5_j`, each "its plain twin plus `hbyte`" | RESULTS-HARDENED-IJ-1, 4 of 4 HOLD | 2 (bf-655, bf-656) | "ONE error, at :50:3" |
+| 757 | the hunk map: packets/HUNK-LOCS.md, every hunk line to T's blocks through the extraction files and the .ll debug locations | tools/hunk_locs.py `--selftest` "8/8"; FIX-PACKET-AUDIT ADDENDUM 3 | none (no Lean) | six red arms in the selftest |
+
+**Read first (generators before outputs):** tools/mk_x86_of_gen_j.py (754: the token map ALIGNED from the plain/hardened files,
+`hbyte` at the hardened calls' bracket-aware argument count); tools/mk_refute_j.py (755: the plain refutations over the hardened
+`_mcj` terms, T's flags derived by reprint); tools/mk_item5_j.py (756: the term map aligned from the seven plain/hardened value
+statements, each hardened shape checked = plain + a LAST `hbyte`, and a reverse map); tools/hunk_locs.py (757: the diff
+regenerated from the upstream blobs, the `!DIFile` MD5 check, T's own parser).
+
+**Failed predictions in this range: none** (14 of 14 HOLD across GJ-1, RJ-1, IJ-1). What went wrong before a pin, each in its
+file: GJ-1, "the first cut counted only bare tokens and refused strlcpy's `(by omega)`/`⟨…⟩` calls"; IJ-1, the pre-pin
+open_census found ONE collision (a named open copied from the plain file, unused in the twin), cut before the pin.
+**A record error this range found:** packets/PACKETS.md (row 757's first half) said the c-ares diff has "one hunk"; the hunk map
+found FOUR (corrected and marked there; FIX-PACKET-AUDIT ADDENDUM 3). Nothing in this range is pushed (row 523's hold).
