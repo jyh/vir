@@ -7,7 +7,11 @@ Reads T's generated term (line 14 of the TL file: the body), finds the block (th
     (step s < N is binding s; index N is the block's state, N+1 the dispatcher's fix atom);
   - TEXT: the suffix with every free index renumbered to its position in LIVE (bound indices untouched).
 The renumbered text is NOT T's bytes; it is checked where it is used (the bridge `exact` must close).
-Refuses (rc 2) on a binder form it does not handle inside the suffix (.lam, .fix, .case, .ite)."""
+Refuses (rc 2) on a binder form it does not handle inside the suffix (.lam, .fix, .case, .ite).
+Row 748 (DESIGN-ADLER-HARDENED ADDENDUM 2): ONE `.ite` is accepted, T's `--poison-join` statement: the bound term of a `.letE`
+whose test is exactly POISON (`0 ≤ v ∧ v ≤ 255` on the just-loaded value). An `.ite` binds nothing, so the statement is one spine
+binding; its arms' own letE/letOp binders are walked at their depth. Any other `.ite` (a block's branch) is still refused; the
+plain outputs are unchanged (the six cuts SrcAv uses, byte-compared before and after)."""
 import sys
 
 # the body is the line after `def <name>_body : Code :=` (row 588: adler's TL file has a shorter header than crc32's, whose body
@@ -83,15 +87,25 @@ for s in range(n_bind):
         sys.exit("split_block_cv: REFUSED, binding %d is %s, not a letOp/letE" % (s, head))
 
 free = set()
+POISON = "(.prim .and [(.prim .le [(.const (.int 0)), (.var 0)]), (.prim .le [(.var 0), (.const (.int 255))])])"
 
 
-def collect(n, d):
-    """Free outer indices of n at internal binder depth d."""
+def is_poison(n):
+    """T's --poison-join statement's bound term: `.ite POISON (.ret …) (…)`."""
+    return (not isinstance(n, str) and n[0] == "(" and len(n[1]) == 4 and n[1][0] == ".ite" and show(n[1][1]) == POISON)
+
+
+def collect(n, d, poison_ok=False):
+    """Free outer indices of n at internal binder depth d (poison_ok: n is a letE's bound term)."""
     if isinstance(n, str):
         return
     kind, items = n
     if kind == "(" and items:
         h = items[0]
+        if h == ".ite" and poison_ok and is_poison(n):
+            for x in items[1:]:
+                collect(x, d)
+            return
         if h in (".lam", ".fix", ".case", ".ite"):
             sys.exit("split_block_cv: REFUSED, %s inside the suffix" % h)
         if h == ".var":
@@ -105,7 +119,7 @@ def collect(n, d):
             collect(items[3], d + 1)
             return
         if h == ".letE":
-            collect(items[1], d)
+            collect(items[1], d, poison_ok=True)
             collect(items[2], d + 1)
             return
     for x in items:

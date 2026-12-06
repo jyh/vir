@@ -90,3 +90,17 @@ the repeated loads badly (one 573-token replace each), so the exact check there 
   Const.ofL1] <;> vomega)))` with `vrunJ` over it (exactly `vstepVJ`'s second alternative), and `macro "vstepRSAJ"` = `first |
   refine srcR_mopA rfl rfl (inRL_of_noPrim rfl) (fun _ => ?_) | vstepRSNJ` with `vrunRSAJ` over it (`vstepRSA` with `vstepRSN`'s
   hardened twin as its fallback).
+
+## ADDENDUM 3 — tools/split_block_cv.py learns the poison statement; the hardened cuts derived (2026-12-05 17:47 PST)
+- **The change** (this commit): ONE `.ite` is accepted, the bound term of a `.letE` whose test is exactly T's poison test
+  (`0 ≤ v ∧ v ≤ 255`); it binds nothing, so the statement is one spine binding, its arms walked at their depth. Every other `.ite`
+  is still refused.
+- **Its checks** (scratch split_ctl.sh, before and after): the six plain cuts SrcAv uses (18 at 24 / 48 / 72, 24 at 25 / 49 / 73)
+  print **byte-identical** output after the change (`cmp`); a real branch still REFUSES after it (the plain block 1 from binding
+  0, and the hardened block 1, whose suffix holds a poison statement AND the block's branch); before the change the hardened
+  block refused at 18 72 and 18 84 (ADDENDUM 2): the backward red.
+- **The hardened cuts, derived** (scratch round_starts.py, the tool's own parser: the spine index of each round's cap binding
+  before its byte load): plain block 18 has 96 spine bindings with rounds 4 / 8 / 12 starting at 24 / 48 / 72 and block 24 has 97
+  with 25 / 49 / 73, which are SrcAv's cuts (the control); the hardened blocks have 112 and 113, a round is seven bindings, and the
+  same rounds start at **28 / 56 / 84** (block 18) and **29 / 57 / 85** (block 24). At those cuts the extended tool prints (rc 0)
+  LIVE lists of the plain's shape (the two newest bindings, block 24's `binding0`, the state, the fix atom).
