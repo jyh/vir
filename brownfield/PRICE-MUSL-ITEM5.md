@@ -90,3 +90,11 @@ sentence saying the statement holds without it.
 - MsgLen (end ≤ 65,535) stays in v1.1.1's precondition so both versions share one precondition (sudo's form), although v1.1.1
   has no counter. B1 is assumed for both.
 - The estimates are ranges by analogy with the measured arcs above, not measurements of these proofs.
+
+## ADDENDUM 1 (the same head, after reading the three probe rules; lowers H1's risk, changes no figure)
+Each rule's halting half needs the run to TAKE its step, and the rule's own `Triple` premise supplies that: `Faults c` is
+`¬ c.1.IsTerminal ∧ ∀ c', ¬ Step₂ c c'` (l2/VIRL2/Step2.lean:26), and `Triple`'s first clause at `c` = the start (`Steps₂.refl`)
+says the start does not fault. So at a non-terminal start a step EXISTS, and the inversion each plain rule already uses
+(`step₂_letE_inv`, `hdet`, the load/store rules' own) says where it lands; `Steps₂.step` then prefixes the successor's halting.
+No forward-step constructor is needed. H1's probe should test exactly this on `letE_rule`, `pure_step_rule` and `ld1` (which
+is `pre_conseq` over `ldR`, Stepper.lean:110–114, so its twin needs `pre_conseq`'s and `ldR`'s).
