@@ -1,0 +1,21 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/DnSpec1MutV1Room.lean file_sha256=e586b8490cfdfff7 imports=Brownfield.DnSpec extimports=- prints=0 src=dc485c8bb2898989 srcfiles=924 start=1796641423692
+saltqueue: ticket P1 seat=root pid=26027
+saltbuild: audit: building the imports first: Brownfield.DnSpec
+Build completed successfully (4 jobs).
+attempts/DnSpec1MutV1Room.lean:90:51: error: Tactic `decide` proved that the proposition
+  ¬dnDom1 msgD1 endD1 srcD1 spaceD1
+is false
+attempts/DnSpec1MutV1Room.lean:109:68: error: Tactic `decide` proved that the proposition
+  ¬dnDom1 [3, 97, 98, 99, 3, 100, 101, 102, 0] 9 0 4
+is false
+attempts/DnSpec1MutV1Room.lean:448:72: error: Tactic `decide` proved that the proposition
+  ¬dnDom1 [128, 3, 2, 1, 98, 2, 128, 97, 97, 128] 10 1 6
+is false
+attempts/DnSpec1MutV1Room.lean:1563:70: error: Tactic `decide` proved that the proposition
+  ¬dnDom1 [192, 3, 1, 1, 192, 1, 64, 98, 1, 64] 10 3 2
+is false
+attempts/DnSpec1MutV1Room.lean:2989:57: error: Tactic `decide` proved that the proposition
+  ¬dnDom1 [2, 1, 64, 2, 0, 192, 97] 7 0 3
+is false
+saltbuild EXIT=1
+logged-build: end=1796641441886

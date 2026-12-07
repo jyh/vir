@@ -1,0 +1,6 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.DnSpec1 src=dc485c8bb2898989 srcfiles=924 start=1796641389000
+saltqueue: ticket P1 seat=root pid=16193
+✔ [5/5] Built Brownfield.DnSpec1 (28s)
+Build completed successfully (5 jobs).
+saltbuild EXIT=0
+logged-build: end=1796641421544
