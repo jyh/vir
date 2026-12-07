@@ -86,3 +86,11 @@ block, one declaration per stepped block, and does not split b11.
 - The stepper deciding a signed guard in the probe (then SP2 is FALSE and the read-back lemma there is not needed).
 - A block needing a split into two declarations (b11 is the candidate): SP5 FALSE.
 - The walk needing a hypothesis beyond the listed invariant (e.g. a parity fact on i, or a bound on cap): SP6 FALSE.
+
+## ADDENDUM (the red sites, pinned after the green build bf-958 and BEFORE the red build bf-959)
+`python3 -I tools/mk_dn_s3_red.py` wrote `attempts/GreenDnJ3Red.lean` (165 lines) from GreenDnJ3 as it stands green at bf-958,
+and a second run into an empty scratch directory is byte-identical (`cmp` 0). It prints
+`RED-LINES: d29_noRange:24 d17_noByte:40 walk7_noRoom:131`. **SP7 as pinned here:** the red build bf-959
+(`PRIO=P1 ./logged-build.sh bf-959 attempts/GreenDnJ3Red.lean`, the audit arm) gives exactly 3 errors in both orders, one at
+each of lines 24, 40 and 131, each an `omega` failure (the cleared fact is the only one that bounds its goal: i + 2 < 2^31;
+the byte's ≤ 255; D ≤ Ld), and no abort.

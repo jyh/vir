@@ -15,11 +15,17 @@ open VIRC VIRL1 VIRL2
 
 /-! ## The spec's message and cells -/
 
+/-- `msgOf`'s range is coerced `List Nat → List Int` through the List monad (`flatMap` of singletons): as one plain map. -/
+theorem msgOf_eq (base : Int) (fb : Int → Int) (en : Int) :
+    msgOf base fb en = (List.range en.toNat).map (fun k : Nat => fb (base + (k : Int))) := by
+  show List.map (fun k : Int => fb (base + k)) ((List.range en.toNat).flatMap (fun (a : Nat) => [(a : Int)])) = _
+  rw [← List.map_eq_flatMap, List.map_map]
+  all_goals rfl
+
 /-- The spec's message cell q (0 ≤ q < en) is base's cell q. -/
 theorem msgOf_getD (base : Int) (fb : Int → Int) (en q : Int) (h0 : 0 ≤ q) (h1 : q < en) :
     (msgOf base fb en).getD q.toNat 0 = fb (base + q) := by
-  unfold msgOf
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range (by omega)]
+  rw [msgOf_eq, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range (by omega)]
   simp [Int.toNat_of_nonneg h0]
 
 theorem dnCells_length (base : Int) (fb : Int → Int) : ∀ (k : Nat) (p : Int), (dnCells base p fb k).length = k
@@ -49,7 +55,6 @@ def jOf (x y : Int) : Int := (((x.toNat &&& 0x3F) <<< 8 ||| y.toNat : Nat) : Int
 
 theorem ptrN (a y : Nat) (hy : y < 256) : a <<< 8 ||| y = a * 256 + y := by
   rw [← Nat.shiftLeft_add_eq_or_of_lt (show y < 2 ^ 8 by simp only [Nat.reducePow]; omega), Nat.shiftLeft_eq]
-  all_goals simp only [Nat.reducePow]
 
 theorem ptrM (a y : Nat) (hy : y < 256) : a * 256 ||| y = a * 256 + y := by
   have h := ptrN a y hy
@@ -130,17 +135,17 @@ theorem ptrJ {x y : Int} (hx0 : 0 ≤ x) (hx1 : x ≤ 255) (hy0 : 0 ≤ y) (hy1 
   rw [BitVec.toNat_or, h2, h3, ptrM (x.toNat &&& 63) y.toNat (by omega), BitVec.toNat_ofInt]
   unfold jOf
   rw [hN]
-  simp only [Nat.reducePow, Nat.cast_ofNat]
+  simp only [Nat.reducePow]
   omega
 
 /-- b12, b25: `trunc 64→32` of an `ofInt 64` is the `ofInt 32`. -/
 theorem trunc64 (v : Int) : BitVec.setWidth 32 (BitVec.ofInt 64 v) = BitVec.ofInt 32 v := by
   apply BitVec.eq_of_toNat_eq
-  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofInt, Nat.reducePow, Nat.cast_ofNat]
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_ofInt, Nat.reducePow]
   omega
 
 theorem toNat32 {a : Int} (h0 : 0 ≤ a) (h1 : a < 4294967296) : (BitVec.ofInt 32 a).toNat = a.toNat := by
-  simp only [BitVec.toNat_ofInt, Nat.reducePow, Nat.cast_ofNat]
+  simp only [BitVec.toNat_ofInt, Nat.reducePow]
   omega
 
 theorem zx8 {c : Int} (h1 : 0 ≤ c) (h2 : c ≤ 255) : (BitVec.ofInt 8 c).setWidth 32 = BitVec.ofInt 32 c := by
@@ -163,6 +168,9 @@ theorem addNsw2 {a : Int} (h1 : 0 ≤ a) (h2 : a + 2 < 2147483648) :
   rw [show BitVec.ofNat Width.w32.n 2 = BitVec.ofInt 32 2 by decide]
   exact addNsw32 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
+/-- T's −1 constant, as `ofInt`. -/
+theorem m1_eq : (BitVec.ofNat Width.w32.n 4294967295 : BitVec 32) = BitVec.ofInt 32 (-1) := by decide
+
 /-! ## The blocks, in CPS (one declaration each); the slots end, src and dend are the walk's fixed `en`, `src`, `cap` -/
 
 section
@@ -181,28 +189,28 @@ theorem d10 {R L I J : BitVec 32} {p d : Int} {out : List Int} {g : Int → Int}
     (ho : o = (-1, out)) (hg : g = dnPut dest out gd) :
     TDn base dest Lb Ld fb gd o 10 s_space R s_space_addr L I J en src p cap d s_cond s_end s_src g := by
   unfold TDn; refine goDn 10 rfl rfl rfl ?_; vrunVJ FatDn_subst
-  exact jDn (dM1 (by decide) ho hg) rfl rfl
+  exact jDn (dM1 m1_eq ho hg) rfl rfl
 
 /-- Block 14 (`if.then31`, j ≥ end): retval := −1. -/
 theorem d14 {R L I J : BitVec 32} {p d : Int} {out : List Int} {g : Int → Int}
     (ho : o = (-1, out)) (hg : g = dnPut dest out gd) :
     TDn base dest Lb Ld fb gd o 14 s_space R s_space_addr L I J en src p cap d s_cond s_end s_src g := by
   unfold TDn; refine goDn 14 rfl rfl rfl ?_; vrunVJ FatDn_subst
-  exact jDn (dM1 (by decide) ho hg) rfl rfl
+  exact jDn (dM1 m1_eq ho hg) rfl rfl
 
 /-- Block 19 (`if.then51`, no room for the label): retval := −1. -/
 theorem d19 {R L I J : BitVec 32} {p d : Int} {out : List Int} {g : Int → Int}
     (ho : o = (-1, out)) (hg : g = dnPut dest out gd) :
     TDn base dest Lb Ld fb gd o 19 s_space R s_space_addr L I J en src p cap d s_cond s_end s_src g := by
   unfold TDn; refine goDn 19 rfl rfl rfl ?_; vrunVJ FatDn_subst
-  exact jDn (dM1 (by decide) ho hg) rfl rfl
+  exact jDn (dM1 m1_eq ho hg) rfl rfl
 
 /-- Block 30 (`for.end`, the counter's exit): retval := −1. -/
 theorem d30 {R L I J : BitVec 32} {p d : Int} {out : List Int} {g : Int → Int}
     (ho : o = (-1, out)) (hg : g = dnPut dest out gd) :
     TDn base dest Lb Ld fb gd o 30 s_space R s_space_addr L I J en src p cap d s_cond s_end s_src g := by
   unfold TDn; refine goDn 30 rfl rfl rfl ?_; vrunVJ FatDn_subst
-  exact jDn (dM1 (by decide) ho hg) rfl rfl
+  exact jDn (dM1 m1_eq ho hg) rfl rfl
 
 /-- Block 20 (`if.end52`): on to S2's block 21. -/
 theorem d20 {R L I J : BitVec 32} {p d : Int} {g : Int → Int}
@@ -342,7 +350,7 @@ theorem d16 {R L I J : BitVec 32} {p d : Int} {g : Int → Int} (hp0 : 0 ≤ p) 
 
 /-- Block 17 (`if.then36`, `j = *p + 1; j >= end − p`): the checked add by hand; block 19, else block 18, j := b + 1. -/
 theorem d17 {R L I J : BitVec 32} {p d : Int} {g : Int → Int} (hp0 : 0 ≤ p) (hpL : p < (Lb : Int)) (he0 : 0 ≤ en)
-    (he1 : en < 2147483648) (hb : 0 ≤ fb (base + p) ∧ fb (base + p) ≤ 255)
+    (he1 : en < 2147483648) (hpe : p ≤ en) (hb : 0 ≤ fb (base + p) ∧ fb (base + p) ≤ 255)
     (H19 : en - p ≤ fb (base + p) + 1 → TDn base dest Lb Ld fb gd o 19 s_space R s_space_addr L I
       (BitVec.ofInt 32 (fb (base + p) + 1)) en src p cap d s_cond s_end s_src g)
     (H18 : ¬ en - p ≤ fb (base + p) + 1 → TDn base dest Lb Ld fb gd o 18 s_space R s_space_addr L I
@@ -467,7 +475,7 @@ theorem walk7 (hbyte : Bytes base Lb fb) (hLb : en ≤ (Lb : Int)) (hmsg : en �
       refine d16 hp0 (by omega) hb (fun hnz => ?_) (fun hz => ?_)
       · -- a label of k = *p bytes
         rw [if_pos (show (fb (base + p)).toNat ≠ 0 by omega)] at hw
-        refine d17 hp0 (by omega) (by omega) (by omega) hb (fun hr => ?_) (fun hr => ?_)
+        refine d17 hp0 (by omega) (by omega) (by omega) (by omega) hb (fun hr => ?_) (fun hr => ?_)
         · rw [if_pos (show ((fb (base + p)).toNat : Int) + 1 ≥ en - p ∨
               ((fb (base + p)).toNat : Int) + 1 > cap - (out.length : Int) from Or.inl (by omega))] at hw
           exact d19 hw.symm hg
