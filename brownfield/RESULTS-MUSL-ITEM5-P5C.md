@@ -50,3 +50,6 @@ fuel; the END hypothesis is the measure.
   in the room). P5e then shows each clause necessary.
 - Witnesses at D2 and D4 only; the controls R1, R2 decide one store and one fuel each.
 - L2 only.
+
+**ADDENDUM (2026-12-07, the 228th head):** P5d met the claim's hypotheses with `dnSpec1_dom` (at r := `dnSpec …`) and
+`fits1_room_mono`; P5b's `dnSpec1_dom_unique`, named at line 49, was not needed (RESULTS-MUSL-ITEM5-P5D, its FINDING).

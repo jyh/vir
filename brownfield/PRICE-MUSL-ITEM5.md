@@ -98,3 +98,7 @@ says the start does not fault. So at a non-terminal start a step EXISTS, and the
 (`step₂_letE_inv`, `hdet`, the load/store rules' own) says where it lands; `Steps₂.step` then prefixes the successor's halting.
 No forward-step constructor is needed. H1's probe should test exactly this on `letE_rule`, `pure_step_rule` and `ld1` (which
 is `pre_conseq` over `ldR`, Stepper.lean:110–114, so its twin needs `pre_conseq`'s and `ldR`'s).
+
+## ADDENDUM 2 (2026-12-07, the 228th head; changes no figure)
+Row P5d was built without "rewriting": P5c's claim at r := `dnSpec …` meets P5b's `dnSpec1_dom` directly, and the room lift is
+`fits1_room_mono` (44 proof-bearing lines, 1 build green at its first run; RESULTS-MUSL-ITEM5-P5D).

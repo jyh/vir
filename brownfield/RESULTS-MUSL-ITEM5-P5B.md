@@ -62,3 +62,7 @@ LIMITS:
 P5c: v1.1.1's value, total, on its own hypotheses (it ends within some n, and it copies nothing past space), over T's hardened
 v1.1.1 term. Priced in PRICE-MUSL-ITEM5 (a). Then P5d, `dn_item5`: P5c + `dnSpec1_dom_unique` + `dn_total`, by rewriting.
 Then P5e, each clause necessary.
+
+**ADDENDUM (2026-12-07, the 228th head): P5d did not use `dnSpec1_dom_unique` or any rewrite.** P5c's claim takes the fuel and
+the result as arguments, so `dnSpec1_dom` meets it directly (RESULTS-MUSL-ITEM5-P5D, its FINDING; the sentences above at lines
+20 and 63 are superseded there). `dnSpec1_dom_unique` stays proved.
