@@ -1,0 +1,10 @@
+Γ₀ (index 0 first): ['dest', 'base'] ; parameters: ['end', 'src', 'space'] ; ofInt-wrapped (width, name): [('32', 'space')] ; PLAIN: ['end', 'src']
+DnClaim: binders ['base', 'dest', 'Lb', 'Ld', 'fb', 'gd', 'en', 'src', 'space']; hypotheses ['B1 Lb en src', 'SpaceOK Ld space', 'MsgLen en', 'Bytes base Lb fb'] (named ['hB1', 'hSpaceOK', 'hMsgLen', 'hBytes']); result bits 32
+opened from Brownfield.DNV: ['B1', 'Bytes', 'MsgLen', 'PostDn', 'SpaceOK', 'dnPut', 'msgOf']
+eTyDn: 1 letOp annotation(s); the core cut out of the open entry (state 633 characters) and the closed one (657)
+Brownfield/S2B/TypedDn.lean: 125 lines
+Brownfield/S2B/StaticsDn.lean: 91 lines
+Brownfield/S2B/EnvDn.lean: 32 lines
+Brownfield/S2B/TransferDn.lean: 80 lines
+attempts/DnS12Probe.lean: 74 lines; marks [(62, 'theorem r1_free (en src : Int)'), (64, 'theorem g1_family (en src : In'), (68, 'end Brownfield.S2BS.DnP')]
+attempts/S12DnReds.lean: 49 lines; marks [(18, 'theorem dn_value_typed_oldD (e'), (36, 'exact ⟨hv.symm, σq, hq, hσ, hR'), (40, 'theorem dn_link_capswap (en sr'), (47, 'theorem fx_ok2_norange : Tm.ok'), (49, 'end Brownfield.S2BS.RD')]
