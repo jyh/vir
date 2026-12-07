@@ -84,3 +84,16 @@ pin) and S3d (the top, the typed transfer, hsrc discharged under La, Lc, L1, L2 
 | S3B0-4b | Built ONLY after bf-912 reads `EXIT=0`. bf-913 `attempts/S3b0DispRRed.lean`: `saltbuild EXIT=1`, exactly **2** errors in both orders, "unsolved goals", at **21:134** (R1, the disjunction in context) and **34:134** (R2, none). |
 | S3B0-5b | 5 logs (bf-909..913): OVER the 2–4 estimate by one, the cost of the witness defect. |
 | S3B0-6 | Unchanged. |
+
+## ADDENDUM 2 (2026-12-06 16:1x PST, after bf-911 and bf-912, BEFORE bf-913): the red SITE is the stepper's line
+- bf-911 put THE ARM's two errors at **25:2 and 37:2**, the `vrunRSNJGD` lines, not at the pinned 24:134 and 36:134: the residual
+  is `inRange (o + 6917529027641081856) = true` (no bound in context). The load's `(by hinr …)` ends with that goal UNSOLVED, which
+  is LOGGED and sorried, so the load rule's `refine` commits (the vstep docstring's bf-088 mechanism) and the error sits at the
+  macro's call site. A nested `by` that THROWS (`by assumption`, `by decide`) still fails its `refine`, so the fallback to
+  `srcR_disp` stands. S3B0-2b is scored at the score: count, message and axis as pinned, the site MISSED.
+- bf-912 read EXIT=0 before this addendum (S3B0-3b's figures are scored, not restated here).
+- **S3B0-4c (replaces S3B0-4b's sites; count and message unchanged):** bf-913 `attempts/S3b0DispRRed.lean`: `saltbuild EXIT=1`,
+  exactly **2** errors in both orders, each "unsolved goals" with the residual `inRange (o + 6917529027641081856) = true`, at
+  **22:2** (R1: the read's disjunction IN context, m₂ unbounded) and **35:2** (R2: `by decide` refuses `0 < 0`, the stepper falls
+  back to `srcR_disp`, NO disjunction in context). Sites derived from the red file (the line after each `:= by`); the same
+  derivation gives 25 and 37 for THE ARM, bf-911's measured lines.
