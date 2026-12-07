@@ -3,8 +3,8 @@
   __dn_expand's hardened term at stage 3 FROM ITS TOP. `dn_srcInRange`: the closed instance `DNR.eD (DNJ.e_v2 en src space)`
   is one `ofInt 32 space` and then the dispatcher applied to block 0's state (`DNV.eDn_eq`): the letOp by `srcR_mop`, then one
   jump into S3b's `dn_srcR`. `dn_srcInRange_typed`: carried onto the typed instance by `ST.srcInRange_transfer` and S12's three
-  facts (TransferDn). `dn_compile`: S12's `dn_compile_noovf` with its open premise `hsrc` DISCHARGED under DnClaim's B1,
-  SpaceOK and MsgLen and ONE new premise, base's length ≤ 2^60 (its statement spliced from EnvDn.lean).
+  facts (TransferDn). `dn_compile`: S12's `dn_compile_noovf` (statement spliced from EnvDn.lean) with `hsrc` DISCHARGED under
+  DnClaim's B1 and MsgLen; both length bounds from its own `Placed σ` (row 851; RESULTS-DN-X86-S3D ADDENDUM 1).
   ASSUMED (B1, T's ONE-REGION rule): end and src are offsets into base's region within its length.
 -/
 import Brownfield.S2B.SrcDnL

@@ -3,8 +3,8 @@
   __dn_expand's hardened term at stage 3 FROM ITS TOP. `dn_srcInRange`: the closed instance `DNR.eD (DNJ.e_v2 en src space)`
   is one `ofInt 32 space` and then the dispatcher applied to block 0's state (`DNV.eDn_eq`): the letOp by `srcR_mop`, then one
   jump into S3b's `dn_srcR`. `dn_srcInRange_typed`: carried onto the typed instance by `ST.srcInRange_transfer` and S12's three
-  facts (TransferDn). `dn_compile`: S12's `dn_compile_noovf` with its open premise `hsrc` DISCHARGED under DnClaim's B1,
-  SpaceOK and MsgLen and ONE new premise, base's length ≤ 2^60 (its statement spliced from EnvDn.lean).
+  facts (TransferDn). `dn_compile`: S12's `dn_compile_noovf` (statement spliced from EnvDn.lean) with `hsrc` DISCHARGED under
+  DnClaim's B1 and MsgLen; both length bounds from its own `Placed σ` (row 851; RESULTS-DN-X86-S3D ADDENDUM 1).
   ASSUMED (B1, T's ONE-REGION rule): end and src are offsets into base's region within its length.
 -/
 import Brownfield.S2B.SrcDnL
@@ -46,22 +46,22 @@ end Brownfield.S2BS
 
 namespace Brownfield.S2BE
 open VIRC VIRL1 VIRL2 Brownfield.S2BS Brownfield.LoaderB
-open Brownfield.DNV (B1 MsgLen SpaceOK)
+open Brownfield.DNV (B1 MsgLen)
 
 /-- **dn_compile.** S12's `dn_compile_noovf` with `hsrc` DISCHARGED: musl's S2B instance, compiled by S1∘S2 against the scaled
-  loader's layout and memory, on every well-formed placed store where DnClaim's B1, SpaceOK and MsgLen hold and base's length
-  is ≤ 2^60 (dest's, = space < 2^31, by SpaceOK): every returning ⟶₂ run of the typed instance is matched by a word run that
-  ends `done`, with a `VRel`-related result. -/
+  loader's layout and memory, on every well-formed placed store where DnClaim's B1 and MsgLen hold (both regions' lengths are
+  ≤ 2^60 by `Placed`): every returning ⟶₂ run of the typed instance is matched by a word run that ends `done`, with a
+  `VRel`-related result. -/
 theorem dn_compile (en src space base dest : Int) (Ldest Lbase : Nat) (σ : Store) (h1 : inRange en = true) (h2 : inRange src = true) (h3 : inRange space = true)
     (hw : σ.WF) (hpl : Placed σ) (hcl : CellsInR σ) (hdest : σ.R.lookup dest = some Ldest) (hbase : σ.R.lookup base = some Lbase)
-    (hB : B1 Lbase en src) (hS : SpaceOK Ldest space) (hM : MsgLen en) (hLbase : Lbase ≤ 2 ^ 60) :
+    (hB : B1 Lbase en src) (hM : MsgLen en) :
     ∀ a σ' w, Steps₂ (instL 0 [.const (.cap dest), .const (.cap base)] (eTyDn en src space), σ) (.ret a, σ') → Atom.eval a = some w →
       ∃ n ws m', WN (lower2T Γdn (eTyDn en src space) []).2 n
           (.run (lower2T Γdn (eTyDn en src space) []).1 [scaleLay dest, BitVec.ofNat 64 Ldest, scaleLay base, BitVec.ofNat 64 Lbase] [], scaleMem σ) (.done ws, m') ∧
         VIRC.B.VRel (lower2T Γdn (eTyDn en src space) []).2 scaleLay σ' dnTr (valOf w) ws :=
   dn_compile_noovf en src space base dest Ldest Lbase σ h1 h2 h3 hw hpl hcl hdest hbase
-    (dn_srcInRange_typed en src space base dest Lbase Ldest σ hbase hdest hLbase
-      (show Ldest ≤ 1152921504606846976 by have := hS.2.1; have := hS.2.2; omega) hB.1 hB.2.1 hM)
+    (dn_srcInRange_typed en src space base dest Lbase Ldest σ hbase hdest
+      (by have := hpl base Lbase hbase; omega) (by have := hpl dest Ldest hdest; omega) hB.1 hB.2.1 hM)
 
 end Brownfield.S2BE
 
