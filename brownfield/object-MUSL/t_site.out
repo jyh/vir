@@ -1,0 +1,2 @@
+exit 3 first Reject raised at llvm2s1.py:(583, 'ptr slot p holds two regions')
+exit 3 first Reject raised at llvm2s1.py:(40, 'need exactly one define, found 2')

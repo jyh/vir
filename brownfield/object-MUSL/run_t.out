@@ -1,0 +1,5 @@
+wrote dn_expand.c (dropped 2 lines) and inet_pton.c (verbatim)
+dn_expand clang rc=0 warning-lines=0
+dn_expand T rc=0 t_modes: 0 accepted, 16 rejected of 16
+inet_pton clang rc=0 warning-lines=0
+inet_pton T rc=0 t_modes: 0 accepted, 16 rejected of 16
