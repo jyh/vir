@@ -43,7 +43,7 @@ def sDn1 (n : Nat) (s_space : BitVec 32) (s_retval : BitVec 32) (s_space_addr : 
     (.pair (.const (.bits .w32 s_space_addr)) (.pair (.const (.bits .w32 s_len)) (.pair (.const (.bits .w32 s_j))
     (.pair (.const (.int s_end_addr)) (.pair (.const (.int s_src_addr)) (.pair (.const (.int s_p))
     (.pair (.const (.int s_dest_addr)) (.pair (.const (.cap base)) (.pair (.const (.cap dest))
-    (.pair (.const (.int s_end)) (.pair (.const (.int s_src)) (.const (.int 0))))))))))))))
+    (.pair (.const (.int s_end)) (.pair (.const (.int s_src)) (.const (.int 0)))))))))))))))
 
 /-- The TOTAL value triple from block n's entry, with dest's current contents g (v1.1.2's `TDnH`, v1.1.1's state). -/
 def TDn1H (base dest : Int) (Lb Ld : Nat) (fb gd : Int → Int) (o : Int × List Int) (n : Nat)
