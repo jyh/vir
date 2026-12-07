@@ -1,0 +1,6 @@
+D0 rc=0 failing checks=0 arms=[] first=None
+D1 rc=1 failing checks=44 arms=['A33'] first="  FAIL A33 {} or1 5 5 0 01,02,03,04,05 returns native 179: ('done', ('int', 0))"
+D2 rc=1 failing checks=4 arms=['A34'] first='  FAIL A34 {} pe2 must be refused under ptreq'
+D3 rc=1 failing checks=32 arms=['A34'] first="  FAIL A34 {} pe 4 4 0 01,02,03,04 returns native 10: ('done', ('int', 1000))"
+D4 rc=1 failing checks=2 arms=['A35'] first='  FAIL A35 {} ip under intphi, the reason: use of %sub with no value in this block (an SSA value live across blocks is outside the subset)'
+D4b rc=1 failing checks=32 arms=['A35'] first="  FAIL A35 {} ip1 100 5 returns native 305: ('done', ('int', 0))"

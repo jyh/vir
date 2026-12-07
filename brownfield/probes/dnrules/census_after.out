@@ -1,0 +1,18 @@
+DIFFERS {} ptreq object-MUSL/dn_expand_a.O0.ll: REJ: a pointer used as a value -> REJ: outside the first subset: %and = and i32 %conv, 192
+DIFFERS {} ptreq probes/dnrules/pe.O0.ll: REJ: a pointer used as a value -> ACC
+DIFFERS {} ptreq probes/dnrules/pe2.O0.ll: REJ: a pointer used as a value -> REJ: pointer equality across two regions (T reads each region as its own object): %cmp = icmp eq ptr %0, 
+CENSUS {} ptreq: files 100, differ 3: object-MUSL/dn_expand_a.O0.ll, probes/dnrules/pe.O0.ll, probes/dnrules/pe2.O0.ll
+DIFFERS {} intphi object-MUSL/dn_expand_fixed_a.O0.ll: REJ: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %7, %cond.false ] -> REJ: use of %5 with no value in this block (an SSA value live across blocks is outside the subset)
+DIFFERS {} intphi object-MUSL/dn_expand_fixed_a2.O0.ll: REJ: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %7, %cond.false ] -> REJ: use of %5 with no value in this block (an SSA value live across blocks is outside the subset)
+DIFFERS {} intphi probes/dnrules/ip.O0.ll: REJ: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %1, %cond.false ] -> REJ: use of %7 with no value in this block (an SSA value live across blocks is outside the subset)
+DIFFERS {} intphi probes/dnrules/ip1.O0.ll: REJ: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %1, %cond.false ] -> ACC
+CENSUS {} intphi: files 100, differ 4: object-MUSL/dn_expand_fixed_a.O0.ll, object-MUSL/dn_expand_fixed_a2.O0.ll, probes/dnrules/ip.O0.ll, probes/dnrules/ip1.O0.ll
+DIFFERS {layer,nodefault,capvar} ptreq object-MUSL/dn_expand_a.O0.ll: REJ: a pointer used as a value -> ACC
+DIFFERS {layer,nodefault,capvar} ptreq probes/dnrules/pe.O0.ll: REJ: a pointer used as a value -> ACC
+DIFFERS {layer,nodefault,capvar} ptreq probes/dnrules/pe2.O0.ll: REJ: a pointer used as a value -> REJ: pointer equality across two regions (T reads each region as its own object): %cmp = icmp eq ptr %0, 
+CENSUS {layer,nodefault,capvar} ptreq: files 100, differ 3: object-MUSL/dn_expand_a.O0.ll, probes/dnrules/pe.O0.ll, probes/dnrules/pe2.O0.ll
+DIFFERS {layer,nodefault,capvar} intphi object-MUSL/dn_expand_fixed_a.O0.ll: REJ: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %7, %cond.false ] -> REJ: use of %5 with no value in this block (an SSA value live across blocks is outside the subset)
+DIFFERS {layer,nodefault,capvar} intphi object-MUSL/dn_expand_fixed_a2.O0.ll: REJ: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %7, %cond.false ] -> REJ: use of %5 with no value in this block (an SSA value live across blocks is outside the subset)
+DIFFERS {layer,nodefault,capvar} intphi probes/dnrules/ip.O0.ll: REJ: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %1, %cond.false ] -> REJ: use of %7 with no value in this block (an SSA value live across blocks is outside the subset)
+DIFFERS {layer,nodefault,capvar} intphi probes/dnrules/ip1.O0.ll: REJ: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %1, %cond.false ] -> ACC
+CENSUS {layer,nodefault,capvar} intphi: files 100, differ 4: object-MUSL/dn_expand_fixed_a.O0.ll, object-MUSL/dn_expand_fixed_a2.O0.ll, probes/dnrules/ip.O0.ll, probes/dnrules/ip1.O0.ll

@@ -293,7 +293,13 @@ def cap_var(prog, info):
 
 
 def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False, framecap=False,
-              poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0, retheap=False):
+              poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0, retheap=False,
+              oneregion=None, ptreq=False, intphi=False):
+    # row 836 (PREDICTIONS-T-DNRULES; PRICE-MUSL-DNEXPAND §2, route (B)): three opt-in rules, each off by default (every other
+    # output unchanged). oneregion 'BASE:P1,P2' (B1): the pointer parameters P1, P2 point INTO BASE's region, each entering as
+    # (BASE's cap, ARG_Pi), an Int offset; the caller's contract 0 <= ARG_Pi <= BASE's length is ASSUMED and named in the header.
+    # ptreq (B2): `icmp eq|ne ptr` of two pointers in ONE region is the equality of their offsets; across two regions, refused.
+    # intphi (B3): an iN phi is a state slot as row 516's i1 phi is, its incoming values at its width.
     # intag (row 816, PREDICTIONS-T-INTAG, PRICE-SUDO-SETCMND-B §3 IN-TAG; the helm's CONCUR @130,049,419): K = intag > 0 caller
     # string regions s1..sK. A pointer LOADED FROM DATA (a region cell, not a slot) is an Int TAG: 0 is NULL, j names s_j. A ptr
     # slot whose base store is such a pointer is a TAGGED slot (its tag and, if it moves, its offset are Int state components);
@@ -323,14 +329,15 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
     # is a caller-provided region: no alloc, no free, its state slot seeded with the cap constant ARG_<array> (a Γ₀ variable under
     # capvar). Off by default: every other output is unchanged (tools/t_unchanged.py).
     prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap, poison_join, movechk_formed,
-                                   heapcap, outtag, gepchain, intag, retheap)
+                                   heapcap, outtag, gepchain, intag, retheap, oneregion, ptreq, intphi)
     if capvar:
         prog, info = cap_var(prog, info)
     return prog, info, table
 
 
 def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, framecap=False,
-               poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0, retheap=False):
+               poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0, retheap=False,
+               oneregion=None, ptreq=False, intphi=False):
     # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
     # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
     movechk = movechk or movechk_join
@@ -380,6 +387,21 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         globals_init.append((g, gty, vals))
         params = params + [('ptr', g)]
         blocks = [(lab_, [(s_.replace('ptr @' + g, 'ptr %' + g), d_) for s_, d_ in ins_]) for lab_, ins_ in blocks]
+    # row 836 B1 (PREDICTIONS-T-DNRULES): oneregion 'BASE:P1,P2' declares that the pointer parameters P1, P2 point INTO BASE's
+    # region (musl __dn_expand's base, end, src). Each Pi is no region of its own: it enters as (BASE's cap, ARG_Pi), an Int OFFSET
+    # carried in the state ('poff', last in the layout). The caller's contract 0 <= ARG_Pi <= BASE's length is ASSUMED, named in
+    # the info and the Lean header (as C2's non-null is), never checked by T. Off (None) by default: every other output unchanged.
+    obase, shared = None, []
+    if oneregion:
+        obase, _, rest_ = str(oneregion).partition(':')
+        shared = [x_ for x_ in rest_.split(',') if x_]
+        pnames = [n for t, n in params if t == 'ptr' and n not in readonly]
+        if obase not in pnames:
+            raise Reject('one-region: the base %r is not a pointer parameter (%s)' % (obase, oneregion))
+        if not shared or any(x_ not in pnames for x_ in shared):
+            raise Reject('one-region: %r names a shared pointer that is not a pointer parameter' % (oneregion,))
+        if obase in shared or len(set(shared)) != len(shared):
+            raise Reject('one-region: %r names the base as shared, or a name twice' % (oneregion,))
     labels = [b[0] for b in blocks]
     tag = {l: i for i, l in enumerate(labels)}
     entry_instrs = blocks[0][1]
@@ -411,7 +433,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                     if re.search(r'(load [^,]+, ptr|store [^,]+ [^,]+, ptr) $', pre):
                         continue
                     raise Reject('scalar slot %%%s escapes in: %s' % (sl, s))
-    ptr_params = [n for t, n in params if t == 'ptr']
+    ptr_params = [n for t, n in params if t == 'ptr' and n not in shared]   # row 836 B1: a shared pointer is not a region
     val_params = [n for t, n in params if t != 'ptr']
     for t, n in params:
         if t != 'ptr' and t not in RANGES:
@@ -526,18 +548,21 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         for s_, _ in ins:
             sm_ = re.match(r'store ptr %([\w.]+), ptr %([\w.]+)$', s_)
             if sm_ and sm_.group(2) in ptr_slots and (self_move(sm_.group(1), sm_.group(2)) or copy_of(sm_.group(1))
-                                                      or cross_move(sm_.group(1))) and sm_.group(2) not in moving:
+                                                      or cross_move(sm_.group(1)) or sm_.group(1) in shared) and sm_.group(2) not in moving:
+                # row 836 B1: a slot that receives a shared pointer holds BASE's region at an offset, a moving slot's form
                 moving.append(sm_.group(2))
     slot_ptrs = set()   # SSA names loaded from a MOVING slot: a gep on one of them is one index from (region, offset), not a GEP of a GEP
     assumed_nonnull = []   # row 531 Add. 1: every null compare T folded (C2), named in the info and the GENERATED header
     # row 516 (PREDICTIONS-T-PHI): an `i1` phi (clang -O0's short-circuit merge) is a STATE slot, last in the layout, written by
     # each incoming edge's jump from that predecessor's operand. No phi, no slot: a phi-free term is unchanged.
     phi_in = {}         # (block, phi name) -> {predecessor: operand token}
+    phi_ty = {}         # row 836 B3: phi name -> its type (i1, or iN under intphi)
     for lab, ins in blocks:
         for s_, _ in ins:
-            pm = re.match(r'%([\w.]+) = phi i1 (.+)$', s_)
-            if pm:
-                phi_in[(lab, pm.group(1))] = {p: v for v, p in re.findall(r'\[ (\S+), %([\w.]+) \]', pm.group(2))}
+            pm = re.match(r'%([\w.]+) = phi (i1|i8|i16|i32|i64) (.+)$', s_)
+            if pm and (pm.group(2) == 'i1' or intphi):   # row 836 B3 (intphi): an iN phi takes the same slot form at its width
+                phi_in[(lab, pm.group(1))] = {p: v for v, p in re.findall(r'\[ (\S+), %([\w.]+) \]', pm.group(3))}
+                phi_ty[pm.group(1)] = pm.group(2)
     layout = [('param', n) for n in val_params] + [('slot', s) for s in int_slots] + [('off', s) for s in moving] + \
         [('cap', r) for r in regions] + [('phi', n) for _, n in phi_in] + [('nul', s) for s in nullable]
     region_ty = {a: None for a in ptr_params}   # row 474: ONE element type per region (no punning)
@@ -565,6 +590,10 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 if sm.group(2) in moving and cross_move(r):
                     copies.append((sm.group(2), cross_move(r)))
                     continue   # row 708: a cross move's region is its source slot's, as a copy's is
+                if r in shared:   # row 836 B1: a shared parameter's slot holds BASE's region (its offset is a state component)
+                    if pslot_region.setdefault(sm.group(2), obase) != obase:
+                        raise Reject('ptr slot %s holds two regions' % sm.group(2))
+                    continue
                 if K and r in dataload:   # row 816 (intag): the slot holds a TAG; its pseudo-region is INTAG
                     if sm.group(2) in nullable:
                         raise Reject('in-tag: slot %s is both nullable and tagged' % sm.group(2))
@@ -589,6 +618,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
     if tagged and any(pslot_region.get(s_) != INTAG for s_ in tagged):
         raise Reject('in-tag: a tagged slot also holds a region pointer: %s' % [s_ for s_ in tagged if pslot_region.get(s_) != INTAG])
     layout.extend(('tag', s_) for s_ in tagged)   # row 816: each tagged slot's tag, an Int, last in the layout (none: unchanged)
+    layout.extend(('poff', p_) for p_ in shared)   # row 836 B1: each shared pointer's Int offset into BASE, last (none: unchanged)
 
     def tdisp(st, t, o, nm):
         # row 816 (intag): the K-way read through a tagged pointer (tag t, offset o). Tag j in 1..K loads (s_j's cap, o); any
@@ -634,6 +664,10 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 inc = phi_in.get((target, n))
                 if inc is not None and src not in inc:
                     raise Reject('phi %%%s in %s has no incoming value from %s' % (n, target, src))
+                if inc is not None and phi_ty.get(n) != 'i1':   # row 836 B3: an iN phi's incoming value, at its width in layer mode
+                    tok_ = inc[src]
+                    vals.append(lop(tok_, phi_ty[n], env) if layer else val(operand(tok_, env)))
+                    continue
                 vals.append(val(operand(inc[src], env)) if inc is not None else st['phi'][n])
             elif kind == 'param':
                 vals.append(st['param'][n])
@@ -655,12 +689,14 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 if v is None:
                     promoted_undef.add((target, n)); v = ('int', 0)
                 vals.append(v)
+            elif kind == 'poff':   # row 836 B1: a shared pointer's offset, fixed for the whole run (it passes through)
+                vals.append(st['poff'][n])
             else:
                 vals.append(st['cap'][n])
         return ('app', ('var', 'self'), ('pair', ('int', tag[target]), tup(vals)))
 
     def block(lab, ins):
-        st = {'param': {}, 'slot': {}, 'cap': {}, 'phi': {}, 'off': {}, 'nul': {}, 'tag': {}}
+        st = {'param': {}, 'slot': {}, 'cap': {}, 'phi': {}, 'off': {}, 'nul': {}, 'tag': {}, 'poff': {}}
         S = ('snd', ('var', 'x'))
         for k, (kind, n) in enumerate(layout):
             st[kind if kind != 'param' else 'param'][n] = proj(S, k)
@@ -678,6 +714,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             env[n] = st['param'][n]
         for r in ptr_params:
             env[r] = ('ptr', r, ('int', 0))
+        for r in shared:   # row 836 B1: (BASE's region, the shared pointer's offset from the state)
+            env[r] = ('ptr', obase, st['poff'][r])
         for a, _ in arrays:
             env[a] = ('ptr', a, ('int', 0))
         for h in heap_names:   # row 786: a malloc result names its region, as an array's alloca does
@@ -827,8 +865,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         s, dbg = ins[i]
         loc = locs.get(dbg, (0, 0)) if dbg else (0, 0)
         table.append((lab, i, loc[0], loc[1], s))
-        pm = re.match(r'%([\w.]+) = phi i1 ', s)
-        if pm and (lab, pm.group(1)) in phi_in:   # row 516: bound from the state at the block's entry; no code
+        pm = re.match(r'%([\w.]+) = phi i(?:1|8|16|32|64) ', s)
+        if pm and (lab, pm.group(1)) in phi_in:   # row 516: bound from the state at the block's entry; no code (row 836: iN too)
             return go(ins, i + 1, env, st, lab)
         if heap_names:   # row 786 (heapcap): the malloc emits nothing (the caller's region); `free` of it at offset 0 emits nothing
             hm = re.match(r'%([\w.]+) = call (?:noalias )?ptr @malloc\(', s)
@@ -941,6 +979,17 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             assumed_nonnull.append('%%%s at %s:%d' % (cm.group(3), lab, loc[0]))
             return fprobe(cm.group(3), operand('%' + cm.group(3), env), i, lab, st,   # row 737: a formed pointer's null compare
                           go(ins, i + 1, dict(env, **{cm.group(1): ('bool', cm.group(2) == 'ne')}), st, lab))
+        em = re.match(r'%([\w.]+) = icmp (eq|ne) ptr %([\w.]+), %([\w.]+)$', s) if ptreq else None
+        if em:   # row 836 B2 (PREDICTIONS-T-DNRULES): two pointers in ONE region are equal iff their offsets are (C defines it there)
+            x, pred, a_, b_ = em.groups()
+            pa, pb = operand('%' + a_, env), operand('%' + b_, env)
+            if pa[0] != 'ptr' or pb[0] != 'ptr':   # a nullable, tagged or integer-cast pointer: refused as before
+                raise Reject('a pointer used as a value: %s' % s)
+            if pa[1] != pb[1]:
+                raise Reject('pointer equality across two regions (T reads each region as its own object): %s' % s)
+            z = ('prim', 'eq', [pa[2], pb[2]])
+            rest = go(ins, i + 1, dict(env, **{x: z if pred == 'eq' else ('prim', 'not', [z])}), st, lab)
+            return fprobe(a_, pa, i, lab, st, fprobe(b_, pb, i, lab, st, rest))   # row 737: a formed pointer escaping by the compare
         pm = re.match(r'%([\w.]+) = ptrtoint ptr %([\w.]+) to i64$', s)
         if pm:   # row 535 C5 (PREDICTIONS-T-STRLCPY): a pointer's (region, offset), for a difference within one region; no code
             pv = operand('%' + pm.group(2), env)
@@ -1205,8 +1254,12 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 init.append(('var', 'ARG_' + n))
         elif kind == 'slot':
             init.append(zero_of(n))
+        elif kind == 'phi' and phi_ty.get(n) != 'i1':   # row 836 B3: an iN phi's slot, `bits N` 0 in layer mode (D1's one type)
+            init.append(('bits', RANGES[phi_ty[n]], 0) if layer else ('int', 0))
         elif kind == 'phi':
             init.append(('bool', False))   # row 516: never read before its edge writes it (a phi is defined on every edge in)
+        elif kind == 'poff':   # row 836 B1: the shared pointer's offset into BASE, an Int argument (the caller's contract bounds it)
+            init.append(('var', 'ARG_' + n))
         elif kind == 'nul':
             init.append(('bool', False))   # row 542 G8: never read before a store sets it (the load is refused until then)
         elif kind == 'tag':
@@ -1252,6 +1305,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         info['gepchain'] = chained
     if K:   # row 816: named only when the flag is set
         info['intag'] = {'k': K, 'slots': tagged, 'cells': tag_cells}
+    if shared:   # row 836 B1: named only when the flag is set
+        info['oneregion'] = {'base': obase, 'shared': shared}
     return prog, info, table
 
 
@@ -1322,6 +1377,13 @@ def lean_file(prog, info, name):
                 % (', '.join(it['cells']) or '(no region)', it['k'],
                    ', '.join(('CAP_s%d' if cv else 'ARG_s%d') % j for j in range(1, it['k'] + 1)), it['k'], it['k'],
                    ', '.join(it['slots']) or 'none'))
+    orr = info.get('oneregion')
+    if orr:   # row 836: absent unless --one-region, so every other output is unchanged
+        nnl += ('/- ONE-REGION (row 836): the pointer parameters %s point INTO %s\'s region: none is a region of its own, and each '
+                'enters as (%s\'s cap, its Int OFFSET argument: %s). CALLER\'S CONTRACT, ASSUMED and not checked by T: 0 <= each '
+                'offset <= the length of %s (C\'s one-past-the-end rule); any order between them the function needs is the '
+                'triple\'s precondition. -/\n'
+                % (', '.join(orr['shared']), orr['base'], orr['base'], ', '.join('ARG_' + p_ for p_ in orr['shared']), orr['base']))
     gtext = ''
     for g, gty, vals in info.get('globals', []):   # row 557: absent unless a global was entered, so every other output is unchanged
         where_ = ('the Γ₀ variable CAP_%s' % g) if (cv and ('ARG_' + g) in cv) else ('the trailing argument ARG_%s' % g)   # row 564
@@ -1488,7 +1550,9 @@ def main(argv):
                                       poison_join='--poison-join' in argv,
                                       movechk_formed='--movechk-formed' in argv,
                                       intag=int(argv[argv.index('--in-tag') + 1]) if '--in-tag' in argv else 0,
-                                      retheap='--ret-heap' in argv)
+                                      retheap='--ret-heap' in argv,
+                                      oneregion=argv[argv.index('--one-region') + 1] if '--one-region' in argv else None,
+                                      ptreq='--ptr-eq' in argv, intphi='--int-phi' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
@@ -1497,7 +1561,8 @@ def main(argv):
         info['ptr_slots'], info['undef_passed']) + (' assumed_nonnull=%s' % info['assumed_nonnull'] if 'assumed_nonnull' in info else '')
           + (' movechk=%s' % info['movechk'] if 'movechk' in info else '')
           + (' movechk_formed=%s' % info['movechk_formed'] if 'movechk_formed' in info else '')
-          + (' intag=%s' % info['intag'] if 'intag' in info else ''))
+          + (' intag=%s' % info['intag'] if 'intag' in info else '')
+          + (' oneregion=%s' % info['oneregion'] if 'oneregion' in info else ''))
     if '--lean' in argv:
         out = argv[argv.index('--lean') + 1]
         name = argv[argv.index('--name') + 1] if '--name' in argv else 'tProg'
@@ -2278,6 +2343,109 @@ def selftest():
                 expect(ok_, 'A32 %r rh n=%d k=%d returns native %s: %r' % (kw32, n_, k_, want, r32[:2]))
     except Exception as e:
         expect(False, 'A32 raised %r' % (e,))
+    # A33-A35 (row 836, PREDICTIONS-T-DNRULES): T's three rules for musl __dn_expand, one fixture each in probes/dnrules/. The
+    # expected column is the ASan + signed-overflow UBSan -O0 binary's (dnrules.native.txt, written by run_native.py): `RET r`.
+    # Never typed here. Each arm runs in {}, {layer}, {layer, nodefault, capvar} and the last with the hardened three.
+    dr = os.path.join(here, '..', 'probes', 'dnrules')
+    try:
+        rows_dr = [l.split() for l in open(os.path.join(dr, 'dnrules.native.txt')).read().splitlines() if l.strip()]
+        expect(len(rows_dr) == 31 and all(r_[-3:-1] == ['->', 'RET'] for r_ in rows_dr), 'A33-A35 native table: %d rows' % len(rows_dr))
+    except Exception as e:
+        rows_dr = []
+        expect(False, 'A33-A35 native table raised %r' % (e,))
+    modes_dr = ({}, {'layer': True}, {'layer': True, 'nodefault': True, 'capvar': True},
+                {'layer': True, 'nodefault': True, 'capvar': True, 'movechk_join': True, 'poison_join': True, 'movechk_formed': True})
+
+    def ret_dr(r, kw):   # the term's return as an Int (layer mode returns `bits 32`, read signed)
+        if r[0] != 'done':
+            return None
+        if kw.get('layer'):
+            return _sx(r[1][2], 32) if r[1][0] == 'bits' and r[1][1] == 32 else None
+        return r[1][1] if r[1][0] == 'int' else None
+
+    def mem_dr(r_):   # (L, N, K, store) of an or1/pe row: the block of L bytes at 100
+        bs = [int(h, 16) for h in r_[4].split(',')]
+        return int(r_[1]), int(r_[2]), int(r_[3]), {'H': {100 + j: b for j, b in enumerate(bs)}, 'R': {100: int(r_[1])}}
+    # A33 (B1): under oneregion 'base:end,src', end and src point INTO base's region: no cap of their own, each enters as (base's
+    # cap, ARG_<P>), an Int offset in the state. or1: p = src, p = base + (c - 128), p + 1; without the flag p holds two regions.
+    try:
+        or1 = open(os.path.join(dr, 'or1.O0.ll')).read()
+        try:
+            translate(or1)
+            expect(False, 'A33 without oneregion, or1 must be rejected')
+        except Reject as e:
+            expect('ptr slot p holds two regions' in str(e), 'A33 without oneregion, the old reason: %s' % (e,))
+        for bad in ('base:end,nosuch', 'base:base,end', 'nosuch:end'):
+            try:
+                translate(or1, oneregion=bad)
+                expect(False, 'A33 oneregion=%r must be refused' % (bad,))
+            except Reject as e:
+                expect('one-region' in str(e), 'A33 oneregion=%r, the reason names one-region: %s' % (bad, e))
+        for kw in modes_dr:
+            p33, i33, _ = translate(or1, oneregion='base:end,src', **kw)
+            expect(i33.get('oneregion') == {'base': 'base', 'shared': ['end', 'src']}, 'A33 %r info: %r' % (kw, i33.get('oneregion')))
+            expect(('cap', 'base') in i33['layout'] and ('cap', 'end') not in i33['layout'] and ('cap', 'src') not in i33['layout'],
+                   'A33 %r layout: %r' % (kw, i33['layout']))
+            expect('ONE-REGION' in lean_file(p33, i33, 'or1'), 'A33 %r the Lean header names ONE-REGION' % (kw,))
+            for r_ in [r_ for r_ in rows_dr if r_[0] == 'or1']:
+                L_, N_, K_, st_ = mem_dr(r_)
+                r33 = interp(p33, {'base': ('cap', 100), 'end': N_, 'src': K_}, st_)
+                expect(ret_dr(r33, kw) == int(r_[-1]), 'A33 %r or1 %s returns native %s: %r' % (kw, ' '.join(r_[1:5]), r_[-1], r33[:2]))
+    except Exception as e:
+        expect(False, 'A33 raised %r' % (e,))
+    # A34 (B2): under ptreq, `icmp eq|ne ptr` of two pointers in ONE region is the equality of their offsets; across two regions
+    # it is refused. pe: `p != e`, `p == b + k`; pe2: `a == b` over two pointer parameters.
+    try:
+        pe = open(os.path.join(dr, 'pe.O0.ll')).read()
+        pe2 = open(os.path.join(dr, 'pe2.O0.ll')).read()
+        for nm34, s34 in (('pe', pe), ('pe2', pe2)):
+            try:
+                translate(s34)
+                expect(False, 'A34 without ptreq, %s must be rejected' % nm34)
+            except Reject as e:
+                expect('a pointer used as a value' in str(e), 'A34 without ptreq, %s the old reason: %s' % (nm34, e))
+        for kw in modes_dr:
+            try:
+                translate(pe2, ptreq=True, **kw)
+                expect(False, 'A34 %r pe2 must be refused under ptreq' % (kw,))
+            except Reject as e:
+                expect('two regions' in str(e), 'A34 %r pe2, the reason names two regions: %s' % (kw, e))
+            p34, i34, _ = translate(pe, ptreq=True, **kw)
+            for r_ in [r_ for r_ in rows_dr if r_[0] == 'pe']:
+                L_, N_, K_, st_ = mem_dr(r_)
+                r34 = interp(p34, {'b': ('cap', 100), 'n': N_, 'k': K_}, st_)
+                expect(ret_dr(r34, kw) == int(r_[-1]), 'A34 %r pe %s returns native %s: %r' % (kw, ' '.join(r_[1:5]), r_[-1], r34[:2]))
+    except Exception as e:
+        expect(False, 'A34 raised %r' % (e,))
+    # A35 (B3): under intphi, an iN phi is a state slot as row 516's i1 phi is, written by each incoming edge's jump. ip: three
+    # i32 phis (a constant/loaded clamp, two computed values, one in a loop). POST-PIN (RESULTS-T-DNRULES DR4): ip's third phi
+    # feeds an add of a's load made in the block BEFORE the ternary, an SSA value live across blocks (a fourth construct, musl
+    # v1.1.2's own shape, row 837), so under intphi ip is refused THERE; the values are read on ip1.c (the loop's ternary stored
+    # first; its own native table ip1.native.txt, by run_native_ip1.py).
+    try:
+        ip = open(os.path.join(dr, 'ip.O0.ll')).read()
+        ip1 = open(os.path.join(dr, 'ip1.O0.ll')).read()
+        rows35 = [l.split() for l in open(os.path.join(dr, 'ip1.native.txt')).read().splitlines() if l.strip()]
+        expect(len(rows35) == 9 and all(r_[0] == 'ip1' and r_[3:5] == ['->', 'RET'] for r_ in rows35), 'A35 ip1 table: %d rows' % len(rows35))
+        for nm35, s35 in (('ip', ip), ('ip1', ip1)):
+            try:
+                translate(s35)
+                expect(False, 'A35 without intphi, %s must be rejected' % nm35)
+            except Reject as e:
+                expect('outside the first subset: %cond = phi i32' in str(e), 'A35 without intphi, %s the old reason: %s' % (nm35, e))
+        for kw in modes_dr:
+            try:
+                translate(ip, intphi=True, **kw)
+                expect(False, 'A35 %r ip under intphi must be refused at the live-across value (row 837)' % (kw,))
+            except Reject as e:
+                expect('use of %7 with no value in this block' in str(e), 'A35 %r ip under intphi, the reason: %s' % (kw, e))
+            p35, i35, _ = translate(ip1, intphi=True, **kw)
+            expect([n for k_, n in i35['layout'] if k_ == 'phi'] == ['cond', 'cond5', 'cond11'], 'A35 %r layout: %r' % (kw, i35['layout']))
+            for r_ in rows35:
+                r35 = interp(p35, {'s': int(r_[1]), 't': int(r_[2])}, {'H': {}, 'R': {}})
+                expect(ret_dr(r35, kw) == int(r_[-1]), 'A35 %r ip1 %s %s returns native %s: %r' % (kw, r_[1], r_[2], r_[-1], r35[:2]))
+    except Exception as e:
+        expect(False, 'A35 raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)

@@ -68,3 +68,12 @@ region), or B1's red arm cannot be made to fail against the native oracle. Then 
   iteration counter refusing a finite walk v1.1.1 finished (BOUND, found by a constructed case after the random population
   read 0). The last "What would show this page wrong" item FIRED in that sense: a second value change off the two bugs. The
   route is unchanged; the fix packet's item 5 has two classes to state, not one.
+
+## ADDENDUM 2 (2026-12-06, the 205th vir head, row 836: RESULTS-T-DNRULES)
+- B1–B3 exist in T (`--one-region base:end,src --ptr-eq --int-phi`). **v1.1.1 is ACCEPTED in all 8 layer modes** and its term
+  agrees with the native binary on all 611 census cases (0 disagreements; each overflow a store fault at the native offset).
+- **v1.1.2 is refused in all 16 modes at a FOURTH construct:** `%1`, dest's load in `entry`, used in `cond.end` after the
+  clamp's phi (an SSA value live across blocks). §1's B3 stand-in clamped in its own statements, so dest was loaded after the
+  merge and the construct never appeared. "What would show this page wrong" item 2 FIRED. §2's count is three rules for
+  v1.1.1 and **four for v1.1.2**; the fourth (B4, a slot load live across blocks re-read from the state when no store to that
+  slot can intervene) is row 837, Python only, 0 logs. The route is unchanged; §4's step 1 grows by that row.

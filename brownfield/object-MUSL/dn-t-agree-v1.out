@@ -1,0 +1,6 @@
+dn_t_agree: T = tools/llvm2s1.py (sha256/16 ea564018b7d55a6c); mode {layer, nodefault, capvar} + one-region base:end,src, ptr-eq, int-phi; fuel 400000; 611 cases
+  fault v1 T1 overflow: two labels, 8 bytes out, space 4: native WRITE DEST+4, T store DEST+4
+  fault v1 P051: native WRITE DEST+6, T store DEST+6
+  fault v1 P259: native WRITE DEST+2, T store DEST+2
+  fault v1 P522: native WRITE DEST+3, T store DEST+3
+dn_t_agree v1 (dn_expand.O0.ll): ASAN 4 · HANG 13 · RET 594; disagreements 0; most steps of a finishing run 14680 (fuel 400000)
