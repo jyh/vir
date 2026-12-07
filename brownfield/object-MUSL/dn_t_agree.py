@@ -1,7 +1,9 @@
 """row 836 (PREDICTIONS-T-DNRULES DR8): T's terms for musl __dn_expand against the NATIVE census (row 835), case by case.
 
-usage (from brownfield/): python3 -I object-MUSL/dn_t_agree.py T.py BUILD_DIR VERSIONS [--live-load]
+usage (from brownfield/): python3 -I object-MUSL/dn_t_agree.py T.py BUILD_DIR VERSIONS [--live-load] [--hardened]
   --live-load  (row 837, PREDICTIONS-T-LIVELOAD LL6) adds liveload=True, which v1.1.2 needs; without it the run is row 836's
+  --hardened   (row 838, PREDICTIONS-DN-0A) adds the c-ares whole's HARDENED intake, read from tools/cut_planner.py's EXTRA entry
+               `cares_whole_j` (never typed here): the stage-0a terms' mode. Without it every printed line is row 837's
   T.py      the translator to read (tools/llvm2s1.py, or a mutant's copy: the control)
   BUILD_DIR outside the tree; dn_census.py's build() writes the native binary there
   VERSIONS  v1 | v2 | v1,v2   (v1 = object-MUSL/dn_expand.O0.ll, v1.1.1 under D1; v2 = dn_expand_fixed.O0.ll, v1.1.2 under D1)
@@ -80,11 +82,17 @@ def main():
     tsha = hashlib.sha256(open(sys.argv[1], 'rb').read()).hexdigest()[:16]
     where = sys.argv[1].split('/brownfield/')[-1] if '/brownfield/' in os.path.abspath(sys.argv[1]) else 'a copy outside the tree'
     extra = {'liveload': True} if '--live-load' in sys.argv[4:] else {}
-    print('dn_t_agree: T = %s (sha256/16 %s); mode {layer, nodefault, capvar} + one-region base:end,src, ptr-eq, int-phi%s; fuel %d; '
-          '%d cases' % (where, tsha, ', live-load' if extra else '', FUEL, len(cases)))
+    base = dict(layer=True, nodefault=True, capvar=True)
+    if '--hardened' in sys.argv[4:]:
+        cp = load(os.path.join(os.path.dirname(HERE), 'tools', 'cut_planner.py'), 'cut_planner')
+        hard = [p for p in cp.EXTRA if p[0] == 'cares_whole_j'][0][2]
+        base = dict(base, **hard)
+        print('dn_t_agree: HARDENED intake = cut_planner EXTRA cares_whole_j: %s' % ', '.join(k for k, v in hard.items() if v))
+    print('dn_t_agree: T = %s (sha256/16 %s); mode {%s} + one-region base:end,src, ptr-eq, int-phi%s; fuel %d; '
+          '%d cases' % (where, tsha, ', '.join(k for k, v in base.items() if v), ', live-load' if extra else '', FUEL, len(cases)))
     for rel in sys.argv[3].split(','):
-        prog, info, _ = T.translate(open(os.path.join(HERE, files[rel])).read(), layer=True, nodefault=True, capvar=True,
-                                    oneregion='base:end,src', ptreq=True, intphi=True, **extra)
+        prog, info, _ = T.translate(open(os.path.join(HERE, files[rel])).read(), oneregion='base:end,src', ptreq=True,
+                                    intphi=True, **dict(base, **extra))
         counts, dis, most = {}, 0, 0
         for name, msg, src, space in cases:
             nat = dnc.run(rel, msg, src, space)
