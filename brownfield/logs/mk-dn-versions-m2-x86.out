@@ -1,0 +1,4 @@
+wrote Brownfield/S2B/X86VersionsDnM2.lean: 95 lines
+wrote attempts/X86VersionsDnM2Red.lean: 94 lines
+layout binders renamed (19): ilen xbase C p Ly hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub cpu hD hrip hlive
+red decide at (line, Lean's 0-based codepoint column): [(90, 205)]
