@@ -17,6 +17,17 @@ the census's CLAMP cases (T3, T4).
 --lean writes the Lean spec; each example's right side is the NATIVE output of that case, never the mirror's.
 LIMITS: the census population (seed 834: lengths 1..12 over a 10-byte palette) and the targeted cases; space ≥ 0 only (the native
 driver's); src ≤ end only (B1). The mirror is checked against native; the Lean text is checked against native by its examples.
+
+THE v1.1.1 MODE (row 860, PRICE-MUSL-ITEM5 (a) P5a): v1.1.1's spec `walk1` at FUEL (it has no counter) and the DOMAIN of packet
+part 5 (v1.1.1 ends within v1.1.2's bound (end + 1) // 2, and every label it copies fits min(space, 254)).
+       python3 -I tools/dn_spec.py --native1 BUILD_DIR [--mutant v1room]       (the v1.1.1 mirror against native, C1-C3)
+       python3 -I tools/dn_spec.py --lean1 BUILD_DIR OUT.lean [--mutant v1room] (Brownfield/DnSpec1.lean)
+Both run BOTH native versions on every census case and classify each pair by dn_census.py's own `classify`; the class counts
+must equal object-MUSL/dn-census.out's (run 3), else REFUSE. C1: the domain holds exactly where the native class is AGREE.
+C2: where native v1 returns, v1.1.1 at fuel `end` gives that return and dest's cells. C3: in the domain, v1.1.1 at the bound
+equals v1.1.2's spec; off it, where v1 returns, it does not. --lean1 writes one example per check per case, each right side
+NATIVE (C1's class, C2's outcome) or the other Lean spec (C3). --mutant v1room is the CONTROL: walk1 and fits1 given v1.1.2's
+shrinking room test (cap - |out|); it must red C1 exactly where the census reads OVERFLOW and v1room's copy is refused.
 """
 import importlib.util, os, sys
 
@@ -196,6 +207,316 @@ def main_lean(build_dir, out_path):
     return 0
 
 
+# ---- THE v1.1.1 MODE (row 860, P5a) -------------------------------------------------------------------------------------
+CLAMP1 = 256           # v1.1.1: `if (space > 256) space = 256;`, and its room test `j > space` never shrinks
+
+
+def _getd(msg, q):
+    """Lean's `msg.getD q.toNat 0`."""
+    q = max(q, 0)
+    return msg[q] if q < len(msg) else 0
+
+
+def spec1(msg, end, src, space, fuel, v1room=False):
+    """v1.1.1 read as a function at FUEL (the Lean `dnSpec1`): None = no end within `fuel` iterations, else (ret, written).
+    v1room (the CONTROL) gives it v1.1.2's shrinking room test, cap - |out|."""
+    cap = CLAMP1 if space > CLAMP1 else space
+    if src == end or _getd(msg, src) == 0:
+        return -1, []
+    p, out, ln = src, [], -1
+    for _ in range(fuel):
+        b = _getd(msg, p)
+        if b & 0xC0:
+            if p + 1 == end:
+                return -1, out
+            j = ((b & 0x3F) << 8) | _getd(msg, p + 1)
+            if ln < 0:
+                ln = p + 2 - src
+            if j >= end:
+                return -1, out
+            p = j
+        elif b:
+            if b + 1 >= end - p or b + 1 > (cap - len(out) if v1room else cap):
+                return -1, out
+            q = p + b + 1
+            out = out + [_getd(msg, p + 1 + k) for k in range(b)] + [46 if _getd(msg, q) else 0]
+            p = q
+        else:
+            return (p + 1 - src if ln < 0 else ln), out
+    return None
+
+
+def fits1(msg, end, src, space, fuel, v1room=False):
+    """The domain's COPY clause (the Lean `dnFits1`): along v1.1.1's own branches for `fuel` iterations, every label it
+    copies keeps |out| + b + 1 <= min(space, 254)."""
+    cap = CLAMP1 if space > CLAMP1 else space
+    room = CLAMP if space > CLAMP else space
+    if src == end or _getd(msg, src) == 0:
+        return True
+    p, n_out = src, 0
+    for _ in range(fuel):
+        b = _getd(msg, p)
+        if b & 0xC0:
+            if p + 1 == end:
+                return True
+            j = ((b & 0x3F) << 8) | _getd(msg, p + 1)
+            if j >= end:
+                return True
+            p = j
+        elif b:
+            if b + 1 >= end - p or b + 1 > (cap - n_out if v1room else cap):
+                return True
+            if n_out + b + 1 > room:
+                return False
+            n_out += b + 1
+            p += b + 1
+        else:
+            return True
+    return True
+
+
+def bound(end):
+    """v1.1.2's iteration bound: i = 0, 2, 4, … while i < end - base (the Lean `dnBound`)."""
+    return (end + 1) // 2
+
+
+def dom1(msg, end, src, space, v1room=False):
+    """THE DOMAIN (the Lean `dnDom1`): v1.1.1 ends within the bound, and every label it copies there fits."""
+    return spec1(msg, end, src, space, bound(end), v1room) is not None and fits1(msg, end, src, space, bound(end), v1room)
+
+
+def census_counts():
+    """The class counts dn-census.out (run 3) records, per part."""
+    counts = {}
+    for line in open(os.path.join(ROOT, 'object-MUSL', 'dn-census.out'), encoding='utf-8'):
+        if line.startswith(('TARGETED: ', 'POPULATION: ')):
+            part, rest = line.rstrip('\n').split(': ', 1)
+            n, cl = rest.split(' cases; ')
+            counts[part] = (int(n), dict((k, int(v)) for k, v in (kv.rsplit(' ', 1) for kv in cl.split(' · '))))
+    return counts
+
+
+def rows1(build_dir):
+    """Every census case run NATIVELY for both versions, classified by dn_census.py's own `classify`. REFUSES on an OTHER or
+    UNEXPLAINED pair, or when the class counts differ from dn-census.out's."""
+    m, _ = census(build_dir)
+    rows, got = [], {}
+    for part, cases in (('TARGETED', m.TARGETED), ('POPULATION', m.population())):
+        cnt = {}
+        for name, msg, src, space in cases:
+            a, b = m.run('v1', msg, src, space), m.run('v2', msg, src, space)
+            cls = m.classify(a, b, space)
+            if cls == 'UNEXPLAINED' or 'OTHER' in (a[0], b[0]):
+                raise SystemExit('REFUSE: case %s reads %s (v1 %r, v2 %r)' % (name, cls, a[:2], b[:2]))
+            cnt[cls] = cnt.get(cls, 0) + 1
+            rows.append((name, msg, src, space, a, b, cls))
+        got[part] = (len(cases), cnt)
+    want = census_counts()
+    if got != want:
+        raise SystemExit('REFUSE: the native classes %r differ from dn-census.out (run 3) %r' % (got, want))
+    return rows, got
+
+
+def checks1(rows, v1room):
+    """C1-C3 of the v1.1.1 mirror against the native rows: (failures, counts)."""
+    bad, n = [], {'C1': 0, 'C2': 0, 'C3in': 0, 'C3off': 0, 'hang_none_at_end': 0, 'hang': 0}
+    for name, msg, src, space, a, b, cls in rows:
+        end = len(msg)
+        n['C1'] += 1
+        if dom1(msg, end, src, space, v1room) != (cls == 'AGREE'):
+            bad.append((name, 'C1: domain %s, native class %s' % (dom1(msg, end, src, space, v1room), cls)))
+        if a[0] == 'RET':
+            n['C2'] += 1
+            r = spec1(msg, end, src, space, end, v1room)
+            if r is None or as_native(r[0], r[1], space) != a:
+                bad.append((name, 'C2: v1.1.1 at fuel end %s, native v1 %r' % ('none' if r is None else r[0], a[:2])))
+        s2 = spec(msg, end, src, space)
+        if cls == 'AGREE':
+            n['C3in'] += 1
+            if spec1(msg, end, src, space, bound(end), v1room) != s2:
+                bad.append((name, 'C3: in the domain, v1.1.1 at the bound != v1.1.2'))
+        elif a[0] == 'RET':
+            n['C3off'] += 1
+            if spec1(msg, end, src, space, end, v1room) == s2:
+                bad.append((name, 'C3: off the domain (%s), v1.1.1 = v1.1.2' % cls))
+        if a[0] == 'HANG':
+            n['hang'] += 1
+            n['hang_none_at_end'] += spec1(msg, end, src, space, end, v1room) is None
+    return bad, n
+
+
+def main_native1(build_dir, v1room):
+    rows, got = rows1(build_dir)
+    bad, n = checks1(rows, v1room)
+    for part in ('TARGETED', 'POPULATION'):
+        print('%s: %d cases; native %s (= dn-census.out run 3)'
+              % (part, got[part][0], ' · '.join('%s %d' % kv for kv in sorted(got[part][1].items()))))
+    print('dn_spec --native1%s: C1 over %d cases; C2 over %d native v1 returns; C3 over %d in the domain and %d off it with a '
+          'v1 return; native v1 HANG cases with no end at fuel end: %d of %d; %d failures'
+          % (' --mutant v1room' if v1room else '', n['C1'], n['C2'], n['C3in'], n['C3off'], n['hang_none_at_end'], n['hang'],
+             len(bad)))
+    for name, why in bad:
+        print('  FAIL %s: %s' % (name[:50], why))
+    return 1 if bad else 0
+
+
+LEAN1_HEAD = '''/-
+  GENERATED by tools/dn_spec.py --lean1 (STATUS-vir row 860, PRICE-MUSL-ITEM5 (a) P5a). Do not edit; regenerate.
+  The SPEC of musl v1.1.1's __dn_expand, beside v1.1.2's (Brownfield/DnSpec.lean, the same namespace), and the DOMAIN of
+  packet part 5: where the two versions are to return the same thing. ASSUMED (B1): 0 ≤ src ≤ en = msg.length.
+  v1.1.1 has no iteration counter (`for (;;)`), so `walk1` takes FUEL: `none` = no end within that many iterations. Its
+  room test is against space clamped to 256, which never shrinks as dest advances (v1.1.2's is dend - dest, dend at 254).
+  Per census case (object-MUSL/dn_census.py, BOTH versions run natively, ASan -O0, classified by its own `classify`):
+    C1  `dnDom1` holds exactly where the native class is AGREE;
+    C2  where native v1 returns, `dnOut1` at fuel `en` is that return and dest's `space` cells (170 = 0xAA untouched);
+    C3  in the domain, `dnSpec1` at v1.1.2's bound `dnBound en` is `some (dnSpec …)`; off it, where v1 returns, it is not.
+  Each right side is NATIVE (C1's class, C2's outcome) or the other Lean spec (C3), never a Python mirror's.
+-/
+import Brownfield.DnSpec
+
+namespace Brownfield.DNS
+
+/-- One walk of v1.1.1's loop: `n` is FUEL, `p` the read offset, `out` the cells written so far, `ln` the compressed length
+  (-1 while unset). The branches are `walk`'s text except the room test, `b + 1 > cap` against the clamped space. -/
+def walk1 (msg : List Int) (en src cap : Int) : Nat → Int → List Int → Int → Option (Int × List Int)
+  | 0, _, _, _ => none
+  | n + 1, p, out, ln =>
+    let b := (msg.getD p.toNat 0).toNat
+    if b &&& 0xC0 ≠ 0 then
+      if p + 1 = en then some (-1, out)
+      else
+        let j : Int := (((b &&& 0x3F) <<< 8) ||| (msg.getD (p + 1).toNat 0).toNat : Nat)
+        let ln' := if ln < 0 then p + 2 - src else ln
+        if j ≥ en then some (-1, out) else walk1 msg en src cap n j out ln'
+    else if b ≠ 0 then
+      if (b : Int) + 1 ≥ en - p ∨ (b : Int) + 1 > cap then some (-1, out)
+      else
+        let q := p + b + 1
+        walk1 msg en src cap n q
+          (out ++ (List.range b).map (fun k => msg.getD (p.toNat + 1 + k) 0)
+               ++ [if msg.getD q.toNat 0 ≠ 0 then 46 else 0]) ln
+    else some (if ln < 0 then p + 1 - src else ln, out)
+
+/-- The domain's COPY clause along walk1's own branches for `n` iterations: every label walk1 copies keeps
+  out.length + b + 1 ≤ room. -/
+def fits1 (msg : List Int) (en cap room : Int) : Nat → Int → List Int → Bool
+  | 0, _, _ => true
+  | n + 1, p, out =>
+    let b := (msg.getD p.toNat 0).toNat
+    if b &&& 0xC0 ≠ 0 then
+      if p + 1 = en then true
+      else
+        let j : Int := (((b &&& 0x3F) <<< 8) ||| (msg.getD (p + 1).toNat 0).toNat : Nat)
+        if j ≥ en then true else fits1 msg en cap room n j out
+    else if b ≠ 0 then
+      if (b : Int) + 1 ≥ en - p ∨ (b : Int) + 1 > cap then true
+      else
+        let q := p + b + 1
+        decide ((out.length : Int) + b + 1 ≤ room) &&
+          fits1 msg en cap room n q
+            (out ++ (List.range b).map (fun k => msg.getD (p.toNat + 1 + k) 0)
+                 ++ [if msg.getD q.toNat 0 ≠ 0 then 46 else 0])
+    else true
+
+/-- v1.1.1 at fuel `n`: -1 at once when src is end or points at a zero byte; else walk1, its room test against space
+  clamped to 256 (`if (space > 256) space = 256;`). -/
+def dnSpec1 (msg : List Int) (en src space : Int) (n : Nat) : Option (Int × List Int) :=
+  if src = en ∨ msg.getD src.toNat 0 = 0 then some (-1, [])
+  else walk1 msg en src (if space > 256 then 256 else space) n src [] (-1)
+
+/-- v1.1.1's whole observable outcome at fuel `n`: (the return value, dest's `space` cells), as `dnOut`. -/
+def dnOut1 (msg : List Int) (en src space : Int) (n : Nat) : Option (Int × List Int) :=
+  (dnSpec1 msg en src space n).map fun r => (r.1, dnDest space r.2)
+
+/-- v1.1.2's iteration bound: i = 0, 2, 4, … while i < end - base, so (en + 1) / 2 iterations (`dnSpec`'s fuel). -/
+def dnBound (en : Int) : Nat := ((en + 1) / 2).toNat
+
+/-- The domain's END clause: v1.1.1 ends (a zero byte or a refusal) within v1.1.2's bound. -/
+def dnEnds1 (msg : List Int) (en src space : Int) : Bool :=
+  (dnSpec1 msg en src space (dnBound en)).isSome
+
+/-- The domain's COPY clause: within that bound, every label v1.1.1 copies fits min(space, 254), v1.1.2's clamped room. -/
+def dnFits1 (msg : List Int) (en src space : Int) : Bool :=
+  if src = en ∨ msg.getD src.toNat 0 = 0 then true
+  else fits1 msg en (if space > 256 then 256 else space) (if space > 254 then 254 else space) (dnBound en) src []
+
+/-- THE DOMAIN of packet part 5: both clauses. Off it, the first clause v1.1.1 breaks names the class: a copy past space
+  (OVERFLOW), a copy past 254 within space (CLAMP), an end after the bound (BOUND), no end (HANG). -/
+abbrev dnDom1 (msg : List Int) (en src space : Int) : Prop :=
+  dnEnds1 msg en src space = true ∧ dnFits1 msg en src space = true
+
+open Brownfield.DNW in
+/-- D1 (census T1, the overflow v1.1.1 faults on): outside the domain. -/
+example : ¬ dnDom1 msgD1 endD1 srcD1 spaceD1 := by decide +kernel
+
+open Brownfield.DNW in
+/-- D2 (census T6, the plain name "a"): in the domain; v1.1.1 returns 3, and "a" NUL-ended. -/
+example : dnDom1 msgD2 endD2 srcD2 spaceD2 := by decide +kernel
+
+open Brownfield.DNW in
+example : dnOut1 msgD2 endD2 srcD2 spaceD2 endD2.toNat = some (3, [97, 0, 170, 170, 170, 170, 170, 170, 170, 170]) := by
+  decide +kernel
+
+open Brownfield.DNW in
+/-- D3 (census T2, the pointer to itself, where v1.1.1 hangs natively): outside the domain, and no end within `en`
+  iterations (the theorem that it never ends is DNH.v1_diverges_D3). -/
+example : ¬ dnDom1 msgD3 endD3 srcD3 spaceD3 := by decide +kernel
+
+open Brownfield.DNW in
+example : dnSpec1 msgD3 endD3 srcD3 spaceD3 endD3.toNat = none := by decide +kernel
+'''
+
+V1ROOM_OLD = '(b : Int) + 1 > cap then'
+V1ROOM_NEW = '(b : Int) + 1 > cap - out.length then'
+V1ROOM_NOTE = ('  ⛔ MUTANT v1room (a CONTROL, NOT the spec): walk1 and fits1 are given v1.1.2\'s shrinking room test (cap - out.length).\n'
+               '  C1 must red exactly where the census reads OVERFLOW and the shrinking test refuses the copy; nothing else.\n')
+
+
+def lean1_text(rows, v1room):
+    head = LEAN1_HEAD
+    if v1room:
+        assert head.count(V1ROOM_OLD) == 2, head.count(V1ROOM_OLD)
+        head = head.replace(V1ROOM_OLD, V1ROOM_NEW)
+        head = head.replace('Do not edit; regenerate.\n', 'Do not edit; regenerate.\n' + V1ROOM_NOTE, 1)
+    lines = [head]
+    for k, (name, msg, src, space, a, b, cls) in enumerate(rows):
+        end = len(msg)
+        lit = '%s %d %d %d' % (lean_lit(msg), end, src, space)
+        rd = 'set_option maxRecDepth 200000 in\n' if end > 64 or max(space, 0) > 64 else ''
+        lines.append('-- case %d: %s (native: %s)' % (k, name, cls))
+        lines.append('%sexample : %sdnDom1 %s := by decide +kernel' % (rd, '' if cls == 'AGREE' else '¬ ', lit))
+        if a[0] == 'RET':
+            cells = [int(h, 16) for h in a[2].split(',') if h]
+            lines.append('%sexample : dnOut1 %s %d = some (%d, %s) := by decide +kernel' % (rd, lit, end, a[1], lean_lit(cells)))
+        if cls == 'AGREE':
+            lines.append('%sexample : dnSpec1 %s (dnBound %d) = some (dnSpec %s) := by decide +kernel' % (rd, lit, end, lit))
+        elif a[0] == 'RET':
+            lines.append('%sexample : dnSpec1 %s %d ≠ some (dnSpec %s) := by decide +kernel' % (rd, lit, end, lit))
+        lines.append('')
+    lines.append('end Brownfield.DNS\n')
+    return '\n'.join(lines)
+
+
+def main_lean1(build_dir, out_path, v1room):
+    rows, _ = rows1(build_dir)
+    by = {name.split(' ')[0]: (a, cls) for name, msg, src, space, a, b, cls in rows}
+    # the head examples are written in LEAN1_HEAD; they must say what native says of T1, T6 and T2
+    if by['T1'][1] != 'OVERFLOW':
+        raise SystemExit('REFUSE: the head example for T1 (D1) says OVERFLOW; native reads %s' % by['T1'][1])
+    if by['T6'][1] != 'AGREE' or by['T6'][0] != ('RET', 3, ','.join(['61', '00'] + ['aa'] * 8)):
+        raise SystemExit('REFUSE: the head examples for T6 (D2) are not native (%r, %s)' % by['T6'])
+    if by['T2'][0] != ('HANG',):
+        raise SystemExit('REFUSE: the head examples for T2 (D3) say v1 hangs; native reads %r' % (by['T2'][0],))
+    text = lean1_text(rows, v1room)
+    with open(out_path, 'x', encoding='utf-8') as f:
+        f.write(text)
+    n_c2 = sum(1 for r in rows if r[4][0] == 'RET')
+    n_c3 = sum(1 for r in rows if r[6] == 'AGREE' or r[4][0] == 'RET')
+    print('dn_spec --lean1%s: wrote %s: 5 D examples + %d census cases (C1 %d, C2 %d, C3 %d examples)'
+          % (' --mutant v1room' if v1room else '', out_path, len(rows), len(rows), n_c2, n_c3))
+    return 0
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[:1] == ['--native'] and len(a) in (2, 4):
@@ -205,4 +526,10 @@ if __name__ == '__main__':
         sys.exit(main_native(a[1], clamp))
     if a[:1] == ['--lean'] and len(a) == 3:
         sys.exit(main_lean(a[1], a[2]))
+    mut = a[-2:] == ['--mutant', 'v1room']
+    core = a[:-2] if mut else a
+    if core[:1] == ['--native1'] and len(core) == 2:
+        sys.exit(main_native1(core[1], mut))
+    if core[:1] == ['--lean1'] and len(core) == 3:
+        sys.exit(main_lean1(core[1], core[2], mut))
     sys.exit(__doc__)
