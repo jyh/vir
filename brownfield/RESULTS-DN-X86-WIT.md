@@ -46,3 +46,9 @@ word. One token fixed; bf-984 was green. The cost was one log, inside the price.
   650 (step M counted 575). Then G regenerates the hardened headline list and grounds both.
 - bf-985 carries three warnings from X86WitDn.lean: the two `def`s' "is a proposition; use `theorem`" (246:0, 253:0, as
   X86WitUw's carry), and "This simp argument is unused" at 225:25 (the `words` arm for index 0, W's text spliced unchanged).
+
+## ADDENDUM 1 (row 879, 238th head): the headers formatted
+The four files scored above shipped with seven unformatted `%(…)` placeholders on header lines 3–5. In the generator, `%`
+bound to the body literal only. Row 879 fixed the generator, regenerated the four (comment lines 2–5 only), and re-ran the
+probe, the library and both reds: bf-1063 … bf-1066, every result above reproduced (RESULTS-DN-X86-WIT-HEADER, 6 of 7 HOLD;
+its H2 is a prediction about lake's rebuild set). The byte receipts above describe the row-855 bytes, at their pins.
