@@ -30,7 +30,7 @@ theorem decNsw32 (J : BitVec 32) (h1 : 1 ≤ J.toNat) (h2 : J.toNat < 2147483648
   have hf : VIRL2.fitsS 32 (J.toInt + (BitVec.ofNat Width.w32.n 4294967295).toInt) = true := by
     rw [hJ, hm]; simp only [VIRL2.fitsS, decide_eq_true_eq]; omega
   show (if VIRL2.fitsS 32 (J.toInt + (BitVec.ofNat Width.w32.n 4294967295).toInt) = true
-      then some (J + BitVec.ofNat Width.w32.n 4294967295) else none).bind (fun r => some (Const.bits .w32 r)) = _
+      then some (J + BitVec.ofNat 32 4294967295) else none).bind (fun r => some (Const.bits .w32 r)) = _
   rw [if_pos hf]
   rfl
 
@@ -170,7 +170,7 @@ theorem d21 (hbyte : Bytes base Lb fb) (P D : Int) (W : List Int) (hPL : P < (Lb
     · rw [toNat_dec32 J (by omega)]; omega
     · simp only [List.length_append, List.length_singleton]; omega
     · rw [dnCells_succ] at hW
-      simpa only [List.append_assoc, List.singleton_append, List.cons_append] using hW
+      simpa only [List.append_assoc, List.singleton_append, List.cons_append, List.nil_append] using hW
     · rw [hg', hg]; exact (dnPut_snoc dest w gd _ hw).symm
 
 end

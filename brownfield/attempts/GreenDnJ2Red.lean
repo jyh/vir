@@ -94,7 +94,7 @@ theorem d21_noRange (hbyte : Bytes base Lb fb) (P D : Int) (W : List Int) (hPL :
     · rw [toNat_dec32 J (by omega)]; omega
     · simp only [List.length_append, List.length_singleton]; omega
     · rw [dnCells_succ] at hW
-      simpa only [List.append_assoc, List.singleton_append, List.cons_append] using hW
+      simpa only [List.append_assoc, List.singleton_append, List.cons_append, List.nil_append] using hW
     · rw [hg', hg]; exact (dnPut_snoc dest w gd _ hw).symm
 
 end
