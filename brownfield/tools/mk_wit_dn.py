@@ -123,7 +123,7 @@ def probe(out):
   %(AB)s, %(NZ)d nonzero; dest %(LD)d cells of %(DV)d at %(AD)s), the layout with four argument words in Γ₀'s order, the machine,
   and TWO applications, X1 `dn_x86j_value` and X2 `dn_x86j_out` at `eTyDn %(P)s` with CodeDn's facts. Only the source run stays
   open in each. W's X86WitUw form; its generic `region_setW` reused. Zero cells are not written: x86lean's memory reads 0 there.
-''' + TAG + '''-/
+''' % dict(LB=LB, AB=ABASE, NZ=len(nz), LD=LD, DV=DV, AD=ADEST, P=P) + TAG + '''-/
 import Brownfield.S2B.CodeDn
 import Brownfield.S2B.StoreUnion
 import Brownfield.S2B.X86WitUw
@@ -254,6 +254,10 @@ end Brownfield.S2BDn
 #print axioms Brownfield.S2BDn.dn_x86j_value_d4
 #print axioms Brownfield.S2BDn.dn_x86j_out_d4
 ''')
+    # STATUS-vir row 879: a literal joined by `+` to a `'''…''' % dict(…)` is NOT formatted (`%` binds first); the header
+    # shipped `%(LB)d`-style placeholders that way from row 855 to row 879. Refuse any that survive.
+    if re.search(r'%\([A-Za-z0-9_]+\)[ds]', text):
+        refuse('an unformatted %%(NAME)d/s placeholder survives: %r' % re.search(r'.*%\([A-Za-z0-9_]+\)[ds].*', text).group(0)[:100])
     if os.path.exists(out):
         refuse('%s exists' % out)
     with open(out, 'x', encoding='utf-8') as f:
