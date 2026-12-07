@@ -30,4 +30,6 @@ form returns `a\` whole.
 - It does NOT claim the equivalence edge, nor byte-for-byte sudo's caller (the helm's condition). Rosetta is a translator, not
   a processor. The heap's cells past the list (the malloc's own) are not compared. The theorems are partial.
 - With this arm every program proved through x86 has an oracle arm (PRICE-ORACLE-X86-2's four run, rows 868–871); the bytes of
-  `sumcopy_x86j_out` stay declined (its region is the function's stack buffer).
+  `sumcopy_x86j_out` stay declined (its region is the function's stack buffer). **[True when written. Since rows 875–877 (the
+  same day), musl's agent fix M2 is proved through x86 and has no arm: RESULTS-ORACLE-MUSL builds v1.1.1 and v1.1.2 only.
+  Found at row 883; the arm is row 884.]**
