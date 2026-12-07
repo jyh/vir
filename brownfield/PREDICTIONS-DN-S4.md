@@ -70,3 +70,11 @@ from B1); `g = dnPut dest [] gd` (dnPut over the empty list is gd); len = −1 f
 - `dn_claim` needing a hypothesis beyond DnClaim's (SQ5 is then FALSE by construction: the statement would not typecheck as
   `DnClaim`); the candidates are a bound on space beyond SpaceOK, or an order between src and end beyond B1.
 - dest.addr's `0` not matching walk7's `[].length` by unification (one more `simp` at the call, not a new premise).
+
+## ADDENDUM (the red sites, pinned after the green build bf-961 and BEFORE the red build bf-962)
+`python3 -I tools/mk_dn_s4_red.py` wrote `attempts/GreenDnJ4Red.lean` (76 lines) from GreenDnJ4 as it stands green at bf-961,
+and a second run into an empty scratch directory is byte-identical (`cmp` 0). It prints
+`RED-LINES: e0_noRange:27 entry3_noNe:47 dn_claim_noClamp:72`. **SQ8 as pinned here:** the red build bf-962
+(`PRIO=P1 ./logged-build.sh bf-962 attempts/GreenDnJ4Red.lean`, the audit arm) gives exactly 3 errors in both orders, one at
+each of lines 27, 47 and 72, each an `omega` failure (the cleared fact is the only one that bounds its goal: space < 2^31 at
+b0's read-back; src ≠ end at walk7's p < en; 254 < space at 254 ≤ Ld), and no abort.
