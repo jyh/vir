@@ -36,9 +36,9 @@ open VIRC VIRL1 VIRL2
 
 /-- b0: `254 < space` (signed 32). -/
 theorem slt254 {a : Int} (ha1 : -2147483648 ≤ a) (ha2 : a < 2147483648) :
-    (BitVec.ofNat Width.w32.n 254 : BitVec 32).slt (BitVec.ofInt 32 a) = decide (254 < a) := by
-  rw [show (BitVec.ofNat Width.w32.n 254 : BitVec 32) = BitVec.ofInt 32 254 by decide, Bool.eq_iff_iff,
-    decide_eq_true_iff, BitVec.slt_iff_toInt_lt, toInt32 (a := 254) (by omega) (by omega), toInt32 ha1 ha2]
+    (BitVec.ofNat 32 254).slt (BitVec.ofInt 32 a) = decide (254 < a) := by
+  rw [Bool.eq_iff_iff, decide_eq_true_iff, BitVec.slt_iff_toInt_lt, toInt32 ha1 ha2,
+    show (BitVec.ofNat 32 254).toInt = 254 by decide]
 
 /-- T's clamp constant 254, as `ofInt`. -/
 theorem c254_eq : (BitVec.ofNat Width.w32.n 254 : BitVec 32) = BitVec.ofInt 32 254 := by decide
@@ -112,8 +112,7 @@ theorem e3 {S R SA L I J : BitVec 32} {EA SrA P D E Sr : Int} {g : Int → Int} 
     (by rw [constsOf_one, Option.bind_some]; exact toIntS64 (by omega) (by omega)) ?_
   vrunVJ FatDn_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
-  · vrunVJ FatDn_subst
-    refine ite_cases rfl rfl (fun hc' => ?_) (fun hc' => ?_)
+  · refine ite_cases rfl rfl (fun hc' => ?_) (fun hc' => ?_)
     · exact jDn (H5 (by simpa using hc') _ _ m1_eq (by omega)) rfl rfl
     · exact jDn (H4 (by simpa using hc') _ _ m1_eq (by omega)) rfl rfl
   · have hz : k ≠ 0 := by simpa using hc
