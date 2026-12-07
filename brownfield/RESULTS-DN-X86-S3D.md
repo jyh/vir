@@ -6,7 +6,7 @@ bf-972; no addendum). **ASSUMED (B1, T's ONE-REGION rule): end and src are offse
 ## Verdict: 5 of 5 HOLD; row 850's stage 3 DONE
 `Brownfield.S2BE.dn_compile` (S2B/SrcDnT.lean): S12's `dn_compile_noovf` with its open premise `hsrc` DISCHARGED. For every
 en, src, space in range and every well-formed, placed store with cells in range whose regions dest and base have lengths Ldest and
-Lbase, under DnClaim's three premises (B1 Lbase en src, SpaceOK Ldest space, MsgLen en) and ONE new premise, Lbase ≤ 2^60, every
+Lbase, under DnClaim's three premises (B1 Lbase en src, SpaceOK Ldest space, MsgLen en) and ONE new premise, Lbase ≤ 2^60 [REDUNDANT given `hpl`: ADDENDUM 1], every
 returning ⟶₂ run of musl v1.1.2 __dn_expand's typed instance is matched by a word run of its S1∘S2 compilation that ends `done`,
 with a `VRel`-related result. No cell value is assumed. Through `dn_srcInRange_typed` (the transfer) and `dn_srcInRange` (the
 top: the one `ofInt 32 space` letOp by `srcR_mop`, then one jump into S3b's `dn_srcR`, its twelve state arguments unified by
@@ -30,5 +30,24 @@ Three disclosed budgets, all S3b's (d3R and d22R at 400,000, d23R at 800,000, by
 - `dn_compile`'s store hypotheses (`σ.WF`, `Placed σ`, `CellsInR σ`) are S12's loader's, unchanged; its three `inRange`
   premises are `dn_compile_noovf`'s, kept by the splice although B1, SpaceOK and MsgLen imply them.
 - `Lbase ≤ 2^60` is a premise DnClaim does not carry (B1 bounds en BY Lbase, never Lbase itself); dest's bound comes from SpaceOK.
+  **[SUPERSEDED by ADDENDUM 1: both bounds follow from `dn_compile`'s own `hpl : Placed σ`; the premise is redundant.]**
 - No closed witness of `dn_compile`'s premises is built at this stage; the witness at D4 is the M C B R G step's.
 - B1 is assumed (T's ONE-REGION rule); MsgLen is a hypothesis (row 846's limits).
+
+## ADDENDUM 1 (2026-12-07, the 217th head, after 08dabed9; found reading W's X1 before row 851's pin; no Lean)
+**The "one new premise" framing above is WRONG as a claim of need.** `dn_compile` also takes `hpl : Placed σ`, and `Placed`
+(S2B/LoaderB.lean:19) is `∀ p n, σ.R.lookup p = some n → 0 ≤ p ∧ p + n ≤ 2 ^ 60`: with `hbase` it gives Lbase ≤ 2^60, and with
+`hdest` it gives Ldest ≤ 2^60. So `hLbase` is REDUNDANT, and SpaceOK is used only for a bound `Placed` already gives. W's X1
+derives each length bound exactly so (`have := hpl c L h; omega`, X86Uw.lean, green at bf-921); W's `uw_compile` carries the
+same redundancy in its four bounds. The premises `dn_compile` NEEDS beyond the store's own facts are 0 ≤ src ≤ en ≤ 65,535
+(B1's first two conjuncts and MsgLen). The verdicts above (S3D-1..5) are about the builds and stand; the theorem is true as
+stated, with two premises it does not need. Row 851's x86 headline takes `dn_srcInRange_typed` with the bounds from `Placed`
+(W's form), so it carries neither. The verdict paragraph's and the Limits' sentences about the new premise are superseded by
+this addendum.
+**The census of the old sentence's copies (desk ADZ), at this addendum:** annotated in place: this file (the verdict paragraph and
+the Limits line), RESULTS-DN-X86-S3B.md (its Limits line, the sentence's origin), STATUS-vir rows 850/851 and a memory card
+of the seat record. Left as written, with this addendum as their correction: the pin PREDICTIONS-DN-X86-S3D §1 (a
+pin is never edited), the commit messages of 8b892ce0 and 08dabed9, and the bus posts of the 216th head's bank and the 217th
+head's result. Carried by GENERATED text until row 851's pin regenerates it: tools/mk_dn_s3d.py's docstring and template, and so
+SrcDnT.lean's header and `dn_compile`'s docstring and attempts/SrcDnTRed.lean's header (comment text only; the theorem is
+unchanged by this addendum).

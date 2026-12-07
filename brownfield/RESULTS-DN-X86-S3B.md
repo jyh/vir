@@ -40,6 +40,8 @@ budget, set by the pin's rule from the arm's profile: d3R and d22R 400,000, d23R
 - Stage 3 only: Int arithmetic in range, not memory safety and not the value (the value is row 846's `dn_claim`).
 - `dn_srcR` is not yet instantiated: S3d discharges the noovf instance's open source-range premise from it at the typed instance,
   under Lb ≤ 2^60 (a new premise beside DnClaim's; Ld = space < 2^31 by SpaceOK) and B1, MsgLen.
+  **[CORRECTED 2026-12-07, RESULTS-DN-X86-S3D ADDENDUM 1: both length bounds follow from the compile theorem's own
+  `Placed σ` (S2B/LoaderB.lean:19), so neither is a new premise; S3d needs only 0 ≤ src ≤ end ≤ 65,535 beyond the store's facts.]**
 - Three budgets are disclosed exceptions to a seat card, set by a rule fixed before the measurement.
 
 ## Disclosed
