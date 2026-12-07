@@ -59,6 +59,17 @@ offsets into base's region within its length.**
 - **THE ARM green**: the bound came from elsewhere, and design point 1 is not what b3 and b15 need.
 - A timeout under a budget the rule set: then b23 is cut after its first select (a seat card), recorded against S3B-3.
 
+## ADDENDUM 1 (2026-12-07, after bf-967 and before bf-968): S3B-2p's rule, applied
+- bf-967 printed 31 readings (bare `Used N heartbeats` lines, attributed in order and cross-checked against each lemma's own
+  warnings). Over 180,000: **d3R 310,992** (a RED run: the arm's bound at the wrong spelling), **d22R 236,184**, **d23R 605,341**.
+  By the rule: d3R 400,000, d22R 400,000, d23R 800,000 (605,341 × 1.2 = 726,409.2, up to 800,000). The generator's BUDGET
+  holds exactly these; SrcDn.lean regenerated differs from the pin's by exactly three added `set_option maxHeartbeats N in`
+  lines (`diff`), each before its lemma's docstring.
+- **S3B-1 is scored at two generator states:** SrcDn.lean and logs/mk-dn-s3b.out at this addendum's; attempts/DnS3bArm.lean at
+  the pin's (4ce99bdb's tools/mk_dn_s3b.py), because the budget lines now enter an `--arm` output too and the arm built as
+  bf-967 is never rebuilt.
+- d3R's reading is a red run's; the green's may be higher or lower. S3B-3 already pins that no declaration times out.
+
 ## Not in this stage
 S3d: from the top (GreenDnJ's term), the typed transfer, and the x86 statement with its source-range premise discharged under
 Lb ≤ 2^60 (Ld = space < 2^31 by SpaceOK).

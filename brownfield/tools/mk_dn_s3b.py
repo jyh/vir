@@ -65,7 +65,9 @@ MOPW = {17, 21}                               # srcR_mopW at the stop (design po
 SEL = {23}                                    # vrunRSNJS (the two selects; XP10: 4 jumps)
 HAND = {7, 29, 31}                            # hand-written lemmas (the ghost iv; the default)
 # A DISCLOSED budget at a MEASURED need (card heartbeats-per-decl): set by dated ADDENDUM from the arm's profile, or none.
-BUDGET = {}
+# ADDENDUM 1 (2026-12-07, PREDICTIONS-DN-X86-S3B, after bf-967): S3B-2p's rule, max(400,000, reading × 1.2 rounded up to the
+# next 100,000), over the three readings above 180,000: d3R 310,992 (a red run), d22R 236,184, d23R 605,341.
+BUDGET = {3: 400000, 22: 400000, 23: 800000}
 
 DOC = {
     0: '`254 < space` (a constant test, split): block 1 or block 2, with retval 0, len 0, i 0, j 0, end.addr := end, '

@@ -116,6 +116,7 @@ theorem d2R (s_space s_retval s_space_addr s_len s_i s_j : BitVec 32) (p dend da
   refine goRD 2 rfl rfl rfl ?_; vrunRSNJ DNV.FatDn_subst
   all_goals exact jRD (H3 hp0 hpL hd0 hdL ha0 haL _ (by assumption)) rfl rfl
 
+set_option maxHeartbeats 400000 in
 /-- Block 3 (cond.end): cond.end: dend := dest.addr + toIntS (sext cond) (its bound from `sxBP`, the stepper's spelling); the guard `dend = 0` SPLIT after the run, dest's probe at dend − 1 in its else arm, then `p = end` SPLIT: block 5 or block 4, with len := −1. -/
 theorem d3R (s_space s_retval s_space_addr s_len s_i s_j : BitVec 32) (p dend da : Int) (s_cond : BitVec 32)
     (H4 : ∀ (d : Int), RD R base dest s_end s_src Ld 4 s_space s_retval s_space_addr (BitVec.ofNat 32 4294967295) s_i s_j s_end s_src p d da s_cond)
@@ -361,6 +362,7 @@ theorem d21R (s_space s_retval s_space_addr s_len s_i s_j : BitVec 32) (p dend d
     | exact jRD (H22 _ hp0 hpL hd0 hdL ha0 haL _ (by assumption)) rfl rfl
     | exact jRD (H23 _ hp0 hpL hd0 hdL ha0 haL _ (by assumption)) rfl rfl
 
+set_option maxHeartbeats 400000 in
 /-- Block 22 (while.body): `*dest++ = *++p`: the guard `p + 1 = 0` decided (0 ≤ p), base's probe at p and read at p + 1, the poison join, the guard `dest.addr + 1 = 0` decided, dest's probe at dest.addr, the store: block 21 at p + 1, dest.addr + 1. -/
 theorem d22R (s_space s_retval s_space_addr s_len s_i s_j : BitVec 32) (p dend da : Int) (s_cond : BitVec 32)
     (H21 : RP R base dest s_end s_src Ld 21 s_space s_retval s_space_addr s_len s_i s_j s_end s_src (p + 1) dend (da + 1) s_cond)
@@ -371,6 +373,7 @@ theorem d22R (s_space s_retval s_space_addr s_len s_i s_j : BitVec 32) (p dend d
   refine goRD 22 rfl rfl rfl ?_; vrunRSNJ DNV.FatDn_subst
   all_goals exact jRD (H21 (by omega) (by omega) hd0 hdL (by omega) (by omega) _ (by assumption)) rfl rfl
 
+set_option maxHeartbeats 800000 in
 /-- Block 23 (while.end): b22's shape with two selects (vrunRSNJS: each splits its continuation, 4 jumps): the label's terminator stored: block 27 at p + 1, dest.addr + 1. -/
 theorem d23R (s_space s_retval s_space_addr s_len s_i s_j : BitVec 32) (p dend da : Int) (s_cond : BitVec 32)
     (H27 : RD R base dest s_end s_src Ld 27 s_space s_retval s_space_addr s_len s_i s_j s_end s_src (p + 1) dend (da + 1) s_cond)
