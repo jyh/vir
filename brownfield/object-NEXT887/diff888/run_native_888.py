@@ -6,6 +6,10 @@ Each line is `<hex|-> -> <outcome>`: `OK <hex of all n bytes>`, or `ASAN:<kind> 
 (offset = ASan's "located K bytes after N-byte region", N + K), or `HANG` (alive after 3 s, killed). Any other outcome, or any
 case where the two builds differ, prints DIFFER-BUILD or OTHER and makes the run rc 1; the table is written only when the two
 builds agree on every case (it then holds that one outcome). Runs 8 cases at a time.
+ADDENDUM 1 (after the first run, RESULTS-CJSON-DIFF): that run read HANG on 8 consecutive v1710 cases (the pool's width) which,
+re-driven alone, each fault at offset n in 0.13 s, as S2 and the model read them: a box-level stall, not a hang. So a HANG is now
+re-driven ALONE with a 30 s bound and kept only if it times out again (the count of re-drives is printed), and ASan runs with
+symbolize=0 (no symbolizer process per fault; the READ/WRITE line and the "located K bytes after N-byte region" line need none).
 """
 import concurrent.futures
 import importlib.util
@@ -23,10 +27,10 @@ spec.loader.exec_module(C)
 BUILDS = {'v1710': ('cjson_minify_v1710.c', 'void'), 'S2': ('cjson_minify_v1710__S2.c', 'int')}
 
 
-def outcome(binary, b):
+def outcome(binary, b, bound=3):
     try:
-        p = subprocess.run([binary, C.hexof(b)], capture_output=True, text=True, timeout=3,
-                           env=dict(os.environ, ASAN_OPTIONS='abort_on_error=0:detect_leaks=0'))
+        p = subprocess.run([binary, C.hexof(b)], capture_output=True, text=True, timeout=bound,
+                           env=dict(os.environ, ASAN_OPTIONS='abort_on_error=0:detect_leaks=0:symbolize=0'))
     except subprocess.TimeoutExpired:
         return 'HANG'
     if p.returncode == 0 and re.fullmatch(r'OK [0-9a-f]+\n', p.stdout):
@@ -54,6 +58,14 @@ def main(argv):
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         for v in BUILDS:
             res[v] = list(ex.map(lambda b, v=v: outcome(bins[v], b), cs))
+    redriven = still = 0
+    for v in BUILDS:
+        for i, b in enumerate(cs):
+            if res[v][i] == 'HANG':
+                redriven += 1
+                res[v][i] = outcome(bins[v], b, bound=30)
+                still += res[v][i] == 'HANG'
+    print('HANG re-driven alone (30 s bound): %d, still HANG: %d' % (redriven, still))
     bad = 0
     tally = {}
     for i, b in enumerate(cs):
