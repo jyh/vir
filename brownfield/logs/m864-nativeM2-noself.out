@@ -1,0 +1,3 @@
+dn_spec --nativeM2 --mutant noself: object object-MUSL/dn_expand_m2.c; 616 cases (dn_census 611 + musl_fix_candidates EXTRA 5)
+CM1 (specM2 at boundM2 = native return and dest cells): 25 of 616 differ: T2, T11, P056, P074, P109, P149, P208, P211, P212, P229, P261, P267
+predicted (model K-room at the bound != model M2): 25

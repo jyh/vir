@@ -28,6 +28,14 @@ C2: where native v1 returns, v1.1.1 at fuel `end` gives that return and dest's c
 equals v1.1.2's spec; off it, where v1 returns, it does not. --lean1 writes one example per check per case, each right side
 NATIVE (C1's class, C2's outcome) or the other Lean spec (C3). --mutant v1room is the CONTROL: walk1 and fits1 given v1.1.2's
 shrinking room test (cap - |out|); it must red C1 exactly where the census reads OVERFLOW and v1room's copy is refused.
+
+THE M2 MODE (row 864, DESIGN-MUSL-AGENT-FIX's choice; the object is row 863's object-MUSL/dn_expand_m2.c): M2's spec `walkM2`
+(walk1 with the room LEFT, cap - |out|, and the pointer bound p) at the fuel `boundM2` = src + 2 * max(cap, 0) + 1.
+       python3 -I tools/dn_spec.py --nativeM2 BUILD_DIR [--mutant noself]   (CM1: the mirror at boundM2 against native)
+       python3 -I tools/dn_spec.py --leanM2 BUILD_DIR OUT.lean              (Brownfield/DnSpecM2.lean)
+The population is musl_fix_candidates.py's (dn_census's 611 + its EXTRA 5), run natively on the OBJECT's bytes. --nativeM2 also
+prints the bound's slack: the cases where boundM2 - 1 ends nothing. --mutant noself (the CONTROL) puts back v1.1.1's pointer
+bound `j >= end`: CM1 must red on exactly the cases where musl_fix_candidates' K-room model at that fuel differs from M2's.
 """
 import importlib.util, os, sys
 
@@ -517,8 +525,187 @@ def main_lean1(build_dir, out_path, v1room):
     return 0
 
 
+# ---- THE M2 MODE (row 864, DESIGN-MUSL-AGENT-FIX's choice M2; its object is row 863's) ---------------------------------
+# M2 is v1.1.1 with two edits: `space -= j;` after the label's room test (so the test reads the room LEFT, cap - |out|, as
+# every label writes exactly j = b + 1 cells) and `j >= p-base` for `j >= end-base` (a pointer must point before itself).
+M2_C = os.path.join(ROOT, 'object-MUSL', 'dn_expand_m2.c')
+
+
+def specM2(msg, end, src, space, fuel, noself=False):
+    """M2 read as a function at FUEL (the Lean `dnSpecM2`): None = no end within `fuel` iterations, else (ret, written,
+    iterations used). noself (the CONTROL) puts back v1.1.1's pointer bound `j >= end` (musl_fix_candidates' K-room)."""
+    cap = CLAMP1 if space > CLAMP1 else space
+    if src == end or _getd(msg, src) == 0:
+        return -1, [], 0
+    p, out, ln = src, [], -1
+    for it in range(1, fuel + 1):
+        b = _getd(msg, p)
+        if b & 0xC0:
+            if p + 1 == end:
+                return -1, out, it
+            j = ((b & 0x3F) << 8) | _getd(msg, p + 1)
+            if ln < 0:
+                ln = p + 2 - src
+            if j >= (end if noself else p):
+                return -1, out, it
+            p = j
+        elif b:
+            if b + 1 >= end - p or b + 1 > cap - len(out):
+                return -1, out, it
+            out = out + [_getd(msg, p + 1 + k) for k in range(b)] + [46 if _getd(msg, p + b + 1) else 0]
+            p += b + 1
+        else:
+            return (ln if ln >= 0 else p + 1 - src), out, it
+    return None
+
+
+def boundM2(src, space):
+    """The fuel walkM2_ends proves enough (the Lean `dnBoundM2`): src + 2 * max(cap, 0) + 1, cap = space clamped to 256. The
+    measure p + 2 * max(cap - |out|, 0) starts there less one and falls by >= 1 on every iteration that does not return."""
+    cap = CLAMP1 if space > CLAMP1 else space
+    return src + 2 * max(cap, 0) + 1
+
+
+def _load(name, path, argv=None):
+    sp = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(sp)
+    old = sys.argv
+    if argv is not None:
+        sys.argv = argv
+    try:
+        sp.loader.exec_module(m)
+    finally:
+        sys.argv = old
+    return m
+
+
+def rowsM2(build_dir):
+    """musl_fix_candidates' population (dn_census 611 + its EXTRA 5) run NATIVELY on the OBJECT of record dn_expand_m2.c
+    (musl_fix_candidates.build, ASan -O0, as dn_v1), and M2's model at the same case. REFUSES unless the object is the text
+    musl_fix_candidates.patched(M2) builds."""
+    mfc = _load('musl_fix_candidates', os.path.join(HERE, 'musl_fix_candidates.py'))
+    dnc = _load('dn_census', os.path.join(ROOT, 'object-MUSL', 'dn_census.py'), ['dn_census.py', build_dir])
+    row = [c for c in mfc.CANDIDATES if c[0] == 'M2']
+    text = open(M2_C, encoding='utf-8').read()
+    if len(row) != 1 or text != mfc.patched('M2', row[0][2]):
+        raise SystemExit('REFUSE: %s is not musl_fix_candidates.patched(M2)' % M2_C)
+    d = os.path.join(build_dir, 'M2')
+    os.makedirs(d)
+    mfc.build(dnc, d, 'M2', text)
+    dnc.B = d
+    return [(name, msg, src, space, dnc.run('v1', msg, src, space), mfc.model(row[0][1], msg, src, space))
+            for name, msg, src, space in mfc.cases(dnc)], mfc
+
+
+def main_nativeM2(build_dir, noself):
+    """CM1: at its bound, specM2 gives native's return and dest cells on every case. Then the bound's SLACK: the cases where
+    one iteration less ends nothing (the mutant bound src + 2 * cap's counterexamples). --mutant noself must red CM1 on exactly
+    the cases where musl_fix_candidates' model of K-room at the same fuel differs from its model of M2 (`predicted`)."""
+    rows, mfc = rowsM2(build_dir)
+    kroom = [c for c in mfc.CANDIDATES if c[0] == 'K-room'][0][1]
+    keep, bad, tight, pred, used = mfc.HANG_STEPS, [], [], 0, 0
+    for name, msg, src, space, o, m in rows:
+        end, fuel = len(msg), boundM2(src, space)
+        r = specM2(msg, end, src, space, fuel, noself)
+        if r is None or as_native(r[0], r[1], space) != o:
+            bad.append(name)
+        if not noself:
+            used = max(used, r[2] if r else 0)
+            if specM2(msg, end, src, space, fuel - 1) is None:
+                tight.append((name, msg, src, space, fuel))
+        mfc.HANG_STEPS = fuel
+        pred += mfc.model(kroom, msg, src, space) != m
+        mfc.HANG_STEPS = keep
+    print('dn_spec --nativeM2%s: object %s; %d cases (dn_census 611 + musl_fix_candidates EXTRA %d)' % (
+        ' --mutant noself' if noself else '', os.path.relpath(M2_C, ROOT), len(rows), len(mfc.EXTRA)))
+    print('CM1 (specM2 at boundM2 = native return and dest cells): %d of %d differ%s' % (
+        len(bad), len(rows), (': ' + ', '.join(n.split(' ')[0] for n in bad[:12])) if bad else ''))
+    if noself:
+        print('predicted (model K-room at the bound != model M2): %d' % pred)
+        return 0 if len(bad) == pred else 1
+    print('most iterations any case used: %d; cases where boundM2 - 1 ends nothing: %d%s' % (
+        used, len(tight), ''.join('\n  %s src=%d space=%d bound=%d msg=%s' % (n.split(' ')[0], s, sp, f, lean_lit(mm))
+                                  for n, mm, s, sp, f in tight[:5])))
+    return 1 if bad else 0
+
+
+LEANM2_HEAD = '''/-
+  GENERATED by tools/dn_spec.py --leanM2 (STATUS-vir row 864, DESIGN-MUSL-AGENT-FIX's choice M2). Do not edit; regenerate.
+  The SPEC of the AGENT-WRITTEN fix M2 (object-MUSL/dn_expand_m2.c, row 863): v1.1.1 (`walk1`, Brownfield/DnSpec1.lean) with
+  `space -= j;` after the label's room test and `j >= p-base` for `j >= end-base`. Every label writes exactly b + 1 cells, so
+  the room LEFT is cap - out.length; `walkM2` reads it so and keeps walk1's arguments. ASSUMED (B1): 0 ≤ src ≤ en = msg.length.
+  Per case (musl_fix_candidates.py's population: object-MUSL/dn_census.py's 611 + its EXTRA 5), one example: at the fuel
+  `dnBoundM2`, `dnOutM2` is what the object returns NATIVELY (ASan -O0) and dest's `space` cells (170 = 0xAA untouched).
+  That this fuel is always enough is `walkM2_ends` (Brownfield/DnSpecM2Ends.lean, written by hand).
+-/
+import Brownfield.DnSpec1
+
+namespace Brownfield.DNS
+
+/-- One walk of M2's loop: `n` is FUEL, `p` the read offset, `out` the cells written so far, `ln` the compressed length
+  (-1 while unset). walk1's text but two tests: a pointer must point before itself (`j ≥ p` refuses), and the label's room
+  test is against the room left, `cap - out.length`. -/
+def walkM2 (msg : List Int) (en src cap : Int) : Nat → Int → List Int → Int → Option (Int × List Int)
+  | 0, _, _, _ => none
+  | n + 1, p, out, ln =>
+    let b := (msg.getD p.toNat 0).toNat
+    if b &&& 0xC0 ≠ 0 then
+      if p + 1 = en then some (-1, out)
+      else
+        let j : Int := (((b &&& 0x3F) <<< 8) ||| (msg.getD (p + 1).toNat 0).toNat : Nat)
+        let ln' := if ln < 0 then p + 2 - src else ln
+        if j ≥ p then some (-1, out) else walkM2 msg en src cap n j out ln'
+    else if b ≠ 0 then
+      if (b : Int) + 1 ≥ en - p ∨ (b : Int) + 1 > cap - out.length then some (-1, out)
+      else
+        let q := p + b + 1
+        walkM2 msg en src cap n q
+          (out ++ (List.range b).map (fun k => msg.getD (p.toNat + 1 + k) 0)
+               ++ [if msg.getD q.toNat 0 ≠ 0 then 46 else 0]) ln
+    else some (if ln < 0 then p + 1 - src else ln, out)
+
+/-- M2 at fuel `n`: -1 at once when src is end or points at a zero byte; else walkM2, space clamped to 256 as in v1.1.1. -/
+def dnSpecM2 (msg : List Int) (en src space : Int) (n : Nat) : Option (Int × List Int) :=
+  if src = en ∨ msg.getD src.toNat 0 = 0 then some (-1, [])
+  else walkM2 msg en src (if space > 256 then 256 else space) n src [] (-1)
+
+/-- M2's whole observable outcome at fuel `n`: (the return value, dest's `space` cells), as `dnOut1`. -/
+def dnOutM2 (msg : List Int) (en src space : Int) (n : Nat) : Option (Int × List Int) :=
+  (dnSpecM2 msg en src space n).map fun r => (r.1, dnDest space r.2)
+
+/-- The fuel `walkM2_ends` proves enough: src + 2 · max(cap, 0) + 1, cap = space clamped to 256. -/
+def dnBoundM2 (src space : Int) : Nat := (src + 2 * max (if space > 256 then 256 else space) 0 + 1).toNat
+
+'''
+
+
+def main_leanM2(build_dir, out_path):
+    rows, _ = rowsM2(build_dir)
+    lines = [LEANM2_HEAD]
+    for k, (name, msg, src, space, o, _m) in enumerate(rows):
+        if o[0] != 'RET':
+            raise SystemExit('REFUSE: case %s is not a RET natively (%r): M2 returns on every case' % (name, o))
+        end = len(msg)
+        cells = [int(h, 16) for h in o[2].split(',') if h]
+        rd = 'set_option maxRecDepth 200000 in\n' if end > 64 or max(space, 0) > 64 else ''
+        lines.append('-- case %d: %s' % (k, name))
+        lines.append('%sexample : dnOutM2 %s %d %d %d (dnBoundM2 %d %d) = some (%d, %s) := by decide +kernel\n' % (
+            rd, lean_lit(msg), end, src, space, src, space, o[1], lean_lit(cells)))
+    lines.append('end Brownfield.DNS\n')
+    with open(out_path, 'x', encoding='utf-8') as f:
+        f.write('\n'.join(lines))
+    print('dn_spec --leanM2: wrote %s: %d examples, each right side the object\'s native outcome' % (out_path, len(rows)))
+    return 0
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
+    if a[:1] == ['--nativeM2'] and len(a) in (2, 4):
+        if len(a) == 4 and a[2:] != ['--mutant', 'noself']:
+            sys.exit(__doc__)
+        sys.exit(main_nativeM2(a[1], len(a) == 4))
+    if a[:1] == ['--leanM2'] and len(a) == 3:
+        sys.exit(main_leanM2(a[1], a[2]))
     if a[:1] == ['--native'] and len(a) in (2, 4):
         clamp = 256 if a[2:] == ['--mutant', 'clamp256'] else CLAMP
         if len(a) == 4 and clamp == CLAMP:
