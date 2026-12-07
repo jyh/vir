@@ -1,0 +1,4 @@
+attempts/WalkDnM2Count.lean: namespace Brownfield.WDnM2C; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB', 'Brownfield.S2BX', 'Brownfield.S2BDnM2', 'Brownfield.WRD', 'Brownfield.WDnM2C', 'VIRC', 'Brownfield.S2BX', 'Brownfield.S2BS', 'Brownfield.S2BDnM2', 'Brownfield.WDnM2C', 'VIRC', 'Brownfield.S2BX', 'Brownfield.S2BS', 'Brownfield.S2BDnM2', 'Brownfield.WRD']; 0 named opens; import closure 333 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 2, findings so far 0
+open_census: 0 finding(s) over 1 file(s); index 7443 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; an `open` not at column 0 is not read; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.
