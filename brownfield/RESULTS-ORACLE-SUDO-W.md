@@ -32,4 +32,5 @@ form returns `a\` whole.
 - With this arm every program proved through x86 has an oracle arm (PRICE-ORACLE-X86-2's four run, rows 868–871); the bytes of
   `sumcopy_x86j_out` stay declined (its region is the function's stack buffer). **[True when written. Since rows 875–877 (the
   same day), musl's agent fix M2 is proved through x86 and has no arm: RESULTS-ORACLE-MUSL builds v1.1.1 and v1.1.2 only.
-  Found at row 883; the arm is row 884.]**
+  Found at row 883; the arm is row 884.] [Closed the same evening: RESULTS-ORACLE-MUSL-M2, 8 of 8 HOLD, 616 of 616 at -O0
+  and -O2, so the sentence holds again.]**
