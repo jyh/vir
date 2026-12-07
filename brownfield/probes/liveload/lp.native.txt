@@ -1,0 +1,9 @@
+lp 0a,0b,0c,0d -1 -> RET 10
+lp 0a,0b,0c,0d 0 -> RET 11
+lp 0a,0b,0c,0d 1 -> RET 12
+lp 0a,0b,0c,0d 2 -> RET 13
+lp 0a,0b,0c,0d 3 -> RET 13
+lp 0a,0b,0c,0d 100 -> RET 13
+lp ff,80,01,7f -1 -> RET 255
+lp ff,80,01,7f 0 -> RET 128
+lp ff,80,01,7f 2 -> RET 127

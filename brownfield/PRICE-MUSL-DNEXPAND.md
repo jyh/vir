@@ -77,3 +77,8 @@ region), or B1's red arm cannot be made to fail against the native oracle. Then 
   merge and the construct never appeared. "What would show this page wrong" item 2 FIRED. §2's count is three rules for
   v1.1.1 and **four for v1.1.2**; the fourth (B4, a slot load live across blocks re-read from the state when no store to that
   slot can intervene) is row 837, Python only, 0 logs. The route is unchanged; §4's step 1 grows by that row.
+
+## ADDENDUM 3 (2026-12-06, the 205th vir head, row 837: RESULTS-T-LIVELOAD)
+- B4 exists in T (`--live-load`). **v1.1.2 is ACCEPTED in all 8 layer modes**, and with `--one-region base:end,src --ptr-eq
+  --int-phi --live-load` both releases' terms agree with the native binary on all 611 census cases (v1 RET 594 · ASAN 4 ·
+  HANG 13; v2 RET 611; 0 disagreements). §4 step 1 is DONE at four rules. Next: step 3 (the S2B stages), row 838.

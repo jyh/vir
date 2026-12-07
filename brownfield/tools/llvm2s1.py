@@ -294,7 +294,10 @@ def cap_var(prog, info):
 
 def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False, framecap=False,
               poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0, retheap=False,
-              oneregion=None, ptreq=False, intphi=False):
+              oneregion=None, ptreq=False, intphi=False, liveload=False):
+    # liveload (row 837, PREDICTIONS-T-LIVELOAD, B4): a LOAD from a promoted slot read in a later block is bound at that block's
+    # entry to the slot's state value, when no store to the slot can come between on a path that does not re-run the load;
+    # otherwise refused, naming live-load and the store. Off by default: every other output unchanged.
     # row 836 (PREDICTIONS-T-DNRULES; PRICE-MUSL-DNEXPAND §2, route (B)): three opt-in rules, each off by default (every other
     # output unchanged). oneregion 'BASE:P1,P2' (B1): the pointer parameters P1, P2 point INTO BASE's region, each entering as
     # (BASE's cap, ARG_Pi), an Int offset; the caller's contract 0 <= ARG_Pi <= BASE's length is ASSUMED and named in the header.
@@ -329,7 +332,7 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
     # is a caller-provided region: no alloc, no free, its state slot seeded with the cap constant ARG_<array> (a Γ₀ variable under
     # capvar). Off by default: every other output is unchanged (tools/t_unchanged.py).
     prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap, poison_join, movechk_formed,
-                                   heapcap, outtag, gepchain, intag, retheap, oneregion, ptreq, intphi)
+                                   heapcap, outtag, gepchain, intag, retheap, oneregion, ptreq, intphi, liveload)
     if capvar:
         prog, info = cap_var(prog, info)
     return prog, info, table
@@ -337,7 +340,7 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
 
 def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, framecap=False,
                poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0, retheap=False,
-               oneregion=None, ptreq=False, intphi=False):
+               oneregion=None, ptreq=False, intphi=False, liveload=False):
     # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
     # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
     movechk = movechk or movechk_join
@@ -723,6 +726,20 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         for (b, n) in phi_in:   # row 516: this block's phis read their slot (the incoming edge wrote it)
             if b == lab:
                 env[n] = st['phi'][n]
+        for x_, slot_, bad_ in livein.get(lab, []):   # row 837 B4: a live slot load, bound from this block's entry state
+            if bad_:
+                raise Reject(bad_)
+            if slot_ty[slot_] == 'ptr':
+                o_ = st['off'][slot_] if slot_ in moving else ('int', 0)
+                if slot_ in moving:
+                    slot_ptrs.add(x_)
+                env[x_] = ('ptr', pslot_region[slot_], o_)
+            else:
+                v_ = st['slot'][slot_]
+                if v_ is None:
+                    raise Reject('live-load: slot %%%s has no value at the entry of %s' % (slot_, lab))
+                env[x_] = v_
+            liveload_info.append((x_, slot_, lab))
         return go(ins, 0, env, st, lab)
 
     def val(o):
@@ -1234,6 +1251,51 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             return out
         raise Reject('outside the first subset: %s' % s)
 
+    # row 837 B4 (PREDICTIONS-T-LIVELOAD, liveload): a LOAD from a promoted slot read in a LATER block Y is bound at Y's entry to
+    # the slot's value in Y's entry state, when no store to the slot can come between: none after the load in its block X, and
+    # none in a block on a path from X's successors to Y that does not pass through X again (passing X re-runs the load); Y
+    # itself counts only if such a path returns to Y. Otherwise refused when Y is built (program order). Off: nothing computed.
+    livein = {}
+    if liveload:
+        defs_ = {}
+        for lab, ins in blocks:
+            for k_, (s_, _) in enumerate(ins):
+                lm_ = re.match(r'%([\w.]+) = load (\S+), ptr %([\w.]+)$', s_)
+                if lm_ and lm_.group(3) in slots:
+                    defs_[lm_.group(1)] = (lab, k_, lm_.group(3))
+        for lab, ins in blocks:
+            own_ = {m_.group(1) for s_, _ in ins for m_ in [re.match(r'%([\w.]+) = ', s_)] if m_}
+            for s_, _ in ins:
+                if re.match(r'%[\w.]+ = phi ', s_):
+                    continue   # a phi's incoming operand is read at the edge, in its predecessor
+                for x_ in re.findall(r'%([\w.]+)', s_.split(' = ', 1)[-1] if re.match(r'%[\w.]+ = ', s_) else s_):
+                    if x_ in own_ or x_ not in defs_ or defs_[x_][0] == lab or any(b_[0] == x_ for b_ in livein.get(lab, [])):
+                        continue
+                    X_, k_, slot_ = defs_[x_]
+                    stores_ = lambda b: [t_ for t_, _ in dict(blocks)[b] if re.match(r'store \S+ \S+, ptr %' + re.escape(slot_) + r'$', t_)]
+
+                    def reach(starts, step, avoid):
+                        seen_, todo_ = set(), list(starts)
+                        while todo_:
+                            y_ = todo_.pop()
+                            if y_ in seen_ or y_ == avoid:
+                                continue
+                            seen_.add(y_)
+                            todo_.extend(step(y_))
+                        return seen_
+                    fwd_ = reach(succ[X_], lambda b: succ[b], X_)          # from X's successors, never re-entering X
+                    back_ = reach(preds[lab], lambda b: preds[b], X_)      # the blocks that reach Y, never through X
+                    between_ = (fwd_ & back_) - {lab}
+                    if lab in reach(succ[lab], lambda b: succ[b], X_):     # Y on a cycle that avoids X: its own stores count
+                        between_.add(lab)
+                    hit_ = [t_ for t_, _ in dict(blocks)[X_][k_ + 1:] if re.match(r'store \S+ \S+, ptr %' + re.escape(slot_) + r'$', t_)]
+                    hit_ += [t_ for b_ in sorted(between_) for t_ in stores_(b_)]
+                    if slot_ty[slot_] == 'ptr' and (slot_ in nullable or slot_ in tagged):
+                        hit_ = ['(slot %%%s is nullable or tagged)' % slot_]
+                    bad_ = ('live-load: %%%s (a load of %%%s in %s) is read in %s, and a store to %%%s may come between: %s'
+                            % (x_, slot_, X_, lab, slot_, hit_[0])) if hit_ else None
+                    livein.setdefault(lab, []).append((x_, slot_, bad_))
+    liveload_info = []
     # the dispatcher: blocks chained by tag, the last else is the fault
     bodies = [(lab, block(lab, ins)) for lab, ins in blocks]   # program order: the first rejection is the first in the file
     for r_, s_ in deferred_i8:   # row 542 G6a: the region's ONE element type, now that every block is built
@@ -1307,6 +1369,8 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         info['intag'] = {'k': K, 'slots': tagged, 'cells': tag_cells}
     if shared:   # row 836 B1: named only when the flag is set
         info['oneregion'] = {'base': obase, 'shared': shared}
+    if liveload_info:   # row 837 B4: named only when a binding was made
+        info['liveload'] = liveload_info
     return prog, info, table
 
 
@@ -1552,7 +1616,7 @@ def main(argv):
                                       intag=int(argv[argv.index('--in-tag') + 1]) if '--in-tag' in argv else 0,
                                       retheap='--ret-heap' in argv,
                                       oneregion=argv[argv.index('--one-region') + 1] if '--one-region' in argv else None,
-                                      ptreq='--ptr-eq' in argv, intphi='--int-phi' in argv)
+                                      ptreq='--ptr-eq' in argv, intphi='--int-phi' in argv, liveload='--live-load' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
@@ -2446,6 +2510,50 @@ def selftest():
                 expect(ret_dr(r35, kw) == int(r_[-1]), 'A35 %r ip1 %s %s returns native %s: %r' % (kw, r_[1], r_[2], r_[-1], r35[:2]))
     except Exception as e:
         expect(False, 'A35 raised %r' % (e,))
+    # A36 (row 837, PREDICTIONS-T-LIVELOAD B4): under liveload, a LOAD from a promoted slot read in a later block is bound at that
+    # block's entry to the slot's state value, when no store to the slot can intervene on a path that does not re-run the load.
+    # ip.c's third phi adds a's load %7 (for.body) in cond.end10; its PINNED native rows are dnrules.native.txt's `ip` rows.
+    # probes/liveload/ip_st.O0.ll is the refusal plant (mk_plant.py: one store to a in cond.true8, so %7 is stale on that path).
+    try:
+        ip = open(os.path.join(dr, 'ip.O0.ll')).read()
+        st36 = open(os.path.join(here, '..', 'probes', 'liveload', 'ip_st.O0.ll')).read()
+        rows36 = [r_ for r_ in rows_dr if r_[0] == 'ip']
+        expect(len(rows36) == 9, 'A36 ip rows: %d' % len(rows36))
+        for kw in modes_dr:
+            try:
+                translate(ip, intphi=True, **kw)
+                expect(False, 'A36 %r ip without liveload must be rejected' % (kw,))
+            except Reject as e:
+                expect('use of %7 with no value in this block' in str(e), 'A36 %r ip without liveload, the old reason: %s' % (kw, e))
+            try:
+                translate(st36, intphi=True, liveload=True, **kw)
+                expect(False, 'A36 %r ip_st must be refused under liveload' % (kw,))
+            except Reject as e:
+                expect('live-load' in str(e) and '%a' in str(e), 'A36 %r ip_st, the reason names live-load and %%a: %s' % (kw, e))
+            p36, i36, _ = translate(ip, intphi=True, liveload=True, **kw)
+            expect(i36.get('liveload') == [('7', 'a', 'cond.end10')], 'A36 %r liveload info: %r' % (kw, i36.get('liveload')))
+            for r_ in rows36:
+                r36 = interp(p36, {'s': int(r_[1]), 't': int(r_[2])}, {'H': {}, 'R': {}})
+                expect(ret_dr(r36, kw) == int(r_[-1]), 'A36 %r ip %s %s returns native %s: %r' % (kw, r_[1], r_[2], r_[-1], r36[:2]))
+        # POST-PIN (RESULTS-T-LIVELOAD LL6): ip's live value is an INT slot's, so the arm never produced B4's POINTER branch,
+        # which musl v1.1.2 takes. lp.c: p moves to offset 1, then `*(p + clamp)` reads p's load %2 after the clamp's merge.
+        lp36 = open(os.path.join(here, '..', 'probes', 'liveload', 'lp.O0.ll')).read()
+        rowsl = [l.split() for l in open(os.path.join(here, '..', 'probes', 'liveload', 'lp.native.txt')).read().splitlines() if l.strip()]
+        expect(len(rowsl) == 9 and all(r_[0] == 'lp' and r_[3:5] == ['->', 'RET'] for r_ in rowsl), 'A36 lp table: %d rows' % len(rowsl))
+        for kw in modes_dr:
+            try:
+                translate(lp36, intphi=True, **kw)
+                expect(False, 'A36 %r lp without liveload must be rejected' % (kw,))
+            except Reject as e:
+                expect('use of %2 with no value in this block' in str(e), 'A36 %r lp without liveload, the old reason: %s' % (kw, e))
+            pl, il, _ = translate(lp36, intphi=True, liveload=True, **kw)
+            expect(il.get('liveload') == [('2', 'p', 'cond.end')], 'A36 %r lp liveload info: %r' % (kw, il.get('liveload')))
+            for r_ in rowsl:
+                bs = [int(h, 16) for h in r_[1].split(',')]
+                rl = interp(pl, {'b': ('cap', 100), 's': int(r_[2])}, {'H': {100 + j: b for j, b in enumerate(bs)}, 'R': {100: len(bs)}})
+                expect(ret_dr(rl, kw) == int(r_[-1]), 'A36 %r lp %s %s returns native %s: %r' % (kw, r_[1], r_[2], r_[-1], rl[:2]))
+    except Exception as e:
+        expect(False, 'A36 raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
