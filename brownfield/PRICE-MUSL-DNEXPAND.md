@@ -94,4 +94,4 @@ region), or B1's red arm cannot be made to fail against the native oracle. Then 
   apps; object-MUSL/dn_cycle.py). Copies of the sentence annotated: §4 step 4 above, SURVEY-S2B-EIGHTH's price list. Not edited:
   the bus (append-only) and kent's digest inputs.
 - PRICE-MUSL-DN-0B re-prices steps 3–4 as R + H + S1–S4 = 14–36 logs (no S2B port exists for this function), against 21–40
-  plus the unpriced cycle here.
+  plus the unpriced cycle here. [14–30 by its ADDENDUM 1: the copy loop is a near-port of strlcpy's.]
