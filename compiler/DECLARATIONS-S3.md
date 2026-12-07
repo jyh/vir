@@ -242,7 +242,7 @@ caller values, `EnvRel`, `Layout`, `MemRel`, table < 2⁶⁴), and S3's (layout 
 `DriverCall` on the caller words, Fragment3's static clauses, and L.live ⊇ `Live σ lay` at the start store).
 - **`lift3`**: a word run of k steps from main's start, `WN T k W₀ W'`, is matched by a machine run of m ≥ k + 3 steps ending in
   R3 at W', or by RES at some reached word state whose `ResWhy` holds (ENV or STACK outgrown, the only reason RES can occur).
-- **`compile_x86`**, three clauses about the source run `instL 0 vs e` from σ, each concluding "∃ m, the machine after m steps is
+- ⚠️ *[E-C1](../errata/ERRATA-COMPILER.md): the word state is untied as stated; the tied form is `S3.compile_x86_tied`.* **`compile_x86`**, three clauses about the source run `instL 0 vs e` from σ, each concluding "∃ m, the machine after m steps is
   R3-related to a word state W' with P W' ∨ RES with ResWhy at a reached word state":
   (1) a run that FINISHES with `ret a`, a evaluating to w: P W' = W' is `done ws` with `VRel … σ' τ (valOf w) ws`, or W' is OVF;
       (R3 at `done ws` is: returned with stDone, r13 = |ws|, the words at BUF);

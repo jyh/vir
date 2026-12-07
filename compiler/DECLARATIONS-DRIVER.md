@@ -61,7 +61,7 @@ Moved to compiler/VIRC/Driver.lean (DECLARATIONS-S2 "Added", 81bd82c), statement
   BUF → ENV (`mov rcx, [r14+0]; mov [r12+0], rcx; mov rcx, [r14+8]; mov [r12+8], rcx`), then `jmp H`. Its instructions are ⊆ K4's
   emitted set. *(Amended by its author before the file: the first text relied on the stub's `pop r12`, but R3's `Returned` does not
   carry r12, so the loop sets it.)*
-- **Statement `driver_x86`** (s3/S3/Driver3.lean, namespace S3): for a step-shaped e (`[tcap] ⊢ e : tcap` + the compiler's side
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **Statement `driver_x86`** (s3/S3/Driver3.lean, namespace S3): for a step-shaped e (`[tcap] ⊢ e : tcap` + the compiler's side
   conditions, as `driver_l2`), k chained ⟶₂ runs `IterRel e p k σ σ'` from a store related to the start memory, S3's premises for
   `lower3` of e at base, the loop at H in the same program, and a machine state at H whose post-call state is `DriverCall`: either
   the machine reaches H again after the k-th iteration with the next DriverCall (memory related to σ'), or some iteration i ≤ k
@@ -72,12 +72,12 @@ Moved to compiler/VIRC/Driver.lean (DECLARATIONS-S2 "Added", 81bd82c), statement
   Induction on k as in `driver_l2`.
 - **Premises that are new here, all about the driver's own code and layout:** the loop's bytes at H (CodeAt), canonical H and X,
   `L.ret0 = H + 5`, ENV ≥ 2 words at env0, BUF ≥ 2 words, and the loop's memory writes (ENV words 0–1) lying outside L.live.
-- **K3** is read on `driver_x86`'s statement by `k5/tools/k3_check.py` (derived whitelist), with router_refines as the positive
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **K3** is read on `driver_x86`'s statement by `k5/tools/k3_check.py` (derived whitelist), with router_refines as the positive
   control. **What would show it wrong:** a premise that names e's structure; an iteration whose returned words are not the next
   call's DriverCall words (the copy block misread); a write of the loop that lands in L.live.
 
-## Addendum 5 (2026-11-15, the 79th head, WRITTEN AFTER driver_x86 was proved; it records one premise Addendum 4 did not list)
-- `driver_x86` takes **L.live ⊇ Live σ'' lay for every store σ'' an `IterRel` prefix reaches from σ** (stated over `VIRC.IterRel`,
+## ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* Addendum 5 (2026-11-15, the 79th head, WRITTEN AFTER driver_x86 was proved; it records one premise Addendum 4 did not list)
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* `driver_x86` takes **L.live ⊇ Live σ'' lay for every store σ'' an `IterRel` prefix reaches from σ** (stated over `VIRC.IterRel`,
   generic). Addendum 4 listed only the driver's own code/layout premises. The premise is there because S3's run theorem takes
   L.live ⊇ the START store's live cells at each call, and no source-level lemma here shows a ⟶₂ run of an accepted program keeps
   σ.R (the IR has it, `stepIR_R`; the source does not yet). Removing it needs that lemma; it is not claimed.
@@ -88,20 +88,20 @@ Moved to compiler/VIRC/Driver.lean (DECLARATIONS-S2 "Added", 81bd82c), statement
 - **`s2_run_R`** (s3/S3/SrcR.lean): `VIRC.s2_run` with `I'.2.R = I.2.R` added to its SRel branch (each IR step keeps σ.R by
   `stepIR_R`, its NoAF from the SRel at that step, `noAF_of_srel`). **`compile_refines_mem_R`**: `compile_refines_mem` with
   `σ'.R = σ.R` added to its FINISH branch (the IR's final store is the source's, `stepIR_done_store`).
-- **`driver_x86_R`** (same file): `driver_x86` with the premise replaced by L.live ⊇ Live σ lay at the START store only; the
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **`driver_x86_R`** (same file): `driver_x86` with the premise replaced by L.live ⊇ Live σ lay at the START store only; the
   iteration carries it by `live_of_R`. `driver_x86` stays as proved; nothing proved is edited.
 - **What would show it wrong:** an IR step of an accepted program that changes σ.R (stepIR_R's NoAF not available from SRel at
   some step); the finish branch's final store not being the IR's.
 
 ## Addendum 7 (2026-11-15, the 80th head, BEFORE k7/K7/DeflateX86.lean): DEFLATE at the x86 machine (STATUS-vir 369)
 - **`iterS_iterRel`:** `iterS p k σ = some σ'` ⇒ `IterRel stepT p k σ σ'` (both recurse at the front; each step by `stepS_steps_p`).
-- **`deflate_x86`:** `driver_x86_R` instantiated at e = stepT, lay = scaleLay, from the loader's image of `initStore b om lit p`
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **`deflate_x86`:** `driver_x86_R` instantiated at e = stepT, lay = scaleLay, from the loader's image of `initStore b om lit p`
   (Layout and MemRel by `deflate_noovf_loaded` at k = 0; EnvRel by `K5.envRel_cap`), under DEFLATE's own premises (bytes < 256,
   n, OUTMAX < 2³², 0 ≤ p, p + L0 ≤ 2⁶⁰) and the driver's S3 premises on `lower3` of stepT, which stay PREMISES here (needW, code
   size, table length, layout, loop code at H), with L.live covering the START store's live cells. Conclusion, for every k with
   `iterS p k (initStore …) = some σ`: the machine reaches the loop head again with memory related to σ, OR some iteration leaves the
   loop at X with a non-DONE status.
-- **Declared limit:** the second disjunct is NOT excluded here. `driver_x86_R` does not say WHICH non-DONE status, so DEFLATE's
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **Declared limit:** the second disjunct is NOT excluded here. `driver_x86_R` does not say WHICH non-DONE status, so DEFLATE's
   no-OVF (`deflate_noovf`, at S2) cannot be applied through it; RES is not excluded generically either (stepT's table is not empty,
   so `resWhy_false` does not apply). Excluding OVF at the machine needs a driver variant carrying a per-iteration no-OVF premise:
   queued as its own item, not claimed here.
@@ -109,14 +109,14 @@ Moved to compiler/VIRC/Driver.lean (DECLARATIONS-S2 "Added", 81bd82c), statement
   fail to close.
 
 ## Addendum 8 (2026-11-15, the 80th head, BEFORE s3/S3/DriverN.lean and k7/K7/DeflateX86N.lean): OVF excluded at the machine (STATUS-vir 371)
-- **`S3.drv_iter_N` (new file s3/S3/DriverN.lean; no existing s3 file edited):** `drv_iter_R` with one more premise, SrcInRange of
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **`S3.drv_iter_N` (new file s3/S3/DriverN.lean; no existing s3 file edited):** `drv_iter_R` with one more premise, SrcInRange of
   the iteration's source run, and a narrower exit: the machine reaches the head again (EnvRel, Layout, MemRel at σ₁, σ₁.R = σ.R), or
   it leaves the loop at X with the cb word EXACTLY `stRes`. The OVF branch is closed by `compile_noovf`. It names no program.
-- **`deflate_x86_N` (k7/K7/DeflateX86N.lean):** induction on k through `iterS_succ'`, `drv_iter_N` at each step with SrcInRange from
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **`deflate_x86_N` (k7/K7/DeflateX86N.lean):** induction on k through `iterS_succ'`, `drv_iter_N` at each step with SrcInRange from
   K5's `deflate_inrange` and L.live carried by σ.R = σ₀.R. Conclusion, for every k with `iterS p k (initStore …) = some σ`: the
   machine reaches the head with memory related to σ, OR it has left the loop at X with cb = stRes. **OVF is excluded at the machine
   for DEFLATE; RES (ENV or STACK outgrown) is the one remaining non-DONE exit, and is NOT excluded** (stepT's table is not empty).
-- **Going red:** drop the SrcInRange premise from drv_iter_N, and the OVF branch must fail to close.
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **Going red:** drop the SrcInRange premise from drv_iter_N, and the OVF branch must fail to close.
 
 ## Addendum 9 (2026-11-15, the 80th head): RES for DEFLATE at the machine, MEASURED; UNREACHED by a static measure (STATUS-vir 373)
 - **Measured** (k7/probes/ResNeed2.lean, k7-probe-res-002 EXIT=0; res-001 printed the first four lines, then went red on a missing
@@ -126,7 +126,7 @@ Moved to compiler/VIRC/Driver.lean (DECLARATIONS-S2 "Added", 81bd82c), statement
 - **Verdict: a `resWhy_false` analogue by STATIC measure is UNREACHED for DEFLATE.** res_free bounds frames by frD along a run of
   main only because an empty table makes every call terminal. With non-tail recursive calls, the frames pushed grow with the
   recursion DEPTH, which is a property of the inputs, not of the code.
-- **What would reach it (queued, not claimed):** (1) a generic depth-indexed res_free: frames ≤ frD(main) + Σ over the live call
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **What would reach it (queued, not claimed):** (1) a generic depth-indexed res_free: frames ≤ frD(main) + Σ over the live call
   chain of frD(fᵢ), ENV ≤ the chain's sum of envM; (2) DEFLATE's per-function depth bound, taken from its termination measures
   (D3's: OUTMAX − m or the pending count, and the bit count per read); (3) ENV/STACK premises sized from (1)+(2). Until then
   `deflate_x86_N`'s RES disjunct stands, and it is stated as a limit wherever DEFLATE at the machine is cited.

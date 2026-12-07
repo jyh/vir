@@ -15,6 +15,7 @@ named depends on at most
 |---|---|---|---|
 | E-C1 | `S3.compile_x86` (s3/S3/Cross3.lean:41) | weaker than its proof: the word state `W'` is not tied to the word run | RESTATED beside it (`S3.compile_x86_tied`, `S3.compile_x86_noovf`), and in containment form (E-C3: `S3.compile_x86_tiedS`, `S3.compile_x86_noovfS`), each with a closed witness |
 | E-C2 | the ten driver theorems (below) | VACUOUS: their premises hold for no program | RESTATED in containment form, each of the ten with a closed witness |
+| E-C4 | `S3.compile_x86_proved` (s3/S3/Proved.lean:43), `S3.compile_x86_provedS` (s3/S3/Contain.lean:105) | E-C1's defect, in E-C1's clause text: the word state is not tied to the word run | OPEN (2026-12-07): seven statements of the same form to read; restatement and census owed |
 
 ## E-C1 — `S3.compile_x86` binds its word state with ∃ and no reaching run
 **The defect.** `S3.compile_x86` (s3/S3/Cross3.lean:41) is weaker than its proof. In each clause the word state `W'` is existential
@@ -111,6 +112,28 @@ reads it exactly as it read `S3.driver_x86`: FALSIFIED by the tool, 100 constant
 compiler's own x86 stage) or `VIRBridge.Live`, and no DEFLATE, router, K5 or K7 constant. Its positive control (a constant named for
 the router) is refused. K3's reading does not move.
 
+## E-C4 — `compile_x86_proved` and `compile_x86_provedS` carry E-C1's clause form (OPEN, 2026-12-07)
+**How it was found.** By vir, the author of both statements, on 2026-12-07, while answering a non-author read of
+SUMMARY-compiler.md (paper's O88 read). Its NOTE 4 asked only that two rows state their disjuncts. Reading the statements to
+write those disjuncts found the defect. No refuter pass has read it.
+
+**The defect.** `S3.compile_x86_proved` (s3/S3/Proved.lean:43) and `S3.compile_x86_provedS` (s3/S3/Contain.lean:105) state each
+clause as `∃ W', R3 C p L W' (runP p mm s) ∧ …`, and no word run reaching W′ appears in the statement. Clause (1)'s DONE side
+relates the result words to the value and no memory cell to the final store, and its OVF disjunct is met by any machine that
+returns OVF. That is E-C1's defect, in `compile_x86`'s clause text. The theorems are true, and the compiled code is not
+affected. `S3.compile_entry_run` and `K7.router_entry` reach their accepted runs through `compile_x86_provedS`.
+
+**Statements of the same form, not yet read.** Over s3/ and k7/ at ad6ce9f0 (465 theorem statements, each read from `theorem`
+to its first line-final `:=`), 10 bind `∃ W'` and relate it by `R3` with no `WN … W'` in the statement: `S3.compile_x86` (E-C1),
+the two above, and seven more: `S3.compile_entry_run`, `S3.gen_ovf`, `K7.F_need`, `K7.router_entry`, `K7.router_triple_x86_p`,
+`K7.router_triple_x86` and `K7.router_triple_x86_proved_p`. Matching the form is not the defect: a conclusion that constrains
+W′'s own memory is tied to the machine through R3. The control `S3.compile_x86_tied`, which ties W′ by its word run, does not
+match. Each of the seven is to be read clause by clause.
+
+**Owed, in this order.** (1) The reading of the seven. (2) A tied restatement beside each member, by E-C1's route (the word run
+kept through the lift). (3) The census of the public copies, each copy annotated in the same act. The two members' names hit 43
+prose lines in 12 files at ad6ce9f0, among them SUMMARY-compiler.md's two rows, which point here already.
+
 ## The census of the public copies (2026-12-03, vir master 1cc677e)
 **Population.** Every line of the tree's prose (`*.md`) that names a corrected theorem or one of its public phrases, by `git grep -n
 -i -F` (case-insensitive), one needle at a time:
@@ -162,3 +185,10 @@ same needles hit in vir, so the instrument can fire.
 **LIMITS.** The census reads the tree at 1cc677e, not built PDFs or other forge surfaces. A sentence that makes one of these claims
 in words sharing none of the needles would be missed. Lean comments and docstrings are not in its population. The byte-check
 measured that hole for E-C2: its four phrases over `*.lean` hit one line, k7/K7/RouterDriver.lean:2, listed above.
+
+**ANNOTATED IN PLACE (2026-12-07).** The census above FOUND the copies on 2026-12-03, and none was annotated until a non-author
+read (paper, O88) pointed at three of them on 2026-12-07. Now every JOIN line in a non-frozen file carries an ⚠️ E-C2 or E-C1
+marker at the first line of the bullet, heading or table row that holds it: 38 units for 62 lines in 7 files, inserted by
+script and nothing else changed (a word diff reads 0 removals). Four JOIN lines in two files were edited by hand. RESULTS-12.md's K3 row carries
+both its Addendum 6 supersession and E-C2. SUMMARY-compiler.md's three driver rows now name the containment forms. The frozen
+object (OBJECT-NOCHECK-ENTRY.md:11) and the Lean header comment (k7/K7/RouterDriver.lean:2–5) stay annotated here only.

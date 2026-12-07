@@ -8,7 +8,10 @@ All predictions were pinned before the proofs they predict. **Nothing here is ne
 
 **To reproduce the H figures:**
 - `python3 harness/count.py --arm lean --program {1,2} lean`
-- `python3 harness/count.py --arm metaprl --program {1,2} ~/projects/claude/seats/mojave`
+- MetaPRL: the first act ran `count.py --arm metaprl --program {1,2}` on the arm's working tree, on the author's machine. A
+  reader runs `harness/reproduce.sh DIR`, where DIR holds a clone of github.com/jyh/metaprl named `vir-metaprl`. The script reads that
+  clone at its pinned sha (the paragraph at the end of this file; FINDINGS V-F2). Corrected 2026-12-07: this line gave a path on the
+  author's machine.
 - `harness/selftest.sh` must read rc 0.
 
 The arms:
@@ -92,7 +95,8 @@ Exploratory, no direction: MetaPRL B′ rule boxes 1 · 12 · 19 (B: 5 · 12 · 
 primitive steps 290 · 3,321 · 430 (B: 516 · 6,036 · 1,908; Q). mojave's limit rides with the steps: the drop is largely
 work MOVED into 37 shared wf rules, not work removed.
 
-**To reproduce every H figure in this file and in RESULTS-1 to RESULTS-4:** `harness/reproduce.sh` (12 count files at
-pinned shas, plus the axiom gate) must read rc 0, and `harness/selftest.sh` (21 arms) must read rc 0. The two commands
+**To reproduce every H figure in this file and in RESULTS-1 to RESULTS-4:** `harness/reproduce.sh` (count files at
+pinned shas, plus the axiom gate: 12 files as of 2026-11-02; the script prints its current count as `REPRODUCE files=N`) must
+read rc 0, and `harness/selftest.sh` (21 arms as of 2026-11-02; more since) must read rc 0. The two commands
 in the header above are the first act's, and they read MetaPRL's working tree; `reproduce.sh` reads it at pinned shas
 (FINDINGS V-F2).

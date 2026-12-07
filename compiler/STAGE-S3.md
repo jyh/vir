@@ -13,7 +13,7 @@ layer at S3".
   whose `ResWhy` holds (ENV or STACK outgrown). Premises: the layout (`L.Ok`, canonical addresses, the stub's return point),
   `DriverCall`, Fragment3's static clauses (1 ≤ ilen; code < 2⁶⁴ bytes; table < 2⁶⁴ entries; `needW` of main and every body ≤
   |BUF|), S2's `SRel` at the start, L.live ⊇ the start store's live cells.
-- **`S3.compile_x86`** (s3/S3/Cross3.lean, Addendum 15): S1 ∘ S2 ∘ S3 about the SOURCE program `instL 0 vs e`: (1) a run that
+- ⚠️ *[E-C1](../errata/ERRATA-COMPILER.md): the word state is untied as stated; the tied form is `S3.compile_x86_tied`.* **`S3.compile_x86`** (s3/S3/Cross3.lean, Addendum 15): S1 ∘ S2 ∘ S3 about the SOURCE program `instL 0 vs e`: (1) a run that
   finishes with `ret a` ends, after mm machine steps, R3-related to `done ws` with ws related to a's value (returned stDone, r13 =
   |ws|, the words at BUF) or to OVF; (2) a run that faults ends R3-related to FAULT or OVF; (3) n source steps are matched by mm ≥ n
   machine steps or a stop at OVF; in every clause RES (with `ResWhy`) is the other exit. No premise beyond the union of the stages'.
@@ -31,7 +31,7 @@ layer at S3".
   lowered program, so push/pop is emitted for every program, not only for max or letE. All three are x86lean `Op`s that `stepP`
   executes, and each has a T-exact row in x86lean's docs/COVERAGE.md at 4f08f91 (`push` r q, `pop` r q, `cmovcc`; read by
   the row text, not re-run), so the finding is about the prediction's list, not about an unvalidated instruction.
-- **K3: the tool reads FALSIFIED; the author reads HOLDS on the prediction's words; a NON-AUTHOR call is owed.** The driver theorem
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **K3: the tool reads FALSIFIED; the author reads HOLDS on the prediction's words; a NON-AUTHOR call is owed.** The driver theorem
   is `S3.driver_x86` (s3/S3/Driver3.lean, DECLARATIONS-DRIVER Addenda 4–5; s3-130 EXIT=0; audit s3-audit-018 86/86 within the
   three). `k5/tools/k3_check.py` over k7/logs/k7-probe-K3-003.log (derived whitelist VIRC · VIRL1 · VIRL2 · X86): **FALSIFIED**,
   100 constants, offending only `S3.*` (21 names: AtHead, CodeAt, Ctx3, Lay3 and its fields, allCode, bytes, ctxOf, loopCode,
@@ -43,7 +43,7 @@ layer at S3".
   whitelist was typed. Whether they count is a reading the author does not make about its own result after the fact: the precedent
   (driver_l2, row 307) MOVED definitions into VIRC rather than widen the list. The tool's verdict stands as the score until a
   non-author rules.
-- **The driver's start-only form: `S3.driver_x86_R`** (s3/S3/SrcR.lean, DECLARATIONS-DRIVER Addendum 6; s3-132 EXIT=0, first
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **The driver's start-only form: `S3.driver_x86_R`** (s3/S3/SrcR.lean, DECLARATIONS-DRIVER Addendum 6; s3-132 EXIT=0, first
   build; audit s3-audit-019 90/90 within the three) takes L.live ⊇ Live σ lay at the START store only. It carries σ.R through S2
   (`s2_run_R`: each IR step keeps σ.R by `stepIR_R` with NoAF from that step's SRel; `compile_refines_mem_R`) and the live set by
   `live_of_R`. Addendum 5's per-reached-store premise is no longer needed; `driver_x86` stays as proved beside it. Its statement's
@@ -60,8 +60,8 @@ builds (OBJECT-COMPILER §4); no amend-23 row predicts S3's build count. `compil
 between X86 and VIRL2); audit s3-audit-016 78/78 within propext · Classical.choice · Quot.sound (`axiom_gate.py --no-control`
 rc 0; positive control s3-audit-control-002 sorryAx, rc 0; s3-audit-015 red: the root olean predated the import, rebuilt s3-118).
 
-## ADDENDUM (2026-11-15, the 80th head): `drv_iter_N`, one driver iteration with OVF excluded (DECLARATIONS-DRIVER Addendum 8)
-- **`S3.drv_iter_N` (s3/S3/DriverN.lean, a new file; no existing S3 file edited, the root S3.lean does not import it):**
+## ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* ADDENDUM (2026-11-15, the 80th head): `drv_iter_N`, one driver iteration with OVF excluded (DECLARATIONS-DRIVER Addendum 8)
+- ⚠️ *[E-C2](../errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **`S3.drv_iter_N` (s3/S3/DriverN.lean, a new file; no existing S3 file edited, the root S3.lean does not import it):**
   `drv_iter_R` plus SrcInRange of the iteration's source run. The machine reaches the head again (related at σ₁, σ₁.R = σ.R), or it
   leaves the loop at X with cb = stRes. The OVF branch is closed by `compile_noovf`. It names no program.
 - **Builds:** s3-138 (S3.DriverN) EXIT=0. Audit: k7-audit-010 (k7 imports it), within propext · Classical.choice · Quot.sound.

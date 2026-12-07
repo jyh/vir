@@ -2,8 +2,9 @@
 
 **What this file is:** one place for the compiler's scoreboard (amend-23 §K) and for the results proved beside it. It makes no
 verdict of its own. Every §K cell is copied in short form from RESULTS-12 §K, which copies it from the record that scored it. Every
-beside-result names its theorem, its file and its record. There is one arm, the Lean one: the MetaPRL arm builds neither the
-compiler nor DEFLATE (amend-23's notes). The writer of the predictions is the builder of the arm.
+beside-result names its theorem, its file and its record. Under amend-23 there is one arm, the Lean one: the MetaPRL arm builds
+neither the compiler nor DEFLATE (amend-23's notes). A MetaPRL compiler arm, option (iii) of amend-28, began on 2026-11-25 and is
+scored separately in RESULTS-17; this file does not summarise it. The writer of the predictions is the builder of the arm.
 
 **The compiler:** VIR (L2) source → S1 (IR) → S2 (word machine) → S3 (x86-64 over x86lean). Composed end to end as
 `S3.compile_x86`. Each stage is one ∀-program refinement theorem. Every Lean build runs through `saltbuild.sh`, is judged by its
@@ -29,23 +30,27 @@ beside K7, never inside it.
 | result | theorem (file) | what it says | limit, stated | record |
 |---|---|---|---|---|
 | OVF for every router world | `K7.router_inR`, `exit_code_all` (k7/K7/RouterAll.lean) | F's SrcInRange on every 87-cell world whose wire cells hold bytes, so OVF is excluded at the machine for every such world, not only at the five witnesses | finishing runs only (partial correctness) | DECLARATIONS-K7 Add. 4; k7/STAGE-K7.md |
-| R4 at the machine | `K7.router_R4_x86` (k7/K7/RouterR4.lean) | TOTAL correctness on R4's premises (sender, topic < 4): the machine returns DONE and every one of the 87 cells holds R4's post-state | outside R4's premises the source run sticks at an out-of-region load; no DONE is claimed there | DECLARATIONS-K7 Add. 5; k7/STAGE-K7.md |
-| the router served k times | `K7.router_served_x86` (k7/K7/RouterDriver.lean) | for every k, the driver loop returns to its head after k compiled router calls, memory related to the k-th source store; no call ends in OVF, RES or FAULT | ENV/STACK room for F's main and the driver's S3 premises are premises | DECLARATIONS-K7 Add. 6; k7/STAGE-K7.md |
-| DEFLATE at the machine | `K7.deflate_x86_N` (k7/K7/DeflateX86N.lean) | for every k steps of DEFLATE's iteration, the machine reaches its loop head with memory related to the k-th store, OR it has exited with RES; **OVF excluded** | **RES is NOT excluded** (4 table functions, all with non-tail calls; no static bound; empirical depth 10 is not a proof). A proof is a K5-scale campaign outside amend-23, posted as a fork (default: leave it a limit) | DECLARATIONS-DRIVER Add. 7–9; k7/STAGE-K7.md |
-| generic driver steps | `S3.drv_iter_N` (s3/S3/DriverN.lean), `K7.drv_iter_D` (k7/K7/DriverD.lean) | one driver iteration with OVF excluded (exit RES only); for an empty table, no exit at all | K3's tool reads them FALSIFIED on S3.* only, the same reading as `driver_x86`, under K3's open fork | compiler/STAGE-S3.md; k7/STAGE-K7.md |
+| R4 at the machine | `K7.router_R4_x86` (k7/K7/RouterR4.lean) | TOTAL correctness on R4's premises (sender, topic < 4) and the wire premise (every wire cell a byte): the machine returns DONE and every one of the 87 cells holds R4's post-state | outside R4's premises the source run sticks at an out-of-region load; no DONE is claimed there | DECLARATIONS-K7 Add. 5; k7/STAGE-K7.md |
+| the router served k times | `K7.router_served_x86S` (k7/K7/DriverKS.lean); the original `K7.router_served_x86` is VACUOUS as stated ([E-C2](errata/ERRATA-COMPILER.md)) | for every k, the driver loop returns to its head after k compiled router calls, memory related to the k-th source store; no call ends in OVF, RES or FAULT. The k calls run on ONE frame: no caller writes between them, so each call reads the same header | `RInv σ`: R4's premises (sender, topic < 4), the wire premise (every wire cell a byte) and the 87-cell world; ENV/STACK room for F's main; the driver's S3 premises, with lower3's code CONTAINED in the program (E-C2's containment form) | DECLARATIONS-K7 Add. 6; k7/STAGE-K7.md; errata/ERRATA-COMPILER.md E-C2 |
+| DEFLATE at the machine | `K7.deflate_x86_NS` (k7/K7/DriverKS.lean); the original `K7.deflate_x86_N` is VACUOUS as stated ([E-C2](errata/ERRATA-COMPILER.md)) | for every k steps of DEFLATE's iteration, the machine reaches its loop head with memory related to the k-th store, OR it has exited with RES; **OVF excluded** | **RES is NOT excluded** (4 table functions, all with non-tail calls; no static bound; empirical depth 10 is not a proof). A proof is a K5-scale campaign outside amend-23, posted as a fork (default: leave it a limit). lower3's code is CONTAINED in the program (E-C2's containment form) | DECLARATIONS-DRIVER Add. 7–9; k7/STAGE-K7.md; errata/ERRATA-COMPILER.md E-C2 |
+| generic driver steps | `S3.drv_iter_NS` (s3/S3/DriverS.lean), `K7.drv_iter_DS` (k7/K7/DriverKS.lean); the originals `S3.drv_iter_N` and `K7.drv_iter_D` are VACUOUS as stated ([E-C2](errata/ERRATA-COMPILER.md)) | one driver iteration with OVF excluded (exit RES only); for an empty table, no exit at all, under ENV and STACK room for the step's main code | K3's tool read the originals FALSIFIED on S3.* only, the same reading as `driver_x86`, under K3's open fork; E-C2 re-read K3 on `driver_x86S` (unchanged), not on these two | compiler/STAGE-S3.md; k7/STAGE-K7.md; errata/ERRATA-COMPILER.md E-C2 |
+
+The three driver rows were re-pointed on 2026-12-07 to their containment forms, proved on 2026-12-03 with a closed witness each: the original statements assume both `P = lower3 …` and the driver loop at H in P, which no program satisfies (errata/ERRATA-COMPILER.md E-C2).
 
 ## After §K: proved programs without index checks (option (iv), his 11-25 word)
 
 | result | theorem (file) | what it says | record |
 |---|---|---|---|
-| no index checks for a proved program | `S3.compile_x86_proved` (s3/S3/Proved.lean) | under NC-P′ (every L2 triple supplies it), the UNCHECKED lowering `lower3u` matches every finishing run and n-step prefix; no FAULT clause | RESULTS-15 (+ Addendum 1, non-author CONCUR) |
-| one eager check for an external caller | `S3.compile_entry`, `S3.compile_entry_run` (s3/S3/Entry.lean); `K7.router_entry` (k7/K7/RouterEntry.lean) | a checked, read-only decider runs first; a rejecting or exiting decider leaves the machine at XF with every live cell unchanged; an accepting one enters the unchecked program, matched as `compile_x86_provedS` states | RESULTS-16 (non-author read owed) |
+| no index checks for a proved program | `S3.compile_x86_proved` (s3/S3/Proved.lean) | under NC-P′ (every L2 triple supplies it), the UNCHECKED lowering `lower3u` matches every finishing run and n-step prefix in `compile_x86`'s clause form: each clause ends R3-related to a word state that is DONE with related words (a finishing run) or past n steps, or OVF, or in RES with `ResWhy`; no FAULT clause. ⚠️ As stated, that word state is not tied to the word run, as `compile_x86`'s is not ([E-C4](errata/ERRATA-COMPILER.md), OPEN) | RESULTS-15 (+ Addendum 1, non-author CONCUR) |
+| one eager check for an external caller | `S3.compile_entry`, `S3.compile_entry_run` (s3/S3/Entry.lean); `K7.router_entry` (k7/K7/RouterEntry.lean) | a checked, read-only decider runs first; a rejecting or exiting decider leaves the machine at XF with every live cell unchanged; an accepting one enters the unchecked program, matched as `compile_x86_provedS` states (its clauses end as the row above says; ⚠️ untied as stated, [E-C4](errata/ERRATA-COMPILER.md)). The decider must be proved SOUND for its program (`compile_entry`'s premise; the decider and its soundness are written per program), and a decider that neither finishes nor faults has no machine statement | RESULTS-16 (non-author CONCUR in its Addendum 1) |
 
 ## Open, and whose
 
 - ~~**K3 and K7 non-author reads:** the helm's to route.~~ DONE 11-15 by paper (RESULTS-12 Add. 6): K3 HOLDS, K7 conjunct (2) was uncovered and is now proved, D7 HOLDS. D7's byte-type reading is retired by `safety_bytes` and
   `correct_bytes` (deflate/VIRDeflate/Bytes.lean, no premise on the input bytes; RESULTS-12 Add. 7; non-author read by paper; merged in #82).
 - **RES for DEFLATE at the machine:** the fork is posted. The default is (B): it stays a stated limit.
+- **E-C4 (2026-12-07, OPEN, vir's):** `compile_x86_proved` and `compile_x86_provedS` carry `compile_x86`'s untied clause form;
+  seven more statements of that form are to be read, then the restatement and the census of copies (errata/ERRATA-COMPILER.md).
 - **Findings of the compiler stage:** DECLARATIONS-S3 Addendum 11 (the declared `app` code miscompiled; fixed before any claim
   covered it) and K4's instruction list (push, pop and cmovcc missing). Both are in RESULTS-12 Addendum 1.
 

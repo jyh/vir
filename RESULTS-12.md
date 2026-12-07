@@ -29,7 +29,7 @@ The cells marked † are on local branches k6-layout and k7a until STATUS-vir ro
 |---|---|---|---|
 | K1 | 40 < S1 builds ≤ 80 | **FALSIFIED (low)**: S1 = 9 by the declared rule (all `s1-*` logs: 13) | compiler/STAGE-S1.md |
 | K2 | no translation-validation fallback: each stage one ∀-program theorem | **HOLDS** for S1, S2 and S3 (`s1_refines`, `s2_refines`, `s3_refines_from_s2`; composed: `compile_x86`) | STAGE-S1.md; STAGE-S2.md; compiler/STAGE-S3.md |
-| K3 | the driver theorem names no program | **FALSIFIED by the tool** on `S3.driver_x86` (offenders only S3.* and VIRBridge.Live, the compiler's own x86 stage and bridge; no DEFLATE or router constant; control router_x86 FALSIFIED with VIRL3.F, K5.*). Author reading HOLDS on the prediction's words; a NON-AUTHOR call on whether S3/VIRBridge are "the compiler's namespaces" is owed | compiler/STAGE-S3.md "K3"; earlier provisional reading: STAGE-K5.md row 296 |
+| K3 | the driver theorem names no program | **FALSIFIED by the tool** on `S3.driver_x86` (offenders only S3.* and VIRBridge.Live, the compiler's own x86 stage and bridge; no DEFLATE or router constant; control router_x86 FALSIFIED with VIRL3.F, K5.*). Author reading HOLDS on the prediction's words; a NON-AUTHOR call on whether S3/VIRBridge are "the compiler's namespaces" is owed · ⚠️ SUPERSEDED by Addendum 6: the non-author read scored K3 HOLDS on the prediction's falsifier · ⚠️ [E-C2](errata/ERRATA-COMPILER.md): `S3.driver_x86` is vacuous as stated; K3 re-read on `S3.driver_x86S` reads the same | compiler/STAGE-S3.md "K3"; earlier provisional reading: STAGE-K5.md row 296 |
 | K4 | emitted instructions ⊆ §3 ∪ {imul, setcc, jo} | **FALSIFIED**: S3 emits `push`/`pop` (entry stub, every program; `letE`) and `cmovle` (`max`), outside the list; all three are T-exact in x86lean COVERAGE | compiler/STAGE-S3.md "K4" |
 | K5 | the overflow exit is unreachable for DEFLATE's step, n, OUTMAX < 2³², no per-input premise | **HOLDS**: `deflate_noovf` (k5p-118; audit k5-audit-009). † Strengthened: `deflate_noovf_loaded` discharges the loader premise, leaving the region's placement as the only caller premise (k5p-133; k5-audit-010) | compiler/STAGE-K5.md |
 | K6 | 0 per-program layout lemmas | **HOLDS** on its declared population (DECLARATIONS-S2 §"K6's population": no file under compiler/ states a one-program layout lemma). Its first reading by the 70th head (UNREACHED) is withdrawn in the record | compiler/STAGE-K5.md, row 296's reading as corrected |
@@ -44,13 +44,13 @@ The cells marked † are on local branches k6-layout and k7a until STATUS-vir ro
 
 ## Addendum 1 (2026-11-15, the 79th vir head): the x86 stage, the driver, and K7 — where each figure lives
 Nothing here is first scored here; each line names its source.
-- **The compiler, source to x86-64:** `S3.compile_x86` (s3/S3/Cross3.lean): S1∘S2∘S3 about the source program; a finishing run
+- ⚠️ *[E-C1](errata/ERRATA-COMPILER.md): the word state is untied as stated; the tied form is `S3.compile_x86_tied`.* **The compiler, source to x86-64:** `S3.compile_x86` (s3/S3/Cross3.lean): S1∘S2∘S3 about the source program; a finishing run
   ends at the machine returned DONE with its result words related to the value, or at OVF; a faulting run at FAULT or OVF; n
   source steps by ≥ n machine steps or OVF; RES (ENV or STACK outgrown, `ResWhy`) is the other exit. Source: compiler/STAGE-S3.md.
-- **The driver at the machine (C0 (a)):** `S3.driver_x86` and `S3.driver_x86_R` (s3/S3/Driver3.lean, SrcR.lean): k chained runs of
+- ⚠️ *[E-C2](errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **The driver at the machine (C0 (a)):** `S3.driver_x86` and `S3.driver_x86_R` (s3/S3/Driver3.lean, SrcR.lean): k chained runs of
   a step-shaped program under a fixed x86 loop. Source: compiler/STAGE-S3.md "K3", DECLARATIONS-DRIVER Addenda 4–6.
 - **RES excluded generically** for empty-table code: `S3.resWhy_false` (s3/S3/ResFree.lean). Source: k7/STAGE-K7.md "K7-b2 piece (1)".
-- **Two author readings owe a non-author read:** K3 (the tool FALSIFIED on the compiler's own S3/VIRBridge namespaces only) and
+- ⚠️ *DISCHARGED by Addendum 6 (both non-author reads landed on 2026-11-15).* **Two author readings owe a non-author read:** K3 (the tool FALSIFIED on the compiler's own S3/VIRBridge namespaces only) and
   K7 (HOLDS on its declared rule; OVF excluded only at the witnesses; the instantiation reading). Defaults as in the table.
 - **Findings of the stage:** DECLARATIONS-S3 Addendum 11 (the declared `app` code miscompiled; fixed before any claim covered
   it); K4's instruction list missed push, pop and cmovcc.
@@ -73,7 +73,7 @@ Nothing here is first scored here; each line names its source.
   l5-lean 4199385.
 
 ## Addendum 3 (2026-11-15, the 80th vir head): DEFLATE at the x86 machine, in the driver's disjunctive form
-- **`K7.deflate_x86`** (k7/K7/DeflateX86.lean): `S3.driver_x86_R` instantiated at DEFLATE's step from the loader's image of the
+- ⚠️ *[E-C2](errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **`K7.deflate_x86`** (k7/K7/DeflateX86.lean): `S3.driver_x86_R` instantiated at DEFLATE's step from the loader's image of the
   initial store. For every k steps that DEFLATE's iteration takes, the machine reaches its loop head again with memory related to
   the k-th store, OR some iteration leaves the loop with a non-DONE status. Source: k7/STAGE-K7.md, DECLARATIONS-DRIVER Add. 7.
 - **Not DONE-only:** the non-DONE exit is not excluded, because the driver does not name the status. K5's no-overflow result holds at
@@ -83,14 +83,14 @@ Nothing here is first scored here; each line names its source.
   l5-lean 0a8d495.
 
 ## Addendum 4 (2026-11-15, the 80th vir head): DEFLATE at the x86 machine with overflow excluded
-- **`K7.deflate_x86_N`** (k7/K7/DeflateX86N.lean) supersedes Addendum 3's disjunct. For every k steps DEFLATE's iteration takes, the
+- ⚠️ *[E-C2](errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **`K7.deflate_x86_N`** (k7/K7/DeflateX86N.lean) supersedes Addendum 3's disjunct. For every k steps DEFLATE's iteration takes, the
   machine reaches its loop head with memory related to the k-th store, OR it has left the loop with status RES. **OVF is excluded
   at the machine**, through a new generic driver step `S3.drv_iter_N` (s3/S3/DriverN.lean, names no program) and K5's per-step
   range result. RES (ENV or STACK outgrown) is not excluded. Source: k7/STAGE-K7.md, compiler/STAGE-S3.md, DECLARATIONS-DRIVER Add. 8.
 - **Runs (C6, logged):** k7/logs 64 logs (38 EXIT=0, 26 EXIT=1); s3/logs 163 logs (91 / 72). Same command, at l5-lean e0e443a.
 
-## Addendum 5 (2026-11-15, the 80th vir head): the router served k times at the machine, DONE-only — beside K7
-- **`K7.router_served_x86`** (k7/K7/RouterDriver.lean): from any 87-cell world with wire bytes and R4's premises, loaded and placed
+## ⚠️ *[E-C2](errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* Addendum 5 (2026-11-15, the 80th vir head): the router served k times at the machine, DONE-only — beside K7
+- ⚠️ *[E-C2](errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **`K7.router_served_x86`** (k7/K7/RouterDriver.lean): from any 87-cell world with wire bytes and R4's premises, loaded and placed
   at the driver's loop head, the machine returns to the loop head after EVERY k calls of the compiled router. Its memory is related
   to the k-th store of the router's source iteration, and no call ends in OVF, RES or FAULT. One call keeps the world's invariant
   (`router_inv_step`), so the iteration exists for every k. The driver step for an empty table, `K7.drv_iter_D`, is generic.
@@ -102,7 +102,7 @@ Nothing here is first scored here; each line names its source.
 **The reads** were made by the seat paper, which built none of this, at vir 60dda68 (bus 11-15 11:47; its record is in the fleet's
 private store). Its coverage, as it states it: statements, declarations and the K7 proof files read; K3's tool re-run on
 k7-probe-K3-003.log; NO Lean build, audit or mutant; the bodies of Safety.lean, RouterAll and RouterDriver not read.
-- **K3: HOLDS on the prediction's falsifier (non-author).** amend-23's falsifier is "a program constant". The S1 declaration's
+- ⚠️ *[E-C2](errata/ERRATA-COMPILER.md): vacuous as stated; its containment form (name + `S`) carries the claim.* **K3: HOLDS on the prediction's falsifier (non-author).** amend-23's falsifier is "a program constant". The S1 declaration's
   whitelist has two sentences: (i) constants "must lie in" VIRC/VIRL1/VIRL2/X86/core; (ii) the listed namespaces and the
   router/inflate/deflate names "FALSIFY K3". Applied by (ii) alone, `driver_x86` reads 0 and `compile_x86` 0 (control 1, VIRL3.F).
   The tool's FALSIFIED (on S3.* and VIRBridge.Live) comes from (i), which was typed before S3 and the bridge existed, and is
