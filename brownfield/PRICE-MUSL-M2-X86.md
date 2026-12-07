@@ -6,7 +6,8 @@ MEASURED is printed by a committed tool or quoted from the file named beside it;
 ## The question
 The square's packet part 1 asks for an agent-written fix. c-ares's A1 and sudo's B1 are proved through x86 at the hardened level,
 with version theorems, and grounded (rows 765–771). musl's M2 is proved at L2 only: `dnM2_total` (TOTAL over T's hardened term)
-and `dn_versions_m2` (packets/PACKETS.md: "All of it is at L2; M2 has no x86 statement"). This page prices M2's x86 statements
+and `dn_versions_m2` (packets/PACKETS.md: "All of it is at L2; M2 has no x86 statement", true when this page was written; corrected there
+after RESULTS-DN-M2-X86-X12). This page prices M2's x86 statements
 in the form of musl v1.1.2's own (`dn_x86j_value`, `dn_x86j_out`, closed and grounded at one instance, with the main sides).
 
 ## Measured
