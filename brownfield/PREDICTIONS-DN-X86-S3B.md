@@ -86,6 +86,17 @@ offsets into base's region within its length.**
   orders, 0 `sorry`, 37 axiom lines within the three, no timeout. **S3B-4b** bf-970 `Brownfield.S2B.SrcDnL` after bf-969's EXIT=0:
   as S3B-4. **S3B-5b** 4 logs (bf-967 … bf-970); S3B-5's 3 is FALSE by bf-968.
 
+## ADDENDUM 3 (2026-12-07, after bf-970 and before bf-971): S3B-4b red at one line; one lemma moved
+- **bf-969** (SrcDn at ADDENDUM 2's state): `saltbuild EXIT=0`, 0 errors, 0 `sorry`, 37 axiom lines each exactly `[propext,
+  Classical.choice, Quot.sound]` (S3B-3b as pinned).
+- **bf-970** (`Brownfield.S2B.SrcDnL`): `saltbuild EXIT=1`, **1 error**, 131:18 "unsolved goals" in `dn_srcR`'s `H7`: goals named
+  `R`, `base`, `dest`, `s_end`, `s_src`, `Lb`, `Ld`, …, the arguments of `ofInt0_ofNat0`. It was declared INSIDE the section,
+  whose `include` gave it all fifteen section variables, so `rw [ofInt0_ofNat0]` left each as a goal. d21L and d7L raised no error.
+- **The fix:** `ofInt0_ofNat0` moves above `section` (no other change; its name is unchanged).
+- **Predictions for the rebuild (pinned now):** **S3B-4c** bf-971 `Brownfield.S2B.SrcDnL`: `saltbuild EXIT=0`, 0 errors in both
+  orders, 0 `sorry`; 4 axiom lines (d21L, d7L, dn_srcR within the three; ofInt0_ofNat0 a subset). **S3B-5c** 5 logs (bf-967 …
+  bf-971).
+
 ## Not in this stage
 S3d: from the top (GreenDnJ's term), the typed transfer, and the x86 statement with its source-range premise discharged under
 Lb ≤ 2^60 (Ld = space < 2^31 by SpaceOK).

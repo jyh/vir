@@ -14,6 +14,10 @@ import Brownfield.S2B.SrcDn
 namespace Brownfield.SRCDN
 open VIRC VIRL1 VIRL2 Brownfield Brownfield.SR Brownfield.SRS Brownfield.SRN
 
+/-- The counter's first value, at plain width: b6 writes `i := 0`, d7L states i as `ofInt 32 iv`. Stated OUTSIDE the section
+  (ADDENDUM 3: inside it, `include` gave it the fifteen section variables as arguments, and `rw` left them as goals, bf-970). -/
+theorem ofInt0_ofNat0 : BitVec.ofInt 32 0 = BitVec.ofNat 32 0 := by decide
+
 section
 variable (R : Finmap (fun _ : Int => Nat)) (base dest s_end s_src : Int) (Lb Ld : Nat)
     (hB : R.lookup base = some Lb) (hD : R.lookup dest = some Ld) (hLb : Lb ≤ 2 ^ 60) (hLd : Ld ≤ 2 ^ 60)
@@ -118,9 +122,6 @@ theorem d7L : ∀ (k : Nat) (iv : Int) (s_space s_retval s_space_addr s_len s_j 
               (BitVec.ofInt 32 iv) s_j p dend da s_cond))
           (d26R R base dest s_end s_src Lb Ld hB hD hLb hLd hE0 hE1 hS0 hS1 s_space s_retval s_space_addr s_len
             (BitVec.ofInt 32 iv) s_j p dend da s_cond)))
-
-/-- The counter's first value, at plain width: b6 writes `i := 0`, d7L states i as `ofInt 32 iv`. -/
-theorem ofInt0_ofNat0 : BitVec.ofInt 32 0 = BitVec.ofNat 32 0 := by decide
 
 /-- **dn_srcR.** Block 0's entry is in range at every state, on every store with region map R: the whole of musl's
   __dn_expand term at stage 3, given base's and dest's lookups, Lb, Ld ≤ 2^60 and 0 ≤ src ≤ end ≤ 65,535. -/
