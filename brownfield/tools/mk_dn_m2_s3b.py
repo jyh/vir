@@ -71,7 +71,9 @@ HAND = {11, 27}                                # hand-written lemmas (b11 decide
 # planner reads both pairs identically, price-863 vs price-839), and v1.1.2's need there was MEASURED (PREDICTIONS-DN-X86-S3B
 # ADDENDUM 1: d22R 236,184 → 400,000, d23R 605,341 → 800,000 by S3B-2p's rule). Pinned at those; the arm's profile re-reads them
 # (PREDICTIONS-DN-M2-X86-S3B M3B-2p fixes the rule by which a reading changes this table, by dated ADDENDUM).
-BUDGET = {20: 400000, 21: 800000}
+# ADDENDUM 1 (2026-12-07, after bf-1031): the arm's profile read d20R 217,041 (rule: 400,000, unchanged) and d21R 551,817
+# (rule: 551,817 × 1.2 = 662,180.4, up to 700,000: reset from the pinned 800,000); no other reading over 180,000.
+BUDGET = {20: 400000, 21: 700000}
 
 DOC = {
     0: '`256 < space` (a constant test, split): block 1 or block 2, with retval 0, space.addr := space, len −1, j 0, '

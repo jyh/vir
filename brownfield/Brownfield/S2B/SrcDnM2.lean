@@ -354,7 +354,7 @@ theorem d20R (s_space s_retval s_space_addr s_len s_j : BitVec 32) (p da : Int)
   refine goRD 20 rfl rfl rfl ?_; vrunRSNJ DNV.M2.FatDnM2_subst
   all_goals exact jRD (H19 (by omega) (by omega) (by omega) (by omega) _ (by assumption)) rfl rfl
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 700000 in
 /-- Block 21 (while.end): b20's shape with two selects (vrunRSNJS: each splits its continuation, 4 jumps): the label's terminator stored: block 25 at p + 1, dest.addr + 1. -/
 theorem d21R (s_space s_retval s_space_addr s_len s_j : BitVec 32) (p da : Int)
     (H25 : RD R base dest s_end s_src Ld 25 s_space s_retval s_space_addr s_len s_j s_end s_src (p + 1) (da + 1))

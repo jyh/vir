@@ -71,3 +71,16 @@ four points (RESULTS-DN-M2-X86-S3P, 8 of 8 HOLD), and one addition found here (�
 ## Not in this stage
 S3d: from the top (the `ofInt 32 space` then the jump into the frame) and `dnM2_compile` with the source-range premise
 discharged (tools/mk_dn_s3d.py re-aimed).
+
+## ADDENDUM 1 (2026-12-07, after bf-1031 and before bf-1032): M3B-2p's rule, applied
+- bf-1031 (the arm) printed 27 readings (bare `Used N heartbeats` lines; 26 attributed by the lemma's own unused-section-variable
+  warning just before each, d13R's by position, since its red run printed errors instead). Over 180,000: **d20R 217,041** and
+  **d21R 551,817**; every other reading under 180,000 (the largest d9R 124,929; d13R's red run 107,652).
+- By the rule: d20R max(400,000, 300,000) = **400,000**, as pinned; d21R 551,817 × 1.2 = 662,180.4, up to **700,000**, so the
+  pinned 800,000 is RESET. M3B-2p's own clause "(so the rule below gives their pinned budgets again)" is therefore FALSE for d21R:
+  the pin's bound "at most 666,666" was the right upper bound and no lower bound (583,334) was stated. The generator's BUDGET
+  now holds {20: 400,000, 21: 700,000}; SrcDnM2.lean regenerated differs from the pin's in exactly one line (357,
+  `800000` → `700000`, `diff`).
+- **M3B-1 is scored at two generator states:** SrcDnM2.lean and logs/mk-dn-m2-s3b.out at this addendum's; attempts/DnM2S3bArm.lean
+  at the pin's (e416e322's tools/mk_dn_m2_s3b.py), since the budget line enters an `--arm` output too and bf-1031 is not rebuilt.
+- M3B-3, M3B-4, M3B-5 stand as pinned.
