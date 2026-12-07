@@ -31,3 +31,8 @@ too, so the program is not byte-for-byte sudo's caller.
 - **A tool limit found while preparing the pin (not changed in this row):** tools/open_census.py reads only the first line of an
   `open` command, so row 811's census of X86WitW4Main (9 opens listed of 11) did not cover `Brownfield.WRD` and
   `Brownfield.WR4K`. X86WitUwMain puts them in a second `open` command and its census lists all 11.
+
+## ADDENDUM 1 (2026-12-06, the 204th vir head, STATUS-vir row 832)
+- The tool limit in "Limits" above is FIXED at row 832: open_census.py now reads an `open`'s indented continuation lines
+  (selftest 8/8, red first at 5/7; logs/open-census-selftest-832-red.out and -832.out). The re-census over 1,034 .lean files
+  (logs/open-census-recensus-832.out) found 6 whose opens read differently and 0 COLLIDES or SHADOWED among them.

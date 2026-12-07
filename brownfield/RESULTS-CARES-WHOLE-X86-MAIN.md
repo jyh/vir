@@ -26,3 +26,11 @@ Written 2026-12-06 by the 193rd vir head on local branch `brownfield-layer`. Pin
 - ONE instance. The parametric statements keep their premises.
 - The value related is the spec's (`CWS.query`), as the statements state it. This is not a proof that the C source and the
   spec agree beyond what the L2 triple (`query_wj`, used by X86Wj) states; the spec `CWS.query` is row 791's.
+
+## ADDENDUM 1 (2026-12-06, the 204th vir head, STATUS-vir row 832)
+- The pin (PREDICTIONS-CARES-WHOLE-X86-MAIN, "The objects") says X86WitW4Main had **open_census 0 findings**. That census read
+  **9 of the file's 11 opens** (logs/open-census-wit4-main.out): `Brownfield.WRD` and `Brownfield.WR4K` sit on the `open`'s
+  indented second line, and the tool joined a continuation line only when parentheses were unbalanced (row 759).
+- Row 832 fixed the reader (an indented line whose first token is a name continues the open; selftest 8/8, red first at
+  5/7). Re-run on X86WitW4Main (logs/open-census-wit4-main-832.out): all **11** opens listed, **0 findings**. The claim
+  stands; its coverage at the pin was 9 of 11, and nothing it missed collides.

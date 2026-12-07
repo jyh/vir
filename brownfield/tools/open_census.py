@@ -26,6 +26,12 @@ Row 759 (found at row 756): an `open P (a b` whose `(` closes on a LATER line wa
 taken as WHOLE opens and the continuation's names were never read (a wrapped `open Brownfield.CS (bv32` / `  encW)` beside
 `open VIRC` read 0 findings; on one line it reads COLLIDES). An `open` whose parentheses do not balance is now joined with its
 continuation lines (each with its `--` comment cut) before it is parsed.
+
+Row 832 (found at row 831's pin): a WHOLE open on an indented continuation line, `open VIRC … Brownfield.S2BW4` / `  Brownfield.WRD
+Brownfield.WR4K` (X86WitW4Main), balances its parentheses, so row 759's join never fired and the census listed 9 opens of 11:
+its "0 findings" did not cover the two namespaces on the second line. Lean's `open` takes names at a column greater than its own,
+so an indented line whose first token is a name (or a `(` list) now continues the open, unless the open ended with `in`; a
+command keyword, a comment or a blank line ends it. LIMIT: an `open` not at column 0 is not read (OPEN is anchored).
 """
 import os
 import re
@@ -41,7 +47,8 @@ SEC = re.compile(r'^(?:noncomputable\s+)?section\b')
 END = re.compile(r'^end\b')
 OPEN = re.compile(r'^open\s+(.*)$')
 LIMITS = ('LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and '
-          '`export` are not followed; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.')
+          '`export` are not followed; an `open` not at column 0 is not read; the index is compiler/, l1/, l2/, s3/, '
+          'brownfield/Brownfield/.')
 
 
 def decls_of(text):
@@ -70,8 +77,50 @@ def decls_of(text):
     return out
 
 
+KEYWORDS = frozenset((
+    'theorem lemma def abbrev structure inductive class instance opaque axiom example namespace section end open set_option '
+    'variable universe import attribute macro macro_rules syntax notation infix infixl infixr prefix postfix elab elab_rules '
+    'deriving mutual private protected noncomputable partial unsafe nonrec scoped local export initialize omit include where '
+    'termination_by decreasing_by').split())
+
+
+def continues_open(line, buf):
+    """Row 832: Lean's `open` takes names at a column greater than its own, so an INDENTED line whose first token is a name (or
+    a `(` list) continues it, unless the open already ended with `in`. A command keyword, a comment, `@[`, `#…` or a blank line
+    ends it."""
+    if not line[:1].isspace() or buf.rstrip().endswith(' in'):
+        return False
+    code = line.split('--')[0].strip()
+    if not code:
+        return False
+    tok = code.split()[0]
+    head = tok.split('(')[0]
+    return (tok[0] in '(«_' or tok[0].isalpha()) and head not in KEYWORDS
+
+
 def open_lines(text):
-    """The file's lines, with an `open` whose parentheses do not balance joined to its continuation lines (row 759)."""
+    """The file's lines, with each `open` joined to its continuation lines: while its parentheses do not balance (row 759), and
+    while the next line continues it by `continues_open` (row 832). Each joined line has its `--` comment cut."""
+    out, buf = [], None
+    for line in text.split('\n'):
+        code = line.split('--')[0]
+        if buf is not None:
+            if buf.count('(') > buf.count(')') or continues_open(line, buf):
+                buf += ' ' + code.strip()
+                continue
+            out.append(buf)
+            buf = None
+        if OPEN.match(line):
+            buf = code.rstrip()
+            continue
+        out.append(line)
+    if buf is not None:
+        out.append(buf)
+    return out
+
+
+def open_lines_759(text):
+    """Row 759's reading, kept as row 832's MUTANT: only an `open` whose parentheses do not balance is joined."""
     out, buf = [], None
     for line in text.split('\n'):
         code = line.split('--')[0]
@@ -230,6 +279,10 @@ def main(argv):
 
 
 PLANT = ('import Brownfield.Item5J\n\nnamespace Brownfield.ZZT\nopen VIRC\n%s\nend Brownfield.ZZT\n')
+PLANT_CONT = ('import Brownfield.Item5J\n\nnamespace Brownfield.ZZT\nopen Brownfield.CS (bv32 encW)\nopen VIRL1\n  VIRC\n'
+              'end Brownfield.ZZT\n')
+PLANT_CMD = ('import Brownfield.Item5J\n\nnamespace Brownfield.ZZT\nopen VIRL1\n  theorem zzt : True := trivial\n'
+             'end Brownfield.ZZT\n')
 
 
 def selftest():
@@ -265,7 +318,27 @@ def selftest():
     finally:
         open_lines = fixed
     arms.append(('S4 RED (the old reading restored): the wrapped plant reads 0 findings, rc 0', rc == 0 and '0 finding(s)' in out))
-    for p in (one, wrapped):
+    # Row 832 (found at row 831's pin): a WHOLE open on an indented continuation line (no parentheses), X86WitW4Main's shape.
+    cont = os.path.join(d, 'PlantCont.lean')
+    cmd = os.path.join(d, 'PlantCmd.lean')
+    with open(cont, 'x', encoding='utf-8') as f:
+        f.write(PLANT_CONT)
+    with open(cmd, 'x', encoding='utf-8') as f:
+        f.write(PLANT_CMD)
+    rc, out = run(cont)
+    arms.append(('S5 continuation (VIRC on the open\'s second line): COLLIDES encW, rc 1',
+                 rc == 1 and 'COLLIDES  encW (opened from Brownfield.CS) vs VIRC.encW' in out))
+    arms.append(('S6 continuation: opened whole lists both lines', "opened whole ['VIRL1', 'VIRC']" in out))
+    rc, out = run(cmd)
+    arms.append(('S7 control (an indented command after an open is not an open)', "opened whole ['VIRL1']" in out))
+    open_lines = open_lines_759   # row 832's MUTANT: row 759's reading, parentheses only
+    try:
+        rc, out = run(cont)
+    finally:
+        open_lines = fixed
+    arms.append(('S8 RED (row 759\'s reading restored): the continuation plant reads 0 findings, rc 0',
+                 rc == 0 and '0 finding(s)' in out))
+    for p in (one, wrapped, cont, cmd):
         os.remove(p)
     os.rmdir(d)
     for label, good in arms:
