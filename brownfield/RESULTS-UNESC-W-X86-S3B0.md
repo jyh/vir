@@ -29,5 +29,9 @@ bound is load-bearing: the same witnesses are red on S3a's stepper (bf-911), and
   `(2^60 − d7.toNat)` has its step (`toNat_lt_of_idx` on the disjunct, both lengths ≤ 2^60); at b19 and b22 the index is
   `(from + 1) − 1` / `from`, so `from + 1 ≤ max(L1, L2) ≤ 2^60` after the read.
 - **Two lessons for the block lemmas**, each now in this file's record: a prim `ret` is closed by hand after the run (the block
-  lemmas' `all_goals first | exact srcR_ret …`), and a nested `by` that ends UNSOLVED commits its rule while one that THROWS falls
-  back: a stage-3 red's site is the stepper's line, its message the residual side condition.
+  lemmas' `all_goals first | exact srcR_ret …`), and a stage-3 red's site is the stepper's line, its message the residual side
+  condition: a nested `by hinr` that ENDS UNSOLVED commits its rule (bf-911, bf-913 R1), while `by decide` refusing `0 < 0` made
+  `srcR_dispR`'s `refine` fail and the fallback run (bf-913 R2: no disjunction in context, no decide error, 2 errors in all).
+  Measured for those two tactics only: a seat card records a nested `simp <;> omega` whose failure COMMITTED, so which
+  failures fall back is per tactic, not a rule (ADDENDUM 2's "a nested `by` that THROWS … still fails its refine" is measured
+  for `by decide` alone; `by assumption` unmeasured).
