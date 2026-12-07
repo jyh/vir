@@ -1,0 +1,15 @@
+messages at Brownfield/S2B/X86WitDnMain.lean:33: 1
+info: Brownfield/S2B/X86WitDnMain.lean:33:0: Brownfield.WDnK.dn_x86j_value_main_d4 : ∃ mm ws m',
+  S3.R3 Brownfield.BBD.CDn Brownfield.BBD.PDn Brownfield.S2BDn.layDn (VIRC.WSt.done ws, m')
+      (X86.runP Brownfield.BBD.PDn mm Brownfield.S2BDn.cpuDn) ∧
+    VIRC.B.VRel (VIRC.lower2T Brownfield.S2BS.Γdn (Brownfield.S2BS.eTyDn 11 4 2) []).2 Brownfield.LoaderB.scaleLay
+      (VIRL2.run₂ Brownfield.WRDnK.NDn Brownfield.WRDnK.cfgDn).2 Brownfield.S2BS.dnTr
+      (VIRC.valOf
+        (VIRL1.Atom.const
+          (VIRL2.Const.bits VIRL2.Width.w32
+            (BitVec.ofInt 32
+              (Brownfield.DNS.dnSpec (Brownfield.DNV.msgOf Brownfield.S2BDn.aBd Brownfield.S2BDn.fBd 11) 11 4 2).1))))
+      ws
+needle 'ResWhy': 0
+needle 'ResExit': 0
+needle '∃ mm': 1
