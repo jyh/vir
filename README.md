@@ -11,6 +11,11 @@ The predictions of where each arm pays were written and committed before either 
 `object/` holds the paper's appendix A.1–A.4 and its §5 exhibits, byte-exact line ranges of the paper's
 source at the build named in `object/MANIFEST.md`, frozen at **60077d3**. Nothing in `object/*.tex` is ever
 edited. An erratum is a separate file, `errata/ERRATA.md` (E1–E10).
+Every later frozen object has its own errata file in `errata/`. Each erratum lists the sentences it corrects and leaves them as
+written, and the reader documents carry dated routes to it. The files: ERRATA-L1 to ERRATA-L5 (the layer objects; L4-E2-N4.md
+writes out L4-E2's part 4), ERRATA-DEFLATE (OBJECT-DEFLATE and its appendix S), ERRATA-COMPILER (the Lean arm's compiler
+statements and the public sentences that cite them), ERRATA-NOCHECK and ERRATA-NOCHECK-ENTRY (the two option (iv) objects),
+ERRATA-MODINT (OBJECT-MODINT, whose "beside it" means this directory) and ERRATA-SURFACE (OBJECT-SURFACE-L1).
 - A.1 the ontology · A.2 the grammar and four rules · A.3 three rewrites and the fused term (the router)
 - A.4 a hand lowering of the fused router to x86-64 assembly
 

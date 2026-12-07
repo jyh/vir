@@ -9,6 +9,9 @@ All predictions were pinned before the proofs they predict. **Nothing here is ne
 **To reproduce the H figures:**
 - `python3 harness/count.py --arm lean --program {1,2} lean`
 - `python3 harness/count.py --arm metaprl --program {1,2} ~/projects/claude/seats/mojave`
+  ⚠️ *2026-12-07: that path is the arm's working tree on the author's machine, and a reader cannot run it. A reader runs
+  `harness/reproduce.sh DIR`, where DIR holds a clone of github.com/jyh/metaprl named `vir-metaprl`; the script reads it at its
+  pinned sha (the paragraph at the end of this file; FINDINGS V-F2).*
 - `harness/selftest.sh` must read rc 0.
 
 The arms:
@@ -95,4 +98,5 @@ work MOVED into 37 shared wf rules, not work removed.
 **To reproduce every H figure in this file and in RESULTS-1 to RESULTS-4:** `harness/reproduce.sh` (12 count files at
 pinned shas, plus the axiom gate) must read rc 0, and `harness/selftest.sh` (21 arms) must read rc 0. The two commands
 in the header above are the first act's, and they read MetaPRL's working tree; `reproduce.sh` reads it at pinned shas
-(FINDINGS V-F2).
+(FINDINGS V-F2). ⚠️ *2026-12-07: the two counts above are as of 2026-11-02. Both lists have grown since, and `reproduce.sh`
+prints its current count as `REPRODUCE files=N`.*
