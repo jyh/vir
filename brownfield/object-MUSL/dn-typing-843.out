@@ -1,0 +1,42 @@
+## python3 -I tools/dn_typing_adds.py
+subject dn_v2_j: 16 state components after the tag; types {'bits32': 7, 'int': 7, 'cap': 2}
+forms: 32 distinct in dn_v2_j, 53 distinct in the proved terms (adler_cvj, crc32_cvj, strlcpy_mcvj, sum_copy_fcvj, unesc_m2_mcvj, unesc_packed_fixed_mcvj, unesc_packed_mcvj, unesc_packed_b1_mcvj, cares_count_mcvj, cares_count_a1_mcvj, cares_encode_mcvj, cares_encode_fixed_mcvj, cares_size_fixed_mcvj, cares_whole_j, unesc_w_fixed_j); NEW: 3
+  NEW letOp ('m', 'chk', 'shl', 32) ('bits32', 'bits32')  x1 in blocks [11]; at a B-rule site's block: []
+  NEW letOp ('m', 'cmp', 'sle', 64) ('bits64', 'bits64')  x2 in blocks [13, 17]; at a B-rule site's block: []
+  NEW letOp ('m', 'cmp', 'slt', 64) ('bits64', 'bits64')  x2 in blocks [7, 18]; at a B-rule site's block: []
+B1: state components added ['poff end : int', 'poff src : int']; sites 6 ['0:entry']; forms at its sites [], NEW among them 0
+B2: state components added []; sites 3 ['3:cond.end', '9:if.then6']; forms at its sites ["prim eq ('int', 'int')"], NEW among them 0
+B3: state components added ['phi cond : bits32']; sites 1 ['layout']; forms at its sites [], NEW among them 0
+B4: state components added []; sites 1 ['liveload']; forms at its sites [], NEW among them 0
+  in adler_cvj: the same signatures read {}; component types {'bits64': 6, 'bits32': 1, 'int': 1, 'cap': 1}
+  in crc32_cvj: the same signatures read {}; component types {'bits64': 5, 'int': 1, 'cap': 2}
+  in strlcpy_mcvj: the same signatures read {}; component types {'bits64': 3, 'int': 3, 'cap': 2}
+  in sum_copy_fcvj: the same signatures read {}; component types {'bits32': 4, 'cap': 2}
+  in unesc_m2_mcvj: the same signatures read {}; component types {'bits64': 2, 'int': 2, 'cap': 2}
+  in unesc_packed_fixed_mcvj: the same signatures read {}; component types {'bits64': 4, 'int': 3, 'cap': 2, 'bool': 1}
+  in unesc_packed_mcvj: the same signatures read {}; component types {'bits64': 4, 'int': 2, 'cap': 2}
+  in unesc_packed_b1_mcvj: the same signatures read {}; component types {'bits64': 4, 'int': 2, 'cap': 2}
+  in cares_count_mcvj: the same signatures read {}; component types {'bits32': 1, 'int': 1, 'cap': 1}
+  in cares_count_a1_mcvj: the same signatures read {}; component types {'bits32': 1, 'int': 1, 'cap': 1}
+  in cares_encode_mcvj: the same signatures read {}; component types {'bits32': 2, 'int': 3, 'cap': 2, 'bool': 2}
+  in cares_encode_fixed_mcvj: the same signatures read {}; component types {'bits32': 1, 'bits64': 1, 'int': 3, 'cap': 2, 'bool': 2}
+  in cares_size_fixed_mcvj: the same signatures read {}; component types {'bits64': 1, 'cap': 1}
+  in cares_whole_j: the same signatures read {}; component types {'bits32': 9, 'bits16': 2, 'bits64': 4, 'int': 3, 'cap': 4, 'bool': 2}
+  in unesc_w_fixed_j: the same signatures read {}; component types {'bits64': 2, 'int': 5, 'cap': 4, 'bool': 1}
+LIMITS: forms are T's Python AST, not Lean's typed term; an equal form is an equal shape of obligation, not a ported derivation; B1's sites are the reads of its two slots only.
+VERDICT: 3 NEW forms
+rc=1
+## python3 -I tools/dn_typing_adds.py --selftest
+S1 PASS: plant cmp@7 reads NEW
+S2 PASS: plant add(bits32,bits32) reads NEW
+S3 PASS: B2 counts eq(slot,slot) once, eq(slot,0) never
+S4 PASS: control: proved 0 NEW
+selftest PASS
+rc=0
+## python3 -I tools/dn_typing_adds.py --selftest --mutant untyped
+S1 PASS: plant cmp@7 reads NEW
+S2 FAIL: plant add(bits32,bits32) reads NEW
+S3 PASS: B2 counts eq(slot,slot) once, eq(slot,0) never
+S4 PASS: control: proved 0 NEW
+selftest FAIL (mutant untyped)
+rc=1
