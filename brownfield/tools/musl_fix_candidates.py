@@ -9,6 +9,8 @@ predicted to leave one of the two bugs open.
 usage (from brownfield/):
   python3 -I tools/musl_fix_candidates.py --predict OUTDIR              the MODEL only (no compiler, no T): the pin's numbers
   python3 -I tools/musl_fix_candidates.py --census OUTDIR [--mutant noroom] [--only ID,ID]
+  python3 -I tools/musl_fix_candidates.py --model-checks OUTDIR         (MODEL only, added after the census: M2's step bound
+                                                                         and its one change off the bugs; `model_checks`)
 OUTDIR must not exist (outside the tree). --census builds each candidate natively (clang -O0 -g + ASan, linked with
 object-MUSL/dn_native.c, as dn_census.py builds) and translates its .O0.ll by T in the stage-0a HARDENED mode (dn_t_agree.py's
 --hardened --live-load: cut_planner EXTRA cares_whole_j's flags + one-region base:end,src, ptr-eq, int-phi, live-load).
@@ -34,6 +36,7 @@ import difflib
 import hashlib
 import importlib.util
 import os
+import random
 import subprocess
 import sys
 
@@ -279,6 +282,76 @@ def predict(dnc, out):
     return bad
 
 
+def step_bound(src, space):
+    """M2's measure p + 2*room starts at most src + 2*cap and falls by >= 1 each iteration that does not return: a pointer
+    moves p strictly back, a label moves p forward by j and spends 2*j of the doubled room."""
+    return src + 2 * max(min(space, 256), 0) + 1
+
+
+def p1_follows_forward(msg, src, space):
+    """Does v1.1.1's walk (called only where it RETURNS) follow a pointer whose target is not before itself?"""
+    end, room, p = len(msg), (256 if space > 256 else space), src
+    if p == end or msg[p] == 0:
+        return False
+    for _ in range(HANG_STEPS):
+        b = msg[p]
+        if b & 0xC0:
+            if p + 1 == end:
+                return False
+            j = ((b & 0x3F) << 8) | msg[p + 1]
+            if j >= end:
+                return False
+            if j >= p:
+                return True
+            p = j
+        elif b:
+            if b + 1 >= end - p or b + 1 > room:
+                return False
+            p += b + 1
+        else:
+            return False
+    raise AssertionError('v1.1.1 did not end')
+
+
+def random_pop(n, seed):
+    rng = random.Random(seed)
+    pal = [0x00, 0x01, 0x02, 0x03, 0x05, 0x3F, 0x61, 0x62, 0xC0, 0x40, 0x80, 0xFF]
+    out = []
+    for i in range(n):
+        ln = rng.randint(1, 48)
+        msg = [rng.choice(pal) for _ in range(ln)]
+        out.append(('R%d' % i, msg, rng.randint(0, ln), rng.choice([0, 1, 2, 4, 8, 16, 64, 255, 256, 300, 1000])))
+    return out
+
+
+def model_checks(dnc):
+    """MODEL ONLY (no native, no T): (B) M2 ends within step_bound on every case (a HANG at that cap falsifies it; control
+    K-room must exceed it); (W) where v1.1.1 returns, each candidate's relation to it split by whether v1.1.1 followed a
+    forward pointer (the claim for M2: every `back` case is EQ)."""
+    global HANG_STEPS
+    keep = HANG_STEPS
+    F = {c[0]: c[1] for c in CANDIDATES}
+    for label, cs in (('census+EXTRA', cases(dnc)), ('random 200000 (seed 861, lengths 1..48)', random_pop(200000, 861))):
+        for cid in ('M2', 'K-room'):
+            hang = fault = 0
+            for _n, msg, src, space in cs:
+                HANG_STEPS = step_bound(src, space)
+                o = model(F[cid], msg, src, space)
+                hang += o[0] == 'HANG'
+                fault += o[0] == 'ASAN'
+            HANG_STEPS = keep
+            print('B %s %s: past the step bound %d, ASAN %d, of %d' % (label, cid, hang, fault, len(cs)))
+        for cid in ('M1', 'M2', 'M3'):
+            t = {}
+            for _n, msg, src, space in cs:
+                a = model(P1, msg, src, space)
+                if a[0] != 'RET':
+                    continue
+                tally(t, ('FWD' if p1_follows_forward(msg, src, space) else 'back', relation(model(F[cid], msg, src, space), a)))
+            print('W %s %s vs p1 where p1 returns: %s' % (label, cid, fmt(t)))
+    return 0
+
+
 def build(dnc, d, cid, src_text):
     with open(os.path.join(d, 'cand.c'), 'x', encoding='utf-8') as fh:
         fh.write(src_text)
@@ -365,7 +438,7 @@ def census(dnc, out, mutant, only):
 
 
 def main(argv):
-    if len(argv) < 3 or argv[1] not in ('--predict', '--census'):
+    if len(argv) < 3 or argv[1] not in ('--predict', '--census', '--model-checks'):
         print(__doc__.split('\n\n')[1], file=sys.stderr)
         return 2
     out = argv[2]
@@ -376,6 +449,8 @@ def main(argv):
     dnc = load(os.path.join(OBJ, 'dn_census.py'), 'dn_census', ['dn_census.py', out])
     if argv[1] == '--predict':
         return 1 if predict(dnc, out) else 0
+    if argv[1] == '--model-checks':
+        return model_checks(dnc)
     mutant = '--mutant' in argv and argv[argv.index('--mutant') + 1] == 'noroom'
     if '--mutant' in argv and not mutant:
         print('unknown mutant', file=sys.stderr)
