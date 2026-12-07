@@ -1,0 +1,129 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/DnRel1Red.lean file_sha256=1ed1ca11418f64f7 imports=Brownfield.DnRel1 extimports=- prints=0 src=860fc8e10a81ce18 srcfiles=925 start=1796642823819
+saltqueue: ticket P1 seat=root pid=38279
+saltbuild: audit: building the imports first: Brownfield.DnRel1
+ℹ [73/73] Replayed Brownfield.DnRel1
+info: Brownfield/DnRel1.lean:133:0: 'Brownfield.DNS.room254_le_cap256' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:134:0: 'Brownfield.DNS.walk1_eq_walk' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:135:0: 'Brownfield.DNS.dnSpec1_dom' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:136:0: 'Brownfield.DNS.dnOut1_dom' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:137:0: 'Brownfield.DNS.walk1_mono' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:138:0: 'Brownfield.DNS.dnSpec1_mono' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:139:0: 'Brownfield.DNS.dnSpec1_dom_ge' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:140:0: 'Brownfield.DNS.dnSpec1_dom_unique' depends on axioms: [propext, Quot.sound]
+Build completed successfully (73 jobs).
+attempts/DnRel1Red.lean:30:8: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 1
+  f - g ≥ 0
+  e ≤ -1
+  d ≥ 0
+  c - d - f ≥ 1
+  a - b - f ≥ 2
+where
+ a := en
+ b := p
+ c := room
+ d := ↑out.length
+ e := msg.getD (p + ↑(msg.getD p.toNat 0).toNat + 1).toNat 0
+ f := msg.getD p.toNat 0
+ g := cap
+attempts/DnRel1Red.lean:30:8: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 1
+  e - f ≥ 0
+  d ≥ 0
+  c - d - e ≥ 1
+  a - b - e ≥ 2
+where
+ a := en
+ b := p
+ c := room
+ d := ↑out.length
+ e := msg.getD p.toNat 0
+ f := cap
+attempts/DnRel1Red.lean:52:8: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g ≥ 1
+  f ≤ -1
+  e ≥ 0
+  c - d - g ≥ 2
+  b - e - g ≤ 0
+  a - b ≥ 0
+  a - e - g ≥ 1
+  a - g ≥ 1
+where
+ a := cap
+ b := room
+ c := en
+ d := p
+ e := ↑out.length
+ f := msg.getD (p + ↑(msg.getD p.toNat 0).toNat + 1).toNat 0
+ g := msg.getD p.toNat 0
+attempts/DnRel1Red.lean:52:8: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  f ≥ 1
+  e ≥ 0
+  c - d - f ≥ 2
+  b - e - f ≤ 0
+  a - b ≥ 0
+  a - e - f ≥ 1
+  a - f ≥ 1
+where
+ a := cap
+ b := room
+ c := en
+ d := p
+ e := ↑out.length
+ f := msg.getD p.toNat 0
+attempts/DnRel1Red.lean:67:14: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 0
+where
+ a := ↑n
+attempts/DnRel1Red.lean:69:28: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑n
+ b := ↑k
+attempts/DnRel1Red.lean:74:31: error: Application type mismatch: The argument
+  hk
+has type
+  n ≤ k
+but is expected to have type
+  k ≤ n
+in the application
+  ih k (↑(((msg.getD p.toNat 0).toNat &&& 63) <<< 8 ||| (msg.getD (p + 1).toNat 0).toNat)) out (p + 2 - src) r h hk
+attempts/DnRel1Red.lean:74:31: error: Application type mismatch: The argument
+  hk
+has type
+  n ≤ k
+but is expected to have type
+  k ≤ n
+in the application
+  ih k (↑(((msg.getD p.toNat 0).toNat &&& 63) <<< 8 ||| (msg.getD (p + 1).toNat 0).toNat)) out ln r h hk
+attempts/DnRel1Red.lean:74:31: error: Application type mismatch: The argument
+  hk
+has type
+  n ≤ k
+but is expected to have type
+  k ≤ n
+in the application
+  ih k (p + ↑(msg.getD p.toNat 0).toNat + 1)
+    (out ++ List.map (fun k => msg.getD (p.toNat + 1 + k) 0) (List.range (msg.getD p.toNat 0).toNat) ++ [46]) ln r h hk
+attempts/DnRel1Red.lean:74:31: error: Application type mismatch: The argument
+  hk
+has type
+  n ≤ k
+but is expected to have type
+  k ≤ n
+in the application
+  ih k (p + ↑(msg.getD p.toNat 0).toNat + 1)
+    (out ++ List.map (fun k => msg.getD (p.toNat + 1 + k) 0) (List.range (msg.getD p.toNat 0).toNat) ++ [0]) ln r h hk
+attempts/DnRel1Red.lean:79:26: error: Tactic `decide` proved that the proposition
+  dnDom1 msgD1 endD1 srcD1 spaceD1
+is false
+saltbuild EXIT=1
+logged-build: end=1796642826085
