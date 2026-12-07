@@ -1,0 +1,5 @@
+Apple clang version 21.0.0 (clang-2100.4.1.1)
+mbedtls_psk_hint_v270__S1          clang rc=0 warning-lines=0 defines=1
+mbedtls_psk_hint_v270__S2          clang rc=0 warning-lines=0 defines=1
+mbedtls_psk_hint_v272__S1          clang rc=0 warning-lines=0 defines=1
+mbedtls_psk_hint_v272__S2          clang rc=0 warning-lines=0 defines=1

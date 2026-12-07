@@ -1,0 +1,74 @@
+=== mbedtls_psk_hint_v270__S2.O0.ll
+  D16 poison=0 layer=0 nodefault=0 movechk=0  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=0 layer=0 nodefault=1 movechk=0  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=0 layer=1 nodefault=0 movechk=0  ACCEPTED
+  D16 poison=0 layer=1 nodefault=1 movechk=0  ACCEPTED
+  D16 poison=1 layer=0 nodefault=0 movechk=0  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=1 layer=0 nodefault=1 movechk=0  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=1 layer=1 nodefault=0 movechk=0  ACCEPTED
+  D16 poison=1 layer=1 nodefault=1 movechk=0  ACCEPTED
+  D16 poison=0 layer=0 nodefault=0 movechk=1  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=0 layer=0 nodefault=1 movechk=1  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=0 layer=1 nodefault=0 movechk=1  ACCEPTED
+  D16 poison=0 layer=1 nodefault=1 movechk=1  ACCEPTED
+  D16 poison=1 layer=0 nodefault=0 movechk=1  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=1 layer=0 nodefault=1 movechk=1  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=1 layer=1 nodefault=0 movechk=1  ACCEPTED
+  D16 poison=1 layer=1 nodefault=1 movechk=1  ACCEPTED
+  WIDE framecap=0 one-region=None         ACCEPTED
+  WIDE framecap=0 one-region=ssl:buf      ACCEPTED
+  WIDE framecap=0 one-region=ssl:pi       ACCEPTED
+  WIDE framecap=0 one-region=ssl:buf,pi   REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=0 one-region=buf:ssl      ACCEPTED
+  WIDE framecap=0 one-region=buf:pi       REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=0 one-region=buf:ssl,pi   REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=0 one-region=pi:ssl       ACCEPTED
+  WIDE framecap=0 one-region=pi:buf       REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=0 one-region=pi:ssl,buf   REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=1 one-region=None         ACCEPTED
+  WIDE framecap=1 one-region=ssl:buf      ACCEPTED
+  WIDE framecap=1 one-region=ssl:pi       ACCEPTED
+  WIDE framecap=1 one-region=ssl:buf,pi   REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=1 one-region=buf:ssl      ACCEPTED
+  WIDE framecap=1 one-region=buf:pi       REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=1 one-region=buf:ssl,pi   REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=1 one-region=pi:ssl       ACCEPTED
+  WIDE framecap=1 one-region=pi:buf       REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=1 one-region=pi:ssl,buf   REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+=== mbedtls_psk_hint_v272__S2.O0.ll
+  D16 poison=0 layer=0 nodefault=0 movechk=0  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=0 layer=0 nodefault=1 movechk=0  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=0 layer=1 nodefault=0 movechk=0  ACCEPTED
+  D16 poison=0 layer=1 nodefault=1 movechk=0  ACCEPTED
+  D16 poison=1 layer=0 nodefault=0 movechk=0  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=1 layer=0 nodefault=1 movechk=0  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=1 layer=1 nodefault=0 movechk=0  ACCEPTED
+  D16 poison=1 layer=1 nodefault=1 movechk=0  ACCEPTED
+  D16 poison=0 layer=0 nodefault=0 movechk=1  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=0 layer=0 nodefault=1 movechk=1  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=0 layer=1 nodefault=0 movechk=1  ACCEPTED
+  D16 poison=0 layer=1 nodefault=1 movechk=1  ACCEPTED
+  D16 poison=1 layer=0 nodefault=0 movechk=1  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=1 layer=0 nodefault=1 movechk=1  REJECTED: outside the first subset: %shl = shl i32 %conv, 8
+  D16 poison=1 layer=1 nodefault=0 movechk=1  ACCEPTED
+  D16 poison=1 layer=1 nodefault=1 movechk=1  ACCEPTED
+  WIDE framecap=0 one-region=None         ACCEPTED
+  WIDE framecap=0 one-region=ssl:buf      ACCEPTED
+  WIDE framecap=0 one-region=ssl:pi       ACCEPTED
+  WIDE framecap=0 one-region=ssl:buf,pi   REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=0 one-region=buf:ssl      ACCEPTED
+  WIDE framecap=0 one-region=buf:pi       REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=0 one-region=buf:ssl,pi   REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=0 one-region=pi:ssl       ACCEPTED
+  WIDE framecap=0 one-region=pi:buf       REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=0 one-region=pi:ssl,buf   REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=1 one-region=None         ACCEPTED
+  WIDE framecap=1 one-region=ssl:buf      ACCEPTED
+  WIDE framecap=1 one-region=ssl:pi       ACCEPTED
+  WIDE framecap=1 one-region=ssl:buf,pi   REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=1 one-region=buf:ssl      ACCEPTED
+  WIDE framecap=1 one-region=buf:pi       REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=1 one-region=buf:ssl,pi   REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=1 one-region=pi:ssl       ACCEPTED
+  WIDE framecap=1 one-region=pi:buf       REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
+  WIDE framecap=1 one-region=pi:ssl,buf   REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)
