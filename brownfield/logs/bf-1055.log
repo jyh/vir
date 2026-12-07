@@ -1,0 +1,7 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/DnBack2Probe.lean file_sha256=790841341b833344 imports=Brownfield.DnSpec extimports=- prints=0 src=db9ed1b64899ae22 srcfiles=951 start=1796659861617
+saltqueue: ticket P1 seat=root pid=56265
+saltbuild: audit: building the imports first: Brownfield.DnSpec
+Build completed successfully (4 jobs).
+(0, 19, 619)
+saltbuild EXIT=0
+logged-build: end=1796659864268
