@@ -50,7 +50,9 @@ before v1.0.3, and v1.0.3's blob is the fixed one (849df19a), so that range over
 ## The price (an ESTIMATE by analogy; only the x86 figures are counted)
 - Intake, T's rule and a native census: Python only, 0 logs (rows 816–818 took three rows and 0 logs).
 - L2: the fixed file's safety and value, the overflow's refutation by a fault, the hang's refutation by a cycle (new): 15–30 logs,
-  an estimate; the cycle refutation is unpriced.
+  an estimate; the cycle refutation is unpriced. [⚠️ 2026-12-06, row 839: the hang is not a Triple refutation (Triple is
+  partial correctness, so a diverging run satisfies it); it is a divergence theorem, PRICE-MUSL-DN-0B stage H, and
+  PRICE-MUSL-DNEXPAND ADDENDUM 4.]
 - x86 at one closed instance with the walk: the W twin took 21 logs counted (row 828: 5, row 830: 12, row 831: 4). dn_expand has
   two caller regions (message, dest) to the W twin's four.
 - **Total 35–60 logs, an estimate.**

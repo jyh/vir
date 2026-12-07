@@ -55,6 +55,8 @@ region), or B1's red arm cannot be made to fail against the native oracle. Then 
 3. **The S2B stages** by the existing generators (statics, typed lift, CV0/CV): 6–10 logs (PRICE-SUDO-SETCMND-B §4 step 2).
 4. **L2:** the fixed file's safety and value; the overflow's refutation by a fault; **the hang's refutation by a cycle** (a run
    that returns to its own state never reaches `ret`; the campaign has no such lemma, so this part is UNPRICED). 15–30 logs.
+   [⚠️ ADDENDUM 4: not a Triple refutation. A diverging run satisfies every partial-correctness triple; it is a divergence
+   theorem outside Triple, priced at 2–5 logs as stage H in PRICE-MUSL-DN-0B.]
 5. **x86** at one closed instance, with the walk: the W twin took 21 logs counted (rows 828, 830, 831: 5 + 12 + 4).
 **Total 42–61 logs plus the unpriced cycle lemma, an estimate.**
 
@@ -82,3 +84,14 @@ region), or B1's red arm cannot be made to fail against the native oracle. Then 
 - B4 exists in T (`--live-load`). **v1.1.2 is ACCEPTED in all 8 layer modes**, and with `--one-region base:end,src --ptr-eq
   --int-phi --live-load` both releases' terms agree with the native binary on all 611 census cases (v1 RET 594 · ASAN 4 ·
   HANG 13; v2 RET 611; 0 disagreements). §4 step 1 is DONE at four rules. Next: step 3 (the S2B stages), row 838.
+
+## ADDENDUM 4 (2026-12-06, the 206th vir head, rows 838–839: RESULTS-DN-0A, PRICE-MUSL-DN-0B)
+- Stage 0a HOLDS: both hardened terms elaborate and pass the compiler's three source-side checks (bf-941, 1 log).
+- **§4 step 4's "the hang's refutation by a cycle" was mis-stated.** `Triple` is fault-freedom plus partial correctness, so
+  v1.1.1's diverging run from T2's store satisfies every triple whose precondition that store meets: no Triple refutes it. The
+  result is a DIVERGENCE theorem outside Triple (no `Steps₂` from the store reaches a `ret`), from `step₂_det`, `run₂_steps`
+  and a new cycle lemma. Measured in T's interpreter: each of v1.1.1's 13 native HANGs is a repeated configuration (period 6
+  apps; object-MUSL/dn_cycle.py). Copies of the sentence annotated: §4 step 4 above, SURVEY-S2B-EIGHTH's price list. Not edited:
+  the bus (append-only) and kent's digest inputs.
+- PRICE-MUSL-DN-0B re-prices steps 3–4 as R + H + S1–S4 = 14–36 logs (no S2B port exists for this function), against 21–40
+  plus the unpriced cycle here.

@@ -67,18 +67,22 @@ PROGRAMS = [
 CALIB_PROG, CALIB_SLOT_NAME = 'm2', 'to'   # PREDICTIONS-M2-SRC: "t is to's offset into user_args"
 FLAG_ARGV = dict(layer='--layer', nodefault='--no-default', capvar='--cap-var', movechk='--movechk', framecap='--frame-cap',
                  poison_join='--poison-join', heapcap='--heap-cap', outtag='--out-tag', gepchain='--gep-chain',
-                 intag='--in-tag', retheap='--ret-heap')
+                 intag='--in-tag', retheap='--ret-heap',
+                 oneregion='--one-region', ptreq='--ptr-eq', intphi='--int-phi', liveload='--live-load')   # row 839: musl's four
 
 
 def flag_argv(flags):
     """T's command line for a flag dict (row 827): `--in-tag` carries its K, as T's main reads it; every other flag is bare.
-    A dict with no `intag` renders exactly as the join over FLAG_ARGV did before (the old call sites' bytes)."""
+    A dict with no `intag` renders exactly as the join over FLAG_ARGV did before (the old call sites' bytes).
+    Row 839: `--one-region` carries its spec (BASE:P1,P2), as T's main reads it."""
     out = []
     for f, v in flags.items():
         if v:
             out.append(FLAG_ARGV[f])
             if f == 'intag':
                 out.append(str(int(v)))
+            elif f == 'oneregion':
+                out.append(v)
     return out
 # REGISTERED FOR PRICING, NEVER SCORED (STATUS-vir row 787 step 4): weighted_planner.py --price NAME reads these, with the same
 # subject control (CP1) against the committed TL file. They are in none of the pin's sets, and main() above never reads this list,
@@ -111,7 +115,13 @@ EXTRA = [
     # --in-tag the caller's pointer array holds TAGS, not addresses, so the program is not byte-for-byte sudo's caller.
     ('unesc_w_fixed_j', 'object-SUDO/unescape_fixed_w.O0.ll',
      dict(BASE, movechk=True, poison_join=True, heapcap=True, outtag=True, gepchain=True, intag=2, retheap=True),
-     'Brownfield/TL_unesc_w_fixed_mcvj.lean')]
+     'Brownfield/TL_unesc_w_fixed_mcvj.lean')] + [
+    # row 839 (PRICE-MUSL-DN-0B): musl __dn_expand's two hardened terms, RESULTS-DN-0A's objects, under the c-ares whole's intake
+    # + the four musl rules (rows 836-837). ASSUMED wherever cited (B1): end and src are offsets into base's region within its length.
+    (nm, ll, dict(BASE, movechk=True, poison_join=True, heapcap=True, outtag=True, gepchain=True, oneregion='base:end,src',
+                  ptreq=True, intphi=True, liveload=True), tl) for nm, ll, tl in [
+        ('dn_v1_j', 'object-MUSL/dn_expand.O0.ll', 'Brownfield/TL_dn_expand_mcvj.lean'),
+        ('dn_v2_j', 'object-MUSL/dn_expand_fixed.O0.ll', 'Brownfield/TL_dn_expand_fixed_mcvj.lean')]]
 
 
 class Refuse(Exception):
