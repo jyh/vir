@@ -1,0 +1,31 @@
+=== crc32_z.O0.ll  defines=1  pointer params=['buf']
+  D16 8/16  REC 10/10  WIDE 2/2
+   20x  ACCEPTED
+          D16:poison=False layer=True nodefault=False movechk=False
+          D16:poison=False layer=True nodefault=True movechk=False
+          D16:poison=True layer=True nodefault=False movechk=False
+          D16:poison=True layer=True nodefault=True movechk=False
+          D16:poison=False layer=True nodefault=False movechk=True
+          D16:poison=False layer=True nodefault=True movechk=True
+    8x  REJECTED: outside the first subset: %not = xor i64 %1, -1  [llvm2s1.py:1252]
+=== strlcpy.O0.ll  defines=1  pointer params=['dst', 'src']
+  D16 8/16  REC 11/11  WIDE 6/6
+   25x  ACCEPTED
+          D16:poison=False layer=True nodefault=False movechk=False
+          D16:poison=False layer=True nodefault=True movechk=False
+          D16:poison=True layer=True nodefault=False movechk=False
+          D16:poison=True layer=True nodefault=True movechk=False
+          D16:poison=False layer=True nodefault=False movechk=True
+          D16:poison=False layer=True nodefault=True movechk=True
+    8x  REJECTED: add without nsw/nuw (wrapping needs a mod L1 lacks): %dec = add i64 %3, -1  [llvm2s1.py:1144]
+=== dn_expand.O0.ll  defines=1  pointer params=['base', 'end', 'src', 'dest']
+  D16 0/16  REC 7/37  WIDE 14/58
+   75x  REJECTED: ptr slot p holds two regions  [llvm2s1.py:615]
+   21x  ACCEPTED
+          REC:dn_v1_j+dn_v2_j+dn_m2_j one-region base:end,src
+          REC:dn_v1_j+dn_v2_j+dn_m2_j one-region base:end,src,dest
+          REC:dn_v1_j+dn_v2_j+dn_m2_j one-region end:base,src
+          REC:dn_v1_j+dn_v2_j+dn_m2_j one-region end:base,src,dest
+          REC:dn_v1_j+dn_v2_j+dn_m2_j one-region src:base,end
+          REC:dn_v1_j+dn_v2_j+dn_m2_j one-region src:base,end,dest
+   15x  REJECTED: pointer equality across two regions (T reads each region as its own object): %cmp1 = icmp eq ptr %2, %3  [llvm2s1.py:1006]

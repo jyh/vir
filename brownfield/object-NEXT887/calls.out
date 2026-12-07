@@ -1,0 +1,7 @@
+cjson_minify_v1710.O0.ll                       0 calls: 
+cjson_minify_v1711.O0.ll                       3 calls: minify_stringx1, skip_multiline_commentx1, skip_oneline_commentx1
+mbedtls_psk_hint_v270.O0.ll                    0 calls: 
+mbedtls_psk_hint_v272.O0.ll                    0 calls: 
+cares_inet_net_pton_ipv6_v1190.O0.ll          10 calls: __errorx2, __memcpy_chkx1, aresx_sztouix1, getbitsx1, getv4x1, llvm.memset.p0.i64x1, llvm.objectsize.i64.p0x1, strchrx2
+musl_inet_pton_v117.O0.ll                      6 calls: __errorx1, __memmove_chkx1, hexvalx1, inet_ptonx1, isdigitx1, llvm.objectsize.i64.p0x1
+musl_inet_pton_v118.O0.ll                      6 calls: __errorx1, __memmove_chkx1, hexvalx1, inet_ptonx1, isdigitx1, llvm.objectsize.i64.p0x1
