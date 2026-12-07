@@ -1,0 +1,64 @@
+# PRICE-MUSL-DNEXPAND — STATUS-vir row 834: musl `__dn_expand` (CVE-2014-3484), what T needs and the route (no Lean)
+
+Written 2026-12-06 by the 204th vir head on local branch `brownfield-layer`, after SURVEY-S2B-EIGHTH (row 833) recommended the
+function and route (B). Every T reading below is MEASURED: T = tools/llvm2s1.py at a60d55d0 in its 16 default modes
+(tools/t_modes.py), the raising line by object-MUSL/t_site.py (a trace hook; its limit is printed with each verdict). Commands:
+object-MUSL/CMD.txt; outputs: object-MUSL/run_t.out, run_t_834.out and the T-*.out files.
+
+## 1. What T says (measured)
+| variant (object-MUSL/) | what it is | T, accepted of 16 | first refusal (default mode) |
+|---|---|---|---|
+| dn_expand.c | v1.1.1 under D1 (2 lines dropped: `#include "libc.h"`, `weak_alias`) | 0 | llvm2s1.py:583 "ptr slot p holds two regions" |
+| dn_expand_fixed.c | v1.1.2 under D1 | 0 | :583, the same |
+| dn_expand_a.c | route (A): the message as `(base, n, off)`, `end` and `src` locals | 0 | :693 "a pointer used as a value" at `icmp eq ptr` (`p==end`, :9) |
+| dn_expand_fixed_a.c | route (A), fixed | 0 | :1186 `phi i32` (the fixed file's `space > 254 ? 254 : space`) |
+| dn_expand_a2.c | (A) + a STAND-IN for rule B2 (the two equalities as in-region differences) | **8: every layer mode** | non-layer modes: the bitwise `and` (as for every masking program) |
+| dn_expand_fixed_a2.c | the same, fixed | 0 | :1186 `phi i32` |
+| dn_expand_fixed_a3.c | (A) + B2's stand-in + a STAND-IN for rule B3 (the ternary as an `if`) | **8: every layer mode** | non-layer modes: the bitwise `and` |
+
+The stand-ins are C rewrites made only to see past a refusal. They are not proposed objects.
+
+## 2. T's whole gap for this function, both versions: three rules, all in T
+- **B1 — one caller region held by several pointer parameters.** T gives each pointer parameter its own region (:553: a promoted
+  ptr slot holds ONE region's base). `base`, `end` and `src` point into one DNS message. Under a declared flag (in `--in-tag`'s
+  form), `end` and `src` would enter as `(base's cap, n)` and `(base's cap, k)` with `n` and `k` two new integer arguments, and the
+  triple's precondition would carry `0 ≤ k ≤ n ≤` the region's length: the caller's contract that the three point into one object.
+  **B1 is route (A)'s narrowing moved from the C source into T's reading.** The S1 term is the same shape under both routes; what
+  differs is the object: (A) changes musl's signature, (B) keeps musl's text but for D1's two lines.
+- **B2 — pointer equality within one region.** `icmp eq|ne ptr` of two non-null pointers is refused today (:690–693, `val`).
+  Within one region it is the equality of offsets (C defines it there). Across two regions: refused, as the difference already is
+  (:957, "C defines p - q only within one object"). **Needed under BOTH routes.**
+- **B3 — an integer phi.** T reads only `i1` phis (row 516, the short-circuit merge, :533–540). The fixed file's ternary is an
+  `i32` phi at -O0. The same slot form at the phi's width. **Needed under both routes, for the fixed file only.**
+- Past the three, both versions are ACCEPTED in every layer mode (rows a2 and fixed_a3 above). Pointer difference within one
+  region (row 535 C5), the moving `dest` and `p`, and the bitwise masks in layer mode are already T's.
+- None is an l2 edit (BF2): all three are T's reading of the IR.
+
+## 3. The survey's fallback condition FIRED, and the decision
+SURVEY-S2B-EIGHTH said: (B) priced first, "(A) as the fallback if the price shows (B) needs an l2 edit or more than one new T
+rule". **(B) needs three new rules (B1, B2, B3), so the condition fired as written.** (A) needs two (B2, B3) and a deviation.
+**Decision: (B), an internal choice taken and posted on the bus with both arms (the approval boundary of 2026-08-30: an
+internal-facing choice is made, not waited on, and is reversible by a word).** Why the condition is not taken literally:
+1. It was written before any measurement, as a guard against an open-ended T design. The measurement bounds (B) at exactly one
+   rule more than (A), and shows nothing refused after the three.
+2. B1 does what (A) does, inside T, so the proofs downstream are the same; only the statement changes. Under (A) every result
+   would carry a declared signature deviation (as the W twin's results carry the tag deviation). Under (B) the C text is musl's.
+3. B1 is the memory model's provenance item, the reason SURVEY-S2B-EIGHTH chose this function.
+**WRONG IF:** B1 cannot be stated without an l2 edit (the triple's precondition cannot say that three parameters share one
+region), or B1's red arm cannot be made to fail against the native oracle. Then (A), with the deviation declared in every result.
+
+## 4. The route and its price (only the T rows and the x86 figure are measured; the rest is an ESTIMATE)
+1. **T's three rules, red first** (rows 816–817's form: one selftest arm each whose fixture reads REJECTED before and ACCEPTED
+   after; a mutant per rule that reds its arm alone; t_unchanged over every earlier object). Python only, 0 logs.
+2. **The native census** (row 835): the overflow class, the hang class, the clamp change (caller space ≥ 255, a 255- or
+   256-byte name). ASan -O0, both versions. Python + native, 0 logs.
+3. **The S2B stages** by the existing generators (statics, typed lift, CV0/CV): 6–10 logs (PRICE-SUDO-SETCMND-B §4 step 2).
+4. **L2:** the fixed file's safety and value; the overflow's refutation by a fault; **the hang's refutation by a cycle** (a run
+   that returns to its own state never reaches `ret`; the campaign has no such lemma, so this part is UNPRICED). 15–30 logs.
+5. **x86** at one closed instance, with the walk: the W twin took 21 logs counted (rows 828, 830, 831: 5 + 12 + 4).
+**Total 42–61 logs plus the unpriced cycle lemma, an estimate.**
+
+## What would show this page wrong
+- A T reading above that run_t_834.sh does not reproduce at a60d55d0.
+- A fourth refusal once B1–B3 exist in T itself (the stand-ins are C rewrites, so T's own rules could differ from them).
+- The clamp change (254 vs 256) or another value change off the two bugs found larger than the census row says.

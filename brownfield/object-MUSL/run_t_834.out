@@ -1,0 +1,19 @@
+wrote dn_expand_a.c dn_expand_a2.c dn_expand_fixed.c dn_expand_fixed_a.c dn_expand_fixed_a2.c dn_expand_fixed_a3.c
+dn_expand_fixed clang rc=0 warning-lines=0
+dn_expand_fixed T rc=0 t_modes: 0 accepted, 16 rejected of 16
+exit 3; first Reject raised at llvm2s1.py:583: ptr slot p holds two regions; s-local: ret i32 %50
+dn_expand_a clang rc=0 warning-lines=0
+dn_expand_a T rc=0 t_modes: 0 accepted, 16 rejected of 16
+exit 3; first Reject raised at llvm2s1.py:693: a pointer used as a value; s-local: %cmp3 = icmp eq ptr %6, %7
+dn_expand_fixed_a clang rc=0 warning-lines=0
+dn_expand_fixed_a T rc=0 t_modes: 0 accepted, 16 rejected of 16
+exit 3; first Reject raised at llvm2s1.py:1186: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %7, %cond.false ]; s-local: %cond = phi i32 [ 254, %cond.true ], [ %7, %cond.false ]
+dn_expand_a2 clang rc=0 warning-lines=0
+dn_expand_a2 T rc=0 t_modes: 8 accepted, 8 rejected of 16
+exit 3; first Reject raised at llvm2s1.py:1186: outside the first subset: %and = and i32 %conv7, 192; s-local: %and = and i32 %conv7, 192
+dn_expand_fixed_a2 clang rc=0 warning-lines=0
+dn_expand_fixed_a2 T rc=0 t_modes: 0 accepted, 16 rejected of 16
+exit 3; first Reject raised at llvm2s1.py:1186: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %7, %cond.false ]; s-local: %cond = phi i32 [ 254, %cond.true ], [ %7, %cond.false ]
+dn_expand_fixed_a3 clang rc=0 warning-lines=0
+dn_expand_fixed_a3 T rc=0 t_modes: 8 accepted, 8 rejected of 16
+exit 3; first Reject raised at llvm2s1.py:1186: outside the first subset: %and = and i32 %conv15, 192; s-local: %and = and i32 %conv15, 192
