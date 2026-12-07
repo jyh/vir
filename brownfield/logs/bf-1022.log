@@ -1,0 +1,8 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.DnSpecM2Ends src=919c4baee5852979 srcfiles=933 start=1796649513532
+saltqueue: ticket P1 seat=root pid=30685
+ℹ [74/74] Built Brownfield.DnSpecM2Ends (869ms)
+info: Brownfield/DnSpecM2Ends.lean:62:0: 'Brownfield.DNS.walkM2_isSome' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnSpecM2Ends.lean:63:0: 'Brownfield.DNS.walkM2_ends' depends on axioms: [propext, Quot.sound]
+Build completed successfully (74 jobs).
+saltbuild EXIT=0
+logged-build: end=1796649515267

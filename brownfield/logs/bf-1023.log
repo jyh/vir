@@ -1,0 +1,20 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/DnSpecM2EndsRed.lean file_sha256=e1b36500786f5561 imports=Brownfield.DnSpecM2Ends extimports=- prints=0 src=919c4baee5852979 srcfiles=933 start=1796649522265
+saltqueue: ticket P1 seat=root pid=32771
+saltbuild: audit: building the imports first: Brownfield.DnSpecM2Ends
+ℹ [74/74] Replayed Brownfield.DnSpecM2Ends
+info: Brownfield/DnSpecM2Ends.lean:62:0: 'Brownfield.DNS.walkM2_isSome' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnSpecM2Ends.lean:63:0: 'Brownfield.DNS.walkM2_ends' depends on axioms: [propext, Quot.sound]
+Build completed successfully (74 jobs).
+attempts/DnSpecM2EndsRed.lean:24:6: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≤ -1
+  b ≤ 0
+  a ≥ 0
+  a - e ≤ -1
+where
+ a := src
+ b := c
+ d := msg.getD src.toNat 0
+ e := en
+saltbuild EXIT=1
+logged-build: end=1796649524076

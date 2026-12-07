@@ -15,11 +15,11 @@ theorem walkM2_ends_mutant (msg : List Int) (en src space : Int) (hs : 0 ≤ src
   · rw [if_pos h0]
     rfl
   · rw [if_neg h0]
-    have h1 := le_max_left c 0
-    have h2 := le_max_right c 0
+    have h1 := Int.le_max_left c 0
+    have h2 := Int.le_max_right c 0
     refine walkM2_isSome msg en src c _ src [] (-1) (max c 0) hs h2 ?_ ?_
-    · simp only [List.length_nil, Nat.cast_zero, sub_zero]
-      exact h1
+    · simp only [List.length_nil]
+      omega
     · rw [Int.toNat_of_nonneg (by omega)]
       omega
 
