@@ -1,0 +1,33 @@
+v1.1.2 (dn_v2_j): 32 blocks; M2 (dn_m2_j): 28 blocks
+  v1.1.2: 0:entry 1:cond.true 2:cond.false 3:cond.end 4:lor.lhs.false 5:if.then 6:if.end 7:for.cond 8:for.body 9:if.then6 10:if.then10 11:if.end11 12:if.then18 13:if.end24 14:if.then31 15:if.end32 16:if.else 17:if.then36 18:lor.lhs.false44 19:if.then51 20:if.end52 21:while.cond 22:while.body 23:while.end 24:if.else61 25:if.then64 26:if.end70 27:if.end71 28:if.end72 29:for.inc 30:for.end 31:return
+  M2:     0:entry 1:if.then 2:if.end 3:lor.lhs.false 4:if.then2 5:if.end3 6:for.cond 7:if.then5 8:if.then8 9:if.end9 10:if.then16 11:if.end19 12:if.then26 13:if.end27 14:if.else 15:if.then30 16:lor.lhs.false38 17:if.then41 18:if.end42 19:while.cond 20:while.body 21:while.end 22:if.else50 23:if.then53 24:if.end59 25:if.end60 26:if.end61 27:return
+  PAIR v1.1.2 b0 entry (342 nodes) ~ M2 b0 entry (262 nodes): differ by -80
+  PAIR v1.1.2 b4 lor.lhs.false (459 nodes) ~ M2 b3 lor.lhs.false (346 nodes): differ by -113
+  PAIR v1.1.2 b5 if.then (186 nodes) ~ M2 b4 if.then2 (132 nodes): differ by -54
+  PAIR v1.1.2 b6 if.end (183 nodes) ~ M2 b5 if.end3 (135 nodes): differ by -48
+  PAIR v1.1.2 b7 for.cond (413 nodes) ~ M2 b6 for.cond (357 nodes): differ by -56
+  PAIR v1.1.2 b9 if.then6 (404 nodes) ~ M2 b7 if.then5 (294 nodes): differ by -110
+  PAIR v1.1.2 b10 if.then10 (186 nodes) ~ M2 b8 if.then8 (132 nodes): differ by -54
+  PAIR v1.1.2 b11 if.end11 (553 nodes) ~ M2 b9 if.end9 (437 nodes): differ by -116
+  PAIR v1.1.2 b12 if.then18 (219 nodes) ~ M2 b10 if.then16 (163 nodes): differ by -56
+  PAIR v1.1.2 b13 if.end24 (414 nodes) ~ M2 b11 if.end19 (306 nodes): differ by -108
+  PAIR v1.1.2 b14 if.then31 (186 nodes) ~ M2 b12 if.then26 (132 nodes): differ by -54
+  PAIR v1.1.2 b15 if.end32 (415 nodes) ~ M2 b13 if.end27 (306 nodes): differ by -109
+  PAIR v1.1.2 b16 if.else (459 nodes) ~ M2 b14 if.else (346 nodes): differ by -113
+  PAIR v1.1.2 b17 if.then36 (485 nodes) ~ M2 b15 if.then30 (372 nodes): differ by -113
+  PAIR v1.1.2 b18 lor.lhs.false44 (429 nodes) ~ M2 b16 lor.lhs.false38 (288 nodes): differ by -141
+  PAIR v1.1.2 b19 if.then51 (186 nodes) ~ M2 b17 if.then41 (132 nodes): differ by -54
+  PAIR v1.1.2 b20 if.end52 (189 nodes) ~ M2 b18 if.end42 (147 nodes): differ by -42
+  PAIR v1.1.2 b21 while.cond (387 nodes) ~ M2 b19 while.cond (280 nodes): differ by -107
+  PAIR v1.1.2 b22 while.body (1256 nodes) ~ M2 b20 while.body (998 nodes): differ by -258
+  PAIR v1.1.2 b23 while.end (1324 nodes) ~ M2 b21 while.end (1066 nodes): differ by -258
+  PAIR v1.1.2 b24 if.else61 (391 nodes) ~ M2 b22 if.else50 (283 nodes): differ by -108
+  PAIR v1.1.2 b25 if.then64 (219 nodes) ~ M2 b23 if.then53 (163 nodes): differ by -56
+  PAIR v1.1.2 b26 if.end70 (191 nodes) ~ M2 b24 if.end59 (137 nodes): differ by -54
+  PAIR v1.1.2 b27 if.end71 (189 nodes) ~ M2 b25 if.end60 (135 nodes): differ by -54
+  PAIR v1.1.2 b28 if.end72 (189 nodes) ~ M2 b26 if.end61 (135 nodes): differ by -54
+  PAIR v1.1.2 b31 return (5 nodes) ~ M2 b27 return (5 nodes): EQUAL-SIZE
+ALIGNED: 26 pairs, 1 of them EQUAL-SIZE
+UNALIGNED v1.1.2: 6 b1:cond.true(174) b2:cond.false(178) b3:cond.end(882) b8:for.body(470) b29:for.inc(195) b30:for.end(186)
+UNALIGNED M2: 2 b1:if.then(131) b2:if.end(291)
+LIMITS: labels and node counts only; an EQUAL-SIZE pair can still differ in a leaf; a label stem can repeat, and the alignment is difflib's, not a proof that the blocks do the same work.
