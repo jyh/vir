@@ -5,7 +5,8 @@ usage: python3 -I dn_census.py BUILD_DIR [--mutant clamp256|nobound]   (the bina
     clamp256  the fix's clamp 254 -> 256 (the CLAMP class must vanish into AGREE)
     nobound   the fix's iteration counter removed, `for (;;)` restored (the HANG class must vanish: both versions hang)
 Cases: the TARGETED list below, then a POPULATION of 600 messages drawn with seed 834 (length 1..12 over a byte palette, src
-0..length, space from a list). Each case runs once per version, 1 s timeout. Outcomes: `RET r #dest-sha8`, `ASAN:<kind>
+0..length, space from a list). Each case runs once per version, 1 s timeout (row 840: a run past it is re-run at 5 s before
+it reads HANG; one past 5 s while ASan writes its report reads OTHER). Outcomes: `RET r #dest-sha8`, `ASAN:<kind>
 <READ|WRITE> <MSG|DEST>+<offset>` (the block is found from ASan's allocation frame, the line numbers read from dn_native.c's
 `/* MSG block */` and `/* DEST block */` markers; offset = M + N from "N bytes after M-byte region"), `HANG`, or `OTHER`.
 Classes of a pair (v1, v2): AGREE (equal RET and dest) · OVERFLOW (v1 ASAN WRITE on DEST, v2 RET -1) · HANG (v1 HANG, v2 RET -1) ·
@@ -47,11 +48,24 @@ BLOCK_LINE = {i + 1: tag for i, l in enumerate(SRC_LINES) for tag in ('MSG', 'DE
 assert sorted(BLOCK_LINE.values()) == ['DEST', 'MSG'], BLOCK_LINE
 
 
+# row 840 (PRICE-MUSL-DN-0B FINDING 2): a run that passes the first limit is RE-RUN at the next before it reads HANG; at load
+# average 43 a slow ASan report passed 1 s and read HANG. A run that times out while ASan is writing its report reads OTHER,
+# never HANG. Arm: dn_census_rule_check.py (H1-H4).
+LIMITS = (1, 5)
+
+
 def run(rel, msg, src, space):
     args = [os.path.join(B, 'dn_native'), rel, ','.join('%02x' % b for b in msg), str(src), str(space)]
-    try:
-        p = subprocess.run(args, capture_output=True, text=True, timeout=1)
-    except subprocess.TimeoutExpired:
+    part = ''
+    for lim in LIMITS:
+        try:
+            p = subprocess.run(args, capture_output=True, text=True, timeout=lim)
+            break
+        except subprocess.TimeoutExpired as t:   # POSIX attaches the output so far, as bytes
+            part = t.stderr.decode('utf-8', 'replace') if isinstance(t.stderr, bytes) else (t.stderr or '')
+    else:
+        if 'AddressSanitizer' in part:
+            return ('OTHER', 'timeout', 'an ASan report was being written at the %g s limit' % LIMITS[-1])
         return ('HANG',)
     if p.returncode == 0 and p.stdout.startswith('RET '):
         m = re.match(r'RET (-?\d+) DEST ?(.*)$', p.stdout.strip())   # post-pin fix: an empty dest prints `DEST ` (run 1, T10)
