@@ -80,7 +80,10 @@ What the numbers say:
 - **Its one change off the bugs is a named class, FORWARD:** where v1.1.1 returns having followed only backward pointers, M2
   returns the same value and bytes (check W, 0 exceptions in 193,568). Upstream's fix changes two classes (CLAMP, BOUND) and its
   counter refuses some backward walks (M1's "back/REFUSES 5"). So M2's packet part 5 can read *M2 equals v1.1.1 wherever v1.1.1
-  is safe and follows only backward pointers*, with no clamp or bound clause.
+  is safe and follows only backward pointers*, with no clamp or bound clause. **[CORRECTED by row 865, RESULTS-MUSL-M2-VERSIONS:
+  as a theorem this sentence is false without a clamp clause. Where space > 256 and v1.1.1 safely writes a name of 257..space
+  bytes, M2 refuses it (`c_outside`). The proved form, `dn_versions_m2`: wherever v1.1.1 follows only backward pointers AND every
+  label it copies fits min(space, 256). Check W counted no such case (its zero), so it could not show the clause.]**
 - **Kept as the alternative: M1**, if the packet must equal upstream wherever it can: it differs from v1.1.2 only by the clamp,
   and its proof is a port of v1.1.2's (see the route). M3 is larger than M2 and stricter with no safety gain here.
 
