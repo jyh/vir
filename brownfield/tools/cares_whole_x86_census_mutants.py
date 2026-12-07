@@ -15,6 +15,9 @@ MUTANTS = [
      "        carriers = sum(1 for c in pop.values() if c.get(f, 0) > 0) - 1", 'X1+X2'),
     ('M3 CP1 refusal dropped', "    if not ok:\n        raise SystemExit('REFUSED (CP1)", "    if False:\n        raise SystemExit('REFUSED (CP1)", 'X3'),
     ('M4 letOp not counted', "        cnt['code:letOp:' + op_name(c[1])] += 1", "        pass", 'X4'),
+    # row 848: the selection before the fix (every EXTRA entry but the two cares_whole terms)
+    ('M5 population by exclusion', "    rows = [r for r in CP.EXTRA if r[0] == os.path.basename(r[3])[3:-len('.lean')]]",
+     "    rows = [r for r in CP.EXTRA if not r[0].startswith('cares_whole')]", 'X5'),
 ]
 for label, old, new, arm in MUTANTS:
     assert SRC.count(old) == 1, (label, SRC.count(old))

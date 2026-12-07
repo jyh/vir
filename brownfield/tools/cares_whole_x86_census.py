@@ -119,10 +119,13 @@ def vocab(prog, info):
 
 
 def population():
-    """(name, ll, flags, tl) for the row-790 entries of cut_planner.EXTRA (every entry after the two cares_whole terms)."""
-    rows = [r for r in CP.EXTRA if not r[0].startswith('cares_whole')]
-    if len(rows) != len(CP.EXTRA) - 2:
-        raise SystemExit('REFUSED: cut_planner.EXTRA does not hold exactly two cares_whole entries')
+    """(name, ll, flags, tl) for the row-790 entries of cut_planner.EXTRA, selected by that list's CONSTRUCTION: each is
+    `(tl[3:], …, 'Brownfield/%s.lean' % tl)`, so its name is its TL file's stem without `TL_`. Row 848: the old selection
+    ("every entry but the two cares_whole terms") silently took in each entry registered later for PRICING (row 827's W twin,
+    row 839's two musl terms), so a re-run read 16 terms where this census was written over 13 (X5)."""
+    rows = [r for r in CP.EXTRA if r[0] == os.path.basename(r[3])[3:-len('.lean')]]
+    if not rows:
+        raise SystemExit('REFUSED: cut_planner.EXTRA holds no row-790 entry')
     return rows
 
 
@@ -215,9 +218,25 @@ def selftest():
     b = vocab(('letOp', 'store', [('var', 'v'), ('int', 0), ('int', 0)], 's', sprog), sinfo)['code:letOp:store']
     if b != a + 1:
         fails.append('X4: one planted store moved the count by %d' % (b - a))
+    # X5 (population axis, row 848): EXTRA grows after row 790 (rows 827 and 839 registered W's and musl's terms for PRICING,
+    # none of them in this population). A planted later entry must stay out of population(), and every live member must be a
+    # row-790 entry by that list's construction (its name is its TL file's stem without `TL_`).
+    saved = list(CP.EXTRA)
+    try:
+        CP.EXTRA.append(('zz_planted_j', subj_row[1], dict(subj_row[2]), 'Brownfield/TL_zz_planted_mcvj.lean'))
+        if 'zz_planted_j' in [r[0] for r in population()]:
+            fails.append('X5: a planted later EXTRA entry entered the population')
+    except SystemExit as e:
+        fails.append('X5: population() refused with a planted later entry: %s' % e)
+    finally:
+        CP.EXTRA[:] = saved
+    off = [r[0] for r in population() if r[0] != os.path.basename(r[3])[3:-len('.lean')]]
+    if off:
+        fails.append('X5: population() holds %d entries that are not row-790 entries: %s' % (len(off), off))
     for f in fails:
         print('SELFTEST FAIL', f)
-    print('SELFTEST %s: %d of 4 arms' % ('PASS' if not fails else 'FAIL', 4 - len(fails)))
+    red = {f.split(':')[0] for f in fails}   # an arm may print more than one FAIL line (X5's two clauses)
+    print('SELFTEST %s: %d of 5 arms' % ('PASS' if not fails else 'FAIL', 5 - len(red)))
     return 0 if not fails else 1
 
 
