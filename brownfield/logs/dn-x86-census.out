@@ -1,0 +1,79 @@
+ASSUMED (B1): end and src are offsets into base's region within its length (T's --one-region; not checked by T).
+POPULATION (cut_planner.EXTRA row-790 entries, each CP1 byte-identical to its TL file): 15 terms
+  adler_cvj                    TL    56480 B  sha256/12 5029d164d39e  blocks  31  Γ₀ caps 1
+  cares_count_a1_mcvj          TL     7155 B  sha256/12 b13cd39abd7f  blocks  10  Γ₀ caps 1
+  cares_count_mcvj             TL     8209 B  sha256/12 0a8ab6c4b1cb  blocks  11  Γ₀ caps 1
+  cares_encode_fixed_mcvj      TL    49672 B  sha256/12 2e064959f893  blocks  33  Γ₀ caps 2
+  cares_encode_mcvj            TL    49651 B  sha256/12 129c5ccf4967  blocks  33  Γ₀ caps 2
+  cares_size_fixed_mcvj        TL     2259 B  sha256/12 e703039283b8  blocks   4  Γ₀ caps 1
+  cares_whole_j                TL   323692 B  sha256/12 68019956664c  blocks  56  Γ₀ caps 4
+  crc32_cvj                    TL    23222 B  sha256/12 66a78edb52c6  blocks  10  Γ₀ caps 2
+  strlcpy_mcvj                 TL    23285 B  sha256/12 6812f99f413b  blocks  16  Γ₀ caps 2
+  sum_copy_fcvj                TL     8659 B  sha256/12 e5cd00546091  blocks   7  Γ₀ caps 2
+  unesc_m2_mcvj                TL    17861 B  sha256/12 9b50146a215a  blocks  10  Γ₀ caps 2
+  unesc_packed_b1_mcvj         TL    25142 B  sha256/12 a77dbc6ebbbe  blocks  14  Γ₀ caps 2
+  unesc_packed_fixed_mcvj      TL    36326 B  sha256/12 2fd39c854553  blocks  19  Γ₀ caps 2
+  unesc_packed_mcvj            TL    23349 B  sha256/12 11c982b0a11c  blocks  13  Γ₀ caps 2
+  unesc_w_fixed_j              TL    68757 B  sha256/12 35efdc326b4e  blocks  29  Γ₀ caps 4
+SUBJECT dn_v2_j: TL 95549 B  sha256/12 277f67f70f2e  blocks 32  Γ₀ caps 2  (Γ₀ = ['ARG_base', 'ARG_dest'])
+SIZE: the subject TL is 0.30x the largest population TL (cares_whole_j, 323692 B)
+feature                             subject  pop max  carriers  verdict
+code:app                                 54       96     15/15  
+code:ite                                 67      129     15/15  
+code:letE                                50      134     15/15  
+code:letOp:load                          28       70     15/15  
+code:letOp:m.bin                          3       83     10/15  
+code:letOp:m.chk                          4        9      8/15  
+code:letOp:m.cmp                         13       26     15/15  
+code:letOp:m.ofInt                       17       37     15/15  
+code:letOp:m.sext                         6       13     12/15  
+code:letOp:m.toIntS                       2        9      5/15  
+code:letOp:m.toIntU                       8       22     10/15  
+code:letOp:m.trunc                        4       19      3/15  
+code:letOp:m.zext                         6       35      9/15  
+code:letOp:store                          8       37     10/15  
+code:ret                                 65      169     15/15  
+gamma0:2                                  1        1      9/15  
+info:liveload                             1        0      0/15  NEW
+info:movechk                              1        1     11/15  
+info:oneregion                            1        0      0/15  NEW
+info:poison_join                          1        1     15/15  
+letE<-ite:ret/letE                       10       35     15/15  
+letE<-ite:ret/ret                         4        4      1/15  
+letE<-ret                                36      100     15/15  
+opd:bits:w32                             42       59     13/15  
+opd:bits:w64                              4       35     11/15  
+opd:bits:w8                               2        3     12/15  
+opd:code:fix                              1        1     15/15  
+opd:fst                                 940     2550     15/15  
+opd:int                                 257      622     15/15  
+opd:pair                                918     2400     15/15  
+opd:prim:add/2                           47      183     15/15  
+opd:prim:and/2                           10       35     15/15  
+opd:prim:eq/2                            42       82     15/15  
+opd:prim:le/2                            20       70     15/15  
+opd:prim:not/1                            8       19     14/15  
+opd:prim:sub/2                           14       28     11/15  
+opd:snd                                8018    32337     15/15  
+opd:var                                1148     2962     15/15  
+VERDICT: 2 NEW feature(s) ['info:liveload', 'info:oneregion']; 0 MORE feature(s) []
+LIMITS: syntax only. A feature the population carries can be new to the checker in combination (a fourth cap); the typing, statics and stage-3 verdicts are Lean's and are not read here; `.m` ops are folded by head word.
+PARAMETERS (from each TL file's entry def: an Int parameter is OFINT when its every use is an ofInt letOp's operand,
+  the form LowerRetype's peels take off; PLAIN otherwise):
+  adler_cvj                    2 parameter(s), PLAIN 0
+  crc32_cvj                    2 parameter(s), PLAIN 0
+  strlcpy_mcvj                 1 parameter(s), PLAIN 0
+  sum_copy_fcvj                1 parameter(s), PLAIN 0
+  unesc_m2_mcvj                1 parameter(s), PLAIN 0
+  unesc_packed_fixed_mcvj      2 parameter(s), PLAIN 0
+  unesc_packed_mcvj            2 parameter(s), PLAIN 0
+  unesc_packed_b1_mcvj         2 parameter(s), PLAIN 0
+  cares_count_mcvj             0 parameter(s), PLAIN 0
+  cares_count_a1_mcvj          0 parameter(s), PLAIN 0
+  cares_encode_mcvj            0 parameter(s), PLAIN 0
+  cares_encode_fixed_mcvj      0 parameter(s), PLAIN 0
+  cares_size_fixed_mcvj        0 parameter(s), PLAIN 0
+  cares_whole_j                5 parameter(s), PLAIN 0
+  unesc_w_fixed_j              0 parameter(s), PLAIN 0
+SUBJECT dn_v2_j: 3 parameter(s) ['ARG_end', 'ARG_src', 'ARG_space'], PLAIN 2 ['ARG_end', 'ARG_src']
+PARAMS VERDICT: the subject has 2 PLAIN parameter(s); the population's maximum is 0 (NEW)

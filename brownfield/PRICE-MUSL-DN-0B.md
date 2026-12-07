@@ -64,6 +64,8 @@ PRICE-MUSL-DNEXPAND §4 priced steps 3–4 at 6–10 + 15–30 = 21–40 plus th
 14–36 with the cycle in it (H) [14–30, ADDENDUM 1: the copy LOOP is a near-port of strlcpy's, though the function has no
 twin], because no S2B port is possible (§1) and the typing stage folds into S1–S4 as in the W twin.
 x86 follows (PRICE-MUSL-DNEXPAND §4 step 5: the W twin took 21 logs).
+[⚠️ ADDENDUM 2: the typing stage did NOT fold into S1–S4 (no typed lift was built in R–S4), and it did not in the W twin either:
+W's typing was S12 (row 825), inside its x86 chain of 37 logs, not 21. PRICE-MUSL-DN-X86 prices S12 and stage 3 with x86.]
 
 ## 3. The recommendation
 **R first (the CVE in Lean, and the cheapest), then H (it decides whether the cycle lemma is small), then S1–S4.** R and H are
@@ -106,3 +108,9 @@ similarity, the map covers only slots on shape-equal lines, and an equal step is
   cut_planner row 790). **S2 moves to its low end, 4 logs**, and its design starts from strlcpy's hardened block-3 lemmas under
   this map, with three edits: the `+ 1` read offset, the dropped NUL tail, and the 32-bit checked counter. b23 is not ported; it
   is b22 plus the ternary. §2's sum becomes 14–30.
+
+## ADDENDUM 2 (2026-12-06, the 213th vir head, row 847: PRICE-MUSL-DN-X86, no Lean)
+§2's closing lines said "the typing stage folds into S1–S4 as in the W twin" and "the W twin took 21 logs". Both are wrong as
+prices. R–S4 (21 logs, RESULTS-DN-S4) proved the claim over T's untyped L2 term and built no typed lift (0 files under
+Brownfield/S2B name DN); W's typed lift was its S12 (row 825), the first stage of its x86 chain, which ran rows 825–831 in 37
+logs (21 counts rows 828, 830 and 831 only). PRICE-MUSL-DN-X86 prices S12, stage 3, X1/X2, the witness and the walk at 21–46.

@@ -58,7 +58,9 @@ region), or B1's red arm cannot be made to fail against the native oracle. Then 
    [⚠️ ADDENDUM 4: not a Triple refutation. A diverging run satisfies every partial-correctness triple; it is a divergence
    theorem outside Triple, priced at 2–5 logs as stage H in PRICE-MUSL-DN-0B.]
 5. **x86** at one closed instance, with the walk: the W twin took 21 logs counted (rows 828, 830, 831: 5 + 12 + 4).
-**Total 42–61 logs plus the unpriced cycle lemma, an estimate.**
+   [⚠️ ADDENDUM 5: those rows are the statements, witness and walk only; W's chain from its L2 value was 37 logs (rows 825–831,
+   S12 and stage 3 included). PRICE-MUSL-DN-X86 prices musl's at 21–46.]
+**Total 42–61 logs plus the unpriced cycle lemma, an estimate.** [42–67 by ADDENDUM 5, with R–S4's 21 spent.]
 
 ## What would show this page wrong
 - A T reading above that run_t_834.sh does not reproduce at a60d55d0.
@@ -95,3 +97,12 @@ region), or B1's red arm cannot be made to fail against the native oracle. Then 
   the bus (append-only) and kent's digest inputs.
 - PRICE-MUSL-DN-0B re-prices steps 3–4 as R + H + S1–S4 = 14–36 logs (no S2B port exists for this function), against 21–40
   plus the unpriced cycle here. [14–30 by its ADDENDUM 1: the copy loop is a near-port of strlcpy's.]
+
+## ADDENDUM 5 (2026-12-06, the 213th vir head, row 847: PRICE-MUSL-DN-X86)
+- **§4 step 5's x86 figure left out two stages.** "The W twin took 21 logs counted (rows 828, 830, 831)" counts W's x86
+  statements, witness and walk; W's chain from its L2 value ran rows 825–831, **37 logs** (bf-904 … bf-940): S12 2, stage 3 11
+  (8 of them the tag dispatch's), X1/X2 5, the witness 12, the walk 4. Step 3 here had priced the typed lift and statics (6–10);
+  PRICE-MUSL-DN-0B's re-price folded them into S1–S4, which built none. So no stage priced musl's S12 or stage 3.
+- PRICE-MUSL-DN-X86 prices x86 (S12 through the walk) at **21–46 logs**, the route at **42–67** with R–S4's 21 spent. Measured
+  there: two of the three parameters (end, src) enter PLAIN in the state tuple, NEW against all 15 x86-chained terms; no new
+  stage-3 rule (14 let-bound `ite`s: 10 joins, 4 selects).

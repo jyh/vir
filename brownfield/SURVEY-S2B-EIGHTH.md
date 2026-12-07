@@ -54,7 +54,8 @@ before v1.0.3, and v1.0.3's blob is the fixed one (849df19a), so that range over
   partial correctness, so a diverging run satisfies it); it is a divergence theorem, PRICE-MUSL-DN-0B stage H, and
   PRICE-MUSL-DNEXPAND ADDENDUM 4.]
 - x86 at one closed instance with the walk: the W twin took 21 logs counted (row 828: 5, row 830: 12, row 831: 4). dn_expand has
-  two caller regions (message, dest) to the W twin's four.
+  two caller regions (message, dest) to the W twin's four. [⚠️ 2026-12-06, row 847: those rows omit W's S12 and stage 3; its
+  chain from the L2 value was 37 logs (rows 825–831). PRICE-MUSL-DN-X86 prices musl's x86 at 21–46.]
 - **Total 35–60 logs, an estimate.**
 
 ## Recommendation
