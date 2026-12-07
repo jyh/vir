@@ -19,7 +19,7 @@ compiler nor DEFLATE (amend-23's notes). *(Scoped by Addendum 1.)* The writer of
 | K4 | emitted instructions ⊆ §3 ∪ {imul, setcc, jo} | **FALSIFIED**: push, pop, cmovle (all T-exact in x86lean COVERAGE) |
 | K5 | OVF unreachable for DEFLATE's step, no per-input premise | **HOLDS** (`deflate_noovf`; strengthened by `deflate_noovf_loaded`) |
 | K6 | 0 per-program layout lemmas | **HOLDS** on its declared population |
-| K7 | the compiled router reproduces A.4's five exits, and carries the L3 triple to the machine, no router lemma | **HOLDS**, both conjuncts (RESULTS-12 Add. 6): the five exits (non-author read); the triple in partial-correctness form at every capability base p, `router_triple_x86_p` (RESULTS-12 Add. 8; `router_triple_x86` is its p = 0 instance), OVF and RES as stated disjuncts |
+| K7 | ⚠️ [E-C4](errata/ERRATA-COMPILER.md): conjunct (2)'s machine clause is untied as stated, to be re-read · the compiled router reproduces A.4's five exits, and carries the L3 triple to the machine, no router lemma | **HOLDS**, both conjuncts (RESULTS-12 Add. 6): the five exits (non-author read); the triple in partial-correctness form at every capability base p, `router_triple_x86_p` (RESULTS-12 Add. 8; `router_triple_x86` is its p = 0 instance), OVF and RES as stated disjuncts |
 
 ## Beside the scoreboard: proved, router- or program-specific, and NOT scores
 
@@ -78,6 +78,9 @@ The rows above are not edited. This addendum corrects them, and each corrected r
 - **No index checks for a proved program.** `compile_x86_proved` has `compile_x86`'s clause form: each clause ends R3-related to a
   word state that is DONE with related words (a finishing run) or past n steps, or OVF, or in RES with `ResWhy`; there is no FAULT
   clause. As stated, that word state is not tied to the word run, as `compile_x86`'s is not (errata/ERRATA-COMPILER.md E-C4, OPEN).
+- **K7 (§K).** Conjunct (2)'s theorem, `router_triple_x86`, puts R4's post-state on the source run's final store, and its
+  machine clause is `compile_x86`'s untied form, so as stated the post-state is not carried to the machine's memory
+  (errata/ERRATA-COMPILER.md E-C4). The verdict is to be re-read; this addendum does not move it.
 - **One eager check.** RESULTS-16's non-author read landed as CONCUR in its Addendum 1, after this file's last edit, so the row's
   "owed" is stale. The decider must be proved SOUND for its program (`compile_entry`'s premise; the decider and its soundness are
   written per program), and a decider that neither finishes nor faults has no machine statement (RESULTS-16). The accepted run's
