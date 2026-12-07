@@ -47,7 +47,9 @@ LIMITS (printed beside the table):
     lakefile lines name it, and its arms read the printed text; since row 795 an arm reads the boundary at ONE line, an arm
     runs main() itself on the fixture repo (`--repo`), and the fixture's second lakefile is a lakefile.lean; since row 796 the
     fixture has an EARLIER commit whose census and table differ from HEAD's, and arms run main() at that sha, so a read at
-    HEAD where the sha was asked is seen; an empty or missing option value is refused). Since row 693 the BUILD LOG is read too: the application grounds only if
+    HEAD where the sha was asked is seen; an empty or missing option value is refused; since row 886 so is an option name
+    given as the value, and two probes' build logs differ between the commits, so a log found or read at HEAD where the sha
+    was asked moves a printed ground verdict). Since row 693 the BUILD LOG is read too: the application grounds only if
     the probe's code writes no `sorry` and a committed log of that exact blob (logged-build.sh's header file= and file_sha256=)
     reads `saltbuild EXIT=0` and prints no sorryAx; otherwise it, and any chain reaching it, is GROUNDED-UNLOGGED, reported
     apart. A log written by another wrapper (no such header) is not read.
@@ -587,6 +589,11 @@ def selftest():
         'lx/VIRLX/W.lean': ('theorem pw1 : True ∧\n' + '    True ∧\n' * 38 + '    (1 = 1 → True) := by trivial\n'   # 1-40
                             'theorem pw2 : True ∧\n' + '    True ∧\n' * 38 + '    True := by trivial\n'),           # 41-80
         'lx/VIRLX/G2.lean': 'section\n  variable (hv : 1 = 1)\n  include hv\ntheorem pv2 : True := trivial\nend\n',  # indented
+        # row 886 (kent's NOTE 1 on #130): two probes whose build logs DIFFER between c1 and HEAD (the logs are written below)
+        'lx/VIRLX/J.lean': ('theorem lgx (h : 1 = 1) : True := trivial\n'    # 1  its probe's only clean log is in c1 alone
+                            'theorem lgy (h : 1 = 1) : True := trivial\n'),  # 2  its probe's log prints sorryAx at c1 only
+        'lx/probes/LX1.lean': 'example : True := lgx\n',
+        'lx/probes/LY1.lean': 'example : True := lgy\n',
     }
     # row 796 (kent's NOTE 1 on #129, UNSAFE: the sha binding was read by no arm): the fixture is TWO commits. The first, c1,
     # differs from HEAD in every figure the arms at --sha c1 read: a third lakefile (lx/old, deleted at HEAD) naming
@@ -610,10 +617,17 @@ def selftest():
             's1': ('probes/S1.lean', h16('lx/probes/S1.lean'), '[propext, sorryAx]'),
             's3': ('probes/S3.lean', '0000000000000000', '[propext]'),
             's4': ('probes/S4.lean', h16('lx/probes/S4.lean'), '[propext]')}
-    for k, (rel, h, ax) in logs.items():
+    def write_log(k, rel, h, ax):
         with open(f'{d}/lx/logs/{k}.log', 'w', encoding='utf-8') as f:
             f.write(f'logged-build: mode=audit project=lx root=x file={rel} file_sha256={h} imports=X\n'
                     f"'X.w' depends on axioms: {ax}\nsaltbuild EXIT=0\n")
+    for k, (rel, h, ax) in logs.items():
+        write_log(k, rel, h, ax)
+    # row 886 (kent's NOTE 1 on #130): at c1, lx1.log is LX1's clean log and ly1.log prints sorryAx; at HEAD lx1.log is gone
+    # and ly1.log is clean. So lgx reads GROUNDED at c1 and GROUNDED-UNLOGGED at HEAD, lgy the reverse: a log found (the
+    # `git grep`) or read (the `git show`) at HEAD where the sha was asked moves a ground verdict
+    write_log('lx1', 'probes/LX1.lean', h16('lx/probes/LX1.lean'), '[propext]')
+    write_log('ly1', 'probes/LY1.lean', h16('lx/probes/LY1.lean'), '[propext, sorryAx]')
     git(d, 'init', '-q'); git(d, 'add', '.')
     git(d, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'c1')
     c1 = git(d, 'rev-parse', 'HEAD').strip()
@@ -622,6 +636,8 @@ def selftest():
             f.write(files[p])
     for p in old_only:
         os.remove(f'{d}/{p}')
+    os.remove(f'{d}/lx/logs/lx1.log')
+    write_log('ly1', 'probes/LY1.lean', h16('lx/probes/LY1.lean'), '[propext]')
     git(d, 'add', '-A')
     git(d, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'fixture')
     rows = [('LX', 'foo', 'lx/VIRLX/A.lean', 1, ['lx']), ('LX', 'zap', 'lx/VIRLX/A.lean', 2, ['lx']),
@@ -793,19 +809,42 @@ def selftest():
     o56 = out56.getvalue().splitlines()
     l56 = [ln for ln in o56 if ln.startswith(f'AUTOIMPLICIT at {c1}:')]
     t57 = [ln.split('\t') for ln in o56 if ln.startswith('LX\tfoo\t')]
-    # row 796 (kent's NOTE 2 on #129): an empty or missing value is refused (rc 2, a message), never a silent default
-    err = io.StringIO()
-    olderr = sys.stderr
-    sys.stderr = err
-    rc58 = []
-    try:
-        for argv58 in (['--repo', '', '--list', f'{d}/lx-list.tsv'], ['--list', f'{d}/lx-list.tsv', '--sha']):
-            try:
-                rc58.append(main(argv58))
-            except Exception:   # a fallback to a checkout that is no repo (a mutant's temp dir) is this arm's FAIL
-                rc58.append(None)
-    finally:
-        sys.stderr = olderr
+    def run_main(argv):
+        """main(argv) with stdout and stderr captured: (rc, out, err). A crash is rc None, the arm's FAIL and not the run's
+        (a fallback to a checkout that is no repo, a mutant's temp dir, or a log path with no blob at the sha read)."""
+        o_out, o_err, b_out, b_err = sys.stdout, sys.stderr, io.StringIO(), io.StringIO()
+        sys.stdout, sys.stderr = b_out, b_err
+        try:
+            rc_ = main(argv)
+        except Exception:
+            rc_ = None
+        finally:
+            sys.stdout, sys.stderr = o_out, o_err
+        return rc_, b_out.getvalue(), b_err.getvalue()
+    # row 796 (kent's NOTE 2 on #129): an empty or missing value is refused (rc 2, a message), never a silent default; row 886
+    # (kent's NOTE 3 on #130): all six such refusals are driven, one call each, and each call's own message must name ITS
+    # option; (his NOTE 2) an option name given as the value is refused the same way, never read as the value
+    lst = f'{d}/lx-list.tsv'
+    said = lambda opt, r: r[0] == 2 and f'{opt} needs a value' in r[2] and 'unknown argument' not in r[2]
+    r58 = [(o, run_main(a)) for o, a in (('--repo', ['--repo', '', '--list', lst]),
+                                         ('--sha', ['--repo', d, '--sha', '', '--list', lst]),
+                                         ('--list', ['--repo', d, '--list', '']),
+                                         ('--repo', ['--list', lst, '--repo']),
+                                         ('--sha', ['--repo', d, '--list', lst, '--sha']),
+                                         ('--list', ['--repo', d, '--list']))]
+    r59 = [(o, run_main(a)) for o, a in (('--sha', ['--repo', d, '--sha', '--list', lst]),
+                                         ('--list', ['--repo', d, '--list', '--sha', 'HEAD']),
+                                         ('--repo', ['--repo', '--sha', 'HEAD', '--list', lst]))]
+    # row 886 (kent's NOTE 1 on #130): the ground column main() prints for lgx and lgy, at c1 and at HEAD (the logs differ)
+    for nm, k in (('lgx', 1), ('lgy', 2)):
+        with open(f'{d}/lx-{nm}.tsv', 'w', encoding='utf-8') as f:
+            f.write(f'LX\t{nm}\tlx/VIRLX/J.lean:{k}\tlx\n')
+
+    def ground_col(nm, at):
+        rc_, out_, _ = run_main(['--repo', d, '--sha', at, '--list', f'{d}/lx-{nm}.tsv'])
+        t = [ln.split('\t') for ln in out_.splitlines() if ln.startswith(f'LX\t{nm}\t')]
+        return t[0][7] if rc_ == 0 and len(t) == 1 and len(t[0]) == 8 else None
+    g60, g61 = (ground_col('lgx', c1), ground_col('lgx', 'HEAD')), (ground_col('lgy', c1), ground_col('lgy', 'HEAD'))
     arms += [
         ('A56 main() at --sha <the fixture\'s FIRST commit> prints THAT commit\'s census under its own sha: 3 lakefiles, '
          '4 lines, 0 .lean files (HEAD reads 2, 3, 1)',
@@ -814,8 +853,16 @@ def selftest():
          '3 (HEAD reads 2: Old.lean applies foo only there)',
          rc56 == 0 and sum(1 for ln in o56 if ln.startswith(f'headline_apps at {c1}:')) == 1
          and len(t57) == 1 and t57[0][2] == '3'),
-        ('A58 `--repo \'\'` and a trailing `--sha` with no value are each refused: rc 2 and a message naming the option',
-         rc58 == [2, 2] and err.getvalue().count('needs a value') == 2),
+        ('A58 the six refusals (`--repo \'\'`, `--sha \'\'`, `--list \'\'`, and each option given last with no value): each '
+         'rc 2, and each call\'s own message names its own option', len(r58) == 6 and all(said(o, r) for o, r in r58)),
+        ('A59 an option name given as the value (`--sha --list L`, `--list --sha HEAD`, `--repo --sha HEAD …`) is refused: rc '
+         '2, the message names the option whose value is missing, never "unknown argument"',
+         len(r59) == 3 and all(said(o, r) for o, r in r59)),
+        ('A60 the build log is FOUND at the asked sha: lgx\'s probe has a clean log in the first commit only, so main() at '
+         'that sha prints GROUNDED and at HEAD GROUNDED-UNLOGGED', g60 == ('GROUNDED', 'GROUNDED-UNLOGGED')),
+        ('A61 the build log is READ at the asked sha: lgy\'s probe log prints sorryAx in the first commit and is clean at HEAD, '
+         'so main() at that sha prints GROUNDED-UNLOGGED (never the favourable GROUNDED) and at HEAD GROUNDED',
+         g61 == ('GROUNDED-UNLOGGED', 'GROUNDED')),
     ]
     fails = 0
     for label, ok in arms:
@@ -924,8 +971,20 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
     'tableblobhead': ("            cache[f] = git(repo, 'show', f'{sha}:{f}')\n",
                       "            cache[f] = git(repo, 'show', f'HEAD:{f}')\n"),
     'reporthead': ("    report(sha, rows, res)\n", "    report('HEAD', rows, res)\n"),
-    'emptyrepo': ("            if not v:   # row 796 (kent's NOTE 2 on #129): `--repo ''` fell back silently, a trailing option raised\n",
-                  "            if v is None:\n"),
+    'emptyrepo': ("            if not v or v.startswith('--'):\n", "            if v is None or v.startswith('--'):\n"),
+    # row 886 (kent's three NOTES on #130): the option name taken as a value (NOTE 2), the six refusals each read with its
+    # own message (NOTE 3), and the build-log lookup's two reads of the sha (NOTE 1: his Pm45, Pm46)
+    'optvalue': ("            if not v or v.startswith('--'):\n", "            if not v:\n"),
+    'emptyrepoonly': ("            if not v or v.startswith('--'):\n",
+                      "            if v is None or (a == '--repo' and v == '') or v.startswith('--'):\n"),
+    'msgfixed': ("                print(f'{a} needs a value', file=sys.stderr)\n",
+                 "                print('--repo needs a value', file=sys.stderr)\n"),
+    'loggrephead': ("            r = subprocess.run(['git', '-C', repo, 'grep', '-l', '-F', f'file={rel} file_sha256={h}', sha, '--', "
+                    "f'{p}/logs/'],\n",
+                    "            r = subprocess.run(['git', '-C', repo, 'grep', '-l', '-F', f'file={rel} file_sha256={h}', 'HEAD', "
+                    "'--', f'{p}/logs/'],\n"),
+    'logshowhead': ("                t = git(repo, 'show', f'{sha}:{ln.split(\":\", 1)[1]}')\n",
+                    "                t = git(repo, 'show', f'HEAD:{ln.split(\":\", 1)[1]}')\n"),
 }
 
 
@@ -963,7 +1022,9 @@ def main(argv):
     for a in it:
         if a in ('--sha', '--list', '--repo'):
             v = next(it, None)
-            if not v:   # row 796 (kent's NOTE 2 on #129): `--repo ''` fell back silently, a trailing option raised
+            # row 796 (kent's NOTE 2 on #129): `--repo ''` fell back silently, a trailing option raised; row 886 (kent's
+            # NOTE 2 on #130): `--sha --list <path>` took the option name as the sha and refused the path, naming the wrong thing
+            if not v or v.startswith('--'):
                 print(f'{a} needs a value', file=sys.stderr)
                 return 2
         if a == '--sha':
