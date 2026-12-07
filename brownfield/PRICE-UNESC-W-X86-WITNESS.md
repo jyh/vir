@@ -75,3 +75,14 @@ found). W reuses both methods.
   then exceeds the box (footprint, a seat card), and the fallback is a smaller instance (ts = [1]).
 - `TagsW`'s "cell 0 is never read" being false at x86 (a load at NewArgv + 0). B's machine would then have to write cell 0.
 - The parametric corollary in C needing a layout premise that no generic lemma supplies (`hstub` is a layout's).
+
+## ADDENDUM 1 (2026-12-06, the same head): step M MEASURED by the interpreter (row 830; declared probe bf-925)
+At the recommended instance (ts = [1, 2], s1 = "a", s2 = "b"; NewArgv 4 cells 0, 1, 2, 0 at 0x0C000000, call 4 cells at
+0x0D000000, s1 at 0x0E000000, s2 at 0x0F000000; attempts/UwRunsProbe.lean, `saltbuild EXIT=0`, 0 errors):
+- **The source run stops at a `ret` after 805 steps.** At the stop, call's four cells read `[97, 32, 98, 0]`, which is "a b"
+  NUL-ended: the post's `put call ((joinW …).dropLast ++ [0])` at this instance.
+- **The word machine stops at `done` after 872 steps**, from the main code, with the four caps' words in Γ's order.
+- Both counts are under half the whole's (1,789 and 1,872). The interpreter's footprint read 186 MB at its one sample
+  (logs/footprint-bf-925.out, MAX 190,464 KB; the guard's fixed form saw the audit build).
+- So R's fuel is about 900 and A's about 1,000. The price's first risk (step counts far above the whole's) did not occur.
+  R's per-step kernel cost is still unmeasured.
