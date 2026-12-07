@@ -1,0 +1,9 @@
+lib changed lines vs probe = 1 ; lines 53
+   -  STATUS-vir row 830 step R (declared probe, NOT of record): the W twin's SOURCE RUN at X86WitUw's store, in the KERNEL.
+   +  STATUS-vir row 830 step R (copied from attempts/WitUwRunProbe.lean, green at bf-933): the W twin's SOURCE RUN at X86WitUw's store, in the
+red changed lines vs lib = 2 ; lines 53
+   -  STATUS-vir row 830 step R (copied from attempts/WitUwRunProbe.lean, green at bf-933): the W twin's SOURCE RUN at X86WitUw's store, in the
+   +  STATUS-vir row 830 step R RED: X86WitUwRun with ONE change, the run's fuel 900 -> 1 (false, and small): the W twin's SOURCE RUN at X86Wit
+   -def NUw : Nat := 900
+   +def NUw : Nat := 1
+red endUw decide line/col: [(26, 51)]
