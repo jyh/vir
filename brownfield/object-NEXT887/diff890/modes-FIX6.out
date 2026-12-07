@@ -1,0 +1,9 @@
+MODE WIDE framecap=0 one-region=None                              ACCEPTED
+MODE WIDE framecap=0 one-region=s:a0                              ACCEPTED
+MODE WIDE framecap=0 one-region=a0:s                              ACCEPTED
+MODE WIDE framecap=1 one-region=None                              ACCEPTED
+MODE WIDE framecap=1 one-region=s:a0                              ACCEPTED
+MODE WIDE framecap=1 one-region=a0:s                              ACCEPTED
+MODE REC dn_v1_j+dn_v2_j+dn_m2_j one-region=s:a0                  ACCEPTED
+MODE REC dn_v1_j+dn_v2_j+dn_m2_j one-region=a0:s                  ACCEPTED
+population: 15759 cases (cases_890.size()); object FIX6.O0.ll
