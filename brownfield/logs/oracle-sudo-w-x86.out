@@ -1,0 +1,19 @@
+TIE: unesc 1 time(s) in GreenUnescV1.lean, joinW 1 in UnescWSpec.lean, the conclusion term 1 in X86OutUw.lean
+COUNTS: 49686 cases (91 strings each side x 6 tag lists); in the domain 49686
+COUNTS: the controls must disagree on exactly: NOUNESC 4806 · NOSEP 33124
+N FILE: Mach-O 64-bit executable arm64 -> OK
+N OW1: 49686 of 49686 cases return the spec's bytes (STR, every byte through the NUL)
+N OW2 NOUNESC: disagrees on 4806 -> EXACTLY the predicted set
+N OW2 NOSEP: disagrees on 33124 -> EXACTLY the predicted set
+N OW3: p1 on `a\`: ASAN:heap-buffer-overflow READ at 3 of a 3-byte region; p2: STR 61,5c,00 -> the CVE pair
+A FILE: Mach-O 64-bit executable x86_64 -> OK
+A OW1: 49686 of 49686 cases return the spec's bytes (STR, every byte through the NUL)
+A OW2 NOUNESC: disagrees on 4806 -> EXACTLY the predicted set
+A OW2 NOSEP: disagrees on 33124 -> EXACTLY the predicted set
+A OW3: p1 on `a\`: ASAN:heap-buffer-overflow READ at 3 of a 3-byte region; p2: STR 61,5c,00 -> the CVE pair
+B FILE: Mach-O 64-bit executable x86_64 -> OK
+B OW1: 49686 of 49686 cases return the spec's bytes (STR, every byte through the NUL)
+B OW2 NOUNESC: disagrees on 4806 -> EXACTLY the predicted set
+B OW2 NOSEP: disagrees on 33124 -> EXACTLY the predicted set
+B OW3: p1 on `a\`: ASAN:heap-buffer-overflow READ at 3 of a 3-byte region; p2: STR 61,5c,00 -> the CVE pair
+VERDICT: HOLDS
