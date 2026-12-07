@@ -1,0 +1,86 @@
+headline_apps at 996dc7c7: 73 headlines (m1 = code lines using the name; m2 = raw occurrences)
+layer	name	lib m1	lib m2	wit m1	wit cl	red m1	ground
+brownfield	adler_x86	2	7	0	0	2	GROUNDED
+brownfield	adler_x86j	2	7	0	0	2	GROUNDED
+brownfield	cares_count_a1_x86j_value	3	6	0	0	3	GROUNDED
+brownfield	cares_count_x86_value	1	3	0	0	1	GROUNDED
+brownfield	cares_count_x86j_value	3	8	0	0	3	GROUNDED
+brownfield	cares_fixed_x86_value	1	3	0	0	1	GROUNDED
+brownfield	cares_fixed_x86j_out	1	4	0	0	0	GROUNDED
+brownfield	cares_fixed_x86j_value	2	7	0	0	2	GROUNDED
+brownfield	cares_p1_x86_value	2	6	0	0	2	GROUNDED
+brownfield	cares_p1_x86_value_tight	1	3	0	0	1	GROUNDED
+brownfield	cares_p1_x86j_out	1	4	0	0	0	GROUNDED
+brownfield	cares_p1_x86j_value	2	10	0	0	2	GROUNDED
+brownfield	cares_p1_x86j_value_tight	2	5	0	0	2	GROUNDED
+brownfield	cares_size_x86_mainZ	0	1	0	0	0	GROUNDED-CLOSED
+brownfield	cares_size_x86_value	3	10	0	0	3	GROUNDED
+brownfield	cares_size_x86j_value	4	8	0	0	4	GROUNDED
+brownfield	cares_versions_a1_x86j	2	6	0	0	0	GROUNDED
+brownfield	cares_versions_x86	2	8	0	0	2	GROUNDED
+brownfield	cares_versions_x86j	2	5	0	0	2	GROUNDED
+brownfield	cares_whole_x86j_out	2	7	0	0	3	GROUNDED
+brownfield	cares_whole_x86j_value	2	10	0	0	3	GROUNDED
+brownfield	compile_x86	2	10	0	0	4	GROUNDED
+brownfield	compile_x86_mem	11	12	0	0	14	GROUNDED
+brownfield	compile_x86_noovf	31	55	0	0	28	GROUNDED
+brownfield	compile_x86_proved	4	16	0	0	6	GROUNDED
+brownfield	crc32_x86	2	9	0	0	2	GROUNDED
+brownfield	crc32_x86_of_gen	1	4	0	0	1	GROUNDED
+brownfield	crc32_x86j	2	9	0	0	2	GROUNDED
+brownfield	crc32_x86j_of_gen	1	2	0	0	0	GROUNDED
+brownfield	dn_x86j_out	2	7	0	0	3	GROUNDED
+brownfield	dn_x86j_value	2	10	0	0	3	GROUNDED
+brownfield	land_x86_concrete	1	3	0	0	0	GROUNDED
+brownfield	land_x86_proved	1	4	0	0	0	GROUNDED
+brownfield	land_x86_proved'	2	4	0	0	2	GROUNDED
+brownfield	land_x86_run	1	3	0	0	1	GROUNDED
+brownfield	land_x86_run11	1	3	0	0	1	GROUNDED
+brownfield	strlcpy_x86	2	9	0	0	2	GROUNDED
+brownfield	strlcpy_x86_of_gen	1	5	0	0	1	GROUNDED
+brownfield	strlcpy_x86j	2	10	0	0	2	GROUNDED
+brownfield	strlcpy_x86j_of_gen	1	4	0	0	0	GROUNDED
+brownfield	strlcpy_x86j_out	1	4	0	0	0	GROUNDED
+brownfield	sumcopy_x86	2	8	0	0	2	GROUNDED
+brownfield	sumcopy_x86j	2	10	0	0	2	GROUNDED
+brownfield	sumcopy_x86j_out	1	4	0	0	0	GROUNDED
+brownfield	u32_add_x86_concrete	1	5	0	0	0	GROUNDED
+brownfield	u32_add_x86_concrete5	1	4	0	0	1	GROUNDED
+brownfield	u32_add_x86_proved	1	5	0	0	0	GROUNDED
+brownfield	u32_add_x86_proved'	2	6	0	0	3	GROUNDED
+brownfield	u32_add_x86_run	1	4	0	0	1	GROUNDED
+brownfield	unesc_b1_x86j_out	1	4	0	0	0	GROUNDED
+brownfield	unesc_b1_x86j_value	3	8	0	0	6	GROUNDED
+brownfield	unesc_item5_x86	1	4	0	0	1	GROUNDED
+brownfield	unesc_item5_x86j	1	3	0	0	1	GROUNDED
+brownfield	unesc_m2_x86	2	5	0	0	2	GROUNDED
+brownfield	unesc_m2_x86_value	1	4	0	0	1	GROUNDED
+brownfield	unesc_m2_x86j	2	4	0	0	2	GROUNDED
+brownfield	unesc_m2_x86j_out	1	4	0	0	0	GROUNDED
+brownfield	unesc_m2_x86j_value	1	6	0	0	1	GROUNDED
+brownfield	unesc_p1_x86_value	3	8	0	0	3	GROUNDED
+brownfield	unesc_p1_x86j_out	1	4	0	0	0	GROUNDED
+brownfield	unesc_p1_x86j_value	3	9	0	0	4	GROUNDED
+brownfield	unesc_versions_b1_x86j	1	3	0	0	3	GROUNDED
+brownfield	unesc_w_x86j_out	3	9	0	0	3	GROUNDED
+brownfield	unesc_w_x86j_out_code	2	7	0	0	3	GROUNDED
+brownfield	unesc_w_x86j_value	3	12	0	0	3	GROUNDED
+brownfield	unesc_w_x86j_value_code	2	7	0	0	3	GROUNDED
+brownfield	unesc_x86	3	11	0	0	3	GROUNDED
+brownfield	unesc_x86_of_gen	1	9	0	0	1	GROUNDED
+brownfield	unesc_x86_vT	2	3	0	0	1	GROUNDED
+brownfield	unesc_x86j	3	10	0	0	3	GROUNDED
+brownfield	unesc_x86j_of_gen	1	4	0	0	0	GROUNDED
+brownfield	unesc_x86j_out	1	4	0	0	0	GROUNDED
+brownfield	unesc_x86j_vT	3	5	0	0	2	GROUNDED
+VERDICT: no library application: 1 ['brownfield.cares_size_x86_mainZ']
+VERDICT: no application at all (library or probes): 1 ['brownfield.cares_size_x86_mainZ']
+VERDICT: named only in library comments or docstrings: 1 ['brownfield.cares_size_x86_mainZ']
+VERDICT: UNGROUNDED (no chain of applications, through this list, reaches a probe or an example): 0 []
+VERDICT: GROUNDED-UNLOGGED (a closed probe application, or a chain to one, but no committed log of that probe blob reads EXIT=0 without sorryAx, or its code writes sorry): 0 []
+VERDICT: OPEN (a chain leaves this list, so the list cannot decide it): 0 []
+VERDICT: GROUNDED-CLOSED (nothing else grounds it; a closed library theorem, its own witness: row 781; closed means its WRITTEN statement has no premise, a named Prop is not unfolded, row 789): 1 ['brownfield.cares_size_x86_mainZ']
+  ROOT brownfield.cares_size_x86_mainZ, its written statement (a named Prop is not unfolded): ∃ mm ws m', S3.R3 CZ PZ layZ (.done ws, m') (X86.runP PZ mm cpuZ) ∧ VIRC.B.VRel (lower2T Γz eTyZ []).2 scaleLay (run₂ NZ cZ).2 zvTr (valOf (.const (.bits .w64 (BitVec.ofInt 64 (1 + 2))) : Atom₂)) ws
+SKIPPED (a file that declares its own same-named copy; its unqualified mentions are of the copy; a qualified mention X.name, counted per file, could be of the original and is read by hand): 46 {'brownfield.adler_x86': ['brownfield/attempts/X86AvMutV.lean (qualified mentions 1)'], 'brownfield.adler_x86j': ['brownfield/attempts/X86AvjMutB.lean (qualified mentions 1)'], 'brownfield.cares_count_x86_value': ['brownfield/attempts/X86KvMutV.lean (qualified mentions 2)'], 'brownfield.cares_count_x86j_value': ['brownfield/attempts/X86KjMutB.lean (qualified mentions 2)'], 'brownfield.cares_fixed_x86_value': ['brownfield/attempts/X86FvMutV.lean (qualified mentions 2)'], 'brownfield.cares_fixed_x86j_value': ['brownfield/attempts/X86FjMutB.lean (qualified mentions 2)'], 'brownfield.cares_p1_x86_value': ['brownfield/attempts/X86EvMutV.lean (qualified mentions 2)'], 'brownfield.cares_p1_x86_value_tight': ['brownfield/attempts/X86TightEvMutV.lean (qualified mentions 2)'], 'brownfield.cares_p1_x86j_value': ['brownfield/attempts/X86EjMutB.lean (qualified mentions 2)'], 'brownfield.cares_p1_x86j_value_tight': ['brownfield/attempts/X86TightEjMutB.lean (qualified mentions 2)'], 'brownfield.cares_size_x86_mainZ': ['brownfield/attempts/X86MainZvMutK.lean (qualified mentions 2)'], 'brownfield.cares_size_x86_value': ['brownfield/attempts/X86ZvMutV.lean (qualified mentions 2)'], 'brownfield.cares_size_x86j_value': ['brownfield/attempts/X86ZjMutB.lean (qualified mentions 2)'], 'brownfield.cares_versions_a1_x86j': ['brownfield/attempts/Item5X86EA1jRedRel.lean (qualified mentions 1)'], 'brownfield.cares_versions_x86': ['brownfield/attempts/Item5X86EvMutR.lean (qualified mentions 1)'], 'brownfield.cares_versions_x86j': ['brownfield/attempts/Item5X86EjMutR.lean (qualified mentions 1)'], 'brownfield.cares_whole_x86j_out': ['brownfield/attempts/X86OutWjProbe.lean (qualified mentions 0)'], 'brownfield.cares_whole_x86j_value': ['brownfield/attempts/X86WjProbe.lean (qualified mentions 0)'], 'brownfield.crc32_x86': ['brownfield/attempts/X86CvMutC5.lean (qualified mentions 2)'], 'brownfield.crc32_x86j': ['brownfield/attempts/X86CvjMutB.lean (qualified mentions 2)'], 'brownfield.crc32_x86j_of_gen': ['brownfield/attempts/X86GenCSjMutB.lean (qualified mentions 1)'], 'brownfield.dn_x86j_out': ['brownfield/attempts/X86DnProbe.lean (qualified mentions 0)'], 'brownfield.dn_x86j_value': ['brownfield/attempts/X86DnProbe.lean (qualified mentions 0)'], 'brownfield.land_x86_concrete': ['brownfield/attempts/LandAllMut.lean (qualified mentions 0)', 'brownfield/attempts/LandConcrete.lean (qualified mentions 2)'], 'brownfield.land_x86_run': ['brownfield/attempts/LandAllMut.lean (qualified mentions 0)', 'brownfield/attempts/LandConcrete.lean (qualified mentions 2)'], 'brownfield.strlcpy_x86': ['brownfield/attempts/X86SvMutE.lean (qualified mentions 2)'], 'brownfield.strlcpy_x86j': ['brownfield/attempts/X86SvjMutB.lean (qualified mentions 2)'], 'brownfield.strlcpy_x86j_of_gen': ['brownfield/attempts/X86GenCSjMutB.lean (qualified mentions 1)'], 'brownfield.sumcopy_x86': ['brownfield/attempts/X86SfMutV.lean (qualified mentions 2)'], 'brownfield.sumcopy_x86j': ['brownfield/attempts/X86SfjMutB.lean (qualified mentions 2)'], 'brownfield.u32_add_x86_concrete': ['brownfield/attempts/ConcreteEveryA.lean (qualified mentions 1)', 'brownfield/attempts/ConcreteEveryA2.lean (qualified mentions 2)', 'brownfield/attempts/ConcreteEveryA3.lean (qualified mentions 2)'], 'brownfield.unesc_item5_x86': ['brownfield/attempts/Item5X86UpMutH.lean (qualified mentions 1)'], 'brownfield.unesc_item5_x86j': ['brownfield/attempts/Item5X86UpjMutB.lean (qualified mentions 1)'], 'brownfield.unesc_m2_x86': ['brownfield/attempts/X86MvMutZ.lean (qualified mentions 2)'], 'brownfield.unesc_m2_x86_value': ['brownfield/attempts/X86MvVMutX.lean (qualified mentions 2)'], 'brownfield.unesc_m2_x86j_value': ['brownfield/attempts/X86MjVMutB.lean (qualified mentions 2)'], 'brownfield.unesc_p1_x86_value': ['brownfield/attempts/X86UpMutE.lean (qualified mentions 2)'], 'brownfield.unesc_p1_x86j_value': ['brownfield/attempts/X86UpjMutB.lean (qualified mentions 2)'], 'brownfield.unesc_versions_b1_x86j': ['brownfield/attempts/Item5X86BjRedP1.lean (qualified mentions 1)'], 'brownfield.unesc_w_x86j_out': ['brownfield/attempts/X86UwProbe.lean (qualified mentions 0)'], 'brownfield.unesc_w_x86j_value': ['brownfield/attempts/X86UwProbe.lean (qualified mentions 0)'], 'brownfield.unesc_x86': ['brownfield/attempts/X86UvMutE.lean (qualified mentions 2)'], 'brownfield.unesc_x86_vT': ['brownfield/attempts/Item5X86UpMutH.lean (qualified mentions 1)'], 'brownfield.unesc_x86j': ['brownfield/attempts/X86UjMutB.lean (qualified mentions 2)'], 'brownfield.unesc_x86j_of_gen': ['brownfield/attempts/X86GenCSjMutB.lean (qualified mentions 1)'], 'brownfield.unesc_x86j_vT': ['brownfield/attempts/Item5X86UpjMutB.lean (qualified mentions 1)']}
+LIMITS: text, not elaborated terms (a same-named binder counts; a name never written is not seen); the population is the search directories only; the list is a snapshot; a `macro "tok"` body counts for tok's invokers, other macro forms are not followed (row 690); closedness is read from text (a list theorem with a `∀`, `→`, `let` or `have` in its statement, or a `variable` above it, is not credited as closed; an auto-bound implicit is not seen; a named Prop in a statement is not unfolded, for a probe as for a root; row 781).
+AUTOIMPLICIT at 996dc7c7: 16 lakefiles, 2 lines in them naming autoImplicit (a lakefile may set it for a whole library, so no conclusion is drawn here: read those lines before trusting GROUNDED-CLOSED); 14 .lean files set `autoImplicit false` themselves (the safe direction for that reading). Row 793.
