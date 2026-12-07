@@ -1,0 +1,52 @@
+MODE WIDE framecap=0 one-region=None                              ACCEPTED
+MODE WIDE framecap=0 one-region=s:a0                              ACCEPTED
+MODE WIDE framecap=0 one-region=a0:s                              ACCEPTED
+MODE WIDE framecap=1 one-region=None                              ACCEPTED
+MODE WIDE framecap=1 one-region=s:a0                              ACCEPTED
+MODE WIDE framecap=1 one-region=a0:s                              ACCEPTED
+MODE REC dn_v1_j+dn_v2_j+dn_m2_j one-region=s:a0                  ACCEPTED
+MODE REC dn_v1_j+dn_v2_j+dn_m2_j one-region=a0:s                  ACCEPTED
+population: 15759 cases (cases_890.size()); object SHR0.O0.ll
+table: 15759 rows
+DIFFER WIDE framecap=0 one-region=None                              agree 15611 of 15759
+    differ kind: OK 1 vs T done 1                                             x148
+    DIFFER 30 3a3a31                 | native OK 1 00000000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+    DIFFER 30 313a3a                 | native OK 1 00010000000000000000000000000000 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    DIFFER 30 313a3a31               | native OK 1 00010000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+DIFFER WIDE framecap=0 one-region=s:a0                              agree 15611 of 15759
+    differ kind: OK 1 vs T done 1                                             x148
+    DIFFER 30 3a3a31                 | native OK 1 00000000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+    DIFFER 30 313a3a                 | native OK 1 00010000000000000000000000000000 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    DIFFER 30 313a3a31               | native OK 1 00010000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+DIFFER WIDE framecap=0 one-region=a0:s                              agree 15611 of 15759
+    differ kind: OK 1 vs T done 1                                             x148
+    DIFFER 30 3a3a31                 | native OK 1 00000000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+    DIFFER 30 313a3a                 | native OK 1 00010000000000000000000000000000 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    DIFFER 30 313a3a31               | native OK 1 00010000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+DIFFER WIDE framecap=1 one-region=None                              agree 15611 of 15759
+    differ kind: OK 1 vs T done 1                                             x148
+    DIFFER 30 3a3a31                 | native OK 1 00000000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+    DIFFER 30 313a3a                 | native OK 1 00010000000000000000000000000000 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    DIFFER 30 313a3a31               | native OK 1 00010000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+DIFFER WIDE framecap=1 one-region=s:a0                              agree 15611 of 15759
+    differ kind: OK 1 vs T done 1                                             x148
+    DIFFER 30 3a3a31                 | native OK 1 00000000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+    DIFFER 30 313a3a                 | native OK 1 00010000000000000000000000000000 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    DIFFER 30 313a3a31               | native OK 1 00010000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+DIFFER WIDE framecap=1 one-region=a0:s                              agree 15611 of 15759
+    differ kind: OK 1 vs T done 1                                             x148
+    DIFFER 30 3a3a31                 | native OK 1 00000000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+    DIFFER 30 313a3a                 | native OK 1 00010000000000000000000000000000 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    DIFFER 30 313a3a31               | native OK 1 00010000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+DIFFER REC dn_v1_j+dn_v2_j+dn_m2_j one-region=s:a0                  agree 15611 of 15759
+    differ kind: OK 1 vs T done 1                                             x148
+    DIFFER 30 3a3a31                 | native OK 1 00000000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+    DIFFER 30 313a3a                 | native OK 1 00010000000000000000000000000000 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    DIFFER 30 313a3a31               | native OK 1 00010000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+DIFFER REC dn_v1_j+dn_v2_j+dn_m2_j one-region=a0:s                  agree 15611 of 15759
+    differ kind: OK 1 vs T done 1                                             x148
+    DIFFER 30 3a3a31                 | native OK 1 00000000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+    DIFFER 30 313a3a                 | native OK 1 00010000000000000000000000000000 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    DIFFER 30 313a3a31               | native OK 1 00010000000000000000000000000001 | T ('done', ('bits', 32, 1), 'a0', [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+inet_pton_diff: modes 8, runs 126072, agree 124888, differ 1184
+inet_pton_diff SHR0 rc=1

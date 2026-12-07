@@ -1,0 +1,13 @@
+build v117 rc=0
+build S6 rc=0
+HANG re-driven alone (30 s bound): 0, still HANG: 0
+run_native_890: cases 15759 (cases_890.size() 15759) x builds 2 x layouts 3; cases with more than one outcome or OTHER: 0
+  ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' af=30   12
+  OK -1 af=0                                                       7
+  OK -1 af=10                                                      7
+  OK 0 af=2                                                        7331
+  OK 0 af=30                                                       8164
+  OK 1 af=2                                                        81
+  OK 1 af=30                                                       157
+table written: 15759 lines
+run_native_890 rc=0
