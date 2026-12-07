@@ -1,0 +1,10 @@
+$ dn_spec.py --native BUILD
+dn_spec --native: 611 cases, 0 disagree
+LIMITS: the census population (seed 834) and its targeted cases; space >= 0; src <= end (B1).
+rc=0
+$ dn_spec.py --native BUILD --mutant clamp256
+dn_spec --native (clamp 256): 611 cases, 2 disagree
+  DISAGREE T3 clamp: 256 bytes out, space 300: native ('RET', -1), mirror RET 257 wrote 256
+  DISAGREE T4 clamp: 255 bytes out, space 300: native ('RET', -1), mirror RET 256 wrote 255
+LIMITS: the census population (seed 834) and its targeted cases; space >= 0; src <= end (B1).
+rc=1
