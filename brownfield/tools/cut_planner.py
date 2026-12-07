@@ -121,7 +121,9 @@ EXTRA = [
     (nm, ll, dict(BASE, movechk=True, poison_join=True, heapcap=True, outtag=True, gepchain=True, oneregion='base:end,src',
                   ptreq=True, intphi=True, liveload=True), tl) for nm, ll, tl in [
         ('dn_v1_j', 'object-MUSL/dn_expand.O0.ll', 'Brownfield/TL_dn_expand_mcvj.lean'),
-        ('dn_v2_j', 'object-MUSL/dn_expand_fixed.O0.ll', 'Brownfield/TL_dn_expand_fixed_mcvj.lean')]]
+        ('dn_v2_j', 'object-MUSL/dn_expand_fixed.O0.ll', 'Brownfield/TL_dn_expand_fixed_mcvj.lean'),
+        # row 863: the AGENT-WRITTEN fix M2 (DESIGN-MUSL-AGENT-FIX; tools/mk_musl_m2.py), under the same flags as its v1.1.1
+        ('dn_m2_j', 'object-MUSL/dn_expand_m2.O0.ll', 'Brownfield/TL_dn_expand_m2_mcvj.lean')]]
 
 
 class Refuse(Exception):

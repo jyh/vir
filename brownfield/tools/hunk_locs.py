@@ -56,6 +56,14 @@ PAIRS = [
       [('object-SUDO/unescape_packed.c', 'object-SUDO/unescape_packed.O0.ll')]),
      ('object-SUDO/sudoers.c.SUDO_1_9_5p1.agentB1',
       [('object-SUDO/unescape_packed_b1.c', 'object-SUDO/unescape_packed_b1.O0.ll')])),
+    # row 863: musl's packet (row 859, which had no map) and the AGENT-WRITTEN fix M2's, appended so every earlier section's
+    # bytes are unchanged
+    ('musl CVE-2014-3484', 'packets/musl-CVE-2014-3484.diff',
+     ('object-MUSL/dn_expand.c.v1.1.1.upstream', [('object-MUSL/dn_expand.c', 'object-MUSL/dn_expand.O0.ll')]),
+     ('object-MUSL/dn_expand.c.v1.1.2.upstream', [('object-MUSL/dn_expand_fixed.c', 'object-MUSL/dn_expand_fixed.O0.ll')])),
+    ('musl CVE-2014-3484, the AGENT-WRITTEN fix M2 (row 863; DESIGN-MUSL-AGENT-FIX)', 'packets/musl-CVE-2014-3484-agentM2.diff',
+     ('object-MUSL/dn_expand.c.v1.1.1.upstream', [('object-MUSL/dn_expand.c', 'object-MUSL/dn_expand.O0.ll')]),
+     ('object-MUSL/dn_expand.c.v1.1.1.agentM2', [('object-MUSL/dn_expand_m2.c', 'object-MUSL/dn_expand_m2.O0.ll')])),
 ]
 
 

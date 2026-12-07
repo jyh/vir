@@ -289,3 +289,81 @@ Extractions: old side object-SUDO/unescape_packed.c; new side object-SUDO/unesca
 | · | 974 | 974 | `*to++ = *from++;` | unescape_packed.c:38<br>unescape_packed_b1.c:38 | 9 if.end<br>10 if.end |
 | · | 975 | 975 | `}` | unescape_packed.c:39<br>unescape_packed_b1.c:39 | (no located instruction)<br>(no located instruction) |
 
+## musl CVE-2014-3484 (packets/musl-CVE-2014-3484.diff; 3 hunks)
+
+Extractions: old side object-MUSL/dn_expand.c; new side object-MUSL/dn_expand_fixed.c.
+
+### hunk 1 of 3: `@@ -4,10 +4,11 @@`
+
+**Changed lines: 7 (3 removed, 4 added); mapped 7, UNMAPPED 0.** T blocks reached by the changed lines: new `dn_expand_fixed.c (__dn_expand)` blocks 0 entry, 1 cond.true, 2 cond.false, 3 cond.end, 6 if.end, 7 for.cond, 29 for.inc; old `dn_expand.c (__dn_expand)` blocks 0 entry, 1 if.then, 5 if.end3, 26 if.end61.
+
+| | old | new | upstream text | extraction:line | T blocks (tag label) |
+|---|---|---|---|---|---|
+| · | 4 | 4 | `int __dn_expand(const unsigned char *base, const unsigned char *end, const unsigned char *src, char *dest, int space)` | dn_expand.c:3<br>dn_expand_fixed.c:3 | (no located instruction)<br>(no located instruction) |
+| · | 5 | 5 | `{` | dn_expand.c:4<br>dn_expand_fixed.c:4 | (no located instruction)<br>(no located instruction) |
+| · | 6 | 6 | `const unsigned char *p = src;` | dn_expand.c:5<br>dn_expand_fixed.c:5 | 0 entry<br>0 entry |
+| - | 7 |  | `int len = -1, j;` | dn_expand.c:6 | 0 entry |
+| - | 8 |  | `if (space > 256) space = 256;` | dn_expand.c:7 | 0 entry, 1 if.then |
+| + |  | 7 | `char *dend = dest + (space > 254 ? 254 : space);` | dn_expand_fixed.c:6 | 0 entry, 1 cond.true, 2 cond.false, 3 cond.end |
+| + |  | 8 | `int len = -1, i, j;` | dn_expand_fixed.c:7 | 3 cond.end |
+| · | 9 | 9 | `if (p==end \|\| !*p) return -1;` | dn_expand.c:8<br>dn_expand_fixed.c:8 | 2 if.end, 3 lor.lhs.false, 4 if.then2<br>3 cond.end, 4 lor.lhs.false, 5 if.then |
+| - | 10 |  | `for (;;) {` | dn_expand.c:9 | 5 if.end3, 26 if.end61 |
+| + |  | 10 | `/* detect reference loop using an iteration counter */` | dn_expand_fixed.c:9 | (no located instruction) |
+| + |  | 11 | `for (i=0; i < end-base; i+=2) {` | dn_expand_fixed.c:10 | 6 if.end, 7 for.cond, 29 for.inc |
+| · | 11 | 12 | `if (*p & 0xc0) {` | dn_expand.c:10<br>dn_expand_fixed.c:11 | 6 for.cond<br>8 for.body |
+| · | 12 | 13 | `if (p+1==end) return -1;` | dn_expand.c:11<br>dn_expand_fixed.c:12 | 7 if.then5, 8 if.then8<br>9 if.then6, 10 if.then10 |
+| · | 13 | 14 | `j = ((p[0] & 0x3f) << 8) \| p[1];` | dn_expand.c:12<br>dn_expand_fixed.c:13 | 9 if.end9<br>11 if.end11 |
+
+### hunk 2 of 3: `@@ -16,7 +17,7 @@`
+
+**Changed lines: 2 (1 removed, 1 added); mapped 2, UNMAPPED 0.** T blocks reached by the changed lines: new `dn_expand_fixed.c (__dn_expand)` blocks 17 if.then36, 18 lor.lhs.false44, 19 if.then51; old `dn_expand.c (__dn_expand)` blocks 15 if.then30, 16 lor.lhs.false38, 17 if.then41.
+
+| | old | new | upstream text | extraction:line | T blocks (tag label) |
+|---|---|---|---|---|---|
+| · | 16 | 17 | `p = base+j;` | dn_expand.c:15<br>dn_expand_fixed.c:16 | 13 if.end27<br>15 if.end32 |
+| · | 17 | 18 | `} else if (*p) {` | dn_expand.c:16<br>dn_expand_fixed.c:17 | 13 if.end27, 14 if.else<br>15 if.end32, 16 if.else |
+| · | 18 | 19 | `j = *p+1;` | dn_expand.c:17<br>dn_expand_fixed.c:18 | 15 if.then30<br>17 if.then36 |
+| - | 19 |  | `if (j>=end-p \|\| j>space) return -1;` | dn_expand.c:18 | 15 if.then30, 16 lor.lhs.false38, 17 if.then41 |
+| + |  | 20 | `if (j>=end-p \|\| j>dend-dest) return -1;` | dn_expand_fixed.c:19 | 17 if.then36, 18 lor.lhs.false44, 19 if.then51 |
+| · | 20 | 21 | `while (--j) *dest++ = *++p;` | dn_expand.c:19<br>dn_expand_fixed.c:20 | 18 if.end42, 19 while.cond, 20 while.body<br>20 if.end52, 21 while.cond, 22 while.body |
+| · | 21 | 22 | `*dest++ = *++p ? '.' : 0;` | dn_expand.c:20<br>dn_expand_fixed.c:21 | 21 while.end<br>23 while.end |
+| · | 22 | 23 | `} else {` | dn_expand.c:21<br>dn_expand_fixed.c:22 | 21 while.end<br>23 while.end |
+
+### hunk 3 of 3: `@@ -24,6 +25,7 @@`
+
+**Changed lines: 1 (0 removed, 1 added); mapped 1, UNMAPPED 0.** T blocks reached by the changed lines: new `dn_expand_fixed.c (__dn_expand)` blocks 30 for.end.
+
+| | old | new | upstream text | extraction:line | T blocks (tag label) |
+|---|---|---|---|---|---|
+| · | 24 | 25 | `return len;` | dn_expand.c:23<br>dn_expand_fixed.c:24 | 24 if.end59<br>26 if.end70 |
+| · | 25 | 26 | `}` | dn_expand.c:24<br>dn_expand_fixed.c:25 | (no located instruction)<br>(no located instruction) |
+| · | 26 | 27 | `}` | dn_expand.c:25<br>dn_expand_fixed.c:26 | (no located instruction)<br>28 if.end72 |
+| + |  | 28 | `return -1;` | dn_expand_fixed.c:27 | 30 for.end |
+| · | 27 | 29 | `}` | dn_expand.c:26<br>dn_expand_fixed.c:28 | 27 return<br>31 return |
+| · | 28 | 30 | ` ` | dn_expand.c:27<br>dn_expand_fixed.c:29 | (no located instruction)<br>(no located instruction) |
+| · | 29 | 31 | `weak_alias(__dn_expand, dn_expand);` | — | — |
+
+## musl CVE-2014-3484, the AGENT-WRITTEN fix M2 (row 863; DESIGN-MUSL-AGENT-FIX) (packets/musl-CVE-2014-3484-agentM2.diff; 1 hunk)
+
+Extractions: old side object-MUSL/dn_expand.c; new side object-MUSL/dn_expand_m2.c.
+
+### hunk 1 of 1: `@@ -12,11 +12,12 @@`
+
+**Changed lines: 3 (1 removed, 2 added); mapped 3, UNMAPPED 0.** T blocks reached by the changed lines: new `dn_expand_m2.c (__dn_expand)` blocks 11 if.end19, 12 if.then26, 18 if.end42; old `dn_expand.c (__dn_expand)` blocks 11 if.end19, 12 if.then26.
+
+| | old | new | upstream text | extraction:line | T blocks (tag label) |
+|---|---|---|---|---|---|
+| · | 12 | 12 | `if (p+1==end) return -1;` | dn_expand.c:11<br>dn_expand_m2.c:11 | 7 if.then5, 8 if.then8<br>7 if.then5, 8 if.then8 |
+| · | 13 | 13 | `j = ((p[0] & 0x3f) << 8) \| p[1];` | dn_expand.c:12<br>dn_expand_m2.c:12 | 9 if.end9<br>9 if.end9 |
+| · | 14 | 14 | `if (len < 0) len = p+2-src;` | dn_expand.c:13<br>dn_expand_m2.c:13 | 9 if.end9, 10 if.then16<br>9 if.end9, 10 if.then16 |
+| - | 15 |  | `if (j >= end-base) return -1;` | dn_expand.c:14 | 11 if.end19, 12 if.then26 |
+| + |  | 15 | `if (j >= p-base) return -1;` | dn_expand_m2.c:14 | 11 if.end19, 12 if.then26 |
+| · | 16 | 16 | `p = base+j;` | dn_expand.c:15<br>dn_expand_m2.c:15 | 13 if.end27<br>13 if.end27 |
+| · | 17 | 17 | `} else if (*p) {` | dn_expand.c:16<br>dn_expand_m2.c:16 | 13 if.end27, 14 if.else<br>13 if.end27, 14 if.else |
+| · | 18 | 18 | `j = *p+1;` | dn_expand.c:17<br>dn_expand_m2.c:17 | 15 if.then30<br>15 if.then30 |
+| · | 19 | 19 | `if (j>=end-p \|\| j>space) return -1;` | dn_expand.c:18<br>dn_expand_m2.c:18 | 15 if.then30, 16 lor.lhs.false38, 17 if.then41<br>15 if.then30, 16 lor.lhs.false38, 17 if.then41 |
+| + |  | 20 | `space -= j;` | dn_expand_m2.c:19 | 18 if.end42 |
+| · | 20 | 21 | `while (--j) *dest++ = *++p;` | dn_expand.c:19<br>dn_expand_m2.c:20 | 18 if.end42, 19 while.cond, 20 while.body<br>18 if.end42, 19 while.cond, 20 while.body |
+| · | 21 | 22 | `*dest++ = *++p ? '.' : 0;` | dn_expand.c:20<br>dn_expand_m2.c:21 | 21 while.end<br>21 while.end |
+| · | 22 | 23 | `} else {` | dn_expand.c:21<br>dn_expand_m2.c:22 | 21 while.end<br>21 while.end |
+
