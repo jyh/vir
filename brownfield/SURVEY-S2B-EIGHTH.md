@@ -66,3 +66,8 @@ library call, recursion), and its bug is a missing loop stop, a shape the campai
 - (B)'s price finding that T's refusal after the region rule is again mechanical (e.g. the pointer compare `p+1==end`), not the
   next memory-model item: then the page over-read the refusal.
 - A native census showing the overflow needs a message longer than the caller region T can state at one instance.
+
+## ADDENDUM 1 (2026-12-06, the 204th vir head, row 835: RESULTS-MUSL-NATIVE)
+- "Item 5's shape" above names one value change off the two bugs, the clamp. **The census found a second:** the fix's
+  iteration counter refuses a finite walk of more than ⌈(end − base)/2⌉ iterations (BOUND; `C0 01 61 00`: v1.1.1 returns 2,
+  v1.1.2 returns -1). The random population missed it; a constructed case found it.

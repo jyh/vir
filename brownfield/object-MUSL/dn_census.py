@@ -54,7 +54,7 @@ def run(rel, msg, src, space):
     except subprocess.TimeoutExpired:
         return ('HANG',)
     if p.returncode == 0 and p.stdout.startswith('RET '):
-        m = re.match(r'RET (-?\d+) DEST (.*)$', p.stdout.strip())
+        m = re.match(r'RET (-?\d+) DEST ?(.*)$', p.stdout.strip())   # post-pin fix: an empty dest prints `DEST ` (run 1, T10)
         return ('RET', int(m.group(1)), m.group(2))
     e = p.stderr
     k = re.search(r'ERROR: AddressSanitizer: (\S+)', e)
@@ -108,6 +108,9 @@ TARGETED = [
     ('T8 the empty name', [0], 0, 10),
     ('T9 src at end', [1, 0x61, 0], 3, 10),
     ('T10 space 0', [1, 0x61, 0], 0, 0),
+    # post-pin addition (run 2's population read BOUND 0; constructed by hand): a pointer into its own second byte, then "a",
+    # then the terminator, which v2 reaches at i = 4 = end - base, one iteration past its counter
+    ('T11 BOUND by hand: pointer into itself, "a"', [0xC0, 0x01, 0x61, 0x00], 0, 10),
 ]
 
 

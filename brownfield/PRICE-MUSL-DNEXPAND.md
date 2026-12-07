@@ -62,3 +62,9 @@ region), or B1's red arm cannot be made to fail against the native oracle. Then 
 - A T reading above that run_t_834.sh does not reproduce at a60d55d0.
 - A fourth refusal once B1–B3 exist in T itself (the stand-ins are C rewrites, so T's own rules could differ from them).
 - The clamp change (254 vs 256) or another value change off the two bugs found larger than the census row says.
+
+## ADDENDUM 1 (2026-12-06, the 204th vir head, row 835: RESULTS-MUSL-NATIVE)
+- §4 step 2 named the census's three behaviours. It measured four: the overflow, the hang, the clamp (CLAMP) and the fix's
+  iteration counter refusing a finite walk v1.1.1 finished (BOUND, found by a constructed case after the random population
+  read 0). The last "What would show this page wrong" item FIRED in that sense: a second value change off the two bugs. The
+  route is unchanged; the fix packet's item 5 has two classes to state, not one.
