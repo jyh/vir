@@ -70,6 +70,22 @@ offsets into base's region within its length.**
   bf-967 is never rebuilt.
 - d3R's reading is a red run's; the green's may be higher or lower. S3B-3 already pins that no declaration times out.
 
+## ADDENDUM 2 (2026-12-07, after bf-968 and before bf-969): S3B-3 red; the helper restated with its implicits
+- **bf-968** (`Brownfield.S2B.SrcDn` at ADDENDUM 1's state): `saltbuild EXIT=1`, **10 errors at the SAME ten positions as the
+  arm's** (shifted by the module's line numbers: 130:51, 131:12, 136:12 ×4, 136:45 in d3R; 287:12, 288:33, 288:44 in d15R).
+  S3B-3 is FALSE as pinned; the stage is not rescored here (RESULTS is).
+- **The cause, read from the log, not guessed:** omega's counterexample at 288:33 lists two atoms, `h` and `i`, that PRINT
+  identically as `(BitVec.signExtend WPair.p32_64.hi.n s_j).toInt`: one is `sxBP`'s, one the stepper's. The printed form hides
+  two implicit widths. VIRL2/Sig2.lean:73 (`.sext p` → `a.signExtend p.hi.n` with `a : BitVec p.lo.n`) and :76 (`.toIntS w` →
+  `a.toInt` with `a : BitVec w.n`) give the stepper's term as `@BitVec.toInt Width.w64.n (@BitVec.signExtend WPair.p32_64.lo.n
+  WPair.p32_64.hi.n x)`; the pin's `sxBP` elaborated as `@BitVec.toInt WPair.p32_64.hi.n (@BitVec.signExtend 32 … x)`.
+- **The fix (one statement, by the generator):** `sxBP` is stated with both implicits explicit, at the form above (still proved by
+  `sxB x`, defeq). SrcDn.lean regenerated: the `diff` against ADDENDUM 1's is exactly that docstring and statement (3 lines → 6).
+  The arm is not rebuilt: it still differs from the module only in `sxB` against `sxBP` at b3 and b15.
+- **Predictions for the rebuild (pinned now):** **S3B-3b** bf-969 `Brownfield.S2B.SrcDn`: `saltbuild EXIT=0`, 0 errors in both
+  orders, 0 `sorry`, 37 axiom lines within the three, no timeout. **S3B-4b** bf-970 `Brownfield.S2B.SrcDnL` after bf-969's EXIT=0:
+  as S3B-4. **S3B-5b** 4 logs (bf-967 … bf-970); S3B-5's 3 is FALSE by bf-968.
+
 ## Not in this stage
 S3d: from the top (GreenDnJ's term), the typed transfer, and the x86 statement with its source-range premise discharged under
 Lb ≤ 2^60 (Ld = space < 2^31 by SpaceOK).

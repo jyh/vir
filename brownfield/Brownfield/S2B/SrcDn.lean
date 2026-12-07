@@ -65,9 +65,12 @@ theorem sxB (x : BitVec 32) : -2147483648 ≤ (x.signExtend 64).toInt ∧ (x.sig
   simp only [Nat.reduceSub, Int.reducePow, Int.reduceNeg] at h1 h2
   omega
 
-/-- sxB at the stage-3 stepper's spelling of the 32-to-64 `sext` (RESULTS-DN-X86-S3P design point 1; card stepped-width-exact). -/
-theorem sxBP (x : BitVec 32) : -2147483648 ≤ (BitVec.signExtend WPair.p32_64.hi.n x).toInt ∧
-    (BitVec.signExtend WPair.p32_64.hi.n x).toInt < 2147483648 := sxB x
+/-- sxB at the stage-3 stepper's spelling of `toIntS 64 (sext 32 64 x)`, IMPLICITS INCLUDED (RESULTS-DN-X86-S3P design point 1;
+  ADDENDUM 2: Sig2's `sext p` elaborates `@BitVec.signExtend p.lo.n p.hi.n a` and `toIntS w` gives `@BitVec.toInt w.n a`; the
+  printed form `(BitVec.signExtend WPair.p32_64.hi.n x).toInt` hides both, and bf-968 read the pin's spelling as a second atom). -/
+theorem sxBP (x : BitVec 32) :
+    -2147483648 ≤ @BitVec.toInt Width.w64.n (@BitVec.signExtend WPair.p32_64.lo.n WPair.p32_64.hi.n x) ∧
+    @BitVec.toInt Width.w64.n (@BitVec.signExtend WPair.p32_64.lo.n WPair.p32_64.hi.n x) < 2147483648 := sxB x
 
 /-- Block 31 (return): the default, `ret retval` (prim-free). -/
 theorem d31R (R : Finmap (fun _ : Int => Nat)) (base dest s_end s_src : Int) (s_space s_retval s_space_addr s_len s_i s_j : BitVec 32) (en src p dend da : Int) (s_cond : BitVec 32) :
