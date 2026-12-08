@@ -143,6 +143,37 @@ if git clone -q --no-checkout "$M0/vir-metaprl" "$M/l5m" 2>/dev/null && git -C "
   echo "  PINNED   mojave/vir-l5 at ${L5M_SHA:0:12}"
   chk2 "$V/l5/out/metaprl-counts-l5.tsv" "VIR_L5M_CE='ce_tc,ce_typing,ce5_step' VIR_L5M_LV6='triple5_call1,triple5_call2,rtriple5_ret,rtriple5_tail,rtriple5_let,rtriple5_call1' python3 '$C' --arm metaprll5 --base $L5M_BASE --ext $L5M_SHA '$M/l5m'"
 else echo "REPRODUCE MISSING-INPUT mojave/vir-l5 at $L5M_SHA"; exit 2; fi
+# row 901 (2026-12-08; paper's row 450 NOTE 1 and row 448 NOTE 2): the count files that this script did not check. Each command
+# below is the one its record names, and each was re-run against master's files byte for byte before its row was added. The
+# MetaPRL rows read git objects from the clone of the arm's tree at METAPRL_SHA above, which holds every pin. Every pin below
+# resolves at github.com/jyh/metaprl (probed 2026-12-08) except b1c075d68, 3e533a029 and 05e83b7dc (RESULTS-6's dated notes), so
+# the two W3M rows need the arm's own clone.
+# L1 (RESULTS-6 Addendum 1): the arm's L1 tree at be5312958, checked out under a dir named vir-metaprl (the arm reads <dir>/vir-metaprl).
+L1M_SHA=be531295885a
+mkdir -p "$M/l1m" && git clone -q --no-checkout "$M0/vir-metaprl" "$M/l1m/vir-metaprl" 2>/dev/null \
+  && git -C "$M/l1m/vir-metaprl" checkout -q "$L1M_SHA" 2>/dev/null \
+  || { echo "REPRODUCE MISSING-INPUT vir-metaprl at $L1M_SHA (L1)"; exit 2; }
+chk "$V/harness/metaprl-counts-l1.tsv" --arm metaprll1 "$M/l1m"
+# amend-19 induction (RESULTS-9), W3 (ii) and (iii) (RESULTS-6:16-17), L2 (RESULTS-7), L3 (RESULTS-8, the frame's roots and frozen row),
+# R6 split by root (RESULTS-8:115), L4 (l4/out/counts-l4m.cmd).
+chk "$V/l1/out/counts-indm.tsv" --arm indm --base ec912bd80 --ext 3772fdf7e "$M/vir-metaprl"
+chk "$V/l1/out/counts-w3m-ii.tsv" --arm v3l1m --base b1c075d68 --ext 3e533a029 "$M/vir-metaprl"
+chk "$V/l1/out/counts-w3m-iii.tsv" --arm v3l1m --base 3e533a029 --ext 05e83b7dc "$M/vir-metaprl"
+chk "$V/l2/out/counts-l2m.tsv" --arm metaprll2 --base ec912bd80 --ext 73bd3ac0d "$M/vir-metaprl"
+chk2 "$V/l3/out/counts-l3m.tsv" "VIR_L3M_FROZEN='R7=5e5048dad' VIR_L3M_ROOTS='R1=r1_F,r1_U;R2=r2_F_den,r2_U_den,r2;R3=r3;R4=r4;R5=r5_agree,r5_frame;R6=r6,r6_seq;R7=r7_F7;R8=r8_stuck,r8' python3 '$C' --arm metaprll3 --base c80941362 --ext 2d63bef28 '$M/vir-metaprl'"
+chk2 "$V/l3/out/counts-l3m-r6-split.tsv" "for r in r6 r6_seq; do VIR_L3M_ROOTS=\"R6=\$r\" python3 '$C' --arm metaprll3 --base c80941362 --ext 2d63bef28 '$M/vir-metaprl' | awk -F'\t' -v r=\$r 'BEGIN{OFS=\"\t\"} \$2==\"L3M.R6.C5tok\" {\$2=\$2\".\"r; print}'; done"
+chk2 "$V/l4/out/counts-l4m.tsv" "$(grep -v '^#' "$V/l4/out/counts-l4m.cmd" | sed "s#python3 harness/count.py#python3 '$C'#; s# DIR > l4/out/counts-l4m.tsv# '$M/vir-metaprl'#")"
+# amend-23 D5 (deflate/out/counts-d5.cmd): read from deflate/ at add9e60, the sha its .cmd names; deflate/VIRDeflate/Bytes.lean
+# (2026-11-15) is later and is not in D5's population.
+mkdir -p "$M/d5at" && git -C "$V" archive add9e60 deflate | tar -x -C "$M/d5at" || { echo "REPRODUCE MISSING-INPUT deflate/ at add9e60"; exit 2; }
+chk "$V/deflate/out/counts-d5.tsv" --arm deflate "$M/d5at/deflate"
+# The L4 Lean counts as SEALED (RESULTS-10:7): below its header line they are l4/out/counts-l4.tsv then l4/out/counts-q1.tsv, both
+# checked above, byte for byte.
+chk2 "$V/harness/l4-counts-lean.tsv" "head -1 '$V/harness/l4-counts-lean.tsv'; cat '$V/l4/out/counts-l4.tsv' '$V/l4/out/counts-q1.tsv'"
+# amend-24 LV1 (Lean) at the L5-closed sha fd80ca4e (l5/LV1-AT-L5-CLOSED.md): W8 on l1-l4 from the L4-closed sha 4017931.
+chk2 "$V/l5/out/counts-lv1.tsv" "cd '$V' && for p in l1:VIRL1 l2:VIRL2 l3:VIRL3 l4:VIRL4; do d=\${p%%:*}; python3 '$C' --arm w8 --base 4017931 --ext fd80ca4e --prefix \$d/\${p##*:} . | sed \"s/\tW8\./\tLV1.\$d.W8./\"; done"
+# Not a count file, so not checked here: harness/HEADLINES-L1L5.tsv is the input list of harness/headline_apps.py, which re-checks
+# every pin against its declaration at each run and exits 2 on a stale one.
 # row 46: the axiom gate over the compose audit and the clean-rebuild Lean audit. 2026-11-25 (row 429): both are TRIPLE receipts
 # (build line + audit log + imported control; harness/axiom_gate.py), taken through the projects' logged-build.sh. Before this
 # the two logs read here were the old PAIR (compose/logs/audit-008, lean/repro/audit-control-002, `--legacy-pair`); they stay
