@@ -4,7 +4,12 @@ chain_logs.CHAINS in place, so no two calls share an import).
   E1-E2 at K = len(CHAINS) the shim prints byte-identical to chain_logs.py for `--chains N` and `--late --chains N`;
   L1 at K = 19 `--late` runs, rc 0 (LATE's entries for chains 20 and 24 dropped); L2 its mutant without the LATE filter is
   REFUSED rc 5 (`LATE names … no declared chain`); R1-R2 K = 0 and K = N + 1 REFUSED rc 5.
-usage (from brownfield/): python3 -I -B object-NEXT887/row929/shim_929.py   (rc 0 iff all hold)"""
+  A leading P (row 930, PREDICTIONS-CHAIN-LOGS-930) runs every child as if only the first P chains were declared
+  (chain_logs_at.pin(P) before its target), so a stored run made at P chains regenerates after more are appended; with no P,
+  unchanged. LIMIT: pinned, E1-E2 compare the shim with chain_logs.main on the same pinned module, so they hold by
+  construction; they test the shim only unpinned. L2 needs P ≥ 20: below it the pin has already dropped LATE's chain-20
+  entry, so the mutant has nothing to refuse (P = 19 reads L2 NOT AS NAMED, 5 of 6).
+usage (from brownfield/): python3 -I -B object-NEXT887/row929/shim_929.py [P]   (rc 0 iff all hold)"""
 import os
 import subprocess
 import sys
@@ -13,9 +18,22 @@ BF = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOL = os.path.join(BF, 'tools', 'chain_logs.py')
 SHIM = os.path.join(BF, 'tools', 'chain_logs_at.py')
 FILTER = "    for t in [t for t in C.LATE if t not in titles]:\n        del C.LATE[t]\n"
+PIN = None
+PRE = ('import sys\nsys.path.insert(0, %r)\nsys.dont_write_bytecode = True\nimport chain_logs_at as A\nA.pin(%d)\n')
+DIRECT = ('import chain_logs as C\nsys.argv = %r\ntry:\n    rc = C.main(sys.argv)\nexcept C.Refuse as e:\n'
+          '    print("REFUSED: %%s" %% e)\n    rc = 5\nsys.exit(rc)\n')
+SHIMRUN = 'import runpy\nsys.argv = %r\nrunpy.run_path(%r, run_name="__main__")\n'
 
 
 def run(argv):
+    if PIN is not None:
+        pre = PRE % (os.path.dirname(TOOL), PIN)
+        if argv[0] == '-c':
+            argv = ['-c', pre + argv[1]]
+        elif argv[0] == TOOL:
+            argv = ['-c', pre + DIRECT % ([TOOL] + argv[1:],)]
+        else:
+            argv = ['-c', pre + SHIMRUN % (argv, argv[0])]
     p = subprocess.run([sys.executable, '-I', '-B'] + argv, capture_output=True, text=True, cwd=BF)
     return p.returncode, p.stdout + p.stderr
 
@@ -32,6 +50,12 @@ def mutant(args):
 
 
 def main():
+    global PIN
+    if len(sys.argv) > 2 or (len(sys.argv) == 2 and not sys.argv[1].isdigit()):
+        print('usage: shim_929.py [P]')
+        return 2
+    if len(sys.argv) == 2:
+        PIN = int(sys.argv[1])
     rc, out = run(['-c', 'import sys; sys.path.insert(0, %r); import chain_logs as C; print(len(C.CHAINS))'
                    % os.path.dirname(TOOL)])
     n = int(out.strip())
