@@ -50,3 +50,11 @@ listed two appended record files besides cv_port.py. Stage 3's drafts preceded i
   false for p1 at L2 (row 704's `p1_value_needs_domain`).
 - **The B chain took a vulnerable program with no new rule.** The only new tool surface is cv_port's `exclude` key; every Lean step
   reused D6's, m2's or G's shapes. Wall time was the P2 queue (bf-401 waited about 34 minutes); the builds themselves took 1–36 s.
+
+## ADDENDUM 1 (2026-12-08): the price, scored (a non-author read's LOW 1)
+evidence's §0 read of row 723 (its LOW 1) found PRICE-SUDO-ITEM5-X86's "13–17 logs" beside this file's "12 logs (bf-400..411)" with
+no score, while RESULTS-HARDENED-ZV-2 (HS5) and RESULTS-SUDO-B1-X86J-3 (B1W7) score a log count outside its bound as FALSIFIED.
+Under that one rule: **the price, 13–17 logs, is FALSE as worded: 12 logs, one below its lower end** (a miss in the cheap
+direction). Re-counted 2026-12-08 from the logs: `brownfield/logs/bf-400.log` … `bf-411.log` are 12 files with 12 `saltbuild EXIT=`
+lines. The price's upper end assumed m2's stage-3 spread (three builds at stage 3), and stage 3 went green at its first build. No
+theorem and no other score moves.
