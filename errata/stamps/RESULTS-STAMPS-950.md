@@ -61,3 +61,13 @@ wrong is a time later than its commit that it reads OK.
 ## Slip
 One Bash call fed an empty heredoc to `python3`. The fleet's guard refused it, and nothing ran. The edit it stood in for was
 made with Edit.
+
+## Addendum 1 (2026-12-08): the census at this branch's head
+- **My own erratum misread first.** ERRATA-STAMPS quoted 7 times with their date on another line. At 356162fc the census read 4 of
+  them (S-E2) as LATER and 3 (S-E3) as DAY?, each on the erratum's own date. Each quoted time now has its date on its own line
+  (ee1023cd, 2d2f0307). The census is line-shaped, so an erratum that quotes a time puts the date on the same line.
+- **#146's ERRATA-DECLARATIONS, merged at 29aff9d7,** quotes four 11-28 times in D-E3. The census reads them as LATER on the
+  erratum's own date. Each one was read by hand and labelled NOT-A-FINDING (`row950/known_950.py`, HEAD_HAND).
+- **The census's own pages** (this file and its predictions) are labelled by their path prefix. Their worked examples are
+  times on other days.
+- At this head the census reads **rc 0 with the KNOWN list** (`row950/census-head.out`), which states the rev.

@@ -66,6 +66,14 @@ HAND = {
     ('object-L1/OBJECT-L1.md', 3, '17:4x'): NAF_AMEND,
     ('predictions/PREDICTIONS-amend-13.md', 3, '17:4x'): NAF_AMEND,
 }
+NAF_DE3 = 'NOT-A-FINDING: a quoted 2026-11-28 time (D-E3), read on the erratum commit date'
+# Flagged rows of a LATER census (HEAD_TSV) outside the census's own pages, read by hand; keyed by (file, line, token) at 29aff9d7.
+HEAD_HAND = {
+    ('errata/ERRATA-DECLARATIONS.md', 43, '10:49:22'): NAF_DE3,
+    ('errata/ERRATA-DECLARATIONS.md', 43, '10:47:37'): NAF_DE3,
+    ('errata/ERRATA-DECLARATIONS.md', 44, '10:50'): NAF_DE3,
+    ('errata/ERRATA-DECLARATIONS.md', 45, '10:53:19'): NAF_DE3,
+}
 FLAG = ('LATER', 'AUTHOR-ONLY')
 OWN = 'errata/stamps/'
 NAF_OWN = "NOT-A-FINDING: the census's own page (worked examples are times on other days)"
@@ -106,6 +114,8 @@ def main():
             if r['file'].startswith(OWN):
                 known[key] = NAF_OWN
                 own += 1
+            elif (r['file'], int(r['line']), r['token']) in HEAD_HAND:
+                known[key] = HEAD_HAND[(r['file'], int(r['line']), r['token'])]
             else:
                 print(f'NEW {r["file"]}:{r["line"]} {r["token"]} {r["verdict"]}')
                 bad += 1
