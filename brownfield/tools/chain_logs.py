@@ -329,6 +329,18 @@ CHAINS = [
         ('fault witnesses (row 755)', ['RESULTS-HARDENED-RJ-1.md']),
         ('item 5 compositions (row 756)', ['RESULTS-HARDENED-IJ-1.md']),
         ('needs-domain (row 760)', ['RESULTS-HARDENED-NJ-1.md'])]),
+    # row 932 (PREDICTIONS-CHAIN-LOGS-932): bf-995..1020, PRICE-MUSL-ITEM5's two figures, (b) then (a)
+    ('musl dn_total, the TripleH twin (row 862)', (995, 1007), [
+        ('H1 probe', ['PRICE-MUSL-ITEM5.md', 'RESULTS-TRIPLEH-PROBE.md']),
+        ('H1 whole', ['RESULTS-TRIPLEH-H1.md']),
+        ('H2 DnClaim against TripleH', ['RESULTS-TRIPLEH-H2.md']),
+        ('H3 dn_total', ['RESULTS-TRIPLEH-H3.md'])]),
+    ('musl item 5 at L2, total on its domain (row 860)', (1008, 1020), [
+        ('P5a walk1 and the domain', ['RESULTS-MUSL-ITEM5-P5A.md']),
+        ('P5b the spec relation', ['RESULTS-MUSL-ITEM5-P5B.md']),
+        ("P5c v1.1.1's value", ['RESULTS-MUSL-ITEM5-P5C.md']),
+        ('P5d dn_item5', ['RESULTS-MUSL-ITEM5-P5D.md']),
+        ('P5e each clause necessary', ['RESULTS-MUSL-ITEM5-P5E.md'])]),
 ]
 
 # row 928 (PREDICTIONS-CHAIN-LOGS-928 Add. 1): each chain's own logs past its span end, in no declared span, each citing line
