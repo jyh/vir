@@ -2,7 +2,8 @@
 stand-ins (object-NEXT887/obj/cjson_minify_v1710__S2.O0.ll) against the native ASan table (object-NEXT887/diff888/
 cjson.native.txt, written by run_native_888.py), case by case, in every MODE T accepts.
 
-usage (from brownfield/): python3 -I tools/cjson_minify_diff.py T_PATH [--modes]   (rc 0 iff every run agrees)
+usage (from brownfield/): python3 -I tools/cjson_minify_diff.py T_PATH [--modes] [--ll PATH] [--kw NAME,…]   (rc 0 iff every run agrees)
+  --ll, --kw (row 911): another .ll (v1.7.10 itself) and T keywords set in every mode (voidret, boolnot); with neither, row 888's run.
   --modes: translate only (no table read, no interp); print each mode's verdict and the population size. The pin's dry step.
 MODES: the 16 of row 887's D16 (poison x layer x nodefault x movechk), then the c-ares/sudo intake's flags without the heap and
 tag rules this function has no use for: `layer nodefault capvar` (C) and the same with the hardened set (H: movechk_join,
@@ -54,16 +55,23 @@ def value0(v):
 def main(argv):
     T = load('T', argv[0])
     C = load('cases_888', CASES)
-    src = open(LL, encoding='utf-8').read()
+    # row 911 (PREDICTIONS-CJSON-DIFF-V1710): --ll PATH reads another .ll (default: the S2 stand-in, row 888's run); --kw A,B sets
+    # T keywords True in every mode (row 910's voidret, boolnot). With neither, the run is row 888's.
+    rest, ll, extra = argv[1:], LL, {}
+    if '--ll' in rest:
+        ll = rest[rest.index('--ll') + 1]
+    if '--kw' in rest:
+        extra = {k: True for k in rest[rest.index('--kw') + 1].split(',') if k}
+    src = open(ll, encoding='utf-8').read()
     terms = {}
     for label, kw in modes():
         try:
-            terms[label] = T.translate(src, **kw)[0]
+            terms[label] = T.translate(src, **dict(kw, **extra))[0]
             print('MODE %-40s ACCEPTED' % label)
         except T.Reject as e:
             print('MODE %-40s REJECTED: %s' % (label, str(e)[:120]))
     print('population: %d cases (cases_888.size())' % C.size())
-    if argv[1:2] == ['--modes']:
+    if '--modes' in rest:
         return 0
     rows = []
     for line in open(TABLE, encoding='utf-8'):

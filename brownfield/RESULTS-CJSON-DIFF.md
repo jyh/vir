@@ -65,3 +65,26 @@ as agreeing there, but native would have faulted at o − 1 first, and it did no
   (a closed string) read OK, and 092209e9 faulted normally. The stall reading (the pool's width) is unchanged.
 - **NOTE 5:** the object of record was checked against the public tag by the reader, not only by the kit's own hash. A record;
   nothing owed. NOTES 1-3 concern rows 885 and 887's pages, outside this file, and are taken there.
+
+## ADDENDUM 3 (2026-12-08, row 911): v1.7.10 ITSELF, under row 910's two rules: 199,998 of 199,998; the WRONG IF is closed
+- **What ran.** Row 910 wrote T's two opt-in rules (`--void-ret`, `--bool-not`; RESULTS-T-VOIDNOT), so the object of record
+  object-NEXT887/obj/cjson_minify_v1710.O0.ll goes through T with no stand-in. tools/cjson_minify_diff.py gained `--ll PATH` and
+  `--kw NAME,…`; with neither, its run is this file's. Predictions PREDICTIONS-CJSON-DIFF-V1710.md, pinned first (a18dbcc1),
+  CD1-CD6. Outputs object-NEXT887/diff911/. The native table (cjson.native.txt) is unchanged.
+- CD1 **HOLDS**: all 18 modes ACCEPTED (16 D16, C, H) (v1710.out).
+- CD2 **HOLDS**: each mode agrees on 11,111 of 11,111: `cjson_minify_diff: modes 18, runs 199998, agree 199998, differ 0`, rc 0.
+- CD3 **HOLDS**: PROBE form 251 in each of the 9 movechk modes (8 D16 with movechk=1, and H), 0 in the other 9, as at the stand-in.
+- CD4 **HOLDS**: without `--ll`/`--kw` the run's 39 lines equal diff888/diff.out's 39, `diff` rc 0 (default.out, its last line the
+  rc). A first comparison read 40 differing lines: `head -n -1` is refused on this box, so it compared an empty file; re-driven
+  with `sed '$d'`.
+- CD5 **HOLDS**: with `--ll` at v1.7.10 and the table one row short, rc 2: `REFUSED: … 11110 rows for 11111 cases, first difference
+  at index 11110`; the table restored and checked by cmp, `git status` clean (short.out).
+- CD6 **HOLDS**: `--ll` at v1.7.10 without `--kw`: 18 modes REJECTED (`outside the first subset: …`), `modes 0, runs 0`, rc 1
+  (nokw.out).
+- **What this changes.** Row 887's survey said cJSON's clause "T-vs-native agreement fails on cJSON once its two rules exist" was
+  open (Verdict above: "the two rules themselves do not exist yet"). It is now run on the object itself, and it does not fire: T's
+  term for cJSON_Minify v1.7.10, under `--void-ret --bool-not`, agrees with native ASan on every case in every mode, both CVEs'
+  over-reads at the native offset (or one step early in the PROBE form). DECLARED DEVIATION, from `--void-ret`: the term returns 0,
+  which the C caller never sees; the comparator's agreement rule required that 0, as it did for S2's `return 0`.
+- LIMITS as above: one function, strings of length ≤ 4 over a 10-byte alphabet, T's reference interpreter (not L1/L2's Lean
+  semantics), Apple clang -O0 with ASan on this box. Choosing cJSON as the next program stays his (12-14).
