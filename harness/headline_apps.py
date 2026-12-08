@@ -467,8 +467,9 @@ def report(sha, rows, res):
     print(f'SKIPPED (a file that declares its own same-named copy; its unqualified mentions are of the copy; a qualified '
           f'mention X.name, counted per file, could be of the original and is read by hand): {len(cps)} {cps}')
     print('LIMITS: text, not elaborated terms (a same-named binder counts; a name never written is not seen); the population '
-          'is the search directories only; the list is a snapshot; a `macro "tok"` body counts for tok\'s invokers, other '
-          'macro forms are not followed (row 690); closedness is read from text (a list theorem with a `∀`, `→`, `let` or '
+          'is the search directories only; the list is a snapshot; a `macro "tok"` body counts for tok\'s invokers, '
+          '`macro_rules`, `syntax`, `elab` and `notation` bodies are not followed, and an ordinary identifier spelled like a '
+          'macro token reads as an invocation (row 690; the second clause can over-credit, row 951); closedness is read from text (a list theorem with a `∀`, `→`, `let` or '
           '`have` in its statement, or a `variable` above it, is not credited as closed; an auto-bound implicit is not seen; '
           'a named Prop in a statement is not unfolded, for a probe as for a root; row 781).')
 
@@ -863,6 +864,7 @@ def selftest():
            for s in (git(d, 'rev-parse', 'HEAD^{tree}').strip(), git(d, 'rev-parse', 'HEAD:lx/VIRLX/I.lean').strip(),
                      'f' * 40, f'{c1}..HEAD')]
     r66 = run_main(['--repo', tempfile.mkdtemp(prefix='headline-apps-norepo-'), '--sha', 'HEAD', '--list', lst])
+    lim67 = [ln for ln in o56 if ln.startswith('LIMITS: ')]   # the LIMITS line main() printed at the first commit (rc56)
     # row 886 (kent's NOTE 1 on #130): the ground column main() prints for lgx and lgy, at c1 and at HEAD (the logs differ)
     for nm, k in (('lgx', 1), ('lgy', 2)):
         with open(f'{d}/lx-{nm}.tsv', 'w', encoding='utf-8') as f:
@@ -906,6 +908,11 @@ def selftest():
          len(r65) == 4 and all(r[0] == 2 and 'does not resolve to a commit' in r[2] for r in r65)),
         ('A66 a --repo that is no git repository is refused naming --repo: rc 2, "is not a git repository", never "does not '
          'resolve"', r66[0] == 2 and '--repo ' in r66[2] and 'is not a git repository' in r66[2] and 'does not resolve' not in r66[2]),
+        ('A67 the printed LIMITS line carries both macro clauses (an O88 read, row 951): the under-crediting one (`macro_rules`, '
+         '`syntax`, `elab` and `notation` bodies are not followed) and the over-crediting one (an identifier spelled like a macro '
+         'token reads as an invocation), so the limit rides with the verdict, not in the docstring alone',
+         rc56 == 0 and len(lim67) == 1 and all(f'`{k}`' in lim67[0] for k in ('macro_rules', 'syntax', 'elab', 'notation'))
+         and 'bodies are not followed' in lim67[0] and 'spelled like a macro token reads as an invocation' in lim67[0]),
     ]
     fails = 0
     for label, ok in arms:
@@ -1043,6 +1050,10 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
     'nopeel': ("'--end-of-options', f'{sha}^{{commit}}'],\n", "'--end-of-options', sha],\n"),
     'norepocheck': ("    if subprocess.run(['git', '-C', repo, 'rev-parse', '--git-dir'], capture_output=True).returncode != 0:\n",
                     "    if False:\n"),
+    # an O88 read (row 951): the over-crediting macro clause printed in the docstring only, as before row 951
+    'nooverlimit': ("          '`macro_rules`, `syntax`, `elab` and `notation` bodies are not followed, and an ordinary identifier spelled like a '\n"
+                    "          'macro token reads as an invocation (row 690; the second clause can over-credit, row 951); closedness",
+                    "          'other macro forms are not followed (row 690); closedness"),
 }
 
 
