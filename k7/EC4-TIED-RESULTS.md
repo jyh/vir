@@ -14,3 +14,11 @@ errors are counted in both orders. Logs: k7/logs/row897-*.log.
 | T6 the cost | 5 to 8 logged builds | 6 (tiedk 1, routertied 1, witprobe 2, wit 1, red 1); row897-pin-001 (the k7 default target and the pinned imports, first built on this machine, 2,056 s) not counted | HOLDS |
 
 6 of 6 HOLD. What these do not decide: K7's second conjunct is not re-scored here (RESULTS-12 Addendum 9).
+
+**A non-author read (2026-12-08), two NOTES taken; no score moves.**
+- NOTE 1, one R4 branch: T4's witness covers the short-input branch only. From σZ the CODE cell after one call is 1
+  (`K7.RW.hcode1`, by `rfl`: postF's last branch), so `wT_main` exercises that branch of R4's post-state; the other branches
+  have no witness here (as for the untied router witness in k7/probes/RouterWit.lean).
+- NOTE 2, what the red shows: T5's two errors are a "Type mismatch" (:52) and an "Application type mismatch" (:85). They show
+  that the moved statement is not what the proof gives, so the proof is checked against the statement as written; they do not
+  show the initial-store form false. k7/tools/mk_routertiedred.py's docstring said "false as stated" and gains the same note.
