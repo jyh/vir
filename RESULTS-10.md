@@ -96,7 +96,7 @@ Q5's six are the arm's F6 rules on `triple4K` (declarations F15, the re-proof): 
 `triple4K_release`, `triple4K_frame`, `triple4K_let`.
 
 ⚠️ **LIMIT, beside every MetaPRL figure:** 2d63bef28 and d257d2f29 are in the MetaPRL arm's LOCAL tree and on no public remote at this
-commit. The rows are reproducible from the artifacts only once that arm publishes them (as at RESULTS-9).
+commit. The rows are reproducible from the artifacts only once that arm publishes them (as at RESULTS-9). ⚠️ *2026-12-08 (a non-author read, O88): both are public now: each resolves at github.com/jyh/metaprl.*
 ⚠️ **LIMIT, beside every C5:** a use of `reduce` admits every `virl4_*` reduce rule into the closure, fired or not, so each C5 is an
 UPPER BOUND; other resources are not modelled.
 

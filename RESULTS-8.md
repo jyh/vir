@@ -39,7 +39,7 @@ Quot.sound (R7: propext only); control `control_sorry` prints sorryAx (`L3.contr
 |---|---|---|---|
 | Z1 | no L2 (or L1) definition edited, dc95b53 → L3 tip | **0** L2 · **0** L1 (`counts-z1.tsv`; positive control 2fccab7 → 8c3320f reads 17) | HOLDS |
 | Z2 | transport casts on the L3 files = 0 | **0** (`L3.Z2.casts`, CAST_RE) | HOLDS |
-| Z3 | R2 by evaluation, citing no triple | **0** `Triple` in Inequality.lean; R2 cites `run₂_steps` · `den₂_of_steps` · `soundness₂_steps` only | HOLDS |
+| Z3 | R2 by evaluation, citing no triple | **0** `Triple` in Inequality.lean; R2 cites `run₂_steps` · `den₂_of_steps` · `soundness₂_steps` only *(2026-12-08: Inequality.lean names `run₂_steps` and `den₂_of_steps` only; `soundness₂_steps` is R3's, Rollback.lean; the verdict does not move)* | HOLDS |
 | Z4 | R3 is the largest L3 proof by C5 | R3 (Rollback+Sym) **851** tokens; R4+R5 (RouterTriple) **1,170** (`L3.Z4.*`) | **FALSIFIED** |
 | Z5 | R4 from the rules, no ⟶₂ in its proof | **0** step tokens in R4's proof (`L3.Z5.stepInR4`) | HOLDS |
 | Z6 | R5's caller half is one `frame`, no locality lemma | `frame` **1**, locality lemmas **0** (`L3.Z6.*`) | HOLDS |
@@ -50,7 +50,7 @@ Quot.sound (R7: propext only); control `control_sorry` prints sorryAx (`L3.contr
 ## What the Lean arm found, for the paper
 - **L3-E1 was found by writing R3's proof, not by running it**: the ANF order of F's loads (before its guard) and the overlap of
   the ACL rows with the buckets for topics ≥ NT are invisible in virp's U = F, where loads are total and drops abort.
-- **L2 has no `if` rule and no pure-`let` rule.** R4 derives both from `pure_step_rule` with L1's `determinism`
+- **L2 has no `if` rule and no pure-`let` rule.** ⚠️ *2026-12-08 (a non-author read, O88): no `if` rule holds; L2's let rule is the general `letE_rule` (l2/VIRL2/Rules.lean), of which a pure let is an instance, and R4's route through `pure_step_rule` is a choice.* R4 derives both from `pure_step_rule` with L1's `determinism`
   (`ite_true_rule`, `ite_false_rule`, `letRet_rule`); that is where `L3.Z5.stepInFile` (2) comes from, BESIDE R4's own 0.
 - **Two methods, one arm:** R3 is an equality of meanings and is proved by SYMBOLIC RUNS (`simp` through `run₂`, the world's
   lookups as rewrite rules, five branches); R4 is a triple and is proved by the RULES. The rules proof is the larger (Z4).
@@ -122,5 +122,5 @@ The union is 172,497 over 87 rules. Read the bound's own cost as 15,257; R6's ce
 - **Z8's unit is the refine step of the root's own stored derivation.** R8's root is 2 steps and 1,246 tokens; its closure is 11,046 tokens over 43 rules, because the run lives in helpers. A step is not a Lean line.
 - **R8 is INFORMED and the two arms' statements differ.** `r8_stuck` states `is_fault` (any fault), and "index-faults at the bucket load" is hand arithmetic plus the arm's mutant report (Q). Lean's `F8_stuck` pins the stuck term.
 - **The arm's blindness for R4–R6 and the time of its declared read are its own report (Q).** A hash shows inputs unchanged after the arm posted them, not when a proof was found.
-- **2d63bef28 is on the arm's local branch** (push disabled), so a reader without that tree cannot re-run the table above until the arm publishes it.
+- **2d63bef28 is on the arm's local branch** (push disabled), so a reader without that tree cannot re-run the table above until the arm publishes it. ⚠️ *2026-12-08 (a non-author read, O88): published: 2d63bef28 resolves at github.com/jyh/metaprl.*
 - **The `R6` row carries two theorems, not one** (split above); a reader has to read `l3_calls` and `l3_cnt` to see they share the fold.

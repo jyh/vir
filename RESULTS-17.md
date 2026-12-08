@@ -160,9 +160,9 @@ driver are not reached. The 11-29 sitting restated S2. The arm posted it COMPLET
   - **MetaPRL half:** `vircm` at `57c5f6c6b`, with Addendum 9's fourteen roots over pool virc1_ + virc2_. It was sealed in the seat
     record before this file read it. S2 = **1,380,966** tokens over 387 rules (roots alone 187,599), with the instrument's LIMIT: a
     reduce use admits every pool reduce rule, fired or not.
-  - Before the count, a verdicts-only script compared the fourteen roots against `254da16fb`, the last sha a non-author read: EQUAL
+  - Before the count, a verdicts-only script compared the fourteen roots against `254da16fb` *(2026-12-08: at no public forge)*, the last sha a non-author read: EQUAL
     14/14.
-  - Beside, "S2 as first stated" at `069e523a2` (Addendum 8's five roots): 990,720 tokens over 332 rules, ≈ 77.2×. It is a fact
+  - Beside, "S2 as first stated" at `069e523a2` *(2026-12-08: at no public forge)* (Addendum 8's five roots): 990,720 tokens over 332 rules, ≈ 77.2×. It is a fact
     about the first statement, not about S2.
   - **Receipt:** HELD on virc2_w and virc2_sub, item by item, on the arm's cold-clone transcripts for `57c5f6c6b`. RED on
     `virc1_name`, 241/242, on S1's M3 log, exactly as at S1. So the S2 reading is UNRECEIPTED for the same reason as S1's.
@@ -270,7 +270,7 @@ sha and nineteen roots (Addendum 9's fourteen and Addendum 10's five) BEFORE the
   - virc2_w, `57c5f6c6b` → `bd4d2a649`: the fourteen roots are EQUAL 14/14, and 64 of 64 defines are EQUAL. virc2_chk is the only S2
     pool module whose blob moved.
   - virc2_chk, `b0dd3a4f5` (the sha evidence read) → `bd4d2a649`: the five check roots are EQUAL 5/5. The define `s2chk` DIFFERS,
-    first at `0513dfdaa`, the arm's restatement before any proof.
+    first at `0513dfdaa` *(2026-12-08: at no public forge)*, the arm's restatement before any proof.
   - That DIFFER was posted as a finding (@117,639,271). A non-author read it (evidence, @117,642,723): it is the same check, with its
     four conjuncts permuted, and `= btrue` admits exactly the same (fs, m).
 - **MK2: S2's end moves to the check's close.** `count.py --arm mk2` on vir's ledger:
@@ -301,7 +301,7 @@ sha and nineteen roots (Addendum 9's fourteen and Addendum 10's five) BEFORE the
 
 ## Addendum 7 (2026-11-30, the 112th head): a count in DECLARATIONS-MK Addendum 11, noted; no verdict moves
 evidence's LOW on #114, carried by row 506: DECLARATIONS-MK Addendum 11 says "these nine names", and the list it refers to has
-**eight**. They are the per-program rules stated at `bce54ed4e`: the three named plants (`chk_red_cnum`, `chk_red_fsok`,
+**eight**. They are the per-program rules stated at `bce54ed4e` *(2026-12-08: at no public forge)*: the three named plants (`chk_red_cnum`, `chk_red_fsok`,
 `chk_red_lit`), `chk_lit_max`, the three checked compiles (`chk_c1_ret`, `chk_c1_let`, `chk_c1_tn1`) and `chk_tn1_iter`.
 f2b6c47's bytes stay as written, because they are preregistered. vir's sealed S2 count (Addendum 6) printed all eight, by name,
 in its REACHED / NOT REACHED line. So no count used the number nine, and no cell moves.

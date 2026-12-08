@@ -57,10 +57,10 @@ Binder lemmas (`L2.binder`, the leanp binder row on VIRL2/): **13**.
   D8, D9 and D8a NARROW Y5's domain, while D10 adds no hypothesis and corrects the arm's own definition up to the object, so it
   is an arm DEFECT the drive found, not a carving. Whether that counts as the rule's "fourth domain gap" was the Captain's word.
   **His word, council 2026-11-08: "Yes (a)". The stop STANDS, recorded as the helm's judgment: D10 is a defect in the arm's own definition, not a domain carving; progress, the frame lemma and the reach induction are unreached.**
-- **Red backwards (D10).** Mutant 6d015121d (mojave/vir-l2-d10-mutant, never merged) restores the head-only definition. There,
+- **Red backwards (D10).** Mutant 6d015121d (mojave/vir-l2-d10-mutant, never merged) *(2026-12-08: 6d015121d resolves at no public forge, so this red cannot be re-run from a public clone)* restores the head-only definition. There,
   `is_ifault_let`'s own script leaves `bfalse = <e1's head-only test> in bool` open, which is false at an index-faulting e1.
   **LIMIT: this is "shown unprovable with what was run". It is not refuted by a concrete instance** (no concrete store was built).
-- **The parts ledger at the stop** (the arm's, tools 2c55f45 `l2/sem/Y5-PARTS-LEDGER.md`): route steps 1–7 DONE (parts 1–99);
+- **The parts ledger at the stop** (the arm's, tools 2c55f45 `l2/sem/Y5-PARTS-LEDGER.md` *(2026-12-08: a vir-arm-tools commit; that repo has no public copy)*): route steps 1–7 DONE (parts 1–99);
   step 8 PRESERVATION PROVED (parts 100–148, `pres2_aux` at 9f4166b70); progress (`prog2`), the frame lemma and the reach
   induction NOT REACHED. Census at 517d086da: 1,362 rules, every one GROUNDED, 0 INCOMPLETE, 0 PRIM (the arm's count, which
   agrees with `L2M.rules` 1,362).

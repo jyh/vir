@@ -24,7 +24,7 @@ harness had not extracted it when this file was written; addendum 2 (2026-11-02)
 | pred | claim | Lean B′ | MetaPRL B′ | verdict |
 |---|---|---|---|---|
 | B1 | C1heq = 0 on the unindexed B′ slice | **0** (H, `≍`/HEq/heq_of_eq over audit-bp-001) | — | **HOLDS** |
-| B2 | C4vir equal for program 1's module | **8** Carrier fields (H, the `#print` of `Carrier`) | **8** `prim`s in vir.ml at 9ed59847c (H, `grep -cE '^\s*prim(_rw)?\s'`) | **HOLDS** |
+| B2 | C4vir equal for program 1's module | **8** Carrier fields (H, the `#print` of `Carrier`) | **8** `prim`s in vir.ml at 9ed59847c *(2026-12-08: 9ed59847c resolves at no public forge)* (H, `grep -cE '^\s*prim(_rw)?\s'`) | **HOLDS** |
 | B3 | C4 = 0 on both arms | **0** beyond {propext, Quot.sound} (H) | 0 (Q: "C4 … is unchanged: 0") | **HOLDS** (Lean H, MetaPRL Q) |
 | B4 | the A.2 parser reproduces the hand-written deep terms | **4/4** `rfl` (tc_U · tc_F · tc_U2 · tc_F2; build-037 EXIT=0); F's read-offset mutant RED (build-036); I2 spec-offset mutant RED at tc_U only (build-038) | MetaPRL's own check: 10/10 (Q) | **HOLDS** |
 | B1 (p2, p3) | the same reading on programs 2 and 3 (amend-10 predicts program 1 only, so this is EXPLORATORY) | router2_fusion_bp HEq **0** · route_acl_safe_bp HEq **0** (H, audit-bp-003) | — | no prediction |
