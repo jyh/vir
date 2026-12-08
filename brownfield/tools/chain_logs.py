@@ -4,7 +4,9 @@ RESULTS files that cite them. No Lean is run; nothing is typed but the chains be
 chain's SPAN (its first and last log), and the tool checks each span end against the citations of the stage that owns it.
 
 usage: python3 -I tools/chain_logs.py [--selftest | --chains K]     (any cwd)
-  --chains K reports the first K declared chains only (row 916's run uses 3); OWNED BY is still read over every chain.
+  --chains K reports the first K declared chains only (row 916's run uses 3), and since row 921 reads OWNED BY over those same
+  K chains, so a stored run pinned at K reproduces what was declared when it was written (chains 15 and 16 lie inside c-ares
+  whole's span; read over every chain, run_916 and run_918 would gain 20 OWNED BY lines: object-NEXT887/row921/red/).
 
 THE RULE:
 - A file CITES log N when its text names `bf-N`, or a range `bf-A..B`, `bf-A … bf-B`, `bf-A to bf-B`, `bf-A–B` (the forms in
@@ -245,7 +247,7 @@ def runs(ns):
 
 
 def report(k=None):
-    own = ownership(CHAINS, read_file)
+    own = ownership(CHAINS[:k], read_file)
     for title, span, stages in CHAINS[:k]:
         owned, uncited, absent = attribute(span, stages, read_file)
         total = sum(len(ns) for _, ns in owned)

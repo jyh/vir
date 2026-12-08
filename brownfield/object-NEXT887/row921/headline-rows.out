@@ -1,0 +1,78 @@
+PLAIN       cares_versions_x86               row 722   068c552d  UNMEASURED
+PLAIN       unesc_x86_vT                     row 705   c36b9e20  UNMEASURED
+PLAIN       unesc_item5_x86                  row 705   c36b9e20  UNMEASURED
+PLAIN       adler_x86                        row 588   f4a2cc48  UNMEASURED
+PLAIN       crc32_x86                        row 580   9c69f789  UNMEASURED
+PLAIN       cares_p1_x86_value               row 722   64e091ba  UNMEASURED
+PLAIN       cares_fixed_x86_value            row 722   634d7c42  UNMEASURED
+PLAIN       compile_x86_noovf                row 583   3b32ee6e  UNMEASURED
+PLAIN       unesc_x86_of_gen                 row 583   3b32ee6e  UNMEASURED
+PLAIN       crc32_x86_of_gen                 row 583   4b6f39c3  UNMEASURED
+PLAIN       strlcpy_x86_of_gen               row 583   4b6f39c3  UNMEASURED
+PLAIN       cares_count_x86_value            row 722   8540fd29  UNMEASURED
+PLAIN       unesc_m2_x86                     row 600   cd714b82  UNMEASURED
+PLAIN       unesc_m2_x86_value               row 607   83c23091  UNMEASURED
+PLAIN       sumcopy_x86                      row 596   9f1d57d4  UNMEASURED
+PLAIN       strlcpy_x86                      row 585   dd32ed9b  UNMEASURED
+PLAIN       cares_p1_x86_value_tight         row 722   525b3e09  UNMEASURED
+PLAIN       unesc_p1_x86_value               row 705   c05a83d3  UNMEASURED
+PLAIN       unesc_x86                        row 586   1ee45abe  UNMEASURED
+PLAIN       cares_size_x86_value             row 722   13f42dea  UNMEASURED
+PLAIN       compile_x86                      row 579   c2c1ce1c  UNMEASURED
+PLAIN       compile_x86_proved               row 579   c2c1ce1c  UNMEASURED
+PLAIN       land_x86_proved                  row 518   51d788e2  UNMEASURED
+PLAIN       u32_add_x86_proved               row 517   43b967ac  UNMEASURED
+PLAIN       u32_add_x86_concrete5            row 521   fd2fac7e  UNMEASURED
+PLAIN       u32_add_x86_concrete             row 521   fd2fac7e  UNMEASURED
+PLAIN       land_x86_run11                   row 526   f54e3582  UNMEASURED
+PLAIN       land_x86_concrete                row 527   9e7f0c9d  UNMEASURED
+PLAIN       land_x86_run                     row 527   9e7f0c9d  UNMEASURED
+PLAIN       u32_add_x86_proved'              row 520   29bcbfb4  UNMEASURED
+PLAIN       land_x86_proved'                 row 520   29bcbfb4  UNMEASURED
+PLAIN       u32_add_x86_run                  row 521   ef6affca  UNMEASURED
+HARDENED    adler_x86j                       row 748   237043e2  MEASURED BY adler hardened
+HARDENED    cares_count_a1_x86j_value        row 771   b5c5e677  MEASURED BY c-ares A1, the agent-written fix; sudo B1
+HARDENED    cares_count_x86j_value           row 735   5f487063  MEASURED BY c-ares item 5 hardened
+HARDENED    cares_fixed_x86j_out             row 804   b63ae3b2  MEASURED BY c-ares whole; hardened _out twins
+HARDENED    cares_fixed_x86j_value           row 738   6dfaf791  MEASURED BY c-ares item 5 hardened
+HARDENED    cares_p1_x86j_out                row 803   76be9cc0  MEASURED BY c-ares whole; hardened _out twins
+HARDENED    cares_p1_x86j_value              row 738   42605867  MEASURED BY c-ares item 5 hardened
+HARDENED    cares_p1_x86j_value_tight        row 738   42605867  MEASURED BY c-ares item 5 hardened
+HARDENED    cares_size_x86j_value            row 734   cd73a147  MEASURED BY c-ares item 5 hardened
+HARDENED    cares_versions_a1_x86j           row 771   b5c5e677  MEASURED BY c-ares A1, the agent-written fix; sudo B1
+HARDENED    cares_versions_x86j              row 739   72410e60  MEASURED BY c-ares item 5 hardened
+HARDENED    cares_whole_x86j_out             row 801   7dcf27a2  MEASURED BY c-ares whole
+HARDENED    cares_whole_x86j_value           row 801   ec2d9f56  MEASURED BY c-ares whole
+HARDENED    crc32_x86j                       row 750   f8700104  MEASURED BY crc32 hardened
+HARDENED    crc32_x86j_of_gen                row 754   1f7cb94d  MEASURED BY hardened _of_gen twins
+HARDENED    dnM2_x86j_out                    row 875   310f5217  MEASURED BY musl M2, the agent fix
+HARDENED    dnM2_x86j_value                  row 875   310f5217  MEASURED BY musl M2, the agent fix
+HARDENED    dn_versions_m2_v112_x86j         row 881   28bca8f2  MEASURED BY musl M2, the agent fix
+HARDENED    dn_x86j_out                      row 851   79797339  MEASURED BY musl v1.1.2
+HARDENED    dn_x86j_value                    row 851   79797339  MEASURED BY musl v1.1.2
+HARDENED    strlcpy_x86j                     row 746   04b06881  MEASURED BY strlcpy hardened
+HARDENED    strlcpy_x86j_of_gen              row 754   1f7cb94d  MEASURED BY hardened _of_gen twins
+HARDENED    strlcpy_x86j_out                 row 804   4f2f370d  MEASURED BY c-ares whole; hardened _out twins
+HARDENED    sumcopy_x86j                     row 743   2307f5f5  MEASURED BY sum_copy hardened
+HARDENED    sumcopy_x86j_out                 row 813   b7c6b606  MEASURED BY hardened _out twins
+HARDENED    unesc_b1_x86j_out                row 804   e31b9e2d  MEASURED BY c-ares whole; hardened _out twins
+HARDENED    unesc_b1_x86j_value              row 770   8651a29b  MEASURED BY c-ares A1, the agent-written fix; sudo B1
+HARDENED    unesc_item5_x86j                 row 745   bf5d0cca  MEASURED BY sudo trio hardened: D6, p1, versions, m2, grounded
+HARDENED    unesc_m2_x86j                    row 745   c884c326  MEASURED BY sudo trio hardened: D6, p1, versions, m2, grounded
+HARDENED    unesc_m2_x86j_out                row 812   060f1f50  MEASURED BY hardened _out twins
+HARDENED    unesc_m2_x86j_value              row 745   c884c326  MEASURED BY sudo trio hardened: D6, p1, versions, m2, grounded
+HARDENED    unesc_p1_x86j_out                row 804   e31b9e2d  MEASURED BY c-ares whole; hardened _out twins
+HARDENED    unesc_p1_x86j_value              row 745   6bff2fd5  MEASURED BY sudo trio hardened: D6, p1, versions, m2, grounded
+HARDENED    unesc_versions_b1_x86j           row 770   8651a29b  MEASURED BY c-ares A1, the agent-written fix; sudo B1
+HARDENED    unesc_w_x86j_out                 row 828   b75a3705  MEASURED BY sudo set_cmnd W twin
+HARDENED    unesc_w_x86j_out_code            row 830   313a81b7  MEASURED BY sudo set_cmnd W twin
+HARDENED    unesc_w_x86j_value               row 828   b75a3705  MEASURED BY sudo set_cmnd W twin
+HARDENED    unesc_w_x86j_value_code          row 830   313a81b7  MEASURED BY sudo set_cmnd W twin
+HARDENED    unesc_x86j                       row 745   8358850a  MEASURED BY sudo trio hardened: D6, p1, versions, m2, grounded
+HARDENED    unesc_x86j_of_gen                row 754   1f7cb94d  MEASURED BY hardened _of_gen twins
+HARDENED    unesc_x86j_out                   row 804   4f2f370d  MEASURED BY c-ares whole; hardened _out twins
+HARDENED    unesc_x86j_vT                    row 745   bf5d0cca  MEASURED BY sudo trio hardened: D6, p1, versions, m2, grounded
+POPULATION 74 theorems (HEADLINES-BROWNFIELD-X86.tsv + HEADLINES-BROWNFIELD-X86-HARDENED.tsv); MEASURED 42; UNMEASURED 32
+UNMEASURED by adding row: 517 1 · 518 1 · 520 2 · 521 3 · 526 1 · 527 2 · 579 2 · 580 1 · 583 4 · 585 1 · 586 1 · 588 1 · 596 1 · 600 1 · 607 1 · 705 3 · 722 6
+LIMITS: a chain's row range covering a theorem's row is a label, not a provenance record; a file is attributed to
+  its first commit; a subject naming no row reads ?.

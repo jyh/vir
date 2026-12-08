@@ -4,7 +4,9 @@ HEADLINES-BROWNFIELD-X86.tsv and HEADLINES-BROWNFIELD-X86-HARDENED.tsv: the comm
 --diff-filter=A, the oldest such commit), the STATUS row that commit's subject names (`row N`), and every chain tools/chain_logs.py
 declares whose title's rows (`row N` or `rows A-B`) contain that row. A theorem whose row no declared chain covers is UNMEASURED.
 
-usage: python3 -I tools/headline_rows.py [--selftest]     (any cwd; runs git in this tree, reads the two tsvs and chain_logs.py)
+usage: python3 -I tools/headline_rows.py [--selftest | --chains K]     (any cwd; runs git in this tree, reads the two tsvs and
+  chain_logs.py)
+  --chains K (row 921) reads only the first K declared chains' titles, so a stored run pinned at K reproduces its labels.
 
 LIMITS (printed): a chain's row range covering a theorem's row is a LABEL, not a provenance record (it does not show the chain's
 logs built that theorem); a file added before its theorem was (a rename, a later theorem in an old file) is attributed to the
@@ -55,8 +57,8 @@ def theorems():
             yield tsv, f[1], f[2].rsplit(':', 1)[0]
 
 
-def report():
-    chains = [(t.split(' (')[0], title_rows(t)) for t, _, _ in chain_logs.CHAINS]
+def report(k=None):
+    chains = [(t.split(' (')[0], title_rows(t)) for t, _, _ in chain_logs.CHAINS[:k]]
     n = unmeasured = 0
     per_row = {}
     for tsv, name, path in theorems():
@@ -96,4 +98,13 @@ def selftest():
 if __name__ == '__main__':
     if sys.argv[1:2] == ['--selftest']:
         sys.exit(selftest())
+    if sys.argv[1:2] == ['--chains']:
+        if len(sys.argv) != 3 or not sys.argv[2].isdigit() or not 1 <= int(sys.argv[2]) <= len(chain_logs.CHAINS):
+            print('REFUSED: --chains takes one K in 1..%d' % len(chain_logs.CHAINS))
+            sys.exit(5)
+        report(int(sys.argv[2]))
+        sys.exit(0)
+    if sys.argv[1:]:
+        print('REFUSED: unknown arguments %s' % sys.argv[1:])
+        sys.exit(5)
     report()
