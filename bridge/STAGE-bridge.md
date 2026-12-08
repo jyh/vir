@@ -27,4 +27,5 @@ is judged by its `saltbuild EXIT=` line.
 - No mutant has been run against the bridge lemmas.
 - The initial memory's `Rep` is not built: the bridge says how a `Rep` survives a store, not how a caller's byte memory starts
   as one. That is S3's driver theorem's premise, with C3.
-- S3 itself (word code → x86lean `Program`) waits on paris's C3 library (STATUS-vir 282).
+- S3 itself (word code → x86lean `Program`) waits on paris's C3 library (STATUS-vir 282). *(2026-12-08, O88:
+  built since: s3/ builds, and compiler/STAGE-S3.md is its record.)*
