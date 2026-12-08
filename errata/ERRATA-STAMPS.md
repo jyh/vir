@@ -31,11 +31,11 @@ and 4. Only one post said C1heq = 5: vir's post of 00:42:58 (@94,224,534), whose
 **Effect.** None on a score or an order. Every verdict in RESULTS-1 and RESULTS-2 is unchanged. E9 was found before its commit.
 The same night's predictions stamps are ERRATA-PREDICTIONS P-E2, and its inputs stamps are ERRATA-INPUTS I-E1.
 
-## S-E2 — RESULTS-10's "(15:0x PST)" is later than the line's commit
-**The stamp.** RESULTS-10.md:126: "No Q6b proof or attempt was posted on the bus through byte 101,177,676 (15:0x PST)".
+## S-E2 — RESULTS-10's 11-12 stamp "15:0x PST" is later than the line's commit
+**The stamp.** RESULTS-10.md:126: "No Q6b proof or attempt was posted on the bus through byte 101,177,676 (15:0x PST)" (2026-11-12).
 **What is true.** The line is first committed in ae93aecf at 2026-11-12 14:48:32 PST. Byte 101,177,676 is where vir's own post of
-2026-11-12 14:48:51 PST begins (@101,177,676, row 275 DONE, which announces this line). So the read ended before 2026-11-12
-14:48:32, which is at least 11 min 28 s before the stamp's "15:0x".
+2026-11-12 14:48:51 PST begins (@101,177,676, row 275 DONE, which announces this line). So the read ended before
+14:48:32 on 2026-11-12, at least 11 min 28 s before the stamp's 11-12 "15:0x".
 **Effect.** None. The claim is about the bus through that byte, and the byte is right. Read its time as before 2026-11-12 14:48:32
 PST. The 11-12 EOD cap the line is scored at is unchanged.
 
