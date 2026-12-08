@@ -164,6 +164,10 @@ s3/EC4-TIED6-RESULTS.md, 8 of 8 HOLD): `S3.compile_x86_proved_tied`, `S3.compile
 generated, and a control checks the generator: the same token map applied to the untied theorem reproduces the original's
 instantiation. Witnesses: A3 and B1 on the MAIN side (A1 through B1); B2 at the floor (A2 and A4 through it). One red in s3 and one
 in k7 land at their pinned sites. Item (2) is now done for all nine members; item (3) is still owed.)*
+*(2026-12-08, a non-author read of jyh/vir#137, LOW 1, taken: "A1 through B1" and "A2 and A4 through it" mean through each one's
+K7 copy, the same text elaborated over k7's 859bce8 pin, whose in-repo import closure for TiedProved differs from the branch's
+in 33 files (s3/EC4-TIED6-RESULTS.md gives them); the s3 statements `S3.compile_x86_proved_tied`, `S3.compile_x86_provedS_tied`
+and `S3.compile_entry_run_tied` have no witness of their own.)*
 *(2026-12-08, later: item (3) is taken in the next section, "The census of E-C4's public copies".)*
 
 ## The census of E-C4's public copies (2026-12-08, vir row902 767ad65e)
@@ -186,6 +190,11 @@ conjunct as carried to the machine's memory. The tied restatements (above) are w
 - k7/STAGE-K7.md:101 (`router_x86`: "every finishing source run is matched"). Its :57-61 are already E-C1's JOIN (the census
   below).
 - SUMMARY-compiler.md:22, :43 and :44 already carry the E-C4 marker (jyh/vir#133) and are listed for completeness.
+- *(2026-12-08, a non-author read of jyh/vir#137, NOTE 4, taken: two more sentences JOIN, both scoring K7's second conjunct as
+  REVIEW-O95-2026-11.md:93-95 does. RESULTS-12.md:152-153 (Addendum 8: "K7: HOLDS on both conjuncts, (2) now at every p"), not
+  a hit line, four lines below the read :145-148. k7/STAGE-K7.md:198-199 (the addendum headed :197: "the re-score stands"), read
+  below as part of :187-199 and classed there as the form described accurately; :187-197 keep that class. The JOIN is now 26
+  lines in the same 6 files. The reader declares that :198 cites the reader's own earlier read.)*
 
 **Read, not joining (the reason).**
 - An application census, not a claim about what a statement establishes: compiler/HEADLINE-APPS-COMPILER-2026-12-03.md (25 lines)

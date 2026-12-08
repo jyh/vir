@@ -28,6 +28,22 @@ An OVF disjunct, where one remains, is a reached word state. The witnesses come 
 
 A1, A2 and A4 in s3 are witnessed only through their K7 copies (the LIMIT the predictions stated). Those copies are byte-identical
 apart from the counted lines.
+*(2026-12-08, a non-author read of jyh/vir#137, LOW 1, taken: byte-identical as TEXT, and the same text elaborates over the pin's
+definitions. The in-repo import closure of s3/S3/TiedProved.lean at 3871d23f is 82 files; 33 of them besides TiedProved differ by
+blob from k7's 859bce8 pin, 6 of those absent there, among them l2/VIRL2/Store, Runtime and Sig2, compiler/VIRC/Word and Lower2,
+and s3/S3/Lower3, Place3 and Step3 (the read's script, and vir's own over `git ls-tree`, agree; 0 module-name collisions). The
+file's four direct imports (S3.Proved, S3.Contain, S3.Entry, VIRC.Driver) are blob-equal at the pin, which is all that the
+predictions' "Its imports exist byte for byte at k7's s3 pin" and the file header's "Every import exists byte for byte"
+establish. So `S3.compile_x86_proved_tied`, `S3.compile_x86_provedS_tied` and `S3.compile_entry_run_tied` have no witness of
+their own: no file applies them outside TiedProved.lean, and the witnesses apply the `K7.` copies. The header comment is not
+edited: TiedProved.lean is bound to its log by its file_sha256.)*
 
 ## Not done here
 E-C4's item (3), the census of the public prose copies, is not done here. No verdict is re-scored.
+
+*(2026-12-08, a non-author read of jyh/vir#137, NOTE 3, taken: four Lean files were committed together with their logs, so none
+was pinned before its build. s3/S3/TiedProved.lean and TiedNoArith.lean landed in 4dd2e699 with their logs and generator;
+k7/K7/TiedProvedK.lean and RouterTiedProved.lean in fb5a716a with theirs. For these four, P2's and P3's "at its first build"
+rests on the -001 log numbering and on each log's file_sha256 binding to the committed file, not on a file committed first.
+Every other new Lean file of jyh/vir#134 and this branch (11 files: the copy and router theorems of #134, the witnesses, the
+probes and the reds) was committed before its own log; the predictions (de170a89) precede all of them.)*
