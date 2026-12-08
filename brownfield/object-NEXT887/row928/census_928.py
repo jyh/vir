@@ -77,10 +77,17 @@ def selftest():
 
 
 def main():
-    if sys.argv[1:] == ['--selftest']:
+    args = sys.argv[1:]
+    if args[:1] == ['--chains']:   # row 929 (PREDICTIONS-CHAIN-LOGS-929): truncate C.CHAINS to its first K before any read
+        if len(args) < 2 or not args[1].isdigit() or not 1 <= int(args[1]) <= len(C.CHAINS):
+            print('census_928: --chains takes one K in 1..%d' % len(C.CHAINS))
+            return 5
+        del C.CHAINS[int(args[1]):]
+        args = args[2:]
+    if args == ['--selftest']:
         return selftest()
-    if sys.argv[1:]:
-        print('usage: census_928.py [--selftest]')
+    if args:
+        print('usage: census_928.py [--chains K] [--selftest]')
         return 5
     chains = C.CHAINS
     hits, mismatch = census(chains, C.read_file)
