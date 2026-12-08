@@ -181,13 +181,19 @@ chk "$V/harness/mk4-lean-counts.tsv" --arm vircl "$M/mk4at"
 # row 909 (2026-12-08): RESULTS-14's MetaPRL surface reading, by the command RESULTS-14:7-11 records, at the arm's export 53e26e5e1
 # over the object's base 2d9a6c7f0 (both resolve at github.com/jyh/metaprl). Its figures were read back against RESULTS-14's cells.
 chk2 "$V/harness/metaprl-counts-surface.tsv" "VIR_SURF_ROOT=l1_surface_induction VIR_SURF_SAFETY=s2_preservation,s2_progress,s2_safety,s2_determinism VIR_SURF_INLINE=s3_let_atom VIR_SURF_RULES=num_z=r_num_z,num_b0=r_num_b0,num_b1=r_num_b1,num_neg=r_num_neg,a_true=r_true,a_false=r_false,a_prim1=r_not,a_prim2=r_add,a_lam=r_lam_inv,a_fix=r_fix_inv,e_ret=r_ret,e_let=r_let_inv_body,e_eff=r_eff_none,e_app=r_app,e_if=r_if python3 '$C' --arm surfm --base 2d9a6c7f0 --ext 53e26e5e1 '$M/vir-metaprl'"
+# row 909 (2026-12-08): MK4's MetaPRL half at S1 (RESULTS-17:13-14: seven roots over pool virc1_) on git archive 3ba8a9b36 theories/vir
+# (public), without the arm's replay logs, so its replay row reads UNREPLAYED; S1.C5tok is RESULTS-17's 2,150,722 over 465 rules.
+mkdir -p "$M/mk4s1" && git -C "$M/vir-metaprl" archive 3ba8a9b36 theories/vir | tar -x -C "$M/mk4s1" \
+  || { echo "REPRODUCE MISSING-INPUT theories/vir at 3ba8a9b36"; exit 2; }
+chk2 "$V/harness/metaprl-counts-mk4-s1.tsv" "VIR_MK4M_POOLS='S1=virc1_' VIR_MK4M_ROOTS='S1=s1_iter,s1_step,s1_stop,s1_start,s1_terminal,flat_out,compile_inv' python3 '$C' --arm vircm '$M/mk4s1'"
 # row 909 (2026-12-08): count.py arms named in the prose that this script does not run, and why each stays out.
 # - mk2 (RESULTS-17's MK2 and MK3): it reads vir's time ledger, which is kept seat-side and transcribed from the arm's posts
 #   (RESULTS-17's "How each figure was read"), so it is not in this tree. RESULTS-17 prints the times each ledger figure is
 #   computed from, and a non-author read (O88, 2026-12-08) recomputed every one from them.
 # - mk5, mk6 (DECLARATIONS-MK): MK5 and MK6 are UNREACHED in RESULTS-17, so no figure exists to re-derive.
 # - v3 (PREDICTIONS-amend-13): W3's Lean figures were read by its L1 form, v3l1 (the counts-w3-*.tsv rows above).
-# Still owed by row 909: vircm (RESULTS-17's MetaPRL half of MK4) and slangm (RESULTS-11, whose run elides SL6's six names).
+# Still owed by row 909: vircm at S2 (57c5f6c6b, DECLARATIONS-MK Addendum 9's roots) and S2 with the check (bd4d2a649, Addendum
+# 11's roots); slangm (RESULTS-11, whose run elides SL6's six names). vircm at S1 is checked above.
 # Not a count file, so not checked here: harness/HEADLINES-L1L5.tsv is the input list of harness/headline_apps.py, which re-checks
 # every pin against its declaration at each run and exits 2 on a stale one.
 # row 46: the axiom gate over the compose audit and the clean-rebuild Lean audit. 2026-11-25 (row 429): both are TRIPLE receipts
