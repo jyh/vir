@@ -41,3 +41,39 @@ comment, not from the census.
   the run is refused.
 - **D3:** the predictions for `--late` (each taken member's stage, every moved line, the stored runs) are pinned as Addendum 1
   of this file, after the census and BEFORE the tool is edited.
+
+## Addendum 1 — after the census (object-NEXT887/row928/census-928.out, rc 0), BEFORE chain_logs is edited
+**The census, as read (scored at RESULTS):** 16 numbers in no span, cited by 8 chains' own files, every one with a log; no
+citation is a next-* piece; bf-356 is cited by chains 1 and 2. bf-304 is cited at stage `3` (RESULTS-ADLER-SRC.md:49, an
+add-section), not stage 4.
+
+**D1 is a rule defect, and D1' replaces it (INFORMED by the census, declared).** D1 as pinned takes all 16. Every citing line
+was read by hand: 10 numbers are EARLIER logs a stage refers to, not its work — bf-356/357 (chains 1 and 2: a home-path note's
+control), bf-350 · bf-385 · bf-389 (chains 25, 26: the source build time a CV port is compared against), bf-383..385 and
+bf-389 (chain 26's versions: "are not row 722's"), bf-005 · bf-007 · bf-026 (chain 27: Green.lean's earlier build times).
+The other 6 are the chain's own later work: bf-086 (row 527's Add. 1 score), bf-304 (adler's stage-3 audit), bf-1063..1066
+(row 879's header fix, the v1.1.2 witness rebuilt). Every one of the 10 lies BEFORE its chain's span start; every one of the
+6 lies PAST its span end. A declared span starts at the chain's first log (the SPAN CHECK reads it at the first stage), so a
+number before it predates the chain. **D1': a NO-SPAN number is TAKEN iff it lies past its chain's span end and logs/ holds
+it; one before the span start is a LIMIT.** D2 and D3 stand. "In no declared span" reads EVERY declared chain's span,
+whatever `--chains K` shows.
+
+**The change, declared:** `LATE` (data, chain title → numbers): musl v1.1.2 → 1063..1066; adler plain S2B → 304; the probes →
+86. `attribute(…, late=())` walks the span, then the late numbers, through its ONE existing loop. `--late` (no value, once;
+combines with `--chains` and `--tiers`) passes each chain's LATE numbers, refuses (rc 5) a LATE number that is not past its
+chain's end, lies in a declared span, has no log or is cited by no file of its chain, and appends a LATE block (after LIMITS,
+and after TIERS when both): the rule, one `TAKEN` line per chain (its runs and the stage(s) owning them), one `LIMIT` line per
+chain citing a no-span number before its start, an `UNDECLARED` line (past an end, cited, in no span, not in LATE), a total.
+Without `--late` the report is unchanged to the byte.
+
+| id | prediction |
+|---|---|
+| LT1 | `--late --chains 31` differs from row927/default-31.out in EXACTLY 6 lines, then the appended block: chain 1's header `54 attributed` → `58`, its `M C B R G` line `13  979..991` → `17  979..991, 1063..1066`; chain 20's header `17` → `18`, its stage `3` line `4  293..296` → `5  293..296, 304`; chain 24's header `34` → `35`, its `land every a b (row 527)` line `3  83..85` → `4  83..86`. No UNCITED, ABSENT, OWNED BY or WIDE line moves |
+| LT2 | its LATE block: TAKEN musl v1.1.2 1063..1066 (M C B R G), adler plain S2B 304 (3), the probes 86 (land every a b (row 527)); LIMIT musl v1.1.2 356..357, musl M2 356, sudo p1 350, c-ares item 5 at x86 383..385, 389, the block stepper 5, 7, 26; UNDECLARED none; 6 logs taken in 3 chains, 11 numbers a LIMIT in 5 chains |
+| LT3 | `--late --chains 26`: the same 6 lines against row927/default-26.out; the block the same less the block stepper's LIMIT (8 numbers in 4 chains) |
+| LT4 | `--late --tiers next,add --chains 31` against row927/tiers-next,add-31.out: the same 6 lines; the TIERS block gains `TIER-2 ONLY musl v1.1.2: 1063..1066` and `… adler plain S2B: 304`, the probes' line reads `61, 86`, and its total `36 logs in 5 chains` → `42 logs in 7 chains` (each taken member is cited by add-section pieces only) |
+| LT5 | refusals, each rc 5 with a REFUSED line: `--late --late`; `--late 26`; LATE planted with bf-299 for adler (inside X86Gen's span) |
+| LT6 | `--selftest` stays `5 of 5 arms`: the late plant (span 941..942; a cites 941 942, b 942 944; late 944) reads 2·1, and 2·0 without late, inside L4; LATE equals the past-end population of the declared chains, inside L5 |
+| LT7 | mutants: N1 the loop drops the late numbers → reds L4 only; N2 the population takes every NO-SPAN number (D1 as pinned) → reds L5 only; every older anchor (row916 M4-M6, row918 M11, row924 M1-M2, row927 T1-T3) occurs exactly once |
+| LT8 | every stored run regenerates (regen_928.sh, regen_927's loop plus run_927, run_916 read against price917): every file SAME and rc 0, except row927/help.out (the new usage lines) and row927/refusals.out (the `--tier next` refusal's usage gains `[--late]`), which differ in exactly those lines; score-927.out stays SAME (its TL8 reads help.out against the live docstring) |
+| LT9 | census_928 reruns byte-identical after the edit (it reads `cites`, `pieces` and the spans, none of which moves) |
