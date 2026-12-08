@@ -1,0 +1,129 @@
+pass 1: rows 55, OPEN 40, UNGROUNDED 8, adding 52
+pass 2: rows 107, OPEN 30, UNGROUNDED 18, adding 28
+pass 3: rows 135, OPEN 42, UNGROUNDED 29, adding 9
+pass 4: rows 144, OPEN 0, UNGROUNDED 32, adding 0
+ADDED 89
+  compiler	s1_converse	compiler/VIRC/Converse.lean:94	compiler bridge s3 k5 k7	e
+  compiler	s1_converse_from	compiler/VIRC/Compose.lean:71	compiler bridge s3 k5 k7	e
+  compiler	compile_noovf	compiler/VIRC/NoOvfSrc.lean:302	compiler bridge s3 k5 k7	e
+  compiler	s2_refines_noovf	compiler/VIRC/NoOvf.lean:377	compiler bridge s3 k5 k7	e
+  compiler	s2_converse	compiler/VIRC/S2.lean:119	compiler bridge s3 k5 k7	e
+  s3	compile_entry	s3/S3/Entry.lean:93	s3 k7	e
+  s3	drv_iter	s3/S3/Driver3.lean:256	s3 k7	e
+  s3	drv_iterS	s3/S3/DriverS.lean:21	s3 k7	e
+  k7	drv_iter_D	k7/K7/DriverD.lean:16	k7	e
+  k7	drv_iter_DS	k7/K7/DriverKS.lean:194	k7	e
+  s3	drv_iter_N	s3/S3/DriverN.lean:14	s3 k7	e
+  s3	drv_iter_R	s3/S3/SrcR.lean:81	s3 k7	e
+  s3	drv_iter_tiedS	s3/S3/Tied3S.lean:151	s3 k7	e
+  s3	drv_iter_tied_NS	s3/S3/TiedDrv.lean:18	s3 k7	e
+  s3	zx_and	s3/S3/ModRep.lean:54	s3 k7	e
+  s3	zx_ashr	s3/S3/ModRep.lean:230	s3 k7	e
+  s3	zx_bin	s3/S3/ModRep.lean:107	s3 k7	e
+  s3	zx_mul	s3/S3/ModRep.lean:51	s3 k7	e
+  s3	zx_ofInt	s3/S3/ModRep.lean:133	s3 k7	e
+  s3	zx_ofInt64	s3/S3/ModRep.lean:451	s3 k7	e
+  s3	zx_or	s3/S3/ModRep.lean:57	s3 k7	e
+  s3	zx_rep	s3/S3/ModRep.lean:44	s3 k7	e
+  s3	zx_sext	s3/S3/ModRep.lean:166	s3 k7	e
+  s3	zx_shl	s3/S3/ModRep.lean:207	s3 k7	e
+  s3	zx_trunc	s3/S3/ModRep.lean:121	s3 k7	e
+  s3	zx_un	s3/S3/ModRep.lean:312	s3 k7	e
+  s3	zx_xor	s3/S3/ModRep.lean:60	s3 k7	e
+  s3	sx_toInt	s3/S3/ModRep.lean:201	s3 k7	e
+  s3	sx_toIntS	s3/S3/ModRep.lean:162	s3 k7	e
+  s3	opSim_nsw	s3/S3/SimChk.lean:884	s3 k7	e
+  s3	sdivGuard_run	s3/S3/SimChk.lean:1119	s3 k7	e
+  s3	compile_x86_proved	s3/S3/Proved.lean:43	s3 k7	e
+  s3	compile_x86_provedS	s3/S3/Contain.lean:105	s3 k7	e
+  s3	lower3_placedS	s3/S3/Contain.lean:15	s3 k7	e
+  s3	s3_refines_lower3_static	s3/S3/Need3.lean:80	s3 k7	e
+  s3	s3_refines_lower3_staticB	s3/S3/Need3.lean:98	s3 k7	e
+  s3	s3_refines_lower3S	s3/S3/Contain.lean:26	s3 k7	e
+  k5	deflate_noovf	k5/K5/DeflateNoOvf.lean:40	k5 k7	e
+  k5	deflate_refines_noovf	k5/K5/DeflateNoOvf.lean:56	k5 k7	e
+  k7	exit_cells_all	k7/K7/RouterR4.lean:118	k7	e
+  k7	exit_code	k7/K7/RouterExits.lean:32	k7	e
+  k7	exit_code_all	k7/K7/RouterAll.lean:98	k7	e
+  k7	router_refines	k7/K7/Router.lean:30	k7	e
+  k7	router_triple_x86_proved_p	k7/K7/RouterProved.lean:16	k7	e
+  k7	router_x86	k7/K7/RouterX86.lean:21	k7	e
+  k7	router_driver	k7/K7/RouterDriver.lean:115	k7	e
+  k7	router_driverS	k7/K7/DriverKS.lean:255	k7	e
+  k7	router_iter	k7/K7/RouterDriver.lean:103	k7	e
+  k7	router_entry	k7/K7/RouterEntry.lean:147	k7	e
+  k7	router_R4_x86	k7/K7/RouterR4.lean:155	k7	e
+  deflate	correct_bytes	deflate/VIRDeflate/Bytes.lean:35	deflate k5 k7	e
+  deflate	safety_bytes	deflate/VIRDeflate/Bytes.lean:26	deflate k5 k7	e
+  compiler	compile_converse	compiler/VIRC/Compose.lean:106	compiler bridge s3 k5 k7	e
+  s3	compile_entry_run	s3/S3/Entry.lean:199	s3 k7	e
+  s3	driver_x86	s3/S3/Driver3.lean:318	s3 k7	e
+  k7	deflate_x86_N	k7/K7/DeflateX86N.lean:17	k7	e
+  s3	driver_x86_R	s3/S3/SrcR.lean:143	s3 k7	e
+  s3	opSim_ashr	s3/S3/SimChk.lean:233	s3 k7	e
+  s3	opSim_bin	s3/S3/SimMop.lean:114	s3 k7	e
+  s3	opSim_ofInt	s3/S3/SimMop.lean:258	s3 k7	e
+  s3	rep_sdiv	s3/S3/ModRep.lean:469	s3 k7	e
+  s3	rep_srem	s3/S3/ModRep.lean:474	s3 k7	e
+  s3	opSim_sext	s3/S3/SimMop.lean:346	s3 k7	e
+  s3	opSim_shl	s3/S3/SimChk.lean:215	s3 k7	e
+  s3	opSim_trunc	s3/S3/SimMop.lean:252	s3 k7	e
+  s3	opSim_un	s3/S3/SimMop.lean:157	s3 k7	e
+  s3	cmp_val	s3/S3/SimMop.lean:402	s3 k7	e
+  s3	opSim_divs	s3/S3/SimChk.lean:1203	s3 k7	e
+  s3	sx_eq_iff	s3/S3/ModRep.lean:424	s3 k7	e
+  s3	sx_fit	s3/S3/ModRep.lean:329	s3 k7	e
+  s3	opSim_toIntS	s3/S3/SimMop.lean:352	s3 k7	e
+  s3	opSim_addNsw	s3/S3/SimChk.lean:1031	s3 k7	e
+  s3	opSim_mulNsw	s3/S3/SimChk.lean:1041	s3 k7	e
+  s3	opSim_subNsw	s3/S3/SimChk.lean:1036	s3 k7	e
+  s3	s3_refines_from_s2	s3/S3/Sem3.lean:249	s3 k7	e
+  s3	s3_refines_lower3_staticS	s3/S3/Contain.lean:46	s3 k7	e
+  k7	deflate_driver	k7/K7/DeflateDriver.lean:34	k7	e
+  k5	deflate_noovf_loaded	k5/K5/DeflateLoaded.lean:147	k5 k7	e
+  k7	router_triple_x86_p	k7/K7/RouterTriple86.lean:17	k7	e
+  k7	router_served_x86	k7/K7/RouterDriver.lean:153	k7	e
+  k7	deflate_x86	k7/K7/DeflateX86.lean:29	k7	e
+  s3	opSim_of_s3ok	s3/S3/SimChk.lean:1335	s3 k7	e
+  s3	opSim_sdiv	s3/S3/SimChk.lean:1318	s3 k7	e
+  s3	opSim_srem	s3/S3/SimChk.lean:1325	s3 k7	e
+  s3	opSim_cmp	s3/S3/SimMop.lean:420	s3 k7	e
+  s3	s3_refines_from_s2S	s3/S3/Contain.lean:63	s3 k7	e
+  k7	deflate_x86S	k7/K7/DriverKS.lean:327	k7	e
+  k7	deflate_x86_NS	k7/K7/DriverKS.lean:361	k7	e
+  k7	router_triple_x86	k7/K7/RouterTriple86.lean:50	k7	e
+UNRESOLVED 2
+  drv_iter_NS: 2 theorem/lemma declarations (applies s3.head_call)
+  drv_iter_RS: 2 theorem/lemma declarations (applies s3.head_call)
+FINAL UNGROUNDED s3.zx_add by []
+FINAL UNGROUNDED s3.zx_sub by []
+FINAL UNGROUNDED s3.zx_neg by []
+FINAL UNGROUNDED s3.zx_not by []
+FINAL UNGROUNDED k7.ppre_pure by ['pletRet_rule']
+FINAL UNGROUNDED k7.pletOp_rule by ['pletRet_rule']
+FINAL UNGROUNDED k7.pletRet_rule by ['pletRet_rule']
+FINAL UNGROUNDED k7.five_exits by []
+FINAL UNGROUNDED compiler.s1_converse by []
+FINAL UNGROUNDED compiler.s1_converse_from by ['compile_converse']
+FINAL UNGROUNDED compiler.s2_refines_noovf by []
+FINAL UNGROUNDED compiler.s2_converse by ['compile_converse']
+FINAL UNGROUNDED s3.drv_iter by ['driver_x86']
+FINAL UNGROUNDED k7.drv_iter_D by ['router_driver']
+FINAL UNGROUNDED s3.drv_iter_N by ['deflate_x86_N']
+FINAL UNGROUNDED s3.drv_iter_R by ['driver_x86_R']
+FINAL UNGROUNDED s3.zx_and by []
+FINAL UNGROUNDED s3.zx_mul by []
+FINAL UNGROUNDED s3.zx_or by []
+FINAL UNGROUNDED s3.zx_rep by []
+FINAL UNGROUNDED s3.zx_xor by []
+FINAL UNGROUNDED k5.deflate_refines_noovf by []
+FINAL UNGROUNDED k7.exit_code by ['five_exits']
+FINAL UNGROUNDED k7.router_refines by []
+FINAL UNGROUNDED k7.router_driver by ['router_served_x86']
+FINAL UNGROUNDED compiler.compile_converse by []
+FINAL UNGROUNDED s3.driver_x86 by []
+FINAL UNGROUNDED k7.deflate_x86_N by []
+FINAL UNGROUNDED s3.driver_x86_R by ['deflate_x86']
+FINAL UNGROUNDED k7.deflate_driver by []
+FINAL UNGROUNDED k7.router_served_x86 by []
+FINAL UNGROUNDED k7.deflate_x86 by []
