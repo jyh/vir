@@ -6,8 +6,11 @@ import shutil
 import subprocess
 import sys
 
-BF = sys.argv[1]
-SCR = sys.argv[2]
+# Both paths are made absolute, and a MISSED mutant exits 1 (2026-12-08, row 944, evidence's O111 rank 5 NOTE 4): given a
+# relative BROWNFIELD_DIR every mirror symlink dangled, and the run printed 5/5 MISSED with rc 0.
+BF = os.path.abspath(sys.argv[1])
+SCR = os.path.abspath(sys.argv[2])
+missed = 0
 SRC = open(os.path.join(BF, 'tools', 'cares_whole_x86_census.py')).read()
 MUTANTS = [
     ('M1 no NEW verdict', "        if s and not carriers:\n            v = 'NEW'", "        if False:\n            v = 'NEW'", 'X1'),
@@ -36,9 +39,12 @@ for label, old, new, arm in MUTANTS:
                        capture_output=True, text=True)
     fails = [l for l in p.stdout.splitlines() if l.startswith('SELFTEST FAIL X')]
     arms = sorted({l.split()[2].rstrip(':') for l in fails})
+    missed += arms != arm.split('+')
     print('%s: rc=%d, FAIL arms %s, predicted %s -> %s' % (label, p.returncode, arms, arm,
                                                            'RED AS PREDICTED' if arms == arm.split('+') else 'MISSED'))
     for l in fails:
         print('   ', l[:160])
     if p.stderr.strip():
         print('    stderr:', p.stderr.strip()[-300:])
+print('mutants: %d of %d MISSED' % (missed, len(MUTANTS)))
+sys.exit(1 if missed else 0)

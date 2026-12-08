@@ -7,7 +7,14 @@ import subprocess
 import sys
 
 BF = sys.argv[1]
-files = subprocess.run(['git', '-C', BF, 'ls-files', '*.md'], capture_output=True, text=True).stdout.split()
+# The population's own failure is refused (2026-12-08, row 944, evidence's O111 rank 5 NOTE 5): outside a git checkout
+# `git ls-files` failed unchecked and the run printed "files scanned: 0 … hits: 0" with rc 0; the in-memory control saw nothing.
+ls = subprocess.run(['git', '-C', BF, 'ls-files', '*.md'], capture_output=True, text=True)
+files = ls.stdout.split()
+if ls.returncode != 0 or not files:
+    print('x86_mem_prose_census: REFUSED: git ls-files rc %d, %d files (BROWNFIELD_DIR must be a git checkout)'
+          % (ls.returncode, len(files)))
+    sys.exit(2)
 MEM = re.compile(r'(output buffer|the buffer|its output|\bdst\b|q0 holding|holds the|\bwrites\b|\bcopies\b|the heap|\*bufp|\*buflenp|out-cell|output memory|its memory)', re.I)
 X86 = re.compile(r'x86', re.I)
 

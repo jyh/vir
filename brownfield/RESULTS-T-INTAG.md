@@ -28,3 +28,12 @@ array holds Int TAGS, not addresses (at x86 too), so the program T reads is not 
 - A31 drives K = 2 only, the fixtures' and the price's K. A tagged pointer is READ ONLY (a store through it is refused), cannot
   be copied to another slot, returned, or GEP'd twice: sudo's function needs none of these.
 - `(s1, −1)` is both the dispatch's fault and a real underflow of s1 (A31's `index −1` row): the two faults print alike.
+
+## Addendum 1 (2026-12-08, the 262nd vir head, row 944): IT3's command, re-run at d6575d1d
+A non-author read (evidence's O111 rank 5, at 1bdd0360) found IT3's command exiting rc 1: `tools/t_intag_mutants.py` printed M0
+to M2 and then refused its own M3 (*"M3: the old text occurs 2 times"*), so M4 never ran. The cause is row 836 (98272681,
+`--ptr-eq`), which added a second copy of M3's anchor text to T. The in-tag site is the copy in `return go(…)` (tools/llvm2s1.py
+L998 at d6575d1d), and `--ptr-eq`'s is in `rest = go(…)` (L1031). The harness's M3 anchor is now the in-tag line's own text,
+which occurs once. **Red first:** at d6575d1d the harness as committed exits rc 1 at M3. With the anchor fixed it exits rc 0:
+M0 0 failing, and M1 16 · M2 36 · M3 40 · M4 20, each red at **A31 only**, which are the numbers above. IT3 still HOLDS. The
+verdicts above are not edited.
