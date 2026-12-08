@@ -1,0 +1,19 @@
+P1 bf-86 cited nowhere                   flips CS1,LT9                want CS1,LT9                AS NAMED
+P2 bf-304 at stage 4 by a body line      flips CS2,LT9                want CS2,LT9                AS NAMED
+P3 a population of 2                     flips CS3,LT9                want CS3,LT9                AS NAMED
+P4 bf-5 cited by Next labels only        flips CS4,LT9                want CS4,LT9                AS NAMED
+P5 no number cited by two chains         flips CS5,LT9                want CS5,LT9                AS NAMED
+P6 no chain cites another span           flips CS6,LT9                want CS6,LT9                AS NAMED
+P7 the census exits 1                    flips CS7,LT9                want CS7,LT9                AS NAMED
+P8 no number before a span start         flips D1,LT9                 want D1,LT9                 AS NAMED
+P9 adler's header unmoved                flips LT1                    want LT1                    AS NAMED
+P10 an UNDECLARED number                 flips LT1,LT2                want LT1,LT2                AS NAMED
+P11 a LIMIT miscounted at 26             flips LT3                    want LT3                    AS NAMED
+P12 the tier-2 total unmoved             flips LT4                    want LT4                    AS NAMED
+P13 a refusal that exits 0               flips LT5                    want LT5                    AS NAMED
+P14 the selftest fails an arm            flips LT6'                   want LT6'                   AS NAMED
+P15 N1 not as named                      flips LT7,LT7'               want LT7,LT7'               AS NAMED
+P16 run_924 exits 1                      flips LT8'                   want LT8'                   AS NAMED
+P17 the first regen clean                flips LT8                    want LT8                    AS NAMED
+P18 the census rerun gains a line        flips LT9                    want LT9                    AS NAMED
+plants_928: 18 of 18 plants flip exactly their named verdicts

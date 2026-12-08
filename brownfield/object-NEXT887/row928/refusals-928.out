@@ -1,0 +1,4 @@
+REFUSED: --late given twice
+[--late --late] rc=5
+REFUSED: unknown argument '26' (usage: --selftest | --help | [--chains K] [--tiers T] [--late])
+[--late 26] rc=5

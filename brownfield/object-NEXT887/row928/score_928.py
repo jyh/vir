@@ -30,8 +30,8 @@ TAKEN = ['  TAKEN musl v1.1.2: 1063..1066 (M C B R G)', '  TAKEN adler plain S2B
 LIMITS = ['  LIMIT musl v1.1.2: 356..357', '  LIMIT musl M2, the agent fix: 356', '  LIMIT sudo p1 through the B chain: 350',
           '  LIMIT c-ares item 5 at x86: 383..385, 389', '  LIMIT the block stepper: 5, 7, 26']
 RECORDED = {'CS1': 'HOLDS', 'CS2': 'FALSE', 'CS3': 'HOLDS', 'CS4': 'FALSE', 'CS5': 'FALSE', 'CS6': 'HOLDS', 'CS7': 'HOLDS',
-            'D1': 'FALSE', 'LT1': 'HOLDS', 'LT2': 'HOLDS', 'LT3': 'HOLDS', 'LT4': 'HOLDS', 'LT5': 'HOLDS', 'LT6': 'HOLDS',
-            'LT7': 'HOLDS', 'LT8': 'HOLDS', 'LT9': 'HOLDS'}
+            'D1': 'FALSE', 'LT1': 'HOLDS', 'LT2': 'HOLDS', 'LT3': 'HOLDS', 'LT4': 'HOLDS', 'LT5': 'HOLDS', 'LT6': 'FALSE',
+            "LT6'": 'HOLDS', 'LT7': 'HOLDS', "LT7'": 'HOLDS', 'LT8': 'FALSE', "LT8'": 'HOLDS', 'LT9': 'HOLDS'}
 
 
 def rd(p):
@@ -85,7 +85,7 @@ def late_ok(base, new, limits, total, tiers=False):
     return len(tail) == 3 + len(block(limits, total)) and tail[0].startswith('LATE (row 928):') and tail[3:] == block(limits, total)
 
 
-def verdicts(out, regen):
+def verdicts(out, regen, first):
     v = {}
     cen = rd(os.path.join(out, 'census-928.out'))
     hits = [HIT.match(l).groups() for l in cen.splitlines() if HIT.match(l)]
@@ -125,29 +125,40 @@ def verdicts(out, regen):
     v['LT5'] = ref == ['REFUSED: --late given twice', '[--late --late] rc=5',
                        "REFUSED: unknown argument '26' (usage: --selftest | --help | [--chains K] [--tiers T] [--late])",
                        '[--late 26] rc=5'] and any(l.startswith('LATE plant') and l.endswith('REFUSED as named') for l in mut)
-    v['LT6'] = rd(os.path.join(out, 'chain-logs-selftest.out')) == 'SELFTEST PASS: 5 of 5 arms\n'
+    st_ok = rd(os.path.join(out, 'chain-logs-selftest.out')) == 'SELFTEST PASS: 5 of 5 arms\n'
+    src = rd(os.path.join(BF, 'tools', 'chain_logs.py'))
+    test = src[src.find('\ndef selftest():'):]
+    v['LT6'] = st_ok and 'late_population(CHAINS, read_file)' in test        # as pinned: the clause on the declared chains
+    v["LT6'"] = st_ok and 'late_population(fx, rdx)' in test                  # Add. 2: the clause on the fixture
     an = [l for l in mut if l.startswith('anchor ')]
     tot = re.search(r'^row928_mutants: (\d+) of (\d+) hold', '\n'.join(mut), re.M)
     v['LT7'] = sum('RED as named' in l for l in mut if l.startswith('chain_logs.py  N')) == 2 and len(an) == ANCHORS and \
         all(l.endswith('occurs 1') for l in an) and bool(tot) and tot.group(1) == tot.group(2)
-    rg = rd(regen).splitlines()
+    v["LT7'"] = v['LT7']                                                       # the same mutants, run on the remedied tool
+    v['LT8'] = regen_ok(first)
+    v["LT8'"] = regen_ok(regen)
+    v['LT9'] = cen != '' and cen == rd(os.path.join(HERE, 'census-928.out'))
+    return {k: 'HOLDS' if ok else 'FALSE' for k, ok in v.items()}
+
+
+def regen_ok(path):
+    """LT8: ten runs, each rc 0 with no extra file, only row927's help.out and refusals.out differ, the latter in one line"""
+    rg = rd(path).splitlines()
     runs_ = [l for l in rg if re.match(r'^run_\d+ \(against ', l)]
     diffs = [l.split()[1] for l in rg if l.startswith('  DIFFERS ')]
     body = [l[4:] for l in rg if l.startswith('    ')]
     tier = "unknown argument '--tier' (usage: --selftest | --help | [--chains K] [--tiers T]"
-    v['LT8'] = len(runs_) == 10 and all(' rc=0 ' in l and l.endswith(' extra=0') for l in runs_) and \
+    return len(runs_) == 10 and all(' rc=0 ' in l and l.endswith(' extra=0') for l in runs_) and \
         sorted(diffs) == ['row927/help.out', 'row927/refusals.out'] and rg[-1:] == ['regen_928: rc 0'] and \
         ('< REFUSED: ' + tier + ')') in body and ('> REFUSED: ' + tier + ' [--late])') in body and \
         sum(l.startswith(('< REFUSED', '> REFUSED')) for l in body) == 2
-    v['LT9'] = cen != '' and cen == rd(os.path.join(HERE, 'census-928.out'))
-    return {k: 'HOLDS' if ok else 'FALSE' for k, ok in v.items()}
 
 
 def main():
     if len(sys.argv) != 2:
         print('usage: score_928.py OUT')
         return 2
-    got = verdicts(sys.argv[1], os.path.join(HERE, 'regen-928.out'))
+    got = verdicts(sys.argv[1], os.path.join(HERE, 'regen-928.out'), os.path.join(HERE, 'red', 'regen-928-first.out'))
     for k in RECORDED:
         print('%-4s %-5s %s' % (k, got[k], '' if got[k] == RECORDED[k] else '(RECORDED %s)' % RECORDED[k]))
     print('score_928: %d of %d HOLD; %s' % (sum(x == 'HOLDS' for x in got.values()), len(got),

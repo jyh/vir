@@ -47,8 +47,8 @@ than 60 reads its two ends and is reported, not refused; L3 a cited number with 
 cites; L4 a log cited at two stages is counted once, at the earlier, and (row 927) S4's three-stage plant (forms_925) reads
 3·2·0 at the default, 2·3·0 under add, 3·1·1 under next, 2·2·1 under next,add, and on every declared chain each tier set leaves
 the attributed, UNCITED and ABSENT logs as the default reads them, and (row 928) a late log is walked after the span: 2·1 with it,
-2·0 without; L5 (row 918) a log uncited in one chain and cited by a second reads OWNED BY the second, and (row 928) LATE equals
-the past-end population of the declared chains and passes its check. (Rows 927-928's clauses sit inside L2, L4 and L5: five
+2·0 without; L5 (row 918) a log uncited in one chain and cited by a second reads OWNED BY the second, and (row 928) a fixture's
+late population reads past and before apart and its check refuses a number in another span. (Rows 927-928's clauses sit inside L2, L4 and L5: five
 stored scores read `5 of 5 arms` by text.)
 """
 import os
@@ -670,11 +670,16 @@ def selftest():
     _, u5, _ = attribute((667, 669), [('a', ['x'])], rd)
     if u5 != [668] or own.get(668) != [('Q', 'b')] or own.get(667) != [('P', 'a')]:
         fails.append('L5: uncited %s, owners of 667/668 %s / %s, not [668], P a / Q b' % (u5, own.get(667), own.get(668)))
-    # (row 928) LATE is the past-end population of the declared chains, and its check passes
-    pop = {t: p for t, (p, _) in late_population(CHAINS, read_file).items() if p}
-    chk = outcome(lambda: late_check(CHAINS, read_file, LATE))
-    if pop != LATE or chk[0] != 'read':
-        fails.append('L5: LATE %s; the past-end population %s; its check %s' % (sorted(LATE.items()), sorted(pop.items()), chk))
+    # (row 928, Add. 2) the late population and its check, on a FIXTURE: P cites a past-end 944 and an earlier 930 (no span),
+    # and 950 in Q's span. Every number is >= 100 with a log and no range is wide, so row 924's M1 and M2 leave it alone (read
+    # on the declared chains, M1 also redded L5 and M2 crashed the selftest: object-NEXT887/row928/red/). The declared chains
+    # are checked at every --late run instead (late_check refuses; the LATE block prints UNDECLARED).
+    fx = [('P', (941, 942), [('a', ['x'])]), ('Q', (950, 951), [('b', ['y'])])]
+    rdx = {'x': 'bf-941 bf-942 bf-944 bf-930 bf-950', 'y': 'bf-950 bf-951'}.get
+    pop = late_population(fx, rdx)
+    chk = (outcome(lambda: late_check(fx, rdx, {'P': [944]}))[0], outcome(lambda: late_check(fx, rdx, {'P': [950]}))[0])
+    if pop != {'P': ([944], [930]), 'Q': ([], [])} or chk != ('read', 'refused'):
+        fails.append('L5: the late fixture read %s and checks %s, not P past [944] before [930] and read/refused' % (pop, chk))
     for f in fails:
         print('SELFTEST FAIL', f)
     print('SELFTEST %s: %d of 5 arms' % ('PASS' if not fails else 'FAIL', 5 - len({f.split(':')[0] for f in fails})))
