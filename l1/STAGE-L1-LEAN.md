@@ -40,7 +40,9 @@ was not chosen to move the count (E1's de Bruijn + extrinsic typing both hold), 
 not routed around. The author's hand count on this page first read 4. The harness's 3 is the figure. · W6 `L1.fix` **1**
 (`den`), `L1.leastness` **2** (`den_typed`, `K2_diverges`) · W6b `L1.continuity` **1** (`Φ_cont`) · W7: all required
 theorems close with no fuel and no primitive step rule · audit 35 rows, extra axioms 0, control 1 · mutants 2, red 2 · C6 18
-logged runs.
+logged runs. *(2026-12-08, O88: `l1/out/counts-l1.tsv` reads `L1.leastness` 3, `L1.audit` 40 and `L1.C6` 20 since c03cf34,
+the adequacy commit, which regenerated it; the three figures here are the close's. RESULTS-6 carries the same note. No verdict
+moves: leastness 3 still satisfies W6.)*
 
 **Step 6b, ADEQUACY — built after the close (`Adequacy.lean`, build-013 EXIT=0, audit-002: 40 rows, all within the
 standard three).** `adequacy`: v ∈ ⟦e⟧ ⇒ e ⟶* ret a with ⟨a⟩ = v, by the same approximation induction, needing NO typing.
@@ -61,7 +63,8 @@ Lean (ii) design to the MetaPRL arm before its own (ii), and the MetaPRL arm say
 | (ii) `ba9c696` (MetaPRL arm INFORMED) | the type former `τ₁ × τ₂`, with pair, π₁ and π₂ as ATOMS | **3**: syntax · step · typing (`counts-w3-ii.tsv`; blocks Ty, Atom, Atom.eval, HasTypeA) | 1 added (`canon_prod`), 10 other edits (subst, wf, IsValue, show, the lemma cases) | (ii) Lean ≥ 3: **HOLDS, at the threshold** |
 Builds: w3-001 EXIT=1 and w3-002 EXIT=1 (a name clash, `Prim.max` against `max`; then `_root_.max` did not resolve), w3-003 EXIT=0
 for (i); w3-004 EXIT=0 for (ii), every module rebuilt from source. Audit audit-003: 40 rows, every one within {propext,
-Classical.choice, Quot.sound}, byte-identical to audit-002; control audit-control-002 fires sorryAx.
+Classical.choice, Quot.sound}, byte-identical to audit-002 *(2026-12-08, O88: row-identical: the 40 axiom rows are
+equal, and the two log files differ in their queue-ticket header line; the same holds of audit-004 against audit-003)*; control audit-control-002 fires sorryAx.
 **Limits.** (ii)'s denotation category reads 0 BECAUSE the projections are atoms, which amend-15 makes the arm's call. As
 expressions (a `let x ← π₁ a` form) they would need a step rule and a Φ clause, and the count would be 4. So the figure is a property
 of the design as declared, not of Lean alone. The proof cost beside the count is 56 inserted and 2 deleted lines (`git diff --stat 21c2b97 ba9c696`) across Syntax · Semantics ·

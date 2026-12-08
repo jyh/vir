@@ -870,3 +870,60 @@ Written after S2's word lowering of `Op.m` (`WCode.mop`, STAGE-S2) and BEFORE an
   - **Expected (INFORMED, the spike):** `sxW_eq` at 32 reads SAT.
 - **What would show this wrong:** an instrument run before this addendum's commit; an `ml-` log added by this head; a verdict read
   off a selftest that did not go red on its plants.
+
+### 17a's forms, by witness (2026-12-08, O88; appended after a non-author read of STAGE-S3; nothing above is edited)
+- **17a's "39" (:328) is reproducible from no public file.** It is the measurement's headline (bus @117,160,514), and the
+  witness list it rests on was posted there only. Counted from this file, Addendum 17's forms (:300-308) are **35** at the grain
+  of one opcode and condition each: its `setcc r8` as the five conditions the `cmp` sequences use (:282-283: e, b, be, l, le),
+  and its `jcc rel32` as five, because `z` and `nz` encode as `e` and `ne`. They are 33 with `setcc` as one form and `jcc` as
+  seven, and 37 with `setcc` as five and `jcc` as seven. None of these is 39.
+- **Their witnesses are 41**, the measurement's ids expanded by form: `mov r,imm` has two (`movabs_q`, b8+r io, and `mov_ri`,
+  c7 /0), `cmp r,imm` three (imm8, imm32 and the accumulator form), and each shift by an immediate two (by 5, c1, and by 1,
+  d1). Every id below occurs exactly once in x86lean `Tests/Vectors.lean` at 6f85116b138d, read by `git show`. A row is checked
+  by `git show 6f85116:Tests/Vectors.lean | grep -n 'id := "<id>"'`, which prints the record (its bytes on that line or the next).
+- No form lacks a witness, so 17a's "No form is OUT" stands, and so does its register limit (each witness's registers are in its
+  asm column). The DIFFERENTIAL half, that each vector ran and agreed, is x86lean's instrument and was not re-run.
+
+| form | witness id | occurrences at 6f85116 | bytes | asm |
+|---|---|---|---|---|
+| mov r,m | `mov_rm` | 1 | `488b03` | `movq (%rbx), %rax` |
+| mov m,r | `mov_mr` | 1 | `488903` | `movq %rax, (%rbx)` |
+| mov r,r | `mov_q` | 1 | `4889c8` | `movq %rcx, %rax` |
+| mov r,imm | `movabs_q` | 1 | `48b88877665544332211` | `movabsq $0x1122334455667788, %rax` |
+| mov r,imm | `mov_ri` | 1 | `48c7c078563412` | `movq $0x12345678, %rax` |
+| add r,r | `add_q` | 1 | `4801c8` | `addq %rcx, %rax` |
+| sub r,r | `sub_q` | 1 | `4829c8` | `subq %rcx, %rax` |
+| and r,r | `and_rr_q` | 1 | `4821c8` | `andq %rcx, %rax` |
+| or r,r | `or_rr_q` | 1 | `4809c8` | `orq %rcx, %rax` |
+| xor r,r | `xor_rr_q` | 1 | `4831c8` | `xorq %rcx, %rax` |
+| cmp r,r | `cmp_rr_q` | 1 | `4839c8` | `cmpq %rcx, %rax` |
+| cmp r,imm | `cmp_ri_q8n` | 1 | `4883f9ff` | `cmpq $-1, %rcx` |
+| cmp r,imm | `cmp_ri_q` | 1 | `4881f978563412` | `cmpq $0x12345678, %rcx` |
+| cmp r,imm | `cmp_acc_q` | 1 | `483d78563412` | `cmpq $0x12345678, %rax` |
+| test r,r | `test_rr_q` | 1 | `4885c8` | `testq %rcx, %rax` |
+| imul r,r | `imul2_q` | 1 | `480fafc1` | `imulq %rcx, %rax` |
+| neg r | `neg_q` | 1 | `48f7d8` | `negq %rax` |
+| not r | `not_q` | 1 | `48f7d0` | `notq %rax` |
+| shl r,imm | `shl_ri5_q` | 1 | `48c1e005` | `shlq $5, %rax` |
+| shl r,imm | `shl_r_one_q` | 1 | `48d1e0` | `shlq %rax` |
+| shr r,imm | `shr_ri5_q` | 1 | `48c1e805` | `shrq $5, %rax` |
+| shr r,imm | `shr_r_one_q` | 1 | `48d1e8` | `shrq %rax` |
+| sar r,imm | `sar_ri5_q` | 1 | `48c1f805` | `sarq $5, %rax` |
+| sar r,imm | `sar_r_one_q` | 1 | `48d1f8` | `sarq %rax` |
+| shl r,cl | `shl_r_cl_q` | 1 | `48d3e0` | `shlq %cl, %rax` |
+| shr r,cl | `shr_r_cl_q` | 1 | `48d3e8` | `shrq %cl, %rax` |
+| sar r,cl | `sar_r_cl_q` | 1 | `48d3f8` | `sarq %cl, %rax` |
+| sete r8 | `sete_r` | 1 | `0f94c0` | `sete %al` |
+| setb r8 | `setb_r` | 1 | `0f92c0` | `setb %al` |
+| setbe r8 | `setbe_r` | 1 | `0f96c0` | `setbe %al` |
+| setl r8 | `setl_r` | 1 | `0f9cc0` | `setl %al` |
+| setle r8 | `setle_r` | 1 | `0f9ec0` | `setle %al` |
+| jo rel32 | `jo_rel32` | 1 | `0f80c2000000` | `jo .+200` |
+| jb rel32 | `jb_rel32` | 1 | `0f82c2000000` | `jb .+200` |
+| jae rel32 | `jae_rel32` | 1 | `0f83c2000000` | `jae .+200` |
+| je rel32 | `je_rel32` | 1 | `0f84c2000000` | `je .+200` |
+| jne rel32 | `jne_rel32` | 1 | `0f85c2000000` | `jne .+200` |
+| mul r | `mul_q` | 1 | `48f7e1` | `mulq %rcx` |
+| div r | `div_q` | 1 | `48f7f1` | `divq %rcx` |
+| idiv r | `idiv_q` | 1 | `48f7f9` | `idivq %rcx` |
+| cqo | `cqto` | 1 | `4899` | `cqto` |

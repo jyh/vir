@@ -110,7 +110,8 @@ The layer extends L2 and the compiler in place. OBJECT-MODINT (ad38799), ERRATA-
 - No verdict on any earlier RESULTS row. Every pre-layer count stays readable at its own sha.
 - MI4 reads statement TEXT. A definition's edit (`TripleIF`) is read by hand, beside the census, and is not counted by it.
 - MI6 reads the forms Lower3 writes. It does not re-run x86lean's differential test. 17a's answer, that all 39 forms are
-  TESTED, and its register limit stand as they were.
+  TESTED, and its register limit stand as they were. *(2026-12-08, O88: the forms are 35, with 41 witness ids, not 39;
+  compiler/DECLARATIONS-S3.md lists them at its end, "17a's forms, by witness". No form is OUT, as 17a says.)*
 - MI7's facts are instances at fixed widths. The layer's lemmas are generic in n, which is outside `bv_decide`'s reach as
   stated. `mul` was not tried.
 - No timing figure: build counts are not durations.
