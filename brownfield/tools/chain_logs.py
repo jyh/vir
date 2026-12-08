@@ -59,6 +59,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 LOGS = os.path.join(ROOT, 'logs')
 
+# Before committing an edit to any file named in CHAINS below, run tools/chain_guard.py (row 940): a dated insertion
+# on a line of its own moves stored runs that keep line numbers, and regen exits 0 on that.
 CHAINS = [
     ('musl v1.1.2 (dn_v2_j; rows 838-858)', (941, 994), [
         ('0A', ['RESULTS-DN-0A.md']),
