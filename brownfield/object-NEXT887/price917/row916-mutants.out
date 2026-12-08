@@ -1,0 +1,11 @@
+back_edges.py          M1 back edge read as k >= s                rc=1 red=['E1'] want=['E1'] RED as named
+back_edges.py          M2 an ite's then-arm not walked            rc=1 red=['E2'] want=['E2'] RED as named
+back_edges.py          M3 a variable tag not refused              rc=1 red=['E3'] want=['E3'] RED as named
+chain_logs.py          M4 the `..` range form dropped             rc=1 red=['L2'] want=['L2'] RED as named
+chain_logs.py          M5 the LATEST citing stage owns a log      rc=1 red=['L1', 'L4'] want=['L1', 'L4'] RED as named
+chain_logs.py          M6 a number with no log counted            rc=1 red=['L3'] want=['L3'] RED as named
+cjson_x86_census.py    M7 the population reads PRICED too         rc=1 red=['C5'] want=['C5'] RED as named
+cjson_x86_census.py    M8 the population is dn_x86_census's alone rc=1 red=['C4'] want=['C4'] RED as named
+cjson_x86_census.py    M9 a cap read without its letE binding     rc=1 red=['C6'] want=['C6'] RED as named
+cjson_x86_census.py    M10 a probe load read as data              rc=1 red=['C6'] want=['C6'] RED as named
+row916_mutants: 10 of 10 red exactly their named arms

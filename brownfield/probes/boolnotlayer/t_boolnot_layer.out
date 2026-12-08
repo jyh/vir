@@ -1,0 +1,13 @@
+population: 125 .ll files (find, outside .lake) x 64 modes = 8000 runs per config
+CONFIG off      same 8000 · REWRITE-EXACT 0 · OTHER 0 · differing: layer 0, non-layer 0 · files differing 0
+CONFIG voidret  same 8000 · REWRITE-EXACT 0 · OTHER 0 · differing: layer 0, non-layer 0 · files differing 0
+CONFIG boolnot  same 7936 · REWRITE-EXACT 64 · OTHER 0 · differing: layer 64, non-layer 0 · files differing 2
+    object-NEXT887/obj/cjson_minify_v1710__S1.O0.ll         REWRITE-EXACT  32  OTHER   0  (layer 32, non-layer 0)
+    probes/int/bool_logic.O0.ll                             REWRITE-EXACT  32  OTHER   0  (layer 32, non-layer 0)
+CONFIG both     same 7872 · REWRITE-EXACT 128 · OTHER 0 · differing: layer 128, non-layer 0 · files differing 4
+    object-NEXT887/obj/cjson_minify_v1710.O0.ll             REWRITE-EXACT  32  OTHER   0  (layer 32, non-layer 0)
+    object-NEXT887/obj/cjson_minify_v1710__S1.O0.ll         REWRITE-EXACT  32  OTHER   0  (layer 32, non-layer 0)
+    probes/int/bool_logic.O0.ll                             REWRITE-EXACT  32  OTHER   0  (layer 32, non-layer 0)
+    probes/voidnot/vn.O0.ll                                 REWRITE-EXACT  32  OTHER   0  (layer 32, non-layer 0)
+t_boolnot_layer: PASS (every move is the one rewrite, in layer mode, under --bool-not)
+t_boolnot_layer rc=0

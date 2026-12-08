@@ -20,7 +20,7 @@ a `ret ptr` or a null compare: RESULTS-T-MOVEFORM). The defaults stay OFF so eve
 byte for byte.
 Two MECHANICAL opt-ins (row 910, PREDICTIONS-T-VOIDNOT): `--void-ret` reads `ret void` as `ret i32 0` (DECLARED DEVIATION: the
 term returns 0, which the C caller never sees); `--bool-not` reads `%x = xor i1 A, true` (a C `!` whose value is used) as L1's
-`not A` outside layer mode (layer mode already reads it, row 511).
+`not A`; in layer mode too since row 917 (PREDICTIONS-T-BOOLNOT-LAYER), before row 511's bool_xor, which reads it without the flag.
 """
 import re
 import sys
@@ -302,7 +302,8 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
     # (every other output unchanged). voidret: `ret void` is read as `ret i32 0`, the S1 stand-in's reading taken by T instead of by
     # a source edit; DECLARED DEVIATION, named wherever a result is cited: the term returns 0, a value the C caller never sees.
     # boolnot: outside layer mode, `%x = xor i1 A, true` (clang -O0's form of a C `!` whose value is used, e.g. an operand of `&&`)
-    # binds %x to L1's `not A`; any other `xor i1` stays refused there; layer mode reads every i1 and/or/xor already (row 511).
+    # binds %x to L1's `not A`; any other `xor i1` stays refused there. Row 917 (PREDICTIONS-T-BOOLNOT-LAYER): in layer mode too,
+    # before row 511's bool_xor (which reads every i1 and/or/xor without the flag); any other i1 xor is row 511's there.
     # info['voidret'] / info['boolnot'] count the source lines each rule reads, named only when that count is not 0.
     # liveload (row 837, PREDICTIONS-T-LIVELOAD, B4): a LOAD from a promoted slot read in a later block is bound at that block's
     # entry to the slot's state value, when no store to the slot can come between on a path that does not re-run the load;
@@ -386,7 +387,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             if voidret and s_ == 'ret void':
                 ins_[k_] = ('ret i32 0', d_)
                 n_voidret += 1
-            if boolnot and not layer and re.match(BOOLNOT_RE, s_):
+            if boolnot and re.match(BOOLNOT_RE, s_):   # row 917: in layer mode too
                 n_boolnot += 1
     # row 557 (PREDICTIONS-T-GLOBAL): a CONSTANT array global the body names as `ptr @G` is a trailing READ-ONLY pointer parameter
     # %G: one more region, its cap one more argument. Its initializer is emitted (as T writes an iK cell, toInt_u K) and named in the
@@ -847,7 +848,10 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             fl = set(flags.split())
             if ty == 'i1' and op in ('and', 'or', 'xor') and not fl:   # row 511: bool logic as L1's and/or/not atoms
                 A, B = val(operand(a, env)), val(operand(b, env))
-                d = bool_xor(A, B) if op == 'xor' else ('prim', op, [A, B])
+                if boolnot and op == 'xor' and b == 'true':   # row 917: --bool-not here too, `xor i1 A, true` is L1's `not A`
+                    d = ('prim', 'not', [A])
+                else:
+                    d = bool_xor(A, B) if op == 'xor' else ('prim', op, [A, B])
                 return nxt(dict(env, **{x: d}))
             if ty not in RANGES:
                 raise Reject('%s on %s' % (op, ty))
@@ -1157,7 +1161,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
                 raise Reject('icmp %s (unsigned compares are outside the first subset)' % pred)
             return go(ins, i + 1, dict(env, **{x: ICMP[pred](val(operand(a, env)), val(operand(b, env)))}), st, lab)
         m = re.match(BOOLNOT_RE, s) if boolnot else None
-        if m:   # row 910 boolnot: a C `!` whose value is used, outside layer mode (layer mode's go_layer reads it first, row 511)
+        if m:   # row 910 boolnot: a C `!` whose value is used, outside layer mode (in layer mode go_layer reads it first: row 917)
             return go(ins, i + 1, dict(env, **{m.group(1): ('prim', 'not', [val(operand(m.group(2), env))])}), st, lab)
         m = re.match(r'%([\w.]+) = (add|sub|mul)((?: nuw| nsw)*) (\S+) (\S+), (\S+)$', s)
         if m:
@@ -1395,7 +1399,7 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         info['liveload'] = liveload_info
     if n_voidret:   # row 910: named only when the rule read a line (VN2's first run: named whenever the flag was set, so every
         info['voidret'] = n_voidret   # accepted file's info moved; prog, table and Lean text did not)
-    if n_boolnot:   # row 910: likewise; never in layer mode, where row 511 reads the form
+    if n_boolnot:   # row 910: likewise; in layer mode too since row 917
         info['boolnot'] = n_boolnot
     return prog, info, table
 
@@ -2585,7 +2589,7 @@ def selftest():
         expect(False, 'A36 raised %r' % (e,))
     # A37 (row 910, PREDICTIONS-T-VOIDNOT VN6-VN8): two opt-in rules for a C function's MECHANICAL refusals. voidret: `ret void` is
     # read as `ret i32 0` (DECLARED DEVIATION: the term returns 0, a value the C caller never sees). boolnot: outside layer mode,
-    # `%x = xor i1 A, true` (a C `!` whose value is used) is L1's `not A`; layer mode already reads it (row 511). Fixture
+    # `%x = xor i1 A, true` (a C `!` whose value is used) is L1's `not A` (in layer mode too since row 917, A38). Fixture
     # probes/voidnot/vn.c (cJSON_Minify's form: `!` an operand of `&&` in a loop test, a write pointer trailing a read pointer in
     # ONE caller region); its native rows vn.native.txt (121, ASan, run_native_vn.py).
     try:
@@ -2611,7 +2615,7 @@ def selftest():
                 except Reject as e:
                     expect(str(e) == 'outside the first subset: ret void', 'A37 %r vn boolnot alone: %s' % (kw, e))
             p37, i37, _ = translate(vn37, voidret=True, boolnot=True, **kw)
-            expect(i37.get('voidret') == 1 and i37.get('boolnot') == (None if lay else 1),
+            expect(i37.get('voidret') == 1 and i37.get('boolnot') == 1,   # row 917: 1 in layer mode too (was absent there)
                    'A37 %r vn info voidret=%r boolnot=%r' % (kw, i37.get('voidret'), i37.get('boolnot')))
             for r_ in rows37:   # VN7: the heap after the call, and the return 0, against native
                 b37 = bytes.fromhex('' if r_[1] == '-' else r_[1])

@@ -39,3 +39,10 @@ REC 10/10, WIDE 2/2, and in all 64 of the census's modes. Row 911 runs its term 
   semantics. cJSON's agreement is row 911's.
 - The census's 64 modes are t_unchanged's six flags; the rules' other interactions are read by reach_887's REC and WIDE modes.
 - Choosing cJSON as the next program is his (12-14): these rules are general C and choose nothing.
+
+## NOTE (2026-12-08, row 917)
+The layer-mode sentences above ("Layer mode reads every i1 and/or/xor already … the flag changes nothing in it"; VN7's
+`info['boolnot']` "absent in the layer modes") are true of T up to f9dc064b. Since row 917 (PREDICTIONS-T-BOOLNOT-LAYER,
+RESULTS-T-BOOLNOT-LAYER) `--bool-not` reads `xor i1 A, true` as `not A` in layer mode too and names `info['boolnot']` there;
+A37's one layer-mode expectation moved with it, and this page's census (t_voidnot_census) reds against the new T by its own
+rule on exactly the 64 layer runs row 917 moves.

@@ -1,0 +1,4 @@
+llvm2s1 selftest: 3 arms failed
+  FAIL A37 {'layer': True} vn info voidret=1 boolnot=1
+  FAIL A37 {'layer': True, 'nodefault': True, 'capvar': True} vn info voidret=1 boolnot=1
+  FAIL A37 {'layer': True, 'nodefault': True, 'capvar': True, 'movechk_join': True, 'poison_join': True, 'movechk_formed': True} vn info voidret=1 boolnot=1

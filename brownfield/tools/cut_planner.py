@@ -130,10 +130,10 @@ EXTRA = [
 # there would add a mode to every reach run. Read by weighted_planner.py --price and block_tree.py only.
 PRICED = [
     # PRICE-CJSON (pinned e8a2b4bd): cJSON_Minify v1.7.10 under the row-790 hardened recipe plus row 910's `--void-ret` (`ret void`
-    # read as `ret i32 0`, a DECLARED DEVIATION). `--bool-not` is left out: in a layer term it reads no line, and the text with
-    # it is byte-identical (PC2). Not through x86.
-    ('cjson_j', 'object-NEXT887/obj/cjson_minify_v1710.O0.ll', dict(BASE, movechk=True, poison_join=True, voidret=True),
-     'Brownfield/TL_cjson_minify_mcvj.lean')]
+    # read as `ret i32 0`, a DECLARED DEVIATION) and, since row 917 (PREDICTIONS-T-BOOLNOT-LAYER), `--bool-not`, which now reads
+    # the `/*` loop's `xor i1 %36, true` as `not A` in layer mode (at f9dc064b it read no line there: PC2). Not through x86.
+    ('cjson_j', 'object-NEXT887/obj/cjson_minify_v1710.O0.ll',
+     dict(BASE, movechk=True, poison_join=True, voidret=True, boolnot=True), 'Brownfield/TL_cjson_minify_mcvj.lean')]
 
 
 class Refuse(Exception):

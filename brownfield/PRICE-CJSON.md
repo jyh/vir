@@ -6,12 +6,14 @@ printed by a committed tool into `object-NEXT887/price916/`, and `bash object-NE
 brownfield/) regenerates all of them (`diff -r` against that directory: only the script differs). Step figures are ESTIMATES
 by the pinned rule. A price is information for the 12-14 review: **the choice of program is his.**
 DECLARED (row 910): `--void-ret` reads `ret void` as `ret i32 0`; the term returns 0 where the C returns nothing.
+**[2026-12-08, row 917] ADDENDUM 1 below supersedes the term's figures (TL size, sha, NEW) and the x86 S3 row: the term now
+carries `--bool-not`, NEW holds no term construct, and the price is 49–151.**
 
 ## 1. The subject, measured
 - **The term.** T at the x86 population's hardened recipe (`--layer --no-default --cap-var --movechk --poison-join`) plus
   `--void-ret`: ACCEPTED, **49 blocks**, layout `[into, json.addr, json, 24, 36, 37, 49]`, both pointer slots (`into`,
   `json.addr`) into json's one region. TL file Brownfield/TL_cjson_minify_mcvj.lean, 67,233 B (sha256/12 a2c8acaf6671),
-  written by T and reprinted by tools/tl_reprint.py (71/71). `--bool-not` reads no line in a layer term: the text with it is
+  written by T and reprinted by tools/tl_reprint.py (71/71). *[row 917: superseded, ADDENDUM 1]* `--bool-not` reads no line in a layer term: the text with it is
   byte-identical.
 - **Registered as `cut_planner.PRICED` `cjson_j`, a new list**, not EXTRA: EXTRA's flag sets are the REC modes of
   object-NEXT887/reach_887.py, so an EXTRA entry would have added a mode to the r887 kit's recorded runs (a population chosen by
@@ -92,7 +94,8 @@ fix question at the same review: v1.7.12's text needs a T rule for helper functi
 ## 6. Predictions scored (PREDICTIONS-PRICE-CJSON, pinned e8a2b4bd)
 - **PC1 HOLDS.** (a) tl_reprint rc 2, `UNTABLED Brownfield/TL_cjson_minify_mcvj.lean`; (b) rc 0, population 72 = 71 rows + 1
   EXEMPT, 71/71 IDENTICAL; (c) `CP1 subject control: T --lean IDENTICAL`.
-- **PC2 HOLDS.** No `boolnot` in info; `cmp` 0 with and without `--bool-not`; `voidret=1`.
+- **PC2 HOLDS.** No `boolnot` in info; `cmp` 0 with and without `--bool-not`; `voidret=1`. *[2026-12-08, row 917: true of T
+  at f9dc064b; since row 917 the flag reads the `/*` loop's xor in layer mode: ADDENDUM 1.]*
 - **PC3 FALSE as worded.** 49 blocks (in 45–65) and below the c-ares whole, but the TL file is 1.03× M2's (67,233 against 65,427
   B), not 1.2× to 3×: 49 blocks of small byte tests cost about what M2's 28 cost.
 - **PC4 HOLDS.** 4 headers: b3, b15, b23, b32.
@@ -121,3 +124,20 @@ fix question at the same review: v1.7.12's text needs a T rule for helper functi
 A price in logs, not hours. The ranges come from three chains, and one of them (the c-ares whole) sets nearly every ceiling.
 Syntax readings (the census, back edges, weights) do not see Lean's typing, statics or kernel. The two readings beyond the rule
 are analogies on one axis each.
+
+## ADDENDUM 1 (2026-12-08, row 917): the term under `--bool-not`; the x86 S3 widening WITHDRAWN; 49–151
+- **What changed.** Row 917 (PREDICTIONS-T-BOOLNOT-LAYER, RESULTS-T-BOOLNOT-LAYER, 9 of 9 HOLD) made `--bool-not` read
+  `xor i1 A, true` as `not A` in layer mode too. PRICED `cjson_j` now carries `boolnot`; the term is §1's with its one
+  bool_xor(A, true) read as `not A`: TL 67,076 B, sha256/12 26a975fdaac7 (derived before the rule existed, then `cmp` 0).
+  The new outputs are object-NEXT887/price917/ (run_916.sh, rc 0); §1's figures are price916/'s, the term at f9dc064b. From
+  this commit on, `run_916.sh OUT` regenerates price917/ (`diff -r` with it: run_916.sh only), not price916/.
+- **Measured (price917/).** Blocks 49, loops, WALKED 3,909,020 and the 5 FLAGGED blocks are unchanged (b26, the xor's block,
+  is priced as a jump). Against the 17 x86 terms: **NEW 2, `info:voidret` and `info:boolnot`, both T's readings; no term
+  construct is new** (`opd:prim:or/2` is gone; `.not` is carried by 16 of 17). MORE 2 unchanged.
+- **Agreement unchanged.** cJSON's term under `--void-ret --bool-not` agrees with native ASan on 199,998 of 199,998 runs
+  (18 modes), byte-identical to diff911/v1710.out; the 10 layer modes now run the new term.
+- **The price.** The x86 S3 +2 rested on the NEW `or` alone (§3), and that construct is gone, so the rule's range stands:
+  **x86 S3 6–40; total 49–151** (L2 20–69 · x86 29–82), H unpriced. The readings beyond the rule are unchanged (≈ 83 by blocks,
+  ≈ 119 by WALKED). §3's other widening (R, +2, two fault classes) is untouched. The "what would show this page wrong" line on
+  the `or` at S12 no longer applies.
+- PC2 ("`--bool-not` reads no line in a layer term") was true of T at f9dc064b and is annotated where it is scored.
