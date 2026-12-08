@@ -42,10 +42,12 @@ a7cf800, T1–T5 at f088663. The first Lean proof is dd642ca.
   Every build ran through one wrapper and is judged only by its `EXIT=` line. `lean/out/` holds the
   `#print` terms and `#print axioms` output the counts are read from.
 - **MetaPRL** (the `mojave/vir-arm` branch of `github.com/jyh/metaprl`, pushed after this repository): the same three programs in CTT.
+  *(2026-12-08: the arm's later branch names in this repository's files, such as `mojave/vir-surface`, `mojave/vir-l5` and `mojave/slang`, are its local branches, not branches at the public forge (16 of the 18 branch names; `mojave/vir-s1b` and `mojave/vir-arm` are public). The shas that RESULTS-11 and RESULTS-14 score are reachable from the public branch `mojave/vir-s1b`. Whether every sha named beside the other sites is reachable has not been measured; a sha found to resolve nowhere public is marked where it is named.)*
 - **The compiler spike** (a branch of `github.com/jyh/x86lean`, pushed after this repository): A.4 against x86lean's semantics.
   `compose/` joins its refinement theorem to the Lean arm's specification: one theorem from the router's
   meaning to the machine. It pins the spike at adbf22f (branch `spike/o95-router`) and builds through the same
   wrapper (compose/logs/build-024, audit-008: `EXIT=0`).
+  *(2026-12-08: RESULTS-1 and RESULTS-3 cite the spike's PRIVATE shas: it was built in a tree with no remote. SPIKE-SHA-MAP.tsv maps each of its 13 commits to its public rewrite on `spike/o95-router` (adbf22f among them); no Lean statement or proof differs between a pair.)*
 
 The two proof arms were built by different agents. Neither read the other's proofs before its own were
 committed. For the Lean arm this is recorded in `SUMMARY-first-act.md`, which also says what was not measured.
