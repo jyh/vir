@@ -57,7 +57,12 @@ repository; R3 on a scratch clone. Every reading rc 0; each prefix prints three 
 - W8 compares declaration texts at two shas (comments stripped, whitespace folded), so a definition edited and restored inside the
   window reads 0. A declaration block runs from one `theorem`/`lemma`/`def`/`structure`/`inductive`/`instance`/`abbrev` to the
   next, so a change above a file's first such keyword (its imports, `open`, `variable`, `set_option` lines) is in no block and
-  reads 0. R2's empty log covers the tail of the window only.
+  reads 0. R2's empty log covers the tail of the window only. *(2026-12-08, O88: the header-line blind spot has no instance
+  here: `git diff --name-only 4017931 fd80ca4e` over the 57 `.lean` files under the four prefixes reads 0 files, so no header
+  line changed either. Control: 14 other files under `l1/`..`l4/` changed in the window.)*
+- *(2026-12-08, O88, placed here because nothing above the RESULTS heading is edited: the list of l5 commits after fd80ca4e
+  under "Measured before this file was written" names seven; it omits b1ec2b1d (2026-11-23, `axiom_gate`'s four shapes),
+  which changes `l5/logged-build.sh` by one line, as it changes every project's, and no `VIRL5` file.)*
 - LV1's MetaPRL cell is not re-read here; it was read at the arm's own pin (RESULTS-13).
 
 ## The command (writes `l5/out/counts-lv1.tsv`, run from the repository root)
