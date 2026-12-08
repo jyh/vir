@@ -21,11 +21,29 @@ compiler/DECLARATIONS-MK.md	20:51	edger takes 20:51.	NOT-A-FINDING: a 2026-11-25
 compiler/DECLARATIONS-MK.md	20:51	ign page at 20:51, part 1 at 	NOT-A-FINDING: a 2026-11-25 time (the S1 posts, @111,482,986 and @111,488,978) read on the commit date, 11-27
 compiler/DECLARATIONS-MK.md	21:15	, part 1 at 21:15, and 21:33 	NOT-A-FINDING: a 2026-11-25 time (the S1 posts, @111,482,986 and @111,488,978) read on the commit date, 11-27
 compiler/DECLARATIONS-MK.md	21:33	 21:15, and 21:33 (the checkp	NOT-A-FINDING: a 2026-11-25 time (the S1 posts, @111,482,986 and @111,488,978) read on the commit date, 11-27
+errata/ERRATA-DECLARATIONS.md	10:47:37	m's post of 10:47:37 (@113,246,0	NOT-A-FINDING: a quoted 2026-11-28 time (D-E3), read on the erratum commit date
+errata/ERRATA-DECLARATIONS.md	10:49:22	 written at 10:49:22 (7f70bd53).	NOT-A-FINDING: a quoted 2026-11-28 time (D-E3), read on the erratum commit date
+errata/ERRATA-DECLARATIONS.md	10:50	says "about 10:50 PST", so th	NOT-A-FINDING: a quoted 2026-11-28 time (D-E3), read on the erratum commit date
+errata/ERRATA-DECLARATIONS.md	10:53:19	 (5be06403, 10:53:19) comes	NOT-A-FINDING: a quoted 2026-11-28 time (D-E3), read on the erratum commit date
 errata/ERRATA-PREDICTIONS.md	06:41:22	:41:58, -17 06:41:22, -20 16:05:	NOT-A-FINDING: a quoted 11-02/11-03 commit or stamp time, read on the erratum commit date
 errata/ERRATA-PREDICTIONS.md	10:13:15	:05:24, -21 10:13:15). | paper, 	NOT-A-FINDING: a quoted 11-02/11-03 commit or stamp time, read on the erratum commit date
 errata/ERRATA-PREDICTIONS.md	12:04:00	 vs c54fe48 12:04:00; amend-14 "	NOT-A-FINDING: a quoted 11-02/11-03 commit or stamp time, read on the erratum commit date
 errata/ERRATA-PREDICTIONS.md	12:1x	 amend-12 "~12:1x" vs c54fe48	NOT-A-FINDING: a quoted 11-02/11-03 commit or stamp time, read on the erratum commit date
 errata/ERRATA.md	02:0x	d by vir at 02:0x.** | vir (f	S-E1
+errata/stamps/PREDICTIONS-STAMPS-950.md	10:50	E3's "about 10:50 PST" (compi	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/PREDICTIONS-STAMPS-950.md	11:50	IFFER · A9 `11:50` at 12:00 O	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/PREDICTIONS-STAMPS-950.md	12:00	with author 12:00 and committ	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/PREDICTIONS-STAMPS-950.md	12:04	`~12:1x` at 12:04 LATER · A2 	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/PREDICTIONS-STAMPS-950.md	12:05	LATER · A2 `12:05` at 12:05:3	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/PREDICTIONS-STAMPS-950.md	12:05:30	 `12:05` at 12:05:30 OK · A3 `12	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/PREDICTIONS-STAMPS-950.md	12:15	30 OK · A3 `12:15` with autho	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/PREDICTIONS-STAMPS-950.md	12:19:44	itter time, 12:19:44, which is t	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/PREDICTIONS-STAMPS-950.md	12:1x	dates: A1 `~12:1x` at 12:04 L	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/RESULTS-STAMPS-950.md	03:59	n 00:00 and 03:59 that night,	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/RESULTS-STAMPS-950.md	09:11	nd-21:13's "09:11" is read on	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/RESULTS-STAMPS-950.md	10:00	ommitted at 10:00 PST) gives 	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/RESULTS-STAMPS-950.md	10:50	E3's "about 10:50", a	NOT-A-FINDING: the census's own page (worked examples are times on other days)
+errata/stamps/RESULTS-STAMPS-950.md	11:3x	(a stamp of 11:3x PST in RESU	NOT-A-FINDING: the census's own page (worked examples are times on other days)
 inputs/program2-inputs.md	02:1x	 2026-11-01 02:1x, **before e	I-E1
 inputs/router-inputs.md	00:4x	 2026-11-01 00:4x, the same f	I-E1
 l1/STAGE-L1-LEAN.md	06:38	ead it (bus 06:38). So (ii) i	NOT-A-FINDING: the committer time is after the reading (the commit was amended after its author time)
