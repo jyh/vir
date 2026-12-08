@@ -412,7 +412,10 @@ from s3/logs, compiler/logs and l2/logs at f597464 (`ls … | grep -E '^ml-[0-9]
 each log), not copied from the sections.
 
 - **Constructors: 10 of 10.** Each class is `s3ok`, and its `sim_mop` case is proved through `OpSim`.
-  - On ANY operand word: `bin` and `un` (Add. 18) · `trunc` and `ofInt` (19) · `sext` and `toIntS` (20).
+  - On ANY operand word: `bin` and `un` (Add. 18) · `trunc` and `ofInt` (19) · `sext` and `toIntS` (20). *(2026-12-08, O88:
+    their PROOFS ignore the invariant. Their theorems state `OpSim`, which since a57dd14 carries `cs.map encW = xs` for every
+    class (section 21: "`OpSim` and `opSim_ld1` take it"), so no class is proved on any word. The premise is discharged inside
+    `stepSem_of_srel`, and no root's statement changes.)*
   - On the representation invariant `MopCanon` (21): `zext` and `toIntU` (21). `cmp` (22) uses it for eq/ult/ule; slt and sle go
     through `sx`, on any word.
   - `chk`: all 13 operators, listed next.
@@ -428,7 +431,9 @@ each log), not copied from the sections.
 - **The staging device is inert.** `s3ok` has no `| _ => false` arm. `needMop`'s 2⁶¹ refusal and `mop_refused` stay, and they
   refuse no class. No root's statement text was changed by any section. That is each section's own reading; MI4's diff against
   the pre-layer sha 859bce8 is RESULTS-18's.
-- **x86 forms:** the 39 forms of Add. 17's sequences are all TESTED in x86lean's roster at 6f85116 (17a). Later sections restated
+- **x86 forms:** the 39 forms of Add. 17's sequences are all TESTED in x86lean's roster at 6f85116 (17a). *(2026-12-08, O88:
+  "39" is reproducible from no public file. Add. 17's forms are 35, with 41 witness ids, each listed with its bytes at 6f85116
+  at the end of DECLARATIONS-S3, "17a's forms, by witness"; no form lacks one.)* Later sections restated
   those lists through definitions (`shGuard`, `divPre`, `sdivGuard`), each pinned to the earlier list by an `rfl` receipt
   (`chkCode_shifts`, `chkCode_divs`, `chkCode_sdivs`), so no form was added. A limit that predates the layer stands: the roster has no register column (r12–r14, `setcc` outside al, and a backward `jcc rel32` were never run
   differentially). It is S3's limit, not the layer's.
