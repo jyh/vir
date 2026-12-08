@@ -43,3 +43,25 @@ T's own reference interpreter runs the term, not L1/L2's Lean semantics. Strings
 region, one function. Apple clang -O0 with ASan on this box. The -O2 and x86-64 code are not run here. v1.7.11's rewrite is not
 under T. The PROBE form is admitted only in a movechk mode and only at i = o − 1 ≥ n. A real load at o − 1 ≥ n would also read
 as agreeing there, but native would have faulted at o − 1 first, and it did not.
+
+## ADDENDUM 2 (2026-12-08, row 893): a non-author read (evidence, CONCUR, 1 LOW, 5 NOTES); the comparator now gates its population
+- **The read** (rank 1 of row 723's ask; read at 1bdd0360, a `git archive` copy): every figure here reproduces. The reader's own
+  native build (Apple clang 21) writes a table cmp 0 with ours, 0 HANG; v1.7.10's cJSON.c from the public tag equals the object;
+  a re-run of the comparator is byte-equal to diff.out.
+- **LOW 1, taken.** The comparator printed `population: N` and `table: N rows` but did not refuse when they differed: with the
+  table's last row dropped (the reader's M-short) it read rc 0, "agree 11110 of 11110". This file's verdict was not at risk (T2
+  pins 199,998 runs), but the tool alone passed a short table green. tools/cjson_minify_diff.py now refuses (rc 2, one REFUSED
+  line with the row count, the case count and the first index where they part) unless the table's keys are
+  `cases_888.cases()`, in order. Predictions PREDICTIONS-CJSON-DIFF-GATE.md, pinned first (aa61afec). Instrument: the reader's
+  harness unchanged plus one arm (M-swap: rows 1 and 2 exchanged), tools/cjson_diff_mutants_893.py; outputs
+  object-NEXT887/diff888/gate893/.
+  - G1 (before the gate): CONTROL rc 0 · M-flip rc 1 · M-asan rc 1 · M-short **rc 0**, as predicted. **M-swap rc 0, predicted rc 1:
+    FALSE.** Each row carries its own key, so a re-ordered table changes no pairing; only the gate can see it. The prediction's
+    reason ("two cases meet the wrong native rows") was wrong about the tool.
+  - G2 (after the gate): CONTROL rc 0 · M-flip rc 1 · M-asan rc 1 · M-short **rc 2**, REFUSED at index 11110 (11110 rows for
+    11111 cases) · M-swap **rc 2**, REFUSED at index 1. HOLDS.
+  - G3: the full run (18 modes) prints output byte-identical to diff.out (cmp 0), 199,998 of 199,998 agree. HOLDS.
+- **NOTE 4, taken (N1 above):** the 8 HANG cases are 8 of the 10 consecutive cases 09220920 … 092209e9; between them 09220922
+  (a closed string) read OK, and 092209e9 faulted normally. The stall reading (the pool's width) is unchanged.
+- **NOTE 5:** the object of record was checked against the public tag by the reader, not only by the kit's own hash. A record;
+  nothing owed. NOTES 1-3 concern rows 885 and 887's pages, outside this file, and are taken there.

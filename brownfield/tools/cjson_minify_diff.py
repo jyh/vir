@@ -70,6 +70,14 @@ def main(argv):
         h, want = line.rstrip('\n').split(' -> ', 1)
         rows.append((C.unhex(h), want))
     print('table: %d rows' % len(rows))
+    # row 893 (a non-author read's LOW 1 on row 888): a short, padded or re-ordered table was read green; the table must be the
+    # population, in order (PREDICTIONS-CJSON-DIFF-GATE)
+    keys, want_keys = [b for b, _ in rows], list(C.cases())
+    if keys != want_keys:
+        i = next((k for k, (x, y) in enumerate(zip(keys, want_keys)) if x != y), min(len(keys), len(want_keys)))
+        print('REFUSED: the table is not cases_888.cases() in order: %d rows for %d cases, first difference at index %d'
+              % (len(keys), len(want_keys), i))
+        return 2
     total = agree = 0
     for label, kw in modes():
         if label not in terms:

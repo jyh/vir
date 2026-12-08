@@ -1,0 +1,3 @@
+M-short rc=2 ['REFUSED: the table is not cases_888.cases() in order: 11110 rows for 11111 cases, first difference at index 11110']
+M-swap rc=2 ['REFUSED: the table is not cases_888.cases() in order: 11111 rows for 11111 cases, first difference at index 1']
+CONTROL rc=1 []
