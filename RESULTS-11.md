@@ -43,7 +43,9 @@ SL4 holds, so D3 attributes the saving to the removed recognisers. D2's margin i
 stored proofs only: the arm's proof search lives in generated ML tactics, on D4's line. SL6's own C5 (107,361) is ~19× the L1 rule's
 and is a check on the stage, priced apart from it by the SL6 reading rule below; it is reported and enters no bound.
 The run: `VIR_SLANG_ROOT=l1s_induction VIR_SLANG_SL6=<the six names> count.py --arm slangm --base 73bd3ac0d --ext f1c3d89e9 <clone>`,
-count.py from vir 803a9ef; stages MEASURED exactly {vir_slang} / {vir_l1slang} / {vir_l1sl6}.
+count.py from vir 803a9ef; stages MEASURED exactly {vir_slang} / {vir_l1slang} / {vir_l1sl6}. ⚠️ *2026-12-08 (row 909): the six
+names are the SL6 row's, in slot order (the table above). harness/reproduce.sh runs this command with them and checks its output,
+harness/metaprl-counts-slang.tsv, byte for byte; every figure in the FINAL column that the run prints reads the same there.*
 
 ## Reading rules fixed here
 - **SL3 on bound names (written after act 1, declared).** amend-20's SL3 says the module *names* no L1 operator or `virl1_`/`virl2_`

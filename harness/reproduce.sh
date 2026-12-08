@@ -197,14 +197,17 @@ for p in "57c5f6c6b:$MK4R14:s2" "bd4d2a649:$MK4R14,s2chk_sound,s2chk_iter,s2chk_
     || { echo "REPRODUCE MISSING-INPUT theories/vir at $sha"; exit 2; }
   chk2 "$V/harness/metaprl-counts-mk4-$tag.tsv" "VIR_MK4M_POOLS='S2=virc1_,virc2_' VIR_MK4M_ROOTS='S2=$roots' python3 '$C' --arm vircm '$M/mk4$tag'"
 done
+# row 909 (2026-12-08): RESULTS-11's SLang scoreboard, by the command RESULTS-11:45 records, at the arm's named sha f1c3d89e9 over
+# base 73bd3ac0d (both resolve at github.com/jyh/metaprl). Line 45 elides SL6's six names; they are in the SL6 row's FINAL cell
+# (RESULTS-11:32), in slot order. With them the sl6 stage reads vir_l1sl6 (34 rules, 73 steps) and unstaged 3, as RESULTS-11's SL8.
+chk2 "$V/harness/metaprl-counts-slang.tsv" "VIR_SLANG_ROOT=l1s_induction VIR_SLANG_SL6=sl6_type_fwd,sl6_type_bwd,sl6_atom_fwd,sl6_atom_bwd,sl6_expr_fwd,sl6_expr_bwd python3 '$C' --arm slangm --base 73bd3ac0d --ext f1c3d89e9 '$M/vir-metaprl'"
 # row 909 (2026-12-08): count.py arms named in the prose that this script does not run, and why each stays out.
 # - mk2 (RESULTS-17's MK2 and MK3): it reads vir's time ledger, which is kept seat-side and transcribed from the arm's posts
 #   (RESULTS-17's "How each figure was read"), so it is not in this tree. RESULTS-17 prints the times each ledger figure is
 #   computed from, and a non-author read (O88, 2026-12-08) recomputed every one from them.
 # - mk5, mk6 (DECLARATIONS-MK): MK5 and MK6 are UNREACHED in RESULTS-17, so no figure exists to re-derive.
 # - v3 (PREDICTIONS-amend-13): W3's Lean figures were read by its L1 form, v3l1 (the counts-w3-*.tsv rows above).
-# Still owed by row 909: slangm (RESULTS-11, whose run elides SL6's six names). vircm at S1 and at S2 (both readings) is checked
-# above.
+# slangm (RESULTS-11) and vircm at S1 and at S2 (both readings) are checked above.
 # Not a count file, so not checked here: harness/HEADLINES-L1L5.tsv is the input list of harness/headline_apps.py, which re-checks
 # every pin against its declaration at each run and exits 2 on a stale one.
 # row 46: the axiom gate over the compose audit and the clean-rebuild Lean audit. 2026-11-25 (row 429): both are TRIPLE receipts
