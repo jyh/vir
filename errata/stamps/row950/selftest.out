@@ -1,0 +1,13 @@
+ARM A1	expect [('12:1x', 'LATER')]	got [('12:1x', 'LATER')]	ok
+ARM A2	expect [('12:05', 'OK')]	got [('12:05', 'OK')]	ok
+ARM A3	expect [('12:15', 'AUTHOR-ONLY')]	got [('12:15', 'AUTHOR-ONLY')]	ok
+ARM A4	expect [('23:55', 'OK')]	got [('23:55', 'OK')]	ok
+ARM A5	expect [('23:55', 'DAY?')]	got [('23:55', 'DAY?')]	ok
+ARM A6	expect [('01:35', 'OK')]	got [('01:35', 'OK')]	ok
+ARM A7	expect []	got []	ok
+ARM A8	expect [('12:20', 'LATER')]	got [('12:20', 'LATER'), 'AXES-DIFFER']	ok
+ARM A9	expect [('11:50', 'OK')]	got [('11:50', 'OK')]	ok
+ARM A10	expect [('02:15', 'LATER')]	got [('02:15', 'LATER')]	ok
+ARM A11	expect [('20:30', 'OK')]	got [('20:30', 'OK')]	ok
+ARM A12	expect []	got []	ok
+SELFTEST 12 of 12

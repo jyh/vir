@@ -18,3 +18,5 @@ and both arms get the same decision, or the comparison is not fair (brief, "same
 
 E6–E9 are first-read notes by vir; each arm re-reads them and may dispute one on the bus.
 | E10 | Exhibits A.1/A.2 (§5.1) | `route_acl_safe` quantifies a principal `p` and concludes `CanAccess(p, frame_topic(b))` from `IsRouted(route(p, b))`. The router of A.3 (F) and of program 2 (F2) takes no principal and reads the sender from the frame, so with `p` free the statement is false (IsRouted does not depend on p). Program 3 (inputs/program3-inputs.md K3) reads `p` as `frame_sender(b)`. *(Scoped by vir the same day: the object never DEFINES `route`. The statement is false only if route is A.3's F (or F2). A route that authenticates a connection principal p would make it true as written.)* | vir, 2026-11-01 |
+
+*(2026-12-08, row 950: E9 says it was "found by vir at 02:0x"; that time is later than the commit that adds E9 and than vir's post naming it. See ERRATA-STAMPS S-E1.)*

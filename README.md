@@ -16,7 +16,7 @@ written. Since 2026-12-07, SUMMARY-compiler, REVIEW-O95-2026-11, MAP-router-and-
 whose sentences they copy; no census of every erratum against every reader document has been run. *(2026-12-08, O88: two more, ERRATA-DECLARATIONS for the pinned `DECLARATIONS-*.md` files and ERRATA-INPUTS for the frozen `inputs/` files.)* The files: ERRATA-L1 to ERRATA-L5 (the layer objects; L4-E2-N4.md
 writes out L4-E2's part 4), ERRATA-DEFLATE (OBJECT-DEFLATE and its appendix S), ERRATA-COMPILER (the Lean arm's compiler
 statements and the public sentences that cite them), ERRATA-NOCHECK and ERRATA-NOCHECK-ENTRY (the two option (iv) objects),
-ERRATA-MODINT (OBJECT-MODINT, whose "beside it" means this directory) and ERRATA-SURFACE (OBJECT-SURFACE-L1). *(2026-12-08, O88: and ERRATA-PREDICTIONS, for the frozen `predictions/` files.)*
+ERRATA-MODINT (OBJECT-MODINT, whose "beside it" means this directory) and ERRATA-SURFACE (OBJECT-SURFACE-L1). *(2026-12-08, O88: and ERRATA-PREDICTIONS, for the frozen `predictions/` files.)* *(2026-12-08, row 950: and ERRATA-STAMPS, for the writing stamps in dated records that have no errata file of their own. The stamp census that found them is `errata/stamps/`.)*
 - A.1 the ontology · A.2 the grammar and four rules · A.3 three rewrites and the fused term (the router)
 - A.4 a hand lowering of the fused router to x86-64 assembly
 

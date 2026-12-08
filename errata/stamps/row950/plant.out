@@ -1,0 +1,4 @@
+CLEAN rev=ab5ce11b rc=0 TOTAL tokens=311 LATER=37 AUTHOR-ONLY=9 DAY?=23 OK=242 unknown-flagged=0
+PLANT rev=25ff9aae rc=1 TOTAL tokens=312 LATER=38 AUTHOR-ONLY=9 DAY?=23 OK=242 unknown-flagged=1
+  UNKNOWN LATER	RESULTS-18.md:156	11:3x	reading 2026-12-08 11:30:00 PST	bound 2026-12-08 10:00:00 PST	gap_c +1:30:00	gap_a +1:30:00	SAME	known -
+ST11 clean rc=0 (predicted 0) · plant rc=1 (predicted 1) · AS-PREDICTED
