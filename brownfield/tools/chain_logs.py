@@ -296,6 +296,26 @@ CHAINS = [
         ('T global: the original (row 557)', ['RESULTS-T-GLOBAL.md']),
         ('T --movechk-join (row 558)', ['RESULTS-T-MOVECHK-DUP.md']),
         ('the probed term (row 561)', ['RESULTS-CRC32-MC.md'])]),
+    # row 929 (PREDICTIONS-CHAIN-LOGS-929): bf-346..399, the run between m2 plain S2B and sudo p1, one chain per program
+    ('stage-3 step profiles (rows 611-613)', (346, 347), [
+        ('step profile 1 (row 611)', ['RESULTS-STEP-PROFILE.md']),
+        ('weighted planner (row 612)', ['RESULTS-WEIGHTED-PLANNER.md']),
+        ('step profile 2 (row 613)', ['RESULTS-STEP-PROFILE-2.md'])]),
+    ('#stmt_rename (row 591)', (348, 349), [
+        ('stmt_rename (row 591)', ['RESULTS-STMT-RENAME.md'])]),
+    ('sudo item 5 at L2, D6 (row 704)', (350, 352), [
+        ('item 5 in Lean (row 704 step 2)', ['RESULTS-SUDO-ITEM5-LEAN.md'])]),
+    ('c-ares at L2 (row 709)', (353, 399), [
+        ('safety (step 2)', ['RESULTS-CARES-SAFE.md']),
+        ('p1 refuted at \\. (step 3)', ['RESULTS-CARES-REFUTE.md']),
+        ('value CV1 (step 4)', ['RESULTS-CARES-VALUE-1.md']),
+        ('value CV2 (step 4)', ['RESULTS-CARES-VALUE-2.md']),
+        ('item 5 at L2 (step 5)', ['RESULTS-CARES-ITEM5.md']),
+        ('S6a strlen + 2 (step 6)', ['RESULTS-CARES-SIZE-VALUE.md']),
+        ("S6b p1's count (step 6)", ['RESULTS-CARES-COUNT-VALUE.md']),
+        ('S6c the tight room (step 6)', ['RESULTS-CARES-TIGHT.md']),
+        ('S6d the relation (step 6)', ['DESIGN-CARES-RELATION.md', 'RESULTS-CARES-RELATION.md']),
+        ('S6e the version theorem (step 6)', ['RESULTS-CARES-VERSIONS.md'])]),
 ]
 
 # row 928 (PREDICTIONS-CHAIN-LOGS-928 Add. 1): each chain's own logs past its span end, in no declared span, each citing line

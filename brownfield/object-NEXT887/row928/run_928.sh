@@ -9,12 +9,14 @@ mkdir -p "$out" || exit 2
 d=object-NEXT887/row928
 rc=0
 python3 -I -B $d/census_928.py --selftest > "$out/census-selftest.out" 2>&1 || rc=1
-python3 -I -B $d/census_928.py > "$out/census-928.out" 2>&1 || rc=1
+# row 929 (PREDICTIONS-CHAIN-LOGS-929): the census and the three --late reports are pinned at the 31 chains declared when
+# they were written (census_928 --chains 31; tools/chain_logs_at.py 31), since chains 32-35 cover numbers they cite.
+python3 -I -B $d/census_928.py --chains 31 > "$out/census-928.out" 2>&1 || rc=1
 python3 -I -B tools/chain_logs.py --selftest > "$out/chain-logs-selftest.out" 2>&1 || rc=1
 for k in 26 31; do
-  python3 -I -B tools/chain_logs.py --late --chains $k > "$out/late-$k.out" 2>&1 || rc=1
+  python3 -I -B tools/chain_logs_at.py 31 --late --chains $k > "$out/late-$k.out" 2>&1 || rc=1
 done
-python3 -I -B tools/chain_logs.py --late --tiers next,add --chains 31 > "$out/late-tiers-31.out" 2>&1 || rc=1
+python3 -I -B tools/chain_logs_at.py 31 --late --tiers next,add --chains 31 > "$out/late-tiers-31.out" 2>&1 || rc=1
 { for a in "--late --late" "--late 26"; do
     python3 -I -B tools/chain_logs.py $a; echo "[$a] rc=$?"
   done; } > "$out/refusals-928.out" 2>&1

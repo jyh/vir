@@ -1,0 +1,56 @@
+census_928: 35 chains, 333 chain files; 116 citations of a number outside the citing chain's span (103 in another span, 13 in no span)
+== per chain: outside its span (distinct numbers): in another span · in no span
+   1 musl v1.1.2                                                bf-941..994    6 ·  4  1063..1066
+   2 musl M2, the agent fix                                     bf-1021..1062    3 ·  0  
+   3 c-ares whole                                               bf-696..873    1 ·  0  
+   4 sudo trio hardened: D6, p1, versions, m2, grounded         bf-580..611    0 ·  0  
+   5 strlcpy hardened                                           bf-612..622    0 ·  0  
+   6 adler hardened                                             bf-623..635    2 ·  0  
+   7 crc32 hardened                                             bf-636..649    2 ·  0  
+   8 c-ares A1, the agent-written fix                           bf-660..690    0 ·  0  
+   9 sudo B1                                                    bf-667..695    0 ·  0  
+  10 sudo set_cmnd W twin                                       bf-884..940    3 ·  0  
+  11 c-ares item 5 hardened                                     bf-473..542   10 ·  0  
+  12 sum_copy hardened                                          bf-543..552    0 ·  0  
+  13 the plain headlines grounded                               bf-553..579    0 ·  0  
+  14 hardened _of_gen twins                                     bf-650..651    0 ·  0  
+  15 G_mem, the generic memory composition                      bf-769..770    0 ·  0  
+  16 hardened _out twins                                        bf-771..883    1 ·  0  
+  17 strlcpy plain S2B                                          bf-255..270    3 ·  0  
+  18 sudo D6 plain S2B                                          bf-271..280    3 ·  0  
+  19 X86Gen: G and #stmt_id                                     bf-281..303    0 ·  0  
+  20 adler plain S2B                                            bf-282..298   40 ·  1  304
+  21 sum_copy plain S2B                                         bf-305..321    0 ·  0  
+  22 m2 plain S2B, safety and value                             bf-322..345    0 ·  0  
+  23 crc32 S2B and its infrastructure                           bf-198..254    5 ·  0  
+  24 the probes through the proved compiler                     bf-51..85    0 ·  1  86
+  25 sudo p1 through the B chain                                bf-400..411    5 ·  0  
+  26 c-ares item 5 at x86                                       bf-412..456    7 ·  0  
+  27 the block stepper                                          bf-87..92    1 ·  3  5, 7, 26
+  28 adler32_z at L2                                            bf-93..131    1 ·  0  
+  29 strlcpy at L2                                              bf-132..147    2 ·  0  
+  30 sudo unescape at L2: narrowed, D6                          bf-148..179    1 ·  0  
+  31 crc32_z at L2                                              bf-180..197    0 ·  0  
+  32 stage-3 step profiles                                      bf-346..347    2 ·  0  
+  33 #stmt_rename                                               bf-348..349    1 ·  0  
+  34 sudo item 5 at L2, D6                                      bf-350..352    0 ·  0  
+  35 c-ares at L2                                               bf-353..399    0 ·  0  
+== NO SPAN: every citation (chain, stage, file:line, piece kinds, log, header module)
+  bf-1063  chain 1 (musl v1.1.2) / M C B R G  RESULTS-DN-X86-WIT.md:53  [add-section]  log  attempts/WitDnProbe.lean
+  bf-1064  chain 1 (musl v1.1.2) / M C B R G  RESULTS-DN-X86-WIT.md:53  [add-section]  log  Brownfield.S2B.X86WitDn,Brownfield.S2B.X86WitDnRun,Brownfield.S2B.X86WitDnGround,Brownfield.S2B.X86WitDnMain,Brownfield.S2B.X86VersionsDnM2Wit
+  bf-1065  chain 1 (musl v1.1.2) / M C B R G  RESULTS-DN-X86-WIT.md:53  [add-section]  log  attempts/X86WitDnRedL.lean
+  bf-1066  chain 1 (musl v1.1.2) / M C B R G  RESULTS-DN-X86-WIT.md:53  [add-section]  log  attempts/X86WitDnRedS.lean
+  bf-304  chain 20 (adler plain S2B) / 3  RESULTS-ADLER-SRC.md:49  [add-section]  log  attempts/SrcAvHb.lean
+  bf-86  chain 24 (the probes through the proved compiler) / land every a b (row 527)  RESULTS-TARGET-LANDALL.md:44  [add-section]  log  attempts/LandAllLimits.lean
+  bf-86  chain 24 (the probes through the proved compiler) / land every a b (row 527)  RESULTS-TARGET-LANDALL.md:45  [add-section]  log  attempts/LandAllLimits.lean
+  bf-5  chain 27 (the block stepper) / stepper (row 532)  RESULTS-STEPPER.md:75  [body]  log  Brownfield
+  bf-7  chain 27 (the block stepper) / stepper (row 532)  RESULTS-STEPPER.md:75  [body]  log  Brownfield
+  bf-26  chain 27 (the block stepper) / stepper (row 532)  RESULTS-STEPPER.md:75  [body]  log  Brownfield
+  bf-5  chain 27 (the block stepper) / stepper (row 532)  RESULTS-STEPPER.md:119  [add-section]  log  Brownfield
+  bf-7  chain 27 (the block stepper) / stepper (row 532)  RESULTS-STEPPER.md:119  [add-section]  log  Brownfield
+  bf-26  chain 27 (the block stepper) / stepper (row 532)  RESULTS-STEPPER.md:119  [add-section]  log  Brownfield
+== population: 9 distinct numbers in no span cited by a chain's own files: 5, 7, 26, 86, 304, 1063..1066
+   with a log 9, without 0; of the 106 logs in no span (uncovered_924's reading), cited by some chain file: 9
+   cited by two or more chains: 0
+CONTROLS: line-by-line reading = whole-file reading on every chain file: yes; every NO-SPAN log in uncovered_924's population: yes
+census_928: rc 0

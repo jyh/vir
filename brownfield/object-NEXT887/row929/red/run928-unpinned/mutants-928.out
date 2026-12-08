@@ -1,0 +1,16 @@
+chain_logs.py  N1 the loop drops the late numbers       rc=1 red=['L4'] want=['L4'] RED as named
+chain_logs.py  N2 every NO-SPAN number is past (D1)     rc=1 red=['L5'] want=['L5'] RED as named
+LATE plant (adler + bf-299)  rc=5 REFUSED: LATE bf-299 of adler plain S2B: inside the span of X86Gen: G and #stmt_id  REFUSED as named
+anchor M4 the `..` range form dropped               occurs 1
+anchor M5 the LATEST citing stage owns a log        occurs 1
+anchor M6 a number with no log counted              occurs 1
+anchor M11 no owner lookup (ownership empty)        occurs 1
+anchor M1 the unpadded log name (bf-%d.log)         occurs 1
+anchor M2 a wide range refuses the run              occurs 1
+anchor T1 every citation tier 1                     occurs 1
+anchor T2 tier 2 dropped (an exclusion)             occurs 1
+anchor T3 addendum-section pieces lost              occurs 1
+anchor N1 the loop drops the late numbers           occurs 1
+anchor N2 every NO-SPAN number is past (D1)         occurs 1
+anchor the LATE plant                               occurs 1
+row928_mutants: 15 of 15 hold (2 mutants, 1 plant, 12 anchors)
