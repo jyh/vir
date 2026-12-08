@@ -19,14 +19,14 @@ order moves. The instrument is `stamp_census.py`, first committed at ac4aab03. T
 | ST9 | HOLDS | 11 of 11 as pinned. A12 was added after the pin (below), and the selftest now reads 12 of 12. |
 | ST10 | HOLDS | 8 of 8 mutants fail exactly their predicted arms. After the pin, `noplus` was added and fails A12. `noguard` now also fails A12, which carries a `+`. The run now reads 9 of 9. |
 | ST11 | HOLDS | Clean clone at ab5ce11b with KNOWN: rc 0. One planted commit (a stamp of 11:3x PST in RESULTS-18, committed at 10:00 PST) gives rc 1, and its row is the only unknown one. |
-| ST12 | HOLDS | All 23 flagged tokens in `predictions/`, `inputs/` and `DECLARATIONS-*.md` read SAME on both axes. |
+| ST12 | HOLDS | All 21 LATER or AUTHOR-ONLY tokens in `predictions/`, `inputs/` and `DECLARATIONS-*.md` (23 with the two DAY? rows at DECLARATIONS-MK:200 and :203) read SAME on both axes. |
 
 ## Every flagged row, read by hand (`KNOWN-STAMPS.tsv` holds each label)
 - **28 findings** (LATER, except D-E3): P-E1 5 · I-E1 2 · D-E3 1, already in errata; P-E2 7 · S-E1 11 · S-E2 1 · S-E3 1, new.
 - **18 not findings**, in five shapes:
   - **Amends (8).** An AUTHOR-ONLY row is a commit amended after its author time: RESULTS-17 ×3, RESULTS-6 ×2,
     l1/STAGE-L1-LEAN, OBJECT-L1 and amend-13. In each, the committer time follows the reading.
-  - **A day earlier, under 12 h (4).** DECLARATIONS-MK's S1 times.
+  - **Two days earlier, read on the commit date (4).** DECLARATIONS-MK's S1 times (11-25, in an 11-27 commit).
   - **A quoted time in an erratum (4).** ERRATA-PREDICTIONS:8, read on the erratum's own commit date.
   - **A plan date nearest the token (1).** amend-21.
   - **A date beyond the window (1).** FINDINGS:36.
@@ -43,8 +43,9 @@ order moves. The instrument is `stamp_census.py`, first committed at ac4aab03. T
 3. **AUTHOR-ONLY cannot be decided from git.** D-E3's commit was rewritten before its first push, so its author time is the
    writing time and the row is a finding. The other 8 are amends, where the committer time is the bound. The KNOWN list
    records which is which, and the census prints both times on every row.
-4. **A 12 h DAY? line does not separate a time from the day before** when the gap is 10 to 11 h (DECLARATIONS-MK:96–97). The
-   gate therefore rests on the KNOWN list, not on the DAY? line. Every new flagged row is read by hand.
+4. **The DAY? reading names only the previous day, so it cannot date a time from two days before.** DECLARATIONS-MK:96–97's
+   11-25 times read 10 to 11 h after their 11-27 commit, under the 12 h line. The gate therefore rests on the KNOWN list, not on
+   the DAY? line. Every new flagged row is read by hand.
 
 ## Changes after the pin, each shown to move nothing at ab5ce11b
 - **The guard refuses a `+` before a token**, so a signed gap such as `+0:38` is a duration, not a time. Selftest arm A12 and

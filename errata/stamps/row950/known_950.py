@@ -14,7 +14,7 @@ PE2 = 'P-E2'
 SE1, SE2, SE3 = 'S-E1', 'S-E2', 'S-E3'
 NAF_MK = 'NOT-A-FINDING: a 2026-11-25 time (the S1 posts, @111,482,986 and @111,488,978) read on the commit date, 11-27'
 NAF_A21 = 'NOT-A-FINDING: 11-06 09:11 (the MetaPRL post of 09:11:06); the nearest date on the line is a plan date, 11-08'
-NAF_QUOTE = 'NOT-A-FINDING: a quoted 11-02/11-03 commit or stamp time, read on the erratum commit date'
+NAF_QUOTE = 'NOT-A-FINDING: a quoted 11-02 to 11-06 commit or stamp time, read on the erratum commit date'
 NAF_F36 = 'NOT-A-FINDING: 2026-12-03 15:35 PST; the date is on the line, beyond the 40-character window'
 NAF_AMEND = 'NOT-A-FINDING: the committer time is after the reading (the commit was amended after its author time)'
 

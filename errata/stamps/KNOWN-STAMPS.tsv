@@ -25,10 +25,10 @@ errata/ERRATA-DECLARATIONS.md	10:47:37	m's post of 10:47:37 (@113,246,0	NOT-A-FI
 errata/ERRATA-DECLARATIONS.md	10:49:22	 written at 10:49:22 (7f70bd53).	NOT-A-FINDING: a quoted 2026-11-28 time (D-E3), read on the erratum commit date
 errata/ERRATA-DECLARATIONS.md	10:50	says "about 10:50 PST", so th	NOT-A-FINDING: a quoted 2026-11-28 time (D-E3), read on the erratum commit date
 errata/ERRATA-DECLARATIONS.md	10:53:19	 (5be06403, 10:53:19) comes	NOT-A-FINDING: a quoted 2026-11-28 time (D-E3), read on the erratum commit date
-errata/ERRATA-PREDICTIONS.md	06:41:22	:41:58, -17 06:41:22, -20 16:05:	NOT-A-FINDING: a quoted 11-02/11-03 commit or stamp time, read on the erratum commit date
-errata/ERRATA-PREDICTIONS.md	10:13:15	:05:24, -21 10:13:15). | paper, 	NOT-A-FINDING: a quoted 11-02/11-03 commit or stamp time, read on the erratum commit date
-errata/ERRATA-PREDICTIONS.md	12:04:00	 vs c54fe48 12:04:00; amend-14 "	NOT-A-FINDING: a quoted 11-02/11-03 commit or stamp time, read on the erratum commit date
-errata/ERRATA-PREDICTIONS.md	12:1x	 amend-12 "~12:1x" vs c54fe48	NOT-A-FINDING: a quoted 11-02/11-03 commit or stamp time, read on the erratum commit date
+errata/ERRATA-PREDICTIONS.md	06:41:22	:41:58, -17 06:41:22, -20 16:05:	NOT-A-FINDING: a quoted 11-02 to 11-06 commit or stamp time, read on the erratum commit date
+errata/ERRATA-PREDICTIONS.md	10:13:15	:05:24, -21 10:13:15). | paper, 	NOT-A-FINDING: a quoted 11-02 to 11-06 commit or stamp time, read on the erratum commit date
+errata/ERRATA-PREDICTIONS.md	12:04:00	 vs c54fe48 12:04:00; amend-14 "	NOT-A-FINDING: a quoted 11-02 to 11-06 commit or stamp time, read on the erratum commit date
+errata/ERRATA-PREDICTIONS.md	12:1x	 amend-12 "~12:1x" vs c54fe48	NOT-A-FINDING: a quoted 11-02 to 11-06 commit or stamp time, read on the erratum commit date
 errata/ERRATA.md	02:0x	d by vir at 02:0x.** | vir (f	S-E1
 errata/stamps/PREDICTIONS-STAMPS-950.md	10:50	E3's "about 10:50 PST" (compi	NOT-A-FINDING: the census's own page (worked examples are times on other days)
 errata/stamps/PREDICTIONS-STAMPS-950.md	11:50	IFFER · A9 `11:50` at 12:00 O	NOT-A-FINDING: the census's own page (worked examples are times on other days)
