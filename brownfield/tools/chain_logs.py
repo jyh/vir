@@ -152,6 +152,17 @@ CHAINS = [
                             'RESULTS-HARDENED-GS-5d.md'])]),
     ('hardened _of_gen twins (row 754)', (650, 651), [
         ('GJ-1', ['RESULTS-HARDENED-GJ-1.md'])]),
+    # row 921 (PREDICTIONS-CHAIN-LOGS-921): G_mem, then the `_out` twins; both spans lie inside c-ares whole's
+    ('G_mem, the generic memory composition (row 800)', (769, 770), [
+        ('G_mem', ['RESULTS-COMPOSE-MEM-T.md'])]),
+    ('hardened _out twins (rows 803-813)', (771, 883), [
+        ('c-ares 1.11.0 writer (row 803)', ['RESULTS-READBACK-T.md']),
+        ('c-ares 1.12.0 writer (row 804)', ['RESULTS-READBACK-T-2.md']),
+        ('sudo p1 and B1 (row 804)', ['RESULTS-READBACK-T-3.md']),
+        ('strlcpy and D6 (row 804)', ['RESULTS-READBACK-T-4.md']),
+        ('the six grounded (row 810)', ['RESULTS-OUT-GROUND.md']),
+        ('m2 (row 812)', ['RESULTS-READBACK-T-5.md']),
+        ('sum_copy (row 813)', ['RESULTS-SUMCOPY-OUT.md'])]),
 ]
 
 ONE = re.compile(r'bf-(\d+)')

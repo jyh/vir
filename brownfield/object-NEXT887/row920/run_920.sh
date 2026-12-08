@@ -9,7 +9,8 @@ out=${1:?usage: run_920.sh OUT}
 [ -e "$out" ] && { echo "run_920: $out exists" >&2; exit 2; }
 mkdir -p "$out" || exit 2
 rc=0
-python3 -I tools/chain_logs.py > "$out/chain-logs-920.out" 2>&1 || rc=1
+# 2026-12-08 (row 921): the tool now declares sixteen chains; `--chains 14` prints row 920's fourteen, as chain-logs-920.out stores them.
+python3 -I tools/chain_logs.py --chains 14 > "$out/chain-logs-920.out" 2>&1 || rc=1
 python3 -I tools/chain_logs.py --selftest > "$out/chain-logs-selftest.out" 2>&1 || rc=1
 python3 -I tools/headline_rows.py > "$out/headline-rows.out" 2>&1 || rc=1
 python3 -I tools/headline_rows.py --selftest > "$out/headline-rows-selftest.out" 2>&1 || rc=1
