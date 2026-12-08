@@ -28,7 +28,7 @@ named. This page adds no measurement of its own. Its limits are listed at the bo
 - **Language.** Structured `par e₁ e₂` (H1). A non-linear `lock` handle: `newlock` consumes a capability, `acquire` returns it and
   `release` gives it back. The lock's invariant is a predicate on one region, stated in the logic and never in a type (H2).
 - **Meaning.** Small-step interleaving ⟶₄, with no denotation at L4 (H3). The triple quantifies over every interleaving, and the
-  conservative-extension theorem is stated on ⟶. Deadlock freedom is outside partial correctness by declaration, so nobody should
+  conservative-extension theorem is stated on ⟶. *(2026-12-07: read it with errata/ERRATA-L4.md L4-E4, "over the L2 of 859bce8".)* Deadlock freedom is outside partial correctness by declaration, so nobody should
   count it as missing.
 - **Programs (H4).** N1, a locked counter that ends at 2. N2, a lock-free race, which must be ILL-TYPED. N3, a release that breaks
   the invariant, which must have NO triple. N4, the L3 router run by two threads sharing a locked bucket region, with run_tokens₄
@@ -48,6 +48,7 @@ The honest step 1 for DEFLATE is its own object: RFC 1951's decoder as the spec,
 the program written in L2. Pinning that object is a separate decision.
 **The compiler is not built either.** What exists is ONE hand lowering, A.4, proved against x86lean for program 1. A VIR → x86-64
 compiler for L2 programs is the open first item in his list, and DEFLATE would be the first program run through it.
+⚠️ *2026-12-07: superseded since this page's date (2026-11-06). DEFLATE's object was pinned on 11-11 (amend-23), and the compiler was built and composed end to end by 11-15. Read REVIEW-O95-2026-11.md and SUMMARY-compiler.md.*
 
 ## Limits
 Section 1 summarises verdicts scored under the readings their RESULTS files state. It re-reads none of them. The MetaPRL
