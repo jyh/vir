@@ -2554,6 +2554,47 @@ def selftest():
                 expect(ret_dr(rl, kw) == int(r_[-1]), 'A36 %r lp %s %s returns native %s: %r' % (kw, r_[1], r_[2], r_[-1], rl[:2]))
     except Exception as e:
         expect(False, 'A36 raised %r' % (e,))
+    # A37 (row 910, PREDICTIONS-T-VOIDNOT VN6-VN8): two opt-in rules for a C function's MECHANICAL refusals. voidret: `ret void` is
+    # read as `ret i32 0` (DECLARED DEVIATION: the term returns 0, a value the C caller never sees). boolnot: outside layer mode,
+    # `%x = xor i1 A, true` (a C `!` whose value is used) is L1's `not A`; layer mode already reads it (row 511). Fixture
+    # probes/voidnot/vn.c (cJSON_Minify's form: `!` an operand of `&&` in a loop test, a write pointer trailing a read pointer in
+    # ONE caller region); its native rows vn.native.txt (121, ASan, run_native_vn.py).
+    try:
+        vn37 = open(os.path.join(here, '..', 'probes', 'voidnot', 'vn.O0.ll')).read()
+        rows37 = [l.split() for l in open(os.path.join(here, '..', 'probes', 'voidnot', 'vn.native.txt')).read().splitlines()
+                  if l.strip()]
+        expect(len(rows37) == 121 and all(len(r_) == 5 and r_[0] == 'vn' and r_[2:4] == ['->', 'OK'] for r_ in rows37),
+               'A37 vn table: %d rows' % len(rows37))
+        for kw in modes_dr:
+            lay = bool(kw.get('layer'))
+            old37 = 'outside the first subset: ' + ('ret void' if lay else '%lnot = xor i1 %13, true')
+            try:
+                translate(vn37, **kw)
+                expect(False, 'A37 %r vn without the flags must be rejected' % (kw,))
+            except Reject as e:
+                expect(str(e) == old37, 'A37 %r vn without the flags, the old reason: %s' % (kw, e))
+            if lay:   # VN6: in layer mode voidret alone suffices (the xor is row 511's)
+                translate(vn37, voidret=True, **kw)
+            else:     # VN6: outside it, boolnot alone reaches the return
+                try:
+                    translate(vn37, boolnot=True, **kw)
+                    expect(False, 'A37 %r vn with boolnot alone must be rejected' % (kw,))
+                except Reject as e:
+                    expect(str(e) == 'outside the first subset: ret void', 'A37 %r vn boolnot alone: %s' % (kw, e))
+            p37, i37, _ = translate(vn37, voidret=True, boolnot=True, **kw)
+            expect(i37.get('voidret') == 1 and i37.get('boolnot') == (0 if lay else 1),
+                   'A37 %r vn info voidret=%r boolnot=%r' % (kw, i37.get('voidret'), i37.get('boolnot')))
+            for r_ in rows37:   # VN7: the heap after the call, and the return 0, against native
+                b37 = bytes.fromhex('' if r_[1] == '-' else r_[1])
+                n37, exp37 = len(b37) + 1, bytes.fromhex(r_[4])
+                h37 = {100 + j: c for j, c in enumerate(b37)}
+                h37[100 + n37 - 1] = 0
+                r37 = interp(p37, {'s': ('cap', 100)}, {'H': h37, 'R': {100: n37}})
+                ok37 = (r37[0] == 'done' and ret_dr(r37, kw) == 0 and len(exp37) == n37
+                        and all(r37[3]['H'].get(100 + j) == exp37[j] for j in range(n37)))
+                expect(ok37, 'A37 %r vn %s returns native OK %s: %r' % (kw, r_[1], r_[4], r37[:2]))
+    except Exception as e:
+        expect(False, 'A37 raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
