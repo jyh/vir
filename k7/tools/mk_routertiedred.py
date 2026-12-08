@@ -6,6 +6,9 @@ store σ' to the INITIAL store σ (`MemRel scaleLay σ' m'` -> `MemRel scaleLay 
 then false as stated: its proof (`exact K7.compile_x86_tied …`) must fail, and so must router_triple_x86_tied_p, which reads
 clause (1) at σ'. router_triple_x86_tied applies the unchanged _tied_p and must not fail.
 Prints the PREDICTED error lines, derived from the file it writes. Output opened 'x'. --check writes nothing.
+(2026-12-08, a non-author read of jyh/vir#134, NOTE 2, taken: "The tie is then false as stated" above says more than the red
+measures. Its two errors are a "Type mismatch" (:52) and an "Application type mismatch" (:85): the moved statement is not what
+the proof gives, which shows the proof is checked against that statement; it does not show the initial-store form false.)
 """
 import subprocess
 import sys
