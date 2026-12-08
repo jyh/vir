@@ -834,7 +834,23 @@ def selftest():
                                          ('--list', ['--repo', d, '--list']))]
     r59 = [(o, run_main(a)) for o, a in (('--sha', ['--repo', d, '--sha', '--list', lst]),
                                          ('--list', ['--repo', d, '--list', '--sha', 'HEAD']),
-                                         ('--repo', ['--repo', '--sha', 'HEAD', '--list', lst]))]
+                                         ('--repo', ['--repo', '--sha', 'HEAD', '--list', lst]),
+                                         # row 891 (kent's NOTE 1 on #131, his K5): option names other than --sha/--list,
+                                         # and a `--` word that names no option, are refused the same way
+                                         ('--sha', ['--repo', d, '--sha', '--repo', d, '--list', lst]),
+                                         ('--sha', ['--repo', d, '--sha', '--x', '--list', lst]))]
+    # row 891 (kent's NOTE 1 on #131, his K1 and K4): a value that is not an option name is READ: `-x` (one dash, the declared
+    # form) is not refused, and a list path that contains `--` is not refused
+    with open(lst, encoding='utf-8') as g, open(f'{d}/lx--list.tsv', 'w', encoding='utf-8') as f:
+        f.write(g.read())
+    r62a = run_main(['--repo', d, '--sha', '-x', '--list', lst])
+    r62b = run_main(['--repo', d, '--sha', 'HEAD', '--list', f'{d}/lx--list.tsv'])
+    # row 891 (kent's NOTE 2 on #131, his S1): an UNREADABLE row at the asked sha names THAT sha. pz2's declaration is
+    # I.lean:4 at HEAD only (c1's I.lean has two lines), so the row is refused at c1 and read at HEAD (the control)
+    with open(f'{d}/lx-pz2.tsv', 'w', encoding='utf-8') as f:
+        f.write('LX\tpz2\tlx/VIRLX/I.lean:4\tlx\n')
+    r63c1 = run_main(['--repo', d, '--sha', c1, '--list', f'{d}/lx-pz2.tsv'])
+    r63h = run_main(['--repo', d, '--sha', 'HEAD', '--list', f'{d}/lx-pz2.tsv'])
     # row 886 (kent's NOTE 1 on #130): the ground column main() prints for lgx and lgy, at c1 and at HEAD (the logs differ)
     for nm, k in (('lgx', 1), ('lgy', 2)):
         with open(f'{d}/lx-{nm}.tsv', 'w', encoding='utf-8') as f:
@@ -855,14 +871,21 @@ def selftest():
          and len(t57) == 1 and t57[0][2] == '3'),
         ('A58 the six refusals (`--repo \'\'`, `--sha \'\'`, `--list \'\'`, and each option given last with no value): each '
          'rc 2, and each call\'s own message names its own option', len(r58) == 6 and all(said(o, r) for o, r in r58)),
-        ('A59 an option name given as the value (`--sha --list L`, `--list --sha HEAD`, `--repo --sha HEAD …`) is refused: rc '
-         '2, the message names the option whose value is missing, never "unknown argument"',
-         len(r59) == 3 and all(said(o, r) for o, r in r59)),
+        ('A59 an option name given as the value (`--sha --list L`, `--list --sha HEAD`, `--repo --sha HEAD …`, `--sha --repo D '
+         '…`, `--sha --x …`) is refused: rc 2, the message names the option whose value is missing, never "unknown argument"',
+         len(r59) == 5 and all(said(o, r) for o, r in r59)),
         ('A60 the build log is FOUND at the asked sha: lgx\'s probe has a clean log in the first commit only, so main() at '
          'that sha prints GROUNDED and at HEAD GROUNDED-UNLOGGED', g60 == ('GROUNDED', 'GROUNDED-UNLOGGED')),
         ('A61 the build log is READ at the asked sha: lgy\'s probe log prints sorryAx in the first commit and is clean at HEAD, '
          'so main() at that sha prints GROUNDED-UNLOGGED (never the favourable GROUNDED) and at HEAD GROUNDED',
          g61 == ('GROUNDED-UNLOGGED', 'GROUNDED')),
+        ('A62 a value that is not an option name is READ, never refused: `--sha -x` (one dash) is taken as the sha (rc 2, '
+         'refused as a sha that does not resolve, no table, no "needs a value"), and a list file whose name contains `--` prints foo\'s row (rc 0)',
+         r62a[0] == 2 and '--sha -x does not resolve to a commit' in r62a[2] and 'needs a value' not in r62a[2] and not any(ln.startswith('LX\tfoo\t') for ln in r62a[1].splitlines())
+         and r62b[0] == 0 and sum(1 for ln in r62b[1].splitlines() if ln.startswith('LX\tfoo\t')) == 1),
+        ('A63 a row UNREADABLE at the asked sha is refused under THAT sha: pz2\'s declaration (I.lean:4) exists at HEAD only, so '
+         'main() at the first commit returns 2 naming it in full, and at HEAD reads the row (rc 0)',
+         r63c1[0] == 2 and f'is not its declaration at {c1}' in r63c1[1] and r63h[0] == 0),
     ]
     fails = 0
     for label, ok in arms:
@@ -985,6 +1008,16 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
                     "'--', f'{p}/logs/'],\n"),
     'logshowhead': ("                t = git(repo, 'show', f'{sha}:{ln.split(\":\", 1)[1]}')\n",
                     "                t = git(repo, 'show', f'HEAD:{ln.split(\":\", 1)[1]}')\n"),
+    # row 891 (kent's two NOTES on #131: his K1, K4, K5 survived A59, his S1 survived everything)
+    'refusedash': ("            if not v or v.startswith('--'):\n", "            if not v or v.startswith('-'):\n"),
+    'refuseanywhere': ("            if not v or v.startswith('--'):\n", "            if not v or '--' in v:\n"),
+    'refusenames': ("            if not v or v.startswith('--'):\n", "            if not v or v in ('--sha', '--list'):\n"),
+    'unreadablehead': ("is not its declaration at {sha}')\n", "is not its declaration at HEAD')\n"),
+    # kent's NOTE 1 on #136 (his X1): the parser CRASHES on a one-dash value before any git read; A62 must not pass on a crash.
+    'crashdash': ("            if not v or v.startswith('--'):\n",
+                  "            if v and v.startswith('-') and not v.startswith('--'):\n                raise RuntimeError(v)\n"
+                  "            if not v or v.startswith('--'):\n"),
+    'noverify': ("    if rv.returncode != 0:\n", "    if False:\n"),
 }
 
 
@@ -1037,6 +1070,13 @@ def main(argv):
             print(f'unknown argument {a}', file=sys.stderr)
             return 2
     repo = repo or git(HERE, 'rev-parse', '--show-toplevel').strip()
+    # kent's NOTE 1 on #136: a sha git cannot resolve went to git as is, and `-x` was read as an OPTION (`git ls-tree -r
+    # --name-only -x`, rc 129): main() crashed. Resolve it first, with --end-of-options, and refuse what is not a commit.
+    rv = subprocess.run(['git', '-C', repo, 'rev-parse', '--verify', '--quiet', '--end-of-options', f'{sha}^{{commit}}'],
+                        capture_output=True)
+    if rv.returncode != 0:
+        print(f'--sha {sha} does not resolve to a commit in {repo}', file=sys.stderr)
+        return 2
     rows = read_list(lst)
     try:
         res = measure(repo, sha, rows)
