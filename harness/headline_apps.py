@@ -6,7 +6,8 @@ Every count is read from git objects at a named sha, never from the working tree
   python3 -I harness/headline_apps.py [--sha HEAD] [--list harness/HEADLINES-L1L5.tsv]
   python3 -I harness/headline_apps.py --selftest     # each arm is a plant the instrument must SEE; prints the arm count
   python3 -I harness/headline_apps.py --mutants      # one copy per entry of MUTANTS, one shape off in each: each selftest must FAIL
-Exit: 0 read; 1 a selftest arm failed; 2 a list row could not be read (its pin is not that declaration: UNREADABLE).
+Exit: 0 read; 1 a selftest arm failed; 2 a list row could not be read (its pin is not that declaration: UNREADABLE), or an
+argument was refused (a missing value, an unknown option, a --sha that is not a commit, a --repo that is not a repository).
 
 The list (tab-separated): layer, name, decl (path:line of THE declaration), search (the project directories whose .lean files
 can apply it: the layer's own and the layers that require it), and optionally a fifth column, the row's source (not read);
@@ -297,7 +298,7 @@ def read_list(path):
     return rows
 
 
-def measure(repo, sha, rows):
+def measure(repo, sha, rows, shown=None):   # sha: the verified commit every git call reads; shown: the name a message prints
     """{(layer, name): {'lib': [m1, m2], 'wit': [...], 'red': [...]}}, or raises ValueError on an unreadable pin."""
     files = [f for f in git(repo, 'ls-tree', '-r', '--name-only', sha).splitlines() if f.endswith('.lean')]
     cache = {}
@@ -363,7 +364,7 @@ def measure(repo, sha, rows):
         lines = blob(dpath).split('\n') if dpath in files else []
         if not (0 < dline <= len(lines)) or not re.search(r'\b(theorem|lemma)\s+(?:' + IDC + r'+\.)*' + re.escape(name)
                                                            + r'(?!' + IDC + r')', lines[dline - 1]):
-            raise ValueError(f'UNREADABLE: {layer} {name}: {dpath}:{dline} is not its declaration at {sha}')
+            raise ValueError(f'UNREADABLE: {layer} {name}: {dpath}:{dline} is not its declaration at {sha if shown is None else shown}')
         acc = {'lib': [0, 0], 'wit': [0, 0], 'red': [0, 0], 'by': set(), 'copies': [], 'wclosed': 0, 'wlogged': 0,
                'selfclosed': kind(dpath) == 'lib' and self_closed(lines, strip_comments(blob(dpath)).split('\n'), dline)}
         acc['stmt'] = ' '.join((own_statement(strip_comments(blob(dpath)).split('\n'), dline - 1) or '').split())
@@ -851,6 +852,17 @@ def selftest():
         f.write('LX\tpz2\tlx/VIRLX/I.lean:4\tlx\n')
     r63c1 = run_main(['--repo', d, '--sha', c1, '--list', f'{d}/lx-pz2.tsv'])
     r63h = run_main(['--repo', d, '--sha', 'HEAD', '--list', f'{d}/lx-pz2.tsv'])
+    # row 901 (kent's NOTES 1-3 on #136, second read): a ref named `-y` (git update-ref takes it; git branch would not) on c1
+    # is read as c1; a tree, a blob, an absent 40-hex and a range are each refused as not a commit; a --repo that is no
+    # repository is refused naming --repo
+    git(d, 'update-ref', 'refs/heads/-y', c1)
+    r64 = run_main(['--repo', d, '--sha', '-y', '--list', lst])
+    r64c = run_main(['--repo', d, '--sha', c1, '--list', lst])
+    tb64 = lambda r: [ln for ln in (r[1] or '').splitlines() if ln.startswith('LX\t')]
+    r65 = [run_main(['--repo', d, '--sha', s, '--list', lst])
+           for s in (git(d, 'rev-parse', 'HEAD^{tree}').strip(), git(d, 'rev-parse', 'HEAD:lx/VIRLX/I.lean').strip(),
+                     'f' * 40, f'{c1}..HEAD')]
+    r66 = run_main(['--repo', tempfile.mkdtemp(prefix='headline-apps-norepo-'), '--sha', 'HEAD', '--list', lst])
     # row 886 (kent's NOTE 1 on #130): the ground column main() prints for lgx and lgy, at c1 and at HEAD (the logs differ)
     for nm, k in (('lgx', 1), ('lgy', 2)):
         with open(f'{d}/lx-{nm}.tsv', 'w', encoding='utf-8') as f:
@@ -886,6 +898,14 @@ def selftest():
         ('A63 a row UNREADABLE at the asked sha is refused under THAT sha: pz2\'s declaration (I.lean:4) exists at HEAD only, so '
          'main() at the first commit returns 2 naming it in full, and at HEAD reads the row (rc 0)',
          r63c1[0] == 2 and f'is not its declaration at {c1}' in r63c1[1] and r63h[0] == 0),
+        ('A64 a ref named `-y` on the first commit is READ as that commit: rc 0, its table rows equal the rows read at the first '
+         'commit\'s sha, and the header names `-y` once',
+         r64[0] == 0 and r64c[0] == 0 and len(tb64(r64)) > 0 and tb64(r64) == tb64(r64c)
+         and sum(1 for ln in r64[1].splitlines() if ln.startswith('headline_apps at -y:')) == 1),
+        ('A65 a tree sha, a blob sha, an absent 40-hex and a range are each refused: rc 2, "does not resolve to a commit"',
+         len(r65) == 4 and all(r[0] == 2 and 'does not resolve to a commit' in r[2] for r in r65)),
+        ('A66 a --repo that is no git repository is refused naming --repo: rc 2, "is not a git repository", never "does not '
+         'resolve"', r66[0] == 2 and '--repo ' in r66[2] and 'is not a git repository' in r66[2] and 'does not resolve' not in r66[2]),
     ]
     fails = 0
     for label, ok in arms:
@@ -968,8 +988,8 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
                  "    s, depth, start = '\\n'.join(code[j:j + 39])[m.end():], 0, None\n"),
     # row 795 (kent's three survivors on #128, Pm27-Pm29, and the arm that runs main())
     'conclude3': ("    if nln == 0:\n", "    if nln < 3:\n"),
-    'callrev': ("    print(autoimplicit_line(sha, *autoimplicit_census(repo, sha)))\n",
-                "    print(autoimplicit_line(sha, *reversed(autoimplicit_census(repo, sha))))\n"),
+    'callrev': ("    print(autoimplicit_line(sha, *autoimplicit_census(repo, commit)))\n",
+                "    print(autoimplicit_line(sha, *reversed(autoimplicit_census(repo, commit))))\n"),
     'lakefiletoml': ("    lake = [f for f in files if f.rsplit('/', 1)[-1].startswith('lakefile')]\n",
                      "    lake = [f for f in files if f.rsplit('/', 1)[-1] == 'lakefile.toml']\n"),
     # main() ignoring --repo, as a RUNNABLE mutant (the first form, dropping the assignment, crashed in the mutant's temp dir,
@@ -978,9 +998,9 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
                "    repo = git(os.getcwd(), 'rev-parse', '--show-toplevel').strip()\n"),
     # row 796 (kent's NOTE 1 on #129, UNSAFE: Pm35-Pm41, each a read at HEAD where the sha was asked), the report's own label,
     # and NOTE 2's refusal; each must red A56, A57 or A58
-    'labelhead': ("    print(autoimplicit_line(sha, *autoimplicit_census(repo, sha)))\n",
-                  "    print(autoimplicit_line('HEAD', *autoimplicit_census(repo, sha)))\n"),
-    'censushead': ("    print(autoimplicit_line(sha, *autoimplicit_census(repo, sha)))\n",
+    'labelhead': ("    print(autoimplicit_line(sha, *autoimplicit_census(repo, commit)))\n",
+                  "    print(autoimplicit_line('HEAD', *autoimplicit_census(repo, commit)))\n"),
+    'censushead': ("    print(autoimplicit_line(sha, *autoimplicit_census(repo, commit)))\n",
                    "    print(autoimplicit_line(sha, *autoimplicit_census(repo, 'HEAD')))\n"),
     'lslakehead': ("    files = git(repo, 'ls-tree', '-r', '--name-only', sha).splitlines()\n",
                    "    files = git(repo, 'ls-tree', '-r', '--name-only', 'HEAD').splitlines()\n"),
@@ -1012,12 +1032,17 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
     'refusedash': ("            if not v or v.startswith('--'):\n", "            if not v or v.startswith('-'):\n"),
     'refuseanywhere': ("            if not v or v.startswith('--'):\n", "            if not v or '--' in v:\n"),
     'refusenames': ("            if not v or v.startswith('--'):\n", "            if not v or v in ('--sha', '--list'):\n"),
-    'unreadablehead': ("is not its declaration at {sha}')\n", "is not its declaration at HEAD')\n"),
+    'unreadablehead': ("is not its declaration at {sha if shown is None else shown}')\n", "is not its declaration at HEAD')\n"),
     # kent's NOTE 1 on #136 (his X1): the parser CRASHES on a one-dash value before any git read; A62 must not pass on a crash.
     'crashdash': ("            if not v or v.startswith('--'):\n",
                   "            if v and v.startswith('-') and not v.startswith('--'):\n                raise RuntimeError(v)\n"
                   "            if not v or v.startswith('--'):\n"),
     'noverify': ("    if rv.returncode != 0:\n", "    if False:\n"),
+    # kent's NOTES 1-3 on #136 (second read, row 901): the raw string passed on; no `^{commit}` peel; no repo check first
+    'rawsha': ("        res = measure(repo, commit, rows, shown=sha)\n", "        res = measure(repo, sha, rows, shown=sha)\n"),
+    'nopeel': ("'--end-of-options', f'{sha}^{{commit}}'],\n", "'--end-of-options', sha],\n"),
+    'norepocheck': ("    if subprocess.run(['git', '-C', repo, 'rev-parse', '--git-dir'], capture_output=True).returncode != 0:\n",
+                    "    if False:\n"),
 }
 
 
@@ -1070,6 +1095,11 @@ def main(argv):
             print(f'unknown argument {a}', file=sys.stderr)
             return 2
     repo = repo or git(HERE, 'rev-parse', '--show-toplevel').strip()
+    # kent's NOTE 3 on #136 (second read): a --repo that is no repository was refused as a sha that does not resolve. The
+    # repo is the cause, so it is checked first and named.
+    if subprocess.run(['git', '-C', repo, 'rev-parse', '--git-dir'], capture_output=True).returncode != 0:
+        print(f'--repo {repo} is not a git repository', file=sys.stderr)
+        return 2
     # kent's NOTE 1 on #136: a sha git cannot resolve went to git as is, and `-x` was read as an OPTION (`git ls-tree -r
     # --name-only -x`, rc 129): main() crashed. Resolve it first, with --end-of-options, and refuse what is not a commit.
     rv = subprocess.run(['git', '-C', repo, 'rev-parse', '--verify', '--quiet', '--end-of-options', f'{sha}^{{commit}}'],
@@ -1077,14 +1107,17 @@ def main(argv):
     if rv.returncode != 0:
         print(f'--sha {sha} does not resolve to a commit in {repo}', file=sys.stderr)
         return 2
+    # kent's NOTE 1 on #136 (second read): the VERIFIED commit, never the given string, reaches every later git call (a ref
+    # named `-y` resolves above, and as a raw string ls-tree would read it as an option); the given string is kept for display.
+    commit = rv.stdout.decode().strip()
     rows = read_list(lst)
     try:
-        res = measure(repo, sha, rows)
+        res = measure(repo, commit, rows, shown=sha)
     except ValueError as e:
         print(e)
         return 2
     report(sha, rows, res)
-    print(autoimplicit_line(sha, *autoimplicit_census(repo, sha)))
+    print(autoimplicit_line(sha, *autoimplicit_census(repo, commit)))
     return 0
 
 
