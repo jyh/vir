@@ -5,7 +5,7 @@ is proved** (bf-1056, `saltbuild EXIT=0` at the first build, 0 errors in both or
 caller's contract at which v1.1.2's walk stays inside BACK2 (every pointer it follows points back; it ends before its counter;
 where it refuses a label at its room of 254, M2 refuses it at 256 too), v1.1.2's closed hardened term and M2's meet the SAME
 post: v1.1.2's spec value, with dest holding its cells and base unchanged. Three kernel-decided counterexamples show each
-clause is needed, and the red controls (bf-1057) fail at exactly the three pinned sites. **ASSUMED (B1, T's ONE-REGION rule):**
+clause is needed *(2026-12-08, O111, a non-author read: the kernel decided that each input is OUTSIDE BACK2 and that the two specs differ there; WHICH clause excludes it is the census's drop-one mutants, tools/dn_m2_v112_census.py, and a reading of back2; written on this line so no line of a chain file moves)*, and the red controls (bf-1057) fail at exactly the three pinned sites. **ASSUMED (B1, T's ONE-REGION rule):**
 end and src are offsets into base's region within its length.
 
 | | log | `saltbuild EXIT` | errors (both orders) | what |
@@ -34,7 +34,7 @@ end and src are offsets into base's region within its length.
 - **M2 and v1.1.2 agree on BACK2 at L2,** with v1.1.2's own spec as the value. v1.1.2 needs no domain for its side
   (`dn_total`). M2's side is `dnM2_claim` at v1.1.2's iteration count, whose spec premise `dnSpecM2_of_dnSpec` gives.
 - **Off BACK2 the two differ in both directions** (the census, logs/dn-m2-v112-census.out; each clause here by a closed
-  kernel fact):
+  kernel fact *(2026-12-08, O111: the kernel fact is "outside BACK2, and the specs differ"; the clause is the census's)*):
   - **FWD** (`fwd_outside`, census EXTRA X4, space 10): v1.1.2 returns 2 with `[97, 0]` through a pointer forward, and
     M2 returns −1 with nothing written. M2 is the stricter one.
   - **BOUND** (`bound_outside`, census EXTRA X1, space 10): v1.1.2's counter stops a backward loop at −1 after 2 cells,
