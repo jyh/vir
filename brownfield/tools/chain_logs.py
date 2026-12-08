@@ -316,6 +316,14 @@ CHAINS = [
         ('S6c the tight room (step 6)', ['RESULTS-CARES-TIGHT.md']),
         ('S6d the relation (step 6)', ['DESIGN-CARES-RELATION.md', 'RESULTS-CARES-RELATION.md']),
         ('S6e the version theorem (step 6)', ['RESULTS-CARES-VERSIONS.md'])]),
+    # row 930 (PREDICTIONS-CHAIN-LOGS-930): bf-457..472, the run between c-ares item 5 at x86 and its hardened chain
+    ('c-ares item 5 at x86 grounded (rows 724-729)', (457, 469), [
+        ('size witness (rows 724-725)', ['PRICE-BROWNFIELD-X86-WITNESS.md', 'RESULTS-CARES-SIZE-X86-WIT.md']),
+        ('versions witness (row 727)', ['RESULTS-CARES-VERSIONS-X86-WIT.md']),
+        ('size main side (row 728)', ['PRICE-CARES-SIZE-X86-MAIN.md', 'RESULTS-CARES-SIZE-X86-MAIN.md']),
+        ('versions main side (row 729)', ['RESULTS-CARES-VERSIONS-X86-MAIN.md'])]),
+    ('T --poison-join (row 730)', (470, 472), [
+        ('T --poison-join (rows 726, 730)', ['PRICE-T-TRUST.md', 'RESULTS-T-POISONJOIN.md'])]),
 ]
 
 # row 928 (PREDICTIONS-CHAIN-LOGS-928 Add. 1): each chain's own logs past its span end, in no declared span, each citing line

@@ -15,7 +15,7 @@ python3 -I -B object-NEXT887/row928/census_928.py --chains 35 > "$out/census-929
 python3 -I -B tools/chain_logs_at.py 35 --late --chains 35 > "$out/late-35.out" 2>&1 || rc=1
 python3 -I -B object-NEXT887/row924/uncovered_924.py --chains 35 > "$out/uncovered-929.out" 2>&1 || rc=1
 python3 -I -B tools/headline_rows.py --chains 35 > "$out/headline-rows.out" 2>&1 || rc=1
-python3 -I -B $d/shim_929.py > "$out/shim-929.out" 2>&1 || rc=1
+python3 -I -B $d/shim_929.py 35 > "$out/shim-929.out" 2>&1 || rc=1   # row 930: pinned at 35 (it read len(CHAINS))
 python3 -I -B $d/score_929.py "$out" > "$out/score-929.out" 2>&1 || rc=1
 python3 -I -B $d/plants_929.py "$out" "$out-plants" > "$out/plants-929.out" 2>&1 || rc=1
 echo "run_929: rc $rc"
