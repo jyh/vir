@@ -2624,6 +2624,47 @@ def selftest():
                 expect(ok37, 'A37 %r vn %s returns native OK %s: %r' % (kw, r_[1], r_[4], r37[:2]))
     except Exception as e:
         expect(False, 'A37 raised %r' % (e,))
+    # A38 (row 917, PREDICTIONS-T-BOOLNOT-LAYER BL4): under --bool-not, LAYER mode reads `%x = xor i1 A, true` as L1's `not A`
+    # before row 511's bool_xor; any other i1 xor, and the flag absent, read as before. Fixture vn.O0.ll (A37's), in modes_dr's
+    # layer modes; the expected prog is DERIVED from the flag-absent prog by the one rewrite (nx38), never typed.
+    def nx38(t):
+        """Every bool_xor(A, true) (row 511's reading of the form) replaced by `not A`: (the term, the number replaced)."""
+        if isinstance(t, list):
+            r_ = [nx38(u) for u in t]
+            return [u for u, _ in r_], sum(k for _, k in r_)
+        if isinstance(t, tuple):
+            if len(t) == 3 and t[:2] == ('prim', 'or') and isinstance(t[2], list) and len(t[2]) == 2:
+                l_, r_ = t[2]
+                if (isinstance(l_, tuple) and isinstance(r_, tuple) and len(l_) == 3 and len(r_) == 3
+                        and l_[:2] == ('prim', 'and') and r_[:2] == ('prim', 'and') and len(l_[2]) == 2 and len(r_[2]) == 2
+                        and l_[2][1] == ('prim', 'not', [('bool', True)]) and r_[2][1] == ('bool', True)
+                        and r_[2][0] == ('prim', 'not', [l_[2][0]])):
+                    a_, k_ = nx38(l_[2][0])
+                    return ('prim', 'not', [a_]), k_ + 1
+            r_ = [nx38(u) for u in t]
+            return tuple(u for u, _ in r_), sum(k for _, k in r_)
+        return t, 0
+    try:
+        vn38 = open(os.path.join(here, '..', 'probes', 'voidnot', 'vn.O0.ll')).read()
+        vf38 = vn38.replace('xor i1 %13, true', 'xor i1 %13, false')
+        expect(vn38.count('xor i1 %13, true') == 1 and vf38.count('xor i1 %13, false') == 1, 'A38 fixture: one xor site')
+        for kw in modes_dr:
+            if not kw.get('layer'):
+                continue
+            pv, iv, tv = translate(vn38, voidret=True, **kw)   # the flag absent: row 511's bool_xor, one site
+            rw, k38 = nx38(pv)
+            expect(k38 == 1, 'A38 %r vn flag absent: bool_xor(A, true) sites %d, not 1' % (kw, k38))
+            pb, ib, tb = translate(vn38, voidret=True, boolnot=True, **kw)
+            expect(repr(pb) == repr(rw) and repr(tb) == repr(tv),
+                   'A38 %r vn --bool-not: the prog is not the flag-absent prog with its site read as `not A`' % (kw,))
+            expect(ib.get('boolnot') == 1 and 'boolnot' not in iv,
+                   'A38 %r vn info boolnot=%r (flag absent %r)' % (kw, ib.get('boolnot'), iv.get('boolnot')))
+            pf, if38, _ = translate(vf38, voidret=True, boolnot=True, **kw)
+            pf0, _, _ = translate(vf38, voidret=True, **kw)
+            expect(repr(pf) == repr(pf0) and 'boolnot' not in if38,
+                   'A38 %r vn with `xor i1 %%13, false` under --bool-not: not read as before (boolnot=%r)' % (kw, if38.get('boolnot')))
+    except Exception as e:
+        expect(False, 'A38 raised %r' % (e,))
     print('llvm2s1 selftest: %d arms failed' % len(fails))
     for f in fails:
         print('  FAIL', f)
