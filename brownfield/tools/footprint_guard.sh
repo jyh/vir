@@ -6,15 +6,25 @@
 # It exits when the build's log carries `saltbuild EXIT=` or no matching process remains after one was seen.
 # Row 945 (PREDICTIONS-FOOTPRINT-GUARD-945; tested on fakes only by tools/footprint_guard_test.sh):
 # - FENCE, opt-in: with FOOTPRINT_GUARD_EXE set, only a process whose executable (the command line's first word) EQUALS it is
-#   watched or signalled. Unset, the match below takes ANY executable named lean whose command line holds NEEDLE, so a needle
-#   that is not unique can reach another seat's build.
+#   watched or signalled.
 # - A `footprint` line that does not read `Footprint: <number> <KB|MB|GB>` is no longer read as 0: it prints UNREADABLE (a pid
 #   already gone is skipped), and 3 in a row print REFUSED and exit rc 3, because a guard that cannot read is blind.
+# Row 949 (PREDICTIONS-FOOTPRINT-GUARD-949; the same test): THE FENCE IS ON BY DEFAULT, by working directory. A lean is watched
+#   only when its cwd (lsof -d cwd) is ROOT or below it; ROOT defaults to this guard's own project root (the directory above
+#   tools/), because every lean a build starts runs in the directory the build was started from (lake's compile spawn sets no
+#   cwd; saltbuild does not cd). A needle-matching lean outside ROOT prints one SKIPPED line. FOOTPRINT_GUARD_ROOT=<dir> moves
+#   the fence; FOOTPRINT_GUARD_ROOT=any is the opt-out (any lean holding NEEDLE, the old reach); a ROOT that is not a directory
+#   prints REFUSED and exits rc 4. Not the toolchain's path: `lake env lean` (the audit arm) spawns a bare `lean`, so a path
+#   fence never sees an audit, and salt shares the toolchain.
 needle=${1:?usage: footprint_guard.sh NEEDLE LIMIT_GB LOG}
 limit=${2:?usage: footprint_guard.sh NEEDLE LIMIT_GB LOG}
 log=${3:?usage: footprint_guard.sh NEEDLE LIMIT_GB LOG}
 exe=${FOOTPRINT_GUARD_EXE:-}
-seen=0; maxkb=0; bad=0
+root=${FOOTPRINT_GUARD_ROOT:-$(cd "$(dirname "$0")/.." && pwd -P)}
+if [ "$root" != any ]; then
+  root=$(cd "$root" 2>/dev/null && pwd -P) || { echo "REFUSED: FOOTPRINT_GUARD_ROOT=[${FOOTPRINT_GUARD_ROOT:-}] is not a directory (rc 4)"; exit 4; }
+fi
+seen=0; maxkb=0; bad=0; skipped=" "
 while :; do
   grep -qF 'saltbuild EXIT=' "$log" 2>/dev/null && break
   # the lean process by its EXECUTABLE, read as the command line's FIRST WORD, for audit (`lean -M …`) and module builds alike.
@@ -22,11 +32,14 @@ while :; do
   # `ps -axo pid=,comm=,command=` truncates to 16 characters (of the toolchain's absolute path) when lake runs lean by it. So it
   # read NOTHING for module build bf-865 (MAX 0) while that build's footprint was 21 GB by hand. A control with a fake `lean`
   # at a long path: the comm form matched nothing, this form matched its pid (row 807, the 193rd head).
-  if [ -n "$exe" ]; then
-    pid=$(ps -axo pid=,command= | grep -F -- "$needle" | awk -v e="$exe" '$2 == e {print $1}' | head -1)
-  else
-    pid=$(ps -axo pid=,command= | grep -F -- "$needle" | awk '$2 ~ /(^|\/)lean$/ {print $1}' | head -1)
-  fi
+  cands=$(ps -axo pid=,command= | grep -F -- "$needle" | awk -v e="$exe" '(e != "" && $2 == e) || (e == "" && $2 ~ /(^|\/)lean$/) {print $1}')
+  pid=""
+  for c in $cands; do
+    [ "$root" = any ] && { pid=$c; break; }
+    cwd=$(lsof -a -p "$c" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' | head -1)
+    case "$cwd/" in "$root"/*) pid=$c; break ;; esac
+    case "$skipped" in *" $c "*) ;; *) skipped="$skipped$c "; echo "SKIPPED pid=$c cwd=[$cwd] (outside $root)" ;; esac
+  done
   if [ -z "$pid" ]; then
     [ "$seen" = 1 ] && break
     sleep 2; continue
