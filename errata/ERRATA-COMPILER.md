@@ -169,6 +169,9 @@ K7 copy, the same text elaborated over k7's 859bce8 pin, whose in-repo import cl
 in 33 files (s3/EC4-TIED6-RESULTS.md gives them); the s3 statements `S3.compile_x86_proved_tied`, `S3.compile_x86_provedS_tied`
 and `S3.compile_entry_run_tied` have no witness of their own.)*
 *(2026-12-08, later: item (3) is taken in the next section, "The census of E-C4's public copies".)*
+*(2026-12-08, the citation, taken: K7 (2) cites `K7.router_triple_x86_tied_p`, with `K7.router_triple_x86_p` beside it as the
+declared test; the verdict word HOLDS under either, unmoved. A non-author kernel probe proves the declared test's type from the
+tied form at 82e5aedf, its control red first. RESULTS-12 Addendum 9's last bullet gives the record and the limits.)*
 
 ## The census of E-C4's public copies (2026-12-08, vir row902 767ad65e)
 **Population.** Every line of the tree's prose (`*.md`, 140 files) that names one of E-C4's nine statements as a WHOLE identifier,

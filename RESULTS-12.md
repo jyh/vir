@@ -178,3 +178,15 @@ p**, in partial-correctness form with OVF and RES as stated disjuncts. Logs: k7/
 - **K7: the verdict is not moved.** Under either reading conjunct (2) is proved: the declared test by `router_triple_x86_p`, the
   natural reading by `router_triple_x86_tied_p`. Which statement the verdict cites is a non-author read's to decide; until it
   lands, the tied theorem stands beside K7 as a reading, not a score. E-C4's other members are not restated here.
+- *(2026-12-08, the citation, after a non-author read of jyh/vir#134 and #137:)* **K7's second conjunct cites the tied form,
+  `K7.router_triple_x86_tied_p`** (and `K7.router_triple_x86_tied`, its p = 0 instance), **with `K7.router_triple_x86_p` beside it
+  as the declared test** (DECLARATIONS-K7 Addenda 7-8). The verdict word is HOLDS under either and does not move. The reader
+  declared itself not independent on this question (DECLARATIONS-K7 Addendum 7's test is its own), so the second axis is the
+  KERNEL rather than a second voice: a non-author probe at this branch's head 82e5aedf proves `K7.router_triple_x86_p`'s
+  elaborated type (taken by `type_of%`, nothing retyped) from `K7.router_triple_x86_tied_p`, clause by clause, `saltbuild EXIT=0`,
+  0 errors in both orders, on [propext, Classical.choice, Quot.sound]. Its control ran first and is red, EXIT=1 with 2 errors at
+  its pinned sites (the reverse direction; a DONE exit passed as OVF), sorryAx on both. So citing the tied form drops nothing the
+  declared test asserts. Record: blob d2e21d7c3116, outside the public trees (bus @133,628,096). Limits, as the record states
+  them: the reverse direction's red is a control, not a proof that the reverse is false; the probe read the two statements at
+  82e5aedf only. k7/K7/RouterTied.lean and k7/K7/TiedK.lean are unchanged on this branch since; a change to either is re-probed
+  before this citation moves.
