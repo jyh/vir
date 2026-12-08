@@ -157,6 +157,9 @@ world, OVF refuted by running the machine and RES by `resWhy_false`; red k7/atte
 the initial store) EXIT=1 with exactly its 2 predicted errors (row897-red-001). Every theorem on the three standard axioms; all
 four new files are outside k7's default target. Still owed: the tied forms of `compile_x86_proved`, `compile_x86_provedS`,
 `compile_entry_run`, `compile_x86_noarith`, `router_triple_x86_proved_p` and `router_entry`, and (3).
+*(2026-12-08, the citation, taken: K7 (2) cites `K7.router_triple_x86_tied_p`, with `K7.router_triple_x86_p` beside it as the
+declared test; the verdict word HOLDS under either, unmoved. A non-author kernel probe proves the declared test's type from the
+tied form at 82e5aedf, its control red first. RESULTS-12 Addendum 9's last bullet gives the record and the limits.)*
 
 ## The census of the public copies (2026-12-03, vir master 1cc677e)
 **Population.** Every line of the tree's prose (`*.md`) that names a corrected theorem or one of its public phrases, by `git grep -n
