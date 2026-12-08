@@ -172,6 +172,12 @@ chk "$V/deflate/out/counts-d5.tsv" --arm deflate "$M/d5at/deflate"
 chk2 "$V/harness/l4-counts-lean.tsv" "head -1 '$V/harness/l4-counts-lean.tsv'; cat '$V/l4/out/counts-l4.tsv' '$V/l4/out/counts-q1.tsv'"
 # amend-24 LV1 (Lean) at the L5-closed sha fd80ca4e (l5/LV1-AT-L5-CLOSED.md): W8 on l1-l4 from the L4-closed sha 4017931.
 chk2 "$V/l5/out/counts-lv1.tsv" "cd '$V' && for p in l1:VIRL1 l2:VIRL2 l3:VIRL3 l4:VIRL4; do d=\${p%%:*}; python3 '$C' --arm w8 --base 4017931 --ext fd80ca4e --prefix \$d/\${p##*:} . | sed \"s/\tW8\./\tLV1.\$d.W8./\"; done"
+# RESULTS-17 NOTE 1 of a non-author read (O88, 2026-12-08): MK4's Lean half as SEALED (sha256/16 4ae5d8b8ed29e6d1, DECLARATIONS-MK),
+# re-derived from an archive at 8113ecd. At master the compiler is larger (the modint layer extended it in place), and the same
+# command prints another hash there.
+mkdir -p "$M/mk4at" && git -C "$V" archive 8113ecd compiler/VIRC s3/S3 l1/VIRL1 l2/VIRL2 l3/VIRL3 l4/VIRL4 | tar -x -C "$M/mk4at" \
+  || { echo "REPRODUCE MISSING-INPUT compiler/ at 8113ecd"; exit 2; }
+chk "$V/harness/mk4-lean-counts.tsv" --arm vircl "$M/mk4at"
 # Not a count file, so not checked here: harness/HEADLINES-L1L5.tsv is the input list of harness/headline_apps.py, which re-checks
 # every pin against its declaration at each run and exits 2 on a stale one.
 # row 46: the axiom gate over the compose audit and the clean-rebuild Lean audit. 2026-11-25 (row 429): both are TRIPLE receipts
