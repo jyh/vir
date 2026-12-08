@@ -324,6 +324,11 @@ CHAINS = [
         ('versions main side (row 729)', ['RESULTS-CARES-VERSIONS-X86-MAIN.md'])]),
     ('T --poison-join (row 730)', (470, 472), [
         ('T --poison-join (rows 726, 730)', ['PRICE-T-TRUST.md', 'RESULTS-T-POISONJOIN.md'])]),
+    # row 931 (PREDICTIONS-CHAIN-LOGS-931): bf-652..659, the FIX-PACKET-AUDIT gaps over the hardened terms
+    ('the hardened fix-packet gaps (rows 755-760)', (652, 659), [
+        ('fault witnesses (row 755)', ['RESULTS-HARDENED-RJ-1.md']),
+        ('item 5 compositions (row 756)', ['RESULTS-HARDENED-IJ-1.md']),
+        ('needs-domain (row 760)', ['RESULTS-HARDENED-NJ-1.md'])]),
 ]
 
 # row 928 (PREDICTIONS-CHAIN-LOGS-928 Add. 1): each chain's own logs past its span end, in no declared span, each citing line

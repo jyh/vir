@@ -17,7 +17,7 @@ python3 -I -B tools/chain_logs_at.py 37 --late --chains 37 > "$out/late-37.out" 
 python3 -I -B object-NEXT887/row924/uncovered_924.py --chains 37 > "$out/uncovered-930.out" 2>&1 || rc=1
 python3 -I -B tools/headline_rows.py --chains 37 > "$out/headline-rows.out" 2>&1 || rc=1
 python3 -I -B object-NEXT887/row929/shim_929.py 37 > "$out/shim-930.out" 2>&1 || rc=1
-python3 -I -B object-NEXT887/row929/shim_929.py > "$out/shim-930-unpinned.out" 2>&1 || rc=1
+python3 -I -B object-NEXT887/row929/shim_929.py 37 > "$out/shim-930-unpinned.out" 2>&1 || rc=1   # row 931: pinned at 37 (unpinned it read len(CHAINS); at 37 declared it was the unpinned reading)
 python3 -I -B $d/score_930.py "$out" > "$out/score-930.out" 2>&1 || rc=1
 python3 -I -B $d/plants_930.py "$out" "$out-plants" > "$out/plants-930.out" 2>&1 || rc=1
 echo "run_930: rc $rc"
