@@ -5,6 +5,7 @@
 # found the five cited pairs): the rewrites are publication edits (bus offsets, a local pin and path) in SPIKE-PLAN.md, the lake
 # files and one comment line of Router/MultiCall.lean (inside its header comment); no Lean statement or proof differs.
 # Columns: private_sha public_sha author_date_utc files_that_differ lean_lines_that_differ
+# (lean_lines_that_differ counts diff lines, each - and each + line, so the one changed comment line reads 2.)
 f49903136a053a5097dd3c05e49ce173e41167ef	bd50b950840df7e6e95641202479039dcf32392c	2026-11-01T07:08:00Z	SPIKE-PLAN.md	0
 6fd61bc2d121ff8f71fcc44e18f05f413f0e220b	93d917bace2a28f5f4b76dcd86036a3d6a9cee03	2026-11-01T07:08:20Z	SPIKE-PLAN.md	0
 9ce96ad020f2018b1f073fb113c360ef1b4caa9a	45e659a83ea5d29cb0e9a1e75db04a1856f1659a	2026-11-01T07:20:18Z	SPIKE-PLAN.md	0
