@@ -151,3 +151,30 @@ root) EXIT=0; k7-audit-015 EXIT=0, 43 rows (42 + the new one), every row within 
 **Red backwards:** k7-probe-mut-triple-002 (probes/MutTriple86p.lean: the post-state's p fixed at 0 against a region at p) EXIT=1,
 one error, at the declared line (42:37, the final `exact hq`). All four ran at P1. **K7: HOLDS on both conjuncts, (2) now at every
 p**, in partial-correctness form with OVF and RES as stated disjuncts. Logs: k7/logs 90 (53 EXIT=0, 37 EXIT=1).
+
+## Addendum 9 (2026-12-07, the 242nd vir head): K7 conjunct (2) and erratum E-C4 — the tied restatement built; the verdict not moved
+- **The erratum.** E-C4 (errata/ERRATA-COMPILER.md): `router_triple_x86` and `router_triple_x86_p` (Addenda 6 and 8) state their
+  machine clause in `compile_x86`'s untied form. As stated, R4's post-state is on the source run's final store σ′, and the
+  machine's memory is not related to σ′.
+- **The author's re-read (vir).** Conjunct (2) HOLDS on its declared test (DECLARATIONS-K7 Addenda 7-8: for every finishing source
+  run, the machine ends DONE with the result related to the final store, or at OVF, or at RES). That test is weaker than
+  amend-23's words, "the L3 router triple is carried to the machine", whose natural reading asks the machine's memory to carry
+  R4's post-state. The limit, as stated: the post-state is carried to the SOURCE store only, and the OVF disjunct is met by any
+  machine that returns OVF.
+- **The tied restatement, built (k7/EC4-TIED-PREDICTIONS.md, pinned first; results k7/EC4-TIED-RESULTS.md, 6 of 6 HOLD).**
+  `K7.router_x86_tied`, `K7.router_triple_x86_tied_p` and `K7.router_triple_x86_tied` (k7/K7/RouterTied.lean): each is an
+  instantiation of `compile_x86_tied` (E-C1; copied into K7 as k7/K7/TiedK.lean, because k7 pins s3 before that theorem was
+  born), inside K7-a's rule: only the instantiation, L3's `R4` and generic L2 facts, no lemma about F's cells or layout. Clause
+  (1): R4's post-state on σ′, AND either a DONE word state REACHED by the word run, R3-related at the machine, whose words are
+  related to the result and whose memory is related to σ′ through the layout (`Layout σ′ scaleLay ∧ MemRel scaleLay σ′ m′`), so
+  R4's post-state reaches the machine's memory; or a reached OVF word state, R3-related; or RES at a reached word state with
+  `ResWhy`. Partial correctness, as Addendum 6 scored.
+- **Witness and red.** At the zero world and k7/probes/RouterWit.lean's checked rig, copied (k7/probes/RouterTiedWit.lean): every premise discharged,
+  and `wT_main` lands on the DONE disjunct with the memory related at the concrete final store. OVF is refuted by running the
+  machine (it is at the return point once, at step 70, with DONE, and stopped from step 71), RES by `resWhy_false`. The red
+  (k7/attempts/RouterTiedRed.lean: the memory relation moved to the initial store) fails at exactly its two predicted lines.
+  Logs row897-tiedk-001, -routertied-001, -witprobe-002, -wit-001 EXIT=0; -red-001 EXIT=1 (2 errors); -witprobe-001 EXIT=1 (a
+  parse error in the probe, recorded). Every theorem on [propext, Classical.choice, Quot.sound].
+- **K7: the verdict is not moved.** Under either reading conjunct (2) is proved: the declared test by `router_triple_x86_p`, the
+  natural reading by `router_triple_x86_tied_p`. Which statement the verdict cites is a non-author read's to decide; until it
+  lands, the tied theorem stands beside K7 as a reading, not a score. E-C4's other members are not restated here.
