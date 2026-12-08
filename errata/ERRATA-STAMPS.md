@@ -39,8 +39,8 @@ The same night's predictions stamps are ERRATA-PREDICTIONS P-E2, and its inputs 
 **Effect.** None. The claim is about the bus through that byte, and the byte is right. Read its time as before 2026-11-12 14:48:32
 PST. The 11-12 EOD cap the line is scored at is unchanged.
 
-## S-E3 — l4/RESULTS-10-METAPRL-FRAME's "measured 22:1x" is later than its commit and post
-**The stamp.** l4/RESULTS-10-METAPRL-FRAME.md:134: "NOT REPRODUCIBLE FROM THE COMMIT (measured 22:1x, posted to the arm)".
+## S-E3 — l4/RESULTS-10-METAPRL-FRAME's 11-10 "measured 22:1x" is later than its commit and post
+**The stamp.** l4/RESULTS-10-METAPRL-FRAME.md:134: "NOT REPRODUCIBLE FROM THE COMMIT (measured 22:1x, posted to the arm)" (2026-11-10).
 **What is true.** The line is first committed in ec234278 at 2026-11-10 22:09:06 PST. vir's post to the arm has the same
-second, 2026-11-10 22:09:06 PST (@100,095,334). The measurement came before both, so it is at least 54 s before "22:1x".
+second, 2026-11-10 22:09:06 PST (@100,095,334). The measurement came before both, so it is at least 54 s before 11-10 "22:1x".
 **Effect.** None. The finding (`virl4_sem.prla` is byte-identical to 227736318's) is unchanged.
