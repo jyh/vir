@@ -22,9 +22,10 @@ Rules (PREDICTIONS-STAMPS-950 states them; this file is their only implementatio
   · DAY? (no explicit date and the gap over 12 h: a time on the previous day is the likelier reading) · OK.
 - EXIT: 2 when the population cannot be read (ls-tree or blame fails, or the counts disagree); 1 when a LATER or AUTHOR-ONLY row
   is not in --known (key: file, token, context); 0 otherwise.
-LIMITS (printed with every run): git only (a stamp bounded by a bus post, as P-E1's amend-16, reads OK); .md only; a token whose
-range end follows an ASCII '-' is not read; a wrong MM-DD (a row range such as `rows 10-12`) can give a wrong date, so every
-flagged row is read by hand.
+LIMITS (printed with every run): git only (a stamp bounded by a bus post, as P-E1's amend-16, reads OK; so does the stamp of a
+draft that a file was pinned from, which is bounded by the draft's commit in the fleet's private record, as DEFLATE-E2, E-C5 and
+L4-E5: an O88 read, row 952); .md only; a token whose range end follows an ASCII '-' is not read; a wrong MM-DD (a row range
+such as `rows 10-12`) can give a wrong date, so every flagged row is read by hand.
 """
 import argparse, os, re, shutil, subprocess, sys, tempfile
 from datetime import datetime, date, time, timedelta, timezone
@@ -37,7 +38,8 @@ DATE = re.compile(r'(?<![0-9A-Za-z])(?:(20\d\d)-)?(1[0-2])-([0-3]\d)(?![0-9])')
 GUARD = set('0123456789:.-_/+') | set('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz')
 ISO_T = re.compile(r'20\d\d-[01]\d-[0-3]\dT$')
 FIXED = {'PST': timezone(timedelta(hours=-8)), 'PDT': timezone(timedelta(hours=-7)), 'UTC': timezone.utc, 'Z': timezone.utc}
-LIMITS = ('LIMITS: git only (a stamp bounded by a bus post reads OK); .md files only; a range end after an ASCII "-" is not read; '
+LIMITS = ('LIMITS: git only (a stamp bounded by a bus post reads OK, and so does a pinned draft\'s stamp that only the draft\'s '
+          'commit in the fleet\'s private record bounds); .md files only; a range end after an ASCII "-" is not read; '
           'an MM-DD that is not a date can give a wrong date; every flagged row is read by hand')
 
 
