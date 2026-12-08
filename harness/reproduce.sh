@@ -178,6 +178,16 @@ chk2 "$V/l5/out/counts-lv1.tsv" "cd '$V' && for p in l1:VIRL1 l2:VIRL2 l3:VIRL3 
 mkdir -p "$M/mk4at" && git -C "$V" archive 8113ecd compiler/VIRC s3/S3 l1/VIRL1 l2/VIRL2 l3/VIRL3 l4/VIRL4 | tar -x -C "$M/mk4at" \
   || { echo "REPRODUCE MISSING-INPUT compiler/ at 8113ecd"; exit 2; }
 chk "$V/harness/mk4-lean-counts.tsv" --arm vircl "$M/mk4at"
+# row 909 (2026-12-08): RESULTS-14's MetaPRL surface reading, by the command RESULTS-14:7-11 records, at the arm's export 53e26e5e1
+# over the object's base 2d9a6c7f0 (both resolve at github.com/jyh/metaprl). Its figures were read back against RESULTS-14's cells.
+chk2 "$V/harness/metaprl-counts-surface.tsv" "VIR_SURF_ROOT=l1_surface_induction VIR_SURF_SAFETY=s2_preservation,s2_progress,s2_safety,s2_determinism VIR_SURF_INLINE=s3_let_atom VIR_SURF_RULES=num_z=r_num_z,num_b0=r_num_b0,num_b1=r_num_b1,num_neg=r_num_neg,a_true=r_true,a_false=r_false,a_prim1=r_not,a_prim2=r_add,a_lam=r_lam_inv,a_fix=r_fix_inv,e_ret=r_ret,e_let=r_let_inv_body,e_eff=r_eff_none,e_app=r_app,e_if=r_if python3 '$C' --arm surfm --base 2d9a6c7f0 --ext 53e26e5e1 '$M/vir-metaprl'"
+# row 909 (2026-12-08): count.py arms named in the prose that this script does not run, and why each stays out.
+# - mk2 (RESULTS-17's MK2 and MK3): it reads vir's time ledger, which is kept seat-side and transcribed from the arm's posts
+#   (RESULTS-17's "How each figure was read"), so it is not in this tree. RESULTS-17 prints the times each ledger figure is
+#   computed from, and a non-author read (O88, 2026-12-08) recomputed every one from them.
+# - mk5, mk6 (DECLARATIONS-MK): MK5 and MK6 are UNREACHED in RESULTS-17, so no figure exists to re-derive.
+# - v3 (PREDICTIONS-amend-13): W3's Lean figures were read by its L1 form, v3l1 (the counts-w3-*.tsv rows above).
+# Still owed by row 909: vircm (RESULTS-17's MetaPRL half of MK4) and slangm (RESULTS-11, whose run elides SL6's six names).
 # Not a count file, so not checked here: harness/HEADLINES-L1L5.tsv is the input list of harness/headline_apps.py, which re-checks
 # every pin against its declaration at each run and exits 2 on a stale one.
 # row 46: the axiom gate over the compose audit and the clean-rebuild Lean audit. 2026-11-25 (row 429): both are TRIPLE receipts
