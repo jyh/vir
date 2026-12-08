@@ -177,9 +177,12 @@ def price_rows(name, entry=None):
     if any(p[0] == name for p in CP.PROGRAMS):
         raise CP.Refuse('%s is a PINNED program: the default run scores it; --price reads only cut_planner.EXTRA' % name)
     if entry is None:
-        reg = [p for p in CP.EXTRA if p[0] == name]
+        # row 916: cut_planner.PRICED (pricing only, never a record mode) is read beside EXTRA
+        regs = list(CP.EXTRA) + list(getattr(CP, 'PRICED', []))
+        reg = [p for p in regs if p[0] == name]
         if not reg:
-            raise CP.Refuse('%s is not registered in cut_planner.EXTRA (registered: %s)' % (name, ', '.join(p[0] for p in CP.EXTRA)))
+            raise CP.Refuse('%s is not registered in cut_planner.EXTRA or PRICED (registered: %s)' % (
+                name, ', '.join(p[0] for p in regs)))
         entry = reg[0]
     nm, ll, flags, tl = entry
     prog, info, same, n, sha, lname = CP.build(nm, ll, flags, tl)
@@ -193,7 +196,8 @@ def price_rows(name, entry=None):
 
 def price(name):
     rows, (M, n, sha, lname, flags, ll, tl) = price_rows(name)
-    print('PRICE %s: REGISTERED in cut_planner.EXTRA, NOT SCORED (in none of PREDICTIONS-CUT-PLANNER\'s sets)' % name)
+    where = 'PRICED' if any(p[0] == name for p in getattr(CP, 'PRICED', [])) else 'EXTRA'
+    print('PRICE %s: REGISTERED in cut_planner.%s, NOT SCORED (in none of PREDICTIONS-CUT-PLANNER\'s sets)' % (name, where))
     print('  T: %s %s --name %s' % (ll, ' '.join(CP.flag_argv(flags)), lname))
     print('  CP1 subject control: T --lean IDENTICAL to %s (%d B sha256/12=%s)' % (tl, n, sha))
     print('WEIGHTS from logs/bf-346.log (entry %.0f, JUMP leaf %d, ret leaf %d, θ %d)' % (M.entry, M.leaf_jump, M.leaf_ret, THETA))

@@ -1,0 +1,10 @@
+cares_whole_j: T object-CARES/cares_create_query_w.O0.ll --layer --no-default --cap-var --movechk --poison-join --heap-cap --out-tag --gep-chain; CP1 IDENTICAL to Brownfield/TL_cares_whole_mcvj.lean (323692 B sha256/12=68019956664c); 56 blocks, 95 jump leaves
+BACK EDGES 6: b3 for.inc -> b1 for.cond, b9 for.inc10 -> b7 for.cond6, b30 for.inc80 -> b23 for.cond61, b41 for.inc110 -> b34 for.cond89, b44 if.end115 -> b19 while.cond, b50 for.inc143 -> b48 for.cond138
+LOOP HEADERS 6: b1 for.cond, b7 for.cond6, b19 while.cond, b23 for.cond61, b34 for.cond89, b48 for.cond138
+  b3 -> b1 changes x.12 := inc
+  b9 -> b7 changes x.14 := inc11
+  b30 -> b23 changes x.18 := add[x.18, (1,)]
+  b41 -> b34 changes x.18 := add[x.18, (1,)]
+  b44 -> b19 changes x.17 := add[x.18, (1,)]
+  b50 -> b48 changes x.15 := inc144
+LIMITS: back edge = a jump to a tag <= its own (clang -O0 block order); read only, no Lean.

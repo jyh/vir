@@ -2,7 +2,7 @@
 """block_tree.py — STATUS-vir row 827: T's blocks printed WHOLE, a joined letE's bound code walked too (block_map.py prints
 `letE x := ite` and stops there, so a dispatch's arms, their loads and their indices are not on its page).
 
-usage: python3 -I tools/block_tree.py NAME TAG ...     (any cwd; NAME registered in tools/cut_planner.py's EXTRA)
+usage: python3 -I tools/block_tree.py NAME TAG ...     (any cwd; NAME registered in tools/cut_planner.py's EXTRA or PRICED)
 
 The term is cut_planner.build's, refused unless T regenerates the registered TL file byte for byte (CP1); the blocks are
 cut_planner.blocks_of's (exact `eq[x.0, (k,)]` tests, refused on a count mismatch). A `.m` op prints its op tuple, cut at 60
@@ -54,9 +54,9 @@ def main(argv):
         print(__doc__)
         return 2
     CP, BM = load('cut_planner'), load('block_map')
-    reg = [p for p in CP.EXTRA if p[0] == argv[1]]
+    reg = [p for p in list(CP.EXTRA) + list(getattr(CP, 'PRICED', [])) if p[0] == argv[1]]   # row 916: PRICED beside EXTRA
     if not reg:
-        print('REFUSED: %s is not registered in cut_planner.EXTRA' % argv[1])
+        print('REFUSED: %s is not registered in cut_planner.EXTRA or PRICED' % argv[1])
         return 5
     name, ll, flags, tl = reg[0]
     prog, info, same, n, sha, lname = CP.build(name, ll, flags, tl)

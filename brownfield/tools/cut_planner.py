@@ -68,7 +68,8 @@ CALIB_PROG, CALIB_SLOT_NAME = 'm2', 'to'   # PREDICTIONS-M2-SRC: "t is to's offs
 FLAG_ARGV = dict(layer='--layer', nodefault='--no-default', capvar='--cap-var', movechk='--movechk', framecap='--frame-cap',
                  poison_join='--poison-join', heapcap='--heap-cap', outtag='--out-tag', gepchain='--gep-chain',
                  intag='--in-tag', retheap='--ret-heap',
-                 oneregion='--one-region', ptreq='--ptr-eq', intphi='--int-phi', liveload='--live-load')   # row 839: musl's four
+                 oneregion='--one-region', ptreq='--ptr-eq', intphi='--int-phi', liveload='--live-load',   # row 839: musl's four
+                 voidret='--void-ret', boolnot='--bool-not')   # row 916: row 910's two opt-in rules
 
 
 def flag_argv(flags):
@@ -124,6 +125,15 @@ EXTRA = [
         ('dn_v2_j', 'object-MUSL/dn_expand_fixed.O0.ll', 'Brownfield/TL_dn_expand_fixed_mcvj.lean'),
         # row 863: the AGENT-WRITTEN fix M2 (DESIGN-MUSL-AGENT-FIX; tools/mk_musl_m2.py), under the same flags as its v1.1.1
         ('dn_m2_j', 'object-MUSL/dn_expand_m2.O0.ll', 'Brownfield/TL_dn_expand_m2_mcvj.lean')]]
+# PRICED (row 916): a program registered for PRICING ONLY, kept OUT of EXTRA by construction. EXTRA's flag sets are the RECORD
+# modes of object-NEXT887/reach_887.py (and its kit's recorded outputs) and the rows the x86 censuses select from, so an entry
+# there would add a mode to every reach run. Read by weighted_planner.py --price and block_tree.py only.
+PRICED = [
+    # PRICE-CJSON (pinned e8a2b4bd): cJSON_Minify v1.7.10 under the row-790 hardened recipe plus row 910's `--void-ret` (`ret void`
+    # read as `ret i32 0`, a DECLARED DEVIATION). `--bool-not` is left out: in a layer term it reads no line, and the text with
+    # it is byte-identical (PC2). Not through x86.
+    ('cjson_j', 'object-NEXT887/obj/cjson_minify_v1710.O0.ll', dict(BASE, movechk=True, poison_join=True, voidret=True),
+     'Brownfield/TL_cjson_minify_mcvj.lean')]
 
 
 class Refuse(Exception):

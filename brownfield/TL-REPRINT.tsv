@@ -22,6 +22,7 @@ Brownfield/TL_cares_size_fixed_mcv.lean	tl_cares_size_fixed_mcv	object-CARES/car
 Brownfield/TL_cares_size_fixed_mcvj.lean	tl_cares_size_fixed_mcvj	object-CARES/cares_size_fixed.O0.ll	layer,nodefault,capvar,poison_join
 Brownfield/TL_cares_whole_cv.lean	tl_cares_whole_cv	object-CARES/cares_create_query_w.O0.ll	layer,nodefault,capvar,heapcap,outtag,gepchain
 Brownfield/TL_cares_whole_mcvj.lean	tl_cares_whole_mcvj	object-CARES/cares_create_query_w.O0.ll	layer,nodefault,movechk,capvar,heapcap,outtag,gepchain,poison_join
+Brownfield/TL_cjson_minify_mcvj.lean	cjson_minify_mcvj	object-NEXT887/obj/cjson_minify_v1710.O0.ll	layer,nodefault,capvar,movechk,poison_join,voidret
 Brownfield/TL_crc32.lean	tl_crc32	object-CRC32/crc32_z.O0.ll	layer,nodefault
 Brownfield/TL_crc32_cv.lean	tl_crc32_cv	object-CRC32/crc32_z.O0.ll	layer,nodefault,capvar
 Brownfield/TL_crc32_cvj.lean	tl_crc32_cvj	object-CRC32/crc32_z.O0.ll	layer,nodefault,capvar,poison_join
