@@ -4,7 +4,7 @@ Object vir cd64c9fd · inputs I1–I7 · predictions 8a73bc8c + amend-1..4. **Pr
 
 | count | Lean L-IDX | MetaPRL | src |
 |---|---|---|---|
-| C1 casts | C1slice **12** · C1rest 18 · total 30 | **0** | Lean H · MetaPRL Q (@[bus]) |
+| C1 casts | C1slice **12** · C1rest 18 · total 30 *(2026-12-08: figures of the class RESULTS-2 §0 corrects (it missed `≍`); lean/out/counts.tsv now reads C1slice 40 · C1rest 52 · C1 93, and how much of the change is the glyph and how much later growth is not measured here)* | **0** | Lean H · MetaPRL Q (@[bus]) |
 | C2 obligations | wf 6 · cond 3 · **sum 9** | wf 3 · eq 0 · cond 10 · **sum 13** | Lean H (amend-4 extractor) · MetaPRL Q |
 | C3 aux rules used | **3** (strict 3; declared 3) | **3** (strict 2) | Lean H · MetaPRL Q, amend-3 |
 | C4 extra axioms | **0** (`[propext, Quot.sound]`) | **0** (no prim) | Lean H (lean/out/axioms.txt) · MetaPRL Q |
@@ -12,7 +12,7 @@ Object vir cd64c9fd · inputs I1–I7 · predictions 8a73bc8c + amend-1..4. **Pr
 | C6 iterations | 4 saltbuild runs (2 red, 1 green build, 1 audit) | 7 builds · 20 driver sessions · 43 refines | Lean H · MetaPRL Q |
 
 ## Verdicts
-- **P1 HOLDS.** Lean's slice_fuse path carries 12 cast tokens (HEq machinery in `Slice.heq_of` and `Slice.congr_heq`), and MetaPRL carries 0.
+- **P1 HOLDS.** Lean's slice_fuse path carries 12 cast tokens *(2026-12-08: under the class RESULTS-2 §0 corrects, counts.tsv reads C1slice 40; P1 holds on either figure)* (HEq machinery in `Slice.heq_of` and `Slice.congr_heq`), and MetaPRL carries 0.
 - **P1b UNSCORED.** The L-FLAT control is not built yet (STATUS row 5).
 - **P2 HOLDS, PROVISIONALLY:** 13 > 9. ⚠️ Both C2 extractors are defined after the proofs (amend-1 label measured by mojave, amend-4), and the MetaPRL figure is quoted. A margin of 4 does not survive a different extractor convention, so this is a reading, not a result.
 - **P3 HOLDS on both arms under amend-3.** On C3strict it holds for Lean (3) and is FALSIFIED for MetaPRL (2). The ruling post-dates mojave's proof.
@@ -55,7 +55,7 @@ Harness selftest now has 5 arms, rc 0. The MetaPRL extractor was driven red back
 ## ADDENDUM 4 (01:4x): L-DEEP, a deep parametric-HOAS embedding (STATUS row 9, finding L-F3 tested)
 `VIR/Deep.lean`: A.2 as an inductive `Tm V` with HOAS binders. The rules are constructors of a syntactic rewrite relation `Step` (congruence and `trans` are free under I7), and each constructor is proved SOUND against a denotation (`Step.sound`).
 - `router_fusion_deep_steps : Step (U b0 st) (F b0 st)` passes, and **does not depend on any axioms**. `router_fusion_deep` (its corollary, equality of denotations) uses `[propext, Quot.sound]`. saltbuild EXIT=0 on build 009. The chain elaborated at its first full build; builds 006–008 were red on name clashes and on the soundness lemmas.
-- **C3deep = 5 aux rules used** (read_past_guard · advance_past_guard · advance_past_letlin · letlin_past_guard · guard_swap), with 2 given rules used (slice_fuse, guard_merge ×3 applications). The shallow arm used 3 aux rules.
+- **C3deep = 5 aux rules used** (read_past_guard · advance_past_guard · advance_past_letlin · letlin_past_guard · guard_swap), with 2 given rules used (slice_fuse, guard_merge ×3 applications) *(2026-12-08: ×2: `router_fusion_deep_steps` (lean/VIR/Deep.lean:148-175) applies `guard_merge` twice, so three guards become one in two merges; counts.tsv's `C3deepGivenUsed 2` counts rules)*. The shallow arm used 3 aux rules.
 - **C2deepCond = 0:** the deep slice_fuse carries no side condition (flat values, total reads). This is mojave's F3 on the Lean side: A.3's bound i + j ≤ len(b) is never needed for the equation.
 - `beta_lin` is NOT used: A.2's beta_lin contracts `let_lin{v1; …}` on a VARIABLE, and the router's let_lin binds an OPERATION (dec_tokens), so it needs `aux_advance_past_letlin` / `aux_letlin_past_guard` instead. The shallow arm's `simp only [beta_lin]` worked only because a shallow let_lin is a plain `let`.
 ⇒ **L-F3 CONFIRMED:** the shallow embedding absorbed 2 commutations by `rfl` and an operation-let by beta. The deep one has to state all 5. **The MetaPRL arm's C3 (3, strict 2) is closer to the SHALLOW Lean arm than to the deep one**, because MetaPRL's unfold of read_u32 does the same absorbing. ⇒ **P3 HOLDS on L-DEEP (5 ≥ 3)**, and it is the reading least sensitive to the embedding.
