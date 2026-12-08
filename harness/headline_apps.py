@@ -879,9 +879,9 @@ def selftest():
         ('A61 the build log is READ at the asked sha: lgy\'s probe log prints sorryAx in the first commit and is clean at HEAD, '
          'so main() at that sha prints GROUNDED-UNLOGGED (never the favourable GROUNDED) and at HEAD GROUNDED',
          g61 == ('GROUNDED-UNLOGGED', 'GROUNDED')),
-        ('A62 a value that is not an option name is READ, never refused: `--sha -x` (one dash) is taken as the sha (rc ≠ 0, '
-         'no table, no "needs a value"), and a list file whose name contains `--` prints foo\'s row (rc 0)',
-         r62a[0] != 0 and 'needs a value' not in r62a[2] and not any(ln.startswith('LX\tfoo\t') for ln in r62a[1].splitlines())
+        ('A62 a value that is not an option name is READ, never refused: `--sha -x` (one dash) is taken as the sha (rc 2, '
+         'refused as a sha that does not resolve, no table, no "needs a value"), and a list file whose name contains `--` prints foo\'s row (rc 0)',
+         r62a[0] == 2 and '--sha -x does not resolve to a commit' in r62a[2] and 'needs a value' not in r62a[2] and not any(ln.startswith('LX\tfoo\t') for ln in r62a[1].splitlines())
          and r62b[0] == 0 and sum(1 for ln in r62b[1].splitlines() if ln.startswith('LX\tfoo\t')) == 1),
         ('A63 a row UNREADABLE at the asked sha is refused under THAT sha: pz2\'s declaration (I.lean:4) exists at HEAD only, so '
          'main() at the first commit returns 2 naming it in full, and at HEAD reads the row (rc 0)',
@@ -1013,6 +1013,11 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
     'refuseanywhere': ("            if not v or v.startswith('--'):\n", "            if not v or '--' in v:\n"),
     'refusenames': ("            if not v or v.startswith('--'):\n", "            if not v or v in ('--sha', '--list'):\n"),
     'unreadablehead': ("is not its declaration at {sha}')\n", "is not its declaration at HEAD')\n"),
+    # kent's NOTE 1 on #136 (his X1): the parser CRASHES on a one-dash value before any git read; A62 must not pass on a crash.
+    'crashdash': ("            if not v or v.startswith('--'):\n",
+                  "            if v and v.startswith('-') and not v.startswith('--'):\n                raise RuntimeError(v)\n"
+                  "            if not v or v.startswith('--'):\n"),
+    'noverify': ("    if rv.returncode != 0:\n", "    if False:\n"),
 }
 
 
@@ -1065,6 +1070,13 @@ def main(argv):
             print(f'unknown argument {a}', file=sys.stderr)
             return 2
     repo = repo or git(HERE, 'rev-parse', '--show-toplevel').strip()
+    # kent's NOTE 1 on #136: a sha git cannot resolve went to git as is, and `-x` was read as an OPTION (`git ls-tree -r
+    # --name-only -x`, rc 129): main() crashed. Resolve it first, with --end-of-options, and refuse what is not a commit.
+    rv = subprocess.run(['git', '-C', repo, 'rev-parse', '--verify', '--quiet', '--end-of-options', f'{sha}^{{commit}}'],
+                        capture_output=True)
+    if rv.returncode != 0:
+        print(f'--sha {sha} does not resolve to a commit in {repo}', file=sys.stderr)
+        return 2
     rows = read_list(lst)
     try:
         res = measure(repo, sha, rows)
