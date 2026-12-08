@@ -47,7 +47,7 @@ a7cf800, T1–T5 at f088663. The first Lean proof is dd642ca.
   `compose/` joins its refinement theorem to the Lean arm's specification: one theorem from the router's
   meaning to the machine. It pins the spike at adbf22f (branch `spike/o95-router`) and builds through the same
   wrapper (compose/logs/build-024, audit-008: `EXIT=0`).
-  *(2026-12-08: RESULTS-1 and RESULTS-3 cite the spike's PRIVATE shas: it was built in a tree with no remote. SPIKE-SHA-MAP.tsv maps each of its 13 commits to its public rewrite on `spike/o95-router` (adbf22f among them); no Lean statement or proof differs between a pair.)*
+  *(2026-12-08: six prose files cite the spike's PRIVATE shas, RESULTS-1, RESULTS-3, REVIEW-O95-2026-11, SUMMARY-first-act, inputs/vir-program-inputs.md:32 and virp/STAGE-2-SEPARATION.md:17 (the last four named after a non-author read): it was built in a tree with no remote. SPIKE-SHA-MAP.tsv maps each of its 13 commits to its public rewrite on `spike/o95-router` (adbf22f among them); no Lean statement or proof differs between a pair.)*
 
 The two proof arms were built by different agents. Neither read the other's proofs before its own were
 committed. For the Lean arm this is recorded in `SUMMARY-first-act.md`, which also says what was not measured.

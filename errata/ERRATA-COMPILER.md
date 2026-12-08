@@ -105,6 +105,18 @@ census below) are NOT established at the machine by these theorems.
   errors (k7/logs/ks-red-001.log). k7/attempts/KSWitRed.lean (KSWit with the loop placed inside stepT's code): EXIT=1, the 1
   predicted error, and only `bytesT` and the two DEFLATE witnesses depend on `sorryAx` (k7/logs/kswit-red-001.log).
 
+**Note to the K7 rows above, 2026-12-08 (STATUS row 954; a non-author read, paper O88 row 522; the rows are unchanged).** Five k7
+files cite a commit that has no public copy: `k7/probes/RouterWit.lean:5`, `k7/probes/RouterWitP.lean:5` and
+`k7/attempts/RouterWitRed.lean:5` ("router-concrete 396af91's RouterConcrete.lean R1-R3, verbatim"), and `k7/probes/KSWit.lean:7`
+and `k7/attempts/KSWitRed.lean:7` ("k7/K7/RouterConcrete.lean at 396af91"). 396af91 (2026-12-01) is on vir's local branch
+`router-concrete`: no origin ref holds it or `k7/K7/RouterConcrete.lean`, and the forge does not resolve it. The five files were
+added on 2026-12-03 (6d523f6, d72df47, d8b02cf), after the history rewrite, so PREREGISTRATION-SHA-MAP.tsv does not cover it. Each
+probe carries R1-R3 in its own text, so each witness stands on that text. What a public reader cannot check is the word
+"verbatim". vir checked it on its own clone at this note: RouterWit.lean, RouterWitP.lean and RouterWitRed.lean each carry lines
+12-300 of RouterConcrete.lean at 396af91 as one block of 289 lines (their lines 21-309). That is the file's whole body between
+`namespace K7` and `end K7`; the lines not carried are its header comment, its import and its `#print axioms` lines. This is the
+author's comparison, and no public object repeats it. No decision moves.
+
 **K3.** PREDICTIONS-amend-23 K3 ("the driver theorem names no program") was read in RESULTS-12 on `S3.driver_x86`, a statement with no
 inhabitant. The verdict counted the statement's constants, so it still reads correctly as a count. **Re-read on the restatement:**
 s3/probes/K3DriverS.lean (s3/logs/row657-k3s-001.log, EXIT=0) prints the constants of `S3.driver_x86S`, and k5/tools/k3_check.py

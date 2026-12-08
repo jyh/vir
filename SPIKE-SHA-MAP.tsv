@@ -1,6 +1,8 @@
 # SPIKE-SHA-MAP.tsv: the O95 compiler spike's private commits and their public rewrites on jyh/x86lean, branch spike/o95-router.
-# The spike was built in a private tree with no remote (RESULTS-3:108) and published on 2026-11-01 as 13 rewritten commits. RESULTS-1
-# and RESULTS-3 cite the private shas (column 1); each resolves at github.com/jyh/x86lean as column 2. Paired by AUTHOR TIME (exactly
+# The spike was built in a private tree with no remote (RESULTS-3:108) and published on 2026-11-01 as 13 rewritten commits. Six prose
+# files cite the private shas (column 1): RESULTS-1, RESULTS-3, REVIEW-O95-2026-11, SUMMARY-first-act, inputs/vir-program-inputs.md:32
+# and virp/STAGE-2-SEPARATION.md:17 (2026-12-08: the last four added after a non-author read; the comments in compose/ and
+# harness/reproduce.sh give their own mapping). Each private sha resolves at github.com/jyh/x86lean as column 2. Paired by AUTHOR TIME (exactly
 # one public commit per private one, 13 of 13) and proved by the diff between the two commits (2026-12-08, after a non-author read
 # found the five cited pairs): the rewrites are publication edits (bus offsets, a local pin and path) in SPIKE-PLAN.md, the lake
 # files and one comment line of Router/MultiCall.lean (inside its header comment); no Lean statement or proof differs.
