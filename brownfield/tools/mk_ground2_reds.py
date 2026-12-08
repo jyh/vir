@@ -9,19 +9,26 @@ hand-written objects, each by ONE replacement whose needle must occur exactly on
          where that token first occurs (one per example).
 usage: python3 -I tools/mk_ground2_reds.py [--dry DIR] [--check]   (run from brownfield/)
 Refusals (rc 2): a needle not found exactly once; a site not found. LIMITS: text only; whether Lean reports the error at the
-printed site is the red build's question (GG3)."""
+printed site is the red build's question (GG3).
+Red 3's source is read AT ITS GENERATION COMMIT 796f352e (row 939, 2026-12-08): 607bf74f, two minutes later, split
+`bytesSk_lt` into `bytesSk_eq` and a small bound (row 744 step 2b), so the tip has no needle, and from then on `--check`
+refused here (rc 2) before it reached red 4. Red 3 is superseded by red 3' (tools/mk_ground2b_red.py, at the tip); this
+file's check confirms that red 3 is still what it was generated from. Red 4's source is read at the tip."""
 import os
 import re
+import subprocess
 import sys
 
-REDS = [
+GEN3 = '796f352e62e703f49dff381a0669c0e70a0611aa'   # the commit that wrote X86WitSfG.lean and red 3 together
+
+REDS = [  # src, dst, needle, replacement, header, the revision src is read at (None: the working tree)
     ('Brownfield/S2B/X86WitSfG.lean', 'attempts/X86WitSfGMutB.lean',
      '(lower2T Γf (eTyF 2) []).1) < 2 ^ 40 := by\n  decide +kernel',
      '(lower2T Γf (eTyF 2) []).1) < 2 ^ 16 := by\n  decide +kernel',
-     '-- MUTANT (row 744 step 2, GG3 red 3): X86WitSfG with bytesSk_lt bound 2 ^ 40 -> 2 ^ 16\n'),
+     '-- MUTANT (row 744 step 2, GG3 red 3): X86WitSfG with bytesSk_lt bound 2 ^ 40 -> 2 ^ 16\n', GEN3),
     ('Brownfield/X86WitLand.lean', 'attempts/X86WitLandMutU.lean',
      'def cWU : Config := (eU 5, Store.empty)', 'def cWU : Config := (eU 6, Store.empty)',
-     '-- MUTANT (row 744 step 2, GG3 red 4): X86WitLand with the u32 run at eU 6, the examples at a = 5\n'),
+     '-- MUTANT (row 744 step 2, GG3 red 4): X86WitLand with the u32 run at eU 6, the examples at a = 5\n', None),
 ]
 
 
@@ -74,8 +81,15 @@ def sites_u(text):
 def main(argv):
     dry = argv[argv.index('--dry') + 1] if '--dry' in argv else None
     bad = 0
-    for src, dst, needle, repl, head in REDS:
-        t = open(src, encoding='utf-8').read()
+    for src, dst, needle, repl, head, rev in REDS:
+        if rev:
+            r = subprocess.run(['git', 'show', '%s:./%s' % (rev, src)], capture_output=True)
+            if r.returncode != 0:
+                die('%s: git show %s rc %d' % (src, rev[:8], r.returncode))
+            t = r.stdout.decode('utf-8')
+            print('%s: source read at %s (red 3, superseded at the tip by tools/mk_ground2b_red.py)' % (src, rev[:8]))
+        else:
+            t = open(src, encoding='utf-8').read()
         n = t.count(needle)
         if n != 1:
             die('%s: needle occurs %d times (exactly 1 required)' % (src, n))
