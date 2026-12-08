@@ -15,7 +15,7 @@ named depends on at most
 |---|---|---|---|
 | E-C1 | `S3.compile_x86` (s3/S3/Cross3.lean:41) | weaker than its proof: the word state `W'` is not tied to the word run | RESTATED beside it (`S3.compile_x86_tied`, `S3.compile_x86_noovf`), and in containment form (E-C3: `S3.compile_x86_tiedS`, `S3.compile_x86_noovfS`), each with a closed witness |
 | E-C2 | the ten driver theorems (below) | VACUOUS: their premises hold for no program | RESTATED in containment form, each of the ten with a closed witness |
-| E-C4 | nine statements (below) that state their machine clause in `compile_x86`'s form | E-C1's defect, in E-C1's clause text: the word state is not tied to the word run | OPEN (2026-12-07): K7 (2) to re-read; tied restatements and the census owed. *(2026-12-07, later: K7 (2) re-read by its author; the router's three RESTATED tied (`K7.router_x86_tied`, `K7.router_triple_x86_tied_p`, `K7.router_triple_x86_tied`) with a closed witness; the other six and the census still owed; below)* *(2026-12-08: the other six restated tied too, s3/EC4-TIED6-RESULTS.md; only the census owed)* |
+| E-C4 | nine statements (below) that state their machine clause in `compile_x86`'s form | E-C1's defect, in E-C1's clause text: the word state is not tied to the word run | OPEN (2026-12-07): K7 (2) to re-read; tied restatements and the census owed. *(2026-12-07, later: K7 (2) re-read by its author; the router's three RESTATED tied (`K7.router_x86_tied`, `K7.router_triple_x86_tied_p`, `K7.router_triple_x86_tied`) with a closed witness; the other six and the census still owed; below)* *(2026-12-08: the other six restated tied too, s3/EC4-TIED6-RESULTS.md; only the census owed)* *(2026-12-08, later: the census taken, below E-C4)* |
 
 ## E-C1 — `S3.compile_x86` binds its word state with ∃ and no reaching run
 **The defect.** `S3.compile_x86` (s3/S3/Cross3.lean:41) is weaker than its proof. In each clause the word state `W'` is existential
@@ -164,6 +164,47 @@ s3/EC4-TIED6-RESULTS.md, 8 of 8 HOLD): `S3.compile_x86_proved_tied`, `S3.compile
 generated, and a control checks the generator: the same token map applied to the untied theorem reproduces the original's
 instantiation. Witnesses: A3 and B1 on the MAIN side (A1 through B1); B2 at the floor (A2 and A4 through it). One red in s3 and one
 in k7 land at their pinned sites. Item (2) is now done for all nine members; item (3) is still owed.)*
+*(2026-12-08, later: item (3) is taken in the next section, "The census of E-C4's public copies".)*
+
+## The census of E-C4's public copies (2026-12-08, vir row902 767ad65e)
+**Population.** Every line of the tree's prose (`*.md`, 140 files) that names one of E-C4's nine statements as a WHOLE identifier,
+bare or `S3.`/`K7.`-qualified (`router_x86` does not hit `router_x86_tied` or `router_x86_run`; `router_triple_x86` does not hit
+`router_triple_x86_p`), or one of the phrases "L3 triple to the machine", "triple to the x86 machine" and "K7's second conjunct",
+case-insensitive, by a script over `git show` of each file: **139 lines in 24 files**. Of these, 46 are in E-C4's own record
+(this file, k7/EC4-TIED-*, s3/EC4-TIED6-*) or in frozen objects and predictions (object-NOCHECK/, predictions/), and are not read
+as copies. The other **93 lines in 15 files** were each read in context, with the lines around them. A line JOINS when it states,
+declares or scores what one of the nine ESTABLISHES at the machine, beyond the form its statement has.
+
+**JOIN (22 lines in 6 files, counting each sentence's continuation lines).** Each states the untied clause's DONE or OVF side as a result at the machine, or K7's second
+conjunct as carried to the machine's memory. The tied restatements (above) are what those sentences need.
+- RESULTS-12.md:36 (K7's cell: "`router_x86` carries every finishing run") and :101, :115-118 (Addendum 6: K7 conjunct (2) "the
+  machine ends DONE with the result related to it, or at OVF, or at RES"). Addendum 9, in the same file, is their route.
+- compiler/DECLARATIONS-K7.md:122-125 (the test the reader named, the same sentence).
+- RESULTS-15.md:9-11 (`compile_x86_proved` "matches every finishing ⟶₂ run (DONE with a related result, or OVF, or RES)") and
+  :17-18 (`router_triple_x86_proved_p`: "R4 carried to the machine through `lower3u`").
+- REVIEW-O95-2026-11.md:93-95 ("K7 HOLDS on both conjuncts (the second proved as `router_triple_x86`)").
+- k7/STAGE-K7.md:101 (`router_x86`: "every finishing source run is matched"). Its :57-61 are already E-C1's JOIN (the census
+  below).
+- SUMMARY-compiler.md:22, :43 and :44 already carry the E-C4 marker (jyh/vir#133) and are listed for completeness.
+
+**Read, not joining (the reason).**
+- An application census, not a claim about what a statement establishes: compiler/HEADLINE-APPS-COMPILER-2026-12-03.md (25 lines)
+  and compiler/HEADLINE-APPS-RESULTS-2026-12-03.md (3 lines).
+- The statement's FORM described accurately (untied, as stated), or used as a premise list or a pointer: RESULTS-16.md:10-22
+  (`compile_entry_run` "matched exactly as `compile_x86_provedS` states them"), SUMMARY-compiler.md:78-89, compiler/STAGE-S3.md:51
+  and :458-462, compiler/DECLARATIONS-S3.md:773-777, compiler/DECLARATIONS-K7.md:27, :48, :121, :127, :137-142, k7/STAGE-K7.md:187-199,
+  RESULTS-12.md:145-148, :156, :178 (Addenda 8 and 9).
+- Builds, axioms, read records, controls, plans: RESULTS-12.md:32, RESULTS-15.md:5, :25-31, :64, :71, RESULTS-16.md:37-38, :58, :63,
+  RESULTS-18.md:20, REVIEW-O95-2026-11.md:120, :144, :148, compiler/STAGE-S3.md:39, :492, k7/STAGE-K7.md:66,
+  s3/DECLARATIONS-NOCHECK.md:5, s3/DECLARATIONS-NOCHECK-ENTRY.md:9-13, errata/ERRATA-NOCHECK-ENTRY.md:34.
+
+**Outside vir.** salt (main 487afb33c1dd), x86lean (master 098d819463dd), saltbench (main 56e633df4bc9) and fleet-guide (main
+0e0ae0338db9) hold 0 lines, in every file, for each of the nine names (`git grep -w -F` at each default branch). The same needles
+hit in vir (`router_entry` alone 61 times), so the instrument can fire.
+
+**LIMITS.** The needles are names and three phrases. A sentence that makes one of these claims in other words is missed. Lean
+comments and docstrings are outside the population. A JOIN line is annotated by this census, as E-C1's and E-C2's are, and no copy
+is edited.
 
 ## The census of the public copies (2026-12-03, vir master 1cc677e)
 **Population.** Every line of the tree's prose (`*.md`) that names a corrected theorem or one of its public phrases, by `git grep -n
