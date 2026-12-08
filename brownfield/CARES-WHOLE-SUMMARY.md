@@ -5,10 +5,12 @@ work; this page states what it proved, what it did not, and where every stage's 
 
 ## The claim, in words
 `Brownfield.WJ.queryW` is about the hardened term T builds for the W twin of c-ares `ares_create_query` 1.12.0: the whole
-function, every path from its entry. Take the entry with ANY initial state, a name whose NUL byte is at z (every byte before it non-zero, z
-below 2^31), and a heap region of exactly the size the C allocates. Then no reachable configuration FAULTS (every access stays in
-its region). And IF the function returns, its result is the spec's code: `*bufp` holds the spec's tag, `*buflenp` the spec's
-length, and the heap the spec's buffer. When the name does not encode, the heap holds the header and the bytes the writer had
+function, every path from its entry. Take the entry with ANY initial state, a name of Ln cells whose NUL byte is at z (every byte
+before it non-zero, z below Ln and below 2^31) and whose every cell holds a byte, 0..255 (`hbyte`, the one premise the hardening
+adds: under `--poison-join` a read of a cell that may not hold a byte FAULTS), and a heap region of exactly the size the C
+allocates. Then no reachable configuration FAULTS (every access stays in its region). And IF the function returns, its result
+is the spec's code: `*bufp` holds the spec's tag, `*buflenp` the spec's length, and the heap the spec's buffer. When the name
+does not encode, the heap holds the header and the bytes the writer had
 written. (`Triple`, l2/VIRL2/Logic.lean, is fault-freedom plus partial correctness.)
 The spec is `CWS.query` (Brownfield/CaresWholeSpec.lean): DNS header, the encoded
 name, type, class, and the OPT record when max_udp_size ≠ 0. It returns ARES_EBADNAME when the name does not encode or the
@@ -45,6 +47,7 @@ example (call bufp buflenp : Int) (s_dnsclass s_type : BitVec 32) (s_id : BitVec
 - The allocation. `--heap-cap` trusts a fresh region of the size asked: the NULL path and `free` are outside the model, and the
   region is the caller's.
 - Any machine code. The x86 lowering of this whole is not done (STATUS-vir row 798 prices it); the decoder side is paris's.
+  *(2026-12-08: done since, rows 799-811; its stages are RESULTS-CARES-WHOLE-X86-*.md, which this page's table leaves out.)*
 - Termination. `Triple` says that every reachable configuration is fault-free and that every `ret` reached meets the post. It
   does not say that a `ret` is reached. The loops' lemmas are strong inductions on a decreasing measure, but the theorem does not
   state that.

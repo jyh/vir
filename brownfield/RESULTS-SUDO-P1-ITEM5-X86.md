@@ -46,7 +46,7 @@ listed two appended record files besides cv_port.py. Stage 3's drafts preceded i
 
 ## Reading
 - **Item 5 of the fix packet now stands at both levels:** at L2, the same value triple for p1 and p2 on the domain (row 704,
-  `unesc_item5`), and at x86, the same returned value from both compiled runs (`unesc_item5_x86`). Off the domain the claim is
+  `unesc_item5`), and at x86, the same returned value from both compiled runs (`unesc_item5_x86`) *(2026-12-08, O111: from every TERMINATING run, or S3's resource exit, as "What it says" above states)*. Off the domain the claim is
   false for p1 at L2 (row 704's `p1_value_needs_domain`).
 - **The B chain took a vulnerable program with no new rule.** The only new tool surface is cv_port's `exclude` key; every Lean step
   reused D6's, m2's or G's shapes. Wall time was the P2 queue (bf-401 waited about 34 minutes); the builds themselves took 1–36 s.

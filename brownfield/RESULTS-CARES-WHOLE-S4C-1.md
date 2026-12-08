@@ -8,7 +8,7 @@ bf-761 (EXIT=1), bf-762 (EXIT=0) and bf-763 (EXIT=1, the red as re-pinned).
 **`queryW0` is proved: the WHOLE of c-ares ares_create_query 1.12.0, over its hardened term, against `CWS.query`, for
 max_udp_size = 0.**
 - From the entry, with any initial state, a name whose NUL is at z (z < 2^31, NoZ before it) and a heap region of the C's own
-  size z + 18, no reachable configuration faults, and EVERY return reached yields `BitVec.ofInt 32` of query's code.
+  size z + 18, no reachable configuration faults, and EVERY return reached yields `BitVec.ofInt 32` of query's code. *(2026-12-08, O111, a non-author read of CARES-WHOLE-SUMMARY's same sentence: `queryW0` also carries `hzL : z < Ln` and `hbyte`, every name cell 0..255, the one premise the hardening adds; RESULTS-CARES-WHOLE-S4C-2 lists both; written on this line so no line of a chain file moves.)*
 - *bufp then holds query's tag, and *buflenp its length.
 - The heap holds query's buffer. When the name does not encode, it holds the header and the writer's partial output.
 - (Corrected by the same head, before any push: this line first said "the function returns". `Triple`, in

@@ -16,6 +16,9 @@ chose one by measurement; row 762 proved the chosen one through the same chain a
 | 762.2 | `cares_count_a1_value`: A1's count returns cntA1 | RESULTS-CARES-A1-COUNT, "4 of 4 HOLD" | 3 (probe bf-662, bf-663, bf-664) | "ONE error, at :208:72" |
 | 762.4 | `cares_versions_a1`: A1 and 1.12.0, one post on every name, the bug's witness included | RESULTS-CARES-A1-VERSIONS, "4 of 4 HOLD" | 2 (bf-665, bf-666) | "ONE error, at :40:4" |
 
+*(2026-12-08, O111: the "what" column is shorthand and drops caps: 762.2's count carries `hK`, its value below 2^31, and
+762.4's post `hlab` and `hz63`. The shipped twins carry the same caps, so each comparison the table makes stands.)*
+
 **Read first (the one proof NOT generated, then the generators before their outputs):** Brownfield/GreenCaresRelA1.lean (adapted
 by hand from GreenCaresRel's `rel_main`: the off-bug hypothesis removed; its header names every change); tools/cares_fix_candidates.py
 (the census the choice rests on); tools/mk_cares_a1.py (the patch applied to the blob and the extraction identically);
@@ -57,7 +60,8 @@ lowercase-only name class and missed `d3V`/`d1V`; re-read with the full class (c
 
 Written for the same Monday read; it adds no measurement. **What is new:** B1 over its hardened term; x86 priced; BOTH
 agent-written fixes, hardened, proved THROUGH x86 by G, each with its version theorem against the shipped fix and no domain or
-off-bug hypothesis; and A1's two x86 theorems grounded at the name "a" with no resource exit. Every figure below is quoted from the
+off-bug hypothesis *(2026-12-08, O111: B1's x86 value theorem still carries `hSD`, the sizing hypothesis ADDENDUM 1 states for
+row 763, which p2's `unesc_x86j` does not; it is neither a domain nor an off-bug clause)*; and A1's two x86 theorems grounded at the name "a" with no resource exit. Every figure below is quoted from the
 file beside it.
 
 | row | what | the record | builds | the red |
