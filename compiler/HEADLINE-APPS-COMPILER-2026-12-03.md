@@ -201,3 +201,14 @@ prints each root's written statement on a ROOT line.
 - This list, the tool before (the blob at 79d685e) and after, both at 79d685e: rows moved 0.
 - Read closed by the text: 0; roots (GROUNDED-CLOSED): 0.
 - No verdict moved: all 54 rows GROUNDED 44, UNGROUNDED 10, OPEN 0, GROUNDED-UNLOGGED 0, GROUNDED-CLOSED 0.
+
+## ADDENDUM 6 (STATUS row 952): a non-author read of this record (O88, row 508 part 2: 0 HIGH, 0 MED, 0 LOW, 2 NOTES), both taken; no figure or verdict moves
+- NOTE 1, ADDENDUM 4's "Witness-line counts that moved": the same row's `red m1` moved too, 3 → 5. Each of the two new router
+  probes has a red twin in k7/attempts that copies the same block, one line each. Read the line as "(and `red m1` 3 → 5, by
+  the two new reds)". A red never grounds a row. Re-read for this addendum by `harness/headline_apps.py` as at c269de41, over
+  the public twins of 9c84f45 and 4e97945 (52cc9a49 and 03196875): exactly one row differs, `k7.router_triple_x86_proved_p`,
+  with `wit m1` 5 → 7 and `red m1` 3 → 5.
+- NOTE 2, the limits line's "60 further library theorems that RESULTS-12..18 name": five of the 60 (`closed`, `letE`, `push`,
+  `reject`, `store`) are the WORD tokens that compiler/HEADLINE-APPS-RESULTS-2026-12-03.md (row 682) reads as the RESULTS
+  sentence using the token for something else. Read it as "60 (55 after row 682's WORD reading)". The 55 are that record's
+  `f` rows.

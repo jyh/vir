@@ -67,3 +67,14 @@ by its `saltbuild EXIT=N` line in `virp/logs/`.
 - `U_eq_F` is I4 at the NEW meaning, and it relies on the abort. On an ACL failure, U drops AFTER `dec_tokens`, so its
   inner result carries a store with one token fewer (visible in the unfolded goal, build-010); F drops before decrementing.
   The two agree only because `abort` returns the entry store on every drop. No mutant drives "without the abort" yet.
+
+## Notes, 2026-12-08 (STATUS row 952; a non-author read, O88 row 509; the text above is unchanged)
+- Step 3's "five rules (…), each substituting a value": three of the five substitute (let_lin, advance and read_u32, each by
+  `e.subst 0 …`). guard-true and guard-false step to a branch and substitute nothing. Read it as: the three binder rules each
+  substitute a value, and the two guard rules select a branch.
+- The first linearity mutant's goal is paraphrased inverted. mutant-001's log asks that slot 6 still HOLD the token
+  (`…[6]? = some (some Ty.tok)`). That goal cannot close, because the slot was set to `none` when the token was consumed. A
+  second goal, that the token is not in the context after the slot is cleared, follows it. Read the line as: the unsolved goal
+  asks that the consumed slot still hold the token, and the slot holds `none`. mutant-002's quoted goal is its log's second;
+  its first is `ATy [] (Atom.sl 0) Ty.tok`. Both mutants are RED (EXIT=1) on goals about the token, so the reading of the
+  mutants holds.

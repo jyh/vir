@@ -185,3 +185,22 @@ prints each root's written statement on a ROOT line.
   - `L5.correct₅`: `CorrectStmt₅`
   - `L5.safety₅`: `SafetyStmt₅`
 - No verdict moved: all 70 rows GROUNDED 70, UNGROUNDED 0, OPEN 0, GROUNDED-UNLOGGED 0, GROUNDED-CLOSED 0.
+
+**ADDENDUM 7 (STATUS row 952): a non-author read of this record (O88, row 508 part 1: 0 HIGH, 0 MED, 2 LOW, 1 NOTE), each finding
+taken; no figure, verdict or order in this file moves.** The fixes are row 951's commits c269de41 and c1bc01b5.
+- LOW 1, ADDENDUM 4's LIMIT line ("the tool's, printed with its table"): at every sha before c269de41 this was half true. The
+  LIMITS line the tool printed carried the under-crediting clause only (other macro forms are not followed). The over-crediting
+  clause, that an ordinary identifier spelled like a macro token reads as an invocation, was in the module docstring alone, so
+  read the parenthetical there as "the tool's docstring". From c269de41 the printed LIMITS line carries both clauses, and arm
+  A67 asks for both (red first: 67 arms, 1 failed, then 0 failed; the mutant `nooverlimit` restores the old string and reds A67
+  alone). The over-crediting direction credited nothing in this list: the read counts the token `pl` at 2830435 (the public
+  twin of c600eaf) on 7 code lines, which are the macro's own line, R4's three invocations and a mutant's three.
+- LOW 2, ADDENDUM 2's `chain_close.py`: the script that this addendum, the list's header, compiler/HEADLINE-APPS-RESULTS and the
+  headers of four probes (L1Wit3, L2Wit3, L5Wit3, L5Wit4) name was in no commit until c1bc01b5. It had run from run-box scratch.
+  It is committed there, unedited, as `harness/chain_close.py` (sha256/16 c71fe68b18769f1b), and this list's run is beside it
+  as `harness/chain-close-row681.out` (7 passes, ADDED 44, UNRESOLVED 0). Re-run with the tool as it ran (a checkout of
+  694cab6d, the public twin of ecbd24d, as its root, and the list as it stood there), its stdout is byte-equal to that file, and
+  its 44 added rows equal this list's 44 `e` rows.
+- NOTE 1, ADDENDUM 2's `L5.R5_frame₅` line: it is the first 110 of the declaration line's 114 characters, cut without a mark.
+  The whole line, at 694cab6d's l5/VIRL5/Router5.lean line 31, ends `(ht0 : 0 ≤ TvA f p)`. The other seven roots' lines are
+  whole.
