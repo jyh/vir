@@ -192,6 +192,26 @@ CHAINS = [
      [(s, ['RESULTS-M2-%s.md' % f]) for s, f in (('0a', 'CV0'), ('0b', 'CV'), ('1', 'TYPED'), ('2', 'STATICS'),
                                                  ('3', 'SRC'), ('4', 'X86'), ('value L2', 'VALUE-1'),
                                                  ('value 0b/2/4', 'VALUE-2'))]),
+    # row 923 part (b1) (PREDICTIONS-CHAIN-LOGS-923): crc32's S2B chain with the S2B infrastructure in its span, stages in ROW
+    # order, each stage's files by its row's words (not by name); bf-196/197 (row 561, L2) lie before the span
+    ('crc32 S2B and its infrastructure (rows 562-580)', (198, 254), [
+        ('PX: the x86 price (row 562)', ['PRICE-CRC32-X86.md']),
+        ('census (row 563)', ['CENSUS-S2B.md']),
+        ('T --cap-var (row 564)', ['RESULTS-T-CAPVAR.md']),
+        ('CV safety (row 565)', ['RESULTS-CRC32-CV.md']),
+        ('CV value (row 567)', ['RESULTS-CRC32-CV-VALUE.md']),
+        ('TypingB probe (row 568)', ['RESULTS-S2B-PROBE.md']),
+        ('the B chain (row 569)', ['RESULTS-S2B-CHAIN.md']),
+        ('1: typed (row 570)', ['RESULTS-S2B-TYPED.md']),
+        ('2: statics (row 571)', ['RESULTS-S2B-STATICS.md']),
+        ('2: transfer (row 572)', ['RESULTS-S2B-TRANSFER.md']),
+        ('env + generic stage 3 (row 573)', ['RESULTS-S2B-ENV.md', 'RESULTS-S2B-SRC-B.md']),
+        ("srcInRange over eCv' (row 574)", ['RESULTS-S2B-SRC-A.md']),
+        ('inst (row 575)', ['RESULTS-S2B-INST.md']),
+        ('the thin B chain (row 578)', ['RESULTS-S2B-THIN.md']),
+        ('compile_x86 (row 579)', ['RESULTS-S2B-X86.md']),
+        ('repoint (row 580 a)', ['RESULTS-S2B-REPOINT.md']),
+        ('crc32_x86 (row 580 b)', ['RESULTS-S2B-COMPOSE.md'])]),
 ]
 
 ONE = re.compile(r'bf-(\d+)')
