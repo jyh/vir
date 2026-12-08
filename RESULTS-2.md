@@ -53,7 +53,7 @@ What program 2 had to add to program 1's deep embedding (program 1's `VIR.Deep` 
 
 ## ADDENDUM 3 (2026-11-01, the 2nd vir head): row 14 is closed, and the harness reads program 2's MetaPRL C2gen as H = Q = 18
 The path rule is now in the harness (`count.py`, generated-children loop). A lemma replay in `runs-c2-lemmas.txt` counts only for a lemma whose name the program's scored chain (`steps/c2-router<sfx>.mp`) USES. The lemma is read from the replay's `cd "/vir/vir/<name>"` lines. Program 2's chain uses `guard_merge_c` and `aux_guard_swap` but not `slice_fuse_c`, so slice_fuse_c's 3 assertions are excluded and printed as `C2genOffPath:slice_fuse_c 3 EXCLUDED`, never dropped silently.
-**Program 2: C2gen 18 (wf 3 · eq 6 · cond 9) = mojave's Q.** Program 1 is unchanged at 13, because its chain uses all three lemmas (`harness/metaprl-counts-2026-11-01.tsv` matches line for line). Read at mojave vir-arm-tools adef670. Output: `harness/metaprl-counts-program2.tsv`.
+**Program 2: C2gen 18 (wf 3 · eq 6 · cond 9) = mojave's Q.** Program 1 is unchanged at 13, because its chain uses all three lemmas (`harness/metaprl-counts-2026-11-01.tsv` matches line for line). Read at mojave vir-arm-tools adef670 *(2026-12-08: a vir-arm-tools commit; that repo has no public copy)*. Output: `harness/metaprl-counts-program2.tsv`.
 Red-backwards: a scratch copy of the arm whose program-2 chain names `slice_fuse_c` reads 21. The selftest passes (rc 0).
 ⇒ **Q2 FALSIFIED for MetaPRL is now the harness's own figure, not only the path-rule reading** (addendum 1's ⚠️ is discharged).
 

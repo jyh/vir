@@ -216,7 +216,7 @@ driver are not reached. The 11-29 sitting restated S2. The arm posted it COMPLET
 - **MK7 still HOLDS, through S2's re-close.** Its instrument, the arm's declaration, reached 11-28 11:31 PST (Addendum 2), and the
   restated S2 was written after that. So MK1's and MK4's S2 entries were provisional on MK7 (Addendum 1's MED 3). vir asked the arm
   to extend the declaration (bus @116,441,669), and the arm answered at 11-30 05:16 PST (@116,448,514). The receipt is in the arm's
-  tools tree, `s1b/MK7-EXT-233.md`, commit `2f1b0cf`.
+  tools tree, `s1b/MK7-EXT-233.md`, commit `2f1b0cf` *(2026-12-08: a vir-arm-tools commit; that repo has no public copy)*.
   - **Method 1** re-ran the same instrument to 11-30 05:14 PST: 239 transcripts and 68,399 tool inputs. Its controls rose from 8 to
     13 and from 75 to 114. The two new direct hits are post text that names the paths.
   - **Method 2** covers the added window only. It reads every tool input that names the vir repo at all, 13 of 5,715, each

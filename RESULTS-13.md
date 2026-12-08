@@ -37,7 +37,7 @@ mutant, and every mutant is KILLED.
 ## What the layer says (a reading; the cells above are the record)
 - **The library is sound and content-free on both arms.** LV1, LV2, LV3, LV7 and LV10 hold on both. ⚠️ *2026-12-08 (a non-author read, O88): "sound" glosses those five rows, and none is a soundness result: they say the library extends both arms conservatively, adds no axiom or prim, and keeps its routines' triples content-free; LV1 (Lean) is provisional and LV3 is an author read on both arms (below). Type soundness at L5 is proved on the Lean arm (`pres₅`, l5/VIRL5/Preservation5.lean; `progress₅`, l5/VIRL5/Progress5.lean); on the MetaPRL arm it is priced out (Addendum 1).* The routines' triples name
   regions, sizes and bounds only, which is DEFLATE's D7 shape carried to a library.
-- **It does not shrink the programs that use it.** ⚠️ *2026-12-08 (a non-author read, O88): as built. TABLE, unread and kept for the proof, is 166 nodes; without it DEFLATE would read −78 (l5/LV8-MAP.md:249-250).* On the Lean arm DEFLATE grew: one item per step became a chunk per call, and
+- **It does not shrink the programs that use it.** ⚠️ *2026-12-08 (a non-author read, O88): as built. TABLE, unread and kept for the proof, is 166 nodes; without it DEFLATE would read +78, that is, shrink by 78 nodes (l5/LV8-MAP.md:249-250).* On the Lean arm DEFLATE grew: one item per step became a chunk per call, and
   the chunk's plumbing outweighs the loop body it replaced. The router never used a loop (V-F8). J3 (a) chose its routines from
   what the two programs "hand-code", and the router hand-codes none of them. The MetaPRL arm did not reach either program (G6, and
   DEFLATE is Lean-only).

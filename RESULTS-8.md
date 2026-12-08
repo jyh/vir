@@ -50,7 +50,7 @@ Quot.sound (R7: propext only); control `control_sorry` prints sorryAx (`L3.contr
 ## What the Lean arm found, for the paper
 - **L3-E1 was found by writing R3's proof, not by running it**: the ANF order of F's loads (before its guard) and the overlap of
   the ACL rows with the buckets for topics ≥ NT are invisible in virp's U = F, where loads are total and drops abort.
-- **L2 has no `if` rule and no pure-`let` rule.** ⚠️ *2026-12-08 (a non-author read, O88): no `if` rule holds; L2's let rule is the general `letE_rule` (l2/VIRL2/Rules.lean), of which a pure let is an instance, and R4's route through `pure_step_rule` is a choice.* R4 derives both from `pure_step_rule` with L1's `determinism`
+- **L2 has no `if` rule and no pure-`let` rule.** ⚠️ *2026-12-08 (a non-author read, O88): the first clause holds: L2 states no `if` rule; L2's let rule is the general `letE_rule` (l2/VIRL2/Rules.lean), of which a pure let is an instance, and R4's route through `pure_step_rule` is a choice.* R4 derives both from `pure_step_rule` with L1's `determinism`
   (`ite_true_rule`, `ite_false_rule`, `letRet_rule`); that is where `L3.Z5.stepInFile` (2) comes from, BESIDE R4's own 0.
 - **Two methods, one arm:** R3 is an equality of meanings and is proved by SYMBOLIC RUNS (`simp` through `run₂`, the world's
   lookups as rewrite rules, five branches); R4 is a triple and is proved by the RULES. The rules proof is the larger (Z4).

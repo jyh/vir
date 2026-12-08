@@ -2,7 +2,7 @@
 
 amend-10 was pinned at 14efadc (14:59:45 PST), before any Lean B′ file existed. Everything below was built after it.
 H marks a figure read from an artifact in this tree. Q marks a quote from the MetaPRL arm's record (mojave,
-`theories/vir/vir-arm-tools/COUNTS-metaprl-bprime.md` on branch `mojave/vir-arm-bprime`, tools bae7fbe). This
+`theories/vir/vir-arm-tools/COUNTS-metaprl-bprime.md` on branch `mojave/vir-arm-bprime`, tools bae7fbe *(2026-12-08: a vir-arm-tools commit; that repo has no public copy)*). This
 harness had not extracted it when this file was written; addendum 2 (2026-11-02) turns the quotes it can read into H.
 
 ## The Lean B′ mirror, program 1 (`lean/VIRB/BPrime.lean`)
