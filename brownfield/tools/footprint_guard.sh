@@ -4,10 +4,17 @@
 # and stop it with TERM, by pid, when the footprint passes LIMIT_GB. NEEDLE is a fixed string of the lean command line (the file).
 # It prints one line per sample (`<epoch> pid=<pid> footprint=<value> <unit>`), the maximum, and a STOPPED line if it acted.
 # It exits when the build's log carries `saltbuild EXIT=` or no matching process remains after one was seen.
+# Row 945 (PREDICTIONS-FOOTPRINT-GUARD-945; tested on fakes only by tools/footprint_guard_test.sh):
+# - FENCE, opt-in: with FOOTPRINT_GUARD_EXE set, only a process whose executable (the command line's first word) EQUALS it is
+#   watched or signalled. Unset, the match below takes ANY executable named lean whose command line holds NEEDLE, so a needle
+#   that is not unique can reach another seat's build.
+# - A `footprint` line that does not read `Footprint: <number> <KB|MB|GB>` is no longer read as 0: it prints UNREADABLE (a pid
+#   already gone is skipped), and 3 in a row print REFUSED and exit rc 3, because a guard that cannot read is blind.
 needle=${1:?usage: footprint_guard.sh NEEDLE LIMIT_GB LOG}
 limit=${2:?usage: footprint_guard.sh NEEDLE LIMIT_GB LOG}
 log=${3:?usage: footprint_guard.sh NEEDLE LIMIT_GB LOG}
-seen=0; maxkb=0
+exe=${FOOTPRINT_GUARD_EXE:-}
+seen=0; maxkb=0; bad=0
 while :; do
   grep -qF 'saltbuild EXIT=' "$log" 2>/dev/null && break
   # the lean process by its EXECUTABLE, read as the command line's FIRST WORD, for audit (`lean -M …`) and module builds alike.
@@ -15,13 +22,29 @@ while :; do
   # `ps -axo pid=,comm=,command=` truncates to 16 characters (of the toolchain's absolute path) when lake runs lean by it. So it
   # read NOTHING for module build bf-865 (MAX 0) while that build's footprint was 21 GB by hand. A control with a fake `lean`
   # at a long path: the comm form matched nothing, this form matched its pid (row 807, the 193rd head).
-  pid=$(ps -axo pid=,command= | grep -F -- "$needle" | awk '$2 ~ /(^|\/)lean$/ {print $1}' | head -1)
+  if [ -n "$exe" ]; then
+    pid=$(ps -axo pid=,command= | grep -F -- "$needle" | awk -v e="$exe" '$2 == e {print $1}' | head -1)
+  else
+    pid=$(ps -axo pid=,command= | grep -F -- "$needle" | awk '$2 ~ /(^|\/)lean$/ {print $1}' | head -1)
+  fi
   if [ -z "$pid" ]; then
     [ "$seen" = 1 ] && break
     sleep 2; continue
   fi
   seen=1
   line=$(footprint -p "$pid" 2>/dev/null | grep -F 'Footprint:' | head -1)
+  if ! printf '%s\n' "$line" | grep -qE 'Footprint: [0-9.]+ [KMG]B'; then
+    kill -0 "$pid" 2>/dev/null || continue   # the process ended between ps and footprint: no reading, and not a failure
+    bad=$((bad + 1))
+    echo "UNREADABLE pid=$pid line=[$line]"
+    if [ "$bad" -ge 3 ]; then
+      echo "REFUSED: footprint unreadable for pid=$pid in $bad samples in a row; the guard is blind and stops watching (rc 3)"
+      echo "MAX footprint_kb=$maxkb"
+      exit 3
+    fi
+    sleep 5; continue
+  fi
+  bad=0
   val=$(printf '%s\n' "$line" | sed -E 's/.*Footprint: ([0-9.]+) ([KMG]B).*/\1 \2/')
   num=${val% *}; unit=${val#* }
   case "$unit" in
