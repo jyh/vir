@@ -15,7 +15,7 @@ named depends on at most
 |---|---|---|---|
 | E-C1 | `S3.compile_x86` (s3/S3/Cross3.lean:41) | weaker than its proof: the word state `W'` is not tied to the word run | RESTATED beside it (`S3.compile_x86_tied`, `S3.compile_x86_noovf`), and in containment form (E-C3: `S3.compile_x86_tiedS`, `S3.compile_x86_noovfS`), each with a closed witness |
 | E-C2 | the ten driver theorems (below) | VACUOUS: their premises hold for no program | RESTATED in containment form, each of the ten with a closed witness |
-| E-C4 | nine statements (below) that state their machine clause in `compile_x86`'s form | E-C1's defect, in E-C1's clause text: the word state is not tied to the word run | OPEN (2026-12-07): K7 (2) to re-read; tied restatements and the census owed. *(2026-12-07, later: K7 (2) re-read by its author; the router's three RESTATED tied (`K7.router_x86_tied`, `K7.router_triple_x86_tied_p`, `K7.router_triple_x86_tied`) with a closed witness; the other six and the census still owed; below)* |
+| E-C4 | nine statements (below) that state their machine clause in `compile_x86`'s form | E-C1's defect, in E-C1's clause text: the word state is not tied to the word run | OPEN (2026-12-07): K7 (2) to re-read; tied restatements and the census owed. *(2026-12-07, later: K7 (2) re-read by its author; the router's three RESTATED tied (`K7.router_x86_tied`, `K7.router_triple_x86_tied_p`, `K7.router_triple_x86_tied`) with a closed witness; the other six and the census still owed; below)* *(2026-12-08: the other six restated tied too, s3/EC4-TIED6-RESULTS.md; only the census owed)* |
 
 ## E-C1 — `S3.compile_x86` binds its word state with ∃ and no reaching run
 **The defect.** `S3.compile_x86` (s3/S3/Cross3.lean:41) is weaker than its proof. In each clause the word state `W'` is existential
@@ -157,6 +157,13 @@ world, OVF refuted by running the machine and RES by `resWhy_false`; red k7/atte
 the initial store) EXIT=1 with exactly its 2 predicted errors (row897-red-001). Every theorem on the three standard axioms; all
 four new files are outside k7's default target. Still owed: the tied forms of `compile_x86_proved`, `compile_x86_provedS`,
 `compile_entry_run`, `compile_x86_noarith`, `router_triple_x86_proved_p` and `router_entry`, and (3).
+*(2026-12-08: the six are restated tied by the same route, with predictions pinned first (s3/EC4-TIED6-PREDICTIONS.md; results
+s3/EC4-TIED6-RESULTS.md, 8 of 8 HOLD): `S3.compile_x86_proved_tied`, `S3.compile_x86_provedS_tied` and `S3.compile_entry_run_tied`
+(s3/S3/TiedProved.lean), `S3.compile_x86_noarith_tied` (s3/S3/TiedNoArith.lean), and `K7.router_triple_x86_proved_tied_p` and
+`K7.router_entry_tied` (k7/K7/RouterTiedProved.lean, through TiedProved's K7 copy k7/K7/TiedProvedK.lean). Each conclusion is
+generated, and a control checks the generator: the same token map applied to the untied theorem reproduces the original's
+instantiation. Witnesses: A3 and B1 on the MAIN side (A1 through B1); B2 at the floor (A2 and A4 through it). One red in s3 and one
+in k7 land at their pinned sites. Item (2) is now done for all nine members; item (3) is still owed.)*
 
 ## The census of the public copies (2026-12-03, vir master 1cc677e)
 **Population.** Every line of the tree's prose (`*.md`) that names a corrected theorem or one of its public phrases, by `git grep -n
