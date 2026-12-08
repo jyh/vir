@@ -125,3 +125,18 @@ its sources unchanged, after the chains are declared.
 ## LIMITS
 The rows state a subset of the logs; the headers name a module; this page reads citations. All three are labels, not
 provenance records; the title rows are labels. bf-001..050, bf-086, bf-304 and the other uncovered runs stay in no chain.
+
+## Addendum 1 (2026-12-07 23:08 PST; after the chains were declared and the stored runs re-run, BEFORE the second remedy; the predictions above are unchanged)
+Chains 27-31 were declared as data (the rule unchanged); `--chains 31` ran (no REFUSED); run_925 ran red with its sources
+unchanged (census line 1 `forms_925: 31 chains, 317 distinct chain files, 12510 lines`; census-925.out and extra-925.out
+move; section D byte-identical; score_925 still reproduces RECORDED), then green under the pinned `--chains 26`. Then every
+stored run was re-run:
+- **run_924 does NOT regenerate: CL9 is FALSE as pinned.** Its uncovered-924.out moves (one line: `26 chains … in a declared
+  span 791; in none 271` → `31 chains … 902; in none 160`). object-NEXT887/row924/uncovered_924.py reads `C.CHAINS` whole,
+  as forms_925 does; this page named forms_925 and missed it. A search of every object-NEXT887 and tools script for `CHAINS`
+  finds no other whole read (score_922's `CHAINS` is its own table; headline_rows slices at its K).
+- The remedy, pinned here before it is written, is row 925's: uncovered_924.py accepts a leading `--chains K` (it reads the
+  first K declared spans; absent, every chain, as now) and run_924.sh passes `--chains 26`. Red first: the run above.
+- **CL9'** (replaces CL9 for the scoring run): with the remedy, run_916..run_924 each regenerate exactly as at the control
+  (`diff -r` only their sources, row920's headline-rows-pre.out, and price917 0 lines).
+- Row 926's own run passes `--chains 31` to every reader, uncovered_924's included, so the next chain moves none of it.

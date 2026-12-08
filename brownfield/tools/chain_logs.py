@@ -239,6 +239,43 @@ CHAINS = [
                         ('1.11.0 writer', 'ENCODE', (('tight', 'X86-TIGHT'),)))
       for s, f in (('0a', 'CV0'), ('0b', 'CV'), ('1', 'TYPED'), ('2', 'STATICS'), ('3', 'SRC'), ('4', 'X86')) + fs]
      + [('versions', ['RESULTS-CARES-VERSIONS-X86.md'])]),
+    # row 926 (PREDICTIONS-CHAIN-LOGS-926): the L1/L2 stages bf-087..197, one chain per program in log order; stages in the
+    # order of work, each stage's files by its row's words, a row's price note in the stage it prices; bf-086 (row 527's) is
+    # in no span
+    ('the block stepper (row 532)', (87, 92), [
+        ('stepper (row 532)', ['RESULTS-STEPPER.md'])]),
+    ('adler32_z at L2 (rows 530-536)', (93, 131), [
+        ('safety triple (row 530)', ['PRICE-ADLER-TRIPLE.md', 'RESULTS-ADLER-TRIPLE.md']),
+        ('S1 (row 533)', ['RESULTS-ADLER-S1.md']),
+        ('value 1, len 1 (row 534)', ['PRICE-ADLER-VALUE.md', 'RESULTS-ADLER-VALUE-1.md']),
+        ('value 2, len < 16 (row 534)', ['RESULTS-ADLER-VALUE-2.md']),
+        ('value 3, the NMAX loops (row 534)', ['RESULTS-ADLER-VALUE-3.md']),
+        ('value 4, the whole claim (row 534)', ['RESULTS-ADLER-VALUE-4.md']),
+        ('value 5, the red (row 534)', ['RESULTS-ADLER-VALUE-5.md']),
+        ('T --movechk, the port (row 536)', ['PRICE-T-MOVECHK.md', 'RESULTS-T-MOVECHK.md'])]),
+    ('strlcpy at L2 (rows 537-540)', (132, 147), [
+        ('safety 1 (row 537)', ['PRICE-STRLCPY-TRIPLE.md', 'RESULTS-STRLCPY-TRIPLE-1.md']),
+        ('safety 2 (row 537)', ['RESULTS-STRLCPY-TRIPLE-2.md']),
+        ('value V1 (row 540)', ['PRICE-STRLCPY-VALUE.md', 'RESULTS-STRLCPY-VALUE-1.md']),
+        ('value V2 (row 540)', ['RESULTS-STRLCPY-VALUE-2.md'])]),
+    ('sudo unescape at L2: narrowed, D6 (rows 543-548)', (148, 179), [
+        ('fixed safety, stage 1 (row 543)', ['PRICE-SUDO-TRIPLE.md', 'RESULTS-SUDO-TRIPLE-1.md']),
+        ('m2 safety, stage 2 (row 543)', ['RESULTS-SUDO-TRIPLE-2.md']),
+        ('the reds, stage 3 (row 543)', ['RESULTS-SUDO-TRIPLE-3.md']),
+        ('fixed value V1 (row 546)', ['PRICE-SUDO-VALUE.md', 'RESULTS-SUDO-VALUE-1.md']),
+        ('fixed value V2 (row 546)', ['RESULTS-SUDO-VALUE-2.md']),
+        ('D6 intake (row 548)', ['SURVEY-SUDO-D6.md', 'RESULTS-SUDO-D6-INTAKE.md']),
+        ('D6 safety (row 548)', ['RESULTS-SUDO-D6-SAFE.md']),
+        ('D6 value 1 (row 548)', ['RESULTS-SUDO-D6-VALUE-1.md']),
+        ('D6 value 2 (row 548)', ['RESULTS-SUDO-D6-VALUE-2.md']),
+        ('D6 reds (row 548)', ['RESULTS-SUDO-D6-REDS.md'])]),
+    ('crc32_z at L2 (rows 555-561)', (180, 197), [
+        ('safety (row 555)', ['RESULTS-CRC32-TRIPLE.md']),
+        ('value (row 556)', ['RESULTS-CRC32-VALUE.md']),
+        ('native check (row 560)', ['RESULTS-CRC32-NATIVE.md']),
+        ('T global: the original (row 557)', ['RESULTS-T-GLOBAL.md']),
+        ('T --movechk-join (row 558)', ['RESULTS-T-MOVECHK-DUP.md']),
+        ('the probed term (row 561)', ['RESULTS-CRC32-MC.md'])]),
 ]
 
 ONE = re.compile(r'bf-(\d+)')

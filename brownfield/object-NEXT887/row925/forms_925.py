@@ -4,7 +4,8 @@ forms tools/chain_logs.py does not read and two shapes it reads as ownership, an
 tools/chain_logs.py is imported and NEVER changed: every reading below is the tool's own rule (its `cites`, its span check, its
 earliest-stage order, its `report`) over pieces of the same files.
 
-usage (from brownfield/): python3 -I -B object-NEXT887/row925/forms_925.py [--selftest | --mutant M1|M2]
+usage (from brownfield/): python3 -I -B object-NEXT887/row925/forms_925.py [--chains K] [--selftest | --mutant M1|M2]
+  --chains K (row 926): read the first K declared chains only; run_925.sh passes 26, the chains this census was written over.
 
 THE FORMS (an extra citation the tool does not read today):
 - COMMA: a list of bare numbers after ONE `bf-` prefix: `bf-213, 215, 216, 220–222 and 241`. An item is PLAUSIBLE iff no word
@@ -389,8 +390,22 @@ def selftest():
     return 0 if not fails else 1
 
 
+def pin_chains(argv):
+    """(row 926, PREDICTIONS-CHAIN-LOGS-926) a leading `--chains K` truncates C.CHAINS to its first K before anything reads it,
+    so a run stored at K (run_925.sh passes 26) reproduces after later chains are declared; absent, every declared chain is
+    read, as at row 925. Returns argv without the two words."""
+    if argv[1:2] != ['--chains']:
+        return argv
+    if len(argv) < 3 or not argv[2].isdigit() or not 1 <= int(argv[2]) <= len(C.CHAINS):
+        print('forms_925: --chains takes one K in 1..%d' % len(C.CHAINS))
+        sys.exit(2)
+    del C.CHAINS[int(argv[2]):]
+    return argv[:1] + argv[3:]
+
+
 def main(argv):
     global MUTANT
+    argv = pin_chains(argv)
     if argv[1:2] == ['--selftest']:
         return selftest()
     if argv[1:2] == ['--mutant'] and len(argv) == 3 and argv[2] in ('M1', 'M2'):

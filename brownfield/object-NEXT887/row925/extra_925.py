@@ -2,7 +2,7 @@
 """extra_925.py — STATUS-vir row 925, written AFTER the census ran (CENSUS-CHAIN-FORMS-925 declares it; nothing here was
 pinned): four readings the pin did not name, each from forms_925.py's own engine (imported, not edited).
 
-usage (from brownfield/): python3 -I -B object-NEXT887/row925/extra_925.py
+usage (from brownfield/): python3 -I -B object-NEXT887/row925/extra_925.py [--chains K]   (row 926: forms_925's K pin)
   E1 R234 = slash + next + add (the readings the decision could adopt together, COMMA left out), against R0 and R34.
   E2 the WORDS the detectors missed, read as tier 2 too: a body piece naming an addendum (`addend`, `Add. N`), and the rest of a
      line from a mid-line `Next:`; which moves each adds beyond R34.
@@ -103,4 +103,7 @@ def main():
 
 
 if __name__ == '__main__':
+    if F.pin_chains(sys.argv)[1:]:   # (row 926) a leading `--chains K` only; anything else is refused
+        print('usage: extra_925.py [--chains K]')
+        sys.exit(2)
     main()
