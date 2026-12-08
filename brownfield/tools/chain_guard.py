@@ -11,7 +11,10 @@ usage (any cwd):
                                             the SCORED SHA; rc 1 naming each file that changed (fast; no run is executed)
   python3 -I tools/chain_guard.py --regen   the newest stored regen script, run into a fresh scratch directory; its stdout
                                             must be byte-equal to the stored output beside it; rc 1 and the diff otherwise
-  python3 -I tools/chain_guard.py           both
+  python3 -I tools/chain_guard.py --cover   (row 948) every stored run that names a chain reader must be RUN by the newest
+                                            regen: its own row's run is PENDING (guarded from the next regen on), any other
+                                            is UNCOVERED, rc 1. A row that stores a regen adds every earlier chain run to it
+  python3 -I tools/chain_guard.py           all three
 The NEWEST regen is the highest row N with both object-NEXT887/rowN/regen_N.sh and regen-N.out (by construction, never a
 typed row). The SCORED SHA is the commit that last stored that regen-N.out. The expectation of --regen is that stored file
 (its known DIFFERS lines included), so it is derived, never typed. rc 2: a missing regen or a git failure.
@@ -107,9 +110,46 @@ def regen_arm(n, sh, out_path):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def chain_readers():
+    """basenames of every .py under tools/ and object-NEXT887/ whose source names chain_logs (row 948, by construction)"""
+    names = {'chain_logs.py'}
+    for top in (HERE, OBJ):
+        for d, _, fs in os.walk(top):
+            for f in fs:
+                if f.endswith('.py') and f != 'chain_guard.py':
+                    with open(os.path.join(d, f), encoding='utf-8', errors='replace') as fh:
+                        if 'chain_logs' in fh.read():
+                            names.add(f)
+    return names
+
+
+def cover_arm(n, sh):
+    readers = chain_readers()
+    runs = {}
+    for d in sorted(os.listdir(OBJ)):
+        p = os.path.join(OBJ, d)
+        if not os.path.isdir(p):
+            continue
+        for f in sorted(os.listdir(p)):
+            m = re.fullmatch(r'(run_\d+)\.sh', f)
+            if m:
+                text = open(os.path.join(p, f), encoding='utf-8', errors='replace').read()
+                if 'chain_logs' in text or any(r in text for r in readers):
+                    runs[m.group(1)] = d
+    covered = set(re.findall(r'\b\w+:(run_\d+):', open(sh, encoding='utf-8').read()))
+    own = 'run_%s' % n
+    pending = sorted(r for r in runs if r not in covered and r == own)
+    unc = sorted((r for r in runs if r not in covered and r != own), key=lambda r: int(r[4:]))
+    for r in unc:
+        print('UNCOVERED %s (object-NEXT887/%s): it names a chain reader and regen_%s does not run it' % (r, runs[r], n))
+    print('chain_guard --cover: %d stored runs name a chain reader (%d reader files); regen_%s runs %d of them; PENDING %s; '
+          'UNCOVERED %d' % (len(runs), len(readers), n, len(set(runs) & covered), ', '.join(pending) or '-', len(unc)))
+    return 1 if unc else 0
+
+
 def main(argv):
     a = argv[1:]
-    if a not in ([], ['--lines'], ['--regen']):
+    if a not in ([], ['--lines'], ['--regen'], ['--cover']):
         print(__doc__)
         return 2
     n, sh, out = newest_regen()
@@ -118,6 +158,8 @@ def main(argv):
         rc |= lines_arm(out)
     if a in ([], ['--regen']):
         rc |= regen_arm(n, sh, out)
+    if a in ([], ['--cover']):
+        rc |= cover_arm(n, sh)
     return rc
 
 
