@@ -15,7 +15,7 @@ python3 -I tools/headline_rows.py --chains 26 > "$out/headline-rows.out" 2>&1 ||
 python3 -I tools/headline_rows.py --selftest > "$out/headline-rows-selftest.out" 2>&1 || rc=1
 python3 -I tools/row920_mutants.py > "$out/row920-mutants.out" 2>&1 || rc=1
 python3 -I -B object-NEXT887/row924/row924_mutants.py > "$out/row924-mutants.out" 2>&1 || rc=1
-python3 -I -B object-NEXT887/row924/uncovered_924.py > "$out/uncovered-924.out" 2>&1 || rc=1
+python3 -I -B object-NEXT887/row924/uncovered_924.py --chains 26 > "$out/uncovered-924.out" 2>&1 || rc=1
 python3 -I object-NEXT887/row924/score_924.py "$out" > "$out/score-924.out" 2>&1 || rc=1
 python3 -I object-NEXT887/row924/plants_924.py "$out" > "$out/plants-924.out" 2>&1 || rc=1
 echo "run_924: rc $rc"
