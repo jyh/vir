@@ -1,0 +1,123 @@
+# PRICE-CJSON — cJSON_Minify v1.7.10 through the chain its predecessors took (STATUS-vir row 916), priced before any Lean
+
+Written 2026-12-08 by the 246th vir head on local branch `brownfield-layer`. **No Lean was run.** The predictions were pinned at
+e8a2b4bd (PREDICTIONS-PRICE-CJSON) before any tool read the term; they are scored in §6. Every figure marked MEASURED is
+printed by a committed tool into `object-NEXT887/price916/`, and `bash object-NEXT887/price916/run_916.sh OUT` (from
+brownfield/) regenerates all of them (`diff -r` against that directory: only the script differs). Step figures are ESTIMATES
+by the pinned rule. A price is information for the 12-14 review: **the choice of program is his.**
+DECLARED (row 910): `--void-ret` reads `ret void` as `ret i32 0`; the term returns 0 where the C returns nothing.
+
+## 1. The subject, measured
+- **The term.** T at the x86 population's hardened recipe (`--layer --no-default --cap-var --movechk --poison-join`) plus
+  `--void-ret`: ACCEPTED, **49 blocks**, layout `[into, json.addr, json, 24, 36, 37, 49]`, both pointer slots (`into`,
+  `json.addr`) into json's one region. TL file Brownfield/TL_cjson_minify_mcvj.lean, 67,233 B (sha256/12 a2c8acaf6671),
+  written by T and reprinted by tools/tl_reprint.py (71/71). `--bool-not` reads no line in a layer term: the text with it is
+  byte-identical.
+- **Registered as `cut_planner.PRICED` `cjson_j`, a new list**, not EXTRA: EXTRA's flag sets are the REC modes of
+  object-NEXT887/reach_887.py, so an EXTRA entry would have added a mode to the r887 kit's recorded runs (a population chosen by
+  exclusion). PRICED is read by weighted_planner `--price`, block_tree, back_edges and tl_reprint, and by nothing that
+  builds a mode list or a census population.
+- **Loops** (tools/back_edges.py, back-edges-*.out): **4 headers**: b3 (the outer `while (*json)`), b15 (`//`), b23 (`/*`),
+  b32 (the string literal). Each inner back edge steps x.2 (json) by 1 (the string loop also x.1, into); the outer latch b46
+  changes no slot (json moves in the branch blocks before it). Templates: v1.1.2 2, M2 2 (E1's control), the c-ares whole 6.
+- **Stage-3 weight** (weighted_planner `--price cjson_j`, weighted-cjson_j.out): WALKED **3,909,020** over 49 blocks, max
+  224,595, **5 FLAGGED**: b31, b36, b37, b38, b39, each 224,595, the five `*into++ = *json++` copy sites, each of M2's copy-loop
+  shape (M2's b20 233,503). Templates: M2 1,643,180 (max 240,132, 3 flagged), v1.1.2 1,792,140 (240,132, 3), the c-ares whole
+  4,765,578 (599,593, 2).
+- **Against the 17 terms through x86** (tools/cjson_x86_census.py, x86-census-cjson_j.out): **NEW 2**: `info:voidret` (the
+  declared deviation) and `opd:prim:or/2`, ONE site: row 511's layer reading of the `/*` loop's `!` (`%lnot = xor i1 %36, true`)
+  as `or[and[A, not true], and[not A, true]]`. **MORE 2**: loads 78, probes included (population max 70), `sext` 17 (max 13). Γ₀ 1 cap (4 of
+  17 have one). **0 Int parameters**, so no caller contract rides with it (musl's two PLAIN parameters carry B1's). **In place:**
+  json's cap is both data-loaded and stored (x.3); NOT new by syntax (sum_copy's frame, the c-ares whole's heap); the trailing
+  writer's invariant (cells at or past json keep their input bytes) is a proof shape no census here can see.
+- **`or` reaches no unbuilt compiler code:** compiler/VIRC/Lower2.lean lowers `.or` to `.arith .bor`, and s3/S3/Lower3.lean has
+  its `.or` case. It is new only to the brownfield chain's own lemmas (typing, stage 3).
+
+## 2. The templates' measured logs (tools/chain_logs.py, chain-logs.out)
+Each log in a chain's declared span goes to the EARLIEST stage whose RESULTS files cite it; the span ends are checked against
+their stages' citations. Its selftest reproduces PRICE-MUSL-M2-X86's v1.1.2 x86 figures (3 · 8 · 5 · 13 · 3 = 32).
+
+| stage | musl v1.1.2 | musl M2 | c-ares whole |
+|---|---|---|---|
+| SPEC | — | 3 | 3 |
+| 0A | 1 | — | 1 |
+| R: the bug release refuted by a fault | 2 | — | — |
+| H: the bug release diverges | 4 | — | — |
+| L2 S1 · S2 · S3 · S4 | 4 · 3 · 5 · 3 | (term + total 2; versions vs v1.1.1 2) | 3 · 6 · 35 · 16 |
+| x86 TOP | — | — | 2 |
+| x86 S12 · S3 · X1/X2 | 3 · 8 · 5 | 2 · 6 · 4 | 4 · 40 · 7 |
+| witness (M C B R G; the whole's size + witness) | 13 | 12 | 26 |
+| main | 3 | 3 | 3 |
+| versions vs v1.1.2 (L2, x86, witness) | — | 8 | — |
+| **total** | **54** (bf-941..994, 0 uncited) | **42** (bf-1021..1062, 0 uncited) | **146** (bf-696..873) |
+
+The c-ares span also holds 28 UNCITED logs and 4 ABSENT numbers (bf-741 "was never run", RESULTS-CARES-WHOLE-S3C-2B). Of the 28,
+20 are the shared X2 machinery and other programs' `_out` twins run inside the span (ComposeMemT, ReadBackT, X86Out*, OutGround,
+bf-769..787 and 868), and 8 are the whole's own probes that no
+RESULTS file cites (bf-719..721, 747, 759, 855, 870, 871). So its 146 is a floor, and 154 the most its own uncited logs add.
+
+## 3. The steps (the pinned rule: [cheapest, costliest] template at each stage, widened only for a measured reason)
+| step | cJSON | reason beside the rule |
+|---|---|---|
+| SPEC (a Python mirror against the native table of row 888, then the Lean definition with examples) | 3 | |
+| 0A | 1 | |
+| R: v1.7.10 refuted by faults | 2–4 | widened +2: TWO fault classes (RESULTS-CJSON-DIFF: 3,189 reads at n, 251 at n + 1), v1.1.1's R one |
+| H: v1.7.11 diverges on "/a" | UNPRICED | T refuses v1.7.11 (three static helpers: 4 defines; the r887 page) |
+| L2 S1 · S2 · S3 · S4 | 3–4 · 3–6 · 5–35 · 3–16 | 4 loops lie between the templates' 2 and 6: no widening |
+| x86 TOP | 2 | one template ran it (musl's chains had none) |
+| x86 S12 | 2–4 | |
+| x86 S3 | 6–42 | widened +2: the NEW `or` (a generic rule red first, the S3a form) |
+| X1/X2 | 4–7 | |
+| witness | 12–26 | |
+| main | 3 | |
+| **total** | **49–153** (L2 20–69 · x86 29–84), H unpriced | |
+
+**Two readings beyond the rule (analogies, not the rule):** by blocks from v1.1.2 (54 logs at 32 blocks; cJSON 49): **≈ 83**; by
+WALKED weight between v1.1.2 (1,792,140 → 54) and the c-ares whole (4,765,578 → 146), cJSON's 3,909,020 at w = 0.712: **≈ 119**.
+On the measures every template shares (caps, blocks, weight, loops, parameters), cJSON sits between musl and the c-ares whole.
+It has one cap and no parameter contract, like neither.
+
+## 4. What this price does not cover
+- **The fix.** The shipped v1.7.11 is refused by T (helpers) and hangs on "/a"; v1.7.12 adds `else { json++; }` (read upstream,
+  not in the kit). An agent-written fix (item 5's shape, as M2 was for v1.1.1) is the other arm. The one measured ratio of a fix
+  chain re-aimed from its release's chain is M2's 42 against v1.1.2's 54. Not priced: which fix is the review's choice.
+- **The domain.** v1.7.10 is safe only where every string and `/*` comment closes before the terminator (11,111 cases: 3,440 read
+  past it). Its Triple's precondition is that domain, as M2's claim carries its bound, and the SPEC returns `none` outside it.
+
+## 5. Recommendation (if he chooses cJSON)
+SPEC, 0A and R first (6–8 logs: the native table exists, so the SPEC's mirror is checked before the Lean definition), each stage
+pinned blind with a red, at PRIO=P1. **Re-price at L2 S1**, where the loop invariant first meets the in-place shape. Ask the
+fix question at the same review: v1.7.12's text needs a T rule for helper functions; an agent fix needs none.
+
+## 6. Predictions scored (PREDICTIONS-PRICE-CJSON, pinned e8a2b4bd)
+- **PC1 HOLDS.** (a) tl_reprint rc 2, `UNTABLED Brownfield/TL_cjson_minify_mcvj.lean`; (b) rc 0, population 72 = 71 rows + 1
+  EXEMPT, 71/71 IDENTICAL; (c) `CP1 subject control: T --lean IDENTICAL`.
+- **PC2 HOLDS.** No `boolnot` in info; `cmp` 0 with and without `--bool-not`; `voidret=1`.
+- **PC3 FALSE as worded.** 49 blocks (in 45–65) and below the c-ares whole, but the TL file is 1.03× M2's (67,233 against 65,427
+  B), not 1.2× to 3×: 49 blocks of small byte tests cost about what M2's 28 cost.
+- **PC4 HOLDS.** 4 headers: b3, b15, b23, b32.
+- **PC5 FALSE as worded.** Max 224,595 below 240,132 holds; WALKED 3,909,020 is above 3,000,000, and 5 blocks flag, not ≤ 2.
+- **PC6 FALSE as worded.** MORE 2 (≤ 2) and Γ₀ 1 hold; NEW is 2, not 1: `opd:prim:or/2` (row 511's `xor` reading).
+- **PC7 HOLDS.** 0 PLAIN (no Int parameter at all).
+- **PC8 HOLDS.** chain_logs' L1: 3 · 8 · 5 · 13 · 3 = 32; its selftest 4 of 4.
+- **PC9 FALSE as worded.** The floor, 49, is above M2's x86 chain (27); the ceiling, 153, is not below the c-ares whole's 146:
+  the rule takes the c-ares whole's figure at nearly every stage and adds two widenings.
+
+## Tool changes (each red on its mutant: tools/row916_mutants.py, 10 of 10 red exactly their named arms)
+- tools/cut_planner.py: `PRICED` (the list above) and FLAG_ARGV's `voidret`/`boolnot`; weighted_planner.py and block_tree.py
+  read PRICED beside EXTRA; tl_reprint.py requires a row for a PRICED TL file too ("names 26"). Unchanged outputs, `cmp` 0:
+  logs/cut-planner.out, logs/weighted-planner-price-cares_whole_j.out, object-MUSL/price-863-dn_m2_j.out; both planners'
+  selftests pass.
+- NEW tools/back_edges.py (E1–E3), tools/chain_logs.py (L1–L4), tools/cjson_x86_census.py (C1–C6; C1–C3 are dn_x86_census's
+  D1–D3 shape, whose mutants ran there and were not re-run here).
+
+## What would show this page wrong
+- An L2 stage that needs the trailing writer's invariant as a new lemma family (the in-place shape), and so exceeds its range.
+- The `or` refused by the typed lift (S12) rather than met at stage 3: then S12, not S3, carries the widening.
+- A RESULTS citation that is context, not ownership, at the earlier stage (chain_logs' rule), which moves a template figure.
+- A figure here that `run_916.sh` does not regenerate.
+
+## LIMITS
+A price in logs, not hours. The ranges come from three chains, and one of them (the c-ares whole) sets nearly every ceiling.
+Syntax readings (the census, back edges, weights) do not see Lean's typing, statics or kernel. The two readings beyond the rule
+are analogies on one axis each.
