@@ -30,8 +30,10 @@ authorbound|A3|s/                if r > c_ts:/                if r > a_ts:/
 nodate|A4|s/                d = nearest_date(line, s, e)/                d = None/
 nodst|A6|s/^ZONE = ZoneInfo('America\/Los_Angeles')/ZONE = timezone(timedelta(hours=-8))/
 noaxis2|A8|s/                a2 = pickaxe(repo, rev, path, ctx)/                a2 = None/
-noguard|A7|s/        if not guard_ok(line, s):/        if False:/
+noguard|A7,A12|s/        if not guard_ok(line, s):/        if False:/
 noutc|A11|s/(PST|PDT|UTC|Z|\[+-\]/(PST|PDT|[+-]/
+noplus|A12|s/^GUARD = set('0123456789:.-_\/+')/GUARD = set('0123456789:.-_\/')/
 EOF
-echo "MUTANTS as predicted: $((8-bad)) of 8"
+# noplus and A12 were added after the pin (the '+' guard); with A12 present, noguard also fails A12.
+echo "MUTANTS as predicted: $((9-bad)) of 9"
 [ "$bad" = 0 ]

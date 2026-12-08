@@ -9,8 +9,8 @@ that is a reference to a later event (a plan, a deadline) is also listed when it
   stamp_census.py --selftest
 
 Rules (PREDICTIONS-STAMPS-950 states them; this file is their only implementation):
-- TOKEN: H:MM, HH:MM, HH:Mx or HH:MM:SS, hour < 24, minute < 60. Not preceded by a digit, letter, ':', '.', '-', '_' or '/'
-  (so `RESULTS-16:39` and `S2:13` are citations, not times), except an ISO 'T' after a YYYY-MM-DD date; not followed by a digit.
+- TOKEN: H:MM, HH:MM, HH:Mx or HH:MM:SS, hour < 24, minute < 60. Not preceded by a digit, letter, ':', '.', '-', '_', '/' or '+'
+  (so `RESULTS-16:39` and `S2:13` are citations and `+0:38` a duration, not times; '+' added after the pin), except an ISO 'T' after a YYYY-MM-DD date; not followed by a digit.
 - EARLIEST READING: HH:Mx is HH:M0:00, HH:MM is HH:MM:00. Zone: PST, PDT, UTC, Z or a +-HHMM offset written after the token
   (or after the end of a range that starts at it), else America/Los_Angeles, taking the earlier instant on the night the clocks
   fall back. Date: the nearest YYYY-MM-DD or MM-DD (month 10-12, year 2026) on the line within 40 characters before or 25 after
@@ -34,7 +34,7 @@ ZONE = ZoneInfo('America/Los_Angeles')
 TOKEN = re.compile(r'(\d{1,2}):([0-5])([0-9x])(?::([0-5]\d))?(?![0-9])')
 TZ = re.compile(r'\s*(?:[–—-]\s*\d{1,2}:[0-5][0-9x](?::[0-5]\d)?\s*)?(PST|PDT|UTC|Z|[+-]\d{4})(?![A-Za-z0-9])')
 DATE = re.compile(r'(?<![0-9A-Za-z])(?:(20\d\d)-)?(1[0-2])-([0-3]\d)(?![0-9])')
-GUARD = set('0123456789:.-_/') | set('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz')
+GUARD = set('0123456789:.-_/+') | set('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz')
 ISO_T = re.compile(r'20\d\d-[01]\d-[0-3]\dT$')
 FIXED = {'PST': timezone(timedelta(hours=-8)), 'PDT': timezone(timedelta(hours=-7)), 'UTC': timezone.utc, 'Z': timezone.utc}
 LIMITS = ('LIMITS: git only (a stamp bounded by a bus post reads OK); .md files only; a range end after an ASCII "-" is not read; '
@@ -203,7 +203,7 @@ def census(repo, rev, out_rows):
                     'date': d[2] if d else 'commit', 'zone': z[0] if z else 'LA', 'reading': local(r),
                     'blame': (a1 or '-')[:10], 'axis2': (a2 or '-')[:10], 'axes': axes,
                     'author': local(a_ts), 'committer': local(c_ts), 'gap_c': fmt_gap(r - c_ts), 'gap_a': fmt_gap(r - a_ts),
-                    'ctx': ctx, 'excerpt': line.strip().replace('\t', ' ')[:140]})
+                    'ctx': ctx.replace('\t', ' '), 'excerpt': line.strip().replace('\t', ' ')[:140]})
         per_file[path] = n
     return files, per_file
 
@@ -280,6 +280,7 @@ ARMS = [
     ('A9', 'Written 11:50 PST.\n', '2026-11-02T12:00:00-08:00', None, [('11:50', 'OK')]),
     ('A10', 'Written 02:15.\n', '2026-11-01T01:50:00-08:00', None, [('02:15', 'LATER')]),
     ('A11', 'Landed 20:30 UTC.\n', '2026-11-02T12:35:00-08:00', None, [('20:30', 'OK')]),
+    ('A12', 'Gap +20:37 and +0:38.\n', '2026-11-02T12:00:00-08:00', None, []),
 ]
 A8 = ('A8', "Pinned 12:20 PST, before the arm's first file.\n", '2026-11-02T12:00:00-08:00',
       "Pinned 12:20 PST, before the arm's first proof.\n", '2026-11-02T12:40:00-08:00', [('12:20', 'LATER', 'AXES-DIFFER')])
@@ -315,7 +316,7 @@ def selftest():
         fails = 0
         expect = [(n, [(t, v) for t, v in ex]) for n, _, _, _, ex in ARMS]
         expect.append((A8[0], [(t, v) for t, v, _ in A8[5]]))
-        order = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11']
+        order = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12']
         exd = dict(expect)
         for n in order:
             got = [(r['token'], r['verdict']) for r in rows if r['file'] == n + '.md']

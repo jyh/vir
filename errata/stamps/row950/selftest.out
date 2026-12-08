@@ -9,4 +9,5 @@ ARM A8	expect [('12:20', 'LATER')]	got [('12:20', 'LATER'), 'AXES-DIFFER']	ok
 ARM A9	expect [('11:50', 'OK')]	got [('11:50', 'OK')]	ok
 ARM A10	expect [('02:15', 'LATER')]	got [('02:15', 'LATER')]	ok
 ARM A11	expect [('20:30', 'OK')]	got [('20:30', 'OK')]	ok
-SELFTEST 11 of 11
+ARM A12	expect []	got []	ok
+SELFTEST 12 of 12
