@@ -30,7 +30,7 @@ FINDINGS.md M-F1..M-F4 (MetaPRL). And Lean's own: **L-F1** most of the Lean C1 t
 ⇒ **The finding is the pair, not either verdict:** the SAME arithmetic fact (n − i − j = n − (i + j)) is used in both. In L-FLAT it is a VALUE equation closed by `congrArg`. In L-IDX it is a TYPE equation and needs the HEq machinery (12 tokens). That is P1's claim measured, and it is a representation choice (§5.2's "dependent HEq transport casts across length-indexed slice types"). The token class could not separate a value use from an index use, which is L-F1 again, and the next amendment should name the HEq family and Nat.sub_sub separately.
 
 ## ADDENDUM 2 (01:1x): the MetaPRL figures are now HARNESS figures (Q → H), with one difference named
-`harness/count.py --arm metaprl ~/projects/claude/seats/mojave` reads vir-metaprl (theory b26a2bd84) and vir-arm-tools (d93b367). Output: `harness/metaprl-counts-2026-11-01.tsv`. mojave's `verdict.sh`, re-run by vir with the output in vir's scratch: **VERDICT OK rc=0, 12 rules as expected.**
+`harness/count.py --arm metaprl ~/projects/claude/seats/mojave` reads vir-metaprl (theory b26a2bd84) and vir-arm-tools (d93b367). Output: `harness/metaprl-counts-2026-11-01.tsv`. mojave's `verdict.sh`, re-run by vir with the output in vir's scratch: **VERDICT OK rc=0, 12 rules as expected.** ⚠️ *2026-12-07: that path is the arm's working tree on the author's machine, and a reader cannot run it. A reader runs `harness/reproduce.sh DIR` (SUMMARY-first-act.md; FINDINGS V-F2).*
 | count | H (harness) | Q (mojave) | agree? |
 |---|---|---|---|
 | C1 | 0 | 0 | yes |

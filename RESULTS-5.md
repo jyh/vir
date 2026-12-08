@@ -30,7 +30,8 @@ MetaPRL arm's posts that this harness has not yet extracted. A prediction is SCO
 ## Decisions taken on the way (each with its check)
 - **(R), 2026-11-02, at paris's finding:** F gets no topic guard, and the layout relation carries the ACL aliasing. *Wrong
   if* V4's theorem needs a topic premise. paris's `repaired_refines_all` (paris/o95-layout f10e0bc) needs none, and its
-  `t < 64` mutant reds the ACL step.
+  `t < 64` mutant reds the ACL step. *(2026-12-07: a run paris reported on the bus; no mutant file is in either public tree,
+  FINDINGS X-F2.)*
 - **mathlib pinned (D2's first arm):** virp/ is a separate project, so lean/'s reproduction needs no mathlib.
 - **V5's code map:** 0x1040 ↦ truncated, 0x1041 and 0x1042 ↦ unauthOrRate. The machine is finer than A.2's one drop code.
 

@@ -32,7 +32,7 @@ beside K7, never inside it.
 | R4 at the machine | ⚠️ premises: Addendum 1 · `K7.router_R4_x86` (k7/K7/RouterR4.lean) | TOTAL correctness on R4's premises (sender, topic < 4): the machine returns DONE and every one of the 87 cells holds R4's post-state | outside R4's premises the source run sticks at an out-of-region load; no DONE is claimed there | DECLARATIONS-K7 Add. 5; k7/STAGE-K7.md |
 | the router served k times | ⚠️ vacuous as stated ([E-C2](errata/ERRATA-COMPILER.md)): `K7.router_served_x86S` carries it; its premises and the one-frame reading: Addendum 1 · `K7.router_served_x86` (k7/K7/RouterDriver.lean) | for every k, the driver loop returns to its head after k compiled router calls, memory related to the k-th source store; no call ends in OVF, RES or FAULT | ENV/STACK room for F's main and the driver's S3 premises are premises | DECLARATIONS-K7 Add. 6; k7/STAGE-K7.md |
 | DEFLATE at the machine | ⚠️ vacuous as stated ([E-C2](errata/ERRATA-COMPILER.md)): `K7.deflate_x86_NS` carries it · `K7.deflate_x86_N` (k7/K7/DeflateX86N.lean) | for every k steps of DEFLATE's iteration, the machine reaches its loop head with memory related to the k-th store, OR it has exited with RES; **OVF excluded** | **RES is NOT excluded** (4 table functions, all with non-tail calls; no static bound; empirical depth 10 is not a proof). A proof is a K5-scale campaign outside amend-23, posted as a fork (default: leave it a limit) | DECLARATIONS-DRIVER Add. 7–9; k7/STAGE-K7.md |
-| generic driver steps | ⚠️ vacuous as stated ([E-C2](errata/ERRATA-COMPILER.md)): `S3.drv_iter_NS` and `K7.drv_iter_DS` carry them; Addendum 1 · `S3.drv_iter_N` (s3/S3/DriverN.lean), `K7.drv_iter_D` (k7/K7/DriverD.lean) | one driver iteration with OVF excluded (exit RES only); for an empty table, no exit at all | K3's tool reads them FALSIFIED on S3.* only, the same reading as `driver_x86`, under K3's open fork | compiler/STAGE-S3.md; k7/STAGE-K7.md |
+| generic driver steps | ⚠️ vacuous as stated ([E-C2](errata/ERRATA-COMPILER.md)): `S3.drv_iter_NS` and `K7.drv_iter_DS` carry them; Addendum 1 · `S3.drv_iter_N` (s3/S3/DriverN.lean), `K7.drv_iter_D` (k7/K7/DriverD.lean) | one driver iteration with OVF excluded (exit RES only); for an empty table, no exit at all | K3's tool reads them FALSIFIED on S3.* only, the same reading as `driver_x86`, under K3's open fork *(2026-12-07: that fork is closed: K3 HOLDS on its falsifier by the non-author read, RESULTS-12 Addendum 6)* | compiler/STAGE-S3.md; k7/STAGE-K7.md |
 
 ⚠️ *2026-12-07: three rows above cite theorems that errata/ERRATA-COMPILER.md E-C2 declares VACUOUS as stated; their containment forms carry the claims. Addendum 1 at the end of this file corrects the rows' premises and limits after a non-author read.*
 
@@ -75,9 +75,11 @@ The rows above are not edited. This addendum corrects them, and each corrected r
 - **Generic driver steps.** Read `S3.drv_iter_NS` (s3/S3/DriverS.lean) and `K7.drv_iter_DS` (k7/K7/DriverKS.lean); the originals are
   vacuous as stated (E-C2). The empty-table step also needs ENV and STACK room for the step's main code. K3's tool read the
   originals. E-C2 re-read K3 on `driver_x86S` (unchanged), and not on these two.
-- **No index checks for a proved program.** `compile_x86_proved` has `compile_x86`'s clause form: each clause ends R3-related to a
-  word state that is DONE with related words (a finishing run) or past n steps, or OVF, or in RES with `ResWhy`; there is no FAULT
-  clause. As stated, that word state is not tied to the word run, as `compile_x86`'s is not (errata/ERRATA-COMPILER.md E-C4, OPEN).
+- **No index checks for a proved program.** `compile_x86_proved` has `compile_x86`'s clause form, less clause (2): in each clause
+  the machine is R3-related to some word state W′ (for a finishing run, W′ is DONE with its words related to the value, or OVF;
+  for n source steps, the machine has run at least n steps, or W′ is OVF), or the machine is in RES with `ResWhy` at a reached
+  word state. There is no FAULT clause. As stated, W′ is not tied to the word run, as `compile_x86`'s is not
+  (errata/ERRATA-COMPILER.md E-C4, OPEN).
 - **K7 (§K).** Conjunct (2)'s theorem, `router_triple_x86`, puts R4's post-state on the source run's final store, and its
   machine clause is `compile_x86`'s untied form, so as stated the post-state is not carried to the machine's memory
   (errata/ERRATA-COMPILER.md E-C4). The verdict is to be re-read; this addendum does not move it.
