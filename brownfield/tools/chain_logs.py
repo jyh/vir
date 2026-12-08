@@ -341,6 +341,13 @@ CHAINS = [
         ("P5c v1.1.1's value", ['RESULTS-MUSL-ITEM5-P5C.md']),
         ('P5d dn_item5', ['RESULTS-MUSL-ITEM5-P5D.md']),
         ('P5e each clause necessary', ['RESULTS-MUSL-ITEM5-P5E.md'])]),
+    ('the first-step spike (rows 468-479)', (1, 25), [
+        ('the spike: BF1-BF9 and its hardening', ['RESULTS-SPIKE.md'])]),
+    ("T's layer and BF5 over it (rows 510-515)", (26, 50), [
+        ('T emits the layer (rows 510-511)', ['PREDICTIONS-T-LAYER.md', 'RESULTS-T-LAYER.md']),
+        ('BF5 over the layer, G1-G4 (row 513)', ['RESULTS-TL-GREEN.md']),
+        ('R2 dual (row 514)', ['RESULTS-R2-DUAL.md']),
+        ('K-M3 over T (row 515)', ['RESULTS-KM3-T.md'])]),
 ]
 
 # row 928 (PREDICTIONS-CHAIN-LOGS-928 Add. 1): each chain's own logs past its span end, in no declared span, each citing line
