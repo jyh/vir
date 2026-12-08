@@ -372,7 +372,7 @@ theorem hrun1c : run₂ 80 (closeW F, σZ) = (.ret (.const (.cap 0)), σ1c) := r
 /-- The CODE cell after one call from σZ is 1: the short-input branch (postF's last branch), checked by the kernel. -/
 theorem hcode1 : σ1c.H.lookup (0 + 1) = some 1 := rfl
 
-/-- Every step count n < 1000 at which the machine is at the driver's return point, with its stopped flag, the CB word
+/- Every step count n < 1000 at which the machine is at the driver's return point, with its stopped flag, the CB word
     and the CODE cell (cell 1). One fold over `X86.stepP` (runP p (n + 1) s = runP p n (stepP p s)), so each step is
     computed once. One printed list, read by mk_routertiedwit.py --main. -/
 #eval ((List.range 1000).foldl (fun (acc : X86.Cpu × List (Nat × Bool × Nat × Nat)) n =>

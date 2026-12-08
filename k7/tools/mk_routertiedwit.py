@@ -67,7 +67,7 @@ HEADER = """/- E-C4 (2) at K7 (k7/EC4-TIED-PREDICTIONS.md T4): {what}
 def probe_text(imports, blk):
     return (HEADER.format(what="the scratch MEASUREMENT for the witness: every step at which the zero world's machine is at ret0.")
             + "".join(imports) + "import K7.RouterTied\n\n" + blk + "\n"
-            "/-- Every step count n < 1000 at which the machine is at the driver's return point, with its stopped flag, the CB word\n"
+            "/- Every step count n < 1000 at which the machine is at the driver's return point, with its stopped flag, the CB word\n"
             "    and the CODE cell (cell 1). One fold over `X86.stepP` (runP p (n + 1) s = runP p n (stepP p s)), so each step is\n"
             "    computed once. One printed list, read by mk_routertiedwit.py --main. -/\n"
             "#eval ((List.range 1000).foldl (fun (acc : X86.Cpu × List (Nat × Bool × Nat × Nat)) n =>\n"
