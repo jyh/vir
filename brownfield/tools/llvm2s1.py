@@ -18,6 +18,9 @@ instead of reading L2's zero fill, in a form the S2-B chain types: RESULTS-T-POI
 (or `--movechk-join`), and `--movechk-formed` (row 737: a pointer formed in registers is probed where it escapes, by a ptrtoint,
 a `ret ptr` or a null compare: RESULTS-T-MOVEFORM). The defaults stay OFF so every recorded command line reprints its stored term
 byte for byte.
+Two MECHANICAL opt-ins (row 910, PREDICTIONS-T-VOIDNOT): `--void-ret` reads `ret void` as `ret i32 0` (DECLARED DEVIATION: the
+term returns 0, which the C caller never sees); `--bool-not` reads `%x = xor i1 A, true` (a C `!` whose value is used) as L1's
+`not A` outside layer mode (layer mode already reads it, row 511).
 """
 import re
 import sys
@@ -294,7 +297,13 @@ def cap_var(prog, info):
 
 def translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, capvar=False, framecap=False,
               poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0, retheap=False,
-              oneregion=None, ptreq=False, intphi=False, liveload=False):
+              oneregion=None, ptreq=False, intphi=False, liveload=False, voidret=False, boolnot=False):
+    # voidret, boolnot (row 910, PREDICTIONS-T-VOIDNOT): two opt-in rules for a C function's MECHANICAL refusals, each off by default
+    # (every other output unchanged). voidret: `ret void` is read as `ret i32 0`, the S1 stand-in's reading taken by T instead of by
+    # a source edit; DECLARED DEVIATION, named wherever a result is cited: the term returns 0, a value the C caller never sees.
+    # boolnot: outside layer mode, `%x = xor i1 A, true` (clang -O0's form of a C `!` whose value is used, e.g. an operand of `&&`)
+    # binds %x to L1's `not A`; any other `xor i1` stays refused there; layer mode reads every i1 and/or/xor already (row 511).
+    # info['voidret'] / info['boolnot'] count the source lines each rule reads, named only when that count is not 0.
     # liveload (row 837, PREDICTIONS-T-LIVELOAD, B4): a LOAD from a promoted slot read in a later block is bound at that block's
     # entry to the slot's state value, when no store to the slot can come between on a path that does not re-run the load;
     # otherwise refused, naming live-load and the store. Off by default: every other output unchanged.
@@ -332,7 +341,7 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
     # is a caller-provided region: no alloc, no free, its state slot seeded with the cap constant ARG_<array> (a Γ₀ variable under
     # capvar). Off by default: every other output is unchanged (tools/t_unchanged.py).
     prog, info, table = _translate(text, poison, layer, nodefault, movechk, movechk_join, framecap, poison_join, movechk_formed,
-                                   heapcap, outtag, gepchain, intag, retheap, oneregion, ptreq, intphi, liveload)
+                                   heapcap, outtag, gepchain, intag, retheap, oneregion, ptreq, intphi, liveload, voidret, boolnot)
     if capvar:
         prog, info = cap_var(prog, info)
     return prog, info, table
@@ -340,7 +349,7 @@ def translate(text, poison=False, layer=False, nodefault=False, movechk=False, m
 
 def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, movechk_join=False, framecap=False,
                poison_join=False, movechk_formed=False, heapcap=False, outtag=False, gepchain=False, intag=0, retheap=False,
-               oneregion=None, ptreq=False, intphi=False, liveload=False):
+               oneregion=None, ptreq=False, intphi=False, liveload=False, voidret=False, boolnot=False):
     # movechk_join (row 558, PREDICTIONS-T-MOVECHK-DUP): movechk's probe as `letE (ite (o' = 0) (ret 0) (load; ret 0)) rest`, so the
     # rest is not copied at each probe. It implies movechk. Off by default: every other output is unchanged.
     movechk = movechk or movechk_join
@@ -369,6 +378,16 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
     # value); after every i8 load, the loaded value is range-checked and an out-of-range value FAULTS. A read of a cell no store
     # reached then faults instead of reading L2's zero-fill. Off by default: the default term is unchanged.
     fname, ret_ty, params, blocks, locs = parse(text)
+    # row 910 (voidret, boolnot): the source lines each rule reads, counted from the parsed blocks (each line is read once there)
+    BOOLNOT_RE = r'%([\w.]+) = xor i1 (\S+), true$'
+    n_voidret = n_boolnot = 0
+    for _, ins_ in blocks:
+        for k_, (s_, d_) in enumerate(ins_):
+            if voidret and s_ == 'ret void':
+                ins_[k_] = ('ret i32 0', d_)
+                n_voidret += 1
+            if boolnot and not layer and re.match(BOOLNOT_RE, s_):
+                n_boolnot += 1
     # row 557 (PREDICTIONS-T-GLOBAL): a CONSTANT array global the body names as `ptr @G` is a trailing READ-ONLY pointer parameter
     # %G: one more region, its cap one more argument. Its initializer is emitted (as T writes an iK cell, toInt_u K) and named in the
     # header (C3). A store into it, a mutable global, and a name clash are REFUSED. A body naming no global is unchanged.
@@ -1137,6 +1156,9 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
             if pred not in ICMP:
                 raise Reject('icmp %s (unsigned compares are outside the first subset)' % pred)
             return go(ins, i + 1, dict(env, **{x: ICMP[pred](val(operand(a, env)), val(operand(b, env)))}), st, lab)
+        m = re.match(BOOLNOT_RE, s) if boolnot else None
+        if m:   # row 910 boolnot: a C `!` whose value is used, outside layer mode (layer mode's go_layer reads it first, row 511)
+            return go(ins, i + 1, dict(env, **{m.group(1): ('prim', 'not', [val(operand(m.group(2), env))])}), st, lab)
         m = re.match(r'%([\w.]+) = (add|sub|mul)((?: nuw| nsw)*) (\S+) (\S+), (\S+)$', s)
         if m:
             x, op, flags, ty, a, b = m.groups()
@@ -1371,6 +1393,10 @@ def _translate(text, poison=False, layer=False, nodefault=False, movechk=False, 
         info['oneregion'] = {'base': obase, 'shared': shared}
     if liveload_info:   # row 837 B4: named only when a binding was made
         info['liveload'] = liveload_info
+    if n_voidret:   # row 910: named only when the rule read a line (VN2's first run: named whenever the flag was set, so every
+        info['voidret'] = n_voidret   # accepted file's info moved; prog, table and Lean text did not)
+    if n_boolnot:   # row 910: likewise; never in layer mode, where row 511 reads the form
+        info['boolnot'] = n_boolnot
     return prog, info, table
 
 
@@ -1616,7 +1642,8 @@ def main(argv):
                                       intag=int(argv[argv.index('--in-tag') + 1]) if '--in-tag' in argv else 0,
                                       retheap='--ret-heap' in argv,
                                       oneregion=argv[argv.index('--one-region') + 1] if '--one-region' in argv else None,
-                                      ptreq='--ptr-eq' in argv, intphi='--int-phi' in argv, liveload='--live-load' in argv)
+                                      ptreq='--ptr-eq' in argv, intphi='--int-phi' in argv, liveload='--live-load' in argv,
+                                      voidret='--void-ret' in argv, boolnot='--bool-not' in argv)
     except Reject as e:
         print('REJECTED %s: %s' % (f, e))
         return 3
@@ -1626,7 +1653,9 @@ def main(argv):
           + (' movechk=%s' % info['movechk'] if 'movechk' in info else '')
           + (' movechk_formed=%s' % info['movechk_formed'] if 'movechk_formed' in info else '')
           + (' intag=%s' % info['intag'] if 'intag' in info else '')
-          + (' oneregion=%s' % info['oneregion'] if 'oneregion' in info else ''))
+          + (' oneregion=%s' % info['oneregion'] if 'oneregion' in info else '')
+          + (' voidret=%s' % info['voidret'] if 'voidret' in info else '')
+          + (' boolnot=%s' % info['boolnot'] if 'boolnot' in info else ''))
     if '--lean' in argv:
         out = argv[argv.index('--lean') + 1]
         name = argv[argv.index('--name') + 1] if '--name' in argv else 'tProg'
@@ -2582,7 +2611,7 @@ def selftest():
                 except Reject as e:
                     expect(str(e) == 'outside the first subset: ret void', 'A37 %r vn boolnot alone: %s' % (kw, e))
             p37, i37, _ = translate(vn37, voidret=True, boolnot=True, **kw)
-            expect(i37.get('voidret') == 1 and i37.get('boolnot') == (0 if lay else 1),
+            expect(i37.get('voidret') == 1 and i37.get('boolnot') == (None if lay else 1),
                    'A37 %r vn info voidret=%r boolnot=%r' % (kw, i37.get('voidret'), i37.get('boolnot')))
             for r_ in rows37:   # VN7: the heap after the call, and the return 0, against native
                 b37 = bytes.fromhex('' if r_[1] == '-' else r_[1])
