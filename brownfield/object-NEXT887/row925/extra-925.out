@@ -1,0 +1,49 @@
+## E1 R234 = slash + next + add
+  sudo D6 plain S2B: stages 1·4·1·1·1·2 -> 1·3·1·2·1·2
+    bf-277: 0b -> 2  [attempts/StaticsUvMutL.lean]
+  the probes through the proved compiler: stages 4·3·5·0·14·0·3·0·2·3 -> 2·3·4·0·16·1·3·0·2·3
+    bf-56: stage A, u32_add typed (row 517) -> land (row 518)  [attempts/TypedLandMut.lean]
+    bf-58: stage A, u32_add typed (row 517) -> land (row 518)  [Brownfield.TypedLand]
+    bf-60: land (row 518) -> autoImplicit off (row 522)  [attempts/StatementAudit113.lean]
+    bf-63: land (row 518) -> u32_add concrete, steps 1-4 (row 521)  [Brownfield.Bf3,Brownfield.Green,Brownfield.GreenP,Brownfield.KM3,Brownfield.Lift,Brownfield.Mop,Brownfield.NoStick,Brownfield.R2Refute,Brownfield.Refute,Brownfield.RefuteP,Brownfield.TLGreen,Brownfield.TLGreen2,Brownfield.TLLift,Brownfield.TLLiftPhi,Brownfield.TLOps,Brownfield.TLRefute,Brownfield.TL_and64,Brownfield.TL_bool_logic,Brownfield.TL_land,Brownfield.TL_land_nd,Brownfield.TL_lor,Brownfield.TL_plant_R1,Brownfield.TL_plant_R2,Brownfield.TL_shl32,Brownfield.TL_sum_copy,Brownfield.TL_trunc8,Brownfield.TL_u32_add,Brownfield.TL_u32_add_nd,Brownfield.TL_udiv32,Brownfield.T_plant_R1,Brownfield.T_plant_R1_P,Brownfield.T_plant_R2,Brownfield.T_plant_R2_P,Brownfield.T_sum_copy,Brownfield.T_sum_copy_P,Brownfield.Temporal,Brownfield.TemporalRun,Brownfield.TypedLand,Brownfield.TypedProbe,Brownfield.TypedProbeX86,Brownfield.Witness,Brownfield.X86Live]
+    bf-64: land (row 518) -> u32_add concrete, steps 1-4 (row 521)  [Brownfield.Bf3,Brownfield.Green,Brownfield.GreenP,Brownfield.KM3,Brownfield.Lift,Brownfield.Mop,Brownfield.NoStick,Brownfield.R2Refute,Brownfield.Refute,Brownfield.RefuteP,Brownfield.TLGreen,Brownfield.TLGreen2,Brownfield.TLLift,Brownfield.TLLiftPhi,Brownfield.TLOps,Brownfield.TLRefute,Brownfield.TL_and64,Brownfield.TL_bool_logic,Brownfield.TL_land,Brownfield.TL_land_nd,Brownfield.TL_lor,Brownfield.TL_plant_R1,Brownfield.TL_plant_R2,Brownfield.TL_shl32,Brownfield.TL_sum_copy,Brownfield.TL_trunc8,Brownfield.TL_u32_add,Brownfield.TL_u32_add_nd,Brownfield.TL_udiv32,Brownfield.T_plant_R1,Brownfield.T_plant_R1_P,Brownfield.T_plant_R2,Brownfield.T_plant_R2_P,Brownfield.T_sum_copy,Brownfield.T_sum_copy_P,Brownfield.Temporal,Brownfield.TemporalRun,Brownfield.TypedLand,Brownfield.TypedProbe,Brownfield.TypedProbeX86,Brownfield.Witness,Brownfield.X86Live]
+  sudo p1 through the B chain: stages 1·5·0·1·1·4·0 -> 1·3·1·2·1·2·2
+    bf-404: 0b -> 1  [Brownfield.S2B.TypedUp]
+    bf-405: 0b -> 2  [Brownfield.S2B.EnvUp,Brownfield.S2B.TransferUp]
+    bf-410: 4 -> item 5 at x86  [Brownfield.S2B.Item5X86Up]
+    bf-411: 4 -> item 5 at x86  [attempts/Item5X86UpMutH.lean]
+  R234 against R0: 3 of 26 chains differ
+  R234 against R34: 0 of 26 chains differ
+
+## E2 the words, read as tier 2 too (R34W), and with slash (R234W)
+  R34W against R34: 0 of 26 chains differ
+  R234W against R234: 0 of 26 chains differ
+
+## E3 the stored runs by difflib (changed lines = + and - lines of a unified diff)
+  price916/chain-logs.out      K= 3  R0 SAME · R1 MOVES(-3 +2) · R2 SAME · R3 SAME · R4 SAME · R34 SAME · RALL MOVES(-3 +2)
+  row918/chain-logs-918.out    K=10  R0 SAME · R1 MOVES(-3 +2) · R2 SAME · R3 SAME · R4 SAME · R34 SAME · RALL MOVES(-3 +2)
+  row920/chain-logs-920.out    K=14  R0 SAME · R1 MOVES(-3 +2) · R2 SAME · R3 SAME · R4 SAME · R34 SAME · RALL MOVES(-3 +2)
+  row921/chain-logs-921.out    K=16  R0 SAME · R1 MOVES(-4 +3) · R2 SAME · R3 SAME · R4 SAME · R34 SAME · RALL MOVES(-4 +3)
+  row922/chain-logs-922.out    K=22  R0 SAME · R1 MOVES(-4 +3) · R2 SAME · R3 SAME · R4 MOVES(-2 +2) · R34 MOVES(-2 +2) · RALL MOVES(-6 +5)
+  row923/chain-logs-923.out    K=23  R0 SAME · R1 MOVES(-7 +5) · R2 SAME · R3 SAME · R4 MOVES(-2 +2) · R34 MOVES(-2 +2) · RALL MOVES(-10 +8)
+  row924/chain-logs-924.out    K=26  R0 SAME · R1 MOVES(-7 +5) · R2 MOVES(-2 +2) · R3 MOVES(-5 +5) · R4 MOVES(-6 +6) · R34 MOVES(-11 +11) · RALL MOVES(-19 +17)
+  price917/chain-logs.out      K= 3  R0 SAME · R1 MOVES(-3 +2) · R2 SAME · R3 SAME · R4 SAME · R34 SAME · RALL MOVES(-3 +2)
+
+## E4 the module of each log any reading moves (R1 R2 R3 R4 R34 RALL R234)
+  bf-855  attempts/WholeRunsProbe.lean  (R0 UNCITED)
+  bf-216  Brownfield.S2B.SrcTyped  (R0 UNCITED)
+  bf-59  Brownfield.TypedLand  (R0 land (row 518))
+  bf-404  Brownfield.S2B.TypedUp  (R0 0b)
+  bf-405  Brownfield.S2B.EnvUp,Brownfield.S2B.TransferUp  (R0 0b)
+  bf-410  Brownfield.S2B.Item5X86Up  (R0 4)
+  bf-411  attempts/Item5X86UpMutH.lean  (R0 4)
+  bf-277  attempts/StaticsUvMutL.lean  (R0 0b)
+  bf-56  attempts/TypedLandMut.lean  (R0 stage A, u32_add typed (row 517))
+  bf-58  Brownfield.TypedLand  (R0 stage A, u32_add typed (row 517))
+  bf-60  attempts/StatementAudit113.lean  (R0 land (row 518))
+  bf-63  Brownfield.Bf3,Brownfield.Green,Brownfield.GreenP,Brownfield.KM3,Brownfield.Lift,Brownfield.Mop,Brownfield.NoStick,Brownfield.R2Refute,Brownfield.Refute,Brownfield.RefuteP,Brownfield.TLGreen,Brownfield.TLGreen2,Brownfield.TLLift,Brownfield.TLLiftPhi,Brownfield.TLOps,Brownfield.TLRefute,Brownfield.TL_and64,Brownfield.TL_bool_logic,Brownfield.TL_land,Brownfield.TL_land_nd,Brownfield.TL_lor,Brownfield.TL_plant_R1,Brownfield.TL_plant_R2,Brownfield.TL_shl32,Brownfield.TL_sum_copy,Brownfield.TL_trunc8,Brownfield.TL_u32_add,Brownfield.TL_u32_add_nd,Brownfield.TL_udiv32,Brownfield.T_plant_R1,Brownfield.T_plant_R1_P,Brownfield.T_plant_R2,Brownfield.T_plant_R2_P,Brownfield.T_sum_copy,Brownfield.T_sum_copy_P,Brownfield.Temporal,Brownfield.TemporalRun,Brownfield.TypedLand,Brownfield.TypedProbe,Brownfield.TypedProbeX86,Brownfield.Witness,Brownfield.X86Live  (R0 land (row 518))
+  bf-64  Brownfield.Bf3,Brownfield.Green,Brownfield.GreenP,Brownfield.KM3,Brownfield.Lift,Brownfield.Mop,Brownfield.NoStick,Brownfield.R2Refute,Brownfield.Refute,Brownfield.RefuteP,Brownfield.TLGreen,Brownfield.TLGreen2,Brownfield.TLLift,Brownfield.TLLiftPhi,Brownfield.TLOps,Brownfield.TLRefute,Brownfield.TL_and64,Brownfield.TL_bool_logic,Brownfield.TL_land,Brownfield.TL_land_nd,Brownfield.TL_lor,Brownfield.TL_plant_R1,Brownfield.TL_plant_R2,Brownfield.TL_shl32,Brownfield.TL_sum_copy,Brownfield.TL_trunc8,Brownfield.TL_u32_add,Brownfield.TL_u32_add_nd,Brownfield.TL_udiv32,Brownfield.T_plant_R1,Brownfield.T_plant_R1_P,Brownfield.T_plant_R2,Brownfield.T_plant_R2_P,Brownfield.T_sum_copy,Brownfield.T_sum_copy_P,Brownfield.Temporal,Brownfield.TemporalRun,Brownfield.TypedLand,Brownfield.TypedProbe,Brownfield.TypedProbeX86,Brownfield.Witness,Brownfield.X86Live  (R0 land (row 518))
+  bf-221  Brownfield.S2B.EnvCv,Brownfield.S2B.SrcTyped  (R0 env + generic stage 3 (row 573))
+  bf-224  Brownfield.S2B.EnvCv,Brownfield.S2B.SrcTyped  (R0 env + generic stage 3 (row 573))
+  bf-225  Brownfield.S2B.EnvCv,Brownfield.S2B.SrcTyped  (R0 env + generic stage 3 (row 573))
+  16 logs

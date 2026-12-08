@@ -1,0 +1,431 @@
+forms_925: 26 chains, 280 distinct chain files, 10212 lines
+
+## A. THE FORMS, every instance in a chain file (item: PLAUSIBLE, or REJECTED with its reason)
+  COMMA RESULTS-ADLER-SRC.md:22  prefix bf-293  items 294 295
+      | | AR6 | **Lines:** SrcAv 517 ≤ 560, SrcTypedAv 20 ≤ 25. **Builds:** 1 ≤ 8, `ticket P2`, on committed sources. Three measurement audits preceded the pi
+  COMMA RESULTS-CARES-WHOLE-X86-WIT4-RUN.md:30  prefix bf-854  items 855 858 863 864
+      | The audit probes (bf-854, 855, 858, 863, 864) were seen, because their `comm` reads short.
+  COMMA RESULTS-DN-S4.md:70  prefix bf-942  items 943
+      | PRICE-MUSL-DN-0B priced R + H + S1–S4 at 14–30 logs (ADDENDUM 1). Spent: R 2 (bf-942, 943), H 4 (bf-944 … 947), S1 4
+  COMMA RESULTS-HARDENED-FJ-3.md:21  prefix bf-507  items 508[REJ:word]
+      | | GreenCaresFixedCvJ (safety) | `cares_fixed_cvj_safe` | 11 | bf-507, 508r |
+  COMMA RESULTS-HARDENED-FJ-3.md:22  prefix bf-509  items 510[REJ:word]
+      | | GreenCaresFixedCvJV1 | `c8V`, `c19V` | 5 | bf-509, 510r |
+  COMMA RESULTS-HARDENED-FJ-3.md:23  prefix bf-511  items 512[REJ:word]
+      | | GreenCaresFixedCvJV2 | `cares_fixed_cvj_value` | 6 | bf-511, 512r |
+  COMMA RESULTS-HARDENED-FJ-3.md:24  prefix bf-513  items 514[REJ:word]
+      | | GreenCaresFixedCvJVT | `cares_fixed_cvj_value_tight` | 9 | bf-513, 514r |
+  COMMA RESULTS-HARDENED-FJ-6.md:20  prefix bf-507  items 508
+      | | 0a+0b | TL_cares_encode_fixed_mcvj, CaresEncodeFixedCvjProbe, GreenCaresFixedCvJ (safety) | FJ-0 6/6 | bf-507, 508 |
+  COMMA RESULTS-HARDENED-FJ-6.md:22  prefix bf-515  items 516
+      | | 1+2 | TypedFj, StaticsFj, EnvFj, TransferFj | FJ-4 5/5 | bf-515, 516 |
+  COMMA RESULTS-HARDENED-FJ-6.md:23  prefix bf-517  items 518
+      | | 3 | SrcFj, SrcTypedFj | FJ-5 4/4 | bf-517, 518 |
+  COMMA RESULTS-HARDENED-FJ-6.md:24  prefix bf-519  items 520
+      | | 4a | X86Fj | FJ-6 3/3 | bf-519, 520 |
+  COMMA RESULTS-HARDENED-MJ-2.md:23  prefix bf-599  items 600
+      | | version theorem | VUJ-1 | 2 / 3 | bf-599, 600 (2) | `unesc_x86j_vT`, `unesc_item5_x86j` |
+  COMMA RESULTS-HARDENED-UJ-3.md:23  prefix bf-580  items 581
+      | | UJ-0 | 0a–0d | TL_unesc_packed_fixed_mcvj, UnescD6CvjProbe, GreenUnescD6CvJ{,V1,V2} | 8 / 8 | bf-580, 581 |
+  COMMA RESULTS-HARDENED-UJ-3.md:24  prefix bf-582  items 583
+      | | UJ-1 | 1 + 2 | TypedUj, StaticsUj, EnvUj, TransferUj | 5 / 5 | bf-582, 583 |
+  COMMA RESULTS-HARDENED-UJ-3.md:26  prefix bf-588  items 589
+      | | UJ-3 | 4a | InstUj, X86Uj | 4 / 4 | bf-588, 589 |
+  COMMA RESULTS-HARDENED-UPJ-2.md:21  prefix bf-590  items 591
+      | | UPJ-0 | 0a + 0b (TL, probe, the value on the domain) | 6 / 6 | bf-590, 591 |
+  COMMA RESULTS-HARDENED-UPJ-2.md:23  prefix bf-597  items 598
+      | | UPJ-2 | 4a (X86Upj by G) | 3 / 3 | bf-597, 598 |
+  COMMA RESULTS-HARDENED-ZV-1.md:17  prefix bf-477  items 478
+      | | HY5 | 2 logs (bf-477, 478) against the bound 4. `git diff --name-only --diff-filter=MDR 692177f^..HEAD -- '*.lean' tools/` lists 0. | **HOLDS** |
+  COMMA RESULTS-HARDENED-ZV-3.md:15  prefix bf-484  items 485
+      | | HX3 | 2 logs (bf-484, 485) against the bound 3. `git diff --name-only --diff-filter=MDR 27a86ec^..HEAD -- '*.lean' tools/` lists 0. | **HOLDS** |
+  COMMA RESULTS-HARDENED-ZV-4.md:17  prefix bf-486  items 487
+      | | HW4 | 2 logs (bf-486, 487) against the bound 4. `git diff --name-only --diff-filter=MDR 86ba3fb^..HEAD -- '*.lean' tools/` lists 0. | **HOLDS** |
+  COMMA RESULTS-M2-VALUE-2.md:38  prefix bf-341  items 342 343
+      | | MW6 | **3 builds to green** (bf-341, 342, 343), each at its first build, **plus 2 reds: 5 in all** (≤ 7). Each was `ticket P2` on committed sources.
+  COMMA RESULTS-S2B-SRC-A.md:15  prefix bf-213  items 215 216 218 220..222 224..227 229..231 241
+      | | SA1 | SrcR is green, but after **15 builds** against ≤ 4: bf-213, 215, 216, 218, 220–222, 224–227, 229–231 and 241, with the 12 attempts/ probes exc
+  COMMA RESULTS-STRLCPY-SRC.md:24  prefix bf-262  items 263 264 266 267 268
+      | | SR5 | **Lines:** SrcRS **141 > 120**, SrcSv 187 ≤ 220, SrcTypedSv 21 ≤ 25. **Builds:** 6 runs ≤ 8 (bf-262, 263, 264, 266, 267, 268; bf-265 was withd
+  COMMA RESULTS-TARGET-B4.md:36  prefix bf-70  items 6[REJ:word,distance]
+      | Step 3 used bf-070 to bf-075, 6 builds; row 521 used bf-062 to bf-075. Each was judged by its `saltbuild EXIT=` line, and each
+  COMMA TOTAL: 24 lines, 39 items, 34 PLAUSIBLE, 5 REJECTED
+  SLASH RESULTS-DN-S3.md:60  prefix bf-956  items 957
+      | - bf-956/957's logs (failed builds: a LEAN_PATH trace with home paths) were staged without a count; the local pre-commit hook
+  SLASH RESULTS-STMT-ID.md:4  prefix bf-302  items 303
+      | failure diagnosis and re-pinned ID3 before bf-302/303.
+  SLASH RESULTS-TYPED-PROBE.md:82  prefix bf-58  items 59
+      | (TypedLand.lean, bf-058/059, within the three).
+  SLASH TOTAL: 3 lines, 3 items, 3 PLAUSIBLE, 0 REJECTED
+
+## B. THE SHAPES, every tier-2 piece that cites a log (by kind)
+  next-label RESULTS-SUDO-P1-CV.md:39 cites 404..405 | **Next:** stage 1 (RESULTS-SUDO-P1-TYPED, bf-404, already green) and stage 2 (bf-405, now unblocked).
+  next-label RESULTS-SUDO-P1-X86.md:40 cites 410..411 | **Next:** item 5 at x86 (PREDICTIONS-SUDO-P1-ITEM5-X86; bf-410, bf-411), unblocked by this green.
+  add-bold      pieces    5, citing    0, files   1
+  add-inline    pieces    2, citing    0, files   1
+  add-section   pieces  596, citing   98, files  36
+  next-label    pieces   35, citing    2, files  35
+  next-section  pieces   51, citing    0, files  11
+  (add-* pieces citing a log are listed only where a reading MOVES one: section C)
+
+## B2. THE WORDS the shapes are named by, OUTSIDE the detected pieces (a second axis: the word, not the shape)
+  'next' in a body piece that cites a log: 6
+    RESULTS-HARDENED-GS-4.md:15 | | GU2 | bf-570, the FIRST build: `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; all eight `#print axioms` lines within [propext, Cl
+    RESULTS-HARDENED-SJ-2b.md:14 | | SX3 | bf-550 (audit, y0R one fill step short): `saltbuild EXIT=1`, ONE error, `Application type mismatch`, as predicted in count and kind,
+    RESULTS-HARDENED-SJ-3.md:20 | - **10 logs (bf-543..552)** against PRICE-HARDENED-NEXT's 5–9: two pins RED at their first build (SJ-0: two causes; SJ-2: one), each
+    RESULTS-HARDENED-UPJ-2.md:25 | 9 logs against p1's 5–10. With D6's 10, the row has spent 19 (bf-580..598) of 25–45. Next: the version theorem over D6 and p1
+    RESULTS-HARDENED-VJ-2.md:28 | V1 and V2 DONE in 4 logs (bf-534..537). Next: V3, the main side (X86MainEj by tools/mk_cares_versions_main_j.py, dry run and
+    RESULTS-TYPED-PROBE-B.md:46 | The cost was minutes inside one build, not a failure. The next build, bf-055, built 0 S3 and 0 VIRBridge modules: it built only
+  'addend' in a body piece that cites a log: 153
+    CENSUS-S2B.md:29 | bf-197 by the logs' headers, and a re-run on the same stepper is estimated at 6–12), and Addendum 7's item 1 (the typing, 15–45). **About 32
+    RESULTS-CARES-ENCODE-FIXED-CV.md:6 | 3. **bf-433: RED**; ADDENDA 1–2 and the second engine change, the two affected files regenerated (1a752f5, 14:42:09);
+    RESULTS-CARES-ENCODE-FIXED-CV.md:19 | | FV3 | **As pinned: FAILS.** The first build (bf-433) was RED: 10 errors, all in GreenCaresFixedCvV2, `encW` ambiguous between `CS.encW` (o
+    RESULTS-CARES-WHOLE-X86-S3B.md:39 | - **bf-804**, all 34 block declarations under ADDENDUM 2's jump. The maximum is w40R at 179,203. Then w35R 154,043, w24R
+    RESULTS-CARES-WHOLE-X86-S3S.md:24 | | SK1' (ADDENDUM 1) | bf-798 `EXIT=1`, one distinct error at 71:51: the jump's `rfl` was asked to match a state tagged 5. No timeout: ADDEND
+    RESULTS-CARES-WHOLE-X86-S3S.md:25 | | SK1'' (ADDENDUM 2) | bf-800 `Brownfield.S2B.SrcWj0`: `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`, 15 s. Each of the five lemmas
+    RESULTS-CARES-WHOLE-X86-WIT4.md:10 | | P2 | **FALSE in its second clause** | The first clause HOLDS: X86WitW4's 5 axiom lines are each `[propext, Classical.choice, Quot.sound]`.
+    RESULTS-DN-M2-X86-S3B.md:4 | e416e322 before bf-1031; ADDENDUM 1 at 5d01b0c1, before bf-1032). **ASSUMED (B1, T's ONE-REGION rule): end and src are offsets
+    RESULTS-DN-M2-X86-S3B.md:19 | | M3B-3 | **HOLDS** | bf-1032 `Brownfield.S2B.SrcDnM2` at ADDENDUM 1's state: `saltbuild EXIT=0`; 0 errors in both orders, 0 `sorry`, 0 hear
+    RESULTS-DN-M2-X86-S3D.md:4 | 2970f0a0 before bf-1034; no addendum). **ASSUMED (B1, T's ONE-REGION rule): end and src are offsets into base's region within
+    RESULTS-DN-M2-X86-S3P.md:4 | bf-1030; no addendum). The probe is NOT a result: its examples end in `sorry`. **ASSUMED (B1, T's ONE-REGION rule): end and src
+    RESULTS-DN-S2.md:52 | bf-952 (EXIT=1, the pin's build), bf-953 (EXIT=0, green), bf-954 (EXIT=1, the 3 reds). The S2 price is 4 logs (ADDENDUM 1),
+    RESULTS-DN-S3.md:4 | ADDENDUM pinned at 9854eebc before the red build). Logs bf-955 … bf-959 (5).
+    RESULTS-DN-S4.md:4 | ADDENDUM pinned at 03159c06 before the red build). Logs bf-960 … bf-962 (3).
+    RESULTS-DN-S4.md:70 | PRICE-MUSL-DN-0B priced R + H + S1–S4 at 14–30 logs (ADDENDUM 1). Spent: R 2 (bf-942, 943), H 4 (bf-944 … 947), S1 4
+    RESULTS-DN-X86-S3B.md:4 | bf-967; ADDENDA 1 at 2f574299, 2 at 6e198df4, 3 at 8bd2a01e, each committed before the build it predicts). **ASSUMED (B1, T's
+    RESULTS-DN-X86-S3B.md:16 | | S3B-1 | **HOLDS** | Fresh regenerations into scratch after bf-971: SrcDn.lean (no flag) and logs/mk-dn-s3b.out (`--print`) at ADDENDUM 2's
+    RESULTS-DN-X86-S3B.md:19 | | S3B-3 | **FALSE** | bf-968 (`Brownfield.S2B.SrcDn` at ADDENDUM 1): `saltbuild EXIT=1`, 10 errors at the arm's ten positions. The pin's `sx
+    RESULTS-DN-X86-S3B.md:20 | | S3B-3b | **HOLDS** | bf-969 (ADDENDUM 2: `sxBP` as `@BitVec.toInt Width.w64.n (@BitVec.signExtend WPair.p32_64.lo.n WPair.p32_64.hi.n x)`)
+    RESULTS-DN-X86-S3B.md:22 | | S3B-4b | **FALSE** | bf-970 (`Brownfield.S2B.SrcDnL`): `saltbuild EXIT=1`, 1 error, 131:18 in dn_srcR: `ofInt0_ofNat0`, declared inside th
+    RESULTS-DN-X86-S3B.md:23 | | S3B-4c | **HOLDS** | bf-971 (ADDENDUM 3: the lemma above the section): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`, 2 s. 4 axio
+    RESULTS-DN-X86-S3D.md:4 | bf-972; no addendum). **ASSUMED (B1, T's ONE-REGION rule): end and src are offsets into base's region within its length.**
+    RESULTS-DN-X86-S3P.md:4 | bf-966; no addendum). The probe is NOT a result: its examples end in `sorry`. **ASSUMED (B1, T's ONE-REGION rule): end and src
+    RESULTS-HARDENED-AJ-0.md:4 | (75b94e1); the objects (T's print, then tools/mk_adler_cvj.py), bf-624's log, ADDENDUM 1 and the red (2f88c66); bf-625 (the red).
+    RESULTS-HARDENED-AJ-0.md:22 | | HA7 | bf-625 (audit, b24body's `hb7` deleted): `saltbuild EXIT=1`, **ONE error, at :189:29**, inside b24body (lines 167–190 of the red fil
+    RESULTS-HARDENED-AJ-1.md:4 | the measurement bf-626 and the pin with its tool (c937ab2); the objects by tools/mk_adler_cvj_s123.py, bf-627's log, ADDENDUM 1
+    RESULTS-HARDENED-AJ-1.md:22 | | HB6 | bf-628 (audit, red A): `saltbuild EXIT=1`, **ONE error, at :44:55** (`Application type mismatch`, the argument `len` in `hbyte`'s sl
+    RESULTS-HARDENED-AJ-1.md:23 | | HB7 | bf-629 (audit, red B, z18p1's `iterate 37`): `saltbuild EXIT=1`, **ONE error, at :318:2** (`Type mismatch`, z18p1's bridge `exact h`
+    RESULTS-HARDENED-AJ-2.md:4 | object, bf-630's log, ADDENDUM 1 and the red (237043e); bf-631 (the red, foreground).
+    RESULTS-HARDENED-AJ-3.md:4 | tools/mk_adler_wit_j.py (3884723); the objects, bf-634's log and ADDENDUM 1 (4897d18); bf-635 (the red) and the list
+    RESULTS-HARDENED-CJ-0.md:4 | bf-637 (green) and the pin with tools/mk_crc32_cvj.py (fec31d5); the objects, bf-638's log, ADDENDUM 1 and the red; bf-639.
+    RESULTS-HARDENED-CJ-1.md:4 | (590c46f); the objects by tools/mk_crc32_cvj_s123.py, bf-641's log, ADDENDUM 1 and the two reds (5e8b484); bf-642 (red A) and
+    RESULTS-HARDENED-CJ-1.md:21 | | HF6 | bf-642 (audit, red A): `saltbuild EXIT=1`, **ONE error, at :43:65** (`Application type mismatch`, the argument `hlen` in `hbyte`'s s
+    RESULTS-HARDENED-EJ-0.md:4 | before any build (5acf527); bf-521 (green); ADDENDUM 1 and the red (0362b8f); bf-522 (the red).
+    RESULTS-HARDENED-EJ-0.md:18 | | HE5 | bf-522 (audit, c8V's `hbp1` deleted): `saltbuild EXIT=1`, **ONE error, at :75:31**, as ADDENDUM 1 placed it. | **HOLDS** |
+    RESULTS-HARDENED-EJ-1.md:4 | before its build (9b25fb1); bf-523 (green); ADDENDUM 1 and the red; bf-524 (the red).
+    RESULTS-HARDENED-EJ-1.md:15 | | HV3 | bf-524 (audit, o4V's `hbp''` deleted): `saltbuild EXIT=1`, **ONE error, at :158:31**, as ADDENDUM 1 placed it. | **HOLDS** |
+    RESULTS-HARDENED-EJ-2.md:4 | before its build; bf-525 (green); ADDENDUM 1 and the red; bf-526 (the red).
+    RESULTS-HARDENED-EJ-2.md:15 | | HY3 | bf-526 (audit, c19T's `hbp1` deleted): `saltbuild EXIT=1`, **ONE error, at :81:31**, as ADDENDUM 1 placed it. | **HOLDS** |
+    RESULTS-HARDENED-EJ-3.md:4 | committed before any build (81fdfe0); bf-527 (green); ADDENDUM 1 and the red; bf-528 (the red).
+    RESULTS-HARDENED-EJ-3.md:16 | | HQ4 | bf-528 (audit, `hbyte` dropped from `wj_value_typed`'s application): `saltbuild EXIT=1`, **ONE error, at :49:96**, as ADDENDUM 1 pla
+    RESULTS-HARDENED-EJ-4.md:4 | committed before any build (482092c); bf-529 (green); ADDENDUM 1 and the red; bf-530 (the red).
+    RESULTS-HARDENED-EJ-4.md:14 | | HZ3 | bf-530 (audit, `hLn` weakened to `Ln ≤ 2 ^ 63` in the claim only): `saltbuild EXIT=1`, **ONE error, at :454:34**, as ADDENDUM 1 plac
+    RESULTS-HARDENED-EJ-5.md:4 | committed before any build (4260586); bf-531 (green); ADDENDUM 1 and the two reds; bf-532 and bf-533 (the reds).
+    RESULTS-HARDENED-EJ-5.md:14 | | HN2 | bf-532 (audit, `hbyte` dropped from `wj_noFaultPV`'s application): `saltbuild EXIT=1`, **ONE error, at :32:100**, as ADDENDUM 1 plac
+    RESULTS-HARDENED-FJ-0.md:4 | (T's print, then tools/mk_cares_fixed_cvj.py), committed before any build (ca41107); bf-507 (green); ADDENDUM 1 and the red
+    RESULTS-HARDENED-FJ-0.md:18 | | HF5 | bf-508 (audit, d19's `hbp1` deleted): `saltbuild EXIT=1`, **ONE error, at :154:31** (`Application type mismatch`), as ADDENDUM 1 pla
+    RESULTS-HARDENED-FJ-1.md:4 | before its build (a3978c6); bf-509 (green); ADDENDUM 1 and the red (15197f6); bf-510 (the red).
+    RESULTS-HARDENED-FJ-1.md:14 | | HG3 | bf-510 (audit, c8V's `hbp1` deleted): `saltbuild EXIT=1`, **ONE error, at :75:31**, as ADDENDUM 1 placed it. | **HOLDS** |
+    RESULTS-HARDENED-FJ-2.md:4 | before its build (2202315); bf-511 (green); ADDENDUM 1 and the red (07e4982); bf-512 (the red).
+    RESULTS-HARDENED-FJ-2.md:14 | | HH3 | bf-512 (audit, o4V's `hbp''` deleted): `saltbuild EXIT=1`, **ONE error, at :156:31**, as ADDENDUM 1 placed it. | **HOLDS** |
+    RESULTS-HARDENED-FJ-3.md:4 | before its build (29ed395); bf-513 (green); ADDENDUM 1 and the red (cd53743); bf-514 (the red).
+    RESULTS-HARDENED-FJ-3.md:13 | | HT3 | bf-514 (audit, c19T's `hbp1` deleted): `saltbuild EXIT=1`, **ONE error, at :79:31**, as ADDENDUM 1 placed it. | **HOLDS** |
+    RESULTS-HARDENED-FJ-4.md:4 | before any build (e27b3ca); bf-515 (green); ADDENDUM 1 and the red (42b67b3); bf-516 (the red).
+    RESULTS-HARDENED-FJ-4.md:16 | | HU4 | bf-516 (audit, `hbyte` dropped from `fj_value_typed`'s application): `saltbuild EXIT=1`, **ONE error, at :49:99**, as ADDENDUM 1 pla
+    RESULTS-HARDENED-FJ-5.md:4 | before any build (86b5c95); bf-517 (green); ADDENDUM 1 and the red (76f5ce2); bf-518 (the red).
+    RESULTS-HARDENED-FJ-5.md:14 | | HW3 | bf-518 (audit, `hLn` weakened to 2⁶³ in the claim's statement only): `saltbuild EXIT=1`, **ONE error, at :454:34**, as ADDENDUM 1 pl
+    RESULTS-HARDENED-FJ-6.md:4 | before its build (6dfaf79); bf-519 (green); ADDENDUM 1 and the red (7eace29); bf-520 (the red).
+    RESULTS-HARDENED-FJ-6.md:12 | | HX2 | bf-520 (audit, `hbyte` dropped from `fj_noFaultPV`'s application): `saltbuild EXIT=1`, **ONE error, at :32:103**, as ADDENDUM 1 plac
+    RESULTS-HARDENED-GP-1.md:4 | before any build (1bd178f); bf-540 (green); ADDENDUM 1; bf-541 and bf-542 (the reds); the census at c1dc547.
+    RESULTS-HARDENED-GS-1.md:19 | | GS3 | bf-556: `saltbuild EXIT=1`, ONE error (both orders) at **:329:74**, `driverCall_sc`'s `words` arm `| 1, _` (`decide` proved the prop
+    RESULTS-HARDENED-GS-2b.md:4 | and red 3′, committed before any build (607bf74); ADDENDUM 1, GB1 and the site; bf-562 (green); bf-563 (the red); the logs
+    RESULTS-HARDENED-GS-2b.md:15 | | GB3 | bf-563: `saltbuild EXIT=1` (no `Stack overflow`), exactly ONE error, at **:50:19**, the small `decide` ("proved that the proposition
+    RESULTS-HARDENED-GS-5.md:4 | pin with its red generator (97f84f7); the object and red, committed before any build (0de54f1); ADDENDUM 1 (fc6a9bc); bf-574
+    RESULTS-HARDENED-GS-5b.md:4 | the regenerated red, committed before any build (66015c8); ADDENDUM 1 (a8c30f1); bf-575, stopped.
+    RESULTS-HARDENED-GS-5c.md:4 | the regenerated red (ae54850); ADDENDUM 1 (1a3e8a8); bf-576, queued behind two salt builds, then compiled X86WitCr in 625 s.
+    RESULTS-HARDENED-GS-5d.md:4 | (4519def); ADDENDUM 1 (cff9f34); bf-577 (GREEN); bf-578 (red 8, ABORTED); the log (2d7e804); the censuses at 2d7e804. 5e: the
+    RESULTS-HARDENED-GS-5d.md:5 | pin (b24abf4); the red file (5f1d453); ADDENDUM 1 (733d9c7); bf-579.
+    RESULTS-HARDENED-KJ-0.md:4 | the objects (T's print, then tools/mk_cares_count_cvj.py), committed before any build (6b6ed0e); bf-493 (green); ADDENDUM 1 with the
+    RESULTS-HARDENED-KJ-0.md:20 | | HK6 | bf-494 (audit, `hbp1` deleted): `saltbuild EXIT=1`, **ONE error, at :158:29** (`Application type mismatch` at the second `rfl` of bl
+    RESULTS-HARDENED-KJ-0.md:21 | | HK7 | 2 pinned logs (bf-493, bf-494) and 1 diagnostic (bf-495) = 3 against the bound 6. `git diff --name-only --diff-filter=MDR d633952^..
+    RESULTS-HARDENED-KJ-1.md:4 | files derived, committed before any build (dc96030); bf-496 (green); ADDENDUM 1 and the red (decc7ba); bf-497 (the red).
+    RESULTS-HARDENED-KJ-1.md:16 | | HJ4 | bf-497 (audit, `hbyte` dropped from the application): `saltbuild EXIT=1`, **ONE error, at :46:82** (`Application type mismatch`), as
+    RESULTS-HARDENED-KJ-2.md:4 | files derived, committed before any build (0439154); bf-498 (green); ADDENDUM 1 and the red (58e3eeb); bf-499 (the red).
+    RESULTS-HARDENED-KJ-2.md:15 | | HR3 | bf-499 (audit, `hLn` weakened to 2⁶³ in the claim's statement only): `saltbuild EXIT=1`, **ONE error, at :174:31**, as ADDENDUM 1 pl
+    RESULTS-HARDENED-KJ-3.md:4 | derived, committed before its build (5f48706); bf-500 (green); ADDENDUM 1 and the red (316bb05); bf-501 (the red).
+    RESULTS-HARDENED-KJ-3.md:14 | | HQ2 | bf-501 (audit, `hbyte` dropped from `kj_noFaultPV`'s application): `saltbuild EXIT=1`, **ONE error, at :30:86**, as ADDENDUM 1 place
+    RESULTS-HARDENED-KJ-4.md:4 | generated, committed before its build (930c954); bf-502 (green); the list regenerated (78c774d); the census, ADDENDUM 1 and the red
+    RESULTS-HARDENED-KJ-4.md:16 | | HV3 | bf-503 (audit, `hKZk`'s bound `2 ^ 31` → `3`): `saltbuild EXIT=1`, **EXACTLY 3 errors**, at :18:40 (`decide` proved the proposition 
+    RESULTS-HARDENED-KJ-5.md:4 | committed before its build (a3420f4); bf-504 (green); ADDENDUM 1 and the red (ecf84fd); bf-505 (the red).
+    RESULTS-HARDENED-KJ-5.md:15 | | HN3 | bf-505 (audit, fuel 10): `saltbuild EXIT=1`, **ONE error, at :19:72** (`decide` proved the proposition false), as ADDENDUM 1 placed 
+    RESULTS-HARDENED-LJ-0.md:4 | (T's print, then tools/mk_strlcpy_cvj.py), bf-612's log, ADDENDUM 1 and the red (d6c4076); bf-613 (the red).
+    RESULTS-HARDENED-LJ-0.md:21 | | HL7 | bf-613 (audit, s2's `hbo` deleted): `saltbuild EXIT=1`, **ONE error, at :77:25** (`Application type mismatch`), as ADDENDUM 1 placed
+    RESULTS-HARDENED-LJ-1.md:4 | log (5d64e11); the objects, bf-615's log, ADDENDUM 1 and both reds (9b423e9); bf-616 and bf-617 (the reds).
+    RESULTS-HARDENED-LJ-1.md:19 | | HL12 | bf-616 (audit, red A): `saltbuild EXIT=1`, **ONE error, at :43:93** (`Application type mismatch`), as ADDENDUM 1 placed it; `svj_va
+    RESULTS-HARDENED-LJ-2.md:16 | | HL17 | bf-619 (audit): `saltbuild EXIT=1`, **ONE error, at :73:120** (`Application type mismatch`), as ADDENDUM 1 placed it; `strlcpy_x86j
+    RESULTS-HARDENED-LJ-3.md:4 | (beb757a); the object, the red, bf-621's log and ADDENDUM 1 (b6ce617); the hardened list regenerated at b6ce617 (c0c8562);
+    RESULTS-HARDENED-MJ-0.md:4 | (T's print, then tools/mk_unesc_m2_cvj.py), committed before any build; bf-601 (green); ADDENDUM 1 and the red; bf-602 (the red).
+    RESULTS-HARDENED-MJ-0.md:16 | | HM5 | bf-602 (audit, w1's `hbo1` deleted): `saltbuild EXIT=1`, **ONE error, at :114:29**, as ADDENDUM 1 placed it. | **HOLDS** |
+    RESULTS-HARDENED-MJ-1.md:4 | derivation tool (1af2d92); the objects, committed before any build; bf-604 (green); ADDENDUM 1 and both reds; bf-605, bf-606.
+    RESULTS-HARDENED-MJ-1.md:15 | | HM9 | bf-605 (audit, red A): `saltbuild EXIT=1`, **ONE error, at :32:89**, as ADDENDUM 1 placed it. | **HOLDS** |
+    RESULTS-HARDENED-MJ-1.md:16 | | HM10 | bf-606 (audit, red B): `saltbuild EXIT=1`, **ONE error, at :184:32**, as ADDENDUM 1 placed it. | **HOLDS** |
+    RESULTS-HARDENED-MJ-2.md:4 | objects, committed before any build; bf-607 (green); ADDENDUM 1 and the red; bf-608 (the red).
+    RESULTS-HARDENED-MJ-2.md:13 | | HM13 | bf-608 (audit): `saltbuild EXIT=1`, **ONE error, at :78:62**, as ADDENDUM 1 placed it. | **HOLDS** |
+    RESULTS-HARDENED-SJ-0b.md:4 | regenerated in place before its build; bf-544 (green); ADDENDUM 1 and the red; bf-545 (the red).
+    RESULTS-HARDENED-SJ-1.md:4 | committed before any build; bf-546 (green); ADDENDUM 1 and the red; bf-547 (the red).
+    RESULTS-HARDENED-SJ-2b.md:4 | regenerated in place before its build; bf-549 (green); ADDENDUM 1 and the red; bf-550 (the red).
+    RESULTS-HARDENED-SJ-3.md:4 | before its build; bf-551 (green); ADDENDUM 1 and the red; bf-552 (the red).
+    RESULTS-HARDENED-UJ-0.md:4 | (T's print, then tools/mk_unesc_d6_cvj.py) and bf-580's log (4f4b434); ADDENDUM 1 and the red (3702218); bf-581 (the red).
+    RESULTS-HARDENED-UJ-0.md:20 | | HU7 | bf-581 (audit, d3's `hbo1` deleted): `saltbuild EXIT=1`, **ONE error, at :154:29** (`Application type mismatch`), as ADDENDUM 1 plac
+    RESULTS-HARDENED-UJ-1.md:4 | objects, committed before any build (5f4f55b); bf-582 (green); ADDENDUM 1, the red and bf-582's log (fa67bcd); bf-583 (the red).
+    RESULTS-HARDENED-UJ-1.md:15 | | HU12 | bf-583 (audit, `hbyte` dropped from the application): `saltbuild EXIT=1`, **ONE error, at :45:93**, as ADDENDUM 1 placed it. | **HO
+    RESULTS-HARDENED-UJ-2.md:4 | objects, committed before any build (ae17e2a); bf-584 (RED at the named risk); bf-585 (a measurement); ADDENDUM 1, the repair and
+    RESULTS-HARDENED-UJ-2.md:5 | both logs (5e0c967); bf-586 (green); ADDENDUM 2 and the red (57558b8); bf-587 (the red).
+    RESULTS-HARDENED-UJ-2.md:17 | | HU16 | bf-587 (audit, `hLf` weakened to 2⁶³ in the claim's statement only): `saltbuild EXIT=1`, **ONE error, at :263:32**, as ADDENDUM 2 p
+    RESULTS-HARDENED-UJ-3.md:4 | objects, committed before any build (8358850); bf-588 (green); ADDENDUM 1, the red and bf-588's log (02bb563); bf-589 (the red).
+    RESULTS-HARDENED-UJ-3.md:15 | | HU20 | bf-589 (audit, `hbyte` dropped from the application of `unesc_cvj_compiled`): `saltbuild EXIT=1`, **ONE error, at :82:122**, as ADD
+    RESULTS-HARDENED-UPJ-0.md:4 | (T's print, then tools/mk_unesc_p1_cvj.py), committed before any build; bf-590 (green); ADDENDUM 1 and the red; bf-591 (the red).
+    RESULTS-HARDENED-UPJ-0.md:18 | | HP5 | bf-591 (audit, d3V's `hbo1` deleted): `saltbuild EXIT=1`, **ONE error, at :191:29**, as ADDENDUM 1 placed it. | **HOLDS** |
+    RESULTS-HARDENED-UPJ-1.md:4 | derivation tool (43014c2); the objects, committed before any build (ed6004a); bf-593 (RED, a renamer miss); ADDENDUM 1 and the
+    RESULTS-HARDENED-UPJ-1.md:5 | repair (d7dd0da); bf-594 (green); ADDENDUM 2 and both reds (0492aee); bf-595, bf-596 (the reds).
+    RESULTS-HARDENED-UPJ-1.md:17 | | HP9 | bf-595 (audit, red A): `saltbuild EXIT=1`, **ONE error, at :49:105**, as ADDENDUM 2 placed it. | **HOLDS** |
+    RESULTS-HARDENED-UPJ-1.md:18 | | HP10 | bf-596 (audit, red B): `saltbuild EXIT=1`, **ONE error, at :216:32**, as ADDENDUM 2 placed it. | **HOLDS** |
+    RESULTS-HARDENED-UPJ-2.md:4 | committed before any build; bf-597 (green); ADDENDUM 1 and the red; bf-598 (the red).
+    RESULTS-HARDENED-UPJ-2.md:13 | | HP13 | bf-598 (audit): `saltbuild EXIT=1`, **ONE error, at :82:71**, as ADDENDUM 1 placed it. | **HOLDS** |
+    RESULTS-HARDENED-VJ-1.md:4 | before any build (72410e6); bf-534 (green); ADDENDUM 1; bf-535 (the red).
+    RESULTS-HARDENED-VJ-1.md:16 | | HC3 | bf-535 (audit, the tool's `--mutant`): `saltbuild EXIT=1`, **ONE error, at :129:54, `omega could not prove the goal`**, as ADDENDUM 
+    RESULTS-HARDENED-VJ-2.md:4 | before any build (d05d038); bf-536 (green); ADDENDUM 1 (bad35c7) and its time correction; bf-537 (the red).
+    RESULTS-HARDENED-VJ-3.md:4 | before any build (3c4126d); bf-538 (green); ADDENDUM 1; bf-539 (the red).
+    RESULTS-HARDENED-VJ-3.md:16 | | HM4 | bf-539 (audit, okWj at fuel 10): `saltbuild EXIT=1`, **ONE error, at :28:72** (`decide` proved the proposition false), as ADDENDUM 1
+    RESULTS-HARDENED-VUJ-1.md:4 | committed before any build; bf-599 (green); ADDENDUM 1 and the red; bf-600 (the red).
+    RESULTS-HARDENED-WUJ-1.md:4 | (103c8a6); the object and the red, committed before any build (bd041de); bf-610 (green) and ADDENDUM 1 (67aa49c); bf-611 (the
+    RESULTS-HARDENED-ZV-0.md:5 | import fixed; bf-474 (red, stage 0a green in it), `letIteT_rule` added; bf-475 (green); ADDENDUM 1 with the red's site, the red
+    RESULTS-HARDENED-ZV-1.md:4 | renames and the one hand edit, committed before any build; bf-477; ADDENDUM 1 and the red; bf-478.
+    RESULTS-HARDENED-ZV-2.md:4 | asserted renames, committed before any build; bf-479 (red in z1B); the diagnostic bf-480; ADDENDUM 1 (the fix's scope and the
+    RESULTS-HARDENED-ZV-2.md:6 | (green); ADDENDUM 2 with the red's site; bf-483 (the red).
+    RESULTS-HARDENED-ZV-2.md:18 | | HS5 | 5 logs (bf-479..483) against the bound 4, over by one (stated in ADDENDUM 1 before the fix's build). `git diff --name-only --diff-fi
+    RESULTS-HARDENED-ZV-3.md:4 | plus `hbyte`, committed before its build; bf-484 (green); ADDENDUM 1 and the red; bf-485.
+    RESULTS-HARDENED-ZV-3.md:14 | | HX2 | bf-485 (audit, `hbyte` dropped from `zj_noFaultPV`'s application): `saltbuild EXIT=1`, **ONE error at :29:87**. The site was derived
+    RESULTS-HARDENED-ZV-4.md:4 | W4 and W6 under token-boundary renames, committed before its build; bf-486 (green); ADDENDUM 1 and the red; bf-487; the hardened
+    RESULTS-HARDENED-ZV-4.md:16 | | HW3 | bf-487 (audit, `hbyteZ` keeps j = 0 only): `saltbuild EXIT=1`, **ONE error at :16:24** (`omega could not prove the goal`), the site 
+    RESULTS-HARDENED-ZV-5.md:4 | committed before its build; bf-488 (queued on the lock past a 600 s call, then green); the red and ADDENDUM 1 (committed while
+    RESULTS-HARDENED-ZV-5.md:15 | | HM3 | bf-489 (audit, fuel 10): `saltbuild EXIT=1`, **ONE error at :17:71**, the site derived by the addendum's own command. | **HOLDS** |
+    RESULTS-READBACK-T-3.md:3 | Scored 2026-12-06 by the 189th vir head against PREDICTIONS-READBACK-T-3 (pin e31b9e2; ADDENDUM 1 ff1b8cd, before bf-780).
+    RESULTS-READBACK-T-3.md:17 | | RD1′ (ADDENDUM 1) | bf-780 / bf-781: `saltbuild EXIT=0`; 0 errors in both orders; 0 `sorry`; each theorem on `[propext, Classical.choice, 
+    RESULTS-READBACK-T-3.md:18 | | RD3′ (ADDENDUM 1) | bf-782: ONE error, `attempts/X86OutUpjMutF.lean:60:55`; bf-783: ONE error, `attempts/X86OutBjMutF.lean:59:55`. Each: `
+    RESULTS-STEPJ.md:4 | red generated and committed before any build; bf-490 (red, a namespace); bf-491 (green); ADDENDUM 1 with the red's derived
+    RESULTS-STMT-ID.md:15 | | ID3 | **PART FALSE at bf-301, then ID3′ **HOLDS**** | bf-301: ONE error at :39, as pinned, but its path stopped at R3's `C` (an unassigned
+    RESULTS-STMT-ID.md:17 | | ID5 | **HOLDS** | StmtId 109 lines (≤ 130). 4 builds (bf-300..303, ≤ 4), `ticket P2`, on committed sources; StmtId 0.9 s, StmtIdChecks 1.2
+    RESULTS-SUDO-P1-CV.md:6 | 3. Addendum 1 (PV5's first site re-derived), committed at 12:07:34, before bf-402 ran (2dc6751);
+    RESULTS-SUDO-P1-CV.md:24 | | PV5 | bf-402 (attempts/UnescP1CvMutA.lean, line 273) gave `saltbuild EXIT=1` with **TWO errors, both on `eUp'_eq`**: **:276:0** "Not a def
+    RESULTS-SUDO-P1-ITEM5-X86.md:35 | | 0b | 27ce716 (+ Addendum 1) → RESULTS-SUDO-P1-CV | bf-401; bf-402, bf-403 |
+    RESULTS-SUDO-P1-STATICS.md:25 | | PS5 | bf-406 (attempts/StaticsUpMutL.lean, line 54) gave `saltbuild EXIT=1` with **TWO errors, both on `up_link`**: **:52:0** "Not a defin
+    RESULTS-SUMCOPY-CV.md:22 | | CV4 | 3 builds of the target. The file is 266 lines (≤ 280). The stage changed one existing file, GreenSumCopyFcv.lean, by F1–F3 only: a d
+    RESULTS-SUMCOPY-OUT.md:4 | b7c6b606), its ADDENDUM 1 at 19b7f153 (after bf-880, before bf-881). **P1 and P3 FALSE as pinned; P1′, P2, P4 and P5 HOLD.** The row's claim
+    RESULTS-SUMCOPY-OUT.md:10 | | P1′ | HOLDS | bf-881 (after the addendum; the tool reads the binder from the theorem's run terms): `saltbuild EXIT=0`, 0 errors in each or
+    RESULTS-UNESC-W-S3A.md:4 | and its ADDENDUM 1 at 5e66b5e0 (written after bf-893, before bf-894). **The helm's condition (@130,049,419), stated with the
+    RESULTS-UNESC-W-S3A.md:17 | | US3A-2 | **FALSE** | bf-893: `saltbuild EXIT=1`, 2 errors (A 0, B 2) at 79:38 and 85:38, `` `simp` made no progress ``, both in w27V; the 
+    RESULTS-UNESC-W-S3A.md:18 | | US3A-2′ | HOLD | bf-894 (after ADDENDUM 1): `saltbuild EXIT=0`, 0 errors in both orders, 0 `sorry`; all 6 axiom lines `[propext, Classical
+    RESULTS-UNESC-W-S3A.md:20 | | US3A-4 | **FALSE** | 3 logs (bf-893, bf-894, bf-895), not 2. The no-edit half holds: `git diff --name-only --diff-filter=MDR 75b3a8c7^..HE
+    RESULTS-UNESC-W-X86-S3B.md:4 | before bf-915; no addendum). **The helm's condition rides with every result (@130,049,419): under `--in-tag` the caller's
+    RESULTS-UNESC-W-X86-S3B0.md:4 | ADDENDUM 1 90169340 before bf-911, ADDENDUM 2 24790b9f before bf-913). **The helm's condition rides with every use of this rule:
+    RESULTS-UNESC-W-X86-S3D.md:4 | before bf-918; no addendum). **The helm's condition rides with every result (@130,049,419): under `--in-tag` the caller's pointer
+
+## C. EACH READING AGAINST R0 (the tool), chain by chain: totals, stage figures, every moved log
+-- R1 comma
+  c-ares whole (cares_whole_j; rows 783-811)
+    totals 146/28/4 -> 147/27/4 (attributed/UNCITED/ABSENT)
+    stages 3·1·3·6·35·16·2·4·40·7·26·3 -> 3·1·3·6·35·16·2·4·40·7·27·3
+    bf-855: UNCITED -> size + witness
+      RESULTS-CARES-WHOLE-X86-WIT4-RUN.md:30
+  crc32 S2B and its infrastructure (rows 562-580)
+    totals 53/4/0 -> 54/3/0 (attributed/UNCITED/ABSENT)
+    stages 1·0·1·3·1·2·1·1·2·2·18·10·2·3·3·1·2 -> 1·0·1·3·1·2·1·1·2·2·18·11·2·3·3·1·2
+    bf-216: UNCITED -> srcInRange over eCv' (row 574)
+      RESULTS-S2B-SRC-A.md:15
+  R1: 2 of 26 chains move; 0 logs T2-ONLY
+-- R2 slash
+  the probes through the proved compiler (rows 517-527)
+    totals 34/1/0 -> 34/1/0 (attributed/UNCITED/ABSENT)
+    stages 4·3·5·0·14·0·3·0·2·3 -> 5·3·4·0·14·0·3·0·2·3
+    bf-59: land (row 518) -> stage A, u32_add typed (row 517)
+      RESULTS-TYPED-PROBE.md:82
+      RESULTS-LAND.md:14 RESULTS-LAND.md:16 RESULTS-LAND.md:33 RESULTS-LAND.md:38
+  R2: 1 of 26 chains move; 0 logs T2-ONLY
+-- R3 next
+  sudo p1 through the B chain (row 705)
+    totals 12/0/0 -> 12/0/0 (attributed/UNCITED/ABSENT)
+    stages 1·5·0·1·1·4·0 -> 1·3·1·2·1·2·2
+    bf-404: 0b -> 1
+      RESULTS-SUDO-P1-CV.md:39(t2)
+      RESULTS-SUDO-P1-TYPED.md:6 RESULTS-SUDO-P1-TYPED.md:8
+    bf-405: 0b -> 2
+      RESULTS-SUDO-P1-CV.md:39(t2)
+      RESULTS-SUDO-P1-STATICS.md:6 RESULTS-SUDO-P1-STATICS.md:8 RESULTS-SUDO-P1-STATICS.md:11
+    bf-410: 4 -> item 5 at x86
+      RESULTS-SUDO-P1-X86.md:40(t2)
+      RESULTS-SUDO-P1-ITEM5-X86.md:7 RESULTS-SUDO-P1-ITEM5-X86.md:9 RESULTS-SUDO-P1-ITEM5-X86.md:11 RESULTS-SUDO-P1-ITEM5-X86.md:40 RESULTS-SUDO-P1-ITEM5-X86.md:42 RESULTS-SUDO-P1-ITEM5-X86.md:55
+    bf-411: 4 -> item 5 at x86
+      RESULTS-SUDO-P1-X86.md:40(t2)
+      RESULTS-SUDO-P1-ITEM5-X86.md:7 RESULTS-SUDO-P1-ITEM5-X86.md:29 RESULTS-SUDO-P1-ITEM5-X86.md:40 RESULTS-SUDO-P1-ITEM5-X86.md:42 RESULTS-SUDO-P1-ITEM5-X86.md:55 RESULTS-SUDO-P1-ITEM5-X86.md:58
+  R3: 1 of 26 chains move; 0 logs T2-ONLY
+-- R4 add
+  T2-ONLY c-ares whole: 696..698, 722..725, 728..735, 738..740, 742..744 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  T2-ONLY sudo B1: 691..695 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  T2-ONLY sudo set_cmnd W twin: 898..903 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  sudo D6 plain S2B (row 586)
+    totals 10/0/0 -> 10/0/0 (attributed/UNCITED/ABSENT)
+    stages 1·4·1·1·1·2 -> 1·3·1·2·1·2
+    bf-277: 0b -> 2
+      RESULTS-SUDO-D6-CV.md:37(t2)
+      RESULTS-SUDO-D6-STATICS.md:6 RESULTS-SUDO-D6-STATICS.md:24
+  T2-ONLY crc32 S2B and its infrastructure: 221, 224..225 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  T2-ONLY the probes through the proved compiler: 61 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  the probes through the proved compiler (rows 517-527)
+    totals 34/1/0 -> 34/1/0 (attributed/UNCITED/ABSENT)
+    stages 4·3·5·0·14·0·3·0·2·3 -> 2·3·4·0·16·1·3·0·2·3
+    bf-56: stage A, u32_add typed (row 517) -> land (row 518)
+      RESULTS-TYPED-PROBE.md:74(t2)
+      RESULTS-LAND.md:9 RESULTS-LAND.md:37 RESULTS-LAND.md:38 RESULTS-LAND.md:42
+    bf-58: stage A, u32_add typed (row 517) -> land (row 518)
+      RESULTS-TYPED-PROBE.md:76(t2) RESULTS-TYPED-PROBE.md:82(t2)
+      RESULTS-LAND.md:13 RESULTS-LAND.md:38
+    bf-60: land (row 518) -> autoImplicit off (row 522)
+      RESULTS-LAND.md:67(t2)
+      RESULTS-AUTOIMPLICIT.md:19 RESULTS-AUTOIMPLICIT.md:32
+    bf-63: land (row 518) -> u32_add concrete, steps 1-4 (row 521)
+      RESULTS-LAND.md:69(t2)
+      RESULTS-TARGET-B2.md:51(t2)
+      RESULTS-TARGET-B4.md:36
+    bf-64: land (row 518) -> u32_add concrete, steps 1-4 (row 521)
+      RESULTS-LAND.md:70(t2)
+      RESULTS-TARGET-B2.md:51(t2)
+      RESULTS-TARGET-B4.md:36
+  R4: 2 of 26 chains move; 36 logs T2-ONLY
+-- R34 next+add
+  T2-ONLY c-ares whole: 696..698, 722..725, 728..735, 738..740, 742..744 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  T2-ONLY sudo B1: 691..695 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  T2-ONLY sudo set_cmnd W twin: 898..903 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  sudo D6 plain S2B (row 586)
+    totals 10/0/0 -> 10/0/0 (attributed/UNCITED/ABSENT)
+    stages 1·4·1·1·1·2 -> 1·3·1·2·1·2
+    bf-277: 0b -> 2
+      RESULTS-SUDO-D6-CV.md:37(t2)
+      RESULTS-SUDO-D6-STATICS.md:6 RESULTS-SUDO-D6-STATICS.md:24
+  T2-ONLY crc32 S2B and its infrastructure: 221, 224..225 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  T2-ONLY the probes through the proved compiler: 61 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  the probes through the proved compiler (rows 517-527)
+    totals 34/1/0 -> 34/1/0 (attributed/UNCITED/ABSENT)
+    stages 4·3·5·0·14·0·3·0·2·3 -> 2·3·4·0·16·1·3·0·2·3
+    bf-56: stage A, u32_add typed (row 517) -> land (row 518)
+      RESULTS-TYPED-PROBE.md:74(t2)
+      RESULTS-LAND.md:9 RESULTS-LAND.md:37 RESULTS-LAND.md:38 RESULTS-LAND.md:42
+    bf-58: stage A, u32_add typed (row 517) -> land (row 518)
+      RESULTS-TYPED-PROBE.md:76(t2) RESULTS-TYPED-PROBE.md:82(t2)
+      RESULTS-LAND.md:13 RESULTS-LAND.md:38
+    bf-60: land (row 518) -> autoImplicit off (row 522)
+      RESULTS-LAND.md:67(t2)
+      RESULTS-AUTOIMPLICIT.md:19 RESULTS-AUTOIMPLICIT.md:32
+    bf-63: land (row 518) -> u32_add concrete, steps 1-4 (row 521)
+      RESULTS-LAND.md:69(t2)
+      RESULTS-TARGET-B2.md:51(t2)
+      RESULTS-TARGET-B4.md:36
+    bf-64: land (row 518) -> u32_add concrete, steps 1-4 (row 521)
+      RESULTS-LAND.md:70(t2)
+      RESULTS-TARGET-B2.md:51(t2)
+      RESULTS-TARGET-B4.md:36
+  sudo p1 through the B chain (row 705)
+    totals 12/0/0 -> 12/0/0 (attributed/UNCITED/ABSENT)
+    stages 1·5·0·1·1·4·0 -> 1·3·1·2·1·2·2
+    bf-404: 0b -> 1
+      RESULTS-SUDO-P1-CV.md:39(t2)
+      RESULTS-SUDO-P1-TYPED.md:6 RESULTS-SUDO-P1-TYPED.md:8
+    bf-405: 0b -> 2
+      RESULTS-SUDO-P1-CV.md:39(t2)
+      RESULTS-SUDO-P1-STATICS.md:6 RESULTS-SUDO-P1-STATICS.md:8 RESULTS-SUDO-P1-STATICS.md:11
+    bf-410: 4 -> item 5 at x86
+      RESULTS-SUDO-P1-X86.md:40(t2)
+      RESULTS-SUDO-P1-ITEM5-X86.md:7 RESULTS-SUDO-P1-ITEM5-X86.md:9 RESULTS-SUDO-P1-ITEM5-X86.md:11 RESULTS-SUDO-P1-ITEM5-X86.md:40 RESULTS-SUDO-P1-ITEM5-X86.md:42 RESULTS-SUDO-P1-ITEM5-X86.md:55(t2)
+    bf-411: 4 -> item 5 at x86
+      RESULTS-SUDO-P1-X86.md:40(t2)
+      RESULTS-SUDO-P1-ITEM5-X86.md:7 RESULTS-SUDO-P1-ITEM5-X86.md:29 RESULTS-SUDO-P1-ITEM5-X86.md:40 RESULTS-SUDO-P1-ITEM5-X86.md:42 RESULTS-SUDO-P1-ITEM5-X86.md:55(t2) RESULTS-SUDO-P1-ITEM5-X86.md:58(t2)
+  R34: 3 of 26 chains move; 36 logs T2-ONLY
+-- RALL comma+slash+next+add
+  T2-ONLY c-ares whole: 696..698, 722..725, 728..735, 738..740, 742..744 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  c-ares whole (cares_whole_j; rows 783-811)
+    totals 146/28/4 -> 147/27/4 (attributed/UNCITED/ABSENT)
+    stages 3·1·3·6·35·16·2·4·40·7·26·3 -> 3·1·3·6·35·16·2·4·40·7·27·3
+    bf-855: UNCITED -> size + witness
+      RESULTS-CARES-WHOLE-X86-WIT4-RUN.md:30
+  T2-ONLY sudo B1: 691..695 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  T2-ONLY sudo set_cmnd W twin: 898..903 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  sudo D6 plain S2B (row 586)
+    totals 10/0/0 -> 10/0/0 (attributed/UNCITED/ABSENT)
+    stages 1·4·1·1·1·2 -> 1·3·1·2·1·2
+    bf-277: 0b -> 2
+      RESULTS-SUDO-D6-CV.md:37(t2)
+      RESULTS-SUDO-D6-STATICS.md:6 RESULTS-SUDO-D6-STATICS.md:24
+  crc32 S2B and its infrastructure (rows 562-580)
+    totals 53/4/0 -> 54/3/0 (attributed/UNCITED/ABSENT)
+    stages 1·0·1·3·1·2·1·1·2·2·18·10·2·3·3·1·2 -> 1·0·1·3·1·2·1·1·2·2·15·14·2·3·3·1·2
+    bf-216: UNCITED -> srcInRange over eCv' (row 574)
+      RESULTS-S2B-SRC-A.md:15
+    bf-221: env + generic stage 3 (row 573) -> srcInRange over eCv' (row 574)
+      RESULTS-S2B-ENV.md:49(t2)
+      RESULTS-S2B-SRC-A.md:15
+    bf-224: env + generic stage 3 (row 573) -> srcInRange over eCv' (row 574)
+      RESULTS-S2B-ENV.md:49(t2)
+      RESULTS-S2B-SRC-A.md:15
+    bf-225: env + generic stage 3 (row 573) -> srcInRange over eCv' (row 574)
+      RESULTS-S2B-ENV.md:49(t2)
+      RESULTS-S2B-SRC-A.md:15
+  T2-ONLY the probes through the proved compiler: 61 (owned by a tier-2 piece alone; dropping tier 2 would make each UNCITED)
+  the probes through the proved compiler (rows 517-527)
+    totals 34/1/0 -> 34/1/0 (attributed/UNCITED/ABSENT)
+    stages 4·3·5·0·14·0·3·0·2·3 -> 2·3·4·0·16·1·3·0·2·3
+    bf-56: stage A, u32_add typed (row 517) -> land (row 518)
+      RESULTS-TYPED-PROBE.md:74(t2)
+      RESULTS-LAND.md:9 RESULTS-LAND.md:37 RESULTS-LAND.md:38 RESULTS-LAND.md:42
+    bf-58: stage A, u32_add typed (row 517) -> land (row 518)
+      RESULTS-TYPED-PROBE.md:76(t2) RESULTS-TYPED-PROBE.md:82(t2)
+      RESULTS-LAND.md:13 RESULTS-LAND.md:38
+    bf-60: land (row 518) -> autoImplicit off (row 522)
+      RESULTS-LAND.md:67(t2)
+      RESULTS-AUTOIMPLICIT.md:19 RESULTS-AUTOIMPLICIT.md:32
+    bf-63: land (row 518) -> u32_add concrete, steps 1-4 (row 521)
+      RESULTS-LAND.md:69(t2)
+      RESULTS-TARGET-B2.md:51(t2)
+      RESULTS-TARGET-B4.md:36
+    bf-64: land (row 518) -> u32_add concrete, steps 1-4 (row 521)
+      RESULTS-LAND.md:70(t2)
+      RESULTS-TARGET-B2.md:51(t2)
+      RESULTS-TARGET-B4.md:36
+  sudo p1 through the B chain (row 705)
+    totals 12/0/0 -> 12/0/0 (attributed/UNCITED/ABSENT)
+    stages 1·5·0·1·1·4·0 -> 1·3·1·2·1·2·2
+    bf-404: 0b -> 1
+      RESULTS-SUDO-P1-CV.md:39(t2)
+      RESULTS-SUDO-P1-TYPED.md:6 RESULTS-SUDO-P1-TYPED.md:8
+    bf-405: 0b -> 2
+      RESULTS-SUDO-P1-CV.md:39(t2)
+      RESULTS-SUDO-P1-STATICS.md:6 RESULTS-SUDO-P1-STATICS.md:8 RESULTS-SUDO-P1-STATICS.md:11
+    bf-410: 4 -> item 5 at x86
+      RESULTS-SUDO-P1-X86.md:40(t2)
+      RESULTS-SUDO-P1-ITEM5-X86.md:7 RESULTS-SUDO-P1-ITEM5-X86.md:9 RESULTS-SUDO-P1-ITEM5-X86.md:11 RESULTS-SUDO-P1-ITEM5-X86.md:40 RESULTS-SUDO-P1-ITEM5-X86.md:42 RESULTS-SUDO-P1-ITEM5-X86.md:55(t2)
+    bf-411: 4 -> item 5 at x86
+      RESULTS-SUDO-P1-X86.md:40(t2)
+      RESULTS-SUDO-P1-ITEM5-X86.md:7 RESULTS-SUDO-P1-ITEM5-X86.md:29 RESULTS-SUDO-P1-ITEM5-X86.md:40 RESULTS-SUDO-P1-ITEM5-X86.md:42 RESULTS-SUDO-P1-ITEM5-X86.md:55(t2) RESULTS-SUDO-P1-ITEM5-X86.md:58(t2)
+  RALL: 5 of 26 chains move; 33 logs T2-ONLY
+
+## D. THE STORED RUNS under each reading (its own K; SAME = byte-identical to the stored file)
+  price916/chain-logs.out      run_916        K= 3  R0 SAME · R1 MOVES(14 lines) · R2 SAME · R3 SAME · R4 SAME · R34 SAME · RALL MOVES(14 lines)
+  row918/chain-logs-918.out    run_918        K=10  R0 SAME · R1 MOVES(88 lines) · R2 SAME · R3 SAME · R4 SAME · R34 SAME · RALL MOVES(88 lines)
+  row920/chain-logs-920.out    run_920        K=14  R0 SAME · R1 MOVES(109 lines) · R2 SAME · R3 SAME · R4 SAME · R34 SAME · RALL MOVES(109 lines)
+  row921/chain-logs-921.out    run_921        K=16  R0 SAME · R1 MOVES(204 lines) · R2 SAME · R3 SAME · R4 SAME · R34 SAME · RALL MOVES(204 lines)
+  row922/chain-logs-922.out    run_922        K=22  R0 SAME · R1 MOVES(263 lines) · R2 SAME · R3 SAME · R4 MOVES(2 lines) · R34 MOVES(2 lines) · RALL MOVES(263 lines)
+  row923/chain-logs-923.out    run_923        K=23  R0 SAME · R1 MOVES(285 lines) · R2 SAME · R3 SAME · R4 MOVES(2 lines) · R34 MOVES(2 lines) · RALL MOVES(285 lines)
+  row924/chain-logs-924.out    run_924        K=26  R0 SAME · R1 MOVES(333 lines) · R2 MOVES(2 lines) · R3 MOVES(5 lines) · R4 MOVES(6 lines) · R34 MOVES(11 lines) · RALL MOVES(333 lines)
+  price917/chain-logs.out      no run script  K= 3  R0 SAME · R1 MOVES(14 lines) · R2 SAME · R3 SAME · R4 SAME · R34 SAME · RALL MOVES(14 lines)
+LIMITS: only `bf-`-anchored shapes are read (a number without its prefix, or in a Lean comment, is invisible); the
+  PLAUSIBLE class is mechanical and is read by hand on the page; a tiered reading never changes a chain's totals; the
+  census prints the citing lines of every move and does not decide which reading is right.
