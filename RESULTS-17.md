@@ -39,7 +39,12 @@ Addendum 1 takes its four findings, and the cells marked "Add. 1" carry them. Ad
   The measures reported to him beside posted spans were: wall 7.7, commit span 7.6, lit head time 6.5, reconstructed proving time
   3.8–5.9. Only proving time is under 6, and his word chose posted spans.
 - **MK4, Lean half:** `count.py --arm vircl`, sealed at vir 8113ecd as an output hash (sha256/16 `4ae5d8b8ed29e6d1`) before any MetaPRL
-  S1 count. It was re-run at 8113ecd and at this file's base, and both outputs hash to `4ae5d8b8ed29e6d1`.
+  S1 count. It was re-run at 8113ecd and at this file's base, and both outputs hash to `4ae5d8b8ed29e6d1`. ⚠️ *2026-12-08 (a
+  non-author read, O88): those re-runs were made on branches before #115 merged the modint layer, which extended the compiler in
+  place. At master the same command prints sha256/16 `00cd60d0d8504fed`: S1 7,126 tokens over 48 blocks, S2 14,325 over 83. The
+  sealed figures re-derive from a tree at 8113ecd (`git archive 8113ecd`, then the command on it): 28 rows, `4ae5d8b8ed29e6d1`,
+  re-run 2026-12-08. No verdict moves: MK4 is UNREACHED, and at master's Lean figures its S1 and S2 ratios still read 301.8× and
+  96.4× against the 3× it predicts. A reproduce.sh row that re-derives the seal from that archive is owed in the next harness PR.*
 - **MK4, MetaPRL half:** `count.py --arm vircm` on `git archive 3ba8a9b36 theories/vir`, with roots per Addendum 6 and
   `VIR_MK4M_REPLAY` = the arm's M3 status logs, one per pool module. LIMIT, printed by the instrument: "a reduce use admits every pool
   reduce rule, fired or not (an upper bound)". The two halves count different objects in different syntaxes: Lean source tokens of a
@@ -154,7 +159,7 @@ driver are not reached. The 11-29 sitting restated S2. The arm posted it COMPLET
     UNREACHED.
   - Beside: the 24 h reading is 5,126; the union is 5,694 min; X + X′ + S1 is unchanged at 8,181.
 - **MK4 at S2: ≈ 107.6×, UNRECEIPTED.**
-  - **Lean half:** `count.py --arm vircl`, re-run at this branch, outputs sha256/16 `4ae5d8b8ed29e6d1`. That is the hash sealed at
+  - **Lean half:** `count.py --arm vircl`, re-run at this branch, outputs sha256/16 `4ae5d8b8ed29e6d1` *(2026-12-08: at master it prints another hash; "How each figure was read" names the tree that re-derives this one)*. That is the hash sealed at
     8113ecd on 11-28, before any MetaPRL count, so the Lean S2 figure was fixed before either MetaPRL S2 reading. S2 = **12,839** C5
     tokens over 73 blocks. Beside: roots alone 414; S2.lean 1,428.
   - **MetaPRL half:** `vircm` at `57c5f6c6b`, with Addendum 9's fourteen roots over pool virc1_ + virc2_. It was sealed in the seat
@@ -278,7 +283,7 @@ sha and nineteen roots (Addendum 9's fourteen and Addendum 10's five) BEFORE the
     of 6 stages (was 15,379). The bound is OVER, and the verdict is UNREACHED.
   - Beside: the 24 h reading is 5,963; the union is 6,900 min; X + X′ + S1 is unchanged at 8,181.
 - **MK4 at S2: ≈ 108.3×, UNRECEIPTED.**
-  - **Lean half:** `count.py --arm vircl`, re-run on this branch, outputs sha256/16 `4ae5d8b8ed29e6d1`, the hash sealed on 11-28
+  - **Lean half:** `count.py --arm vircl`, re-run on this branch, outputs sha256/16 `4ae5d8b8ed29e6d1` *(2026-12-08: at master it prints another hash; "How each figure was read" names the tree that re-derives this one)*, the hash sealed on 11-28
     before any MetaPRL count. S2 = **12,839** C5 tokens over 73 blocks.
   - **MetaPRL half:** `vircm` at `bd4d2a649`, with Addendum 11's nineteen roots over pool virc1_ + virc2_. It was sealed in the seat
     record before this file read it. S2 = **1,391,035** tokens over 394 rules (roots alone 189,382), with the instrument's LIMIT: a
