@@ -165,6 +165,33 @@ CHAINS = [
         ('the six grounded (row 810)', ['RESULTS-OUT-GROUND.md']),
         ('m2 (row 812)', ['RESULTS-READBACK-T-5.md']),
         ('sum_copy (row 813)', ['RESULTS-SUMCOPY-OUT.md'])]),
+    # row 922 part (a) (PREDICTIONS-CHAIN-LOGS-922): the plain S2B chains of bf-255..345, in log order; X86Gen's span holds
+    # adler's, adler's ends at bf-298 (its bf-304 lies past it), sum_copy's AllocLink stands before stage 3
+    ('strlcpy plain S2B (row 585)', (255, 270),
+     [(s, ['RESULTS-STRLCPY-%s.md' % f]) for s, f in (('0a', 'CV0'), ('0b', 'CV'), ('1', 'TYPED'), ('2', 'STATICS'),
+                                                      ('3', 'SRC'), ('4', 'X86'))]),
+    ('sudo D6 plain S2B (row 586)', (271, 280),
+     [(s, ['RESULTS-SUDO-D6-%s.md' % f]) for s, f in (('0a', 'CV0'), ('0b', 'CV'), ('1', 'TYPED'), ('2', 'STATICS'),
+                                                      ('3', 'SRC'), ('4', 'X86'))]),
+    ('X86Gen: G and #stmt_id (row 583)', (281, 303), [
+        ('step 1', ['RESULTS-X86-GEN.md']),
+        ('step 1b', ['RESULTS-X86-GEN-2.md']),
+        ('step 2', ['RESULTS-STMT-ID.md'])]),
+    ('adler plain S2B (row 588)', (282, 298),
+     [(s, ['RESULTS-ADLER-%s.md' % f]) for s, f in (('0a', 'CV0'), ('0b', 'CV'), ('1', 'TYPED'), ('2', 'STATICS'),
+                                                    ('3', 'SRC'), ('4', 'X86'))]),
+    ('sum_copy plain S2B (rows 593-599)', (305, 321), [
+        ('0a', ['RESULTS-SUMCOPY-FCV0.md']),
+        ('0b', ['RESULTS-SUMCOPY-CV.md']),
+        ('1', ['RESULTS-SUMCOPY-TYPED.md']),
+        ('2', ['RESULTS-SUMCOPY-STATICS.md']),
+        ('AllocLink', ['RESULTS-ALLOC-LINK.md']),
+        ('3', ['RESULTS-SUMCOPY-SRC.md']),
+        ('4', ['RESULTS-SUMCOPY-X86.md'])]),
+    ('m2 plain S2B, safety and value (rows 600-607)', (322, 345),
+     [(s, ['RESULTS-M2-%s.md' % f]) for s, f in (('0a', 'CV0'), ('0b', 'CV'), ('1', 'TYPED'), ('2', 'STATICS'),
+                                                 ('3', 'SRC'), ('4', 'X86'), ('value L2', 'VALUE-1'),
+                                                 ('value 0b/2/4', 'VALUE-2'))]),
 ]
 
 ONE = re.compile(r'bf-(\d+)')
