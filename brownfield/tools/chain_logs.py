@@ -3,7 +3,8 @@
 RESULTS files that cite them. No Lean is run; nothing is typed but the chains below (stage name → its RESULTS files) and each
 chain's SPAN (its first and last log), and the tool checks each span end against the citations of the stage that owns it.
 
-usage: python3 -I tools/chain_logs.py [--selftest]     (any cwd)
+usage: python3 -I tools/chain_logs.py [--selftest | --chains K]     (any cwd)
+  --chains K reports the first K declared chains only (row 916's run uses 3); OWNED BY is still read over every chain.
 
 THE RULE:
 - A file CITES log N when its text names `bf-N`, or a range `bf-A..B`, `bf-A … bf-B`, `bf-A to bf-B`, `bf-A–B` (the forms in
@@ -14,11 +15,14 @@ THE RULE:
   (never run: RESULTS-CARES-WHOLE-S3C-2B says "bf-741 was never run"), printed with whether a chain file cites it, and counted
   in no stage, cited or not.
 - SPAN CHECK: the first stage's files cite `first`, and the last stage's files cite `last`; otherwise refused.
+- OWNERSHIP (row 918): an UNCITED log that another declared chain attributes to one of its stages is printed `OWNED BY` that
+  chain and stage (chains run side by side interleave: c-ares A1 and sudo B1). It is still counted in no stage of this chain.
 LIMITS (printed): a citation is not a provenance record; a log both stages needed is counted once, at the earlier; the spans
 are declared (their ends checked, not derived); a log's cost in hours or heartbeats is not read.
 --selftest: L1 v1.1.2's x86 stages read S12 3 · S3 8 · X1/X2 5 · M C B R G 13 · main 3 (32), PRICE-MUSL-M2-X86's figures, written
 by the 233rd head by hand; L2 each range form in use reads its whole range (one fixture per form); L3 a cited number with no log
-is ABSENT and counted in no stage; L4 a log cited at two stages is counted once, at the earlier.
+is ABSENT and counted in no stage; L4 a log cited at two stages is counted once, at the earlier; L5 (row 918) a log uncited in one
+chain and cited by a second reads OWNED BY the second.
 """
 import os
 import re
@@ -72,6 +76,59 @@ CHAINS = [
         ('size + witness', ['RESULTS-CARES-WHOLE-X86-SIZE.md', 'RESULTS-BYTES-BOUND.md', 'RESULTS-CARES-WHOLE-X86-WIT4.md',
                             'RESULTS-CARES-WHOLE-X86-WIT4-RUN.md', 'RESULTS-HEADLINE-WHOLE-GROUND.md']),
         ('main', ['RESULTS-CARES-WHOLE-X86-MAIN.md'])]),
+    # row 918 (PREDICTIONS-CHAIN-LOGS-918): the chains row 918 names, each span as its closing STATUS row states it
+    ('sudo trio hardened: D6, p1, versions, m2, grounded (row 745)', (580, 611), [
+        ('D6 0: term, safety, value', ['RESULTS-HARDENED-UJ-0.md']),
+        ('D6 1+2', ['RESULTS-HARDENED-UJ-1.md']),
+        ('D6 3', ['RESULTS-HARDENED-UJ-2.md']),
+        ('D6 4a: x86', ['RESULTS-HARDENED-UJ-3.md']),
+        ('p1 0, 1+2 and 3, 4a', ['RESULTS-HARDENED-UPJ-0.md', 'RESULTS-HARDENED-UPJ-1.md', 'RESULTS-HARDENED-UPJ-2.md']),
+        ('versions at x86', ['RESULTS-HARDENED-VUJ-1.md']),
+        ('m2 0, 1+2 and 3, 4a', ['RESULTS-HARDENED-MJ-0.md', 'RESULTS-HARDENED-MJ-1.md', 'RESULTS-HARDENED-MJ-2.md']),
+        ('grounded: witness, walk, main', ['RESULTS-HARDENED-WUJ-1.md'])]),
+    ('strlcpy hardened (row 746)', (612, 622), [
+        ('0: term, safety, value', ['RESULTS-HARDENED-LJ-0.md']),
+        ('1+2 and 3', ['RESULTS-HARDENED-LJ-1.md']),
+        ('4a: x86', ['RESULTS-HARDENED-LJ-2.md']),
+        ('grounded', ['RESULTS-HARDENED-LJ-3.md'])]),
+    ('adler hardened (row 748)', (623, 635), [
+        ('0: term, safety, value', ['RESULTS-HARDENED-AJ-0.md']),
+        ('1+2 and 3', ['RESULTS-HARDENED-AJ-1.md']),
+        ('4a: x86', ['RESULTS-HARDENED-AJ-2.md']),
+        ('grounded', ['RESULTS-HARDENED-AJ-3.md'])]),
+    ('crc32 hardened (row 750)', (636, 649), [
+        ('0: term, safety, value', ['RESULTS-HARDENED-CJ-0.md']),
+        ('1+2 and 3', ['RESULTS-HARDENED-CJ-1.md']),
+        ('4a: x86', ['RESULTS-HARDENED-CJ-2.md']),
+        ('grounded', ['RESULTS-HARDENED-CJ-3.md'])]),
+    ('c-ares A1, the agent-written fix (rows 762-773)', (660, 690), [
+        ('L2 REL', ['RESULTS-CARES-A1-REL.md']),
+        ('L2 COUNT', ['RESULTS-CARES-A1-COUNT.md']),
+        ('L2 VERSIONS', ['RESULTS-CARES-A1-VERSIONS.md']),
+        ('J: the hardened term', ['RESULTS-CARES-A1-J.md']),
+        ('x86 X86J-1', ['RESULTS-CARES-A1-X86J-1.md']),
+        ('x86 X86J-2', ['RESULTS-CARES-A1-X86J-2.md']),
+        ('x86 X86J-3', ['RESULTS-CARES-A1-X86J-3.md'])]),
+    ('sudo B1 (rows 766-774)', (667, 695), [
+        ('VALUE', ['RESULTS-SUDO-B1-VALUE.md']),
+        ('J: the hardened term', ['RESULTS-SUDO-B1-J.md']),
+        ('x86 X86J-1', ['RESULTS-SUDO-B1-X86J-1.md']),
+        ('x86 X86J-2', ['RESULTS-SUDO-B1-X86J-2.md']),
+        ('x86 X86J-3', ['RESULTS-SUDO-B1-X86J-3.md'])]),
+    ('sudo set_cmnd W twin (rows 819-831)', (884, 940), [
+        ('0A', ['RESULTS-UNESC-W-0A.md']),
+        ('R', ['RESULTS-UNESC-W-R.md']),
+        ('L2 S1', ['RESULTS-UNESC-W-S1.md', 'RESULTS-UNESC-W-S1B.md']),
+        ('L2 S2', ['RESULTS-UNESC-W-S2.md']),
+        ('L2 S3', ['RESULTS-UNESC-W-S3A.md', 'RESULTS-UNESC-W-S3B1.md', 'RESULTS-UNESC-W-S3B2.md']),
+        ('L2 S4', ['RESULTS-UNESC-W-S4.md']),
+        ('x86 S12', ['RESULTS-UNESC-W-S12.md']),
+        ('x86 S3', ['RESULTS-UNESC-W-X86-S3A.md', 'RESULTS-UNESC-W-X86-S3B0.md', 'RESULTS-UNESC-W-X86-S3B.md',
+                    'RESULTS-UNESC-W-X86-S3D.md']),
+        ('X1/X2', ['RESULTS-UNESC-W-X86-X12.md']),
+        ('witness (M C B R G)', ['RESULTS-UNESC-W-X86-CODE.md', 'RESULTS-UNESC-W-X86-WIT4.md', 'RESULTS-UNESC-W-X86-WITRUN.md',
+                                 'RESULTS-HEADLINE-UW-GROUND.md']),
+        ('main', ['RESULTS-UNESC-W-X86-MAIN.md'])]),
 ]
 
 ONE = re.compile(r'bf-(\d+)')
@@ -127,6 +184,17 @@ def attribute(span, stages, read, rng=RANGE):
     return owned, uncited, absent
 
 
+def ownership(chains, read, rng=RANGE):
+    """n -> [(chain title, stage)] for every log some declared chain attributes to a stage"""
+    own = {}
+    for title, span, stages in chains:
+        owned, _, _ = attribute(span, stages, read, rng)
+        for name, ns in owned:
+            for n in ns:
+                own.setdefault(n, []).append((title, name))
+    return own
+
+
 def read_file(f):
     return open(os.path.join(ROOT, f), encoding='utf-8').read()
 
@@ -142,8 +210,9 @@ def runs(ns):
     return ', '.join(out)
 
 
-def report():
-    for title, span, stages in CHAINS:
+def report(k=None):
+    own = ownership(CHAINS, read_file)
+    for title, span, stages in CHAINS[:k]:
         owned, uncited, absent = attribute(span, stages, read_file)
         total = sum(len(ns) for _, ns in owned)
         print('== %s: span bf-%d..bf-%d (%d numbers), %d attributed, %d UNCITED, %d ABSENT' % (
@@ -151,7 +220,8 @@ def report():
         for name, ns in owned:
             print('  %-40s %3d  %s' % (name, len(ns), runs(ns)))
         for n in uncited:
-            print('  UNCITED bf-%d  %s' % (n, header_module(n)))
+            owners = '; '.join('%s / %s' % (t.split(' (')[0], s) for t, s in own.get(n, []) if t != title)
+            print('  UNCITED bf-%d  %s%s' % (n, header_module(n), ('  OWNED BY ' + owners) if owners else ''))
         for n, c in absent:
             print('  ABSENT  bf-%d  (no log; %s)' % (n, 'cited by a chain file' if c else 'cited by no chain file'))
     print('LIMITS: a citation is not a provenance record; a log two stages cite is counted once, at the earlier; spans are')
@@ -182,15 +252,27 @@ def selftest():
     o, u, _ = attribute((941, 942), [('a', ['x']), ('b', ['y'])], lambda f: {'x': 'bf-941 bf-942', 'y': 'bf-941 bf-942'}[f])
     if [len(ns) for _, ns in o] != [2, 0]:
         fails.append('L4: a log cited at two stages was not counted once, at the earlier (%s)' % o)
+    # L5 (row 918): bf-668 is uncited in P's span and cited by Q, so it reads OWNED BY Q's stage; P's own logs are P's
+    two = [('P', (667, 669), [('a', ['x'])]), ('Q', (668, 668), [('b', ['y'])])]
+    rd = lambda f: {'x': 'bf-667 bf-669', 'y': 'bf-668'}[f]
+    own = ownership(two, rd)
+    _, u5, _ = attribute((667, 669), [('a', ['x'])], rd)
+    if u5 != [668] or own.get(668) != [('Q', 'b')] or own.get(667) != [('P', 'a')]:
+        fails.append('L5: uncited %s, owners of 667/668 %s / %s, not [668], P a / Q b' % (u5, own.get(667), own.get(668)))
     for f in fails:
         print('SELFTEST FAIL', f)
-    print('SELFTEST %s: %d of 4 arms' % ('PASS' if not fails else 'FAIL', 4 - len({f.split(':')[0] for f in fails})))
+    print('SELFTEST %s: %d of 5 arms' % ('PASS' if not fails else 'FAIL', 5 - len({f.split(':')[0] for f in fails})))
     return 0 if not fails else 1
 
 
 def main(argv):
     if argv[1:2] == ['--selftest']:
         return selftest()
+    if argv[1:2] == ['--chains']:
+        if len(argv) != 3 or not argv[2].isdigit() or not 1 <= int(argv[2]) <= len(CHAINS):
+            raise Refuse('--chains takes one K in 1..%d' % len(CHAINS))
+        report(int(argv[2]))
+        return 0
     report()
     return 0
 

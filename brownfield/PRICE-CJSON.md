@@ -57,6 +57,9 @@ The c-ares span also holds 28 UNCITED logs and 4 ABSENT numbers (bf-741 "was nev
 20 are the shared X2 machinery and other programs' `_out` twins run inside the span (ComposeMemT, ReadBackT, X86Out*, OutGround,
 bf-769..787 and 868), and 8 are the whole's own probes that no
 RESULTS file cites (bf-719..721, 747, 759, 855, 870, 871). So its 146 is a floor, and 154 the most its own uncited logs add.
+*[2026-12-08, row 918] RESULTS-CHAIN-LOGS-918 measures seven more chains; one, the sudo W twin (57 logs), has this table's
+stage shape. As a fourth template it would move L2 S2's floor to 2 and main's ceiling to 4 (49–151 would read 48–152); this
+page is not re-priced by it.*
 
 ## 3. The steps (the pinned rule: [cheapest, costliest] template at each stage, widened only for a measured reason)
 | step | cJSON | reason beside the rule |
