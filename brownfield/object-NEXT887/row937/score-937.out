@@ -1,0 +1,15 @@
+PH1   HOLDS 
+PH2   HOLDS 
+PH3   HOLDS 
+PH4   HOLDS 
+PH5   HOLDS 
+PH6   HOLDS 
+PH7   HOLDS 
+PH8   HOLDS 
+PH9   HOLDS 
+PH10  HOLDS 
+PH11  HOLDS 
+PH12  FALSE 
+PH13  HOLDS 
+READ  (declared after PH12, not a prediction) the plant with the L2 fixture removed too reads PH12's text: yes
+score_937: 12 of 13 HOLD; reproduces RECORDED
