@@ -446,7 +446,10 @@ each log), not copied from the sections.
 - **Builds (MI1's instrument, counted beside it, not scored here):**
   - By project: **l2 6 (1 green, 5 red) · compiler 9 (4, 5) · bridge 0 · s3 44 (27, 17) = 59**.
   - Audits and mutant runs are outside that count. s3 has 18 audits, each with a control. The last is `ml-audit-020`, which
-    `axiom_gate` reads (re-run by this head) as OK, rows=261, src a963a1f29666f09c.
+    `axiom_gate` reads (re-run by this head) as OK, rows=261, src a963a1f29666f09c. *(2026-12-08, O88: 16, not 18, at
+    f597464 and at this SUMMARY's commit 68492c9: ml-audit-003 and -006 to -020, each with its control; eighteen is the span
+    003..020 read as a count. 001, 002, 004 and 005 are l2's (001), compiler's (002, 005) and bridge's (004). K-M2 later adds
+    -021 and -022, so master's s3 holds 18 and its last is ml-audit-022.)*
   - **Attribution, declared for RESULTS-18 and not ruled here:** two s3 logs, ml-011 and ml-012, were added by 99b3df8, which also
     edits S2's Lean files (compiler/VIRC). Under the "file its commit touches" clause, S3 reads 42–44 and compiler/ (S1 + S2)
     9–11. No other s3 log's commit touches a Lean file outside s3/; they touch compiler/'s .md records only. compiler/'s count
