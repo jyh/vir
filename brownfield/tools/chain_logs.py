@@ -3,12 +3,13 @@
 RESULTS files that cite them. No Lean is run; nothing is typed but the chains below (stage name → its RESULTS files) and each
 chain's SPAN (its first and last log), and the tool checks each span end against the citations of the stage that owns it.
 
-usage: python3 -I tools/chain_logs.py [--selftest | --help | [--chains K] [--tiers T]]     (any cwd)
+usage: python3 -I tools/chain_logs.py [--selftest | --help | [--chains K] [--tiers T] [--late]]     (any cwd)
   --chains K reports the first K declared chains only (row 916's run uses 3), and since row 921 reads OWNED BY over those same
   K chains, so a stored run pinned at K reproduces what was declared when it was written (chains 15 and 16 lie inside c-ares
   whole's span; read over every chain, run_916 and run_918 would gain 20 OWNED BY lines: object-NEXT887/row921/red/).
   --tiers T (row 927, opt-in; T a comma list of `next` and `add`) reads the TIERED rule below and appends a TIERS block. Any
   other argument, a repeated flag or tier, or a missing value is REFUSED (rc 5): until row 927 an unknown flag ran the default.
+  --late (row 928, opt-in, no value) adds each chain's LATE logs (below) to it and appends a LATE block; the default is unchanged.
 
 THE RULE:
 - A file CITES log N when its text names `bf-N`, or a range `bf-A..B`, `bf-A … bf-B`, `bf-A to bf-B`, `bf-A–B` (the forms in
@@ -30,6 +31,11 @@ THE RULE:
   under a heading naming an addendum, a paragraph opening `**Addendum`/`**Add.`, an inline `*(Addendum …)*` note — and tier 1
   otherwise. A log goes to the earliest stage citing it in a tier-1 piece; only a log no tier-1 piece of the chain cites goes
   to the earliest tier-2 citer (the stages are read twice by the one rule, tier 1 then tier 2), so no chain's totals move.
+- LATE (row 928, PREDICTIONS-CHAIN-LOGS-928 Add. 1; only under --late): a log PAST a chain's span end that the chain's own files
+  cite and no declared span holds is the chain's later work (an addendum's build): each is declared in LATE, walked by the one
+  loop after the span, and owned by the earliest stage citing it. A number in no span cited BEFORE a chain's span start is an
+  earlier log it refers to (a span starts at the chain's first log): printed a LIMIT. A LATE number not past its end, in a
+  declared span, with no log or cited by no file of its chain is REFUSED; a past-end number not in LATE prints UNDECLARED.
 LIMITS (printed): a citation is not a provenance record; a log both stages needed is counted once, at the earlier; the spans
 are declared (their ends checked, not derived); a log's cost in hours or heartbeats is not read. NOT READ under any reading
 (CENSUS-CHAIN-FORMS-925; printed in the TIERS block): a COMMA list after one prefix (`bf-507, 508r`: its word guard rejects 4
@@ -40,8 +46,10 @@ than 60 reads its two ends and is reported, not refused; L3 a cited number with 
 (row 924) every `bf-N.log` name in logs/ reads present, the zero-padded ones included, and (row 927) on every declared chain file the tiered pieces cite exactly what the whole text
 cites; L4 a log cited at two stages is counted once, at the earlier, and (row 927) S4's three-stage plant (forms_925) reads
 3·2·0 at the default, 2·3·0 under add, 3·1·1 under next, 2·2·1 under next,add, and on every declared chain each tier set leaves
-the attributed, UNCITED and ABSENT logs as the default reads them; L5 (row 918) a log uncited in one chain and cited by a
-second reads OWNED BY the second. (Row 927's clauses sit inside L2 and L4: five stored scores read `5 of 5 arms` by text.)
+the attributed, UNCITED and ABSENT logs as the default reads them, and (row 928) a late log is walked after the span: 2·1 with it,
+2·0 without; L5 (row 918) a log uncited in one chain and cited by a second reads OWNED BY the second, and (row 928) LATE equals
+the past-end population of the declared chains and passes its check. (Rows 927-928's clauses sit inside L2, L4 and L5: five
+stored scores read `5 of 5 arms` by text.)
 """
 import os
 import re
@@ -290,6 +298,15 @@ CHAINS = [
         ('the probed term (row 561)', ['RESULTS-CRC32-MC.md'])]),
 ]
 
+# row 928 (PREDICTIONS-CHAIN-LOGS-928 Add. 1): each chain's own logs past its span end, in no declared span, each citing line
+# read by hand: row 879's header fix (RESULTS-DN-X86-WIT:53), adler's stage-3 audit (RESULTS-ADLER-SRC:49), row 527's Add. 1
+# score (RESULTS-TARGET-LANDALL:44-45). Read only under --late, and checked there against the chains (late_check).
+LATE = {
+    'musl v1.1.2 (dn_v2_j; rows 838-858)': [1063, 1064, 1065, 1066],
+    'adler plain S2B (row 588)': [304],
+    'the probes through the proved compiler (rows 517-527)': [86],
+}
+
 ONE = re.compile(r'bf-(\d+)')
 RANGE = re.compile(r'bf-(\d+) ?(?:\.\.|…|–| to | through ) ?(?:bf-)?(\d+)')
 # row 927: the shapes of the tiered reading, object-NEXT887/row925/forms_925.py's patterns and `pieces`, ported verbatim
@@ -405,10 +422,11 @@ def header_module(n):
     return m.group(1) if m else '?'
 
 
-def attribute(span, stages, read, rng=RANGE, tiers=()):
+def attribute(span, stages, read, rng=RANGE, tiers=(), late=()):
     """[(stage, [logs])], uncited, absent [(n, cited?)]; refuses on a span end its stage does not cite. Under `tiers` (row 927)
     each stage is read as two citation sets, tier 1 and tier 2 alone, and the one loop below walks every tier-1 set, then every
-    tier-2 set: a hit at position i is stage i mod S's. The span check reads both tiers."""
+    tier-2 set: a hit at position i is stage i mod S's. The span check reads both tiers. `late` (row 928): numbers past the span
+    the one loop walks after it."""
     lo, hi = span
     if tiers:
         split = [tier_split([read(f) for f in files], tiers, rng) for _, files in stages]
@@ -423,7 +441,7 @@ def attribute(span, stages, read, rng=RANGE, tiers=()):
     if hi not in ends[1]:
         raise Refuse('span end bf-%d is not cited by the last stage (%s)' % (hi, stages[-1][0]))
     owned, uncited, absent = [(name, []) for name, _ in stages], [], []
-    for n in range(lo, hi + 1):
+    for n in list(range(lo, hi + 1)) + list(late):
         if not exists(n):
             absent.append((n, any(n in cs for _, cs in cited)))
             continue
@@ -463,11 +481,73 @@ def runs(ns):
     return ', '.join(out)
 
 
-def report(k=None, tiers=()):
+def late_kw(title, late):
+    """the `late` keyword for one chain under --late (absent otherwise, so the default call is the pre-928 call)"""
+    return {'late': LATE[title]} if late and LATE.get(title) else {}
+
+
+def late_population(chains, read):
+    """title -> (past, before): the numbers a chain's own files cite outside its span that no declared span holds, past its
+    end and before its start (row 928; census_928's NO-SPAN class, read over every chain in `chains`)"""
+    out = {}
+    for title, (lo, hi), stages in chains:
+        past, before = set(), set()
+        for n in set().union(*[cites(read(f)) for _, files in stages for f in files]):
+            if lo <= n <= hi or any(a <= n <= b for _, (a, b), _ in chains):
+                continue
+            (past if n > hi else before).add(n)
+        out[title] = (sorted(past), sorted(before))
+    return out
+
+
+def late_check(chains, read, late):
+    """refuse a LATE number that is not past its chain's end, lies in a declared span, has no log, or no chain file cites"""
+    titles = [t for t, _, _ in chains]
+    for title, ns in late.items():
+        if title not in titles:
+            raise Refuse('LATE names %r, which is no declared chain' % title)
+        _, (lo, hi), stages = chains[titles.index(title)]
+        cs = set().union(*[cites(read(f)) for _, files in stages for f in files])
+        for n in ns:
+            span = [t for t, (a, b), _ in chains if a <= n <= b]
+            if n <= hi or span or not exists(n) or n not in cs:
+                raise Refuse('LATE bf-%d of %s: %s' % (n, title.split(' (')[0], 'not past its span end bf-%d' % hi if n <= hi
+                             else 'inside the span of %s' % span[0].split(' (')[0] if span
+                             else 'no log' if not exists(n) else 'cited by no file of its chain'))
+
+
+def late_block(view, chains):
+    """(row 928) the TAKEN, LIMIT and UNDECLARED numbers of the chains in `view`; spans read over every declared chain"""
+    pop = late_population(chains, read_file)
+    print('LATE (row 928): a chain\'s own log past its span end, cited by its files and in no declared span, is added to the')
+    print('  chain and owned by the earliest stage citing it; a number in no span cited before a chain\'s span start is an')
+    print('  earlier log it refers to (a span starts at the chain\'s first log): a LIMIT, counted in no stage.')
+    taken = limits = tc = lc = 0
+    undeclared = []
+    for title, span, stages in view:
+        ns = LATE.get(title, [])
+        if ns:
+            owned, _, _ = attribute(span, stages, read_file, late=ns)
+            where = [name for name, got in owned if set(got) & set(ns)]
+            print('  TAKEN %s: %s (%s)' % (title.split(' (')[0], runs(ns), '; '.join(where)))
+            taken, tc = taken + len(ns), tc + 1
+        past, before = pop[title]
+        if before:
+            print('  LIMIT %s: %s' % (title.split(' (')[0], runs(before)))
+            limits, lc = limits + len(before), lc + 1
+        if [n for n in past if n not in ns]:
+            undeclared.append('%s: %s' % (title.split(' (')[0], runs([n for n in past if n not in ns])))
+    print('  UNDECLARED (past a span end, cited, in no span, not in LATE): %s' % ('; '.join(undeclared) or 'none'))
+    print('  %d logs taken in %d chains; %d numbers a LIMIT in %d chains' % (taken, tc, limits, lc))
+
+
+def report(k=None, tiers=(), late=False):
     kw = {'tiers': tiers} if tiers else {}
+    if late:
+        late_check(CHAINS, read_file, LATE)
     own = ownership(CHAINS[:k], read_file, **kw)
     for title, span, stages in CHAINS[:k]:
-        owned, uncited, absent = attribute(span, stages, read_file, **kw)
+        owned, uncited, absent = attribute(span, stages, read_file, **kw, **late_kw(title, late))
         total = sum(len(ns) for _, ns in owned)
         print('== %s: span bf-%d..bf-%d (%d numbers), %d attributed, %d UNCITED, %d ABSENT' % (
             title, span[0], span[1], span[1] - span[0] + 1, total, len(uncited), len(absent)))
@@ -487,10 +567,12 @@ def report(k=None, tiers=()):
     print('  declared (ends checked against their stages\' citations); UNCITED logs and ABSENT numbers are counted in no stage;')
     print('  no cost per log is read.')
     if tiers:
-        tiers_block(CHAINS[:k], tiers)
+        tiers_block(CHAINS[:k], tiers, late)
+    if late:
+        late_block(CHAINS[:k], CHAINS)
 
 
-def tiers_block(chains, tiers):
+def tiers_block(chains, tiers, late=False):
     """(row 927) the tiered rule, every log owned through tier 2 alone (chain by chain), and the forms read by no reading"""
     print('TIERS %s (row 927): a log goes to the earliest stage citing it in a tier-1 piece; only a log no tier-1 piece of its'
           % ','.join(tiers))
@@ -499,7 +581,7 @@ def tiers_block(chains, tiers):
     logs = chains2 = 0
     for title, span, stages in chains:
         one = set().union(*[tier_split([read_file(f) for f in files], tiers)[0] for _, files in stages])
-        owned, _, _ = attribute(span, stages, read_file, tiers=tiers)
+        owned, _, _ = attribute(span, stages, read_file, tiers=tiers, **late_kw(title, late))
         only = sorted(n for _, ns in owned for n in ns if n not in one)
         if only:
             logs, chains2 = logs + len(only), chains2 + 1
@@ -576,6 +658,11 @@ def selftest():
                 moved.append('%s under %s' % (title.split(' (')[0], ','.join(ts)))
     if moved:
         fails.append('L4: a tier set moved a chain\'s totals (%d: %s)' % (len(moved), '; '.join(moved[:3])))
+    # (row 928) a late log is walked after the span by the one loop: 2·1 with it, 2·0 without
+    rd4, st4 = {'x': 'bf-941 bf-942', 'y': 'bf-942 bf-944'}.get, [('a', ['x']), ('b', ['y'])]
+    got4 = tuple([len(ns) for _, ns in attribute((941, 942), st4, rd4, **kw)[0]] for kw in ({'late': (944,)}, {}))
+    if got4 != ([2, 1], [2, 0]):
+        fails.append('L4: the late plant read %s with late and %s without, not 2·1 and 2·0' % got4)
     # L5 (row 918): bf-668 is uncited in P's span and cited by Q, so it reads OWNED BY Q's stage; P's own logs are P's
     two = [('P', (667, 669), [('a', ['x'])]), ('Q', (668, 668), [('b', ['y'])])]
     rd = lambda f: {'x': 'bf-667 bf-669', 'y': 'bf-668'}[f]
@@ -583,6 +670,11 @@ def selftest():
     _, u5, _ = attribute((667, 669), [('a', ['x'])], rd)
     if u5 != [668] or own.get(668) != [('Q', 'b')] or own.get(667) != [('P', 'a')]:
         fails.append('L5: uncited %s, owners of 667/668 %s / %s, not [668], P a / Q b' % (u5, own.get(667), own.get(668)))
+    # (row 928) LATE is the past-end population of the declared chains, and its check passes
+    pop = {t: p for t, (p, _) in late_population(CHAINS, read_file).items() if p}
+    chk = outcome(lambda: late_check(CHAINS, read_file, LATE))
+    if pop != LATE or chk[0] != 'read':
+        fails.append('L5: LATE %s; the past-end population %s; its check %s' % (sorted(LATE.items()), sorted(pop.items()), chk))
     for f in fails:
         print('SELFTEST FAIL', f)
     print('SELFTEST %s: %d of 5 arms' % ('PASS' if not fails else 'FAIL', 5 - len({f.split(':')[0] for f in fails})))
@@ -592,11 +684,16 @@ def selftest():
 def parse(args):
     """(K or None, tiers) from `[--chains K] [--tiers T]` in either order; anything else is REFUSED (row 927: until then an
     unknown flag ran the default report and exited 0)"""
-    k, tiers, args = None, None, list(args)
+    k, tiers, late, args = None, None, False, list(args)
     while args:
         flag = args.pop(0)
+        if flag == '--late':   # row 928: a flag with no value
+            if late:
+                raise Refuse('--late given twice')
+            late = True
+            continue
         if flag not in ('--chains', '--tiers'):
-            raise Refuse('unknown argument %r (usage: --selftest | --help | [--chains K] [--tiers T])' % flag)
+            raise Refuse('unknown argument %r (usage: --selftest | --help | [--chains K] [--tiers T] [--late])' % flag)
         if not args:
             raise Refuse('%s takes a value' % flag)
         val = args.pop(0)
@@ -617,7 +714,7 @@ def parse(args):
         if len(set(ts)) != len(ts):
             raise Refuse('--tiers names a tier twice (%s)' % val)
         tiers = tuple(t for t in TIERS if t in ts)
-    return k, tiers or ()
+    return k, tiers or (), late
 
 
 def main(argv):
@@ -626,8 +723,8 @@ def main(argv):
     if argv[1:] == ['--help']:
         print(__doc__.rstrip('\n'))
         return 0
-    k, tiers = parse(argv[1:])
-    report(k, tiers)
+    k, tiers, late = parse(argv[1:])
+    report(k, tiers, late)
     return 0
 
 
