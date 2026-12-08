@@ -129,6 +129,29 @@ CHAINS = [
         ('witness (M C B R G)', ['RESULTS-UNESC-W-X86-CODE.md', 'RESULTS-UNESC-W-X86-WIT4.md', 'RESULTS-UNESC-W-X86-WITRUN.md',
                                  'RESULTS-HEADLINE-UW-GROUND.md']),
         ('main', ['RESULTS-UNESC-W-X86-MAIN.md'])]),
+    # row 920 part (a) (PREDICTIONS-CHAIN-LOGS-920): the hardened chains whose closing rows state a figure
+    ('c-ares item 5 hardened (rows 734-740)', (473, 542), [
+        ('size (row 734)', ['RESULTS-HARDENED-ZV-%d.md' % i for i in range(6)]),
+        ('StepJ (row 736)', ['RESULTS-STEPJ.md']),
+        ('count (row 735)', ['RESULTS-HARDENED-KJ-%d.md' % i for i in range(6)]),
+        ('T move-form (row 737)', ['RESULTS-T-MOVEFORM.md']),
+        ('fixed writer 1.12.0 (row 738)', ['RESULTS-HARDENED-FJ-%d.md' % i for i in range(7)]),
+        ('writer 1.11.0 (row 738)', ['RESULTS-HARDENED-EJ-%d.md' % i for i in range(6)]),
+        ('versions (row 739)', ['RESULTS-HARDENED-VJ-%d.md' % i for i in range(1, 5)]),
+        ('grounded p1 (row 740)', ['RESULTS-HARDENED-GP-1.md'])]),
+    ('sum_copy hardened (row 743)', (543, 552), [
+        ('SJ-0, SJ-0b', ['RESULTS-HARDENED-SJ-0.md', 'RESULTS-HARDENED-SJ-0b.md']),
+        ('SJ-1', ['RESULTS-HARDENED-SJ-1.md']),
+        ('SJ-2, SJ-2b', ['RESULTS-HARDENED-SJ-2.md', 'RESULTS-HARDENED-SJ-2b.md']),
+        ('SJ-3', ['RESULTS-HARDENED-SJ-3.md'])]),
+    ('the plain headlines grounded (row 744)', (553, 579), [
+        ('GS-1: sum_copy', ['RESULTS-HARDENED-GS-1.md']),
+        ('GS-2, 2b: the S3.B compiler copies', ['RESULTS-HARDENED-GS-2.md', 'RESULTS-HARDENED-GS-2b.md']),
+        ('GS-3, 4: strlcpy, adler, sudo', ['RESULTS-HARDENED-GS-3.md', 'RESULTS-HARDENED-GS-4.md']),
+        ('GS-5..5d: crc32', ['RESULTS-HARDENED-GS-5.md', 'RESULTS-HARDENED-GS-5b.md', 'RESULTS-HARDENED-GS-5c.md',
+                            'RESULTS-HARDENED-GS-5d.md'])]),
+    ('hardened _of_gen twins (row 754)', (650, 651), [
+        ('GJ-1', ['RESULTS-HARDENED-GJ-1.md'])]),
 ]
 
 ONE = re.compile(r'bf-(\d+)')
