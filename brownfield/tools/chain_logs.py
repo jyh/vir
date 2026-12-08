@@ -16,6 +16,8 @@ THE RULE:
   use; also `…`, `through`, and the second `bf-` optional) with A < B ≤ A + 60. A wider "range" is not a run (a census
   population or a typo): since row 924 it is read as its two ends only and printed `WIDE` in its chain's section (it refused
   the run until RESULTS-CARES-VERSIONS-X86 quoted the stage census's population bf-196..bf-456).
+- A PLACEHOLDER cites nothing (row 937): `bf-` digits that run straight into a letter or `_` (`logs/bf-0NN.log`, `bf-85x`) name no
+  log. Until row 937 the digits were read: PREDICTIONS-T-LAYER:66's `bf-0NN` cited bf-0. Selftest L2 holds a fixture.
 - A log's file is `logs/bf-%03d.log` (row 924): bf-001..bf-099 are stored zero-padded; until row 924 the tool opened `bf-%d.log`,
   so every number under 100 read ABSENT.
 - A log in the chain's SPAN [first, last] belongs to the EARLIEST stage (in the chain's order) whose files cite it: a later
@@ -361,7 +363,9 @@ LATE = {
     'the probes through the proved compiler (rows 517-527)': [86],
 }
 
-ONE = re.compile(r'bf-(\d+)')
+# row 937 (PREDICTIONS-CHAIN-LOGS-937): digits that run into a letter or `_` are a PLACEHOLDER (`bf-0NN.log`, `bf-85x`), not a
+# citation; until then PREDICTIONS-T-LAYER:66's `bf-0NN` cited bf-0
+ONE = re.compile(r'bf-(\d+)(?![0-9A-Za-z_])')
 RANGE = re.compile(r'bf-(\d+) ?(?:\.\.|…|–| to | through ) ?(?:bf-)?(\d+)')
 # row 927: the shapes of the tiered reading, object-NEXT887/row925/forms_925.py's patterns and `pieces`, ported verbatim
 HEADING = re.compile(r'(#{1,6})\s')
@@ -666,6 +670,10 @@ def selftest():
                          % (sorted(cites('bf-10..bf-100')), w))
     except Refuse as e:
         fails.append('L2: a wide range refused the run (%s)' % e)
+    # (row 937) a placeholder (digits that run into a letter or `_`) cites nothing; the real citation beside them is read
+    ph = 'logs/bf-0NN.log, bf-85x and bf-086'
+    if cites(ph) != {86}:
+        fails.append('L2: placeholders %r read %s, not [86]' % (ph, sorted(cites(ph))))
     # (row 927) the tiered pieces lose nothing: on every declared chain file they cite what the whole text cites
     lost = []
     for f in sorted(set(f for _, _, st in CHAINS for _, fs in st for f in fs)):
