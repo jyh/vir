@@ -12,7 +12,8 @@ quoted into the L5 scoreboard.
 - **L5 extends L2, not L4** (OBJECT-L5 J1 (a): *"one conservative-extension theorem over L2"*; L3 adds no language). `par` and the
   locks are not in L5; a library routine called under `par` is not an L5 row.
 - **L1–L4 are IMPORTED, never edited (LV1).** LV1 reads `count.py --arm w8` over each of `l1/VIRL1`, `l2/VIRL2`, `l3/VIRL3`,
-  `l4/VIRL4` with BASE = 4017931 and EXT = this arm's L5-closed sha.
+  `l4/VIRL4` with BASE = 4017931 and EXT = this arm's L5-closed sha. ⚠️ *2026-12-08: named fd80ca4e, by the rule in
+  l5/LV1-AT-L5-CLOSED.md (the newest commit that changes `l5/VIRL5`); LV1 is re-read there.*
 
 ## The representation, and the choice it forces (declared before any proof, so it is scored, not discovered)
 - **L1′ is a NEW type and judgement with an embedding of ⊢₂, never an edit of L2 (LV1's "new, not in place").** L1's `Ty B` and

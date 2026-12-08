@@ -21,11 +21,11 @@ H for every figure. The chain compiled at its FIRST full elaboration (build 13).
 | C2gen wf / eq / cond | 3 / **6** / 9 = 18 | 4 / 6 / 15 = 25 ⚠️ |
 | C3 / strict | 4 / 2 | 4 / 2 (aux declared in vir.ml, used in c2-router2.mp: sink_guard, guard_swap + the advance and read_u32 unfolds) |
 | C4 | 0 | 0 |
-⚠️ **C2gen differs: H 25 against Q 18, OPEN.** The program-2 replay has 21 CHILDREN lines in one session, and vir has not found which of them mojave excludes. It is QUOTED for scoring until the difference is named (STATUS row 14).
+⚠️ **C2gen differs: H 25 against Q 18, OPEN.** *(2026-12-08: closed by Addendum 3: the harness applies the path rule, and harness/metaprl-counts-program2.tsv reads C2gen 18 = Q (wf 3 · eq 6 · cond 9))* The program-2 replay has 21 CHILDREN lines in one session, and vir has not found which of them mojave excludes. It is QUOTED for scoring until the difference is named (STATUS row 14).
 
 ## Verdicts
 - **Q1 HOLDS on the letter** (L-IDX 20 ≥ 5; MetaPRL 0). ⚠️ **But the premise is refuted:** the dynamic index cost NOTHING extra in HEq. The new arithmetic (`12 + (off − 12) = off` under `12 ≤ off`) became an `Eq` proof, closed by `subst` in `aux_advance_idx`, and the HEq count is identical to program 1's. What Lean pays at slice_fuse is a fixed cost of the indexed representation, and it does not grow with dynamic offsets.
-- **Q2: Lean HOLDS (8 > 3). MetaPRL FALSIFIED on generated-cond (9 ≤ 10)**, by mojave's own scoring and convention. It holds on the displayed reading and on vir's harness reading (15). ⇒ **SPLIT.** MetaPRL's cost moved from CONDITIONS to EQUALITY obligations (C2eq 0 → 6, the two arithmetic bridges), which Q2 did not name.
+- **Q2: Lean HOLDS (8 > 3). MetaPRL FALSIFIED on generated-cond (9 ≤ 10)**, by mojave's own scoring and convention. It holds on the displayed reading and on vir's harness reading (15). *(2026-12-08: the harness now reads cond 9, H = Q = 18, by Addendum 3; Q2 is scored on the path rule below)* ⇒ **SPLIT.** MetaPRL's cost moved from CONDITIONS to EQUALITY obligations (C2eq 0 → 6, the two arithmetic bridges), which Q2 did not name.
 - **Q3: Lean HOLDS (6 > 3, three new aux rules, one of them context-dependent: advance_idx). MetaPRL holds only under amend-3 (4 > 3); on C3strict it is FALSIFIED (2 = 2).** mojave measured that NO context-dependent rewrite was needed in model (B), because offsets are unbounded ints and `24 ≤ off` never enters the equation (M-F3 again). ⇒ **The context-dependent rewrite is an artefact of Nat subtraction in the Lean model, not of the VIR.** L-DEEP for program 2 was not built, so C3deep ≥ 6 is UNSCORED.
 - **Q4 HOLDS** (mojave, measured: `Rewrite condition has free variable … 'topic`). The variable is topic, not off as Q4 guessed.
 - **Q5:** Lean C5chain 202 *(⚠️ corrected to 196 by RESULTS-3 addendum 1: the harness let a file-final proof absorb the next file's header tokens)*; MetaPRL 12 tactics / 1,236 tokens (Q).
@@ -53,7 +53,7 @@ What program 2 had to add to program 1's deep embedding (program 1's `VIR.Deep` 
 
 ## ADDENDUM 3 (2026-11-01, the 2nd vir head): row 14 is closed, and the harness reads program 2's MetaPRL C2gen as H = Q = 18
 The path rule is now in the harness (`count.py`, generated-children loop). A lemma replay in `runs-c2-lemmas.txt` counts only for a lemma whose name the program's scored chain (`steps/c2-router<sfx>.mp`) USES. The lemma is read from the replay's `cd "/vir/vir/<name>"` lines. Program 2's chain uses `guard_merge_c` and `aux_guard_swap` but not `slice_fuse_c`, so slice_fuse_c's 3 assertions are excluded and printed as `C2genOffPath:slice_fuse_c 3 EXCLUDED`, never dropped silently.
-**Program 2: C2gen 18 (wf 3 · eq 6 · cond 9) = mojave's Q.** Program 1 is unchanged at 13, because its chain uses all three lemmas (`harness/metaprl-counts-2026-11-01.tsv` matches line for line). Read at mojave vir-arm-tools adef670. Output: `harness/metaprl-counts-program2.tsv`.
+**Program 2: C2gen 18 (wf 3 · eq 6 · cond 9) = mojave's Q.** Program 1 is unchanged at 13, because its chain uses all three lemmas (`harness/metaprl-counts-2026-11-01.tsv` matches line for line). Read at mojave vir-arm-tools adef670 *(2026-12-08: a vir-arm-tools commit; that repo has no public copy)*. Output: `harness/metaprl-counts-program2.tsv`.
 Red-backwards: a scratch copy of the arm whose program-2 chain names `slice_fuse_c` reads 21. The selftest passes (rc 0).
 ⇒ **Q2 FALSIFIED for MetaPRL is now the harness's own figure, not only the path-rule reading** (addendum 1's ⚠️ is discharged).
 
