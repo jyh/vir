@@ -1,0 +1,8 @@
+# ERRATA — the frozen predictions files (`predictions/`; the files are never edited, corrections live here)
+
+Each predictions file was pinned in one commit and has never been edited. An erratum states a defect in a file's own text and
+leaves the text as written.
+
+| id | where | defect | found by | status |
+|---|---|---|---|---|
+| P-E1 | The "~HH:Mx PST" writing stamps of PREDICTIONS-amend-12, -14, -15, -16, -18 and -19 | Each stamp is LATER than the commit (or the post) that carries its file, and a file cannot be written after the commit that adds it. Stated vs the committer time: amend-12 "~12:1x" vs c54fe48 12:04:00; amend-14 "~18:0x" vs e214be5 17:52:29; amend-15 "~18:2x" vs d8cbd0a 17:59:23; amend-16 "Drafted 2026-11-02 ~19:3x" vs vir's bus post announcing the drafted pack, 11-02 19:19:52 (the pin commit dec0cdd is 11-03 08:51:59); amend-18 "~18:3x" vs 18df3a4 18:06:06; amend-19 "~18:4x" vs d6cb991 18:07:28 (all PST, 2026-11-02/03). **The order of record is the commit's.** Read by its stamp, amend-19 would follow both arms' statement of its rule (18:10:42, 18:16:12) and amend-18 the Lean arm's first L3 file (18:14:52); amend-14's stamp straddles the MetaPRL arm's first L1 file (18:02:45). By the commits all three precede them. In amend-11 to -29, ten files carry such a stamp, and the other four agree with their commits (amend-13 committed 17:41:58, -17 06:41:22, -20 16:05:24, -21 10:13:15). | paper, a non-author read (O88), 2026-12-08; recounted by vir from the files and `git log` | No prediction moves: every order claim these files make holds by commit order (the same read). |
