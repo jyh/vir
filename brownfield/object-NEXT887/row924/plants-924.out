@@ -1,0 +1,12 @@
+R1 a REFUSED line                      MOVED=["CS1'", 'CS7'] want=["CS1'", 'CS7'] MOVED as named
+R2 chain 24 at the pin's split         MOVED=['CS3'] want=['CS3'] MOVED as named
+R3 chain 25 at the pin's split         MOVED=['CS4'] want=['CS4'] MOVED as named
+R4 a c-ares log moved a stage          MOVED=['CS5'] want=['CS5'] MOVED as named
+R5 c-ares reads 44                     MOVED=['CS5', 'CS6'] want=['CS5', 'CS6'] MOVED as named
+R6 a second WIDE line                  MOVED=["CS1'"] want=["CS1'"] MOVED as named
+R7 an old section moved                MOVED=['CS7'] want=['CS7'] MOVED as named
+R8 a new label lost                    MOVED=['CS9'] want=['CS9'] MOVED as named
+R9 a selftest arm lost                 MOVED=['CS10'] want=['CS10'] MOVED as named
+R10 the unpadded run reads 34 ABSENT   MOVED=['CS2'] want=['CS2'] MOVED as named
+R11 the pinned rule reads 26 sections  MOVED=['CS1'] want=['CS1'] MOVED as named
+plants_924: 11 of 11 plants move exactly their named predictions

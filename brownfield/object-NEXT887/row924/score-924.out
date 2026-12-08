@@ -1,0 +1,12 @@
+CS1   FALSE
+CS1'  HOLDS
+CS2   HOLDS
+CS3   FALSE
+CS4   FALSE
+CS5   HOLDS
+CS6   HOLDS
+CS7   HOLDS
+CS9   HOLDS
+CS10  HOLDS
+score_924: 7 of 10 scored predictions HOLD; not HOLDS: CS1 FALSE CS3 FALSE CS4 FALSE (CS8 is read by the stored runs' own diff -r)
+score_924: the run REPRODUCES the recorded verdicts

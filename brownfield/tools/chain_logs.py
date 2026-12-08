@@ -10,7 +10,11 @@ usage: python3 -I tools/chain_logs.py [--selftest | --chains K]     (any cwd)
 
 THE RULE:
 - A file CITES log N when its text names `bf-N`, or a range `bf-A..B`, `bf-A … bf-B`, `bf-A to bf-B`, `bf-A–B` (the forms in
-  use; also `…`, `through`, and the second `bf-` optional) with A < B ≤ A + 60. A wider "range" is refused (a typo, not a run).
+  use; also `…`, `through`, and the second `bf-` optional) with A < B ≤ A + 60. A wider "range" is not a run (a census
+  population or a typo): since row 924 it is read as its two ends only and printed `WIDE` in its chain's section (it refused
+  the run until RESULTS-CARES-VERSIONS-X86 quoted the stage census's population bf-196..bf-456).
+- A log's file is `logs/bf-%03d.log` (row 924): bf-001..bf-099 are stored zero-padded; until row 924 the tool opened `bf-%d.log`,
+  so every number under 100 read ABSENT.
 - A log in the chain's SPAN [first, last] belongs to the EARLIEST stage (in the chain's order) whose files cite it: a later
   file citing it is context. A log in the span cited by no file of the chain is UNCITED, printed with the module its header
   built (logged-build's `file=` or `targets=`), and counted in no stage. A NUMBER in the span with no file in logs/ is ABSENT
@@ -22,8 +26,9 @@ THE RULE:
 LIMITS (printed): a citation is not a provenance record; a log both stages needed is counted once, at the earlier; the spans
 are declared (their ends checked, not derived); a log's cost in hours or heartbeats is not read.
 --selftest: L1 v1.1.2's x86 stages read S12 3 · S3 8 · X1/X2 5 · M C B R G 13 · main 3 (32), PRICE-MUSL-M2-X86's figures, written
-by the 233rd head by hand; L2 each range form in use reads its whole range (one fixture per form); L3 a cited number with no log
-is ABSENT and counted in no stage; L4 a log cited at two stages is counted once, at the earlier; L5 (row 918) a log uncited in one
+by the 233rd head by hand; L2 each range form in use reads its whole range (one fixture per form), and (row 924) a range wider
+than 60 reads its two ends and is reported, not refused; L3 a cited number with no log is ABSENT and counted in no stage, and
+(row 924) every `bf-N.log` name in logs/ reads present, the zero-padded ones included; L4 a log cited at two stages is counted once, at the earlier; L5 (row 918) a log uncited in one
 chain and cited by a second reads OWNED BY the second.
 """
 import os
@@ -244,24 +249,31 @@ class Refuse(Exception):
     pass
 
 
-def cites(text, rng=RANGE):
+def cites(text, rng=RANGE, wide=None):
+    """the logs `text` cites; a range wider than 60 adds nothing past its two ends (ONE reads them) and is appended to `wide`"""
     out = set(int(n) for n in ONE.findall(text))
     for a, b in rng.findall(text):
         a, b = int(a), int(b)
         if b <= a:
             continue   # `bf-1061-47`-like suffixes and back-references are not ranges
         if b > a + 60:
-            raise Refuse('a range bf-%d..%d wider than 60 logs' % (a, b))
+            if wide is not None:
+                wide.append((a, b))
+            continue   # a population or a typo, never a run (row 924)
         out.update(range(a, b + 1))
     return out
 
 
+def log_path(n):
+    return os.path.join(LOGS, 'bf-%03d.log' % n)
+
+
 def exists(n):
-    return os.path.exists(os.path.join(LOGS, 'bf-%d.log' % n))
+    return os.path.exists(log_path(n))
 
 
 def header_module(n):
-    with open(os.path.join(LOGS, 'bf-%d.log' % n), encoding='utf-8', errors='replace') as f:
+    with open(log_path(n), encoding='utf-8', errors='replace') as f:
         h = f.readline()
     m = re.search(r'(?:file|targets)=(\S+)', h)
     return m.group(1) if m else '?'
@@ -329,6 +341,11 @@ def report(k=None):
             print('  UNCITED bf-%d  %s%s' % (n, header_module(n), ('  OWNED BY ' + owners) if owners else ''))
         for n, c in absent:
             print('  ABSENT  bf-%d  (no log; %s)' % (n, 'cited by a chain file' if c else 'cited by no chain file'))
+        for f in sorted(set(f for _, files in stages for f in files)):
+            wide = []
+            cites(read_file(f), wide=wide)
+            for a, b in wide:
+                print('  WIDE    bf-%d..%d in %s (read as its two ends; a population or a typo, never a run)' % (a, b, f))
     print('LIMITS: a citation is not a provenance record; a log two stages cite is counted once, at the earlier; spans are')
     print('  declared (ends checked against their stages\' citations); UNCITED logs and ABSENT numbers are counted in no stage;')
     print('  no cost per log is read.')
@@ -347,6 +364,19 @@ def selftest():
     for text in ('bf-10..12', 'bf-10 … bf-12', 'bf-10 to bf-12', 'bf-10–12', 'bf-10…12', 'bf-10 … 12', 'bf-10..bf-12'):
         if cites(text) != {10, 11, 12}:
             fails.append('L2: %r read %s, not {10, 11, 12}' % (text, sorted(cites(text))))
+    # (row 924) a range wider than 60 is a population, not a run: its two ends only, reported
+    try:
+        w = []
+        if cites('population bf-10..bf-100: 91 logs', wide=w) != {10, 100} or w != [(10, 100)]:
+            fails.append('L2: a wide range read %s, reported %s, not {10, 100} and [(10, 100)]'
+                         % (sorted(cites('bf-10..bf-100')), w))
+    except Refuse as e:
+        fails.append('L2: a wide range refused the run (%s)' % e)
+    # (row 924) every bf-N.log in logs/ reads present: bf-001..bf-099 are stored zero-padded
+    names = [int(m.group(1)) for m in (re.match(r'bf-(\d+)\.log$', x) for x in os.listdir(LOGS)) if m]
+    missing = [n for n in names if not exists(n)]
+    if not names or missing:
+        fails.append('L3: %d of %d log names in logs/ read absent (first %s)' % (len(missing), len(names), missing[:3]))
     # L3: a span with a cited number that has no log (bf-99999999 never exists) reads it ABSENT and counts it in no stage
     try:
         o2, u2, a2 = attribute((99999999, 99999999), [('a', ['x'])], lambda f: 'bf-99999999')
