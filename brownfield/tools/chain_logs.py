@@ -212,6 +212,28 @@ CHAINS = [
         ('compile_x86 (row 579)', ['RESULTS-S2B-X86.md']),
         ('repoint (row 580 a)', ['RESULTS-S2B-REPOINT.md']),
         ('crc32_x86 (row 580 b)', ['RESULTS-S2B-COMPOSE.md'])]),
+    # row 924 (PREDICTIONS-CHAIN-LOGS-924): the three chains that build the 19 plain theorems row 923 left UNMEASURED, each
+    # stage's files by its row's words; rows 519 and 523 build nothing and add no brownfield file
+    ('the probes through the proved compiler (rows 517-527)', (51, 85), [
+        ('stage A, u32_add typed (row 517)', ['RESULTS-TYPED-PROBE.md']),
+        ('stage B, u32_add_x86_proved (row 517)', ['RESULTS-TYPED-PROBE-B.md']),
+        ('land (row 518)', ['RESULTS-LAND.md']),
+        ('the target-side price (row 520)', ['PRICE-TARGET-SIDE.md']),
+        ('u32_add concrete, steps 1-4 (row 521)', ['RESULTS-TARGET-B%d.md' % i for i in range(1, 6)]),
+        ('autoImplicit off (row 522)', ['RESULTS-AUTOIMPLICIT.md']),
+        ('land concrete (row 524)', ['RESULTS-TARGET-LAND.md']),
+        ('ilen survey (row 525)', ['SURVEY-ILEN.md']),
+        ('land 1 && 1 (row 526)', ['RESULTS-TARGET-LAND11.md']),
+        ('land every a b (row 527)', ['RESULTS-TARGET-LANDALL.md'])]),
+    ('sudo p1 through the B chain (row 705)', (400, 411),
+     [(s, ['RESULTS-SUDO-P1-%s.md' % f]) for s, f in (('0a', 'CV0'), ('0b', 'CV'), ('1', 'TYPED'), ('2', 'STATICS'),
+                                                      ('3', 'SRC'), ('4', 'X86'), ('item 5 at x86', 'ITEM5-X86'))]),
+    ('c-ares item 5 at x86 (row 722)', (412, 456),
+     [('%s %s' % (fn, s), ['RESULTS-CARES-%s-%s.md' % (p, f)])
+      for fn, p, fs in (('size', 'SIZE', ()), ('count', 'COUNT', ()), ('1.12.0 writer', 'ENCODE-FIXED', ()),
+                        ('1.11.0 writer', 'ENCODE', (('tight', 'X86-TIGHT'),)))
+      for s, f in (('0a', 'CV0'), ('0b', 'CV'), ('1', 'TYPED'), ('2', 'STATICS'), ('3', 'SRC'), ('4', 'X86')) + fs]
+     + [('versions', ['RESULTS-CARES-VERSIONS-X86.md'])]),
 ]
 
 ONE = re.compile(r'bf-(\d+)')

@@ -93,3 +93,21 @@ Total 45, 0 UNCITED, 0 ABSENT.
 ## LIMITS
 The rows state a subset of the logs; the headers name a module; this page reads citations. All three are labels, not
 provenance records. The title rows are labels. bf-086..197 stay in no chain until the L1/L2 row.
+
+## Addendum 1 (2026-12-07 22:3x PST; after the first two runs, BEFORE any rule change; the predictions above are unchanged)
+The chains were declared as data at f8e8c1d9's successor, the rule unchanged, and run twice:
+- `--chains 26`: **REFUSED: a range bf-196..456 wider than 60 logs** (rc 5). The line is RESULTS-CARES-VERSIONS-X86.md:19, which
+  quotes tools/s2b_stage_census.py's population ("population bf-196..bf-456: 261 logs"): a census population, not a typo
+  and not a run. CS1 is FALSE as pinned; this page did not name the shape.
+- `--chains 24`: chain 24 reads 0 attributed, 0 UNCITED, 35 ABSENT, and the first 23 sections are byte-identical to
+  row923/chain-logs-923.out (CS2's first clause; its second, chains 25 and 26 on the unfixed tool, cannot be read: REFUSED).
+
+The remedy, pinned here before it is written: a range wider than 60 no longer refuses the run. It is read as its two ends
+only (as `bf-A` and `bf-B` already are, singly), and the chain whose file holds it prints one line in its section,
+`  WIDE    bf-A..B in FILE (read as its two ends; a population or a typo, never a run)`. Selftest L2 gains a fixture (a wide
+range reads its two ends and is reported), so the printed `5 of 5` line is unchanged; restoring the refusal reds L2 only.
+- CS1' (replaces CS1 for the scoring run): no REFUSED; 26 sections; **exactly one WIDE line in the run**, in chain 26's
+  section, bf-196..456 in RESULTS-CARES-VERSIONS-X86.md. No other section changes: no file of chains 1-23 holds a wide
+  range (each of their stored runs completed), and no chain 24/25 file does (the line-by-line search above found one line).
+- CS10' (adds to CS10): the mutant restoring the refusal reds **L2 only**.
+- Chain 26's predictions (CS5) are scored under the remedy: the wide range adds nothing inside bf-412..456.
