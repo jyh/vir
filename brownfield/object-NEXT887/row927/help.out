@@ -1,0 +1,43 @@
+chain_logs.py — STATUS-vir row 916 (PRICE-CJSON PC8): the MEASURED logs of a proved chain, stage by stage, counted from the
+RESULTS files that cite them. No Lean is run; nothing is typed but the chains below (stage name → its RESULTS files) and each
+chain's SPAN (its first and last log), and the tool checks each span end against the citations of the stage that owns it.
+
+usage: python3 -I tools/chain_logs.py [--selftest | --help | [--chains K] [--tiers T]]     (any cwd)
+  --chains K reports the first K declared chains only (row 916's run uses 3), and since row 921 reads OWNED BY over those same
+  K chains, so a stored run pinned at K reproduces what was declared when it was written (chains 15 and 16 lie inside c-ares
+  whole's span; read over every chain, run_916 and run_918 would gain 20 OWNED BY lines: object-NEXT887/row921/red/).
+  --tiers T (row 927, opt-in; T a comma list of `next` and `add`) reads the TIERED rule below and appends a TIERS block. Any
+  other argument, a repeated flag or tier, or a missing value is REFUSED (rc 5): until row 927 an unknown flag ran the default.
+
+THE RULE:
+- A file CITES log N when its text names `bf-N`, or a range `bf-A..B`, `bf-A … bf-B`, `bf-A to bf-B`, `bf-A–B` (the forms in
+  use; also `…`, `through`, and the second `bf-` optional) with A < B ≤ A + 60. A wider "range" is not a run (a census
+  population or a typo): since row 924 it is read as its two ends only and printed `WIDE` in its chain's section (it refused
+  the run until RESULTS-CARES-VERSIONS-X86 quoted the stage census's population bf-196..bf-456).
+- A log's file is `logs/bf-%03d.log` (row 924): bf-001..bf-099 are stored zero-padded; until row 924 the tool opened `bf-%d.log`,
+  so every number under 100 read ABSENT.
+- A log in the chain's SPAN [first, last] belongs to the EARLIEST stage (in the chain's order) whose files cite it: a later
+  file citing it is context. A log in the span cited by no file of the chain is UNCITED, printed with the module its header
+  built (logged-build's `file=` or `targets=`), and counted in no stage. A NUMBER in the span with no file in logs/ is ABSENT
+  (never run: RESULTS-CARES-WHOLE-S3C-2B says "bf-741 was never run"), printed with whether a chain file cites it, and counted
+  in no stage, cited or not.
+- SPAN CHECK: the first stage's files cite `first`, and the last stage's files cite `last`; otherwise refused.
+- OWNERSHIP (row 918): an UNCITED log that another declared chain attributes to one of its stages is printed `OWNED BY` that
+  chain and stage (chains run side by side interleave: c-ares A1 and sudo B1). It is still counted in no stage of this chain.
+- TIERED (row 927, CENSUS-CHAIN-FORMS-925; only under --tiers): a piece of a file is tier 2 when it is of a shape T names —
+  `next`: a `**Next…` label to the line's end, a line opening `Next:`, a section under a `# Next` heading; `add`: a section
+  under a heading naming an addendum, a paragraph opening `**Addendum`/`**Add.`, an inline `*(Addendum …)*` note — and tier 1
+  otherwise. A log goes to the earliest stage citing it in a tier-1 piece; only a log no tier-1 piece of the chain cites goes
+  to the earliest tier-2 citer (the stages are read twice by the one rule, tier 1 then tier 2), so no chain's totals move.
+LIMITS (printed): a citation is not a provenance record; a log both stages needed is counted once, at the earlier; the spans
+are declared (their ends checked, not derived); a log's cost in hours or heartbeats is not read. NOT READ under any reading
+(CENSUS-CHAIN-FORMS-925; printed in the TIERS block): a COMMA list after one prefix (`bf-507, 508r`: its word guard rejects 4
+logs) and a SLASH (`bf-058/059`: 3 lines, inert under the tiers, and alone it moves bf-059 the wrong way).
+--selftest: L1 v1.1.2's x86 stages read S12 3 · S3 8 · X1/X2 5 · M C B R G 13 · main 3 (32), PRICE-MUSL-M2-X86's figures, written
+by the 233rd head by hand; L2 each range form in use reads its whole range (one fixture per form), and (row 924) a range wider
+than 60 reads its two ends and is reported, not refused; L3 a cited number with no log is ABSENT and counted in no stage, and
+(row 924) every `bf-N.log` name in logs/ reads present, the zero-padded ones included, and (row 927) on every declared chain file the tiered pieces cite exactly what the whole text
+cites; L4 a log cited at two stages is counted once, at the earlier, and (row 927) S4's three-stage plant (forms_925) reads
+3·2·0 at the default, 2·3·0 under add, 3·1·1 under next, 2·2·1 under next,add, and on every declared chain each tier set leaves
+the attributed, UNCITED and ABSENT logs as the default reads them; L5 (row 918) a log uncited in one chain and cited by a
+second reads OWNED BY the second. (Row 927's clauses sit inside L2 and L4: five stored scores read `5 of 5 arms` by text.)

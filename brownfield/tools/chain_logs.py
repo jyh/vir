@@ -3,10 +3,12 @@
 RESULTS files that cite them. No Lean is run; nothing is typed but the chains below (stage name → its RESULTS files) and each
 chain's SPAN (its first and last log), and the tool checks each span end against the citations of the stage that owns it.
 
-usage: python3 -I tools/chain_logs.py [--selftest | --chains K]     (any cwd)
+usage: python3 -I tools/chain_logs.py [--selftest | --help | [--chains K] [--tiers T]]     (any cwd)
   --chains K reports the first K declared chains only (row 916's run uses 3), and since row 921 reads OWNED BY over those same
   K chains, so a stored run pinned at K reproduces what was declared when it was written (chains 15 and 16 lie inside c-ares
   whole's span; read over every chain, run_916 and run_918 would gain 20 OWNED BY lines: object-NEXT887/row921/red/).
+  --tiers T (row 927, opt-in; T a comma list of `next` and `add`) reads the TIERED rule below and appends a TIERS block. Any
+  other argument, a repeated flag or tier, or a missing value is REFUSED (rc 5): until row 927 an unknown flag ran the default.
 
 THE RULE:
 - A file CITES log N when its text names `bf-N`, or a range `bf-A..B`, `bf-A … bf-B`, `bf-A to bf-B`, `bf-A–B` (the forms in
@@ -23,13 +25,23 @@ THE RULE:
 - SPAN CHECK: the first stage's files cite `first`, and the last stage's files cite `last`; otherwise refused.
 - OWNERSHIP (row 918): an UNCITED log that another declared chain attributes to one of its stages is printed `OWNED BY` that
   chain and stage (chains run side by side interleave: c-ares A1 and sudo B1). It is still counted in no stage of this chain.
+- TIERED (row 927, CENSUS-CHAIN-FORMS-925; only under --tiers): a piece of a file is tier 2 when it is of a shape T names —
+  `next`: a `**Next…` label to the line's end, a line opening `Next:`, a section under a `# Next` heading; `add`: a section
+  under a heading naming an addendum, a paragraph opening `**Addendum`/`**Add.`, an inline `*(Addendum …)*` note — and tier 1
+  otherwise. A log goes to the earliest stage citing it in a tier-1 piece; only a log no tier-1 piece of the chain cites goes
+  to the earliest tier-2 citer (the stages are read twice by the one rule, tier 1 then tier 2), so no chain's totals move.
 LIMITS (printed): a citation is not a provenance record; a log both stages needed is counted once, at the earlier; the spans
-are declared (their ends checked, not derived); a log's cost in hours or heartbeats is not read.
+are declared (their ends checked, not derived); a log's cost in hours or heartbeats is not read. NOT READ under any reading
+(CENSUS-CHAIN-FORMS-925; printed in the TIERS block): a COMMA list after one prefix (`bf-507, 508r`: its word guard rejects 4
+logs) and a SLASH (`bf-058/059`: 3 lines, inert under the tiers, and alone it moves bf-059 the wrong way).
 --selftest: L1 v1.1.2's x86 stages read S12 3 · S3 8 · X1/X2 5 · M C B R G 13 · main 3 (32), PRICE-MUSL-M2-X86's figures, written
 by the 233rd head by hand; L2 each range form in use reads its whole range (one fixture per form), and (row 924) a range wider
 than 60 reads its two ends and is reported, not refused; L3 a cited number with no log is ABSENT and counted in no stage, and
-(row 924) every `bf-N.log` name in logs/ reads present, the zero-padded ones included; L4 a log cited at two stages is counted once, at the earlier; L5 (row 918) a log uncited in one
-chain and cited by a second reads OWNED BY the second.
+(row 924) every `bf-N.log` name in logs/ reads present, the zero-padded ones included, and (row 927) on every declared chain file the tiered pieces cite exactly what the whole text
+cites; L4 a log cited at two stages is counted once, at the earlier, and (row 927) S4's three-stage plant (forms_925) reads
+3·2·0 at the default, 2·3·0 under add, 3·1·1 under next, 2·2·1 under next,add, and on every declared chain each tier set leaves
+the attributed, UNCITED and ABSENT logs as the default reads them; L5 (row 918) a log uncited in one chain and cited by a
+second reads OWNED BY the second. (Row 927's clauses sit inside L2 and L4: five stored scores read `5 of 5 arms` by text.)
 """
 import os
 import re
@@ -280,6 +292,17 @@ CHAINS = [
 
 ONE = re.compile(r'bf-(\d+)')
 RANGE = re.compile(r'bf-(\d+) ?(?:\.\.|…|–| to | through ) ?(?:bf-)?(\d+)')
+# row 927: the shapes of the tiered reading, object-NEXT887/row925/forms_925.py's patterns and `pieces`, ported verbatim
+HEADING = re.compile(r'(#{1,6})\s')
+ADD_WORDS = re.compile(r'\b(?:Addendum|ADDENDUM)\b|\bAdd\.\s*\d')
+NEXT_HEAD = re.compile(r'#{1,6}\s+(?:\*\*)?(?:Next|NEXT)\b')
+BOLD_ADD = re.compile(r'\s*(?:[-*]\s+)?\*\*(?:Addendum|ADDENDUM|Add\.)')
+INLINE_ADD = re.compile(r'\*\((?:Addendum|ADDENDUM|Add\.)[^*]*?\)\*')
+NEXT_LABEL = re.compile(r'\*\*(?:Next|NEXT)\b|^\s*(?:[-*]\s+)?(?:Next|NEXT)\s*:')
+TIERS = ('next', 'add')
+TIERS_LIMITS = [
+    '  NOT READ under any reading (CENSUS-CHAIN-FORMS-925): a COMMA list after one prefix (`bf-507, 508r`: its word guard',
+    '  rejects 4 logs) and a SLASH (`bf-058/059`: 3 lines, inert under the tiers; alone it moves bf-059 the wrong way).']
 
 
 class Refuse(Exception):
@@ -301,6 +324,72 @@ def cites(text, rng=RANGE, wide=None):
     return out
 
 
+def pieces(text):
+    """[(lineno, kind, piece)] with kind body · next-label · next-section · add-section · add-bold · add-inline"""
+    out, section, para = [], None, False
+    for i, line in enumerate(text.split('\n'), 1):
+        h = HEADING.match(line)
+        if h:
+            lv = len(h.group(1))
+            if section and lv <= section[1]:
+                section = None
+            if not section:
+                if ADD_WORDS.search(line):
+                    section = ('add-section', lv)
+                elif NEXT_HEAD.match(line):
+                    section = ('next-section', lv)
+            para = False
+        if section:
+            out.append((i, section[0], line))
+            continue
+        if not line.strip():
+            para = False
+        elif not para and BOLD_ADD.match(line):
+            para = True
+        if para:
+            out.append((i, 'add-bold', line))
+            continue
+        spans = [(m.start(), m.end(), 'add-inline') for m in INLINE_ADD.finditer(line)]
+        nl = NEXT_LABEL.search(line)
+        if nl and not any(s <= nl.start() < e for s, e, _ in spans):
+            spans = [s for s in spans if s[1] <= nl.start()] + [(nl.start(), len(line), 'next-label')]
+        pos = 0
+        for s, e, k in sorted(spans):
+            if s > pos:
+                out.append((i, 'body', line[pos:s]))
+            out.append((i, k, line[s:e]))
+            pos = e
+        if pos < len(line) or not spans:
+            out.append((i, 'body', line[pos:]))
+    return out
+
+
+def tier_of(kind, tiers):
+    """2 for a piece of a shape `tiers` names (`next`: next-label, next-section; `add`: add-section, add-bold, add-inline)"""
+    if kind.startswith('next') and 'next' in tiers:
+        return 2
+    if kind.startswith('add') and 'add' in tiers:
+        return 2
+    return 1
+
+
+def tier_split(texts, tiers, rng=RANGE):
+    """(t1, t2) over one stage's file texts: the logs some tier-1 piece cites, and those only tier-2 pieces cite"""
+    t1, t2 = set(), set()
+    for text in texts:
+        for _, kind, p in pieces(text):
+            (t2 if tier_of(kind, tiers) == 2 else t1).update(cites(p, rng))
+    return t1, t2 - t1
+
+
+def outcome(fn):
+    """fn()'s value, or its refusal's text: row 927's clauses compare a refusal by its message and never crash on one"""
+    try:
+        return ('read', fn())
+    except Refuse as e:
+        return ('refused', str(e))
+
+
 def log_path(n):
     return os.path.join(LOGS, 'bf-%03d.log' % n)
 
@@ -316,13 +405,22 @@ def header_module(n):
     return m.group(1) if m else '?'
 
 
-def attribute(span, stages, read, rng=RANGE):
-    """[(stage, [logs])], uncited, absent [(n, cited?)]; refuses on a span end its stage does not cite"""
+def attribute(span, stages, read, rng=RANGE, tiers=()):
+    """[(stage, [logs])], uncited, absent [(n, cited?)]; refuses on a span end its stage does not cite. Under `tiers` (row 927)
+    each stage is read as two citation sets, tier 1 and tier 2 alone, and the one loop below walks every tier-1 set, then every
+    tier-2 set: a hit at position i is stage i mod S's. The span check reads both tiers."""
     lo, hi = span
-    cited = [(name, set().union(*[cites(read(f), rng) for f in files])) for name, files in stages]
-    if lo not in cited[0][1]:
+    if tiers:
+        split = [tier_split([read(f) for f in files], tiers, rng) for _, files in stages]
+        cited = [(name, t1) for (name, _), (t1, _) in zip(stages, split)]
+        cited = cited + [(name, t2) for (name, _), (_, t2) in zip(stages, split)]
+        ends = (split[0][0] | split[0][1], split[-1][0] | split[-1][1])
+    else:
+        cited = [(name, set().union(*[cites(read(f), rng) for f in files])) for name, files in stages]
+        ends = (cited[0][1], cited[-1][1])
+    if lo not in ends[0]:
         raise Refuse('span start bf-%d is not cited by the first stage (%s)' % (lo, stages[0][0]))
-    if hi not in cited[-1][1]:
+    if hi not in ends[1]:
         raise Refuse('span end bf-%d is not cited by the last stage (%s)' % (hi, stages[-1][0]))
     owned, uncited, absent = [(name, []) for name, _ in stages], [], []
     for n in range(lo, hi + 1):
@@ -331,18 +429,19 @@ def attribute(span, stages, read, rng=RANGE):
             continue
         for i, (name, cs) in enumerate(cited):
             if n in cs:
-                owned[i][1].append(n)
+                owned[i % len(stages)][1].append(n)
                 break
         else:
             uncited.append(n)
     return owned, uncited, absent
 
 
-def ownership(chains, read, rng=RANGE):
-    """n -> [(chain title, stage)] for every log some declared chain attributes to a stage"""
+def ownership(chains, read, rng=RANGE, tiers=()):
+    """n -> [(chain title, stage)] for every log some declared chain attributes to a stage (under `tiers`, its tiered stage)"""
+    kw = {'tiers': tiers} if tiers else {}   # the default call is the pre-927 call (forms_925 replaces `attribute` by name)
     own = {}
     for title, span, stages in chains:
-        owned, _, _ = attribute(span, stages, read, rng)
+        owned, _, _ = attribute(span, stages, read, rng, **kw)
         for name, ns in owned:
             for n in ns:
                 own.setdefault(n, []).append((title, name))
@@ -364,10 +463,11 @@ def runs(ns):
     return ', '.join(out)
 
 
-def report(k=None):
-    own = ownership(CHAINS[:k], read_file)
+def report(k=None, tiers=()):
+    kw = {'tiers': tiers} if tiers else {}
+    own = ownership(CHAINS[:k], read_file, **kw)
     for title, span, stages in CHAINS[:k]:
-        owned, uncited, absent = attribute(span, stages, read_file)
+        owned, uncited, absent = attribute(span, stages, read_file, **kw)
         total = sum(len(ns) for _, ns in owned)
         print('== %s: span bf-%d..bf-%d (%d numbers), %d attributed, %d UNCITED, %d ABSENT' % (
             title, span[0], span[1], span[1] - span[0] + 1, total, len(uncited), len(absent)))
@@ -386,6 +486,27 @@ def report(k=None):
     print('LIMITS: a citation is not a provenance record; a log two stages cite is counted once, at the earlier; spans are')
     print('  declared (ends checked against their stages\' citations); UNCITED logs and ABSENT numbers are counted in no stage;')
     print('  no cost per log is read.')
+    if tiers:
+        tiers_block(CHAINS[:k], tiers)
+
+
+def tiers_block(chains, tiers):
+    """(row 927) the tiered rule, every log owned through tier 2 alone (chain by chain), and the forms read by no reading"""
+    print('TIERS %s (row 927): a log goes to the earliest stage citing it in a tier-1 piece; only a log no tier-1 piece of its'
+          % ','.join(tiers))
+    print('  chain cites goes to the earliest tier-2 citer, so no chain\'s totals move (tier 2: next = a Next label or section;')
+    print('  add = an addendum section, bold paragraph or inline note).')
+    logs = chains2 = 0
+    for title, span, stages in chains:
+        one = set().union(*[tier_split([read_file(f) for f in files], tiers)[0] for _, files in stages])
+        owned, _, _ = attribute(span, stages, read_file, tiers=tiers)
+        only = sorted(n for _, ns in owned for n in ns if n not in one)
+        if only:
+            logs, chains2 = logs + len(only), chains2 + 1
+            print('  TIER-2 ONLY %s: %s' % (title.split(' (')[0], runs(only)))
+    print('  tier 2 alone owns %d logs in %d chains (each would read UNCITED if tier 2 were an exclusion)' % (logs, chains2))
+    for line in TIERS_LIMITS:
+        print(line)
 
 
 def selftest():
@@ -409,6 +530,14 @@ def selftest():
                          % (sorted(cites('bf-10..bf-100')), w))
     except Refuse as e:
         fails.append('L2: a wide range refused the run (%s)' % e)
+    # (row 927) the tiered pieces lose nothing: on every declared chain file they cite what the whole text cites
+    lost = []
+    for f in sorted(set(f for _, _, st in CHAINS for _, fs in st for f in fs)):
+        text = read_file(f)
+        if outcome(lambda: cites(text)) != outcome(lambda: set().union(*[cites(p) for _, _, p in pieces(text)])):
+            lost.append(f)
+    if lost:
+        fails.append('L2: the pieces of %d chain files cite other logs than the whole text (first %s)' % (len(lost), lost[0]))
     # (row 924) every bf-N.log in logs/ reads present: bf-001..bf-099 are stored zero-padded
     names = [int(m.group(1)) for m in (re.match(r'bf-(\d+)\.log$', x) for x in os.listdir(LOGS)) if m]
     missing = [n for n in names if not exists(n)]
@@ -424,6 +553,29 @@ def selftest():
     o, u, _ = attribute((941, 942), [('a', ['x']), ('b', ['y'])], lambda f: {'x': 'bf-941 bf-942', 'y': 'bf-941 bf-942'}[f])
     if [len(ns) for _, ns in o] != [2, 0]:
         fails.append('L4: a log cited at two stages was not counted once, at the earlier (%s)' % o)
+    # (row 927) S4's three-stage plant (forms_925's, moved to 941..945, numbers with logs): an earlier stage's addendum cites the
+    # log a later stage's body cites, and a Next label the log a still later body cites
+    texts = {'x': 'bf-941 bf-942\n\n## Addendum 1 (found at bf-943)\nbf-943 fixed it\n', 'y': 'bf-943 bf-944\n**Next:** bf-945\n',
+             'z': 'bf-945\n'}
+    st = [('a', ['x']), ('b', ['y']), ('c', ['z'])]
+    want = {(): [3, 2, 0], ('add',): [2, 3, 0], ('next',): [3, 1, 1], ('next', 'add'): [2, 2, 1]}
+    try:
+        got = {ts: [len(ns) for _, ns in attribute((941, 945), st, texts.get, **({'tiers': ts} if ts else {}))[0]]
+               for ts in want}
+        if got != want:
+            fails.append('L4: the tier plant read %s, not %s' % (got, want))
+    except Exception as e:   # a crash is not a reading
+        fails.append('L4: the tier plant crashed the tool (%s: %s)' % (type(e).__name__, e))
+    # (row 927) no tier set moves a total: on every declared chain, the attributed, UNCITED and ABSENT logs are the default's
+    proj = lambda r: (sorted(n for _, ns in r[0] for n in ns), r[1], r[2])   # noqa: E731
+    moved = []
+    for title, span, stages in CHAINS:
+        base = outcome(lambda: proj(attribute(span, stages, read_file)))
+        for ts in (('next',), ('add',), ('next', 'add')):
+            if outcome(lambda: proj(attribute(span, stages, read_file, tiers=ts))) != base:
+                moved.append('%s under %s' % (title.split(' (')[0], ','.join(ts)))
+    if moved:
+        fails.append('L4: a tier set moved a chain\'s totals (%d: %s)' % (len(moved), '; '.join(moved[:3])))
     # L5 (row 918): bf-668 is uncited in P's span and cited by Q, so it reads OWNED BY Q's stage; P's own logs are P's
     two = [('P', (667, 669), [('a', ['x'])]), ('Q', (668, 668), [('b', ['y'])])]
     rd = lambda f: {'x': 'bf-667 bf-669', 'y': 'bf-668'}[f]
@@ -437,15 +589,45 @@ def selftest():
     return 0 if not fails else 1
 
 
+def parse(args):
+    """(K or None, tiers) from `[--chains K] [--tiers T]` in either order; anything else is REFUSED (row 927: until then an
+    unknown flag ran the default report and exited 0)"""
+    k, tiers, args = None, None, list(args)
+    while args:
+        flag = args.pop(0)
+        if flag not in ('--chains', '--tiers'):
+            raise Refuse('unknown argument %r (usage: --selftest | --help | [--chains K] [--tiers T])' % flag)
+        if not args:
+            raise Refuse('%s takes a value' % flag)
+        val = args.pop(0)
+        if flag == '--chains':
+            if k is not None:
+                raise Refuse('--chains given twice')
+            if not val.isdigit() or not 1 <= int(val) <= len(CHAINS):
+                raise Refuse('--chains takes one K in 1..%d' % len(CHAINS))
+            k = int(val)
+            continue
+        if tiers is not None:
+            raise Refuse('--tiers given twice')
+        ts = val.split(',')
+        bad = [t for t in ts if t not in TIERS]
+        if bad:
+            raise Refuse('--tiers takes a comma list of %s; %r is not a tier (COMMA and SLASH are NOT READ: a LIMIT, '
+                         'CENSUS-CHAIN-FORMS-925)' % (' and '.join(TIERS), bad[0]))
+        if len(set(ts)) != len(ts):
+            raise Refuse('--tiers names a tier twice (%s)' % val)
+        tiers = tuple(t for t in TIERS if t in ts)
+    return k, tiers or ()
+
+
 def main(argv):
-    if argv[1:2] == ['--selftest']:
+    if argv[1:] == ['--selftest']:
         return selftest()
-    if argv[1:2] == ['--chains']:
-        if len(argv) != 3 or not argv[2].isdigit() or not 1 <= int(argv[2]) <= len(CHAINS):
-            raise Refuse('--chains takes one K in 1..%d' % len(CHAINS))
-        report(int(argv[2]))
+    if argv[1:] == ['--help']:
+        print(__doc__.rstrip('\n'))
         return 0
-    report()
+    k, tiers = parse(argv[1:])
+    report(k, tiers)
     return 0
 
 

@@ -1,0 +1,21 @@
+  DIFFERS price916/back-edges-cjson_j.out
+  DIFFERS price916/weighted-cjson_j.out
+  DIFFERS price916/x86-census-cjson_j.out
+run_916: rc=0 last=[run_916: rc 0] files=7 same=4 differ=3 extra=0
+run_918: rc=0 last=[run_918: rc 0] files=3 same=3 differ=0 extra=0
+run_920: rc=0 last=[run_920: rc 0] files=5 same=5 differ=0 extra=0
+run_921: rc=0 last=[run_921: rc 0] files=7 same=7 differ=0 extra=0
+run_922: rc=0 last=[run_922: rc 0] files=7 same=7 differ=0 extra=0
+run_923: rc=0 last=[run_923: rc 0] files=7 same=7 differ=0 extra=0
+run_924: rc=0 last=[run_924: rc 0] files=9 same=9 differ=0 extra=0
+run_925: rc=0 last=[run_925: rc 0] files=7 same=7 differ=0 extra=0
+run_926: rc=0 last=[run_926: rc 0] files=8 same=8 differ=0 extra=0
+price917/chain-logs.out: SAME as run_916's
+  vs price917: SAME    back-edges-cares_whole_j.out
+  vs price917: SAME    back-edges-cjson_j.out
+  vs price917: SAME    back-edges-dn_v2_j.out
+  vs price917: SAME    chain-logs.out
+  vs price917: SAME    row916-mutants.out
+  vs price917: SAME    weighted-cjson_j.out
+  vs price917: SAME    x86-census-cjson_j.out
+regen_927: rc 1

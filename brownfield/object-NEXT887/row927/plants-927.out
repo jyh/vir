@@ -1,0 +1,7 @@
+P1 a selftest arm lost                     chain-logs-selftest.out  flipped ['TL1'] want ['TL1'] AS NAMED
+P2 a tiered stage figure off by one        tiers-next,add-26.out    flipped ['TL3', 'TL4', 'TL8'] want ['TL3', 'TL4', 'TL8'] AS NAMED
+P3 a TIER-2 ONLY line lost                 tiers-add-31.out         flipped ['TL7'] want ['TL7'] AS NAMED
+P4 a refusal that exits 0                  refusals.out             flipped ['TL8'] want ['TL8'] AS NAMED
+P5 a mutant not red as named               mutants-927.out          flipped ['TL10'] want ['TL10'] AS NAMED
+P6 an unmoved chain moves at the default   default-26.out           flipped ['TL4', 'TL6'] want ['TL4', 'TL6'] AS NAMED
+plants_927: 6 of 6 flip exactly their named verdicts
