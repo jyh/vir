@@ -2,7 +2,8 @@
 """Mutants of sha_census.py (STATUS row 955): each replaces one exact-once span in a copy of the tool and runs its --selftest
 there; a mutant is KILLED when the selftest fails, and the arms that fail must be the pinned ones. Row 956 moved M3's span
 (the loop now names the unit's tokens once) and M10's (CHECK is demoted too), and widened M1's pin by the two new arms that
-carry a mark (A15, K3); mutants_956.py runs these ten and two more."""
+carry a mark (A15, K3); mutants_956.py runs these ten and two more. Row 957 widened M1's pin by A17-A19 and R1 and M8's by
+A18-A19 (the new arms carry a mark, and R1 needs a CHECK row); mutants_957.py runs all of them."""
 import os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +11,8 @@ TOOL = os.path.join(HERE, 'sha_census.py')
 MUTANTS = [
     ('M1-no-mark', "MARK = re.compile(r'(?i:no public", "MARK = re.compile(r'(?!)(?i:no public",
      {'A3-marked.md', 'A4-wrapped.md', 'A12-local.md', 'A13-on-no-ref.md', 'A14-hash-near-mark.md',
-      'A15-shared-mark.md', 'K3-check-unlabelled'}),
+      'A15-shared-mark.md', 'K3-check-unlabelled', 'A17-two-marks.md', 'A18-local-after.md', 'A19-local-before.md',
+      'R1-run-check-unlabelled'}),
     ('M2-no-join', "        if line.lstrip().startswith('|') or not line.strip():",
      "        if True:", {'A4-wrapped.md'}),
     ('M3-no-digits', "for m in toks + list(DIGITS.finditer(unit)):", "for m in toks:", {'A11-digits.md'}),
@@ -19,7 +21,8 @@ MUTANTS = [
     ('M6-wide-window', "MARKWIN = (80, 200)", "MARKWIN = (80, 100000)", {'A9-far-mark.md'}),
     ('M7-table-joined', "        if line.lstrip().startswith('|') or not line.strip():",
      "        if not line.strip():", {'A10-table.md'}),
-    ('M8-no-local-prefix', r"|\blocal `?[0-9a-f]{7,40})", ")", {'A12-local.md'}),
+    ('M8-no-local-prefix', r"|\blocal `?[0-9a-f]{7,40})", ")",
+     {'A12-local.md', 'A18-local-after.md', 'A19-local-before.md'}),
     ('M9-no-on-no-ref', "resolves? nowhere|on no ref|", "resolves? nowhere|", {'A13-on-no-ref.md'}),
     ('M10-mark-not-demoted', "        if r[0] in ('MARKED', 'CHECK') and private and r[3] not in where:",
      "        if False:", {'A14-hash-near-mark.md'}),
