@@ -13,10 +13,10 @@ source at the build named in `object/MANIFEST.md`, frozen at **60077d3**. Nothin
 edited. An erratum is a separate file, `errata/ERRATA.md` (E1–E10).
 Every later frozen object has its own errata file in `errata/`. Each erratum lists the sentences it corrects and leaves them as
 written. Since 2026-12-07, SUMMARY-compiler, REVIEW-O95-2026-11, MAP-router-and-L4 and FINDINGS carry dated routes to the errata
-whose sentences they copy; no census of every erratum against every reader document has been run. The files: ERRATA-L1 to ERRATA-L5 (the layer objects; L4-E2-N4.md
+whose sentences they copy; no census of every erratum against every reader document has been run. *(2026-12-08, O88: two more, ERRATA-DECLARATIONS for the pinned `DECLARATIONS-*.md` files and ERRATA-INPUTS for the frozen `inputs/` files.)* The files: ERRATA-L1 to ERRATA-L5 (the layer objects; L4-E2-N4.md
 writes out L4-E2's part 4), ERRATA-DEFLATE (OBJECT-DEFLATE and its appendix S), ERRATA-COMPILER (the Lean arm's compiler
 statements and the public sentences that cite them), ERRATA-NOCHECK and ERRATA-NOCHECK-ENTRY (the two option (iv) objects),
-ERRATA-MODINT (OBJECT-MODINT, whose "beside it" means this directory) and ERRATA-SURFACE (OBJECT-SURFACE-L1).
+ERRATA-MODINT (OBJECT-MODINT, whose "beside it" means this directory) and ERRATA-SURFACE (OBJECT-SURFACE-L1). *(2026-12-08, O88: and ERRATA-PREDICTIONS, for the frozen `predictions/` files.)* *(2026-12-08, row 950: and ERRATA-STAMPS, for the writing stamps in dated records that have no errata file of their own. The stamp census that found them is `errata/stamps/`.)*
 - A.1 the ontology · A.2 the grammar and four rules · A.3 three rewrites and the fused term (the router)
 - A.4 a hand lowering of the fused router to x86-64 assembly
 
@@ -42,10 +42,12 @@ a7cf800, T1–T5 at f088663. The first Lean proof is dd642ca.
   Every build ran through one wrapper and is judged only by its `EXIT=` line. `lean/out/` holds the
   `#print` terms and `#print axioms` output the counts are read from.
 - **MetaPRL** (the `mojave/vir-arm` branch of `github.com/jyh/metaprl`, pushed after this repository): the same three programs in CTT.
+  *(2026-12-08: the arm's later branch names in this repository's files, such as `mojave/vir-surface`, `mojave/vir-l5` and `mojave/slang`, are its local branches, not branches at the public forge (16 of the 18 branch names; `mojave/vir-s1b` and `mojave/vir-arm` are public). The shas that RESULTS-11 and RESULTS-14 score are reachable from the public branch `mojave/vir-s1b`. Whether every sha named beside the other sites is reachable has not been measured; a sha found to resolve nowhere public is marked where it is named.)*
 - **The compiler spike** (a branch of `github.com/jyh/x86lean`, pushed after this repository): A.4 against x86lean's semantics.
   `compose/` joins its refinement theorem to the Lean arm's specification: one theorem from the router's
   meaning to the machine. It pins the spike at adbf22f (branch `spike/o95-router`) and builds through the same
   wrapper (compose/logs/build-024, audit-008: `EXIT=0`).
+  *(2026-12-08: RESULTS-1 and RESULTS-3 cite the spike's PRIVATE shas: it was built in a tree with no remote. SPIKE-SHA-MAP.tsv maps each of its 13 commits to its public rewrite on `spike/o95-router` (adbf22f among them); no Lean statement or proof differs between a pair.)*
 
 The two proof arms were built by different agents. Neither read the other's proofs before its own were
 committed. For the Lean arm this is recorded in `SUMMARY-first-act.md`, which also says what was not measured.

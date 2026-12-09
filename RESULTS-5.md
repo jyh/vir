@@ -73,7 +73,7 @@ MetaPRL arm's posts that this harness has not yet extracted. A prediction is SCO
 - **`backend_two`** (paris's `sim_two` ∘ ⟦F⟧ twice): call 1 stops at ⟦F⟧ σ's label. For a caller that writes ONLY the next
   buffer and re-enters (sim_two's premises: liveness, entry address, the same bucket base, the PLACEMENT of the new buffer, its
   length, its bytes, and memory agreeing outside the new buffer), call 2 stops at the label of ⟦F⟧ applied to the store
-  call 1 RETURNED with the new wire, in a final memory related to it. **None of those premises names the program.** They are
+  call 1 RETURNED with the new wire, in a final memory related to it. **None of those premises names the program.** ⚠️ *2026-12-08 (a non-author read, O88): read "names" as "is a fact about": the last premise is stated against call 1's final memory, so it names the program's run; none is a fact about the program, as the next sentence says.* They are
   the caller's contract with the placement, which is where X-F1's bespoke two_calls premises went.
 - Checked: build-003 + audit-002 EXIT=0, `backend_two` → [propext, Classical.choice, Quot.sound], control fires. **Mutant
   `mutant-002-call2orig`** (call 2 on the ORIGINAL store) is RED.

@@ -468,7 +468,8 @@ DECLARATIONS-DEFLATE.md says, with packages APFS-cloned from `compiler/` and the
   namespace lost `M` and `reject`. They are kept in the logs and are not counted as controls.
 - The verdict expectations in Run.lean are the manifest's notes, which are the AUTHOR'S reading. They are not zlib's. X5
   (row 288) is the oracle.
-- The X5 run of these definitions needs a compiled driver. That is row 288 and is not built yet.
+- The X5 run of these definitions needs a compiled driver. That is row 288 and is not built yet. *(2026-12-08, O88: built and
+  run since, before this file's last change: x5/X5-RUN-1.md, added in d3f4b39, the commit :459-460 above names.)*
 
 ## D5 and D6, SCORED 2026-11-12 by the 67th head (X3 (a) both halves green: `safety` df-audit-028, `correct` df-audit-031)
 - **D6 HOLDS.** Its rule, written below before correctness existed: the population runs to the first green audit of X3 (a)'s
@@ -500,6 +501,8 @@ DECLARATIONS-DEFLATE.md says, with packages APFS-cloned from `compiler/` and the
   ERRATA-L2.md carry **0** DEFLATE rows. The branch's one errata commit (786e7ae) adds DEFLATE-E1 to ERRATA-DEFLATE.md.
 
 ## D6 (builds), a reading, not a score
+*(2026-12-08, O88: the earlier reading, superseded by the score above, taken at df-audit-031: the audit this section says
+does not exist yet.)*
 166 `saltbuild EXIT=` lines in `logs/df-*.log` so far (one per log; df-001…094, df-audit-001…022, df-audit-control-001, df-mutant-001…045, df-probe-001…004).
 D6's population runs to the first green audit of X3 (a)'s correctness theorem, which does not exist yet. The prediction
 (> 109 to correctness) is a lower bound and the count has passed it before correctness. That is a reading, not the score; the

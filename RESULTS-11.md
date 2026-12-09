@@ -70,7 +70,7 @@ membership in ssig1.
 ## Limits
 SL3's reader matches names and cannot tell a binder from a term, so `binderOnly` and the hand read carry that distinction.
 SL5 is C5 over stored derivations, not effort. The tactic line is reported without direction. Every SLang figure is from a local
-mojave branch until that branch is public. Until then these counts stay outside reproduce.sh, as the MetaPRL L1 files did.
+mojave branch until that branch is public. *(2026-12-08: the branch name `mojave/slang` is still not public, but every sha this file scores is reachable from the public branch `mojave/vir-s1b`, and a non-author read re-derived the figures from a fresh public clone. The next sentence still holds: no SLang counts file is in this repository, and reproduce.sh names none.)* Until then these counts stay outside reproduce.sh, as the MetaPRL L1 files did.
 SL1's instrument compares bytes. A declaration that captures a name changes what an unchanged file means without changing its
 bytes, so a 0 / 0 / 0 reading does not show that pre-existing proofs still replay (Addendum 1).
 
@@ -108,6 +108,6 @@ on both sides, 10/10 equal; a one-character mutant of one file is caught. So no 
 had to edit pinned modules, and the falsifier counts edits, not meaning.
 
 **What it costs and what it does not touch.** One declaration in the SLang work broke the L2 chain silently. Repairing it took
-43 qualified items in 10 pre-existing files. SL2–SL8 read the three SLang stages, which are unchanged, so D1, D2 and D3 stand as
+43 qualified items in 10 pre-existing files. *(2026-12-08: 43 adds three units: 33 rules and 6 definitions in six `.ml` files, and 4 stored-proof `.prla` files (the SL1 rows of Addendum 1). A non-author read counts 203 qualified occurrences on the repair's added side.)* SL2–SL8 read the three SLang stages, which are unchanged, so D1, D2 and D3 stand as
 scored. The cause is one name declared in two theories that a third module extends together.
 

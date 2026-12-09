@@ -71,7 +71,7 @@ left exactly those two incomplete. **This supersedes E4 report 2's "let, lam and
 - **No scored rule changed:** `git diff --stat 53e26e5e1 1fcceef92` is 8 files, +5,907, 0 deletions (two new modules and their
   declarations), so SU1–SU8 stand as scored above. A re-run of `surfm` at 1fcceef92 gives the same value on every SU row. The one
   difference is the E1 residue beside SU2, 8 → 12 (`unfold_ratom`, `unfold_rsubArgs`, `unfold_rsubP`, `unfold_rsubRest`: definitions inside
-  the new lemma, not in any statement).
+  the new lemma, not in any statement). *(2026-12-08: two lines differ, not one: `SU.newFiles` 25 → 31 as well, the six new module files (the forge's compare 53e26e5e1...1fcceef92 lists 6 added files), as Addendum 2 below counts that row; no SU verdict moves)*
 - **E4 report 2, re-run with the introduction rules** (`a_lam=r_lam_intro,a_fix=r_fix_intro,e_let=r_let_intro`, the rest as above): 15 of 15
   forms, **0** SU2 tokens in any named statement, binder form HOAS for 4 of 4, `tvar` 0. Hand read of `r_let_intro`: its premises are
   `styp{'e1; 't1}` and `all x: L1Atom. (atyp{'x; 't1} => styp{'e2 'x; 't2}`, with the let's membership `e_let{…} in L1Exp` as a [wf]

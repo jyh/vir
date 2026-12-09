@@ -96,7 +96,7 @@ Q5's six are the arm's F6 rules on `triple4K` (declarations F15, the re-proof): 
 `triple4K_release`, `triple4K_frame`, `triple4K_let`.
 
 ⚠️ **LIMIT, beside every MetaPRL figure:** 2d63bef28 and d257d2f29 are in the MetaPRL arm's LOCAL tree and on no public remote at this
-commit. The rows are reproducible from the artifacts only once that arm publishes them (as at RESULTS-9).
+commit. The rows are reproducible from the artifacts only once that arm publishes them (as at RESULTS-9). ⚠️ *2026-12-08 (a non-author read, O88): both are public now: each resolves at github.com/jyh/metaprl.* *2026-12-08 (a non-author read, O88, and re-run by vir): `l4/out/counts-l4m.tsv` re-derives byte-equal (148 lines) from those public commits with the command in `l4/out/counts-l4m.cmd`, `DIR` a clone of github.com/jyh/metaprl.*
 ⚠️ **LIMIT, beside every C5:** a use of `reduce` admits every `virl4_*` reduce rule into the closure, fired or not, so each C5 is an
 UPPER BOUND; other resources are not modelled.
 
@@ -137,7 +137,7 @@ erasure `l4succ_erase`, `fault4_erase`, `effstep4_erase`, `lockop_index_erase` (
   arm's tools, not re-driven here.
 - **Order departures, method rules only, no statement moved:** `lupd` taken in probe before its declaration; route (A)'s amendment and
   its probe closures in the same minute; the N4-S walk helpers declared after the probe and before any count (declared-before-COUNTED).
-  The atoms change and route (A) rest on bus posts for declared-before-built, the intermediate declaration hash not being committed.
+  The atoms change and route (A) rest on bus posts for declared-before-built, the intermediate declaration hash not being committed. *(2026-12-08, O88, corrected: the second case is N1-S's 19:53 additions, not route (A). N1-S's declarations are in its build commit 9950b82c9 and the intermediate hash `6833a00a9176112d` was never committed (frame :113), so its order rests on the bus post. Route (A) was declared in the commits 6072c4fed and 169b3b0b9 before its build f607f772d (frame :118), so its order rests on commits.)*
 - **Generations:** frame and let have three proof generations and par two that were proved; the scored rules are the `triple4K` re-proof
   (frame 82,817 · let 87,780 · par 185,852), the first generation beside (75,378 · 81,495 · 137,287). The frame
   (`l4/RESULTS-10-METAPRL-FRAME.md`) carries every per-commit reading this column summarises.

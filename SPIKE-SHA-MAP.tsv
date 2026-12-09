@@ -1,0 +1,21 @@
+# SPIKE-SHA-MAP.tsv: the O95 compiler spike's private commits and their public rewrites on jyh/x86lean, branch spike/o95-router.
+# The spike was built in a private tree with no remote (RESULTS-3:108) and published on 2026-11-01 as 13 rewritten commits. RESULTS-1
+# and RESULTS-3 cite the private shas (column 1); each resolves at github.com/jyh/x86lean as column 2. Paired by AUTHOR TIME (exactly
+# one public commit per private one, 13 of 13) and proved by the diff between the two commits (2026-12-08, after a non-author read
+# found the five cited pairs): the rewrites are publication edits (bus offsets, a local pin and path) in SPIKE-PLAN.md, the lake
+# files and one comment line of Router/MultiCall.lean (inside its header comment); no Lean statement or proof differs.
+# Columns: private_sha public_sha author_date_utc files_that_differ lean_lines_that_differ
+# (lean_lines_that_differ counts diff lines, each - and each + line, so the one changed comment line reads 2.)
+f49903136a053a5097dd3c05e49ce173e41167ef	bd50b950840df7e6e95641202479039dcf32392c	2026-11-01T07:08:00Z	SPIKE-PLAN.md	0
+6fd61bc2d121ff8f71fcc44e18f05f413f0e220b	93d917bace2a28f5f4b76dcd86036a3d6a9cee03	2026-11-01T07:08:20Z	SPIKE-PLAN.md	0
+9ce96ad020f2018b1f073fb113c360ef1b4caa9a	45e659a83ea5d29cb0e9a1e75db04a1856f1659a	2026-11-01T07:20:18Z	SPIKE-PLAN.md	0
+22fcceae6e8f9c771fe86e9b790f7be425197bf0	c81db4ef0885174ff48c8b9d28f219f34f8f627f	2026-11-01T07:20:23Z	SPIKE-PLAN.md	0
+b7c747d713bdc80096adaa2ba18c6f5b4e1e8dc8	addb0982f580024de74f483ebc2c28e6bea8ffb3	2026-11-01T07:33:53Z	SPIKE-PLAN.md	0
+b2a7bc9482040c79b06e598835cb9a090b7bc4eb	d60f7309aca70845959352a47ca273465ac29ef0	2026-11-01T07:45:13Z	SPIKE-PLAN.md	0
+4f4375b4410798527066d7d121f3ba620904f496	56a3d1dd48dd07389ec456f40fe958356155f4b0	2026-11-01T14:12:05Z	SPIKE-PLAN.md	0
+12941cc939dcda7a99b7ce5662fe48b138f397a0	0f15a4b472bd0b2ac71ad1f1a8ad8ecb0e38e2b1	2026-11-01T14:14:41Z	SPIKE-PLAN.md	0
+2c0b05943f520ca99bf77bfd8cb1c9f6d3686a59	31af3e37deb1133d722c84968ee27c63e3cc857d	2026-11-01T14:24:05Z	SPIKE-PLAN.md,lake-manifest.json,lakefile.toml	0
+d7e992c802fcb430fafb50e41b5b7d36d9cd860c	87a17abad077cc33eefab5895c786f4f70586a0b	2026-11-01T14:50:10Z	SPIKE-PLAN.md,lake-manifest.json,lakefile.toml	0
+815eaa246bd4e4fef3821cd3cdc0391c807bcce9	1a6d684bdc6072218fa5f6347bee943521ec23b7	2026-11-01T15:41:04Z	Router/MultiCall.lean,SPIKE-PLAN.md,lake-manifest.json,lakefile.toml	2
+36d6042a0e8c668bed7bfd03affe42f7d639067d	88908a58fca5dad2f57f27c7742e49fbb066c3b0	2026-11-01T15:42:02Z	Router/MultiCall.lean,SPIKE-PLAN.md,lake-manifest.json,lakefile.toml	2
+724199731b33deab888ca747e08aa59585a1c27d	adbf22f995d226e700b5d45735cab2b04d509112	2026-11-01T15:44:05Z	Router/MultiCall.lean,SPIKE-PLAN.md,lake-manifest.json,lakefile.toml	2
