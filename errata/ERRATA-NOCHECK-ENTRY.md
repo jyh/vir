@@ -14,7 +14,7 @@ does for a capability. The verified result words are the only source.
 **Effect on the predictions (amend-27), declared before scoring:** NE1 reads "the decider's read-only predicate, its soundness" for the
 sum-returning d. NE5's one router lemma is `dF`'s soundness for the sum form. No row's threshold changes.
 
-**Note, 2026-12-08 (STATUS row 953; a non-author read, paper O88 row 516; the text above is unchanged).** The heading's "only the
+**Note to E1, 2026-12-08 (STATUS row 953; a non-author read, paper O88 row 516; E1's text above is unchanged).** The heading's "only the
 agnostic `s3/S3/Contain.lean` exists" has no record that shows it. `s3/S3/Contain.lean` is first committed in 8557846
 (2026-11-25 20:45:09 PST, with `ReadOnly.lean`), 7 min 24 s after this row's commit 39a15af (2026-11-25 20:37:45 PST); at this
 row's commit it was not in the tree. The file may have existed uncommitted; the record cannot say. "found BEFORE the entry file"
