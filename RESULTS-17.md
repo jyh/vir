@@ -26,7 +26,7 @@ Addendum 1 takes its four findings, and the cells marked "Add. 1" carry them. Ad
 | MK1 | S1, S2, S3 each ONE ∀-program refinement theorem (C1 (a)); C1 (b) at 0 stages | S1 is proved in form (a), for every first-order program, with no per-program check. The arm's C1 (b) paragraph CONSIDERS (b) and keeps (a), adding a stage checkpoint for S2. No stage has taken (b). S2 and S3 are not reached. Add. 4: S2 restated is read in form (a). HIGH 2 (roots not tied to compile1's output) goes to a checked compile by his 11-30 ruling. Whether the check is C1 (b) is read from the arm's own declaration, which is asked for and not yet read, so C1 (b) is at 0 stages by measure. If the arm records C1 (b), MK1 reads FALSIFIED at S2 when the check lands. MK7 extended through S2's re-close, HOLDS. Add. 5: the arm recorded "C1 (a) at S2, with a checked premise discharge", so MK1 at S2 HOLDS in form, and C1 (b) is at 0 stages. Beside it, DECLARATIONS-MK Add. 8's gap, restated: the tie to compile1's output is per program, by the check; no root states it. | **UNREACHED** (S2, S3); Add. 4: S3 |
 | MK2 | X + X′ + S1 + S2 + S3 + driver < 4 seat-days | `count.py --arm mk2` on vir's ledger: X 27 min, X′ 29 min, S1 3,706 min (11-25 20:51 → 11-28 10:37, the latest posted close time); 3 of 6 stages; **7,837 milli-seat-days** (8 h unit), bound **OVER**, which the instrument reads as "OVER on a partial ledger means the six-stage total, if reached, cannot hold" (Add. 1). Beside: 24 h reading 2,612; union = sum. | **UNREACHED** (3/6), bound OVER: cannot hold (Add. 1). Add. 3: S1's end moves to 13:22:40 (`tn1_b`), S2 is posted (provisional), 4/6, 12,908 milli, still UNREACHED and OVER. Add. 4: S2's end moves to its re-close (11-29 18:49:16), S2 3,455 min, 15,379 milli on 4/6, UNREACHED and OVER; the S2 end is PROVISIONAL on the checked compile |
 | MK3 | the checkpoint does not fire (X + S1 within 2× price) | X+S1 on POSTED SPANS = ~~7.7 (MK2's ledger, 7,837 milli)~~ **7.8** (X 27 + S1 3,706 = 3,733 min = 7,777 milli; X + X′ + S1 = 7,837; Add. 1) against the 2× line of 6 (price 1.5–3). In the 24 h unit it reads 2.59, under 6: the 8 h unit was fixed after the arm's 24 h figures, against this seat's own prediction (Add. 1). The checkpoint fired, and the arm posted C1 (b) as considered, before S2's proofs. Add. 3: S1's end moves to its last close item, and X + S1 reads 8.1 (8,120 milli). | **FALSIFIED** |
-| MK4 | MetaPRL proof ≥ 3× the Lean proof at each of S1, S2, S3 (in-layer closure, C5 tokens) | S1: MetaPRL `vircm`, 7 roots, **2,150,722** (465 rules) against Lean `vircl`, **6,971** (47 blocks): **≈ 308×**. Beside: 6 roots 2,141,422 (seen first, Add. 6). The S1 replay receipt is HELD on anf, lem and sim and **RED on name** (241/242: `tn1_b` open), so the S1 figure is **UNRECEIPTED** (Add. 5). S2, S3 not reached. Add. 4: S2 restated, MetaPRL 1,380,966 (387 rules, `57c5f6c6b`) against Lean 12,839 (73 blocks, sealed 11-28): **≈ 107.6×**, UNRECEIPTED (RED on `virc1_name`, as S1). Add. 5: S2's roots go to 19 with the check (DECLARATIONS-MK Add. 10). LIMITS beside S2: the count prices the general check, not the per-program discharge; and the tie to compile1's output is per program, by the check, which MK4 does not count (Add. 8's gap). | **UNREACHED** (S2, S3); S1 reading UNRECEIPTED. Add. 4: UNREACHED (S3); S1 and S2 readings UNRECEIPTED; the S2 reading PROVISIONAL on the checked compile |
+| MK4 | MetaPRL proof ≥ 3× the Lean proof at each of S1, S2, S3 (in-layer closure, C5 tokens) | S1: MetaPRL `vircm`, 7 roots, **2,150,722** (465 rules) against Lean `vircl`, **6,971** (47 blocks): **≈ 308×**. Beside: 6 roots 2,141,422 (seen first, Add. 6). The S1 replay receipt is HELD on anf, lem and sim and **RED on name** (241/242: `tn1_b` open), so the S1 figure is **UNRECEIPTED** (Add. 5). S2, S3 not reached. Add. 4: S2 restated, MetaPRL 1,380,966 (387 rules, `57c5f6c6b` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)*) against Lean 12,839 (73 blocks, sealed 11-28): **≈ 107.6×**, UNRECEIPTED (RED on `virc1_name`, as S1). Add. 5: S2's roots go to 19 with the check (DECLARATIONS-MK Add. 10). LIMITS beside S2: the count prices the general check, not the per-program discharge; and the tie to compile1's output is per program, by the check, which MK4 does not count (Add. 8's gap). | **UNREACHED** (S2, S3); S1 reading UNRECEIPTED. Add. 4: UNREACHED (S3); S1 and S2 readings UNRECEIPTED; the S2 reading PROVISIONAL on the checked compile |
 | MK5 | ≥ 20 % of S1–S3 rules are wf/typing obligations, by statement | read once at S3's close (Add. 2) | **UNREACHED** |
 | MK6 | the S3 emitter emits no push, pop or cmov | no `virc3_` module exists | **UNREACHED** (INFORMED: the stage-X model declares none of them) |
 | MK7 | the arm opens no file of the vir Lean compiler before scoring | scored at the arm's declaration with this file's read: the arm's transcript scan, 213 files, to 11-28 11:31 PST (Add. 2) | ~~**UNREACHED**~~ ~~**OWED**~~ **HOLDS** (Add. 2): no file of compiler/, s3/ or k7/ opened. Beside: one indirect exposure, the Lean arm's S1 build count (K1), via a vir working file, read after S1's close. Add. 3: one name-only listing (ten names, nine under `compiler/`, no file opened), declared by the arm, after S2 was of record. Add. 4: the declaration is extended to 11-30 05:14 PST (two methods); no file opened through S2's re-close; HOLDS |
@@ -162,14 +162,14 @@ driver are not reached. The 11-29 sitting restated S2. The arm posted it COMPLET
   - **Lean half:** `count.py --arm vircl`, re-run at this branch, outputs sha256/16 `4ae5d8b8ed29e6d1` *(2026-12-08: at master it prints another hash; "How each figure was read" names the tree that re-derives this one)*. That is the hash sealed at
     8113ecd on 11-28, before any MetaPRL count, so the Lean S2 figure was fixed before either MetaPRL S2 reading. S2 = **12,839** C5
     tokens over 73 blocks. Beside: roots alone 414; S2.lean 1,428.
-  - **MetaPRL half:** `vircm` at `57c5f6c6b`, with Addendum 9's fourteen roots over pool virc1_ + virc2_. It was sealed in the seat
+  - **MetaPRL half:** `vircm` at `57c5f6c6b` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)*, with Addendum 9's fourteen roots over pool virc1_ + virc2_. It was sealed in the seat
     record before this file read it. S2 = **1,380,966** tokens over 387 rules (roots alone 187,599), with the instrument's LIMIT: a
     reduce use admits every pool reduce rule, fired or not.
   - Before the count, a verdicts-only script compared the fourteen roots against `254da16fb` *(2026-12-08: at no public forge)*, the last sha a non-author read: EQUAL
     14/14.
   - Beside, "S2 as first stated" at `069e523a2` *(2026-12-08: at no public forge)* (Addendum 8's five roots): 990,720 tokens over 332 rules, ≈ 77.2×. It is a fact
     about the first statement, not about S2.
-  - **Receipt:** HELD on virc2_w and virc2_sub, item by item, on the arm's cold-clone transcripts for `57c5f6c6b`. RED on
+  - **Receipt:** HELD on virc2_w and virc2_sub, item by item, on the arm's cold-clone transcripts for `57c5f6c6b` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)*. RED on
     `virc1_name`, 241/242, on S1's M3 log, exactly as at S1. So the S2 reading is UNRECEIPTED for the same reason as S1's.
   - The cross-syntax caveat in "How each figure was read" applies unchanged, and both halves' S2 closures reach S1 material.
 - **MK1 at S2: S2's theorem is in form (a). HIGH 2 goes to a checked compile by his 11-30 ruling. Whether that check is C1 (b)
@@ -272,7 +272,7 @@ at metaprl `bd4d2a649` (branch `mojave/vir-s3-r3wf`, LOCAL), with its three name
 sha and nineteen roots (Addendum 9's fourteen and Addendum 10's five) BEFORE the count.
 - **Before the count, the statement identity (verdicts only; vir read no MetaPRL text; each run has a planted control that moves
   its root off EQUAL):**
-  - virc2_w, `57c5f6c6b` → `bd4d2a649`: the fourteen roots are EQUAL 14/14, and 64 of 64 defines are EQUAL. virc2_chk is the only S2
+  - virc2_w, `57c5f6c6b` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)* → `bd4d2a649` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)*: the fourteen roots are EQUAL 14/14, and 64 of 64 defines are EQUAL. virc2_chk is the only S2
     pool module whose blob moved.
   - virc2_chk, `b0dd3a4f5` (the sha evidence read) → `bd4d2a649`: the five check roots are EQUAL 5/5. The define `s2chk` DIFFERS,
     first at `0513dfdaa` *(2026-12-08: at no public forge)*, the arm's restatement before any proof.
@@ -285,16 +285,16 @@ sha and nineteen roots (Addendum 9's fourteen and Addendum 10's five) BEFORE the
 - **MK4 at S2: ≈ 108.3×, UNRECEIPTED.**
   - **Lean half:** `count.py --arm vircl`, re-run on this branch, outputs sha256/16 `4ae5d8b8ed29e6d1` *(2026-12-08: at master it prints another hash; "How each figure was read" names the tree that re-derives this one)*, the hash sealed on 11-28
     before any MetaPRL count. S2 = **12,839** C5 tokens over 73 blocks.
-  - **MetaPRL half:** `vircm` at `bd4d2a649`, with Addendum 11's nineteen roots over pool virc1_ + virc2_. It was sealed in the seat
+  - **MetaPRL half:** `vircm` at `bd4d2a649` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)*, with Addendum 11's nineteen roots over pool virc1_ + virc2_. It was sealed in the seat
     record before this file read it. S2 = **1,391,035** tokens over 394 rules (roots alone 189,382), with the instrument's LIMIT: a
     reduce use admits every pool reduce rule, fired or not.
   - **Addendum 11's print.** REACHED by the closure: the five check roots, `wmfit_st0` and `witer_wok`. NOT REACHED: `wfsfit_wf`,
     `shalf2_div`, and the eight per-program rules and plants (`chk_c1_ret`, `chk_c1_let`, `chk_c1_tn1`, `chk_tn1_iter`,
     `chk_red_cnum`, `chk_red_fsok`, `chk_red_lit`, `chk_lit_max`).
-  - Beside, "S2 before the check" at `57c5f6c6b`: 1,380,966 over 387 rules (≈ 107.6×, Addendum 4). The check adds 7 rules and
+  - Beside, "S2 before the check" at `57c5f6c6b` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)*: 1,380,966 over 387 rules (≈ 107.6×, Addendum 4). The check adds 7 rules and
     10,069 tokens.
-  - **Receipt:** HELD on virc2_w and virc2_sub (the arm's cold-clone transcripts for `57c5f6c6b`, their blobs unchanged), and on
-    virc2_chk (the arm's cold-clone raw at `bd4d2a649`, `status_all` 17/17; @117,664,025). RED on `virc1_name`, 241/242, on S1's M3
+  - **Receipt:** HELD on virc2_w and virc2_sub (the arm's cold-clone transcripts for `57c5f6c6b` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)*, their blobs unchanged), and on
+    virc2_chk (the arm's cold-clone raw at `bd4d2a649` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)*, `status_all` 17/17; @117,664,025). RED on `virc1_name`, 241/242, on S1's M3
     log, exactly as at S1. So the S2 reading is UNRECEIPTED for the same reason as S1's.
   - **Two limits ride beside this row (Addendum 10):**
     - The tie to compile1's output is PER PROGRAM, by the check. No root states it, and MK4 does not count it.

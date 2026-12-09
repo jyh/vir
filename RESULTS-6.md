@@ -88,7 +88,7 @@ does not wait on it. **The arm's literal "L1 closed" post (amend-15's W3 trigger
   "L1 closed" posts (amend-15).
 
 ## Addendum 2 — W3 (ii) and (iii) on the MetaPRL arm (2026-11-03, the 17th vir head)
-Scored at mojave's posted commits in a `--no-local` clone of its vir-l1 tree: (ii) 3e533a029 on the (i) repair b1c075d68, (iii)
+Scored at mojave's posted commits in a `--no-local` clone of its vir-l1 tree: (ii) 3e533a029 *(2026-12-09: a MetaPRL-arm commit on no public ref)* on the (i) repair b1c075d68, (iii)
 05e83b7dc on 3e533a029, each against its parent as the Lean cells are. ⚠️ *2026-12-08 (a non-author read, O88): b1c075d68, 3e533a029 and 05e83b7dc resolve at no public forge: these scores cannot be re-derived from a public clone.* Both FALSIFY amend-13/17's "MetaPRL 0": a new type former
 costs the MetaPRL arm the same four categories it costs the Lean arm, because its L1 dispatches on operators INSIDE its central
 definitions (aeval, tc, ty_eq, is_val, and for sums l1step and l1phi), which mojave said before building it would happen. The
