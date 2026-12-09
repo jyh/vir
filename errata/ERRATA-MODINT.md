@@ -39,3 +39,15 @@ operators extend O in any case.
   program names every intermediate result, in A-normal form. That is LLVM IR's own shape (one instruction, one result), and it is
   what the brownfield translator emits. A specification writer pays it.
 - Everything else in §2 is unchanged: the operators, their semantics, and `toInt_u` only for w ≤ 32.
+
+## E3 (2026-12-08, STATUS row 952): a reader's note on E2's k7 count, after a non-author read (paper, O88 row 513)
+Unlike E1 and E2, this row is written after the act. E2's "336 + 318 in `k7`" counted the whole k7 project, build logs
+included: 329 of the 336 `L1.Prim` lines and all 318 `.prim` lines are in `k7/logs/`. In k7's `.lean` files the counts are
+7 + 0, and 4 + 0 in `K7/` (RouterEntry 3, RouterAll 1; the other 3 are in probes/). vir re-counted at 9582354 with the same
+`git grep -c -F`. The l2 and compiler counts are of source files and stand, and so does E2's decision, which rests on them.
+E1 pins k7 at 859bce8, so no k7 site would be re-typed.
+
+## N1 (2026-12-08, the same read): the rule E1 cites is amend-29's instrument paragraph
+E1's "as MI1's *attributed by the file its commit touches* rule already says": the rule is in PREDICTIONS-amend-29's "How
+builds are counted (the instrument, fixed here)" paragraph (lines 16-22), which MI1's counts use. MI1's own row (line 28) does
+not state it. This is wording only, and nothing moves.

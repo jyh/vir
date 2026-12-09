@@ -275,3 +275,12 @@ edited. An overlay reaches a reader only through a route, and until 2026-12-07 n
 read (paper, O88) found that gap at SUMMARY-compiler.md and REVIEW-O95-2026-11.md. Now README.md names every errata file.
 SUMMARY-compiler.md's corrected rows carry the erratum id, with a line under each table and its Addendum 1. REVIEW-O95-2026-11.md's
 JOIN lines carry a dated pointer to its 2026-12-07 section, one at :86 and one ending the item at :96–99. Each route is an insertion, and no sentence it points at is changed.
+
+## Rows about the object's own text (written 2026-12-08, STATUS row 952)
+These two rows concern OBJECT-COMPILER's preamble, not a statement. Neither moves a statement, a count or an order. Both were
+found by a non-author read (paper, O88, row 512) and checked by vir.
+
+| id | where | the defect | found by | decision |
+|---|---|---|---|---|
+| E-C5 | OBJECT-COMPILER.md line 36, the kept draft preamble's stamp "Drafted 2026-11-06 ~12:4x PST by the 29th vir head" | The stamp is later than the commit that first carries the draft in the fleet's private record (commit e55e5afbb2, 2026-11-06 12:26:49 PST), and later than vir's post announcing the draft (@98,039,305, 2026-11-06 12:27:06 PST). The 29th head banked at 2026-11-06 12:27:18 PST (@98,041,337). A file cannot be written after the commit that adds it, so **the order of record is the commit's** (the class of ERRATA-PREDICTIONS P-E1). | paper (O88, row 512), 2026-12-08; the commit's time checked by vir in the fleet's record | No fork, prediction or pin order moves: the pin's order holds by commits (a5edcc7). The object is not edited. |
+| E-C6 | OBJECT-COMPILER.md line 10, "except three redactions: two bus offsets (`@[bus]`) and one pointer to the fleet's private record" | The pinned text differs from the draft in exactly two lines: line 36, where one bus offset became `@[bus]`, and line 38, where the draft's name for the fleet's record became the private-record pointer. That is TWO redactions (one bus offset and one pointer), not three. The file holds `@[bus]` twice, and one of the two is line 10's own declaration. The pin commit's message, "three redactions declared" for both drafts, counts the two files' total (DEFLATE 1, COMPILER 2). | paper (O88, row 512), 2026-12-08; `diff` of the draft against the object, by vir | Read line 10 as "except two redactions: one bus offset (`@[bus]`, line 36) and one pointer to the fleet's private record (line 38)". Nothing hidden moves. |
