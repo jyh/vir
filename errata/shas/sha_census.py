@@ -132,7 +132,7 @@ def census(repo, rev, public, private, forge_repos):
                 ctx = unit[max(0, m.start() - 60):m.end() + 60].replace('\t', ' ')
                 rows.append([cls, f, line_at(marks, m.start()), tok, '', ctx])
     where = {}
-    ask = sorted({r[3] for r in rows if r[0] == 'OPEN' or r[3].isdigit()})
+    ask = sorted({r[3] for r in rows if r[0] in ('OPEN', 'MARKED') or r[3].isdigit()})
     for d in private:
         for t in commits_in(d, [t for t in ask if t not in where]):
             where[t] = os.path.basename(os.path.normpath(d))
@@ -140,6 +140,8 @@ def census(repo, rev, public, private, forge_repos):
     for r in rows:
         if r[3].isdigit() and r[3] not in where:
             continue
+        if r[0] == 'MARKED' and private and r[3] not in where:
+            r[0] = 'NOWHERE'  # a mark near a token that is no commit on this box (a file hash beside a marked sha) marks nothing
         if r[0] == 'OPEN':
             r[0] = 'PRIVATE' if r[3] in where else 'NOWHERE'
             r[4] = where.get(r[3], '')
@@ -212,10 +214,15 @@ def selftest():
 
         def mixed(s):
             return re.search(r'[a-f]', s[:9]) and re.search(r'[0-9]', s[:9])
-        P = mk(pubr, 'public ', lambda s: len(s) >= 2)
-        git(pubr, 'update-ref', 'refs/remotes/origin/main', P[-1])
-        Q = mk(privr, 'private ', lambda s: sum(1 for x in s if mixed(x)) >= 6 and any(x[:7].isdigit() for x in s))
-        q = [s for s in Q if mixed(s)]
+        P = mk(pubr, 'public ', lambda s: any(mixed(x) for x in s))
+        P = [x for x in P if mixed(x)] + [x for x in P if not mixed(x)]  # P[0] is mixed: its 9-prefix is a hex token
+        git(pubr, 'update-ref', 'refs/remotes/origin/main', git(pubr, 'rev-parse', 'HEAD').decode().strip())
+
+        def has_digit_commit(s):  # an all-digit 7-prefix commit that is not one of the six mixed ones the arms use
+            m = [x for x in s if mixed(x)][:7]
+            return len(m) >= 7 and any(x[:7].isdigit() and x not in m for x in s)
+        Q = mk(privr, 'private ', has_digit_commit)
+        q = [s for s in Q if mixed(s)][:7]
         assert not set(P) & set(Q), 'fixture: a commit is in both repositories'
         mk(doc, 'doc ', lambda s: True)
         arms = {
@@ -231,8 +238,10 @@ def selftest():
             'A10-table.md': (f'| {q[5][:9]} | a |\n| b | not public |\n', [('PRIVATE', q[5][:9])]),
             'A12-local.md': (f'after the theory (local {q[1][:9]}) and\n', [('MARKED', q[1][:9])]),
             'A13-on-no-ref.md': (f'the post cited {q[2][:9]}, which is on no ref here\n', [('MARKED', q[2][:9])]),
+            'A14-hash-near-mark.md': (f'hash 7b3991cce6a9e706, tools {q[3][:9]} *(no public copy)*\n',
+                                      [('NOWHERE', '7b3991cce6a9e706'), ('MARKED', q[3][:9])]),
         }
-        dig = next((s for s in Q if s[:7].isdigit()), None)
+        dig = next((s for s in Q if s[:7].isdigit() and s not in q), None)
         if dig:
             arms['A11-digits.md'] = (f'tools {dig[:7]} here\n', [('PRIVATE', dig[:7])])
         with open(os.path.join(doc, 'X-SHA-MAP.tsv'), 'w') as fh:

@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.join(HERE, 'sha_census.py')
 MUTANTS = [
     ('M1-no-mark', "MARK = re.compile(r'(?i:no public", "MARK = re.compile(r'(?!)(?i:no public",
-     {'A3-marked.md', 'A4-wrapped.md', 'A12-local.md', 'A13-on-no-ref.md'}),
+     {'A3-marked.md', 'A4-wrapped.md', 'A12-local.md', 'A13-on-no-ref.md', 'A14-hash-near-mark.md'}),
     ('M2-no-join', "        if line.lstrip().startswith('|') or not line.strip():",
      "        if True:", {'A4-wrapped.md'}),
     ('M3-no-digits', "for m in list(TOK.finditer(unit)) + list(DIGITS.finditer(unit)):",
@@ -19,6 +19,8 @@ MUTANTS = [
      "        if not line.strip():", {'A10-table.md'}),
     ('M8-no-local-prefix', r"|\blocal `?[0-9a-f]{7,40})", ")", {'A12-local.md'}),
     ('M9-no-on-no-ref', "resolves? nowhere|on no ref|", "resolves? nowhere|", {'A13-on-no-ref.md'}),
+    ('M10-mark-not-demoted', "        if r[0] == 'MARKED' and private and r[3] not in where:",
+     "        if False:", {'A14-hash-near-mark.md'}),
 ]
 
 
