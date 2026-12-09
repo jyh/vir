@@ -57,7 +57,8 @@ head: selftest 15 arms, 30 runs clean; `mutants_955.py` 10 of 10 killed, each fa
 LIMITS: as printed by the tool. MARKED is a phrase near the token, not a check that the phrase is true or meant for that
 token: a mark marks every token in its window, even with another commit-shaped token between them, so such a cite is read by
 eye (Addendum 1). A KNOWN key is (file, token), so a later unmarked cite of the same token in the same file reads KNOWN
-(measured in Addendum 1).
+(measured in Addendum 1). *(2026-12-09, row 956: the census now reads a cite with another commit-shaped token before its
+nearest mark as CHECK, and each KNOWN row names its cite count; RESULTS-SHAS-956.md says what each still leaves out.)*
 
 ## Addendum 1 (2026-12-09): a non-author read of #152 taken
 A read of this PR at 0eb51a49 (@135,437,046) found 0 HIGH, 0 MED, 1 LOW and 3 NOTES.
