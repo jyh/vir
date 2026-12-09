@@ -17,7 +17,9 @@ CLASSES (first match wins):
   MAPPED    a prefix match with a column-1 sha of a tracked *SHA-MAP.tsv at the rev (the private side of a mapped pair)
   MARKED    a phrase within 80 characters before or 200 after the token, in its unit, tells the reader the commit is not
             public ("no public", "not public", "PRIVATE sha", "resolve(s) at a public forge", "public twin/rewrite/sha of",
-            "resolve(s) nowhere", "on no ref", "local <sha>", or LOCAL in capitals)
+            "resolve(s) nowhere", "on no ref", "local <sha>", or LOCAL in capitals). A mark marks every token in its window,
+            even with another commit-shaped token between them (a list that shares one mark, or a mark meant for the other
+            cite), so such a cite is read by eye
   HASH      the 16 characters before the token name a non-commit hash ("blob", "sha256", "hash-object", "tree ", "shasum")
   PRIVATE   a commit in a --private object store (existence only: `git cat-file --batch-check`), not public, not mapped,
             not marked: a reader cannot open it and nothing tells them so
@@ -36,7 +38,9 @@ MARKWIN = (80, 200)
 HASHCTX = re.compile(r'blob|sha256|hash-object|tree |sha1sum|shasum', re.I)
 CLASSES = ('PUBLIC', 'MAPPED', 'MARKED', 'HASH', 'PRIVATE', 'FORGE', 'NOWHERE')
 LIMITS = ('LIMITS: .md files only; an all-letter sha is not read; PUBLIC is by the origin refs of the --public clones as '
-          'fetched; MARKED is a phrase near the token, not a check that the phrase is true; PRIVATE and NOWHERE rest on the '
+          'fetched; MARKED is a phrase near the token, not a check that the phrase is true or meant for that token (a '
+          'mark marks every token in its window, even with another commit-shaped token between them: such a cite is read '
+          'by eye); PRIVATE and NOWHERE rest on the '
           '--private stores given (the split is the author\'s, and a reader without them sees one class); every PRIVATE row '
           'is read by hand')
 

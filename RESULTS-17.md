@@ -274,7 +274,7 @@ sha and nineteen roots (Addendum 9's fourteen and Addendum 10's five) BEFORE the
   its root off EQUAL):**
   - virc2_w, `57c5f6c6b` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)* → `bd4d2a649` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)*: the fourteen roots are EQUAL 14/14, and 64 of 64 defines are EQUAL. virc2_chk is the only S2
     pool module whose blob moved.
-  - virc2_chk, `b0dd3a4f5` (the sha evidence read) → `bd4d2a649`: the five check roots are EQUAL 5/5. The define `s2chk` DIFFERS,
+  - virc2_chk, `b0dd3a4f5` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)* (the sha evidence read) → `bd4d2a649` *(2026-12-09: a MetaPRL-arm commit on no public ref; errata D-E5)*: the five check roots are EQUAL 5/5. The define `s2chk` DIFFERS,
     first at `0513dfdaa` *(2026-12-08: at no public forge)*, the arm's restatement before any proof.
   - That DIFFER was posted as a finding (@117,639,271). A non-author read it (evidence, @117,642,723): it is the same check, with its
     four conjuncts permuted, and `= btrue` admits exactly the same (fs, m).
