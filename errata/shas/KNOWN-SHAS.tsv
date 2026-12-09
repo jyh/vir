@@ -1,0 +1,19 @@
+file	token	label
+compiler/DECLARATIONS-MK.md	0513dfdaa	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
+compiler/DECLARATIONS-MK.md	069e523a2	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
+compiler/DECLARATIONS-MK.md	254da16fb	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
+compiler/DECLARATIONS-MK.md	317f8e629	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
+compiler/DECLARATIONS-MK.md	560770f9e	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
+compiler/DECLARATIONS-MK.md	57c5f6c6b	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
+compiler/DECLARATIONS-MK.md	6a49df6ff	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
+compiler/DECLARATIONS-MK.md	9101e8e70	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
+compiler/DECLARATIONS-MK.md	b0dd3a4f5	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
+compiler/DECLARATIONS-MK.md	b83d456	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
+compiler/DECLARATIONS-MK.md	bd4d2a649	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
+errata/ERRATA-COMPILER.md	396af91	this file's note to the K7 rows is the mark: it says the commit has no public copy
+errata/ERRATA-PREDICTIONS.md	bae7fbe	P-E3 in this file is the mark: it says neither sha resolves at a public repository
+errata/ERRATA-PREDICTIONS.md	c7df66d	P-E3 in this file is the mark: it says neither sha resolves at a public repository
+l2/DECLARATIONS-METAPRL-73bd3ac0d.md	6d015121d	errata L2-E5 (ERRATA-L2.md); the MetaPRL arm's own declarations, not edited
+l4/RESULTS-10-METAPRL-FRAME.md	f0bdad6	line 46 cites it twice; the 2026-12-09 mark follows the first cite, which starts 262 characters before the second (the second is inside a 2026-12-08 note)
+predictions/PREDICTIONS-amend-10.md	bae7fbe	errata P-E3 (ERRATA-PREDICTIONS.md); a pinned predictions file, not edited
+predictions/PREDICTIONS-amend-6.md	c7df66d	errata P-E3 (ERRATA-PREDICTIONS.md); a pinned predictions file, not edited

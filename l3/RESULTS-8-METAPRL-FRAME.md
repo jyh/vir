@@ -37,7 +37,7 @@ ADDENDUM (the 44th head, 2026-11-08; STATUS 197). Written AFTER R1–R5, R7 and 
 row is scored; vir has seen the DRY totals, so this fixes no figure's direction.
 - Z9 compares the L3 proof C5 with the arm's "own virp program-1 router C5". amend-18's knowledge paragraph says that router "is
   complete on both arms". **On the MetaPRL arm it is not, and it was not at the pin.** The arm's virp line stops at branch
-  `mojave/virp-s1`, tip 2894647f2 (2026-11-02): the 22 constructs, the two programs as deep terms, S1–S3 of the separation model
+  `mojave/virp-s1`, tip 2894647f2 *(2026-12-09: a MetaPRL-arm commit on no public ref)* (2026-11-02): the 22 constructs, the two programs as deep terms, S1–S3 of the separation model
   and numerals for the semantics. It holds no proof about the router. `U_eq_F` (case-insensitive, `.ml`/`.mli` under `theories/vir`)
   reads 0 on all 265 refs of the arm's clone, with control `router_fuse` 1. RESULTS-5's MetaPRL column already read "not yet built".
 - **Z9's MetaPRL cell is therefore NOT SCORABLE as written: reported so, neither HOLDS nor FALSIFIED.** vir does not choose a
