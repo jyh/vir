@@ -24,6 +24,8 @@ Figures below are rows of `count.py --arm l2 l2` at this file's commit, or are l
 | §5 erratum | the semantic-typing FORMULA read with §5's no-fault triple is false (`semantic_typing_literal_false`, from M3) | `Triples`, errata/ERRATA-L2.md |
 
 ## The amend-16 rows, as the harness reads them now (PROVISIONAL: the L2-closed sha is not yet named)
+*(2026-12-08, O88: named since: dc95b53, this file's own last commit (RESULTS-7:7; l3/DECLARATIONS-LEAN.md:8 cites it). The
+counts file, regenerated after it, reads `L2.C6` 79 where this section, at its own commit, reads 78.)*
 Y1 `L2.C4vir` 0 · Y2/W8 `W8.defsEdited` 0 (base 37c209e, ext 6e3886f) · Y3 `L2.Y3.frame` 0 and `L2.Y3.op_frame` 0 with
 `L2.Y3.control` 1 (closure-004; the proof control reads typing2 9) · Y4 `L2.Y4.frameExplicitBinders` 2 · Y6 `L2.Y6.theorems`
 16 of 16 · Y7 `L2.Y7.maskLemmas` 21 (EXPLORATORY) · Y8 `L2.fix` 1, `L2.continuity` 1 · audit `L2.audit` 205 rows, `L2.C4` 0,

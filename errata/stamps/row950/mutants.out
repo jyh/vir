@@ -1,0 +1,10 @@
+MUTANT nodecade rc=1 fails=A1 predicted=A1 AS-PREDICTED
+MUTANT latest rc=1 fails=A2 predicted=A2 AS-PREDICTED
+MUTANT authorbound rc=1 fails=A3 predicted=A3 AS-PREDICTED
+MUTANT nodate rc=1 fails=A4 predicted=A4 AS-PREDICTED
+MUTANT nodst rc=1 fails=A6 predicted=A6 AS-PREDICTED
+MUTANT noaxis2 rc=1 fails=A8 predicted=A8 AS-PREDICTED
+MUTANT noguard rc=1 fails=A7,A12 predicted=A7,A12 AS-PREDICTED
+MUTANT noutc rc=1 fails=A11 predicted=A11 AS-PREDICTED
+MUTANT noplus rc=1 fails=A12 predicted=A12 AS-PREDICTED
+MUTANTS as predicted: 9 of 9

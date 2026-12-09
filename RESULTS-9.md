@@ -1,6 +1,6 @@
 # RESULTS-9: amend-19, the three-sorted L1 induction rule (both arms)
 
-**Status: DRAFT on local `ind-score`, 2026-11-04.** Predictions: `predictions/PREDICTIONS-amend-19.md` at d6cb991, pinned before
+**Status: DRAFT on local `ind-score`, 2026-11-04.** *(2026-12-08: on master since 6268e9a2, the same day, and unedited since; the scores below are the record, and REVIEW-O95-2026-11.md cites them.)* Predictions: `predictions/PREDICTIONS-amend-19.md` at d6cb991, pinned before
 either arm stated the rule. Every figure below is a row of a counts file, produced by the harness and never typed:
 
 - **Lean**: `l1/out/counts-ind.tsv` (`count.py --arm ind l1`), rule in `l1/VIRL1/Induction.lean` at 93efc67.
@@ -9,7 +9,7 @@ either arm stated the rule. Every figure below is a row of a counts file, produc
 
 ⚠️ **LIMIT, beside every MetaPRL figure:** ec912bd80 and 3772fdf7e are in the MetaPRL arm's LOCAL tree and are on no public
 remote at this commit. The MetaPRL rows are reproducible from the artifacts only once that arm publishes them. Until then a
-stranger cannot rebuild them, and `harness/reproduce.sh` does not check them.
+stranger cannot rebuild them, and `harness/reproduce.sh` does not check them. ⚠️ *2026-12-08 (a non-author read, O88): both are public now: each resolves at github.com/jyh/metaprl. `harness/reproduce.sh` still does not check `l1/out/counts-indm.tsv`; a row is owed.*
 
 | row | prediction | Lean | MetaPRL | verdict |
 |---|---|---|---|---|

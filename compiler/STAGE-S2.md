@@ -9,8 +9,11 @@ range, a code table under 2⁶⁴ entries, caller parameters related (`EnvRel`),
 1. an IR run that FINISHES with v is matched by a word run that finishes with words related to v, or that reaches OVERFLOW;
 2. an IR run that is STUCK is matched by a word run that reaches the FAULT exit or the OVERFLOW exit;
 3. n IR steps are matched by exactly n word steps, or by an earlier stop at OVERFLOW. The simulation is lock-step.
+   *(2026-12-08, O88: "earlier" is `s2_run`'s bound, `m ≤ n ∧ W'.1 = .ovf`; `s2_refines` (3) states `k = n ∨ W'.1 = .ovf`
+   and bounds no k.)*
 
-**On no run does the word machine finish with an unrelated value.**
+**On no run does the word machine finish with an unrelated value.** *(2026-12-08, O88: this is `s2_converse`'s content,
+named below.)*
 
 **Mutant, red, and it tests C4 (b) directly.** `mutants/Word-wrap.lean` removes the range check (`chk` always returns the
 wrapped word).
@@ -32,7 +35,9 @@ this is a reading, not a score. **K6 HOLDS so far**: no file states a layout lem
   - a ⟶₂ fault is matched by FAULT or OVERFLOW;
   - n ⟶₂ steps are matched by ≥ n word steps, or by OVERFLOW.
 
-  Logs `s2c-*`: 3 builds and 1 audit, beside S2's count.
+  Logs `s2c-*`: 3 builds and 1 audit, beside S2's count. *(2026-12-08, O88: those are `compile_refines`'s, s2c-001..003 and
+  s2c-audit-001; the two converses below add s2c-004, s2c-005, s2c-audit-002 and s2c-audit-003, so the prefix now holds 5
+  builds and 3 audits.)*
 - **S2's converse is PROVED: `VIRC.s2_converse`** (`logs/s2c-audit-002.log`, standard axioms). If the word machine FINISHES with
   `done ws` from a related start, the IR run finishes with a value related to ws: the word machine's answer is always an IR
   answer. It rests on lock-step (`s2_run`), word determinism (`WN.det_stuck`) and `ir_classify`.
@@ -149,3 +154,7 @@ finished value**. The declaration is left as written, and this is the record of 
 - **Not yet:** S3. Its functions over `WCode` (`Lower3`, `Need3`, `Place3`, `ReadOnly`, `ResFree`, …) have no `mop` case. So
   `s3/` is EXPECTED not to build against this compiler until S3's lowering lands (the and-mask or shl/sar re-normalisation, and
   the idiv guard). That is not yet measured: no s3 build has run since 876449f.
+  *(2026-12-08, O88: superseded the same day it was written (59101b3, 2026-11-30 12:46 -0800): d0647f4 (13:00) staged S3's
+  code generation for every `Op.m` class with every static fact extended, and a57dd14 (13:51) added the invariant `MopCanon`
+  (StepSem's `mop` case); see STAGE-S3, "The fixed-width layer at S3, STAGED". At master all five files named above have
+  `mop` cases.)*

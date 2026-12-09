@@ -39,7 +39,12 @@ Addendum 1 takes its four findings, and the cells marked "Add. 1" carry them. Ad
   The measures reported to him beside posted spans were: wall 7.7, commit span 7.6, lit head time 6.5, reconstructed proving time
   3.8–5.9. Only proving time is under 6, and his word chose posted spans.
 - **MK4, Lean half:** `count.py --arm vircl`, sealed at vir 8113ecd as an output hash (sha256/16 `4ae5d8b8ed29e6d1`) before any MetaPRL
-  S1 count. It was re-run at 8113ecd and at this file's base, and both outputs hash to `4ae5d8b8ed29e6d1`.
+  S1 count. It was re-run at 8113ecd and at this file's base, and both outputs hash to `4ae5d8b8ed29e6d1`. ⚠️ *2026-12-08 (a
+  non-author read, O88): those re-runs were made on branches before #115 merged the modint layer, which extended the compiler in
+  place. At master the same command prints sha256/16 `00cd60d0d8504fed`: S1 7,126 tokens over 48 blocks, S2 14,325 over 83. The
+  sealed figures re-derive from a tree at 8113ecd (`git archive 8113ecd`, then the command on it): 28 rows, `4ae5d8b8ed29e6d1`,
+  re-run 2026-12-08. No verdict moves: MK4 is UNREACHED, and at master's Lean figures its S1 and S2 ratios still read 301.8× and
+  96.4× against the 3× it predicts. A reproduce.sh row that re-derives the seal from that archive is owed in the next harness PR.*
 - **MK4, MetaPRL half:** `count.py --arm vircm` on `git archive 3ba8a9b36 theories/vir`, with roots per Addendum 6 and
   `VIR_MK4M_REPLAY` = the arm's M3 status logs, one per pool module. LIMIT, printed by the instrument: "a reduce use admits every pool
   reduce rule, fired or not (an upper bound)". The two halves count different objects in different syntaxes: Lean source tokens of a
@@ -154,15 +159,15 @@ driver are not reached. The 11-29 sitting restated S2. The arm posted it COMPLET
     UNREACHED.
   - Beside: the 24 h reading is 5,126; the union is 5,694 min; X + X′ + S1 is unchanged at 8,181.
 - **MK4 at S2: ≈ 107.6×, UNRECEIPTED.**
-  - **Lean half:** `count.py --arm vircl`, re-run at this branch, outputs sha256/16 `4ae5d8b8ed29e6d1`. That is the hash sealed at
+  - **Lean half:** `count.py --arm vircl`, re-run at this branch, outputs sha256/16 `4ae5d8b8ed29e6d1` *(2026-12-08: at master it prints another hash; "How each figure was read" names the tree that re-derives this one)*. That is the hash sealed at
     8113ecd on 11-28, before any MetaPRL count, so the Lean S2 figure was fixed before either MetaPRL S2 reading. S2 = **12,839** C5
     tokens over 73 blocks. Beside: roots alone 414; S2.lean 1,428.
   - **MetaPRL half:** `vircm` at `57c5f6c6b`, with Addendum 9's fourteen roots over pool virc1_ + virc2_. It was sealed in the seat
     record before this file read it. S2 = **1,380,966** tokens over 387 rules (roots alone 187,599), with the instrument's LIMIT: a
     reduce use admits every pool reduce rule, fired or not.
-  - Before the count, a verdicts-only script compared the fourteen roots against `254da16fb`, the last sha a non-author read: EQUAL
+  - Before the count, a verdicts-only script compared the fourteen roots against `254da16fb` *(2026-12-08: at no public forge)*, the last sha a non-author read: EQUAL
     14/14.
-  - Beside, "S2 as first stated" at `069e523a2` (Addendum 8's five roots): 990,720 tokens over 332 rules, ≈ 77.2×. It is a fact
+  - Beside, "S2 as first stated" at `069e523a2` *(2026-12-08: at no public forge)* (Addendum 8's five roots): 990,720 tokens over 332 rules, ≈ 77.2×. It is a fact
     about the first statement, not about S2.
   - **Receipt:** HELD on virc2_w and virc2_sub, item by item, on the arm's cold-clone transcripts for `57c5f6c6b`. RED on
     `virc1_name`, 241/242, on S1's M3 log, exactly as at S1. So the S2 reading is UNRECEIPTED for the same reason as S1's.
@@ -216,7 +221,7 @@ driver are not reached. The 11-29 sitting restated S2. The arm posted it COMPLET
 - **MK7 still HOLDS, through S2's re-close.** Its instrument, the arm's declaration, reached 11-28 11:31 PST (Addendum 2), and the
   restated S2 was written after that. So MK1's and MK4's S2 entries were provisional on MK7 (Addendum 1's MED 3). vir asked the arm
   to extend the declaration (bus @116,441,669), and the arm answered at 11-30 05:16 PST (@116,448,514). The receipt is in the arm's
-  tools tree, `s1b/MK7-EXT-233.md`, commit `2f1b0cf`.
+  tools tree, `s1b/MK7-EXT-233.md`, commit `2f1b0cf` *(2026-12-08: a vir-arm-tools commit; that repo has no public copy)*.
   - **Method 1** re-ran the same instrument to 11-30 05:14 PST: 239 transcripts and 68,399 tool inputs. Its controls rose from 8 to
     13 and from 75 to 114. The two new direct hits are post text that names the paths.
   - **Method 2** covers the added window only. It reads every tool input that names the vir repo at all, 13 of 5,715, each
@@ -270,7 +275,7 @@ sha and nineteen roots (Addendum 9's fourteen and Addendum 10's five) BEFORE the
   - virc2_w, `57c5f6c6b` → `bd4d2a649`: the fourteen roots are EQUAL 14/14, and 64 of 64 defines are EQUAL. virc2_chk is the only S2
     pool module whose blob moved.
   - virc2_chk, `b0dd3a4f5` (the sha evidence read) → `bd4d2a649`: the five check roots are EQUAL 5/5. The define `s2chk` DIFFERS,
-    first at `0513dfdaa`, the arm's restatement before any proof.
+    first at `0513dfdaa` *(2026-12-08: at no public forge)*, the arm's restatement before any proof.
   - That DIFFER was posted as a finding (@117,639,271). A non-author read it (evidence, @117,642,723): it is the same check, with its
     four conjuncts permuted, and `= btrue` admits exactly the same (fs, m).
 - **MK2: S2's end moves to the check's close.** `count.py --arm mk2` on vir's ledger:
@@ -278,7 +283,7 @@ sha and nineteen roots (Addendum 9's fourteen and Addendum 10's five) BEFORE the
     of 6 stages (was 15,379). The bound is OVER, and the verdict is UNREACHED.
   - Beside: the 24 h reading is 5,963; the union is 6,900 min; X + X′ + S1 is unchanged at 8,181.
 - **MK4 at S2: ≈ 108.3×, UNRECEIPTED.**
-  - **Lean half:** `count.py --arm vircl`, re-run on this branch, outputs sha256/16 `4ae5d8b8ed29e6d1`, the hash sealed on 11-28
+  - **Lean half:** `count.py --arm vircl`, re-run on this branch, outputs sha256/16 `4ae5d8b8ed29e6d1` *(2026-12-08: at master it prints another hash; "How each figure was read" names the tree that re-derives this one)*, the hash sealed on 11-28
     before any MetaPRL count. S2 = **12,839** C5 tokens over 73 blocks.
   - **MetaPRL half:** `vircm` at `bd4d2a649`, with Addendum 11's nineteen roots over pool virc1_ + virc2_. It was sealed in the seat
     record before this file read it. S2 = **1,391,035** tokens over 394 rules (roots alone 189,382), with the instrument's LIMIT: a
@@ -301,7 +306,7 @@ sha and nineteen roots (Addendum 9's fourteen and Addendum 10's five) BEFORE the
 
 ## Addendum 7 (2026-11-30, the 112th head): a count in DECLARATIONS-MK Addendum 11, noted; no verdict moves
 evidence's LOW on #114, carried by row 506: DECLARATIONS-MK Addendum 11 says "these nine names", and the list it refers to has
-**eight**. They are the per-program rules stated at `bce54ed4e`: the three named plants (`chk_red_cnum`, `chk_red_fsok`,
+**eight**. They are the per-program rules stated at `bce54ed4e` *(2026-12-08: at no public forge)*: the three named plants (`chk_red_cnum`, `chk_red_fsok`,
 `chk_red_lit`), `chk_lit_max`, the three checked compiles (`chk_c1_ret`, `chk_c1_let`, `chk_c1_tn1`) and `chk_tn1_iter`.
 f2b6c47's bytes stay as written, because they are preregistered. vir's sealed S2 count (Addendum 6) printed all eight, by name,
 in its REACHED / NOT REACHED line. So no count used the number nine, and no cell moves.

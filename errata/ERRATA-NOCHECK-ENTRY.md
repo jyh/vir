@@ -39,3 +39,10 @@ to ENV). REJECT: a `load` at index −1, which d's CHECKED lowering turns into t
 alone (a status other than DONE goes to XF), with no BUF[2] test. Soundness: every finishing run of d returns the capability it was
 given, leaves σ, and gives NC-P′ for e. NE1–NE8 are unchanged in form. NE6's count continues from ne-018 on the corrected statement,
 and every build is counted.
+
+## E4 (2026-12-08, a non-author read, O88): line 4's "NC-S landed at ddfe9e6 (RESULTS-15)" names a sha RESULTS-15 does not
+**What the object says.** OBJECT-NOCHECK-ENTRY:4: "NC-S landed at ddfe9e6 (RESULTS-15)".
+**What is true.** The sha is right: ddfe9e6 is the commit "s3: NC-L + NC-S" (2026-11-25), inside the range RESULTS-15 scores,
+e3a8181..39ee4fd (by ancestry). But RESULTS-15 does not name ddfe9e6, at its first commit 8fc40b89 or at master; it names the
+range and the pin 5a0d823. No other file at master names it. A reader who opens RESULTS-15 for the sha finds the range.
+**Effect.** None on any row or count: this entry is a pointer only.
