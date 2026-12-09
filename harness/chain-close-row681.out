@@ -1,0 +1,98 @@
+pass 1: rows 26, OPEN 11, UNGROUNDED 0, adding 15
+pass 2: rows 41, OPEN 12, UNGROUNDED 12, adding 9
+pass 3: rows 50, OPEN 15, UNGROUNDED 14, adding 8
+pass 4: rows 58, OPEN 16, UNGROUNDED 17, adding 4
+pass 5: rows 62, OPEN 20, UNGROUNDED 17, adding 4
+pass 6: rows 66, OPEN 24, UNGROUNDED 17, adding 4
+pass 7: rows 70, OPEN 0, UNGROUNDED 45, adding 0
+ADDED 44
+  L2	M5_triple	l2/VIRL2/M5.lean:28	l2 l3 l4 l5	e
+  L3	det_ite	l3/VIRL3/RouterTriple.lean:13	l3 l4 l5	e
+  L3	det_letRet	l3/VIRL3/RouterTriple.lean:17	l3 l4 l5	e
+  L1	soundness_steps	l1/VIRL1/Denot.lean:90	l1 l2 l3 l4 l5	e
+  L1	den_iff_steps	l1/VIRL1/Adequacy.lean:56	l1 l2 l3 l4 l5	e
+  L2	M5_typed	l2/VIRL2/M5.lean:15	l2 l3 l4 l5	e
+  L2	M5_meaning	l2/VIRL2/M5.lean:18	l2 l3 l4 l5	e
+  L4	N1_S	l4/VIRL4/Programs.lean:220	l4	e
+  L5	R5_frame₅	l5/VIRL5/Router5.lean:31	l5	e
+  L5	ce_step	l5/VIRL5/CE.lean:243	l5	e
+  L5	embed_rule₅	l5/VIRL5/Embed5.lean:51	l5	e
+  L5	faults₅_ι	l5/VIRL5/EmbedTriple5.lean:12	l5	e
+  L5	stepFn₅_ι	l5/VIRL5/Lift5.lean:17	l5	e
+  L5	stepsN₅_ι	l5/VIRL5/Costs.lean:80	l5	e
+  L5	steps₅_ι_bwd	l5/VIRL5/Embed5.lean:39	l5	e
+  L3	ite_false_rule	l3/VIRL3/RouterTriple.lean:48	l3 l4 l5	e
+  L3	ite_true_rule	l3/VIRL3/RouterTriple.lean:44	l3 l4 l5	e
+  L3	letRet_rule	l3/VIRL3/RouterTriple.lean:52	l3 l4 l5	e
+  L1	den_of_steps	l1/VIRL1/Denot.lean:96	l1 l2 l3 l4 l5	e
+  L5	bitR_cost	l5/VIRL5/Costs.lean:101	l5	e
+  L5	bitR_spec	l5/VIRL5/Bit.lean:50	l5	e
+  L5	triple_ι	l5/VIRL5/EmbedTriple5.lean:17	l5	e
+  L5	run₅_ι	l5/VIRL5/Lift5.lean:32	l5	e
+  L5	cost_embed₅	l5/VIRL5/Costs.lean:90	l5	e
+  L1	trace_den	l1/VIRL1/Programs.lean:62	l1 l2 l3 l4 l5	e
+  L5	decode5_bit_cost	l5/VIRL5/DecodeRun5.lean:14	l5	e
+  L5	read5_bit_cost	l5/VIRL5/ReadRun5.lean:14	l5	e
+  L5	decode5_bit	l5/VIRL5/Decode5.lean:83	l5	e
+  L5	read5_bit	l5/VIRL5/Read5.lean:50	l5	e
+  L5	R4₅	l5/VIRL5/Router5.lean:22	l5	e
+  L5	run₅_ιE	l5/VIRL5/Lift5.lean:43	l5	e
+  L5	stepS₅_of_stepS	l5/VIRL5/Dispatch5.lean:79	l5	e
+  L5	decode5_bit_run	l5/VIRL5/DecodeRun5.lean:254	l5	e
+  L5	read5_bit_run	l5/VIRL5/ReadRun5.lean:157	l5	e
+  L5	stepS₅_build	l5/VIRL5/RefineBuild5.lean:90	l5	e
+  L5	refine_lifted	l5/VIRL5/RefineLift5.lean:29	l5	e
+  L5	decode5_bit_world	l5/VIRL5/DecodeRun5.lean:300	l5	e
+  L5	read5_bit_world	l5/VIRL5/ReadRun5.lean:200	l5	e
+  L5	refine_build	l5/VIRL5/RefineBuild5.lean:198	l5	e
+  L5	refine₅T	l5/VIRL5/Final5.lean:15	l5	e
+  L5	refine_decode	l5/VIRL5/RefineRead5.lean:111	l5	e
+  L5	refine_read	l5/VIRL5/RefineRead5.lean:27	l5	e
+  L5	correct₅	l5/VIRL5/Final5.lean:33	l5	e
+  L5	safety₅	l5/VIRL5/Final5.lean:30	l5	e
+UNRESOLVED 0
+FINAL UNGROUNDED L1.safety₁ by ['M5_triple']
+FINAL UNGROUNDED L1.adequacy by ['M5_triple', 'conservative_den', 'den_iff_steps']
+FINAL UNGROUNDED L2.conservative_typing by ['M5_typed']
+FINAL UNGROUNDED L2.conservative_steps by ['M5_triple']
+FINAL UNGROUNDED L2.conservative_den by ['M5_meaning']
+FINAL UNGROUNDED L5.frame₅ by ['R5_frame₅']
+FINAL UNGROUNDED L5.ce_fwd by ['ce_step', 'embed_rule₅', 'faults₅_ι', 'stepFn₅_ι', 'stepsN₅_ι']
+FINAL UNGROUNDED L5.ce_bwd by ['ce_step', 'stepFn₅_ι', 'steps₅_ι_bwd']
+FINAL UNGROUNDED L2.M5_triple by []
+FINAL UNGROUNDED L3.det_letRet by ['letRet_rule']
+FINAL UNGROUNDED L1.den_iff_steps by []
+FINAL UNGROUNDED L2.M5_typed by []
+FINAL UNGROUNDED L2.M5_meaning by []
+FINAL UNGROUNDED L5.R5_frame₅ by []
+FINAL UNGROUNDED L5.ce_step by []
+FINAL UNGROUNDED L5.embed_rule₅ by ['bitR_cost', 'bitR_spec']
+FINAL UNGROUNDED L5.faults₅_ι by ['triple_ι']
+FINAL UNGROUNDED L5.stepFn₅_ι by ['run₅_ι']
+FINAL UNGROUNDED L5.stepsN₅_ι by ['cost_embed₅']
+FINAL UNGROUNDED L5.steps₅_ι_bwd by ['embed_rule₅', 'triple_ι']
+FINAL UNGROUNDED L3.letRet_rule by ['letRet_rule']
+FINAL UNGROUNDED L5.bitR_cost by ['decode5_bit_cost', 'read5_bit_cost']
+FINAL UNGROUNDED L5.bitR_spec by ['bitR_cost', 'decode5_bit', 'decode5_bit_cost', 'read5_bit', 'read5_bit_cost']
+FINAL UNGROUNDED L5.triple_ι by ['R4₅']
+FINAL UNGROUNDED L5.run₅_ι by ['run₅_ιE', 'stepS₅_of_stepS']
+FINAL UNGROUNDED L5.cost_embed₅ by ['bitR_cost']
+FINAL UNGROUNDED L5.decode5_bit_cost by ['decode5_bit_run']
+FINAL UNGROUNDED L5.read5_bit_cost by ['read5_bit_run']
+FINAL UNGROUNDED L5.decode5_bit by ['decode5_bit_run']
+FINAL UNGROUNDED L5.read5_bit by ['read5_bit_run']
+FINAL UNGROUNDED L5.R4₅ by ['R5_frame₅']
+FINAL UNGROUNDED L5.run₅_ιE by ['stepS₅_build']
+FINAL UNGROUNDED L5.stepS₅_of_stepS by ['refine_lifted']
+FINAL UNGROUNDED L5.decode5_bit_run by ['decode5_bit_world']
+FINAL UNGROUNDED L5.read5_bit_run by ['read5_bit_world']
+FINAL UNGROUNDED L5.stepS₅_build by ['refine_build']
+FINAL UNGROUNDED L5.refine_lifted by ['refine₅T']
+FINAL UNGROUNDED L5.decode5_bit_world by ['refine_decode']
+FINAL UNGROUNDED L5.read5_bit_world by ['refine_read']
+FINAL UNGROUNDED L5.refine_build by ['refine₅T']
+FINAL UNGROUNDED L5.refine₅T by ['correct₅', 'safety₅']
+FINAL UNGROUNDED L5.refine_decode by ['refine₅T']
+FINAL UNGROUNDED L5.refine_read by ['refine₅T']
+FINAL UNGROUNDED L5.correct₅ by []
+FINAL UNGROUNDED L5.safety₅ by []

@@ -1,0 +1,32 @@
+surfm	SU.newFiles	25	BESIDE:DECLARATIONS-SURFACE-METAPRL.md,virs1_induct.ml,virs1_induct.mli,virs1_induct.prla,virs1_subst.ml,virs1_subst.mli,virs1_subst.prla,virs2_bind.ml,virs2_bind.mli,virs2_bind.prla,virs2_fix.ml,virs2_fix.mli,virs2_fix.prla,virs2_lam.ml,virs2_lam.mli,virs2_lam.prla,virs2_rules.ml,virs2_rules.mli,virs2_rules.prla,virs2_safe.ml,virs2_safe.mli,virs2_safe.prla,virs3_probe.ml,virs3_probe.mli,virs3_probe.prla
+surfm	SU.SU1.rulesEdited	0	MEASURED:pre-existing theories/**/*.ml interactive/prim items edited or removed, comments stripped
+surfm	SU.SU1.defsEdited	0	MEASURED
+surfm	SU.SU1.newPrims	0	MEASURED:prim/prim_rw new at ext (new files, and new items in old files)
+surfm	SU.SU1.prlaChanged	0	BESIDE:a stored proof re-saved is not an edit by itself:-
+surfm	SU.SU1.grounded	0	Q:the arm's REPLAY post (status_all, fresh session)
+surfm	SU.SU2.control	3	MEASURED:distinct SU2 tokens in l1s_induction's statement at base (l1s_induction)
+surfm	SU.SU2.sortDefResidue	8	BESIDE:SURFACE-E1, definitions carrying an SU2 token (not counted):unfold_L1C,unfold_atyp,unfold_l1reach,unfold_l1steps,unfold_s1m,unfold_s1q,unfold_styp,unfold_tkm
+surfm	SU.SU2.tokens	0	MEASURED:SU2 tokens in l1_surface_induction's statement:-
+surfm	SU.SU3.binderPremises	4	BESIDE:HOAS `all` hypotheses, by case; the form is read by hand:A4,A5,E2,E3
+surfm	SU.SU4.membership	4	MEASURED:binder-form membership hypotheses (predicted 4), by case:A4,A5,E2,E3
+surfm	SU.SU4.extra	0	MEASURED:hypotheses that are none of: a declaration, a motive, an `all`, an all_list, a membership:-
+surfm	SU.SU4.cases	18	BESIDE:non-[wf] premises:T1int,T1bool,T2,A2z,A2b0,A2b1,A2neg,A2t,A2f,A3u,A3b,A4,A5,E1,E2,E3,E4,E5
+surfm	SU.SU4.wf	3	BESIDE:[wf] premises
+surfm	SU.SU5.varCases	0	MEASURED:premises whose conclusion names var{…}:-
+surfm	SU.SU6.C5tok	76835	MEASURED:bound 30000; whitespace tokens of the stored proofs of l1_surface_induction's closure among NEW rules (l1s_induction's own is not new)
+surfm	SU.SU6.closure	50	BESIDE:args1_bterm,args2_bterm,bindn_sq_int,l1_surface_induction,l1args_t_wf,l1atom_wf,l1c_alllist_depth,l1c_bterm0,l1c_list_lang,l1c_slang,l1eff_wf,l1exp_wf,l1num_wf,l1op1_bterm,l1op1_wf,l1op2_bterm,l1op2_wf,l1s_bind_bterm,l1s_substl_bterm,l1ty_wf,s1_body1,s1_body2,s1_eta,s1_eta2,s1_fun2,s1_kid0,s1_kid0_e,s1_kid0_mem,s1_snoc,s1_strong,s1_use_a4,s1_use_a5,s1_use_e2,s1m_wf,s1q_wf,skids_choose,skids_l1s_kidl_wf,skids_sbt_kidl_wf,skids_slang_bound,slang_intro_node,slang_substl,slang_substl_all,slang_substl_depth,slang_weaken,slang_weaken_all,slang_weaken_depth,substl_closed_l1c,substl_mk_len,substl_var_post,substl_var_pre
+surfm	SU.SU6.unstored	11	BESIDE:closure statements with no stored proof (0 tokens):unfold_L1Args,unfold_L1Atom,unfold_L1C,unfold_L1Eff,unfold_L1Exp,unfold_L1Num,unfold_L1Op1,unfold_L1Op2,unfold_L1Ty,unfold_s1m,unfold_s1q
+surfm	SU.E4.bridgeDefinitional	0	BESIDE:SURFACE-E4 1, bridges that are the DEFINITION of a judgement the safety statements use (cost 0 by construction); a define naming tyok that no safety statement uses (a motive) is not one:-
+surfm	SU.SU7.tokens	0	MEASURED:-
+surfm	SU.SU7.citesExisting	4	MEASURED:base virl1_pres theorems named in the closure:preservation,progress,safety,determinism
+surfm	SU.SU7.bridges	2	MEASURED:closure rules naming tyok in their statement (predicted 1):s2_exp_tyok,unfold_tkm
+surfm	SU.SU7.closure	21	BESIDE:re-proof vs derivation is read by hand from the closure
+surfm	SU.E4.coverage	15	BESIDE:of 15 typable forms; missing:-
+surfm	SU.E4.ruleTokens	0	BESIDE:SU2 tokens in the per-form rules' statements:-
+surfm	SU.E4.binderTokenForm	0	BESIDE:binder rules naming a_tvar in their statement; hoas is the absence, confirmed by hand:e_let:hoas,e_eff:hoas,a_lam:hoas,a_fix:hoas
+surfm	SU.E4.tvarInSig	0	MEASURED:tvar in vir_l1slang.ml,virl1_sig.ml at ext (E4 item 3 is wrong if > 0)
+surfm	SU.SU8.primRules	0	MEASURED:s3_let_atom is interactive
+surfm	SU.SU8.tokens	2	MEASURED:BTerm
+surfm	SU.SU8.stored	1	MEASURED:a stored derivation of >= 1 step
+surfm	SU.SU8.form	0	Q:SURFACE-E3 (a) value premise or (b) general atom, read by hand
+surfm	SU.lessons	0	BESIDE:O104, the arm's lessons-learned log, is read beside the scores and never scored

@@ -1,0 +1,35 @@
+slangm	SLM.newFiles	14	BESIDE:vir_l1sl6.ml,vir_l1sl6.mli,vir_l1sl6.prla,vir_l1slang.ml,vir_l1slang.mli,vir_l1slang.prla,vir_slang.ml,vir_slang.mli,vir_slang.prla,vir_walk.ml,vir_walk.mli,vir_walk_test.ml,vir_walk_test.mli,vir_walk_test.prla
+slangm	SLM.stage.fw	1	MEASURED:vir_slang
+slangm	SLM.stage.l1	1	MEASURED:vir_l1slang
+slangm	SLM.stage.sl6	1	MEASURED:new modules holding a VIR_SLANG_SL6 statement, outside fw and l1:vir_l1sl6
+slangm	SLM.SL1.rulesEdited	0	MEASURED:pre-existing theories/**/*.ml rules (interactive/prim) edited or removed, comments stripped
+slangm	SLM.SL1.defsEdited	0	MEASURED
+slangm	SLM.SL1.prlaChanged	0	MEASURED:-
+slangm	SLM.SL1.otherChanged	2	BESIDE:theories/vir/MetaprlInfo,theories/vir/virl1_induct.mli
+slangm	SLM.SL2.newPrims	0	MEASURED:prim/prim_rw in new .ml
+slangm	SLM.SL2.grounded	0	Q:the arm's REPLAY post (status_all, fresh session)
+slangm	SLM.SL3.hits	1	MEASURED:vir_slang:kids
+slangm	SLM.SL3.binderOnly	1	BESIDE:hits whose every occurrence is a bound name (x. / x: / x, y.), never a term; SL3 is still read by hand:vir_slang:kids
+slangm	SLM.SL4.control	3	MEASURED:recognisers in l1_induction's premises at base:isNum,is_tyterm,wfs
+slangm	SLM.SL4.closure	23	MEASURED:l1s_induction
+slangm	SLM.SL4.recogHits	0	MEASURED:-
+slangm	SLM.SL4.rootStatement	0	BESIDE:recognisers in the root's own premises
+slangm	SLM.SL5.L1.C5tok	5728	MEASURED:bound S/2 = 25332 (amend-19 S 50664); D2 floor 10 x Lean = 5090
+slangm	SLM.SL5.fw.C5tok	1895	MEASURED
+slangm	SLM.SL5.total.C5tok	7623	MEASURED:bound U+S = 69794
+slangm	SLM.SL5.L1.ratioX100	1125	MEASURED:vs Lean 509
+slangm	SLM.SL5.total.ratioX100	1497	MEASURED:vs Lean 509
+slangm	SLM.SL8.fw.rules	47	MEASURED
+slangm	SLM.SL8.fw.steps	47	MEASURED
+slangm	SLM.SL8.l1.rules	28	MEASURED
+slangm	SLM.SL8.l1.steps	28	MEASURED
+slangm	SLM.SL8.sl6.rules	34	MEASURED:reported, never in SL5
+slangm	SLM.SL8.sl6.steps	73	MEASURED
+slangm	SLM.SL8.sl6.C5tok	107361	MEASURED:reported, never in SL5
+slangm	SLM.unstaged.rules	3	BESIDE:ifault2_wf_w,walk_demo1,walk_demo2
+slangm	SLM.extras.C5tok	24516	BESIDE:stale subtrees, NOT the proof
+slangm	SLM.SL7.setType	0	Q:reported only if the arm states the rule over set types
+slangm	SLM.D4.tacticLine	0	Q:the arm's ledger line for tactic building, NEVER folded into C5
+slangm	SLM.SL6.directions	6	MEASURED:slots with a stored proof AND the slot's recogniser beside L1SLang; direction and sorts read by hand
+slangm	SLM.SL6.proved	6	MEASURED:stored derivation >= 1 step in an L1-stage or SL6-stage module
+slangm	SLM.SL6.recogMatch	6	BESIDE:sl6_type_fwd:L1SLang{0}/is_tyterm{'t,sl6_type_bwd:L1SLang{0}/is_tyterm{'t,sl6_atom_fwd:L1SLang{2}/wfs{0; 't,sl6_atom_bwd:L1SLang{2}/wfs{0; 't,sl6_expr_fwd:L1SLang{3}/wfs{2; 't,sl6_expr_bwd:L1SLang{3}/wfs{2; 't
