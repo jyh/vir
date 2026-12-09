@@ -34,6 +34,10 @@ BPRIME_SHA=${BPRIME_SHA:-93ff6b7c08b7dc3a88c5de797b82b00cbc507e72}
 git clone -q --no-checkout "$M0/vir-metaprl" "$M/bp/vir-metaprl" 2>/dev/null && git -C "$M/bp/vir-metaprl" checkout -q "$BPRIME_SHA" 2>/dev/null \
   || { echo "REPRODUCE MISSING-INPUT vir-metaprl at $BPRIME_SHA (B′)"; exit 2; }
 echo "  PINNED   metaprl B′ vir-metaprl@${BPRIME_SHA:0:12}"
+# xarch <dest> <repo> <sha> <path...>: `git archive | tar -x`, judged on BOTH stages (kent's read of #148, MED). A pipe's rc
+# is its last stage's, so a sha missing from the clone gave git rc 128 and tar rc 0 (0 files): the guard did not fire and
+# the row printed DIFF where the header promises rc 2. pipefail inside the subshell scopes it to this pipe. Selftest ARM78.
+xarch() ( set -o pipefail; d=$1; g=$2; s=$3; shift 3; mkdir -p "$d" && git -C "$g" archive "$s" "$@" | tar -x -C "$d" )  # VIR-REPRO-XARCH
 fail=0; n=0
 chk() {  # chk <committed-file> <count.py args...>
   local f=$1; shift; n=$((n+1))
@@ -59,7 +63,7 @@ chk "$V/virp/out/counts-p.tsv" --arm leanp "$V/virp"
 # amend-13: layer L1, the Lean arm (l1/VIRL1), read from its own logs AT THE SHA THAT WROTE ITS COUNTS (W3's extension commits
 # and their logs must not move L1's close record: the row-45 defect, met again at W3 (i)/(ii)). The sha is DERIVED from git.
 L1SHA=$(git -C "$V" log -1 --format=%H -- l1/out/counts-l1.tsv)
-mkdir -p "$M/l1at" && git -C "$V" archive "$L1SHA" l1 | tar -x -C "$M/l1at" \
+xarch "$M/l1at" "$V" "$L1SHA" l1 \
   || { echo "REPRODUCE MISSING-INPUT l1/ at $L1SHA"; exit 2; }
 echo "  PINNED   l1/ at its counts commit ${L1SHA:0:12}"
 chk "$V/l1/out/counts-l1.tsv" --arm l1 "$M/l1at/l1"
@@ -70,7 +74,7 @@ chk "$V/l1/out/counts-w3-ii.tsv" --arm v3l1 --base 21c2b97 --ext ba9c696 --prefi
 chk "$V/l1/out/counts-w3-iii.tsv" --arm v3l1 --base 2fccab7 --ext 8c3320f --prefix l1/VIRL1 "$V"
 # amend-16: layer L2, the Lean arm (l2/VIRL2), read from its own logs AT THE SHA THAT WROTE ITS COUNTS (derived from git, as L1)
 L2SHA=$(git -C "$V" log -1 --format=%H -- l2/out/counts-l2.tsv)
-mkdir -p "$M/l2at" && git -C "$V" archive "$L2SHA" l2 | tar -x -C "$M/l2at" \
+xarch "$M/l2at" "$V" "$L2SHA" l2 \
   || { echo "REPRODUCE MISSING-INPUT l2/ at $L2SHA"; exit 2; }
 echo "  PINNED   l2/ at its counts commit ${L2SHA:0:12}"
 chk "$V/l2/out/counts-l2.tsv" --arm l2 "$M/l2at/l2"
@@ -86,13 +90,13 @@ chk2() {
 }
 # amend-19: the Lean induction rule, read from l1/ AT ITS COUNTS COMMIT (later l1 logs must not move it), plus I1 by W8
 INDSHA=$(git -C "$V" log -1 --format=%H -- l1/out/counts-ind.tsv)
-mkdir -p "$M/indat" && git -C "$V" archive "$INDSHA" l1 | tar -x -C "$M/indat" \
+xarch "$M/indat" "$V" "$INDSHA" l1 \
   || { echo "REPRODUCE MISSING-INPUT l1/ at $INDSHA"; exit 2; }
 echo "  PINNED   l1/ (amend-19) at its counts commit ${INDSHA:0:12}"
 chk2 "$V/l1/out/counts-ind.tsv" "python3 '$C' --arm ind '$M/indat/l1' && python3 '$C' --arm w8 --base d6cb991 --ext 93efc67 --prefix l1/VIRL1 '$V' | sed 's/^w8\tW8\./ind\tIND.I1.W8./'"
 # amend-18: layer L3, the Lean arm (l3/VIRL3), at its counts commit; Z1 = W8 over L2 and over L1, dc95b53 -> that commit
 L3SHA=$(git -C "$V" log -1 --format=%H -- l3/out/counts-l3.tsv)
-mkdir -p "$M/l3at" && git -C "$V" archive "$L3SHA" l3 | tar -x -C "$M/l3at" \
+xarch "$M/l3at" "$V" "$L3SHA" l3 \
   || { echo "REPRODUCE MISSING-INPUT l3/ at $L3SHA"; exit 2; }
 echo "  PINNED   l3/ at its counts commit ${L3SHA:0:12}"
 chk "$V/l3/out/counts-l3.tsv" --arm l3 "$M/l3at/l3"
@@ -102,7 +106,7 @@ chk2 "$V/l3/out/counts-z1.tsv" "python3 '$C' --arm w8 --base dc95b53 --ext 037dd
 # extended l2 IN PLACE, so a working-tree read moved at bba9714 (rc 1 since #115) while l3/ and l4/'s own sources did not. ERRATA-
 # MODINT E1 pinned the six downstream builds; this pins their harness read the same way, at l4's counts commit.
 L4SHA=$(git -C "$V" log -1 --format=%H -- l4/out/counts-l4.tsv)
-mkdir -p "$M/l4at" && git -C "$V" archive "$L4SHA" l1 l2 l3 l4 | tar -x -C "$M/l4at" \
+xarch "$M/l4at" "$V" "$L4SHA" l1 l2 l3 l4 \
   || { echo "REPRODUCE MISSING-INPUT l1-l4/ at $L4SHA"; exit 2; }
 echo "  PINNED   l1-l4/ at l4's counts commit ${L4SHA:0:12}"
 chk "$V/l4/out/counts-l4.tsv" --arm l4 "$M/l4at/l4"
@@ -112,7 +116,7 @@ chk2 "$V/l4/out/counts-q1.tsv" "for p in l1:VIRL1 l2:VIRL2 l3:VIRL3; do d=\${p%%
 LV9SHA=$(git -C "$V" log -1 --format=%H -- l5/out/counts-lv9.tsv)
 if [ -z "$LV9SHA" ]; then n=$((n+1)); echo "  MISSING  l5/out/counts-lv9.tsv (never committed)"; fail=1
 else
-  mkdir -p "$M/lv9at" && git -C "$V" archive "$LV9SHA" l5/logs l5/out | tar -x -C "$M/lv9at" \
+  xarch "$M/lv9at" "$V" "$LV9SHA" l5/logs l5/out \
     || { echo "REPRODUCE MISSING-INPUT l5/ at $LV9SHA"; exit 2; }
   echo "  PINNED   l5/ (LV9) at its counts commit ${LV9SHA:0:12}"
   chk "$V/l5/out/counts-lv9.tsv" --arm lv9 "$M/lv9at/l5"
@@ -121,7 +125,7 @@ fi
 LV10SHA=$(git -C "$V" log -1 --format=%H -- l5/out/counts-lv10.tsv)
 if [ -z "$LV10SHA" ]; then n=$((n+1)); echo "  MISSING  l5/out/counts-lv10.tsv (never committed)"; fail=1
 else
-  mkdir -p "$M/lv10at" && git -C "$V" archive "$LV10SHA" l5/logs l5/out | tar -x -C "$M/lv10at" \
+  xarch "$M/lv10at" "$V" "$LV10SHA" l5/logs l5/out \
     || { echo "REPRODUCE MISSING-INPUT l5/ at $LV10SHA"; exit 2; }
   echo "  PINNED   l5/ (LV10) at its counts commit ${LV10SHA:0:12}"
   chk "$V/l5/out/counts-lv10.tsv" --arm lv10 "$M/lv10at/l5"
@@ -130,7 +134,7 @@ fi
 L5SHA=$(git -C "$V" log -1 --format=%H -- l5/out/counts-l5.tsv)
 if [ -z "$L5SHA" ]; then n=$((n+1)); echo "  MISSING  l5/out/counts-l5.tsv (never committed)"; fail=1
 else
-  mkdir -p "$M/l5at" && git -C "$V" archive "$L5SHA" l5/VIRL5 l5/logs l5/out | tar -x -C "$M/l5at" \
+  xarch "$M/l5at" "$V" "$L5SHA" l5/VIRL5 l5/logs l5/out \
     || { echo "REPRODUCE MISSING-INPUT l5/ at $L5SHA"; exit 2; }
   echo "  PINNED   l5/ (LV2, LV4) at its counts commit ${L5SHA:0:12}"
   chk "$V/l5/out/counts-l5.tsv" --arm l5 "$M/l5at/l5"
@@ -147,7 +151,8 @@ else echo "REPRODUCE MISSING-INPUT mojave/vir-l5 at $L5M_SHA"; exit 2; fi
 # below is the one its record names, and each was re-run against master's files byte for byte before its row was added. The
 # MetaPRL rows read git objects from the clone of the arm's tree at METAPRL_SHA above, which holds every pin. Every pin below
 # resolves at github.com/jyh/metaprl (probed 2026-12-08) except b1c075d68, 3e533a029 and 05e83b7dc (RESULTS-6's dated notes), so
-# the two W3M rows need the arm's own clone.
+# the two W3M rows need the arm's own clone, and except 57c5f6c6b and bd4d2a649, the two S2 rows further down (row 909; this
+# sentence omitted them until kent's read of #148, NOTE 1; both re-probed at the forge 2026-12-08: no commit found).
 # L1 (RESULTS-6 Addendum 1): the arm's L1 tree at be5312958, checked out under a dir named vir-metaprl (the arm reads <dir>/vir-metaprl).
 L1M_SHA=be531295885a
 mkdir -p "$M/l1m" && git clone -q --no-checkout "$M0/vir-metaprl" "$M/l1m/vir-metaprl" 2>/dev/null \
@@ -162,10 +167,20 @@ chk "$V/l1/out/counts-w3m-iii.tsv" --arm v3l1m --base 3e533a029 --ext 05e83b7dc 
 chk "$V/l2/out/counts-l2m.tsv" --arm metaprll2 --base ec912bd80 --ext 73bd3ac0d "$M/vir-metaprl"
 chk2 "$V/l3/out/counts-l3m.tsv" "VIR_L3M_FROZEN='R7=5e5048dad' VIR_L3M_ROOTS='R1=r1_F,r1_U;R2=r2_F_den,r2_U_den,r2;R3=r3;R4=r4;R5=r5_agree,r5_frame;R6=r6,r6_seq;R7=r7_F7;R8=r8_stuck,r8' python3 '$C' --arm metaprll3 --base c80941362 --ext 2d63bef28 '$M/vir-metaprl'"
 chk2 "$V/l3/out/counts-l3m-r6-split.tsv" "for r in r6 r6_seq; do VIR_L3M_ROOTS=\"R6=\$r\" python3 '$C' --arm metaprll3 --base c80941362 --ext 2d63bef28 '$M/vir-metaprl' | awk -F'\t' -v r=\$r 'BEGIN{OFS=\"\t\"} \$2==\"L3M.R6.C5tok\" {\$2=\$2\".\"r; print}'; done"
-chk2 "$V/l4/out/counts-l4m.tsv" "$(grep -v '^#' "$V/l4/out/counts-l4m.cmd" | sed "s#python3 harness/count.py#python3 '$C'#; s# DIR > l4/out/counts-l4m.tsv# '$M/vir-metaprl'#")"
+# kent's NOTE 4 on #148: both substitutions must bind, or the .cmd's own `> l4/out/counts-l4m.tsv` would run from the caller's
+# cwd and overwrite the tracked file. A rewritten command that still redirects, or does not run count.py by its path on the
+# clone, is never run: it reads DIFF.
+L4MCMD=$(grep -v '^#' "$V/l4/out/counts-l4m.cmd" | sed "s#python3 harness/count.py#python3 '$C'#; s# DIR > l4/out/counts-l4m.tsv# '$M/vir-metaprl'#")
+case "$L4MCMD" in
+  *'>'*) l4m= ;;
+  *"python3 '$C' "*" '$M/vir-metaprl'") l4m=$L4MCMD ;;  # VIR-REPRO-L4M
+  *) l4m= ;;
+esac
+if [ -n "$l4m" ]; then chk2 "$V/l4/out/counts-l4m.tsv" "$l4m"
+else n=$((n+1)); echo "  DIFF     l4/out/counts-l4m.tsv (its .cmd's form drifted: a substitution did not bind, so it was not run)"; fail=1; fi
 # amend-23 D5 (deflate/out/counts-d5.cmd): read from deflate/ at add9e60, the sha its .cmd names; deflate/VIRDeflate/Bytes.lean
 # (2026-11-15) is later and is not in D5's population.
-mkdir -p "$M/d5at" && git -C "$V" archive add9e60 deflate | tar -x -C "$M/d5at" || { echo "REPRODUCE MISSING-INPUT deflate/ at add9e60"; exit 2; }
+xarch "$M/d5at" "$V" add9e60 deflate || { echo "REPRODUCE MISSING-INPUT deflate/ at add9e60"; exit 2; }
 chk "$V/deflate/out/counts-d5.tsv" --arm deflate "$M/d5at/deflate"
 # The L4 Lean counts as SEALED (RESULTS-10:7): below its header line they are l4/out/counts-l4.tsv then l4/out/counts-q1.tsv, both
 # checked above, byte for byte.
@@ -175,7 +190,7 @@ chk2 "$V/l5/out/counts-lv1.tsv" "cd '$V' && for p in l1:VIRL1 l2:VIRL2 l3:VIRL3 
 # RESULTS-17 NOTE 1 of a non-author read (O88, 2026-12-08): MK4's Lean half as SEALED (sha256/16 4ae5d8b8ed29e6d1, DECLARATIONS-MK),
 # re-derived from an archive at 8113ecd. At master the compiler is larger (the modint layer extended it in place), and the same
 # command prints another hash there.
-mkdir -p "$M/mk4at" && git -C "$V" archive 8113ecd compiler/VIRC s3/S3 l1/VIRL1 l2/VIRL2 l3/VIRL3 l4/VIRL4 | tar -x -C "$M/mk4at" \
+xarch "$M/mk4at" "$V" 8113ecd compiler/VIRC s3/S3 l1/VIRL1 l2/VIRL2 l3/VIRL3 l4/VIRL4 \
   || { echo "REPRODUCE MISSING-INPUT compiler/ at 8113ecd"; exit 2; }
 chk "$V/harness/mk4-lean-counts.tsv" --arm vircl "$M/mk4at"
 # row 909 (2026-12-08): RESULTS-14's MetaPRL surface reading, by the command RESULTS-14:7-11 records, at the arm's export 53e26e5e1
@@ -183,7 +198,7 @@ chk "$V/harness/mk4-lean-counts.tsv" --arm vircl "$M/mk4at"
 chk2 "$V/harness/metaprl-counts-surface.tsv" "VIR_SURF_ROOT=l1_surface_induction VIR_SURF_SAFETY=s2_preservation,s2_progress,s2_safety,s2_determinism VIR_SURF_INLINE=s3_let_atom VIR_SURF_RULES=num_z=r_num_z,num_b0=r_num_b0,num_b1=r_num_b1,num_neg=r_num_neg,a_true=r_true,a_false=r_false,a_prim1=r_not,a_prim2=r_add,a_lam=r_lam_inv,a_fix=r_fix_inv,e_ret=r_ret,e_let=r_let_inv_body,e_eff=r_eff_none,e_app=r_app,e_if=r_if python3 '$C' --arm surfm --base 2d9a6c7f0 --ext 53e26e5e1 '$M/vir-metaprl'"
 # row 909 (2026-12-08): MK4's MetaPRL half at S1 (RESULTS-17:13-14: seven roots over pool virc1_) on git archive 3ba8a9b36 theories/vir
 # (public), without the arm's replay logs, so its replay row reads UNREPLAYED; S1.C5tok is RESULTS-17's 2,150,722 over 465 rules.
-mkdir -p "$M/mk4s1" && git -C "$M/vir-metaprl" archive 3ba8a9b36 theories/vir | tar -x -C "$M/mk4s1" \
+xarch "$M/mk4s1" "$M/vir-metaprl" 3ba8a9b36 theories/vir \
   || { echo "REPRODUCE MISSING-INPUT theories/vir at 3ba8a9b36"; exit 2; }
 chk2 "$V/harness/metaprl-counts-mk4-s1.tsv" "VIR_MK4M_POOLS='S1=virc1_' VIR_MK4M_ROOTS='S1=s1_iter,s1_step,s1_stop,s1_start,s1_terminal,flat_out,compile_inv' python3 '$C' --arm vircm '$M/mk4s1'"
 # row 909 (2026-12-08): MK4's MetaPRL half at S2, twice (RESULTS-17 Addenda 4 and 6), pool virc1_ + virc2_, without replay logs:
@@ -193,7 +208,7 @@ chk2 "$V/harness/metaprl-counts-mk4-s1.tsv" "VIR_MK4M_POOLS='S1=virc1_' VIR_MK4M
 MK4R14='s2_iter,s2_step,s2_stop,s2_start,s2_terminal,s2_range_start,s2_range_step,s2_range_run,s2_fault,s2_ovf,witer_stop,s2_exit,s2_answer,s2_answer_fits'
 for p in "57c5f6c6b:$MK4R14:s2" "bd4d2a649:$MK4R14,s2chk_sound,s2chk_iter,s2chk_exit,s2chk_range,s2chk_answer:s2chk"; do
   sha=${p%%:*}; rest=${p#*:}; roots=${rest%:*}; tag=${rest##*:}
-  mkdir -p "$M/mk4$tag" && git -C "$M/vir-metaprl" archive "$sha" theories/vir | tar -x -C "$M/mk4$tag" \
+  xarch "$M/mk4$tag" "$M/vir-metaprl" "$sha" theories/vir \
     || { echo "REPRODUCE MISSING-INPUT theories/vir at $sha"; exit 2; }
   chk2 "$V/harness/metaprl-counts-mk4-$tag.tsv" "VIR_MK4M_POOLS='S2=virc1_,virc2_' VIR_MK4M_ROOTS='S2=$roots' python3 '$C' --arm vircm '$M/mk4$tag'"
 done

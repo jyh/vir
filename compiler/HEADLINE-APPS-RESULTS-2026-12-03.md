@@ -231,7 +231,8 @@ finding taken; no figure or verdict moves.** The fixes are row 951's commits c26
   8 → 9, 1 → 2, 2 → 3; A7 0 → 2, 1 → 2; A9 9 → 11, 0 → 2, 3 → 4; A10 0 → 1 eight times, and 1 → 2; A11 11 → 13, 2 → 4, 4 → 5.
   Read each as "(and `red m1` moved with `wit m1`)". A red never grounds a row.
 - NOTE 2, the list's line "the enclosing library theorems of every undecided application": the closure left two enclosers out.
-  Its own output, committed at c1bc01b5 as `compiler/chain-close-row682.out`, ends `UNRESOLVED 2`: `drv_iter_NS` and
+  Its own output, committed at c1bc01b5 as `compiler/chain-close-row682.out`, prints `UNRESOLVED 2` (line 95 of 129, before
+  its 32 FINAL rows): `drv_iter_NS` and
   `drv_iter_RS`, each with two library declarations (s3/S3/DriverS.lean and k7/K7/DriverKS.lean), each applying `head_call`,
   and neither a row of this list. That output re-runs byte-equal at ac7f219c (the public twin of 9675539) with the tool at
   8a6dde42, over the 55 `f` rows. OPEN is 0 at every sha this record reads, so no row depends on the two; `head_call` is
