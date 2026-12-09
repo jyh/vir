@@ -1,0 +1,68 @@
+logged-build: mode=audit project=k7 root=020263116fd6 file=K7/TiedK.lean file_sha256=7889a970e9ae2265 imports=S3.Cross3,VIRC.Driver,VIRC.NoOvfSrc extimports=- prints=2 src=855644da1e978b17 srcfiles=290 start=1796690927185
+saltqueue: ticket P1 seat=root pid=39116
+saltbuild: audit: building the imports first: S3.Cross3 VIRC.Driver VIRC.NoOvfSrc
+⚠ [5/283] Replayed VIRL1.Semantics
+[replay_filter: dropped 5 lines (243 bytes) sha256/16=7b4d9f345d6cdb4b]
+⚠ [621/788] Replayed VIRL1.L1
+[replay_filter: dropped 3 lines (172 bytes) sha256/16=8529f3b7fecc5094]
+⚠ [625/788] Replayed VIRL2.Sig2
+[replay_filter: dropped 3 lines (174 bytes) sha256/16=780f8bb5a3e5867c]
+⚠ [729/788] Replayed VIRL2.Step2
+[replay_filter: dropped 5 lines (239 bytes) sha256/16=62789eecf67292c9]
+⚠ [732/788] Replayed VIRL2.Axioms
+[replay_filter: dropped 3 lines (147 bytes) sha256/16=bc72b474001432b0]
+⚠ [735/788] Replayed VIRL2.Denot2
+[replay_filter: dropped 14 lines (450 bytes) sha256/16=019a0409b19d2290]
+⚠ [737/788] Replayed VIRL2.Triples
+[replay_filter: dropped 21 lines (825 bytes) sha256/16=14cdccf42c4596f5]
+⚠ [739/788] Replayed VIRL2.Adequacy2
+[replay_filter: dropped 6 lines (307 bytes) sha256/16=508b4650232bab24]
+⚠ [740/788] Replayed VIRL2.Conservative
+[replay_filter: dropped 10 lines (479 bytes) sha256/16=336a1071e7076d3a]
+⚠ [742/788] Replayed VIRL2.SemBase
+[replay_filter: dropped 6 lines (309 bytes) sha256/16=70ba3b3d0d6642dc]
+⚠ [743/788] Replayed VIRL2.MaskLemmas
+[replay_filter: dropped 19 lines (1143 bytes) sha256/16=b49371008c5127a3]
+⚠ [744/788] Replayed VIRL2.Subst2
+[replay_filter: dropped 23 lines (1003 bytes) sha256/16=7725c0a861f971ce]
+⚠ [747/788] Replayed VIRL2.RTSubst
+[replay_filter: dropped 28 lines (1078 bytes) sha256/16=63a107cfe3cb7d2f]
+⚠ [759/788] Replayed X86.Value
+[replay_filter: dropped 21 lines (1140 bytes) sha256/16=5b3c35ddf2bc3386]
+⚠ [764/788] Replayed X86.Syntax
+[replay_filter: dropped 127 lines (6434 bytes) sha256/16=d8e8ae8e275a57f3]
+⚠ [767/788] Replayed X86.Semantics
+[replay_filter: dropped 21 lines (1756 bytes) sha256/16=563825612152ec5c]
+⚠ [768/788] Replayed X86.Theorems
+[replay_filter: dropped 457 lines (21880 bytes) sha256/16=427674df04037098]
+⚠ [769/788] Replayed X86.Program
+[replay_filter: dropped 7 lines (272 bytes) sha256/16=d6888482ae630223]
+⚠ [770/788] Replayed S3.Lower3
+[replay_filter: dropped 12 lines (583 bytes) sha256/16=e59be8de128591bb]
+⚠ [779/788] Replayed S3.Sim3
+[replay_filter: dropped 151 lines (7012 bytes) sha256/16=021d5bb57ec2cfc8]
+⚠ [782/802] Replayed S3.SimRet
+[replay_filter: dropped 8 lines (411 bytes) sha256/16=089747798b84368b]
+⚠ [783/802] Replayed S3.SimLet
+[replay_filter: dropped 21 lines (1199 bytes) sha256/16=5da4833b39242db9]
+⚠ [784/802] Replayed S3.SimApp
+[replay_filter: dropped 14 lines (584 bytes) sha256/16=9a1f44960b4653a7]
+⚠ [785/802] Replayed S3.Step3
+[replay_filter: dropped 3 lines (172 bytes) sha256/16=cdcd764aaee70fe3]
+⚠ [787/802] Replayed S3.Place3
+[replay_filter: dropped 243 lines (9738 bytes) sha256/16=5fd2509d1befb0e1]
+⚠ [792/802] Replayed VIRC.Sim
+[replay_filter: dropped 15 lines (794 bytes) sha256/16=db7f200245125f82]
+⚠ [793/802] Replayed VIRC.S1
+[replay_filter: dropped 14 lines (468 bytes) sha256/16=618ea2df615c4029]
+⚠ [795/802] Replayed VIRC.Sim2
+[replay_filter: dropped 22 lines (1083 bytes) sha256/16=5a1990c3a2abca8c]
+⚠ [800/802] Replayed VIRC.NoOvf
+[replay_filter: dropped 22 lines (1068 bytes) sha256/16=edb80afbb8b3884c]
+⚠ [801/802] Replayed VIRC.NoOvfSrc
+[replay_filter: dropped 14 lines (480 bytes) sha256/16=4c68996c157712df]
+Build completed successfully (802 jobs).
+'K7.compile_x86_tied' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K7.compile_x86_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+saltbuild EXIT=0
+logged-build: end=1796690936174
