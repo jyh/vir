@@ -111,11 +111,19 @@ files cite a commit that has no public copy: `k7/probes/RouterWit.lean:5`, `k7/p
 and `k7/attempts/KSWitRed.lean:7` ("k7/K7/RouterConcrete.lean at 396af91"). 396af91 (2026-12-01) is on vir's local branch
 `router-concrete`: no origin ref holds it or `k7/K7/RouterConcrete.lean`, and the forge does not resolve it. The five files were
 added on 2026-12-03 (6d523f6, d72df47, d8b02cf), after the history rewrite, so PREREGISTRATION-SHA-MAP.tsv does not cover it. Each
-probe carries R1-R3 in its own text, so each witness stands on that text. What a public reader cannot check is the word
-"verbatim". vir checked it on its own clone at this note: RouterWit.lean, RouterWitP.lean and RouterWitRed.lean each carry lines
-12-300 of RouterConcrete.lean at 396af91 as one block of 289 lines (their lines 21-309). That is the file's whole body between
-`namespace K7` and `end K7`; the lines not carried are its header comment, its import and its `#print axioms` lines. This is the
-author's comparison, and no public object repeats it. No decision moves.
+file carries the placement in its own text, so each witness stands on that text. The three Router files say they carry R1-R3
+"verbatim". KSWit.lean and KSWitRed.lean say (their lines 7-9) they carry R1-R2 "PORTED by a counted replacement": 87 becomes a
+parameter N, ret0 becomes HW + 5, and the DriverCall state becomes an AtHead state. What a public reader cannot check is either
+relation to 396af91. vir checked both on its own clone at this note. RouterWit.lean, RouterWitP.lean and RouterWitRed.lean each
+carry lines 12-300 of RouterConcrete.lean at 396af91 as one block of 289 lines (their lines 21-309). That is the file's whole body
+between `namespace K7` and `end K7`; the lines not carried are its header comment, its import and its `#print axioms` lines.
+KSWit.lean's lines 32-245 (KSWitRed.lean differs from KSWit.lean only at its lines 2 and 21) set against R1-R2, RouterConcrete.lean's
+lines 14-227, differ in 28 `diff` hunks, 44 lines out and 44 in. They are the three named changes, the proof lines that carry N (a
+bound `hN : N ≤ 2 ^ 60`, and an `N = n` rewrite where RouterConcrete has `obtain rfl`), AtHead's fields (`rip := rfl` added, the
+`ret` field dropped), and four changes the header does not name: `layR_ok` takes `hR : σ.R = Finmap.singleton p N` where
+RouterConcrete takes `RegionAt p 87 f σ` (its four uses read `hR` for `hreg.1`), the Part R2 section comment is not carried,
+`layR`'s docstring is reworded, and one blank line is added. So "counted replacement" names three changes; it is not a textual
+substitution. These are the author's comparisons, and no public object repeats them. No decision moves.
 
 **K3.** PREDICTIONS-amend-23 K3 ("the driver theorem names no program") was read in RESULTS-12 on `S3.driver_x86`, a statement with no
 inhabitant. The verdict counted the statement's constants, so it still reads correctly as a count. **Re-read on the restatement:**
