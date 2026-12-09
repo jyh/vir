@@ -1,0 +1,73 @@
+logged-build: mode=audit project=k7 root=020263116fd6 file=K7/TiedProvedK.lean file_sha256=2d2230c39b72d4c8 imports=S3.Proved,S3.Contain,S3.Entry,VIRC.Driver extimports=- prints=3 src=af27f702ee48c6fe srcfiles=293 start=1796693630856
+saltqueue: ticket P1 seat=root pid=11429
+saltbuild: audit: building the imports first: S3.Proved S3.Contain S3.Entry VIRC.Driver
+⚠ [5/229] Replayed VIRL1.Semantics
+[replay_filter: dropped 5 lines (243 bytes) sha256/16=7b4d9f345d6cdb4b]
+⚠ [621/772] Replayed VIRL1.L1
+[replay_filter: dropped 3 lines (172 bytes) sha256/16=8529f3b7fecc5094]
+⚠ [625/772] Replayed VIRL2.Sig2
+[replay_filter: dropped 3 lines (174 bytes) sha256/16=780f8bb5a3e5867c]
+⚠ [731/772] Replayed X86.Value
+[replay_filter: dropped 21 lines (1140 bytes) sha256/16=5b3c35ddf2bc3386]
+⚠ [735/809] Replayed VIRL2.Step2
+[replay_filter: dropped 5 lines (239 bytes) sha256/16=62789eecf67292c9]
+⚠ [738/809] Replayed VIRL2.Axioms
+[replay_filter: dropped 3 lines (147 bytes) sha256/16=bc72b474001432b0]
+⚠ [741/809] Replayed VIRL2.Denot2
+[replay_filter: dropped 14 lines (450 bytes) sha256/16=019a0409b19d2290]
+⚠ [743/809] Replayed VIRL2.Triples
+[replay_filter: dropped 21 lines (825 bytes) sha256/16=14cdccf42c4596f5]
+⚠ [745/809] Replayed VIRL2.Adequacy2
+[replay_filter: dropped 6 lines (307 bytes) sha256/16=508b4650232bab24]
+⚠ [746/809] Replayed VIRL2.Conservative
+[replay_filter: dropped 10 lines (479 bytes) sha256/16=336a1071e7076d3a]
+⚠ [748/809] Replayed VIRL2.SemBase
+[replay_filter: dropped 6 lines (309 bytes) sha256/16=70ba3b3d0d6642dc]
+⚠ [749/809] Replayed VIRL2.MaskLemmas
+[replay_filter: dropped 19 lines (1143 bytes) sha256/16=b49371008c5127a3]
+⚠ [750/809] Replayed VIRL2.Subst2
+[replay_filter: dropped 23 lines (1003 bytes) sha256/16=7725c0a861f971ce]
+⚠ [753/809] Replayed VIRL2.RTSubst
+[replay_filter: dropped 28 lines (1078 bytes) sha256/16=63a107cfe3cb7d2f]
+⚠ [766/809] Replayed X86.Syntax
+[replay_filter: dropped 127 lines (6434 bytes) sha256/16=d8e8ae8e275a57f3]
+⚠ [769/809] Replayed X86.Semantics
+[replay_filter: dropped 21 lines (1756 bytes) sha256/16=563825612152ec5c]
+⚠ [770/809] Replayed X86.Theorems
+[replay_filter: dropped 457 lines (21880 bytes) sha256/16=427674df04037098]
+⚠ [771/809] Replayed X86.Program
+[replay_filter: dropped 7 lines (272 bytes) sha256/16=d6888482ae630223]
+⚠ [772/809] Replayed S3.Lower3
+[replay_filter: dropped 12 lines (583 bytes) sha256/16=e59be8de128591bb]
+⚠ [780/809] Replayed S3.Sim3
+[replay_filter: dropped 151 lines (7012 bytes) sha256/16=021d5bb57ec2cfc8]
+⚠ [781/809] Replayed S3.SimRet
+[replay_filter: dropped 8 lines (411 bytes) sha256/16=089747798b84368b]
+⚠ [782/809] Replayed S3.SimLet
+[replay_filter: dropped 21 lines (1199 bytes) sha256/16=5da4833b39242db9]
+⚠ [783/809] Replayed S3.SimApp
+[replay_filter: dropped 14 lines (584 bytes) sha256/16=9a1f44960b4653a7]
+⚠ [784/809] Replayed S3.Step3
+[replay_filter: dropped 3 lines (172 bytes) sha256/16=cdcd764aaee70fe3]
+⚠ [786/809] Replayed S3.Place3
+[replay_filter: dropped 243 lines (9738 bytes) sha256/16=5fd2509d1befb0e1]
+⚠ [792/809] Replayed VIRC.Sim
+[replay_filter: dropped 15 lines (794 bytes) sha256/16=db7f200245125f82]
+⚠ [793/809] Replayed VIRC.S1
+[replay_filter: dropped 14 lines (468 bytes) sha256/16=618ea2df615c4029]
+⚠ [795/809] Replayed VIRC.Sim2
+[replay_filter: dropped 22 lines (1083 bytes) sha256/16=5a1990c3a2abca8c]
+⚠ [804/809] Replayed VIRC.NoOvf
+[replay_filter: dropped 22 lines (1068 bytes) sha256/16=edb80afbb8b3884c]
+⚠ [805/809] Replayed VIRC.NoOvfSrc
+[replay_filter: dropped 14 lines (480 bytes) sha256/16=4c68996c157712df]
+⚠ [808/809] Replayed S3.ReadOnly
+[replay_filter: dropped 18 lines (877 bytes) sha256/16=48fd8625d31a9b48]
+⚠ [809/809] Replayed S3.Entry
+[replay_filter: dropped 55 lines (2615 bytes) sha256/16=0d95570aeadf5a8a]
+Build completed successfully (809 jobs).
+'K7.compile_x86_proved_tied' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K7.compile_x86_provedS_tied' depends on axioms: [propext, Classical.choice, Quot.sound]
+'K7.compile_entry_run_tied' depends on axioms: [propext, Classical.choice, Quot.sound]
+saltbuild EXIT=0
+logged-build: end=1796693640200
