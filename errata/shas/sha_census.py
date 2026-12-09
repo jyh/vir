@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """sha_census.py: every commit-shaped token in the tracked .md files of this repository at a rev, classified by whether a
-public reader can open the commit it names (STATUS row 955, after a non-author read of #151, its NOTE 1).
+public reader can open the commit it names (STATUS row 955, after a non-author read of #151, its NOTE 1; the CHECK class and
+the KNOWN cite count are row 956's, after a non-author read of #152, its LOW 1 and NOTE 2).
 
 usage:
   sha_census.py --repo DIR --rev REV --public DIR [--public DIR ...] [--private DIR ...] [--forge OWNER/REPO ...]
@@ -17,16 +18,21 @@ CLASSES (first match wins):
   MAPPED    a prefix match with a column-1 sha of a tracked *SHA-MAP.tsv at the rev (the private side of a mapped pair)
   MARKED    a phrase within 80 characters before or 200 after the token, in its unit, tells the reader the commit is not
             public ("no public", "not public", "PRIVATE sha", "resolve(s) at a public forge", "public twin/rewrite/sha of",
-            "resolve(s) nowhere", "on no ref", "local <sha>", or LOCAL in capitals). A mark marks every token in its window,
-            even with another commit-shaped token between them (a list that shares one mark, or a mark meant for the other
-            cite), so such a cite is read by eye
-  HASH      the 16 characters before the token name a non-commit hash ("blob", "sha256", "hash-object", "tree ", "shasum")
+            "resolve(s) nowhere", "on no ref", "local <sha>", or LOCAL in capitals), and no other commit-shaped token (a
+            TOKEN with a digit, not all digits, not this one) stands between the token and the mark nearest it
+  CHECK     as MARKED, but another commit-shaped token stands between the token and its nearest mark: a list that shares
+            one mark, or a mark meant for the other cite. Each CHECK row is read by eye and labelled in --known
+  HASH     the 16 characters before the token name a non-commit hash ("blob", "sha256", "hash-object", "tree ", "shasum")
   PRIVATE   a commit in a --private object store (existence only: `git cat-file --batch-check`), not public, not mapped,
             not marked: a reader cannot open it and nothing tells them so
   NOWHERE   none of the above and no commit in any store given: a file hash, bytes, or a commit of a repository not given
+            (a MARKED or CHECK token that is no commit in any store reads NOWHERE)
   FORGE     with --forge: a PRIVATE token the forge serves anyway as a commit of a named repository (unreferenced)
-KNOWN: a PRIVATE row whose (file, token) is in --known is read by hand; its label is printed and it does not fail the run.
-EXIT: 0 when every PRIVATE row is KNOWN; 1 when one is not; 3 when no --private store is given (PRIVATE is unmeasured).
+KNOWN: a TSV, file · token · label · cites. A PRIVATE or CHECK row whose (file, token) is in --known was read by hand; its
+  label is printed and it does not fail the run, provided `cites` equals the number of PRIVATE and CHECK rows of that key at
+  the rev. Otherwise, or with no `cites`, every row of the key reads UNKNOWN, so a later unmarked cite is never let through.
+EXIT: 0 when every PRIVATE and CHECK row is KNOWN; 1 when one is not; 3 when no --private store is given (PRIVATE is
+  unmeasured).
 """
 import argparse, bisect, collections, os, re, subprocess, sys, tempfile
 
@@ -36,13 +42,12 @@ MARK = re.compile(r'(?i:no public|not public|PRIVATE sha|resolves? at a public f
                   r'resolves? nowhere|on no ref|\blocal `?[0-9a-f]{7,40})|\bLOCAL\b')
 MARKWIN = (80, 200)
 HASHCTX = re.compile(r'blob|sha256|hash-object|tree |sha1sum|shasum', re.I)
-CLASSES = ('PUBLIC', 'MAPPED', 'MARKED', 'HASH', 'PRIVATE', 'FORGE', 'NOWHERE')
+CLASSES = ('PUBLIC', 'MAPPED', 'MARKED', 'CHECK', 'HASH', 'PRIVATE', 'FORGE', 'NOWHERE')
 LIMITS = ('LIMITS: .md files only; an all-letter sha is not read; PUBLIC is by the origin refs of the --public clones as '
-          'fetched; MARKED is a phrase near the token, not a check that the phrase is true or meant for that token (a '
-          'mark marks every token in its window, even with another commit-shaped token between them: such a cite is read '
-          'by eye); PRIVATE and NOWHERE rest on the '
-          '--private stores given (the split is the author\'s, and a reader without them sees one class); every PRIVATE row '
-          'is read by hand')
+          'fetched; MARKED is a phrase near the token, not a check that the phrase is true, and a mark with no other '
+          'commit-shaped token between it and the token is taken as meant for it; PRIVATE and NOWHERE rest on the '
+          '--private stores given (the split is the author\'s, and a reader without them sees one class); every PRIVATE and '
+          'CHECK row is read by hand')
 
 
 def git(repo, *a, inp=None, check=True):
@@ -99,6 +104,28 @@ def line_at(marks, off):
     return ln
 
 
+def mark_class(unit, m, toks):
+    """'MARKED' or 'CHECK' when a mark is in the token's window, else None. The mark nearest the token decides (see CLASSES):
+    toks are the unit's TOKEN matches, so a foreign token is one the census itself reads."""
+    lo = max(0, m.start() - MARKWIN[0])
+    best = None
+    for k in MARK.finditer(unit[lo:m.end() + MARKWIN[1]]):
+        ks, ke = k.start() + lo, k.end() + lo
+        if ke <= m.start():
+            span = (ke, m.start())
+        elif ks >= m.end():
+            span = (m.end(), ks)
+        else:
+            span = (m.start(), m.start())  # the mark holds the token ("local <sha>")
+        if best is None or span[1] - span[0] < best[1] - best[0]:
+            best = span
+    if best is None:
+        return None
+    foreign = [t for t in toks if best[0] <= t.start() and t.end() <= best[1] and t.group(0) != m.group(0)
+               and re.search(r'[0-9]', t.group(0)) and not t.group(0).isdigit()]
+    return 'CHECK' if foreign else 'MARKED'
+
+
 def census(repo, rev, public, private, forge_repos):
     rev = git(repo, 'rev-parse', rev).decode().strip()
     pub = public_set(public)
@@ -116,7 +143,8 @@ def census(repo, rev, public, private, forge_repos):
     rows = []
     for f in files:
         for unit, marks in units_of(git(repo, 'show', f'{rev}:{f}').decode('utf-8', 'replace')):
-            for m in list(TOK.finditer(unit)) + list(DIGITS.finditer(unit)):
+            toks = list(TOK.finditer(unit))
+            for m in toks + list(DIGITS.finditer(unit)):
                 tok = m.group(0)
                 digits = tok.isdigit()
                 if (digits and m.re is TOK) or not re.search(r'[0-9]', tok):
@@ -127,8 +155,8 @@ def census(repo, rev, public, private, forge_repos):
                     cls = 'PUBLIC'
                 elif any(x.startswith(tok) or tok.startswith(x) for x in mapped):
                     cls = 'MAPPED'
-                elif MARK.search(unit[max(0, m.start() - MARKWIN[0]):m.end() + MARKWIN[1]]):
-                    cls = 'MARKED'
+                elif mk := mark_class(unit, m, toks):
+                    cls = mk
                 elif HASHCTX.search(unit[max(0, m.start() - 16):m.start()]):
                     cls = 'HASH'
                 else:
@@ -136,7 +164,7 @@ def census(repo, rev, public, private, forge_repos):
                 ctx = unit[max(0, m.start() - 60):m.end() + 60].replace('\t', ' ')
                 rows.append([cls, f, line_at(marks, m.start()), tok, '', ctx])
     where = {}
-    ask = sorted({r[3] for r in rows if r[0] in ('OPEN', 'MARKED') or r[3].isdigit()})
+    ask = sorted({r[3] for r in rows if r[0] in ('OPEN', 'MARKED', 'CHECK') or r[3].isdigit()})
     for d in private:
         for t in commits_in(d, [t for t in ask if t not in where]):
             where[t] = os.path.basename(os.path.normpath(d))
@@ -144,7 +172,7 @@ def census(repo, rev, public, private, forge_repos):
     for r in rows:
         if r[3].isdigit() and r[3] not in where:
             continue
-        if r[0] == 'MARKED' and private and r[3] not in where:
+        if r[0] in ('MARKED', 'CHECK') and private and r[3] not in where:
             r[0] = 'NOWHERE'  # a mark near a token that is no commit on this box (a file hash beside a marked sha) marks nothing
         if r[0] == 'OPEN':
             r[0] = 'PRIVATE' if r[3] in where else 'NOWHERE'
@@ -161,27 +189,46 @@ def census(repo, rev, public, private, forge_repos):
 
 
 def read_known(path):
+    """{(file, token): (label, cites)}; cites is None when the row has no whole-number fourth column."""
     known = {}
     if path:
         for line in open(path, encoding='utf-8'):
             if line.startswith('file\t') or not line.strip():
                 continue
             p = line.rstrip('\n').split('\t')
-            known[(p[0], p[1])] = p[2] if len(p) > 2 else ''
+            cites = int(p[3]) if len(p) > 3 and p[3].isdigit() else None
+            known[(p[0], p[1])] = (p[2] if len(p) > 2 else '', cites)
     return known
+
+
+def judge(rows, known):
+    """(row, verdict) for each PRIVATE or CHECK row, in order; a verdict starts 'known' or 'UNKNOWN' (see KNOWN)."""
+    held = [r for r in rows if r[0] in ('PRIVATE', 'CHECK')]
+    n = collections.Counter((r[1], r[3]) for r in held)
+    out = []
+    for r in held:
+        k = known.get((r[1], r[3]))
+        if k is None:
+            v = 'UNKNOWN'
+        elif k[1] is None:
+            v = 'UNKNOWN (its KNOWN row has no cite count)'
+        elif k[1] != n[(r[1], r[3])]:
+            v = f'UNKNOWN (its KNOWN row counts {k[1]} cites; the census finds {n[(r[1], r[3])]})'
+        else:
+            v = f'known {k[0]}'
+        out.append((r, v))
+    return out
 
 
 def run(repo, rev, public, private, forge_repos, known_path, out_path):
     rev, nfiles, rows = census(repo, rev, public, private, forge_repos)
     known = read_known(known_path)
     c = collections.Counter(r[0] for r in rows)
-    unknown = 0
-    for r in rows:
-        if r[0] == 'PRIVATE':
-            label = known.get((r[1], r[3]))
-            if label is None:
-                unknown += 1
-            print(f'PRIVATE\t{r[1]}:{r[2]}\t{r[3]}\t{r[4]}\t' + (f'known {label}' if label is not None else 'UNKNOWN'))
+    unknown = collections.Counter()
+    for r, v in judge(rows, known):
+        if v.startswith('UNKNOWN'):
+            unknown[r[0]] += 1
+        print(f'{r[0]}\t{r[1]}:{r[2]}\t{r[3]}\t{r[4]}\t{v}')
     if out_path:
         with open(out_path, 'w', encoding='utf-8') as o:
             o.write('class\tfile\tline\ttoken\tstore\tcontext\n')
@@ -189,12 +236,13 @@ def run(repo, rev, public, private, forge_repos, known_path, out_path):
                 o.write('\t'.join(str(x) for x in r) + '\n')
     print(f'REV {rev}')
     print(f'FILES {nfiles} TOKENS {len(rows)} DISTINCT {len({r[3] for r in rows})}')
-    print('CLASSES ' + ' '.join(f'{k}={c[k]}' for k in CLASSES) + f' unknown-private={unknown}')
+    print('CLASSES ' + ' '.join(f'{k}={c[k]}' for k in CLASSES) +
+          f' unknown-private={unknown["PRIVATE"]} unknown-check={unknown["CHECK"]}')
     print(LIMITS)
     if not private:
         print('UNMEASURED: no --private store given, so PRIVATE cannot be told from NOWHERE')
         return 3
-    return 1 if unknown else 0
+    return 1 if sum(unknown.values()) else 0
 
 
 # ---------------------------------------------------------------- selftest
@@ -244,6 +292,10 @@ def selftest():
             'A13-on-no-ref.md': (f'the post cited {q[2][:9]}, which is on no ref here\n', [('MARKED', q[2][:9])]),
             'A14-hash-near-mark.md': (f'hash 7b3991cce6a9e706, tools {q[3][:9]} *(no public copy)*\n',
                                       [('NOWHERE', '7b3991cce6a9e706'), ('MARKED', q[3][:9])]),
+            'A15-shared-mark.md': (f'see {q[6][:9]} and {q[5][:9]} *(no public copy)*\n',
+                                   [('CHECK', q[6][:9]), ('MARKED', q[5][:9])]),
+            'A16-two-cites.md': (f'see {q[4][:9]} here\n\nand {q[4][:9]} again\n',
+                                 [('PRIVATE', q[4][:9]), ('PRIVATE', q[4][:9])]),
         }
         dig = next((s for s in Q if s[:7].isdigit() and s not in q), None)
         if dig:
@@ -272,6 +324,20 @@ def selftest():
         ok = lines.get(('A5-private.md', q[3][:9])) == 2
         bad += 0 if ok else 1
         print(f'ARM A5-line\texpect line 2\tgot {lines.get(("A5-private.md", q[3][:9]))}\t{"ok" if ok else "FAIL"}')
+        # the KNOWN arms: each writes a TSV and reads it back through read_known, then judges one file's rows
+        kp = os.path.join(tmp, 'known.tsv')
+        for name, file, tsv_rows, want in (
+                ('K1-count-equal', 'A16-two-cites.md', [('A16-two-cites.md', q[4][:9], 'two cites', '2')], 0),
+                ('K2-count-short', 'A16-two-cites.md', [('A16-two-cites.md', q[4][:9], 'two cites', '1')], 2),
+                ('K3-check-unlabelled', 'A15-shared-mark.md', [], 1),
+                ('K4-no-count', 'A16-two-cites.md', [('A16-two-cites.md', q[4][:9], 'two cites')], 2)):
+            with open(kp, 'w', encoding='utf-8') as fh:
+                fh.write('file\ttoken\tlabel\tcites\n' + ''.join('\t'.join(t) + '\n' for t in tsv_rows))
+            got_u = sum(v.startswith('UNKNOWN') for _, v in judge([r for r in rows if r[1] == file], read_known(kp)))
+            n += 1
+            ok = got_u == want
+            bad += 0 if ok else 1
+            print(f'ARM {name}\texpect {want} unknown\tgot {got_u}\t{"ok" if ok else "FAIL"}')
         if not dig:
             print('ARM A11-digits\tSKIPPED: no fixture commit has an all-digit 7-prefix this run')
         print(f'SELFTEST arms={n} failed={bad}')

@@ -1,19 +1,34 @@
-file	token	label
-compiler/DECLARATIONS-MK.md	0513dfdaa	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
-compiler/DECLARATIONS-MK.md	069e523a2	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
-compiler/DECLARATIONS-MK.md	254da16fb	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
-compiler/DECLARATIONS-MK.md	317f8e629	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
-compiler/DECLARATIONS-MK.md	560770f9e	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
-compiler/DECLARATIONS-MK.md	57c5f6c6b	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
-compiler/DECLARATIONS-MK.md	6a49df6ff	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
-compiler/DECLARATIONS-MK.md	9101e8e70	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
-compiler/DECLARATIONS-MK.md	b0dd3a4f5	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
-compiler/DECLARATIONS-MK.md	b83d456	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
-compiler/DECLARATIONS-MK.md	bd4d2a649	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository
-errata/ERRATA-COMPILER.md	396af91	this file's note to the K7 rows is the mark: it says the commit has no public copy
-errata/ERRATA-PREDICTIONS.md	bae7fbe	P-E3 in this file is the mark: it says neither sha resolves at a public repository
-errata/ERRATA-PREDICTIONS.md	c7df66d	P-E3 in this file is the mark: it says neither sha resolves at a public repository
-l2/DECLARATIONS-METAPRL-73bd3ac0d.md	6d015121d	errata L2-E5 (ERRATA-L2.md); the MetaPRL arm's own declarations, not edited
-l4/RESULTS-10-METAPRL-FRAME.md	f0bdad6	line 46 cites it twice; the 2026-12-09 mark follows the first cite, which starts 262 characters before the second (the second is inside a 2026-12-08 note)
-predictions/PREDICTIONS-amend-10.md	bae7fbe	errata P-E3 (ERRATA-PREDICTIONS.md); a pinned predictions file, not edited
-predictions/PREDICTIONS-amend-6.md	c7df66d	errata P-E3 (ERRATA-PREDICTIONS.md); a pinned predictions file, not edited
+file	token	label	cites
+RESULTS-6.md	05e83b7dc	read by eye: each cite shares a mark that names this sha (lines 16-17: "neither sha resolves at a public forge" after the --base/--ext pair; line 92: the 2026-12-08 note naming b1c075d68, 3e533a029 and 05e83b7dc); line 16's first cite repeats the pair's first sha	1
+RESULTS-6.md	3e533a029	read by eye: each cite shares a mark that names this sha (lines 16-17: "neither sha resolves at a public forge" after the --base/--ext pair; line 92: the 2026-12-08 note naming b1c075d68, 3e533a029 and 05e83b7dc); line 16's first cite repeats the pair's first sha	3
+RESULTS-6.md	b1c075d68	read by eye: each cite shares a mark that names this sha (lines 16-17: "neither sha resolves at a public forge" after the --base/--ext pair; line 92: the 2026-12-08 note naming b1c075d68, 3e533a029 and 05e83b7dc); line 16's first cite repeats the pair's first sha	3
+compiler/DECLARATIONS-MK.md	0513dfdaa	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository	1
+compiler/DECLARATIONS-MK.md	069e523a2	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository	3
+compiler/DECLARATIONS-MK.md	254da16fb	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository	2
+compiler/DECLARATIONS-MK.md	317f8e629	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository	1
+compiler/DECLARATIONS-MK.md	560770f9e	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository	1
+compiler/DECLARATIONS-MK.md	57c5f6c6b	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository	8
+compiler/DECLARATIONS-MK.md	6a49df6ff	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository	1
+compiler/DECLARATIONS-MK.md	9101e8e70	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository	2
+compiler/DECLARATIONS-MK.md	b0dd3a4f5	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository	2
+compiler/DECLARATIONS-MK.md	b83d456	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository	1
+compiler/DECLARATIONS-MK.md	bd4d2a649	errata D-E5 (ERRATA-DECLARATIONS.md) names it: on no public ref of jyh/metaprl or in no public repository	4
+errata/ERRATA-COMPILER.md	396af91	this file's note to the K7 rows is the mark: it says the commit has no public copy	5
+errata/ERRATA-DECLARATIONS.md	0513dfdaa	read by eye: D-E5's own list of the eleven MetaPRL commits, which its paragraph says no public ref of jyh/metaprl reaches	2
+errata/ERRATA-DECLARATIONS.md	069e523a2	read by eye: D-E5's own list of the eleven MetaPRL commits, which its paragraph says no public ref of jyh/metaprl reaches	1
+errata/ERRATA-DECLARATIONS.md	254da16fb	read by eye: D-E5's own list of the eleven MetaPRL commits, which its paragraph says no public ref of jyh/metaprl reaches	2
+errata/ERRATA-DECLARATIONS.md	317f8e629	read by eye: D-E5's own list of the eleven MetaPRL commits, which its paragraph says no public ref of jyh/metaprl reaches	2
+errata/ERRATA-DECLARATIONS.md	560770f9e	read by eye: D-E5's own list of the eleven MetaPRL commits, which its paragraph says no public ref of jyh/metaprl reaches	2
+errata/ERRATA-DECLARATIONS.md	57c5f6c6b	read by eye: D-E5's own list of the eleven MetaPRL commits, which its paragraph says no public ref of jyh/metaprl reaches	2
+errata/ERRATA-DECLARATIONS.md	6a49df6ff	read by eye: D-E5's own list of the eleven MetaPRL commits, which its paragraph says no public ref of jyh/metaprl reaches	2
+errata/ERRATA-DECLARATIONS.md	9101e8e70	read by eye: D-E5's own list of the eleven MetaPRL commits, which its paragraph says no public ref of jyh/metaprl reaches	2
+errata/ERRATA-DECLARATIONS.md	b0dd3a4f5	read by eye: D-E5's own list of the eleven MetaPRL commits, which its paragraph says no public ref of jyh/metaprl reaches	2
+errata/ERRATA-DECLARATIONS.md	bce54ed4e	read by eye: D-E5's own list of the eleven MetaPRL commits, which its paragraph says no public ref of jyh/metaprl reaches	2
+errata/ERRATA-DECLARATIONS.md	bd4d2a649	read by eye: D-E5's own list of the eleven MetaPRL commits, which its paragraph says no public ref of jyh/metaprl reaches	1
+errata/ERRATA-PREDICTIONS.md	bae7fbe	P-E3 in this file is the mark: it says neither sha resolves at a public repository	1
+errata/ERRATA-PREDICTIONS.md	c7df66d	P-E3 in this file is the mark: it says neither sha resolves at a public repository	4
+errata/shas/RESULTS-SHAS-955.md	b0dd3a4f5	read by eye: a pair with bd4d2a649 that shares one mark (MetaPRL-arm commits on no public ref, errata D-E5)	1
+l2/DECLARATIONS-METAPRL-73bd3ac0d.md	6d015121d	errata L2-E5 (ERRATA-L2.md); the MetaPRL arm's own declarations, not edited	1
+l4/RESULTS-10-METAPRL-FRAME.md	f0bdad6	line 46 cites it twice; the 2026-12-09 mark follows the first cite, which starts 262 characters before the second (the second is inside a 2026-12-08 note)	1
+predictions/PREDICTIONS-amend-10.md	bae7fbe	errata P-E3 (ERRATA-PREDICTIONS.md); a pinned predictions file, not edited	1
+predictions/PREDICTIONS-amend-6.md	c7df66d	errata P-E3 (ERRATA-PREDICTIONS.md); a pinned predictions file, not edited	1
