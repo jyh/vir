@@ -194,7 +194,9 @@ taken; no figure, verdict or order in this file moves.** The fixes are row 951's
   read the parenthetical there as "the tool's docstring". From c269de41 the printed LIMITS line carries both clauses, and arm
   A67 asks for both (red first: 67 arms, 1 failed, then 0 failed; the mutant `nooverlimit` restores the old string and reds A67
   alone). The over-crediting direction credited nothing in this list: the read counts the token `pl` at 2830435 (the public
-  twin of c600eaf) on 7 code lines, which are the macro's own line, R4's three invocations and a mutant's three.
+  twin of c600eaf) on 7 code lines in the list's search directories (l1 to l5; all 7 are in l3/), which are the macro's own
+  line, R4's three invocations and a mutant's three. The tree's 6 other `.lean` lines with the word are outside those
+  directories: a docstring in k7/K7, two invocations in k7/probes, and a binder named `pl` on three lines in s3/probes.
 - LOW 2, ADDENDUM 2's `chain_close.py`: the script that this addendum, the list's header, compiler/HEADLINE-APPS-RESULTS and the
   headers of four probes (L1Wit3, L2Wit3, L5Wit3, L5Wit4) name was in no commit until c1bc01b5. It had run from run-box scratch.
   It is committed there, unedited, as `harness/chain_close.py` (sha256/16 c71fe68b18769f1b), and this list's run is beside it
