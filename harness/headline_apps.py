@@ -7,7 +7,8 @@ Every count is read from git objects at a named sha, never from the working tree
   python3 -I harness/headline_apps.py --selftest     # each arm is a plant the instrument must SEE; prints the arm count
   python3 -I harness/headline_apps.py --mutants      # one copy per entry of MUTANTS, one shape off in each: each selftest must FAIL
 Exit: 0 read; 1 a selftest arm failed; 2 a list row could not be read (its pin is not that declaration: UNREADABLE), or an
-argument was refused (a missing value, an unknown option, a --sha that is not a commit, a --repo that is not a repository).
+argument was refused (a missing value, an unknown option, a --sha that is not a commit, a --repo that is not a repository
+or is a directory inside one rather than its top level).
 
 The list (tab-separated): layer, name, decl (path:line of THE declaration), search (the project directories whose .lean files
 can apply it: the layer's own and the layers that require it), and optionally a fifth column, the row's source (not read);
@@ -76,6 +77,7 @@ import hashlib
 import io
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -492,8 +494,19 @@ def list_rows_ok(d):
 
 
 def selftest():
+    # kent's LOW 2 on #148 (row 951): a run's temp dirs (the fixture repo, A66's no-repo dir) live under ONE parent, removed at
+    # every exit; before this the selftest removed none (2,682 selftest dirs and 572 no-repo dirs at that read)
+    top = tempfile.mkdtemp(prefix='headline-apps-selftest-')
+    try:
+        return selftest_in(top)
+    finally:
+        shutil.rmtree(top, ignore_errors=True)   # HA-SELFTEST-CLEANUP
+
+
+def selftest_in(top):
     print('== selftest (each arm is a plant the instrument must SEE)')
-    d = tempfile.mkdtemp(prefix='headline-apps-selftest-')
+    d = os.path.join(top, 'fx')
+    os.makedirs(d)
     os.makedirs(f'{d}/lx/VIRLX'); os.makedirs(f'{d}/lx/probes'); os.makedirs(f'{d}/lx/mutants'); os.makedirs(f'{d}/lx/attempts')
     os.makedirs(f'{d}/lx/sub')   # row 794: a second lakefile, so the census's three figures are distinct
     files = {
@@ -786,6 +799,8 @@ def selftest():
     sys.stdout = out
     try:
         rc55 = main(['--repo', d, '--sha', 'HEAD', '--list', f'{d}/lx-list.tsv'])
+    except Exception:   # kent's NOTE 2 on #148: a crash here is A55's FAIL, not the run's (a mutant then reds an arm)
+        rc55 = None
     finally:
         sys.stdout = old
     l55 = [ln for ln in out.getvalue().splitlines() if ln.startswith('AUTOIMPLICIT at HEAD:')]
@@ -863,7 +878,12 @@ def selftest():
     r65 = [run_main(['--repo', d, '--sha', s, '--list', lst])
            for s in (git(d, 'rev-parse', 'HEAD^{tree}').strip(), git(d, 'rev-parse', 'HEAD:lx/VIRLX/I.lean').strip(),
                      'f' * 40, f'{c1}..HEAD')]
-    r66 = run_main(['--repo', tempfile.mkdtemp(prefix='headline-apps-norepo-'), '--sha', 'HEAD', '--list', lst])
+    nr66 = os.path.join(top, 'norepo')   # a sibling of the fixture repo, so inside no repository (LOW 2: removed with top)
+    os.makedirs(nr66)
+    r66 = run_main(['--repo', nr66, '--sha', 'HEAD', '--list', lst])
+    # kent's LOW 1 on #148: a --repo that is a SUBDIRECTORY of a repository passed the repo check, and ls-tree under it listed
+    # only that subdirectory, so a correct pin read UNREADABLE (the pin blamed for the repo). Refused, naming the top level.
+    r68 = run_main(['--repo', f'{d}/lx', '--sha', 'HEAD', '--list', lst])
     lim67 = [ln for ln in o56 if ln.startswith('LIMITS: ')]   # the LIMITS line main() printed at the first commit (rc56)
     # row 886 (kent's NOTE 1 on #130): the ground column main() prints for lgx and lgy, at c1 and at HEAD (the logs differ)
     for nm, k in (('lgx', 1), ('lgy', 2)):
@@ -913,6 +933,10 @@ def selftest():
          'token reads as an invocation), so the limit rides with the verdict, not in the docstring alone',
          rc56 == 0 and len(lim67) == 1 and all(f'`{k}`' in lim67[0] for k in ('macro_rules', 'syntax', 'elab', 'notation'))
          and 'bodies are not followed' in lim67[0] and 'spelled like a macro token reads as an invocation' in lim67[0]),
+        ('A68 a --repo that is a subdirectory of the fixture repository (lx/) is refused, naming --repo and the top level: rc 2, '
+         '"not its top level", never an UNREADABLE pin (kent\'s LOW 1 on #148)',
+         r68[0] == 2 and '--repo ' in r68[2] and 'not its top level' in r68[2] and os.path.realpath(d) in r68[2]
+         and 'UNREADABLE' not in (r68[1] or '')),
     ]
     fails = 0
     for label, ok in arms:
@@ -1048,8 +1072,12 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
     # kent's NOTES 1-3 on #136 (second read, row 901): the raw string passed on; no `^{commit}` peel; no repo check first
     'rawsha': ("        res = measure(repo, commit, rows, shown=sha)\n", "        res = measure(repo, sha, rows, shown=sha)\n"),
     'nopeel': ("'--end-of-options', f'{sha}^{{commit}}'],\n", "'--end-of-options', sha],\n"),
-    'norepocheck': ("    if subprocess.run(['git', '-C', repo, 'rev-parse', '--git-dir'], capture_output=True).returncode != 0:\n",
-                    "    if False:\n"),
+    'norepocheck': ("    if tl.returncode != 0:\n", "    if False:\n"),
+    # kent's LOW 1 and NOTE 2 on #148 (row 951): a subdirectory taken as the repo; rev-parse without --verify (his M2, which
+    # crashed A55's call before A55 had a crash guard, so the runner could not score it)
+    'nosubdircheck': ("    if os.path.realpath(repo) != top:\n", "    if False:\n"),
+    'noverifyflag': ("'rev-parse', '--verify', '--quiet', '--end-of-options', f'{sha}^{{commit}}'],\n",
+                     "'rev-parse', '--quiet', '--end-of-options', f'{sha}^{{commit}}'],\n"),
     # an O88 read (row 951): the over-crediting macro clause printed in the docstring only, as before row 951
     'nooverlimit': ("          '`macro_rules`, `syntax`, `elab` and `notation` bodies are not followed, and an ordinary identifier spelled like a '\n"
                     "          'macro token reads as an invocation (row 690; the second clause can over-credit, row 951); closedness",
@@ -1058,9 +1086,16 @@ MUTANTS = {   # each switches ONE shape of this instrument off; its selftest mus
 
 
 def mutants():
+    d = tempfile.mkdtemp(prefix='headline-apps-mutants-')
+    try:
+        return mutants_in(d)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)   # HA-MUTANTS-CLEANUP (kent's LOW 2 on #148: the copies' dir, removed at every exit)
+
+
+def mutants_in(d):
     print('== mutants (each must make the selftest FAIL)')
     src = open(os.path.abspath(__file__), encoding='utf-8').read()
-    d = tempfile.mkdtemp(prefix='headline-apps-mutants-')
     bad = 0
     for k, (old, new) in MUTANTS.items():
         if src.count(old) != 1:
@@ -1108,8 +1143,15 @@ def main(argv):
     repo = repo or git(HERE, 'rev-parse', '--show-toplevel').strip()
     # kent's NOTE 3 on #136 (second read): a --repo that is no repository was refused as a sha that does not resolve. The
     # repo is the cause, so it is checked first and named.
-    if subprocess.run(['git', '-C', repo, 'rev-parse', '--git-dir'], capture_output=True).returncode != 0:
+    tl = subprocess.run(['git', '-C', repo, 'rev-parse', '--show-toplevel'], capture_output=True)
+    if tl.returncode != 0:
         print(f'--repo {repo} is not a git repository', file=sys.stderr)
+        return 2
+    # kent's LOW 1 on #148: a subdirectory passed `--git-dir`, and every later git call then read under it (ls-tree lists only
+    # that subdirectory), so a correct pin was called UNREADABLE. The top level is named, never silently taken in its place.
+    top = os.path.realpath(tl.stdout.decode().strip())
+    if os.path.realpath(repo) != top:
+        print(f'--repo {repo} is a directory inside a repository, not its top level ({top})', file=sys.stderr)
         return 2
     # kent's NOTE 1 on #136: a sha git cannot resolve went to git as is, and `-x` was read as an OPTION (`git ls-tree -r
     # --name-only -x`, rc 129): main() crashed. Resolve it first, with --end-of-options, and refuse what is not a commit.

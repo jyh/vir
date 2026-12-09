@@ -2046,7 +2046,8 @@ done
 # must see) and its mutants (each copy, one shape switched off, must make that selftest FAIL).
 if python3 -I "$H/headline_apps.py" --selftest >/dev/null 2>&1; then say "ARM77 headline_apps selftest OK"
 else say "ARM77 headline_apps selftest FAIL"; fail=1; fi
-if python3 -I "$H/headline_apps.py" --mutants >/dev/null 2>&1; then say "ARM77 headline_apps mutants all KILLED"
+mkdir -p "$F/t77m"   # ARM79 counts what this run leaves here
+if TMPDIR="$F/t77m" python3 -I "$H/headline_apps.py" --mutants >/dev/null 2>&1; then say "ARM77 headline_apps mutants all KILLED"
 else say "ARM77 headline_apps mutants FAIL (one survived or was not planted)"; fail=1; fi
 
 # ARM78 (kent's read of #148, MED, row 951): every `git archive | tar -x` in reproduce.sh goes through xarch, which judges BOTH
@@ -2086,6 +2087,20 @@ else say "ARM78 reproduce archive guard FAIL (present=$p78 absent=$q78 pipes=$po
 if cmp -s "$H/reproduce.sh" "$F/mutant78.sh"; then say "ARM78 mutant NOT PLANTED"; fail=1
 elif [ "$mq78" = "0 0" ] && [ "${e78m#*|}" != "$want78" ]; then say "ARM78 mutant KILLED (no pipefail: absent sha rc+files $mq78; end to end ${e78m%%|*}|${e78m#*|})"
 else say "ARM78 mutant SURVIVED (absent=$mq78 e2e=$e78m)"; fail=1; fi
+
+# ARM79 (kent's LOW 2 on #148, row 951): headline_apps.py removes its temp dirs at every exit (2,682 selftest dirs and 572 no-repo
+# dirs had leaked at that read). Its --selftest here and ARM77's --mutants each run under a TMPDIR of their own, and what is left
+# is counted by listing, never typed. Mutant: the selftest's rmtree made a `pass` must leave exactly one dir.
+mkdir -p "$F/t79r" "$F/t79m"
+sed 's/shutil\.rmtree(top, ignore_errors=True)   # HA-SELFTEST-CLEANUP/pass  # HA-SELFTEST-CLEANUP/' "$H/headline_apps.py" > "$F/mutant79.py"
+TMPDIR="$F/t79r" python3 -I "$H/headline_apps.py" --selftest >/dev/null 2>&1; r79=$?
+TMPDIR="$F/t79m" python3 -I "$F/mutant79.py" --selftest >/dev/null 2>&1
+l79r=$(ls -A "$F/t79r" | wc -l | tr -d ' '); l79m=$(ls -A "$F/t79m" | wc -l | tr -d ' '); l77m=$(ls -A "$F/t77m" | wc -l | tr -d ' ')
+if [ "$r79" = 0 ] && [ "$l79r" = 0 ] && [ "$l77m" = 0 ]; then say "ARM79 headline_apps temp dirs OK (--selftest left $l79r, --mutants left $l77m)"
+else say "ARM79 headline_apps temp dirs FAIL (selftest rc=$r79 left=$l79r; mutants left=$l77m)"; fail=1; fi
+if cmp -s "$H/headline_apps.py" "$F/mutant79.py"; then say "ARM79 mutant NOT PLANTED"; fail=1
+elif [ "$l79m" = 1 ]; then say "ARM79 mutant KILLED (no rmtree: left $l79m)"
+else say "ARM79 mutant SURVIVED (left $l79m)"; fail=1; fi
 
 find "${F:?}" -delete
 echo "SELFTEST rc=$fail"
