@@ -2,7 +2,7 @@
 
 The design requires that both arms receive the same affordances, or the comparison is not fair. This file puts the goal each arm actually proved side by side. The goals are read from the artifacts, never from either arm's description:
 - **Lean:** the elaborated statement in `lean/out/terms.txt` (audit-010).
-- **MetaPRL:** the goal mpdrive displays at the chain's first `refine` (mojave vir-arm-tools adef670: `runs-c2-router.txt` and `runs-c2-router2.txt`, step 2).
+- **MetaPRL:** the goal mpdrive displays at the chain's first `refine` (mojave vir-arm-tools adef670 *(2026-12-08: a vir-arm-tools commit; that repo has no public copy)*: `runs-c2-router.txt` and `runs-c2-router2.txt`, step 2).
 
 | program | Lean | MetaPRL |
 |---|---|---|

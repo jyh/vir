@@ -16,7 +16,7 @@ All predictions were pinned before the proofs they predict. **Nothing here is ne
 
 The arms:
 - **Lean:** builds only through `saltbuild.sh`. Every chain's axioms are within {propext, Classical.choice, Quot.sound}.
-- **MetaPRL:** mojave's arm (theory b26a2bd84 and later; tools adef670).
+- **MetaPRL:** mojave's arm (theory b26a2bd84 and later; tools adef670 *(2026-12-08: a vir-arm-tools commit; that repo has no public copy)*).
 - **The A.4 spike:** paris.
 
 ## The verdicts
