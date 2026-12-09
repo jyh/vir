@@ -2049,6 +2049,44 @@ else say "ARM77 headline_apps selftest FAIL"; fail=1; fi
 if python3 -I "$H/headline_apps.py" --mutants >/dev/null 2>&1; then say "ARM77 headline_apps mutants all KILLED"
 else say "ARM77 headline_apps mutants FAIL (one survived or was not planted)"; fail=1; fi
 
+# ARM78 (kent's read of #148, MED, row 951): every `git archive | tar -x` in reproduce.sh goes through xarch, which judges BOTH
+# stages. A pipe's rc is tar's, so a sha missing from the clone gave git rc 128, tar rc 0 and 0 files: the guard never fired and
+# the row printed DIFF where the header promises rc 2. (a) xarch, taken from reproduce.sh by its tag, on a fixture repo: the repo's
+# commit extracts its one file (rc 0, 1 file); a 40-hex sha the repo does not hold is refused (rc != 0, 0 files). (b) population:
+# the script's one `| tar -x -C` pipe is xarch's own line. (c) end to end: a vir tree that is a repository where
+# l1/out/counts-l1.tsv was never committed (so the first archive has no sha), and a metaprl fixture holding
+# theories/vir/vir-arm-tools at METAPRL_SHA = BPRIME_SHA: the run must end rc 2 on the l1/ MISSING-INPUT line. Mutant: xarch
+# without `set -o pipefail;`. Under it (a)'s absent sha reads rc 0, and (c) runs past l1/ to exit 2 LATER, at the vir-l5 clone,
+# which is why (c) keys on the last line and not on the rc alone.
+mkdir -p "$F/r78/p" "$F/v78/harness" "$F/v78/lean" "$F/m78/vir-metaprl/theories/vir/vir-arm-tools" "$F/t78"
+echo x > "$F/r78/p/f"; echo x > "$F/m78/vir-metaprl/theories/vir/vir-arm-tools/README"
+git -C "$F/r78" init -q && git -C "$F/r78" add p/f && git -C "$F/r78" -c user.name=t -c user.email=t@t commit -q -m c
+git -C "$F/m78/vir-metaprl" init -q && git -C "$F/m78/vir-metaprl" add theories \
+  && git -C "$F/m78/vir-metaprl" -c user.name=t -c user.email=t@t commit -q -m c
+git -C "$F/v78" init -q && git -C "$F/v78" -c user.name=t -c user.email=t@t commit -q --allow-empty -m c
+c78=$(git -C "$F/r78" rev-parse HEAD); m78=$(git -C "$F/m78/vir-metaprl" rev-parse HEAD); a78=ffffffffffffffffffffffffffffffffffffffff
+x78() {  # x78 <reproduce.sh copy> <dest> <sha>: that copy's xarch on the fixture repo; prints "rc files"
+  ( eval "$(grep -E '^xarch\(\) ' "$1")"; xarch "$2" "$F/r78" "$3" p ) 2>/dev/null
+  echo "$? $(find "$2" -type f 2>/dev/null | wc -l | tr -d ' ')"
+}
+e78() {  # e78 <reproduce.sh copy> <tag>: the copy run end to end on the fixtures; prints "rc|last line"
+  cp "$1" "$F/v78/harness/reproduce.sh"
+  ( cd "$F/t78" && env METAPRL_SHA="$m78" BPRIME_SHA="$m78" SPIKE="$F/nospike" TMPDIR="$F/t78" \
+      bash "$F/v78/harness/reproduce.sh" "$F/m78" > "$F/e78$2.out" 2>/dev/null; echo "$?|$(tail -1 "$F/e78$2.out")" )
+}
+sed 's/^xarch() ( set -o pipefail; /xarch() ( /' "$H/reproduce.sh" > "$F/mutant78.sh"
+p78=$(x78 "$H/reproduce.sh" "$F/x78p" "$c78"); q78=$(x78 "$H/reproduce.sh" "$F/x78q" "$a78"); mq78=$(x78 "$F/mutant78.sh" "$F/x78m" "$a78")
+pop78=$(grep -c -F '| tar -x -C' "$H/reproduce.sh"); own78=$(grep -F '| tar -x -C' "$H/reproduce.sh" | grep -c -E '^xarch\(\) .*# VIR-REPRO-XARCH$')
+e78r=$(e78 "$H/reproduce.sh" r); e78m=$(e78 "$F/mutant78.sh" m)
+want78='REPRODUCE MISSING-INPUT l1/ at '
+if [ "$p78" = "0 1" ] && [ "${q78%% *}" != 0 ] && [ "${q78#* }" = 0 ] && [ "$pop78" = 1 ] && [ "$own78" = 1 ] \
+   && [ "${e78r%%|*}" = 2 ] && [ "${e78r#*|}" = "$want78" ]; then
+  say "ARM78 reproduce archive guard OK (present sha: rc+files $p78; absent sha: $q78; 1 tar pipe, xarch's; end to end: rc 2 on the l1/ line)"
+else say "ARM78 reproduce archive guard FAIL (present=$p78 absent=$q78 pipes=$pop78 own=$own78 e2e=$e78r)"; fail=1; fi
+if cmp -s "$H/reproduce.sh" "$F/mutant78.sh"; then say "ARM78 mutant NOT PLANTED"; fail=1
+elif [ "$mq78" = "0 0" ] && [ "${e78m#*|}" != "$want78" ]; then say "ARM78 mutant KILLED (no pipefail: absent sha rc+files $mq78; end to end ${e78m%%|*}|${e78m#*|})"
+else say "ARM78 mutant SURVIVED (absent=$mq78 e2e=$e78m)"; fail=1; fi
+
 find "${F:?}" -delete
 echo "SELFTEST rc=$fail"
 exit $fail
