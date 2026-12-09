@@ -4,6 +4,13 @@ The object is not edited. Each erratum below was found by the MetaPRL arm's PRIC
 BEFORE any proof file and before any run. Each is also a direct answer to the Captain's question, *"are there irritating side
 conditions?"*, and is recorded as such. Written 2026-11-15 by the 81st vir head.
 
+**Note, 2026-12-08 (STATUS row 953; a non-author read, paper O88 row 517; the paragraph above is unchanged).** This paragraph
+describes E1-E3, for which each of its clauses holds; it was written at 7d17747 (2026-11-15 12:04:50 PST). E4 was appended under it
+at c6c518b (2026-11-16 12:41:06 PST) and does not fit it: E4 was not found by the price read. It is the 84th vir head's non-author
+read of the MetaPRL arm's §2 design, written 2026-11-16, after the surface proof files virs1_subst, virs1_induct and virs3_probe
+(github.com/jyh/metaprl 2d2137612 at 2026-11-16 08:59:08 PST, 3fabd3b55, and 82d96343e at 2026-11-16 12:33:34 PST).
+E4's own first paragraph says so. No decision in E1-E4 moves.
+
 ## SURFACE-E1 — the sorts must be the CLOSED (depth-0) subsets
 §1 writes `L1Ty = L1SLang{0}`, `L1Atom = L1SLang{2}`, and so on. `L1SLang{k} = SLang{ssig1; 2; k}` holds terms of EVERY binding depth,
 so a conclusion `all t: L1SLang{0}. Pt` cannot follow from surface premises (e.g. `Pt[mk_bterm{1; int_op; nil}]` is not
