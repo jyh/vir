@@ -54,5 +54,27 @@ commit and the all-digit commit are now chosen, not left to chance; before, A1's
 (10/16)^9, about 1 run in 68, and the all-digit commit could be the mapped one). At the
 head: selftest 15 arms, 30 runs clean; `mutants_955.py` 10 of 10 killed, each failing exactly its pinned arms, 5 runs.
 
-LIMITS: as printed by the tool. MARKED is a phrase near the token, not a check that the phrase is true. A KNOWN key is (file,
-token), so a later unmarked cite of the same token in the same file would read KNOWN.
+LIMITS: as printed by the tool. MARKED is a phrase near the token, not a check that the phrase is true or meant for that
+token: a mark marks every token in its window, even with another commit-shaped token between them, so such a cite is read by
+eye (Addendum 1). A KNOWN key is (file, token), so a later unmarked cite of the same token in the same file reads KNOWN
+(measured in Addendum 1).
+
+## Addendum 1 (2026-12-09): a non-author read of #152 taken
+A read of this PR at 0eb51a49 (@135,437,046) found 0 HIGH, 0 MED, 1 LOW and 3 NOTES.
+- **LOW 1 (fixed).** MARKED is a proximity test. On RESULTS-17.md:277, `b0dd3a4f5` and `bd4d2a649` (MetaPRL-arm commits on
+  no public ref, errata D-E5) read MARKED only because the mark for `0513dfdaa` (on no public ref either) on line 278 was in
+  their window. The read found 29 MARKED rows with another commit-shaped token between the token and its nearest mark, and read
+  27 of them as list sentences that share one mark (among them RESULTS-6:16, 17 and 92 and ERRATA-DECLARATIONS:56-59). The
+  two on line 277 are not, and each now has its own dated insertion, so this branch makes 26 insertions, not 24. The census's docstring and LIMITS now state this limit. The census does not read such a token
+  as a class of its own.
+- **NOTE 1 (fixed).** L2-E5's "949 refs" was the line count of `git ls-remote` on jyh/metaprl (HEAD, 475 branches, 469 pull
+  refs, 2 tags and their 2 peeled lines). The API's matching-refs lists the same 946 refs. The row now says so.
+- **NOTE 2 (measured).** The KNOWN key is (file, token). A plant in a scratch clone (one commit on this addendum's parent,
+  069ef08a) added a second unmarked cite of `f0bdad6` (a vir-arm-tools commit with no public copy) as a new last paragraph of l4/RESULTS-10-METAPRL-FRAME.md. It read
+  PRIVATE, known under line 46's label, rc 0: a false accept, as the limit says. The same paragraph added to FINDINGS.md read
+  UNKNOWN, rc 1.
+- **NOTE 3.** The PRIVATE/NOWHERE split reproduces only with the author's stores, as "The run" says.
+- **At 069ef08a**, the census reads as at 0eb51a49, rc 0: 1,758 tokens (1,749 outside this directory), PUBLIC 1,164 ·
+  MAPPED 212 · MARKED 94 · HASH 39 · PRIVATE 40 (0 unknown) · FORGE 0 · NOWHERE 209. The two cites on line 277 still read
+  MARKED, now each by its own mark. With `KNOWN-SHAS.tsv` emptied: rc 1, 40 unknown. The writing-stamp census: rc 0, 493
+  tokens, 0 unknown-flagged. Selftest: 15 arms, 0 failed. `mutants_955.py`: 10 of 10 killed as pinned. One run of each.
