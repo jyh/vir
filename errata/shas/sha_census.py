@@ -49,9 +49,9 @@ HASHCTX = re.compile(r'blob|sha256|hash-object|tree |sha1sum|shasum', re.I)
 CLASSES = ('PUBLIC', 'MAPPED', 'MARKED', 'CHECK', 'HASH', 'PRIVATE', 'FORGE', 'NOWHERE')
 LIMITS = ('LIMITS: .md files only; an all-letter sha is not read; PUBLIC is by the origin refs of the --public clones as '
           'fetched; MARKED is a phrase near the token, not a check that the phrase is true, and a mark with no other '
-          'commit-shaped token between it and the token is taken as meant for it; PRIVATE and NOWHERE rest on the '
-          '--private stores given (the split is the author\'s, and a reader without them sees one class); every PRIVATE and '
-          'CHECK row is read by hand')
+          'commit-shaped token between it and the token, or inside it, is taken as meant for it; PRIVATE and NOWHERE rest '
+          'on the --private stores given (the split is the author\'s, and a reader without them sees one class); every '
+          'PRIVATE and CHECK row is read by hand')
 
 
 def git(repo, *a, inp=None, check=True):
