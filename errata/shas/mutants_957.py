@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Mutants of sha_census.py (STATUS row 957): row 956's twelve (mutants_956.py) and six for the arms a non-author read of
-#153 found missing, run the same way; each must be killed and fail exactly its pinned arms."""
+#153 found missing, run the same way; each must be killed and fail exactly its pinned arms. Row 958 widened M16's pin by
+A20 (the first token takes the far mark, and the second stands between); mutants_958.py runs these eighteen and one more."""
 import sys
 
 from mutants_955 import main
@@ -14,7 +15,7 @@ MUTANTS_957 = MUTANTS_956 + [
     ('M15-count-above-passes', "        elif k[1] != n[(r[1], r[3])]:", "        elif k[1] < n[(r[1], r[3])]:",
      {'K5-count-over'}),
     ('M16-farthest-mark', "        if best is None or near[0] < best[0]:", "        if best is None or near[0] > best[0]:",
-     {'A17-two-marks.md'}),
+     {'A17-two-marks.md', 'A20-tie.md'}),
     ('M17-run-rc-zero', "    return 1 if sum(unknown.values()) else 0", "    return 0", {'R1-run-check-unlabelled'}),
     ('M18-cites-isdigit', "re.fullmatch(r'[0-9]+', p[3])", "p[3].isdigit()", {'K6-count-superscript'}),
 ]
