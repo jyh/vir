@@ -22,7 +22,8 @@ MARKED 98 (94 outside); 28 of those rows now read CHECK.
 - **PC1 HOLDS.** 27 CHECK rows outside `errata/shas/`, and MARKED there falls from 94 to 67. PUBLIC, MAPPED, HASH, PRIVATE
   and NOWHERE do not move.
 - **PC2 HOLDS.** 1 CHECK row on this directory's pages: `RESULTS-SHAS-955.md:64`, Addendum 1's first cite in its LOW 1 bullet.
-  Its other 3 MARKED rows stay MARKED.
+  Its other 3 MARKED rows stay MARKED. *(2026-12-09, row 957: that row is line 64 at 86d9338d, where it was counted, and line
+  65 from 14950a47 on, which adds a line above it.)*
 - **PC3 HOLDS.** Every one of the 28 rows shares a mark that names its sha:
   - RESULTS-6.md, 7 rows. On lines 16 and 17, each `--base`/`--ext` pair is followed by "neither sha resolves at a public
     forge". Line 92's 2026-12-08 note names all three shas. Line 16's first cite repeats the sha that its pair's mark names.
@@ -56,3 +57,6 @@ time. The writing-stamp census at 86d9338d: rc 0, 493 tokens, 0 unknown-flagged.
 - A KNOWN count covers PRIVATE and CHECK rows only. A later cite with its own mark does not change it. An edit that moves a
   cite between MARKED and PRIVATE or CHECK makes the key UNKNOWN until its count is derived again.
 - Labels are read by eye. The census checks only that each key and its count match.
+- *(2026-12-09, row 957.)* As built here, the foreign-token test read only the text between a token and its nearest mark, so
+  the sha inside a `local <sha>` mark never made its neighbour CHECK. Row 957 also reads the mark itself, and
+  `RESULTS-SHAS-957.md` says what moved (no row in the tree).
