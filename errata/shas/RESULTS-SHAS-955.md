@@ -9,6 +9,13 @@ errata/shas/KNOWN-SHAS.tsv`, with four public clones and their fetched origin re
 jyh/libmojave); the same four, and the MetaPRL arm's clones on the author's machine, as private stores (existence only); and
 `--forge` on the four repositories. A reader without the private stores can run it with `--public` alone: PUBLIC, MAPPED and
 HASH reproduce, the rest read NOWHERE, and the run exits 3 (UNMEASURED). The PRIVATE/NOWHERE split is the author's.
+*(2026-12-10, row 958: the sentence before the last does not hold as worded. At 3347614a, with the four public clones and
+no `--private` or `--forge`, the census reads rc 3 over 1,780 tokens: PUBLIC 1,199, MAPPED 197, MARKED 68, CHECK 37, HASH 39,
+NOWHERE 240, and 9 CHECK rows unknown. With the private stores the same rev reads 1,797 tokens: MAPPED 212, MARKED 70, CHECK
+28, PRIVATE 40, NOWHERE 209. So PUBLIC, HASH and the exit code reproduce. MAPPED does not, because an all-digit token counts
+only where a store resolves it: the 17 rows the run without stores lacks are all all-digit tokens, 15 MAPPED and 2 MARKED.
+MARKED and CHECK are not read as NOWHERE, because the tool demotes them only against a store. Found by a non-author read of
+#154, its NOTE 2.)*
 
 | rev | files | tokens | PUBLIC | MAPPED | MARKED | HASH | PRIVATE (unknown) | FORGE | NOWHERE | rc |
 |---|---|---|---|---|---|---|---|---|---|---|
