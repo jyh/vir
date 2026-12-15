@@ -15,7 +15,9 @@ NOWHERE 240, and 9 CHECK rows unknown. With the private stores the same rev read
 28, PRIVATE 40, NOWHERE 209. So PUBLIC, HASH and the exit code reproduce. MAPPED does not, because an all-digit token counts
 only where a store resolves it: the 17 rows the run without stores lacks are all all-digit tokens, 15 MAPPED and 2 MARKED.
 MARKED and CHECK are not read as NOWHERE, because the tool demotes them only against a store. Found by a non-author read of
-#154, its NOTE 2.)*
+#154, its NOTE 2.)* *(2026-12-14, row 959: the 9 unknown CHECK rows are counted with `--known errata/shas/KNOWN-SHAS.tsv`.
+With no `--known`, all 37 CHECK rows read unknown, and the classes and the exit code are the same. Found by a non-author read
+of #155, its NOTE 4.)*
 
 | rev | files | tokens | PUBLIC | MAPPED | MARKED | HASH | PRIVATE (unknown) | FORGE | NOWHERE | rc |
 |---|---|---|---|---|---|---|---|---|---|---|

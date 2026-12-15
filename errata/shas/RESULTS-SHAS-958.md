@@ -63,3 +63,16 @@ clones at master 405f5633 with row 956's tool, gave the same MAPPED, 197.
   clones only, and its 1,780 rows were byte-identical to the head's. So no real row's class rests on a tie today.
 - NOTE 1's limit from row 956 stands: a mark that closes one cite and sits just before the next, with no token between, is
   read as the next cite's mark (`RESULTS-SHAS-956.md`, "Limits").
+
+## Addendum 1 (2026-12-14, row 959): the census at the pushed head
+PR1 names this branch's head, but the table above scores it at 5b245be6, the commit that changed the tool. The branch was
+pushed at d228f164, which merges master a2ea43d5 into it with no file change. A non-author read of #155 (its NOTE 5) asked
+for the census there. It was run for row 959, in the run shape above with `--forge`:
+
+| rev | KNOWN | tokens | PUBLIC | MAPPED | MARKED | CHECK | HASH | PRIVATE | FORGE | NOWHERE | unknown (PRIVATE + CHECK) | rc |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| d228f164 | `KNOWN-SHAS.tsv` | 1,815 | 1,217 | 212 | 70 | 28 | 39 | 40 | 0 | 209 | 0 + 0 | 0 |
+
+It reads 156 files. Outside `errata/shas/`, its 1,749 TSV rows equal 3347614a's, row for row, in the same comparison and with
+the same control as PR1. The 15 tokens it adds over 5b245be6 are PUBLIC cites on this directory's pages. So PR1 holds at
+the pushed head. The TSV is byte-equal to the one at master bf643922, the merge of #155.
