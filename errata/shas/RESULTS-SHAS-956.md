@@ -23,7 +23,10 @@ MARKED 98 (94 outside); 28 of those rows now read CHECK.
   and NOWHERE do not move.
 - **PC2 HOLDS.** 1 CHECK row on this directory's pages: `RESULTS-SHAS-955.md:64`, Addendum 1's first cite in its LOW 1 bullet.
   Its other 3 MARKED rows stay MARKED. *(2026-12-09, row 957: that row is line 64 at 86d9338d, where it was counted, and line
-  65 from 14950a47 on, which adds a line above it.)*
+  65 from 14950a47 on, which adds a line above it.)* *(2026-12-14, row 959: line 72 from 1a98f6b5 on, after row 958's
+  seven-line insertion in "The run", and line 74 after row 959's sentence beside that insertion. A line number moves with
+  every line added above it, so read the row by its place: the first cite in Addendum 1's LOW 1 bullet, the only CHECK row
+  on that page. Found by a non-author read of #155, its LOW 1.)*
 - **PC3 HOLDS.** Every one of the 28 rows shares a mark that names its sha:
   - RESULTS-6.md, 7 rows. On lines 16 and 17, each `--base`/`--ext` pair is followed by "neither sha resolves at a public
     forge". Line 92's 2026-12-08 note names all three shas. Line 16's first cite repeats the sha that its pair's mark names.
