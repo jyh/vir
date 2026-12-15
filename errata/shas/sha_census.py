@@ -3,7 +3,8 @@
 public reader can open the commit it names (STATUS row 955, after a non-author read of #151, its NOTE 1; the CHECK class and
 the KNOWN cite count are row 956's, after a non-author read of #152, its LOW 1 and NOTE 2; the `local <sha>` region, the
 ASCII cites column and the A17-A19, K5-K6 and R1-R2 arms are row 957's, after a non-author read of #153; the tie rule's
-words and the A20 arm are row 958's, after a non-author read of #154, its LOW 1).
+words and the A20 arm are row 958's, after a non-author read of #154, its LOW 1; the A21 arm, the reverse tie, is row 959's,
+after a non-author read of #155, its LOW 2).
 
 usage:
   sha_census.py --repo DIR --rev REV --public DIR [--public DIR ...] [--private DIR ...] [--forge OWNER/REPO ...]
@@ -115,7 +116,7 @@ def mark_class(unit, m, toks):
     toks are the unit's TOKEN matches, so a foreign token is one the census itself reads. The region searched for one is the
     mark and the text between it and the token, so the sha of a "local <sha>" mark is foreign to its neighbours (row 957).
     The marks are read left to right and a later one replaces the best only when strictly nearer, so on a tie the mark
-    before the token decides (row 958, arm A20)."""
+    before the token decides (row 958, arm A20; row 959, arm A21, the tie where only the region after holds a token)."""
     lo = max(0, m.start() - MARKWIN[0])
     best = None
     for k in MARK.finditer(unit[lo:m.end() + MARKWIN[1]]):
@@ -314,6 +315,10 @@ def selftest():
             # token and its two spaces), and the mark before decides
             'A20-tie.md': (f'not public {q[3][:9]} {q[5][:9]}' + ' ' * (len(q[3][:9]) + 2) + 'not public\n',
                            [('MARKED', q[3][:9]), ('CHECK', q[5][:9])]),
+            # the reverse tie (row 959): the first token is as far from the mark before it as from the mark after it (the
+            # gap is the second token and its two spaces), only the region after it holds a token, and the mark before decides
+            'A21-tie-reverse.md': ('not public' + ' ' * (len(q[5][:9]) + 2) + f'{q[3][:9]} {q[5][:9]} not public\n',
+                                   [('MARKED', q[3][:9]), ('MARKED', q[5][:9])]),
         }
         dig = next((s for s in Q if s[:7].isdigit() and s not in q), None)
         if dig:
