@@ -58,7 +58,10 @@ decides) fails only A21.
   path first. The older entry files, `mutants_955.py` to `mutants_958.py`, run only as `python3 errata/shas/mutants_95N.py`.
   Under `-I` the file `mutants_958.py` still dies with ModuleNotFoundError (measured at bf643922 and at ad27f598). Each run
   copies the tool into a scratch directory, applies one mutant there, and runs the copy's `--selftest` with the same Python
-  executable.
+  executable. *(2026-12-16, row 962: the sentence before the last two does not hold for `mutants_955.py`, which imports no
+  sibling and runs under `-I` too: `python3 -I -B errata/shas/mutants_955.py` reads rc 0, 10 of 10 as pinned, at cd8edbba.
+  Only `mutants_956.py` to `mutants_958.py` die under `-I`, each with ModuleNotFoundError. "Each mutants file imports the one
+  before it" fails the same way. Found by a non-author read of #156, its LOW 1; `RESULTS-SHAS-962.md` has the runs.)*
 - **NOTE 4.** `RESULTS-SHAS-955.md`'s 12-10 insertion has a dated sentence. Its "9 CHECK rows unknown" is counted with
   `--known`. Both runs were at 3347614a, with the four public clones and that rev's tool:
 

@@ -36,6 +36,9 @@ no change.
   because `-I` drops the script's directory from the import path, and each mutants file imports the one before.
   `mutants_959.py` puts its own directory on the path before it imports, so it runs with or without `-I`. The older files
   are not changed for this, and `RESULTS-SHAS-959.md` says how each one runs.
+  *(2026-12-16, row 962: "each mutants file imports the one before" is false for `mutants_955.py`, which imports no
+  sibling; `python3 -I -B errata/shas/mutants_955.py` reads rc 0, 10 of 10 as pinned, at cd8edbba. Only `mutants_956.py` to
+  `mutants_958.py` import the file before them. Found by a non-author read of #156, its LOW 1.)*
 - **The record:**
   - `mutants_959.py` runs row 958's nineteen mutants plus M20.
   - This page and `RESULTS-SHAS-959.md`.

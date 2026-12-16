@@ -3,8 +3,10 @@
 read of #155 found unpinned, run the same way; each must be killed and fail exactly its pinned arms.
 
 Run: `python3 errata/shas/mutants_959.py`, with or without `-I`. This file puts its own directory on the import path before
-it imports, because `-I` drops it and each mutants file imports the one before; the older entry files (mutants_955.py to
-mutants_958.py) run only without `-I`."""
+it imports, because `-I` drops it. Of the older entry files, mutants_955.py imports no sibling and runs either way;
+mutants_956.py to mutants_958.py import the file before them and run only without `-I`. (Corrected by row 962, after a
+non-author read of #156, its LOW 1: until then this said all four run only without `-I`.) Row 962 runs these twenty and
+two more (mutants_962.py)."""
 import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
