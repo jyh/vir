@@ -70,6 +70,17 @@ def self_test() -> int:
             failures.append("a measurement box this repository names by convention must pass")
         if b in FORBIDDEN or any(b in f or f in b for f in FORBIDDEN):
             failures.append("a measurement box and a refused name must not overlap")
+    # THE TWO LISTS DRIFTED ONCE (found 2026-12-16): a name added to the tree gate's list on 2026-10-24 never reached this one, so
+    # a PR body could carry it. The need is DERIVED from the tree list, never typed: whatever the tree gate refuses, a PR body
+    # refuses too, unless it is a measurement box this repository names by convention. Reported by index, never in clear.
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import check_infra_names as tree
+    if not tree.FORBIDDEN:
+        failures.append("the tree gate's list reads empty: the two lists cannot be compared")
+    for i, n in enumerate(tree.FORBIDDEN):
+        if n not in ALLOWED_BOXES and not scan([("x", "the mirror lives on " + n + " tonight")]):
+            failures.append("the tree gate refuses name %d of its list and a PR body would carry it" % i)
     if scan([("x", "the Windows box, the run box, account A")]):
         failures.append("role words must pass")
     if failures:
