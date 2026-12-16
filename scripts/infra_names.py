@@ -29,6 +29,7 @@ FORBIDDEN = [
     "claude-account-" + "ja" + "son",   # an account's config-directory name
     "claude-acct-" + "ja" + "son",      # the same account's second config-directory spelling
     "salt" + "forge",                   # an account
+    "oto" + "rongo",                    # a NAS host: in the tree gate's list since 2026-10-24, missing here until 2026-12-16
     "pu" + "ma",                        # a new fleet NAS host, added 2026-12-16; not a measurement box
 ]
 
