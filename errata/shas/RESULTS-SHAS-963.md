@@ -60,6 +60,8 @@ Only the three files that import a sibling and do not put their directory on the
   exits 3 (UNMEASURED), as `RESULTS-SHAS-955.md` says.
 - No workflow runs the census's selftest or the mutants. Each pin is run by the author, and a reader can run it again.
 - The pin-before-change order is shown by commit ancestry only: the branch is pushed once, with all its commits.
+  *(2026-12-17, row 964: the branch was pushed twice; the addendum below has the second push, 837cd4f3 and f22f3bcf.
+  Found by a non-author read of #160's delta, its second NOTE.)*
 
 ## Addendum (2026-12-17): the store count (MED F1 of the read of #160)
 A non-author read of #160 at 5cf5fdd6 found that the store count is 24, not 48. The predictions are the addendum on

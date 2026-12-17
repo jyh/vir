@@ -55,6 +55,8 @@ changes.
   *(2026-12-17, row 963: "the 48 stores" is false: there are 24, one git clone each. The run passed each store to the
   census as two arguments, `--private` and its path, and printed the number of arguments, 48. No count in the table above
   changes: those runs used the 24 stores. Found by a non-author read of #160, its MED F1.)*
+  *(2026-12-17, row 964: "one git clone each" in the note above is false: 19 of the 24 stores are clones and 5 are linked
+  worktrees. As a count of stores, 24 stands. Found by a non-author read of #160's delta, its LOW.)*
   *(2026-12-17, row 964: "2 fewer tokens at every rev" means the two revs named after it, not every rev. At 3ad73f05,
   before the two cites entered `RESULTS-3.md` (at 978b2ee3), the census reads TOKENS 33 with the stores and 33 without
   them. Found by a non-author read of #160, its NOTE F3.)*
@@ -86,6 +88,8 @@ addendum and that note are one commit, before `RESULTS-SHAS-963.md` changes.
   cells of its run table, each replaced by `(24)`. Every other change on either page is an insertion.
 - **PF3, the table is generated.** The run table, generated again from the same runs' printed lines and TSVs with the
   store count derived from the printed number, equals the page's table except for those three cells.
+  *(2026-12-17, row 964: PF3 was measured before this pin: the table had already been generated again when the pin was
+  written. Found by a non-author read of #160's delta, its first NOTE.)*
 - **PF4, nothing else moves.** At the head, the tool, the six `mutants_*.py` files and `KNOWN-SHAS.tsv` are blob-equal to
   5cf5fdd6's. Once the head is pushed, the census reads rc 0 with 0 unknown rows, and its 1,749 TSV rows outside
   `errata/shas/` equal 5cf5fdd6's, row for row.
