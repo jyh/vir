@@ -48,6 +48,9 @@ changes.
   MARKED, CHECK and PRIVATE also read lower and NOWHERE higher (at 3c25d604: 27, 21, 30 and 267, against 70, 28, 40 and
   209). That is the PRIVATE/NOWHERE split the same page calls the author's. A dated sentence after `RESULTS-SHAS-962.md`'s
   run table says this.
+  *(2026-12-17, row 963: "the 48 stores" is false: there are 24, one git clone each. The run passed each store to the
+  census as two arguments, `--private` and its path, and printed the number of arguments, 48. No count in the table above
+  changes: those runs used the 24 stores. Found by a non-author read of #160, its MED F1.)*
 - **The record:** this page and `RESULTS-SHAS-963.md`. The tool does not change, so its docstring gets no STATUS row note.
 
 ## Predictions
@@ -63,3 +66,20 @@ changes.
 - **PR4, the two notes hold at the head.** Re-run at the head, the two shapes each still survive the selftest, and each
   still gives a census TSV byte-equal to the unchanged tool's. Without the stores, the census still reads 2 fewer tokens,
   from the same two rows.
+
+## Addendum (2026-12-17): the store count, pinned before `RESULTS-SHAS-963.md` changes
+A non-author read of #160 at 5cf5fdd6 found one MED (F1): the store count is 24, not 48, on this page (the dated note under
+NOTE 2), in three cells of `RESULTS-SHAS-963.md`'s run table and in the PR body. Its four NOTES go to the next row. This
+addendum and that note are one commit, before `RESULTS-SHAS-963.md` changes.
+- **PF1, the count.** Each run printed 48, the length of an argument list that holds two items per store, so each run used
+  24 stores. Measured before this pin: 24 store directories hold a `.git`; the run's argument list for them has 48 items, 24
+  of them `--private`.
+- **PF2, by route.** Between 5cf5fdd6 and the branch's head, only this page and `RESULTS-SHAS-963.md` change. This page has
+  0 removed words by `git diff --word-diff=porcelain`. `RESULTS-SHAS-963.md` has exactly 3 removed words, the three `(48)`
+  cells of its run table, each replaced by `(24)`. Every other change on either page is an insertion.
+- **PF3, the table is generated.** The run table, generated again from the same runs' printed lines and TSVs with the
+  store count derived from the printed number, equals the page's table except for those three cells.
+- **PF4, nothing else moves.** At the head, the tool, the six `mutants_*.py` files and `KNOWN-SHAS.tsv` are blob-equal to
+  5cf5fdd6's. Once the head is pushed, the census reads rc 0 with 0 unknown rows, and its 1,749 TSV rows outside
+  `errata/shas/` equal 5cf5fdd6's, row for row.
+- **The PR body is not edited.** The forge keeps a body's first revision, so the correction goes in a PR comment.
