@@ -11,11 +11,11 @@ once without them. The table is generated from the runs' printed lines and TSVs.
 
 | rev | the MetaPRL arm's stores | tokens | PUBLIC | MAPPED | MARKED | CHECK | HASH | PRIVATE | FORGE | NOWHERE | rows outside this directory | unknown (PRIVATE + CHECK) | rc |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| cd8edbba | with them (48) | 1,855 | 1,257 | 212 | 70 | 28 | 39 | 40 | 0 | 209 | 1,749 | 0 + 0 | 0 |
+| cd8edbba | with them (24) | 1,855 | 1,257 | 212 | 70 | 28 | 39 | 40 | 0 | 209 | 1,749 | 0 + 0 | 0 |
 | cd8edbba | without them | 1,853 | 1,257 | 212 | 27 | 21 | 39 | 30 | 0 | 267 | 1,747 | 0 + 0 | 0 |
-| 3c25d604 | with them (48) | 1,879 | 1,281 | 212 | 70 | 28 | 39 | 40 | 0 | 209 | 1,749 | 0 + 0 | 0 |
+| 3c25d604 | with them (24) | 1,879 | 1,281 | 212 | 70 | 28 | 39 | 40 | 0 | 209 | 1,749 | 0 + 0 | 0 |
 | 3c25d604 | without them | 1,877 | 1,281 | 212 | 27 | 21 | 39 | 30 | 0 | 267 | 1,747 | 0 + 0 | 0 |
-| 82a0a28f | with them (48) | 1,896 | 1,298 | 212 | 70 | 28 | 39 | 40 | 0 | 209 | 1,749 | 0 + 0 | 0 |
+| 82a0a28f | with them (24) | 1,896 | 1,298 | 212 | 70 | 28 | 39 | 40 | 0 | 209 | 1,749 | 0 + 0 | 0 |
 | 82a0a28f | without them | 1,894 | 1,298 | 212 | 27 | 21 | 39 | 30 | 0 | 267 | 1,747 | 0 + 0 | 0 |
 
 The 17 new tokens at 82a0a28f are PUBLIC cites of two commits now on master, 3c25d604 (14) and cd8edbba (3): 14 on the
@@ -58,3 +58,23 @@ Only the three files that import a sibling and do not put their directory on the
   exits 3 (UNMEASURED), as `RESULTS-SHAS-955.md` says.
 - No workflow runs the census's selftest or the mutants. Each pin is run by the author, and a reader can run it again.
 - The pin-before-change order is shown by commit ancestry only: the branch is pushed once, with all its commits.
+
+## Addendum (2026-12-17): the store count (MED F1 of the read of #160)
+A non-author read of #160 at 5cf5fdd6 found that the store count is 24, not 48. The predictions are the addendum on
+`PREDICTIONS-SHAS-963.md`, pinned in 837cd4f3 before this page changed. The three `(48)` cells of the run table above now
+read `(24)`, and no other cell changed. The table was generated again from the same runs. Each run printed the number of
+arguments it passed for the stores, two per store, and the store count is now derived from that number.
+- **PF1 HOLDS.** Each run printed 48. On 2026-12-17, 24 store directories hold a `.git`, and the run's argument list for
+  them has 48 items, 24 of them `--private`.
+- **PF2 HOLDS.** Between 5cf5fdd6 and the commit that adds this addendum, the files changed are `PREDICTIONS-SHAS-963.md`,
+  with 0 removed words by `git diff --word-diff=porcelain`, and this page, with 3: the three `(48)` cells, each now `(24)`.
+  Every other change is an insertion.
+- **PF3 HOLDS.** Generated again, the run table equals the one this page had at 5cf5fdd6 except for the three cells.
+- **PF4 HOLDS at 837cd4f3, before the push.** The tool, the six `mutants_*.py` files and `KNOWN-SHAS.tsv` are blob-equal
+  to 5cf5fdd6's. With the stores, the census reads rc 0, TOKENS 1,920 and 0 + 0 unknown; the 4 new tokens are the pin's
+  PUBLIC cites of 5cf5fdd6. Without the stores it reads 1,918. In both shapes the TSV rows outside `errata/shas/` equal
+  5cf5fdd6's, row for row (1,749 and 1,747). Re-run on 2026-12-17, 5cf5fdd6 itself reads 1,916 and 1,914, rc 0.
+- **Limits.** This page now cites 837cd4f3, a commit of this branch, so the census at the pushed head is the check for its
+  rows; it is not on this page, because a page cannot cite its own head. These two commits are a second push of the
+  branch, and their pin-before-change order is again shown by commit ancestry only. The PR body is not edited: the
+  correction is a PR comment.
