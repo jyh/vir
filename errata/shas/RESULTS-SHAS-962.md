@@ -17,6 +17,12 @@ The run shape is the one in `RESULTS-SHAS-955.md` ("The run"), with `--forge`.
 The 10 new tokens are PUBLIC cites of master's commits on this directory's pages: on the predictions page and in the two
 dated notes. This page adds cites of this branch's own commits. Before a push they read PRIVATE, and unknown. The census at
 the pushed head is the check, and it is not on this page, because a page cannot cite its own head.
+*(2026-12-16, row 963: these counts take the run shape's stores. Without the MetaPRL arm's stores, every rev reads 2 fewer
+tokens: 1,853 at cd8edbba, and 1,877 at 3c25d604 against 1,879 with them, both rc 0, with 1,747 rows outside this directory
+against 1,749. The two rows only the stores give are on `RESULTS-3.md`, lines 43 and 78: all-digit commit ids of the arm's
+tools repository, which has no public copy. The census counts an all-digit token only where a store resolves it, as
+`RESULTS-SHAS-955.md` says in its 12-10 note. Found by a non-author read of #157, its W3 NOTE; `RESULTS-SHAS-963.md` has the
+runs.)*
 
 ## The predictions, scored
 - **PR1 HOLDS.** At d9b972e0 with `KNOWN-SHAS.tsv`, the census reads rc 0 with 0 unknown rows. Outside `errata/shas/`, the
@@ -77,6 +83,10 @@ before. Measured at cd8edbba:
   distance after − 1, or the distance before + 1) failed exactly A20 and A21, whose ties break toward it. A shift of 2 toward
   the mark before (the distance after + 2, or the distance before − 2) failed exactly A22. All four were killed as pinned. To
   run them again, change the constant in M21's or M22's replacement in `mutants_962.py`. A shift that grows with the distance
-  (a scale, not a constant) has no arm of its own.
+  (a scale, not a constant) has no arm of its own. *(2026-12-16, row 963: two scales were measured at 3c25d604, each in a
+  copy of the tool: the distance after a token times 21/20, and both distances halved, each rounded down. Each changes a
+  class on a crafted line, where a token 21 and 20, or 13 and 12, characters from its two marks reads CHECK unchanged and
+  MARKED under the scale. Each passes all 31 arms, and the census under each gives a TSV byte-equal to the unchanged
+  tool's. Found by a non-author read of #157, its W2 NOTE; `RESULTS-SHAS-963.md` has the runs.)*
 - No workflow runs the census's selftest or the mutants. Each pin is run by the author, and a reader can run it again.
 - The pin-before-change order is shown by commit ancestry only: the branch is pushed once, with all its commits.

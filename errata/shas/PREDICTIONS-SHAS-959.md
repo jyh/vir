@@ -39,6 +39,10 @@ no change.
   *(2026-12-16, row 962: "each mutants file imports the one before" is false for `mutants_955.py`, which imports no
   sibling; `python3 -I -B errata/shas/mutants_955.py` reads rc 0, 10 of 10 as pinned, at cd8edbba. Only `mutants_956.py` to
   `mutants_958.py` import the file before them. Found by a non-author read of #156, its LOW 1.)*
+  *(2026-12-16, row 963: the note above says "Only `mutants_956.py` to `mutants_958.py` import the file before them". That
+  is false as written: `mutants_959.py` imports `mutants_958.py`, and `mutants_962.py` imports `mutants_959.py`; each puts
+  its own directory on the path first. Of `mutants_955.py` to `mutants_958.py`, only the last three import the file before
+  them, and only those three die under `-I`. Found by a non-author read of #157, its W1 LOW.)*
 - **The record:**
   - `mutants_959.py` runs row 958's nineteen mutants plus M20.
   - This page and `RESULTS-SHAS-959.md`.
