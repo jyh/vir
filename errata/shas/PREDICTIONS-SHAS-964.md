@@ -86,3 +86,22 @@ took the MED on #160's branch. This row takes the four NOTES.
 - **PS7, the comment.** One comment on #160 carries the three body corrections. Its body passes
   `check_pr_descriptions.py --body-file`, a planted private path in a copy reads rc 1, and it reads back byte-equal from
   the forge.
+
+## Addendum (2026-12-17): three more items from the delta read of #160, pinned before their notes
+A non-author read of #160's delta (5cf5fdd6 to f22f3bcf) gave CONCUR with 1 LOW and 2 NOTES, after this page's first pin
+(8857ff94) and the commits after it (49a94d97, 1c75d277). The read asked that the LOW go in this row as a dated note. This
+row takes all three. This addendum is one commit, before their notes.
+- **LOW D1: "one git clone each" is false.** The row-963 note under NOTE 2 of `PREDICTIONS-SHAS-963.md` says the 24 stores
+  are "one git clone each". Measured before this addendum, two ways: 19 stores have a `.git` directory and 5 a `.git`
+  file, and by git, 19 are main checkouts and 5 are linked worktrees (each one's git directory is not its common
+  directory). So 19 are clones and 5 are linked worktrees. As a count of stores, 24 is right, and no count moves. The
+  phrase occurs once in the tree, on that page, and not in #160's body or comment. A dated note after that note says so.
+- **NOTE D2: PF3 was measured before it was pinned.** The table that PF3 of `PREDICTIONS-SHAS-963.md` predicts had already
+  been regenerated when the pin was written, and the pin does not say so. A dated note after PF3 says so.
+- **NOTE D3: "pushed once" is stale.** The last Limit of `RESULTS-SHAS-963.md` says "the branch is pushed once, with all
+  its commits". #160's branch was pushed twice: 837cd4f3 and f22f3bcf were committed after the PR opened. The page's
+  addendum says so, and the Limit does not. A dated note after the Limit says so. The same sentence is on
+  `RESULTS-SHAS-959.md` and `RESULTS-SHAS-962.md`, about their own branches. #156 and #157 show no commit after they
+  opened and no force-push, so those two stand.
+- **PS8, the three notes.** Each of the three pages shows 0 removed words between f22f3bcf and the head. Re-run at the head,
+  the store kinds read 19 and 5 by both methods.
