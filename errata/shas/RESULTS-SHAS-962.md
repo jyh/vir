@@ -22,7 +22,9 @@ tokens: 1,853 at cd8edbba, and 1,877 at 3c25d604 against 1,879 with them, both r
 against 1,749. The two rows only the stores give are on `RESULTS-3.md`, lines 43 and 78: all-digit commit ids of the arm's
 tools repository, which has no public copy. The census counts an all-digit token only where a store resolves it, as
 `RESULTS-SHAS-955.md` says in its 12-10 note. Found by a non-author read of #157, its W3 NOTE; `RESULTS-SHAS-963.md` has the
-runs.)*
+runs.)* *(2026-12-17, row 964: "every rev" in the note above holds at the revs it names, not at every rev. At 3ad73f05,
+before the two cites entered `RESULTS-3.md` (at 978b2ee3 and 11285284), the census reads TOKENS 33 with the stores and 33
+without them. Found by a non-author read of #160, its NOTE F3; `RESULTS-SHAS-964.md` has the runs.)*
 
 ## The predictions, scored
 - **PR1 HOLDS.** At d9b972e0 with `KNOWN-SHAS.tsv`, the census reads rc 0 with 0 unknown rows. Outside `errata/shas/`, the
@@ -87,6 +89,11 @@ before. Measured at cd8edbba:
   copy of the tool: the distance after a token times 21/20, and both distances halved, each rounded down. Each changes a
   class on a crafted line, where a token 21 and 20, or 13 and 12, characters from its two marks reads CHECK unchanged and
   MARKED under the scale. Each passes all 31 arms, and the census under each gives a TSV byte-equal to the unchanged
-  tool's. Found by a non-author read of #157, its W2 NOTE; `RESULTS-SHAS-963.md` has the runs.)*
+  tool's. Found by a non-author read of #157, its W2 NOTE; `RESULTS-SHAS-963.md` has the runs.)* *(2026-12-17, row 964:
+  the crafted line also needs a second token between the token and the mark after; without it each reading is MARKED.
+  21 and 13 are the distances before, 20 and 12 the distances after, and the first scale changes only the (21, 20) line
+  (`PREDICTIONS-SHAS-963.md` gives the layout). The limit is closed at row 964: a mark counts only within 80 characters
+  before the token or 200 after it, so arm A23 tests every pair of distances, and each scale here fails it. Found by a
+  non-author read of #160, its NOTES F4 and F2; `RESULTS-SHAS-964.md` has the runs.)*
 - No workflow runs the census's selftest or the mutants. Each pin is run by the author, and a reader can run it again.
 - The pin-before-change order is shown by commit ancestry only: the branch is pushed once, with all its commits.

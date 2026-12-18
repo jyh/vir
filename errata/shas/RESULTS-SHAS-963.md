@@ -53,11 +53,15 @@ Only the three files that import a sibling and do not put their directory on the
 ## Limits
 - The runs above are at 82a0a28f, the commit before this page.
 - The crafted lines of PR4 are not arms. `PREDICTIONS-SHAS-963.md` gives each one's layout and distances, so a reader can
-  build them again. A scale has no arm of its own, and these two are named, not closed.
+  build them again. A scale has no arm of its own, and these two are named, not closed. *(2026-12-17, row 964: closed at
+  row 964 by arm A23, which tests every pair of distances the window allows; each of these two scales fails it.
+  `RESULTS-SHAS-964.md` has the runs. Found by a non-author read of #160, its NOTE F2.)*
 - The run without the stores still passes the four public clones as private stores. With no private store at all, the run
   exits 3 (UNMEASURED), as `RESULTS-SHAS-955.md` says.
 - No workflow runs the census's selftest or the mutants. Each pin is run by the author, and a reader can run it again.
 - The pin-before-change order is shown by commit ancestry only: the branch is pushed once, with all its commits.
+  *(2026-12-17, row 964: the branch was pushed twice; the addendum below has the second push, 837cd4f3 and f22f3bcf.
+  Found by a non-author read of #160's delta, its second NOTE.)*
 
 ## Addendum (2026-12-17): the store count (MED F1 of the read of #160)
 A non-author read of #160 at 5cf5fdd6 found that the store count is 24, not 48. The predictions are the addendum on

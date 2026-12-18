@@ -36,6 +36,10 @@ changes.
   - The census TSV under each is byte-equal to the unchanged tool's (1,879 rows, rc 0).
   A dated sentence after the limit names both shapes and these three facts. No arm is added: any finite set of arms leaves
   a family of scales unpinned, so the limit is stated, not closed.
+  *(2026-12-17, row 964: that holds only for a scale that changes no class on any line. A mark counts only within 80
+  characters before the token or 200 after it, so the distance before is at most 75 and the distance after at most 195,
+  and one arm can test every pair. Arm A23 does, and each of the two shapes, and two more scales, fails it.
+  `RESULTS-SHAS-964.md` has the runs. Found by a non-author read of #160, its NOTE F2.)*
 - **NOTE 2 (W3): the token count depends on the stores.** The read ran the census offline, without the MetaPRL arm's stores.
   It found 2 fewer tokens at every rev: 1,877 at 3c25d604, 1,853 at cd8edbba, and 1,747 outside rows. Measured before this
   pin, in the run shape of `RESULTS-SHAS-955.md` ("The run"), with `--forge`, once with the 48 stores and once without them:
@@ -51,6 +55,11 @@ changes.
   *(2026-12-17, row 963: "the 48 stores" is false: there are 24, one git clone each. The run passed each store to the
   census as two arguments, `--private` and its path, and printed the number of arguments, 48. No count in the table above
   changes: those runs used the 24 stores. Found by a non-author read of #160, its MED F1.)*
+  *(2026-12-17, row 964: "one git clone each" in the note above is false: 19 of the 24 stores are clones and 5 are linked
+  worktrees. As a count of stores, 24 stands. Found by a non-author read of #160's delta, its LOW.)*
+  *(2026-12-17, row 964: "2 fewer tokens at every rev" means the two revs named after it, not every rev. At 3ad73f05,
+  before the two cites entered `RESULTS-3.md` (at 978b2ee3 and 11285284), the census reads TOKENS 33 with the stores
+  and 33 without them. Found by a non-author read of #160, its NOTE F3.)*
 - **The record:** this page and `RESULTS-SHAS-963.md`. The tool does not change, so its docstring gets no STATUS row note.
 
 ## Predictions
@@ -79,6 +88,8 @@ addendum and that note are one commit, before `RESULTS-SHAS-963.md` changes.
   cells of its run table, each replaced by `(24)`. Every other change on either page is an insertion.
 - **PF3, the table is generated.** The run table, generated again from the same runs' printed lines and TSVs with the
   store count derived from the printed number, equals the page's table except for those three cells.
+  *(2026-12-17, row 964: PF3 was measured before this pin: the table had already been generated again when the pin was
+  written. Found by a non-author read of #160's delta, its first NOTE.)*
 - **PF4, nothing else moves.** At the head, the tool, the six `mutants_*.py` files and `KNOWN-SHAS.tsv` are blob-equal to
   5cf5fdd6's. Once the head is pushed, the census reads rc 0 with 0 unknown rows, and its 1,749 TSV rows outside
   `errata/shas/` equal 5cf5fdd6's, row for row.
