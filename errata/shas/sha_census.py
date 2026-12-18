@@ -6,7 +6,7 @@ ASCII cites column and the A17-A19, K5-K6 and R1-R2 arms are row 957's, after a 
 words and the A20 arm are row 958's, after a non-author read of #154, its LOW 1; the A21 arm, the reverse tie, is row 959's,
 after a non-author read of #155, its LOW 2; the A22 arm, the near tie, is row 962's, after a non-author read of #156, its
 NOTE 1; the A23 arm, the sweep over every pair of distances the window allows, is row 964's, after a non-author read of
-#160, its NOTE F2).
+#160, its NOTE F2, and that arm's check of its own pair count after one of #161, its LOW F2).
 
 usage:
   sha_census.py --repo DIR --rev REV --public DIR [--public DIR ...] [--private DIR ...] [--forge OWNER/REPO ...]
@@ -120,7 +120,7 @@ def mark_class(unit, m, toks):
     The marks are read left to right and a later one replaces the best only when strictly nearer, so on a tie the mark
     before the token decides (row 958, arm A20; row 959, arm A21, the tie where only the region after holds a token; row
     962, arm A22, one character from a tie, where the mark after decides; row 964, arm A23, every pair of distances the
-    window allows, with LOCAL and `local <sha>` marks)."""
+    window allows for one mark before and one after, with LOCAL and `local <sha>` marks)."""
     lo = max(0, m.start() - MARKWIN[0])
     best = None
     for k in MARK.finditer(unit[lo:m.end() + MARKWIN[1]]):
@@ -396,9 +396,11 @@ def selftest():
         # token before it (when b does), else a `local <sha>` mark before it, whose own sha is foreign to the token. The
         # filler is '-': after a capital LOCAL, a space and a hex token would match `local <sha>`, which ignores case. The
         # window is the one CLASSES states, not MARKWIN, and each distance is the unit's own offset, not MARK's, so a mutant
-        # of either cannot move the arm. The rule: the nearer mark decides, and on a tie the mark before.
+        # of either cannot move the arm. The rule: the nearer mark decides, and on a tie the mark before. The number of pairs
+        # reached is checked against the window's own product, so a sweep that skips a pair fails.
         tA, tB, tS, mk_ = 'abc1234', 'def5678', 'fed8765', 'LOCAL'
         room = len(tB) + 2  # the second token and a '-' on each side
+        full = (80 - len(mk_)) * (200 - len(mk_))
         pairs = hits = 0
         miss = None
         for b in range(1, 80 - len(mk_) + 1):
@@ -428,9 +430,9 @@ def selftest():
                 elif miss is None:
                     miss = (b, a, side, got, want)
         n += 1
-        ok = hits == pairs
+        ok = hits == pairs == full
         bad += 0 if ok else 1
-        print(f'ARM A23-sweep\texpect {pairs} pairs as the rule says\tgot {hits}'
+        print(f'ARM A23-sweep\texpect {full} pairs as the rule says\tgot {hits} of {pairs}'
               f'{"" if miss is None else f", first miss (before, after, side, got, want) {miss}"}\t{"ok" if ok else "FAIL"}')
         if not dig:
             print('ARM A11-digits\tSKIPPED: no fixture commit has an all-digit 7-prefix this run')

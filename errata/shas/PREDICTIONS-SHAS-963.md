@@ -58,8 +58,8 @@ changes.
   *(2026-12-17, row 964: "one git clone each" in the note above is false: 19 of the 24 stores are clones and 5 are linked
   worktrees. As a count of stores, 24 stands. Found by a non-author read of #160's delta, its LOW.)*
   *(2026-12-17, row 964: "2 fewer tokens at every rev" means the two revs named after it, not every rev. At 3ad73f05,
-  before the two cites entered `RESULTS-3.md` (at 978b2ee3), the census reads TOKENS 33 with the stores and 33 without
-  them. Found by a non-author read of #160, its NOTE F3.)*
+  before the two cites entered `RESULTS-3.md` (at 978b2ee3 and 11285284), the census reads TOKENS 33 with the stores
+  and 33 without them. Found by a non-author read of #160, its NOTE F3.)*
 - **The record:** this page and `RESULTS-SHAS-963.md`. The tool does not change, so its docstring gets no STATUS row note.
 
 ## Predictions

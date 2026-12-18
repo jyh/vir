@@ -42,6 +42,8 @@ took the MED on #160's branch. This row takes the four NOTES.
   cites only the stores give, `RESULTS-3.md` lines 43 and 78, entered that file at
   978b2ee3. At 3ad73f05 neither cite is in it. A dated note after the sentence on `RESULTS-SHAS-962.md` says this. A
   second note goes on `PREDICTIONS-SHAS-963.md`, whose "2 fewer tokens at every rev" means the two revs it names.
+  *(2026-12-18: "entered that file at 978b2ee3" holds for the cite now on line 43 only. The cite now on line 78 entered at
+  11285284. Found by a non-author read of #161, its MED F1.)*
 - **NOTE F4: the W2 sentence leaves out the second token.** `RESULTS-SHAS-962.md`'s row-963 note says a token "21 and 20,
   or 13 and 12, characters from its two marks reads CHECK unchanged and MARKED under the scale". Measured before this pin
   with `not public` marks, each scale in a copy of the tool:

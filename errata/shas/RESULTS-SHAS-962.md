@@ -23,8 +23,8 @@ against 1,749. The two rows only the stores give are on `RESULTS-3.md`, lines 43
 tools repository, which has no public copy. The census counts an all-digit token only where a store resolves it, as
 `RESULTS-SHAS-955.md` says in its 12-10 note. Found by a non-author read of #157, its W3 NOTE; `RESULTS-SHAS-963.md` has the
 runs.)* *(2026-12-17, row 964: "every rev" in the note above holds at the revs it names, not at every rev. At 3ad73f05,
-before the two cites entered `RESULTS-3.md` (at 978b2ee3), the census reads TOKENS 33 with the stores and 33 without them.
-Found by a non-author read of #160, its NOTE F3; `RESULTS-SHAS-964.md` has the runs.)*
+before the two cites entered `RESULTS-3.md` (at 978b2ee3 and 11285284), the census reads TOKENS 33 with the stores and 33
+without them. Found by a non-author read of #160, its NOTE F3; `RESULTS-SHAS-964.md` has the runs.)*
 
 ## The predictions, scored
 - **PR1 HOLDS.** At d9b972e0 with `KNOWN-SHAS.tsv`, the census reads rc 0 with 0 unknown rows. Outside `errata/shas/`, the
