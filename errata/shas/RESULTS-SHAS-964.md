@@ -62,7 +62,28 @@ the distances from where it put the marks, and runs in about a quarter of a seco
 ## Limits
 - A23 tests the comparison with two kinds of mark, `LOCAL` and `local <sha>`. A change that treats one kind of mark
   differently from another, at the same distance, is outside it.
-- A23's expected class is the CLASSES rule, written into the arm. It pins `mark_class` to that rule; it does not check the
-  rule.
+- A23's expected class is the CLASSES rule, written into the arm. It pins which mark decides when one mark is before the
+  token and one is after it; it does not check the rule. It does not reach two marks on one side of the token, the mark
+  that holds the token, or the window's edge after the token. PS13 in the addendum names five changes there that pass the
+  whole selftest.
+- A23's pair count is checked against the window in CLASSES and the length of the arm's own mark. A longer mark in the arm
+  shrinks both, and the arm still passes.
 - No workflow runs the census's selftest or the mutants. Each pin is run by the author, and a reader can run it again.
 - The pin-before-change order is shown by commit ancestry only.
+
+## Addendum (2026-12-18): the read of #161
+A non-author read of #161 at ef2d7ae2 gave 1 MED, 1 LOW and 1 NOTE. Addendum 2 of `PREDICTIONS-SHAS-964.md` (e016410b) is
+pinned before the changes, which are 9143325a. The Limits above are edited in place, because this page is this branch's own.
+- **PS9 HOLDS.** With the head's tool, 978b2ee3 reads TOKENS 40 with the MetaPRL arm's stores and 39 without them, and
+  11285284 reads 43 and 41.
+- **PS10 HOLDS.** The selftest reads 32 arms, 0 failed, and A23 reads 14,625 of 14,625 pairs. Applied to ef2d7ae2's tool,
+  M27 and M28 each pass its 32 arms, rc 0. At the head each is killed and fails exactly A23. `mutants_964.py` reads 28 run,
+  28 killed, 28 as pinned, and `mutants_962.py` 22 of 22, both under `-I`, and no older pin changed.
+- **PS11 HOLDS, before the push.** At ef2d7ae2 the two tools' census TSVs are byte-equal, in both shapes. At 9143325a the
+  census reads 2,004 tokens with the stores and 2,002 without them, 0 + 0 unknown, rc 0. Its 1,749 and 1,747 rows outside
+  `errata/shas/` equal ef2d7ae2's, row for row, and a planted flip reads 1 + 1. The 14 new tokens are PUBLIC cites on
+  `PREDICTIONS-SHAS-964.md`.
+- **PS12 HOLDS.** At 9143325a the three pages show 0 removed words against b3203616, and the files changed and added are
+  the same thirteen as at ef2d7ae2.
+- **PS13 HOLDS.** Each of the five changes passes all 32 arms at 9143325a. Two controls ran beside them: no change passes,
+  and a tie given to the mark after fails A20, A21 and A23.
