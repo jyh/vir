@@ -48,3 +48,12 @@ token stands where only the wrong decision would see it, so a wrong decision rea
 
 ## What this leaves
 Three marks in one window are not tested, nor a mark cut by the window's edge. No workflow runs the selftest.
+
+## Addendum (2026-12-18): one miss, and one more mutant, pinned before it is run
+- **PT3 is FALSE on M1.** The first run, before any pin was widened, read 28 killed and 24 as pinned, and M6, M8 and M16 failed
+  the arms predicted. M1 failed A27 only, not A24, A25 and A26. Its name says "no mark", but its change removes only the
+  phrases that ignore case, and `LOCAL` in capitals is still found. Those three arms use `LOCAL`. So M1's pin is widened
+  by A27 only.
+- **No mutant removes `LOCAL`.** `mutants_966.py` gains M36, which drops it from the marks. Predicted, not run: at the head
+  M36 fails exactly A23, A24, A25 and A26, so `mutants_966.py` reads 36 run, 36 killed, 36 as pinned. Applied to
+  b3203616's tool, before A23, it passes all 31 arms.
