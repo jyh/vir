@@ -5,7 +5,7 @@ A20 (the first token takes the far mark, and the second stands between); mutants
 Row 959 widened M16's pin by A21 (the second token takes the far mark, and the first stands between). Row 962 widened M16's
 pin by A22 (the first token takes the far mark and reads MARKED; the second takes the far mark too, the first stands
 between, and it reads CHECK). Row 964 widened M14's pin by A23 (where the sweep's `local <sha>` mark before decides, its
-own sha leaves the region and the unit reads MARKED) and M16's by A23 (every unit takes the far mark)."""
+own sha leaves the region and the unit reads MARKED) and M16's by A23 (off a tie, every unit takes the far mark)."""
 import sys
 
 from mutants_955 import main
