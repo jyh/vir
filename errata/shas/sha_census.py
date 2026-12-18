@@ -6,7 +6,8 @@ ASCII cites column and the A17-A19, K5-K6 and R1-R2 arms are row 957's, after a 
 words and the A20 arm are row 958's, after a non-author read of #154, its LOW 1; the A21 arm, the reverse tie, is row 959's,
 after a non-author read of #155, its LOW 2; the A22 arm, the near tie, is row 962's, after a non-author read of #156, its
 NOTE 1; the A23 arm, the sweep over every pair of distances the window allows, is row 964's, after a non-author read of
-#160, its NOTE F2, and that arm's check of its own pair count after one of #161, its LOW F2).
+#160, its NOTE F2, and that arm's check of its own pair count after one of #161, its LOW F2; the A24-A27 arms,
+the window's edges, two marks on one side and the mark that holds the token, are row 966's, after its NOTE F3).
 
 usage:
   sha_census.py --repo DIR --rev REV --public DIR [--public DIR ...] [--private DIR ...] [--forge OWNER/REPO ...]
@@ -120,7 +121,8 @@ def mark_class(unit, m, toks):
     The marks are read left to right and a later one replaces the best only when strictly nearer, so on a tie the mark
     before the token decides (row 958, arm A20; row 959, arm A21, the tie where only the region after holds a token; row
     962, arm A22, one character from a tie, where the mark after decides; row 964, arm A23, every pair of distances the
-    window allows for one mark before and one after, with LOCAL and `local <sha>` marks)."""
+    window allows for one mark before and one after, with LOCAL and `local <sha>` marks; row 966, arms A24-A27, the
+    window's edges, two marks on one side, and the mark that holds the token)."""
     lo = max(0, m.start() - MARKWIN[0])
     best = None
     for k in MARK.finditer(unit[lo:m.end() + MARKWIN[1]]):
@@ -263,7 +265,8 @@ def run(repo, rev, public, private, forge_repos, known_path, out_path):
 # ---------------------------------------------------------------- selftest
 def selftest():
     """Each arm is one .md file in a scratch repository; its expected classes are derived from the fixture commits. A23 (row
-    964) instead calls mark_class on crafted units, one per pair of distances, and its expected class is the CLASSES rule."""
+    964) instead calls mark_class on crafted units, one per pair of distances, and its expected class is the CLASSES rule;
+    A24-A27 (row 966) do the same on seven units."""
     with tempfile.TemporaryDirectory() as tmp:
         pubr, privr, doc = (os.path.join(tmp, n) for n in ('pub', 'priv', 'doc'))
         env = ['-c', 'user.name=selftest', '-c', 'user.email=selftest@example.invalid']
@@ -434,6 +437,27 @@ def selftest():
         bad += 0 if ok else 1
         print(f'ARM A23-sweep\texpect {full} pairs as the rule says\tgot {hits} of {pairs}'
               f'{"" if miss is None else f", first miss (before, after, side, got, want) {miss}"}\t{"ok" if ok else "FAIL"}')
+        # A24-A27 (row 966): what the sweep's one mark before and one mark after leave out. The expected classes are the
+        # CLASSES rule's; the second token stands where only the wrong decision sees it, so that decision reads CHECK.
+        for name, cases in (
+                ('A24-window-edges', [(mk_ + '-' * (80 - len(mk_)) + tA, 'MARKED'), (mk_ + '-' * (81 - len(mk_)) + tA, None),
+                                      (tA + '-' * (200 - len(mk_)) + mk_, 'MARKED'),
+                                      (tA + '-' * (201 - len(mk_)) + mk_, None)]),
+                ('A25-two-after', [(f'{tA}-{mk_}-{tB}-{mk_}', 'MARKED')]),
+                ('A26-two-before', [(f'{mk_}-{tB}-{mk_}-{tA}', 'MARKED')]),
+                ('A27-holding-mark', [(f'local {tA} local {tB}', 'MARKED')])):
+            got = []
+            for u, _ in cases:
+                try:
+                    toks = list(TOK.finditer(u))
+                    got.append(mark_class(u, next(t for t in toks if t.group(0) == tA), toks))
+                except Exception as e:  # as in A23
+                    got.append(f'raised {type(e).__name__}')
+            want = [w for _, w in cases]
+            n += 1
+            ok = got == want
+            bad += 0 if ok else 1
+            print(f'ARM {name}\texpect {want}\tgot {got}\t{"ok" if ok else "FAIL"}')
         if not dig:
             print('ARM A11-digits\tSKIPPED: no fixture commit has an all-digit 7-prefix this run')
         print(f'SELFTEST arms={n} failed={bad}')
