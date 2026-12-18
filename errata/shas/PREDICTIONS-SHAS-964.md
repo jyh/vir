@@ -105,3 +105,34 @@ row takes all three. This addendum is one commit, before their notes.
   opened and no force-push, so those two stand.
 - **PS8, the three notes.** Each of the three pages shows 0 removed words between f22f3bcf and the head. Re-run at the head,
   the store kinds read 19 and 5 by both methods.
+
+## Addendum 2 (2026-12-18): three findings of the read of #161, pinned before their changes
+A non-author read of #161 at ef2d7ae2 gave 0 HIGH, 1 MED, 1 LOW and 1 NOTE. This row takes all three on #161's branch. This
+addendum is one commit, before their changes.
+- **MED F1: "entered that file at 978b2ee3" is false for one of the two cites.** Measured before this addendum, by the
+  count in `RESULTS-3.md` at each commit and by `git log -S`: the cite now on line 43 entered at 978b2ee3, and the cite now
+  on line 78 at 11285284, a later commit, and not before it. At 978b2ee3 the page has 71 lines. The false words are in three
+  places: the F3 notes on `PREDICTIONS-SHAS-963.md` and `RESULTS-SHAS-962.md`, and this page's NOTE F3. #160's comment and
+  #161's body name no entry commit. The two notes are this branch's own lines, so their parenthesis becomes "(at 978b2ee3
+  and 11285284)" in place. This page's words stay, with a dated note after them.
+- **LOW F2: A23 does not check its own pair count.** Its `ok` compares the pairs that read as the rule says with the pairs
+  the loops reached, so a loop that reaches fewer pairs still passes. The arm will also compare both with the window's own
+  product, 80 less the mark's length times 200 less the mark's length. `mutants_964.py` gains two mutants of the selftest
+  itself: M27 cuts the distance after to 79, and M28 skips the ties.
+- **NOTE F3: "It pins `mark_class` to that rule" says more than A23 does.** A23 pins which mark decides when one mark is
+  before the token and one is after it. The Limit on `RESULTS-SHAS-964.md`, which is this branch's own page, becomes the
+  narrower sentence, and it names what A23 does not reach. `mark_class`'s docstring says "one mark before and one after".
+  #161's body carries the sentence too. A body is not edited, so a comment on #161 corrects it.
+- **PS9, the entry commits.** With the head's tool, in the run shape above, the census at 978b2ee3 reads 1 token more with
+  the stores than without them, and at 11285284 it reads 2 more.
+- **PS10, the arm and its mutants.** The selftest reads 32 arms, 0 failed, and A23 14,625 pairs. M27 and M28, each applied to
+  ef2d7ae2's tool, pass its 32 arms. At the head each is killed and fails exactly A23. No older pin changes:
+  `mutants_964.py` reads 28 run, 28 killed, 28 as pinned, and `mutants_962.py` 22 of 22.
+- **PS11, the census does not move.** Run at ef2d7ae2, the head's tool gives a census TSV byte-equal to ef2d7ae2's tool's, in
+  both shapes. Outside `errata/shas/`, the head's rows equal ef2d7ae2's, row for row. After the push the census at the
+  head reads rc 0 with 0 unknown rows.
+- **PS12, by route.** Between b3203616 and the head, the three pages the notes are on still show 0 removed words, and the
+  files changed and added are the same thirteen as at ef2d7ae2.
+- **PS13, the limit is real.** Each of five changes to the tool passes all 32 arms at the head: a window of 100 characters
+  after the token, one of 199, the later of two marks after the token deciding, the farther of two marks before it deciding,
+  and the mark that holds the token counted at distance 20. The read found all five at ef2d7ae2.
