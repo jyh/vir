@@ -6,7 +6,7 @@ Run: `python3 errata/shas/mutants_962.py`, with or without `-I`. This file puts 
 it imports, because `-I` drops it. Of the older entry files, mutants_955.py imports no sibling and runs either way;
 mutants_956.py to mutants_958.py import the file before them and run only without `-I`; mutants_959.py runs either way.
 Row 964 widened M21's and M22's pins by A23 (each moves every near tie in the sweep to a tie, which the mark before
-decides); mutants_964.py runs these twenty-two and four more."""
+decides); mutants_964.py runs these twenty-two and six more."""
 import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
