@@ -87,3 +87,5 @@ pinned before the changes, which are 9143325a. The Limits above are edited in pl
   the same thirteen as at ef2d7ae2.
 - **PS13 HOLDS.** Each of the five changes passes all 32 arms at 9143325a. Two controls ran beside them: no change passes,
   and a tie given to the mark after fails A20, A21 and A23.
+- After these runs, two docstrings (`mutants_955.py` and `mutants_962.py`) that say how many mutants `mutants_964.py` adds were
+  corrected from four to six.
