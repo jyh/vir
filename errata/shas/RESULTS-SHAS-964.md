@@ -66,6 +66,9 @@ the distances from where it put the marks, and runs in about a quarter of a seco
   token and one is after it; it does not check the rule. It does not reach two marks on one side of the token, the mark
   that holds the token, or the window's edge after the token. PS13 in the addendum names five changes there that pass the
   whole selftest.
+  *(2026-12-18, row 966: four arms, A24 to A27, now test those three. Each of PS13's five changes fails one of them, with the
+  holding mark at distance 2 as well as 20. The sentence left one out: a window of 81 characters before the token also passed
+  all 32 arms, and it fails A24. `RESULTS-SHAS-966.md` has the runs.)*
 - A23's pair count is checked against the window in CLASSES and the length of the arm's own mark. A longer mark in the arm
   shrinks both, and the arm still passes.
 - No workflow runs the census's selftest or the mutants. Each pin is run by the author, and a reader can run it again.
