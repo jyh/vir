@@ -6,7 +6,8 @@ carry a mark (A15, K3); mutants_956.py runs these ten and two more. Row 957 wide
 A18-A19 (the new arms carry a mark, and R1 needs a CHECK row); mutants_957.py runs all of them. Row 958 widened M1's pin
 by A20 (its two rows read PRIVATE with no mark); mutants_958.py runs all of them and one more. Row 959 widened M1's pin by
 A21 (the same); mutants_959.py runs all of them and one more. Row 962 widened M1's pin by A22 (the same); mutants_962.py
-runs all of them and two more. Row 964 widened M1's pin by A23 (with no mark, the sweep reads no class) and M8's by A23
+runs all of them and two more. Row 964 widened M1's pin by A23 (`local <sha>` is no mark then, and where it decides the
+sweep reads MARKED for CHECK; `LOCAL` still is one) and M8's by A23
 (the sweep's `local <sha>` units lose their mark before); mutants_964.py runs all of them and six more."""
 import os, re, shutil, subprocess, sys, tempfile
 

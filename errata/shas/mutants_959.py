@@ -6,8 +6,8 @@ Run: `python3 errata/shas/mutants_959.py`, with or without `-I`. This file puts 
 it imports, because `-I` drops it. Of the older entry files, mutants_955.py imports no sibling and runs either way;
 mutants_956.py to mutants_958.py import the file before them and run only without `-I`. (Corrected by row 962, after a
 non-author read of #156, its LOW 1: until then this said all four run only without `-I`.) Row 962 runs these twenty and
-two more (mutants_962.py). Row 964 widened M20's pin by A23 (on each tie in the sweep, the joined region holds the second
-token)."""
+two more (mutants_962.py). Row 964 widened M20's pin by A23 (on the sweep's 67 ties at 9 or more, the joined
+region holds the second token)."""
 import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

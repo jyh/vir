@@ -87,5 +87,7 @@ pinned before the changes, which are 9143325a. The Limits above are edited in pl
   the same thirteen as at ef2d7ae2.
 - **PS13 HOLDS.** Each of the five changes passes all 32 arms at 9143325a. Two controls ran beside them: no change passes,
   and a tie given to the mark after fails A20, A21 and A23.
-- After these runs, two docstrings (`mutants_955.py` and `mutants_962.py`) that say how many mutants `mutants_964.py` adds were
-  corrected from four to six.
+- After these runs, docstrings were corrected, and no code. `mutants_955.py` and `mutants_962.py` say that `mutants_964.py`
+  adds six mutants, not four. Three reasons why A23 fails an old mutant were wrong or too wide: M1's in `mutants_955.py`
+  (it still finds a `LOCAL` mark, so A23 misses 36 pairs, not all), M16's in `mutants_957.py` (the 75 ties have no far
+  mark) and M20's in `mutants_959.py` (it misses 67 of the 75 ties).
