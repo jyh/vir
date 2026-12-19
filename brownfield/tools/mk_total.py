@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""STATUS-vir row 991 (PREDICTIONS-TOTAL-OF, addendum 1): every x86 theorem of the layer with "every run that returns" discharged.
+
+For each Transfer file Brownfield/S2B/Transfer<Xx>.lean and each theorem `<xx>_value_typed…` of it this writes Brownfield/S2B/Total<Xx>.lean:
+  * `totalise V`, V the L2 value theorem that the transfer proof applies (TotalOf.lean rewrites V's proof term; the kernel checks it);
+  * `<xx>_typed_halts…`: the transfer theorem's own binders, byte for byte up to its run, and the conclusion that such a run exists;
+  * `<T>_total` for each x86 theorem T of the program: T's statement byte for byte, with the premise of a returning run
+    (`∀ a σ' w, Steps₂ (…) (.ret a, σ') → Atom.eval a = some w →`) replaced by `∃ σ',`.
+Nothing is typed by hand: names, binders and arguments are read from the files. An argument of the halting theorem that T has no
+binder of the same name for is left to `assumption` and `omega`, or is taken from EXTRA.
+
+usage: python3 -I tools/mk_total.py             write the files
+       python3 -I tools/mk_total.py --dry DIR   write them into DIR
+       python3 -I tools/mk_total.py --check     rc 0 iff the files in the tree are a fresh generation
+       python3 -I tools/mk_total.py --list      program, transfer theorem, value theorem, x86 theorems
+"""
+import glob
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+S2B = os.path.join(HERE, 'Brownfield', 'S2B')
+DONE = {'Cv'}            # crc32_z: X86CvTotal.lean, written by hand first
+RUN = re.compile(r"∀ a σ' w, Steps₂ \((instL 0 .*?), σ ⊎ σf\) \(\.ret a, σ'\) → Atom\.eval a = some w →\s*")
+# the arguments that a x86 theorem derives from its layout premise and does not state
+EXTRA = {(xx, 'hLs'): '(by have := hpl s Ls hsR; omega)' for xx in ('Sv', 'Svj')}
+# a value theorem that is the partial half of a total one (TripleH's `.1`): the total one is used as it is
+ALREADY = {'dnM2_claim_x': 'DNV.M2.dnM2_claim'}
+
+
+class Refused(Exception):
+    pass
+
+
+def theorems(text):
+    """name -> (statement, proof), for each column-0 theorem; the statement is the text before the first `:= by` or ` :=` at its end."""
+    out = {}
+    for m in re.finditer(r'^theorem (\S+) ?(.*?)(?=^(?:theorem |/--|end |end$|set_option |#|def |section|namespace |example))', text, re.M | re.S):
+        body = m.group(2)
+        k = re.search(r' :=(?: by)?\s*\n', body)
+        out[m.group(1)] = (body[:k.start()], body[k.end():]) if k else (body, '')
+    return out
+
+
+def binders(stmt):
+    """[(open bracket, names, full text)] of the leading binder groups, and the rest after the colon."""
+    i, out = 0, []
+    while True:
+        while stmt[i].isspace():
+            i += 1
+        c = stmt[i]
+        if c == ':':
+            return out, stmt[i + 1:].strip()
+        if c not in '({[':
+            raise Refused(f'binder expected, read {stmt[i:i + 40]!r}')
+        d, j = 0, i
+        while True:
+            if stmt[j] in '({[':
+                d += 1
+            elif stmt[j] in ')}]':
+                d -= 1
+                if d == 0:
+                    break
+            j += 1
+        g = stmt[i:j + 1]
+        out.append((c, g[1:-1].split(' : ', 1)[0].split(), g))
+        i = j + 1
+
+
+def opens(text):
+    return [l for l in text.split('\n') if l.startswith('open ')]
+
+
+def read(p):
+    return open(p, encoding='utf-8').read()
+
+
+def programs():
+    """Transfer stem -> list of (value_typed name, statement, link, frag, frag', V, args)."""
+    out = {}
+    for p in sorted(glob.glob(os.path.join(S2B, 'Transfer*.lean'))):
+        xx, text = os.path.basename(p)[8:-5], read(p)
+        rows = []
+        for name, (stmt, proof) in theorems(text).items():
+            if '(hs : Steps₂' not in stmt or 's1_converse' not in proof:
+                continue
+            refl = re.search(r's1_refines _ \((.*?)\) \(σ ⊎ σf\)\)', proof).group(1)
+            conv = re.search(r's1_converse _ \((.*?)\) \(σ ⊎ σf\)', proof).group(1)
+            link = re.search(r'rw \[(\S+)\] at hI', proof).group(1)
+            post = re.search(r'obtain ⟨-, hpost⟩ := (.*?) σ σf hP hd hwf', proof, re.S).group(1)
+            v, args = re.sub(r'\s+', ' ', post).split(' ', 1)
+            rows.append(dict(name=name, stmt=stmt, frag=refl, frag2=conv, link=link, v=v, args=args))
+        if rows and xx not in DONE:
+            out[xx] = (rows, text)
+    return out
+
+
+def x86_files(stems):
+    """Transfer stem -> [(file stem, text, theorem name, statement)]: the files X86<Xx>, X86Out<Xx> and X86Tight<Xx>."""
+    out = {}
+    for xx in stems:
+        for kind in ('X86', 'X86Tight', 'X86Out'):
+            p = os.path.join(S2B, f'{kind}{xx}.lean')
+            if os.path.exists(p):
+                text = read(p)
+                out.setdefault(xx, []).extend((kind + xx, text, n, st) for n, (st, _) in theorems(text).items() if RUN.search(st))
+    return out
+
+
+def halts(r):
+    bs, _ = binders(r['stmt'])
+    keep = []
+    for c, names, g in bs:
+        if names[0] == 'a' or g.startswith("(σ' ") or names[0] in ('hs', 'hw'):
+            continue
+        keep.append((names, g))
+    run = re.search(r'\(hs : Steps₂ (\(instL 0 .*?, σ ⊎ σf\)) \(\.ret a, σ\'\)\)', r['stmt'], re.S).group(1)
+    name = r['name'].replace('value_typed', 'typed_halts')
+    back = f'({r["link"]} ..)'
+    text = (f'theorem {name} ' + '\n    '.join(g for _, g in keep) + f" :\n    ∃ a w σ', Steps₂ {run} (.ret a, σ') ∧ Atom.eval a = some w :=\n"
+            f'  TH.halts_of_link ({r["frag"]}) ({r["frag2"]}) {back}\n    ({ALREADY.get(r["v"], r["v"] + ".tot")} {r["args"]}) hP hd hwf')
+    return name, text, [n for names, _ in keep for n in names]
+
+
+def total(name, stmt, hname, hargs, xx):
+    bs, concl = binders(stmt)
+    have = [n for _, names, _ in bs for n in names]
+    expl = [n for c, names, _ in bs if c == '(' for n in names]
+    m = RUN.match(concl)
+    if not m:
+        raise Refused(f'{name}: the conclusion does not open with the run')
+    args = []
+    for n in hargs:
+        if (xx, n) in EXTRA:
+            args.append(EXTRA[xx, n])
+        elif n in have:
+            args.append(n)
+        elif n == 'hwf' and 'hw' in have:
+            args.append('hw')
+        else:
+            args.append('(by first | assumption | omega)')
+    head = stmt[:stmt.index(concl)]
+    return (f"theorem {name}_total {head}∃ σ', {concl[m.end():]} := by\n"
+            f"  obtain ⟨a, w, σ', hs, hwv⟩ := {hname} {' '.join(args)}\n"
+            f"  exact ⟨σ', {name} {' '.join(expl)} a σ' w hs hwv⟩"), args
+
+
+def generate():
+    stems = programs()
+    xs = x86_files(stems)
+    files, census = {}, []
+    for xx, (rows, text) in stems.items():
+        ths = xs.get(xx, [])
+        imports = ['import Brownfield.S2B.X86CvTotal', f'import Brownfield.S2B.Transfer{xx}'] + sorted({f'import Brownfield.S2B.{s}' for s, _, _, _ in ths})
+        ns = re.search(r'^namespace (\S+)', text, re.M).group(1)
+        hs = [halts(r) for r in rows]
+        out = [f'/-\n  GENERATED by tools/mk_total.py (STATUS-vir row 991, PREDICTIONS-TOTAL-OF). Do not edit; regenerate.\n'
+               f'  The program of Transfer{xx}.lean RETURNS on the domain of its value theorem, and its x86 theorems say so: no premise is about\n'
+               f'  "every run that returns". Nothing bounds the steps, and the exit out of room stays.\n-/']
+        out.append('\n'.join(imports))
+        out.append(f'namespace {ns}\n' + '\n'.join(opens(text)) + '\nopen Brownfield')
+        for (hname, htext, _), r in zip(hs, rows):
+            out.append(('' if r['v'] in ALREADY else f'totalise {r["v"]}\n\n') + f'/-- The run that `{r["name"]}` speaks of exists. -/\nset_option maxRecDepth 200000 in\n{htext}')
+        out.append(f'end {ns}')
+        names = [f'{ns}.{h[0]}' for h in hs]
+        for stem, xt, name, stmt in ths:
+            have = {n for _, ns, _ in binders(stmt)[0] for n in ns}
+            pick = min(range(len(hs)), key=lambda i: sum(n not in have for n in hs[i][2]))
+            xns = re.search(r'^namespace (\S+)', xt, re.M).group(1)
+            body, args = total(name, stmt, f'{ns}.{hs[pick][0]}', hs[pick][2], xx)
+            out.append(f'section\nnamespace {xns}\n' + '\n'.join(opens(xt)) + f'\n\n/-- `{name}` with the run discharged: the program REACHES it. -/\n{body}\n\nend {xns}\nend')
+            names.append(f'{xns}.{name}_total')
+            census.append((xx, name, [a for a in args if a.startswith('(by')]))
+        out.append('\n'.join(f'#print axioms {n}' for n in names))
+        files[f'Total{xx}.lean'] = '\n\n'.join(out) + '\n'
+    return files, stems, xs, census
+
+
+def main(argv):
+    files, stems, xs, census = generate()
+    if '--list' in argv:
+        for xx, (rows, _) in stems.items():
+            print(xx, [(r['name'], r['v']) for r in rows], [n for _, _, n, _ in xs.get(xx, [])])
+        for c in census:
+            if c[2]:
+                print('by tactic:', c)
+        print(f'{len(files)} files, {sum(len(r) for r, _ in stems.values())} value theorems, {len(census)} x86 theorems')
+        return 0
+    if '--check' in argv:
+        bad = [n for n, t in files.items() if not os.path.exists(os.path.join(S2B, n)) or read(os.path.join(S2B, n)) != t]
+        print('mk_total --check: ' + ('EQUAL' if not bad else f'DIFFERS: {bad}'))
+        return 1 if bad else 0
+    d = argv[argv.index('--dry') + 1] if '--dry' in argv else S2B
+    for n, t in files.items():
+        with open(os.path.join(d, n), 'w', encoding='utf-8') as f:
+            f.write(t)
+    print(f'wrote {len(files)} files into {d}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

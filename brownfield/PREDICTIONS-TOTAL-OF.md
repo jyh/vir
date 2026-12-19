@@ -31,3 +31,21 @@ that the proof is about to the term that the compiler was given (they have one I
 
 ## Not claimed
 No bound on the number of steps, at the source or at the machine. The exit "out of room" stays in the theorem.
+
+## Addendum 1, 2026-12-19, after TO1 to TO5 were measured and before any file that `tools/mk_total.py` writes was given to Lean
+TO2 and TO3 are FALSE as written: the map had 28 entries at its first run, because it took the names of two tactic macros for rules (it reads
+theorems only now, and has 26), and crc32_z needed 11 twins, not 12.
+
+The same step for every other program of the layer that has an x86 theorem: `tools/mk_total.py` reads 27 transfer files and writes 27 files
+`S2B/Total<Xx>.lean`, with 31 halting theorems and 41 x86 theorems, each the old statement byte for byte with the premise of a returning run
+replaced by `∃ σ',`.
+
+| id | prediction |
+|---|---|
+| TO8 | The kernel accepts all 30 `totalise` calls. No proof of the layer uses that `Triple` is partial: on reading, the only files that unfold it are the rules' own. (One of the 31 needs no call: musl's hardened twin is total already.) |
+| TO9 | All 31 halting theorems are proved by the one generic line. |
+| TO10 | All 41 x86 theorems get their total form, on the same three axioms, after at most two repairs of the generator. |
+| TO11 | No file takes more than 3 minutes, and all of them less than 15. |
+
+What I doubt most is the size of the kernel's work on the three largest proofs (c-ares's whole function, sudo's whole loop nest, musl's
+`dn_expand`).
