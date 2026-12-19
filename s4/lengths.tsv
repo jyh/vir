@@ -1,0 +1,197 @@
+add rax, rcx	3
+add rcx, 1	4
+cmp rax, 0	4
+cmp rax, 1	4
+cmp rax, 16	4
+cmp rax, 24	4
+cmp rax, 32	4
+cmp rax, 8	4
+cmp rax, rcx	3
+cmp rax, rdx	3
+cmp rcx, r13	3
+cmp rdx, 0	4
+cmp rdx, 1	4
+cmp rdx, 2	4
+cmp rdx, 3	4
+imul rax, rcx	4
+lea r12, [r12 - 16]	5
+lea r12, [r12 - 24]	5
+lea r12, [r12 - 32]	5
+lea r12, [r12 - 8]	5
+lea rax, [rcx + rax*8 + 0]	4
+lea rcx, [r13*8 + 0]	8
+lea rcx, [rcx + rax*8 + 0]	4
+mov qword ptr [r12 + 0], rax	4
+mov qword ptr [r12 + 0], rcx	4
+mov qword ptr [r12 + 0], rdx	4
+mov qword ptr [r12 + 16], rax	5
+mov qword ptr [r12 + 16], rdx	5
+mov qword ptr [r12 + 24], rdx	5
+mov qword ptr [r12 + 8], rax	5
+mov qword ptr [r12 + 8], rcx	5
+mov qword ptr [r12 + 8], rdx	5
+mov qword ptr [r12 + rcx*8 + 0], rax	4
+mov qword ptr [r14 + 0], rax	3
+mov qword ptr [r14 + 0], rdx	3
+mov qword ptr [r14 + 16], rax	4
+mov qword ptr [r14 + 24], rax	4
+mov qword ptr [r14 + 32], rax	4
+mov qword ptr [r14 + 8], rax	4
+mov qword ptr [rax + 0], rdx	3
+mov qword ptr [rbx + 0], rax	3
+mov qword ptr [rbx + 8], rsp	4
+mov r12, 12884967408	10
+mov r12, qword ptr [rsp + 8]	5
+mov r13, 1	7
+mov r13, 2	7
+mov rax, 0	7
+mov rax, 1	7
+mov rax, 10	7
+mov rax, 104	7
+mov rax, 1041	7
+mov rax, 11	7
+mov rax, 12	7
+mov rax, 13	7
+mov rax, 134	7
+mov rax, 14	7
+mov rax, 144	7
+mov rax, 15	7
+mov rax, 16	7
+mov rax, 17	7
+mov rax, 18	7
+mov rax, 19	7
+mov rax, 2	7
+mov rax, 20	7
+mov rax, 2068	7
+mov rax, 2069	7
+mov rax, 2070	7
+mov rax, 2071	7
+mov rax, 2072	7
+mov rax, 2073	7
+mov rax, 2074	7
+mov rax, 2075	7
+mov rax, 2076	7
+mov rax, 2077	7
+mov rax, 2078	7
+mov rax, 2079	7
+mov rax, 2080	7
+mov rax, 21	7
+mov rax, 22	7
+mov rax, 23	7
+mov rax, 24	7
+mov rax, 25	7
+mov rax, 256	7
+mov rax, 257	7
+mov rax, 26	7
+mov rax, 27	7
+mov rax, 280	7
+mov rax, 285	7
+mov rax, 286	7
+mov rax, 288	7
+mov rax, 3	7
+mov rax, 30	7
+mov rax, 318	7
+mov rax, 32	7
+mov rax, 337	7
+mov rax, 352	7
+mov rax, 4	7
+mov rax, 45	7
+mov rax, 48	7
+mov rax, 5	7
+mov rax, 6	7
+mov rax, 64	7
+mov rax, 65535	7
+mov rax, 689	7
+mov rax, 7	7
+mov rax, 74	7
+mov rax, 8	7
+mov rax, 9	7
+mov rax, 98	7
+mov rax, 99	7
+mov rax, qword ptr [r12 + 0]	4
+mov rax, qword ptr [r12 + 104]	5
+mov rax, qword ptr [r12 + 112]	5
+mov rax, qword ptr [r12 + 120]	5
+mov rax, qword ptr [r12 + 128]	8
+mov rax, qword ptr [r12 + 136]	8
+mov rax, qword ptr [r12 + 144]	8
+mov rax, qword ptr [r12 + 152]	8
+mov rax, qword ptr [r12 + 16]	5
+mov rax, qword ptr [r12 + 24]	5
+mov rax, qword ptr [r12 + 32]	5
+mov rax, qword ptr [r12 + 40]	5
+mov rax, qword ptr [r12 + 48]	5
+mov rax, qword ptr [r12 + 56]	5
+mov rax, qword ptr [r12 + 64]	5
+mov rax, qword ptr [r12 + 72]	5
+mov rax, qword ptr [r12 + 80]	5
+mov rax, qword ptr [r12 + 88]	5
+mov rax, qword ptr [r12 + 8]	5
+mov rax, qword ptr [r12 + 96]	5
+mov rax, qword ptr [r14 + 0]	3
+mov rax, qword ptr [r14 + 16]	4
+mov rax, qword ptr [r14 + 8]	4
+mov rax, qword ptr [r14 + rcx*8 + 0]	4
+mov rax, qword ptr [rbx + 0]	3
+mov rax, r12	3
+mov rax, rsp	3
+mov rcx, 0	7
+mov rcx, qword ptr [r12 + 0]	4
+mov rcx, qword ptr [r12 + 104]	5
+mov rcx, qword ptr [r12 + 112]	5
+mov rcx, qword ptr [r12 + 152]	8
+mov rcx, qword ptr [r12 + 160]	8
+mov rcx, qword ptr [r12 + 168]	8
+mov rcx, qword ptr [r12 + 16]	5
+mov rcx, qword ptr [r12 + 24]	5
+mov rcx, qword ptr [r12 + 32]	5
+mov rcx, qword ptr [r12 + 40]	5
+mov rcx, qword ptr [r12 + 48]	5
+mov rcx, qword ptr [r12 + 56]	5
+mov rcx, qword ptr [r12 + 64]	5
+mov rcx, qword ptr [r12 + 72]	5
+mov rcx, qword ptr [r12 + 80]	5
+mov rcx, qword ptr [r12 + 88]	5
+mov rcx, qword ptr [r12 + 8]	5
+mov rcx, qword ptr [r12 + 96]	5
+mov rcx, qword ptr [r14 + 0]	3
+mov rcx, qword ptr [r14 + 16]	4
+mov rcx, qword ptr [r14 + 24]	4
+mov rcx, qword ptr [r14 + 8]	4
+mov rcx, qword ptr [rbx + 16]	4
+mov rcx, qword ptr [rbx + 24]	4
+mov rdx, 0	7
+mov rdx, qword ptr [r12 + 104]	5
+mov rdx, qword ptr [r12 + 112]	5
+mov rdx, qword ptr [r12 + 120]	5
+mov rdx, qword ptr [r12 + 160]	8
+mov rdx, qword ptr [r12 + 168]	8
+mov rdx, qword ptr [r12 + 16]	5
+mov rdx, qword ptr [r12 + 176]	8
+mov rdx, qword ptr [r12 + 24]	5
+mov rdx, qword ptr [r12 + 32]	5
+mov rdx, qword ptr [r12 + 40]	5
+mov rdx, qword ptr [r12 + 48]	5
+mov rdx, qword ptr [r12 + 56]	5
+mov rdx, qword ptr [r12 + 64]	5
+mov rdx, qword ptr [r12 + 72]	5
+mov rdx, qword ptr [r12 + 80]	5
+mov rdx, qword ptr [r12 + 88]	5
+mov rdx, qword ptr [r12 + 8]	5
+mov rdx, qword ptr [r12 + 96]	5
+mov rdx, qword ptr [r14 + 16]	4
+mov rdx, qword ptr [r14 + 32]	4
+mov rdx, qword ptr [r14 + 8]	4
+mov rdx, qword ptr [rbx + 16]	4
+mov rdx, qword ptr [rcx + 0]	3
+mov rsp, qword ptr [rbx + 8]	4
+pop r12	2
+push r12	2
+ret	1
+sete dl	3
+setl dl	3
+setle dl	3
+sub r12, rcx	3
+sub rax, rcx	3
+sub rax, rdx	3
+test rax, rax	3
