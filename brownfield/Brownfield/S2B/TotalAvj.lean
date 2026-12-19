@@ -100,7 +100,7 @@ theorem adler_x86j_reaches (adler b : Int) (len L : Nat) (f : Int → Int)
           VIRC.B.VRel (lower2T Γaj (eTyAj adler len) []).2 scaleLay σ' avjTr
             (valOf (.const (.bits .w64 (BitVec.ofNat 64 (adlerVal (BitVec.ofInt 64 adler).toNat f b len))) : Atom₂)) ws) := by
   obtain ⟨σ', h⟩ := adler_x86j_total adler b len L f hbyte haR hlR hlen hL hb0 σ σf hP hd hw hpl hcl hbR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (avj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (avj_roomy adler len) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

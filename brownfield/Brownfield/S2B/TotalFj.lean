@@ -130,7 +130,7 @@ theorem cares_fixed_x86j_value_reaches (q0 name z : Int) (Lq Ln : Nat) (fq fn : 
           VIRC.B.VRel (lower2T Γfj eTyFj []).2 scaleLay σ' fjTr
             (valOf (bv32 (retC (enc (bsR name fn z 0))))) ws) := by
   obtain ⟨σ', h⟩ := cares_fixed_x86j_value_total q0 name z Lq Ln fq fn hz0 hzL hzero hnz hz64 hroom hbyte σ σf hP hd hw hpl hcl hnR hqR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (fj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (fj_roomy) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end
@@ -199,7 +199,7 @@ theorem cares_fixed_x86j_out_reaches (q0 name z : Int) (Lq Ln : Nat) (fq fn : In
           ∀ i : Nat, i < Lq → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay q0) (BitVec.ofNat 64 i)) 8 =
             BitVec.ofInt 64 (put q0 (enc (bsR name fn z 0)).1 fq (q0 + (i : Int)))) := by
   obtain ⟨σ', h⟩ := cares_fixed_x86j_out_total q0 name z Lq Ln fq fn hz0 hzL hzero hnz hz64 hroom hbyte σ σf hP hd hw hpl hcl hnR hqR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (fj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (fj_roomy) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

@@ -95,7 +95,7 @@ theorem sumcopy_x86j_reaches (pb p n : Int) (L : Nat) (f g : Int → Int) (hn1 :
     ∃ σ' mm, (∃ ws m', S3.R3 C pr Ly (.done ws, m') (X86.runP pr mm cpu) ∧
           VIRC.B.VRel (lower2T Γsfj (eTySfj n) []).2 scaleLay σ' sfjTr (valOf (b32 (sumTo f p (min n 16)))) ws) := by
   obtain ⟨σ', h⟩ := sumcopy_x86j_total pb p n L f g hn1 hn2 hL hf σ σf hP hd hw hpl hcl hbR hsR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (sfj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (sfj_roomy n) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end
@@ -157,7 +157,7 @@ theorem sumcopy_x86j_out_reaches (pb p n : Int) (L : Nat) (f g : Int → Int) (h
           ∀ i : Nat, i < 16 → (X86.runP pr mm cpu).mem.readN (cellAddr (scaleLay pb) (BitVec.ofNat 64 i)) 8 =
             BitVec.ofInt 64 ((SFJ.cpyF f p pb (min n 16) (SFJ.neg16 pb g)) (pb + (i : Int)))) := by
   obtain ⟨σ', h⟩ := sumcopy_x86j_out_total pb p n L f g hn1 hn2 hL hf σ σf hP hd hw hpl hcl hbR hsR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (sfj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (sfj_roomy n) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

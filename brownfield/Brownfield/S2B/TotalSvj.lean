@@ -102,7 +102,7 @@ theorem strlcpy_x86j_reaches (d s dsize : Int) (Ls Ld : Nat) (fs fd : Int → In
           VIRC.B.VRel (lower2T Γsj (eTySj dsize) []).2 scaleLay σ' svjTr
             (valOf (.const (.bits .w64 (BitVec.ofInt 64 L)) : Atom₂)) ws) := by
   obtain ⟨σ', h⟩ := strlcpy_x86j_total d s dsize Ls Ld fs fd L hdsR hds hL0 hLL hLz hLn hbyte σ σf hP hd hw hpl hcl hsR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (svj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (svj_roomy dsize) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end
@@ -167,7 +167,7 @@ theorem strlcpy_x86j_out_reaches (d s dsize : Int) (Ls Ld : Nat) (fs fd : Int �
           ∀ i : Nat, i < Ld → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay d) (BitVec.ofNat 64 i)) 8 =
             BitVec.ofInt 64 ((cpy d s (BitVec.ofInt 64 dsize).toNat L fs fd) (d + (i : Int)))) := by
   obtain ⟨σ', h⟩ := strlcpy_x86j_out_total d s dsize Ls Ld fs fd L hdsR hds hL0 hLL hLz hLn hbyte σ σf hP hd hw hpl hcl hsR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (svj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (svj_roomy dsize) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

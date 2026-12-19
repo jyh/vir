@@ -100,7 +100,7 @@ theorem strlcpy_x86_reaches (d s dsize : Int) (Ls Ld : Nat) (fs fd : Int → Int
           VIRC.B.VRel (lower2T Γs (eTyS dsize) []).2 scaleLay σ' svTr
             (valOf (.const (.bits .w64 (BitVec.ofInt 64 L)) : Atom₂)) ws) := by
   obtain ⟨σ', h⟩ := strlcpy_x86_total d s dsize Ls Ld fs fd L hdsR hds hL0 hLL hLz hLn σ σf hP hd hw hpl hcl hsR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (sv_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (sv_roomy dsize) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

@@ -96,7 +96,7 @@ theorem crc32_x86j_reaches (crc len g b : Int) (Lb : Nat) (fb fg : Int → Int)
           VIRC.B.VRel (lower2T Γcj (eTyj crc len) []).2 scaleLay σ' cvjTr
             (valOf (.const (.bits .w64 (crc32Val crc fb b (BitVec.ofInt 64 len).toNat)) : Atom₂)) ws) := by
   obtain ⟨σ', h⟩ := crc32_x86j_total crc len g b Lb fb fg hbyte hcrc hlenR hlen hinit σ σf hP hd hw hpl hcl hg hb hCdef hp hC hbytes hNm hNt hL hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (cvj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (cvj_roomy crc len) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

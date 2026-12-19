@@ -100,7 +100,7 @@ theorem dnM2_x86j_value_reaches (en src space base dest : Int) (Lb Ld : Nat) (fb
           VIRC.B.VRel (lower2T ΓdnM2 (eTyDnM2 en src space) []).2 scaleLay σ' dnM2Tr
             (valOf (.const (.bits .w32 (BitVec.ofInt 32 r.1)) : Atom₂)) ws) := by
   obtain ⟨σ', h⟩ := dnM2_x86j_value_total en src space base dest Lb Ld fb gd n r hB1 hSpaceOK hMsgLen hBytes hSpec σ σf hP hd hwf hpl hcl hbR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (dnM2_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (dnM2_roomy en src space) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end
@@ -169,7 +169,7 @@ theorem dnM2_x86j_out_reaches (en src space base dest : Int) (Lb Ld : Nat) (fb g
           (∀ i : Nat, i < Ld → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay dest) (BitVec.ofNat 64 i)) 8 =
             BitVec.ofInt 64 ((dnPut dest r.2 gd) (dest + (i : Int))))) := by
   obtain ⟨σ', h⟩ := dnM2_x86j_out_total en src space base dest Lb Ld fb gd n r hB1 hSpaceOK hMsgLen hBytes hSpec σ σf hP hd hwf hpl hcl hbR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (dnM2_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (dnM2_roomy en src space) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

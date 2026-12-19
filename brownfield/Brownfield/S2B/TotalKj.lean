@@ -103,7 +103,7 @@ theorem cares_count_x86j_value_reaches (name z : Int) (Ln : Nat) (fn : Int → I
           VIRC.B.VRel (lower2T Γkj eTyKj []).2 scaleLay σ' kjTr
             (valOf (.const (.bits .w32 (BitVec.ofNat 32 (cntK name fn z))) : Atom₂)) ws) := by
   obtain ⟨σ', h⟩ := cares_count_x86j_value_total name z Ln fn hz0 hzL hzero hnz hK hbyte σ σf hP hd hw hpl hcl hnR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (kj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (kj_roomy) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

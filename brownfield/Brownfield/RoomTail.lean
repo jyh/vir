@@ -245,10 +245,13 @@ theorem roomy_run {A E F : Nat} {tbl : Table} {main : WCode} {ρ₀ : List W} (h
       | fault => cases hr with | step hs' _ => simp [stepW] at hs'
       | ovf => cases hr with | step hs' _ => simp [stepW] at hs'
 
-/-- **roomy_noRes.** Room for the program's two numbers leaves no reason to stop out of room, at any step of any run. -/
-theorem roomy_noRes {A E F : Nat} {tbl : Table} {main : WCode} {ρ₀ : List W} (h : roomy A E F tbl main ρ₀.length = true) {L : Lay3}
+/-- **roomy_noRes.** Room for the program's two numbers leaves no reason to stop out of room, at any step of any run. The number of
+    argument words is an equation of its own, so that no unifier has to compute `roomy`. -/
+theorem roomy_noRes {A E F n : Nat} {tbl : Table} {main : WCode} {ρ₀ : List W} (h : roomy A E F tbl main n = true)
+    (hn : ρ₀.length = n) {L : Lay3}
     (hE : 8 * E ≤ L.env0.toNat - L.envLo.toNat) (hS : 16 * (F + 2) + 8 ≤ L.rsp0.toNat + 8 - L.stkLo.toNat) {m : WMem} :
     ∀ j Wr, WN tbl j (.run main ρ₀ [], m) Wr → ¬ ResWhy L Wr.1 := by
+  subst hn
   intro j Wr hr
   obtain ⟨st, m'⟩ := Wr
   cases st with

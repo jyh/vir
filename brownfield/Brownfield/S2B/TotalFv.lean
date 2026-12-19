@@ -127,7 +127,7 @@ theorem cares_fixed_x86_value_reaches (q0 name z : Int) (Lq Ln : Nat) (fq fn : I
           VIRC.B.VRel (lower2T Γe eTyE []).2 scaleLay σ' fvTr
             (valOf (bv32 (retC (enc (bsR name fn z 0))))) ws) := by
   obtain ⟨σ', h⟩ := cares_fixed_x86_value_total q0 name z Lq Ln fq fn hz0 hzL hzero hnz hz64 hroom σ σf hP hd hw hpl hcl hnR hqR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (fv_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (fv_roomy) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

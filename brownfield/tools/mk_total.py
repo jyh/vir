@@ -221,7 +221,7 @@ def reaches(name, stmt, xx, room):
     return (f"theorem {name}_reaches {head[:-2]}\n    (hEnv : 8 * {E} ≤ {lay}.env0.toNat - {lay}.envLo.toNat) (hStk : 16 * ({F} + 2) + 8 ≤ {lay}.rsp0.toNat + 8 - {lay}.stkLo.toNat) :\n"
             f"    ∃ σ' mm, {left[6:]} := by\n"
             f"  obtain ⟨σ', h⟩ := {name}_total {' '.join(expl)}\n"
-            f"  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes ({xx}_roomy ..) hEnv hStk)⟩")
+            f"  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes ({' '.join([xx + "_roomy"] + code(stmt)[2])}) rfl hEnv hStk)⟩")
 
 
 def generate():

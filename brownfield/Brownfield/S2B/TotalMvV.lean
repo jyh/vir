@@ -99,7 +99,7 @@ theorem unesc_m2_x86_value_reaches (ua fr size : Int) (Lu Lf : Nat) (fu ff : Int
     ∃ σ' mm, (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
           VIRC.B.VRel (lower2T Γm (eTyM size) []).2 scaleLay σ' mvTr (valOf vT) ws) := by
   obtain ⟨σ', h⟩ := unesc_m2_x86_value_total ua fr size Lu Lf fu ff hszR L hL0 hLL hLz hLn hU σ σf hP hd hw hpl hcl hfR huR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (mvV_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (mvV_roomy size) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

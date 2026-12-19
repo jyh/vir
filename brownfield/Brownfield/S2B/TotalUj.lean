@@ -102,7 +102,7 @@ theorem unesc_x86j_reaches (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int → I
           VIRC.B.VRel (lower2T Γuj (eTyUj size k) []).2 scaleLay σ' ujTr
             (valOf (vOfP (joinS fr ff 0 zs) (BitVec.ofInt 64 size).toNat)) ws) := by
   obtain ⟨σ', h⟩ := unesc_x86j_total ua fr size k Lu Lf fu ff zs hszR hkR hsz hk hne hseg hbyte σ σf hP hd hw hpl hcl hfR huR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (uj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (uj_roomy size k) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end
@@ -169,7 +169,7 @@ theorem unesc_x86j_out_reaches (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int �
           ∀ i : Nat, i < Lu → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay ua) (BitVec.ofNat 64 i)) 8 =
             BitVec.ofInt 64 ((hOfP ua fu (joinS fr ff 0 zs) (BitVec.ofInt 64 size).toNat) (ua + (i : Int)))) := by
   obtain ⟨σ', h⟩ := unesc_x86j_out_total ua fr size k Lu Lf fu ff zs hszR hkR hsz hk hne hseg hbyte σ σf hP hd hw hpl hcl hfR huR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (uj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (uj_roomy size k) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

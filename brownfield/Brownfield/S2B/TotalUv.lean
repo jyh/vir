@@ -100,7 +100,7 @@ theorem unesc_x86_reaches (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int → In
           VIRC.B.VRel (lower2T Γu (eTyU size k) []).2 scaleLay σ' uvTr
             (valOf (vOfP (joinS fr ff 0 zs) (BitVec.ofInt 64 size).toNat)) ws) := by
   obtain ⟨σ', h⟩ := unesc_x86_total ua fr size k Lu Lf fu ff zs hszR hkR hsz hk hne hseg σ σf hP hd hw hpl hcl hfR huR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (uv_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (uv_roomy size k) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

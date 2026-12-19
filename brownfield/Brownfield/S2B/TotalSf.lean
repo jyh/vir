@@ -94,7 +94,7 @@ theorem sumcopy_x86_reaches (pb p n : Int) (L : Nat) (f g : Int → Int) (hn1 : 
     ∃ σ' mm, (∃ ws m', S3.R3 C pr Ly (.done ws, m') (X86.runP pr mm cpu) ∧
           VIRC.B.VRel (lower2T Γf (eTyF n) []).2 scaleLay σ' sfTr (valOf (b32 (sumTo f p (min n 16)))) ws) := by
   obtain ⟨σ', h⟩ := sumcopy_x86_total pb p n L f g hn1 hn2 hL hf σ σf hP hd hw hpl hcl hbR hsR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (sf_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (sf_roomy n) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

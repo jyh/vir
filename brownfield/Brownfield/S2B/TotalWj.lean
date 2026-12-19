@@ -112,7 +112,7 @@ theorem cares_whole_x86j_value_reaches (dnsclass type id rd max_udp_size name ca
           VIRC.B.VRel (lower2T Γwj (eTyWj dnsclass type id rd max_udp_size) []).2 scaleLay σ' wjTr
             (valOf ((.const (.bits .w32 (BitVec.ofInt 32 (CWS.query (bsR name fn z 0) (BitVec.ofInt 16 id).toNat (BitVec.ofInt 32 rd).toNat (BitVec.ofInt 32 type).toNat (BitVec.ofInt 32 dnsclass).toNat (BitVec.ofInt 32 max_udp_size).toNat).1))) : Atom₂)) ws) := by
   obtain ⟨σ', h⟩ := cares_whole_x86j_value_total dnsclass type id rd max_udp_size name call bufp buflenp Ln Lc fn gC gB gL z hz hzL hz31 hz0 hnz hbyte hLc σ σf hP hd hwf hpl hcl hnR hcR hbR hlR hr1 hr2 hr3 hr4 hr5 hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (wj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (wj_roomy dnsclass type id rd max_udp_size) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end
@@ -193,7 +193,7 @@ theorem cares_whole_x86j_out_reaches (dnsclass type id rd max_udp_size name call
           (∀ i : Nat, i < 1 → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay buflenp) (BitVec.ofNat 64 i)) 8 =
             BitVec.ofInt 64 ((Function.update gL (buflenp + 0) ((CWS.query (bsR name fn z 0) (BitVec.ofInt 16 id).toNat (BitVec.ofInt 32 rd).toNat (BitVec.ofInt 32 type).toNat (BitVec.ofInt 32 dnsclass).toNat (BitVec.ofInt 32 max_udp_size).toNat).2.1 : Int)) (buflenp + (i : Int))))) := by
   obtain ⟨σ', h⟩ := cares_whole_x86j_out_total dnsclass type id rd max_udp_size name call bufp buflenp Ln Lc fn gC gB gL z hz hzL hz31 hz0 hnz hbyte hLc σ σf hP hd hwf hpl hcl hnR hcR hbR hlR hr1 hr2 hr3 hr4 hr5 hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (wj_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (wj_roomy dnsclass type id rd max_udp_size) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

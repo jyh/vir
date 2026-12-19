@@ -100,7 +100,7 @@ theorem cares_size_x86_value_reaches (name z : Int) (Ln : Nat) (fn : Int → Int
           VIRC.B.VRel (lower2T Γz eTyZ []).2 scaleLay σ' zvTr
             (valOf (.const (.bits .w64 (BitVec.ofInt 64 (z + 2))) : Atom₂)) ws) := by
   obtain ⟨σ', h⟩ := cares_size_x86_value_total name z Ln fn hz0 hzL hzero hnz hz63 σ σf hP hd hw hpl hcl hnR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (zv_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (zv_roomy) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

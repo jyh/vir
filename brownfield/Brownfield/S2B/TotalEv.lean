@@ -130,7 +130,7 @@ theorem cares_p1_x86_value_reaches (q0 name z : Int) (Lq Ln : Nat) (fq fn : Int 
           VIRC.B.VRel (lower2T Γw eTyW []).2 scaleLay σ' wvTr
             (valOf (bv32 (retC (enc (bsR name fn z 0))))) ws) := by
   obtain ⟨σ', h⟩ := cares_p1_x86_value_total q0 name z Lq Ln fq fn hz0 hzL hzero hnz hlab hroom σ σf hP hd hw hpl hcl hnR hqR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (ev_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (ev_roomy) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end
@@ -196,7 +196,7 @@ theorem cares_p1_x86_value_tight_reaches (q0 name z : Int) (Lq Ln : Nat) (fq fn 
           VIRC.B.VRel (lower2T Γw eTyW []).2 scaleLay σ' wvTr
             (valOf (bv32 (retC (enc (bsR name fn z 0))))) ws) := by
   obtain ⟨σ', h⟩ := cares_p1_x86_value_tight_total q0 name z Lq Ln fq fn hz0 hzL hzero hnz hlab hOutL σ σf hP hd hw hpl hcl hnR hqR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (ev_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (ev_roomy) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end

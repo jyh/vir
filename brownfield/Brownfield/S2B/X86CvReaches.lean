@@ -44,7 +44,7 @@ theorem crc32_x86_reaches (crc len g b : Int) (Lb : Nat) (fb fg : Int → Int)
     hL hcanon hretc hstub hD hrip hlive
   rcases h with h | ⟨j, Wr, hW, hr, -⟩
   · exact ⟨σq, mm, hR, hdq, h⟩
-  · exact absurd hr (RT.roomy_noRes (cv_roomy ..) hEnv hStk j Wr hW)
+  · exact absurd hr (RT.roomy_noRes (cv_roomy crc len) rfl hEnv hStk j Wr hW)
 
 end Brownfield.S2BX
 

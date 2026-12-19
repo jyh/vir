@@ -155,7 +155,7 @@ theorem unesc_w_x86j_value_reaches (NewArgv call s1 s2 : Int)
           VIRC.B.VRel (lower2T Γuw eTyUw []).2 scaleLay σ' uwTr
             (valOf ((.pair (.const (.bool true)) (.const (.int 0))) : Atom₂)) ws) := by
   obtain ⟨σ', h⟩ := unesc_w_x86j_value_total NewArgv call s1 s2 La Lc L1 L2 fa f1 f2 fu ts z1 z2 hT hne hbyte1 hbyte2 hz1 hz1L hz1_63 hzz1 hnz1 hz2 hz2L hz2_63 hzz2 hnz2 hNlt hLc σ σf hP hd hwf hpl hcl hNR hCR h1R h2R hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (uw_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (uw_roomy) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end
@@ -272,7 +272,7 @@ theorem unesc_w_x86j_out_reaches (NewArgv call s1 s2 : Int)
           (∀ i : Nat, i < L2 → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay s2) (BitVec.ofNat 64 i)) 8 =
             BitVec.ofInt 64 (f2 (s2 + (i : Int))))) := by
   obtain ⟨σ', h⟩ := unesc_w_x86j_out_total NewArgv call s1 s2 La Lc L1 L2 fa f1 f2 fu ts z1 z2 hT hne hbyte1 hbyte2 hz1 hz1L hz1_63 hzz1 hnz1 hz2 hz2L hz2_63 hzz2 hnz2 hNlt hLc σ σf hP hd hwf hpl hcl hNR hCR h1R h2R hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
-  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (uw_roomy ..) hEnv hStk)⟩
+  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (uw_roomy) rfl hEnv hStk)⟩
 
 end Brownfield.S2BX
 end
