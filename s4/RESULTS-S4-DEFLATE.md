@@ -6,8 +6,8 @@ scores them. Its addendum, for the second machine, is pinned at 11e6331b. Nothin
 **In one line:** the DEFLATE program that the compiler emits is 14,173 instructions, 60,966 bytes. The bytes decode to exactly the
 instructions of the Lean `Program`, and run on an x86-64 processor they give zlib 1.4's answer on all 313 test streams.
 
-**Two machines ran it.** The first is Rosetta 2, Apple's translator for x86-64 code, on an Apple-silicon Mac. The second is a GitHub
-Actions runner, a virtual machine on an AMD EPYC 7763. Their per-stream tables are byte-equal.
+**Three machines ran it.** The first is Rosetta 2, Apple's translator for x86-64 code, on an Apple-silicon Mac. The others are GitHub
+Actions runners, virtual machines on an AMD EPYC 7763 and on an Intel Xeon Platinum 8573C. Their per-stream tables are byte-equal.
 
 ## What was run
 - **The program:** `lower3 ilen T main base` with the driver loop at H, the program of `K7.deflate_x86_NS` (k7/K7/DriverKS.lean).
@@ -15,8 +15,8 @@ Actions runner, a virtual machine on an AMD EPYC 7763. Their per-stream tables a
 - **Everything again:** `s4.sh NAME WORK`, about 26 seconds here. Run s4-005 is the one scored. Its logs are `logs/s4-005-a.log` and
   `logs/s4-005-b.log`, both `saltbuild EXIT=0`. Per stream: `S4-RUN-1.tsv`. Run s4-006 repeats it with the committed
   image compared, and changes no file.
-- **On the x86-64 processor:** `.github/workflows/s4-hardware.yml`, run 50465880715 at 45d8c8a3. It runs the committed image
-  `s4/image/`, which `s4.sh` compares with the one it assembles.
+- **On the x86-64 processor:** `.github/workflows/s4-hardware.yml`, run 50465880715 at 45d8c8a3 (AMD) and run 50467413804 at
+  f0306977 (Intel). It runs the committed image `s4/image/`, which `s4.sh` compares with the one it assembles.
 - **The oracle:** zlib 1.4 from its release tarball, sha256 as pinned in `deflate/DECLARATIONS-DEFLATE.md`, Addendum A2, built again.
 
 ## The predictions, scored
@@ -53,13 +53,23 @@ SR2 was run on the first address layout (log s4-003-sr2), the others on the fina
   not the tarball, and the hash check refused it. The job now tries the next mirror until the hash matches.
 
 ## Limits
-- **One x86-64 processor model**, inside a virtual machine. The job that ran there reads no Lean: that its image is the proved
+- **Two x86-64 processor models**, each inside a virtual machine. The job that ran there reads no Lean: that its image is the proved
   `Program` is SF3's check, made locally.
 - **It is a test on 313 streams.** The theorem covers every input up to its size premises. The test covers the step from instructions
   to bytes, which the theorem does not.
+- **The sample is narrow.** The 313 streams are 287 distinct inputs, the largest of 40,010 bytes. In their 26,650 copies no distance is
+  from 2 to 26, and the length codes 263, 276 and 278 never occur. So some entries of the length and distance tables were never read in these runs.
 - **The room figures are measurements.** The theorem does not exclude the RES exit, and these runs do not bound it.
-- **The C loader is trusted.** `run.c` writes the memory image of `AtHead` and `initStore` by hand. A wrong image would most likely show
-  as a wrong answer, and none was seen.
+- **The C loader is trusted, and a right answer does not vouch for it.** `run.c` writes the memory image of `AtHead` and `initStore` by
+  hand. A non-author read made the start state wrong in one place at a time. Seven such states still gave zlib's answer on 313 of 313:
+  the ENV bound 0, the STACK bound 0, the STACK bound at rsp0, the region's length 2^40 too large, rsp 8 too low, and one unused entry
+  in each of the distance and length tables. That read also compared every field and cell of the real image with the definitions, and
+  they match.
+- **No single theorem covers the whole statement.** `K7.deflate_x86_NS` takes the source program to the x86 model, and `correct_bytes`
+  (deflate/VIRDeflate/Bytes.lean) takes the source program to the meaning of DEFLATE. No theorem composes the two, and none is
+  instantiated at the addresses used here.
+- **The theorem is about one version of the compiler.** `k7/` pins it at 859bce8b. The compiler on master has changed since, and the
+  bytes it would emit have not been checked.
 - **XED is trusted** for the decode, and its errors would have to agree with the assembler's to hide. No second decoder was run.
 - It is raw DEFLATE: no gzip header and no CRC-32.
-- No non-author read yet. No speed figure: each step of the loop walks the whole dispatch, and nothing was measured.
+- No speed figure: each step of the loop walks the whole dispatch, and nothing was measured.
