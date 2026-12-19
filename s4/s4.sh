@@ -12,6 +12,7 @@ addr() { head -1 "$1" | cut -f2; }
 python3 asm.py table "$work/pass1.tsv" lengths.tsv               # their encoded lengths
 ./emit.sh "$name-b" "$here/lengths.tsv" "$here/out/listing.tsv"  # pass 2: the Program at those lengths
 python3 asm.py image out/listing.tsv lengths.tsv out/deflate
+cmp out/deflate.P.bin image/deflate.P.bin && cmp out/deflate.H.bin image/deflate.H.bin   # the committed image is this one
 cc -O1 -Wall -I"$XED/include" decode.c "$XED/lib/libxed.a" -o "$work/decode"
 grep '^P' out/listing.tsv > "$work/P.l"; grep '^H' out/listing.tsv > "$work/H.l"
 "$work/decode" out/deflate.P.bin "$(addr "$work/P.l")" > out/P.dec
