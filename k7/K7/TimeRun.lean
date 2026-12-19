@@ -1,5 +1,5 @@
 /-
-  O95, STATUS-vir 982 (s4/PREDICTIONS-S4-DEFLATE-TIME.md, step 2): the machine steps of a whole word run. Generic, names no program.
+  O95, row 982 (s4/PREDICTIONS-S4-DEFLATE-TIME.md, step 2): the machine steps of a whole word run. Generic, names no program.
     WC, Cheap       a word run with its cost, the sum of `scost` over its steps; every run from a state costs at most B
     cheap_static    code that makes no call into the table, for any table: `tcost`, the larger arm at each test
     runB, cheap_run a closed call, run on a budget (the pattern of `runC` and `safe_run` in RoomRun.lean)

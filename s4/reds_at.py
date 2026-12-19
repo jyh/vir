@@ -23,7 +23,8 @@ RED = {       # the change, and the declarations that failed when the results pa
     'AM4': ([('S3.Returned (layS (Ck ilen) ret0 er sr (world p c)) S3.stFault',
               'S3.Returned (layS (Ck ilen) ret0 er sr (world p c)) S3.stOvf')], {'want_fault', 'bad_fault'}),
     'AM5': ([('BitVec.ofNat 64 (region + 8 * i)', 'BitVec.ofNat 64 (region + 8 * i + 8)')], {'cellAddr_p', 'cellAt_toNat'} | CLOSED),
-    'RX1': ([('tcost T.length M = 681', 'tcost T.length M = 680'), ('mm ≤ 684', 'mm ≤ 683')], {'cost_main'}),
+    # router_back, added after the page was written, states the 681 of cost_main in its proof: written here before its first run with it
+    'RX1': ([('tcost T.length M = 681', 'tcost T.length M = 680'), ('mm ≤ 684', 'mm ≤ 683')], {'cost_main', 'router_back'}),
     'RX2': ([('∃ mm, mm ≤ 684 ∧ S3.Returned (layS (Cu ilen)', '∃ mm, mm ≤ 683 ∧ S3.Returned (layS (Cu ilen)')], {'router_time_u'}),
     'RX3': ([('mm ≤ 684', 'mm ≤ 681')], {'run_time'}),
 }

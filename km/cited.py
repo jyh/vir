@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """cited.py [names | LOG...]: every theorem that a results page of s4/ cites by name must have a `#print axioms` line, in km/Audit.lean or, for a theorem that
-s4/DeflateAt.lean or s4/RouterAt.lean declares, in that file. Exit 0 iff so. With LOGs, each such theorem must also have its answer in one of them, with no axiom
-outside propext, Classical.choice and Quot.sound. With `names`: print them, each with the file that declares it.
+s4/DeflateAt.lean or s4/RouterAt.lean declares, in that file. Exit 0 iff so. With LOGs, each such theorem must also have its answer in one of them, and the union
+of every answer to a name, in all the logs, no axiom outside propext, Classical.choice and Quot.sound; each log must carry `saltbuild EXIT=0`,
+`saltbuild COUNTS err=0` and the line S4-KM that reads true (the compiler it was made over has the form `mop`, which only this tree's has).
+With `names`: print them, each with the file that declares it.
 A name is a word in backquotes on a page s4/RESULTS-*.md that is the name, or the end of the name, of a theorem of these proofs' packages. Not seen: a theorem that a
-page only describes, or names in other marks or inside a longer code span; one that only a PREDICTIONS page names. Nothing in CI runs this."""
+page only describes, or names in other marks or inside a longer code span; one that only a PREDICTIONS page names. Nothing in CI runs this.
+Limits: the hash of the source file that a log names is not compared with the tree's, so an old log answers for a changed theorem; a cited theorem that is
+deleted or renamed leaves the count silently; a theorem whose name holds `'`, a declaration line that starts with an attribute (`@[…] theorem`), and a
+`#print axioms` inside a nested comment are misread."""
 import collections, os, re, sys
 T = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OWN = ('s4/DeflateAt.lean', 's4/RouterAt.lean')
@@ -41,9 +46,20 @@ def asks(path):
 printed = {p: asks(p) for p in ('km/Audit.lean', *OWN)}
 bad = [f'no print: {full} ({path})' for path, full in rows if full not in printed[path if path in OWN else 'km/Audit.lean']]
 if sys.argv[1:]:
-    text = '\n'.join(open(p, encoding='utf-8').read() for p in sys.argv[1:])
-    got = {n: set(filter(None, re.split(r',\s*', a))) for n, a in re.findall(r"^'(\S+)' depends on axioms: \[([^\]]*)\]", text, flags=re.M)}
-    got.update({n: set() for n in re.findall(r"^'(\S+)' does not depend on any axioms", text, flags=re.M)})
+    got = collections.defaultdict(set)              # name -> the union of the axioms of EVERY answer to it, in every log
+    for p in sys.argv[1:]:
+        text = open(p, encoding='utf-8').read()
+        # a log counts only if its build ended well and it shows the compiler it was made over (km/Audit.lean's probe)
+        if not re.search(r'^saltbuild EXIT=0$', text, flags=re.M):
+            bad.append(f'log without saltbuild EXIT=0: {p}')
+        if not re.search(r'^saltbuild COUNTS err=0 ', text, flags=re.M):
+            bad.append(f'log without saltbuild COUNTS err=0: {p}')
+        if not re.search(r'^S4-KM the code form VIRC\.WCode\.mop is in this compiler: true$', text, flags=re.M):
+            bad.append(f'log without the S4-KM line that reads true (not made over this tree\'s compiler, or not shown): {p}')
+        for n, a in re.findall(r"^'(\S+)' depends on axioms: \[([^\]]*)\]", text, flags=re.M):
+            got[n] |= set(filter(None, re.split(r',\s*', a)))
+        for n in re.findall(r"^'(\S+)' does not depend on any axioms", text, flags=re.M):
+            got[n] |= set()
     bad += [f'no answer in the logs: {full} ({path})' for path, full in rows if full not in got]
     bad += [f'axioms {sorted(a)}: {n}' for n, a in got.items() if a - {'propext', 'Classical.choice', 'Quot.sound'}]
 own = sum(path in OWN for path, full in rows)

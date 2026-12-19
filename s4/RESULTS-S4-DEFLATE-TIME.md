@@ -16,7 +16,7 @@ STACK room from 192 to 65,528, any machine in the start state. A step is one ins
 | `S4D.deflate_time` | some n ≤ 4,320 · (4,096 · (2,048 + 8 n₀ + OUTMAX) + 1), for n₀ bytes of input, at which the machine is at H, not stopped, with the specification's answer in memory |
 | `S4D.deflate_time_phases` | the same with n ≤ 2,048 · 4,320 + 1,035 · (4,096 · (8 n₀ + OUTMAX) + 2) |
 | `S4D.oneA_time` | a closed instance of the first, in the least room: for 4b 04 00, the one byte 61 within 37,795,926,240 steps |
-| `K7.sim_step_t` | generic: one word step is matched in at most `scost` machine steps, a function of the code alone |
+| `K7.sim_step_t` | generic: one word step of code that is `timed` (no fixed-width form) is matched in at most `scost` machine steps, a function of the code alone, or the machine is at the RES exit, after a number of steps that is not bounded there |
 | `K7.cheap_static`, `K7.cheap_run` | generic: the cost of code that makes no call into the table, and of a call that is run on a budget |
 | `K7.deflate_x86_turns` | at any layout that meets the premises: the k-th visit to the loop head comes within the sum of the prices of the first k turns |
 
@@ -37,14 +37,14 @@ STACK room from 192 to 65,528, any machine in the start state. A step is one ins
 | TM3 | K is between 1,500 and 5,000, and TABLE needs it | **HOLDS** | 4,320 |
 | TM4 | the kernel checks the 2,048 costs in eight parts, each in less than 8 GB | **HOLDS** | the whole process that has all eight had at most 6.5 GB resident |
 | TM5 | at most 15 builds to the first green of the last theorem | **HOLDS** | 5, with 3 red ones beside them |
-| TM6 | no turn takes more than K instructions on 490 streams, and the longest at least 70 % of K | **HOLDS** | 4,149 of 4,320, 96 % |
+| TM6 | no turn takes more than K instructions on 490 streams, and the longest at least 70 % of K | **HOLDS, by the interpreter** | 4,149 of 4,320, 96 %, counted by `steps.c`. The pin says "on real x86-64": no count here is a processor's |
 | TM7 | the first bound is at least 100 times the count | **HOLDS** | at least 5,783 times |
 | TM8 | `deflate_time_phases` in the pinned form, at most 6 builds | **HOLDS** | 2, with a red one beside them |
-| TM9 | the second bound is between 10 and 100 times the count for at least one run, and no count is above it | **HOLDS** | at least 27.9 times |
+| TM9 | the second bound is between 10 and 100 times the count for at least one run, and no count is above it | **HOLDS, not blind** | at least 27.9 times. When the addendum was pinned, `steps.c` had run and the bound is a formula, so this ratio could have been computed then |
 
 TM6, TM7 and TM9 are tests, by `steps.py`. `steps.c` interprets the committed machine code, decoding its bytes itself, and counts instructions. On 980 runs, 490 streams in both
 readings and 55,808,214,088 instructions, its verdict, length and reason are those that the processor gave, and so is the output of the runs in the second table,
-which records it. With one byte of the machine code changed, it stops at the program's error exit. The counts are in `S4-DEFLATE-STEPS.tsv`.
+which records it. No control here changes a byte of the machine code (the router's RX4 does, `RESULTS-S4-ROUTER-TIME.md`). The counts are in `S4-DEFLATE-STEPS.tsv`.
 
 ## How loose it is
 - **The price of a turn is close:** real turns reach 96 % of it in mode TABLE and 97 % in the others.
@@ -57,7 +57,8 @@ which records it. With one byte of the machine code changed, it stops at the pro
 `K7=… SALTBUILD=… python3 s4/reds_time.py WORK` for the controls, 20 seconds.
 
 ## The controls
-Each is one change to a copy, in `reds_time.py`. The unchanged copies do not fail.
+Each is one change to a copy, in `reds_time.py`. The unchanged copies do not fail. The output of a run over this tree's compiler is kept: `logs/reds-time-001.log`. The runs
+that this page was first written from left no log.
 
 | id | the change | predicted | fails in |
 |---|---|---|---|
@@ -79,4 +80,5 @@ Each is one change to a copy, in `reds_time.py`. The unchanged copies do not fai
 - **The fixed-width code form `mop` has no price here.** Neither program of this repository's tests uses it.
 - `deflate_time_phases` is not proved to be the better bound by a theorem; it is smaller for all sizes by arithmetic.
 - `steps.c` is an interpreter of this program's instruction forms only, and it is not proved. It is compared with the processor by the results of the runs, not instruction by instruction.
-- No non-author read yet.
+- Left no log, so they are the author's statements: TM4's 6.5 GB, the builds of TM5 and TM8 and their red ones, and the 0.04 seconds.
+- Read by two non-authors at cb50c63e (#173): the statements and the build, and the logs and the numbers. The changes after that head are not read.

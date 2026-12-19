@@ -1,5 +1,5 @@
 /-
-  O95, STATUS-vir 982 (s4/PREDICTIONS-S4-DEFLATE-TIME.md, step 3): a running time for the compiled DEFLATE. `deflate_x86_room` says that the machine
+  O95, row 982 (s4/PREDICTIONS-S4-DEFLATE-TIME.md, step 3): a running time for the compiled DEFLATE. `deflate_x86_room` says that the machine
   is at the loop head for the k-th time after some number of steps; here the number is at most 4,320 k.
     bit_costs          the 2,048 closed calls cost at most 3,975 machine steps each, checked by the kernel in eight parts
     step_cheap         one step's word run costs at most 4,306: mode TABLE with its call; every other mode costs at most 1,021

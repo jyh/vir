@@ -855,3 +855,5 @@ end S4D
 #print axioms S4D.bytes_loop
 #print axioms S4D.cellAddr_p
 #print axioms S4D.cellAt_toNat
+#eval show Lean.Elab.Command.CommandElabM Unit from do
+  IO.println s!"S4-KM the code form VIRC.WCode.mop is in this compiler: {(← Lean.getEnv).contains `VIRC.WCode.mop}"
