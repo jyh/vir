@@ -3,8 +3,9 @@
 The predictions are `PREDICTIONS-S4-ROUTER-AT.md`, pinned at aff875be before any line of `RouterAt.lean` was written. This page scores
 them. The file is `s4/RouterAt.lean`. Nothing proved is edited, and no file of `k7/` changes.
 
-**In one line:** where the test's Lean oracle says DONE, the machine model, started in the test's start state at the test's addresses, is
-proved to return DONE with the oracle's 87 cells; where the oracle says FAULT, it is proved to return FAULT.
+**In one line:** where the test's Lean oracle says DONE, the machine model, started in `DriverCall`'s start state at the test's addresses, is
+proved to return DONE with the oracle's 87 cells; where the oracle says FAULT, it is proved to return FAULT. That the C file starts the
+processor in that state is checked by a script, not proved (`RESULTS-S4-ROUTER-START.md`).
 
 That covers 1,104 of the test's 1,165 worlds. For the other 61, where the source arithmetic leaves the signed 64-bit range, the model is
 proved to return OVF, or the status of the source run. The test showed OVF on all 61.
@@ -61,7 +62,7 @@ the extra failures are the closed instances, which were given explicit statement
 - **At FAULT and OVF nothing is proved of the memory.** The test compares all 87 cells there too.
 - **An expected OVF is not proved to be one.** `router_at` gives OVF or the source's status on those 61 worlds.
 - **Between the theorem and the test there is still:** that the processor does what the x86 model does, that the C file sets up
-  `DriverCall`'s registers and memory, and that the bytes are the program's (decoded, 731 of 731).
+  `DriverCall`'s registers and memory *(2026-12-19, later: a script checks this now, `RESULTS-S4-ROUTER-START.md`)*, and that the bytes are the program's (decoded, 731 of 731).
 - **It is about the compiler at 859bce8b**, which `k7/` pins.
 - `world` and the oracle's other definitions are copied, because `RouterOracle.lean` is not a library. The script compares the texts.
 - No non-author read yet.

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """The router's test worlds (PREDICTIONS-S4-ROUTER.md). usage: router_worlds.py OUT.tsv
+router_worlds.py --aimed OUT.tsv   the second population (PREDICTIONS-S4-ROUTER-COVER.md): classes b, s and m, at the end of this file
 One line per world: name TAB class TAB its 87 cells, decimal, separated by blanks. The layout is inputs/L3-programs.md's: cell 0 LEN,
 1 CODE, 2 PAY (the payload's offset), 3 to 66 the wire bytes, 67 to 82 the ACL (sender * 4 + topic), 83 to 86 the buckets.
 Every random number is the SHA-256 of a fixed seed, the world's name and a counter, so the file is the same on every machine.
@@ -97,11 +98,60 @@ def worlds():
         yield n, 'r', frame(r, r.below(4), r.below(4), r.below(2) if r.below(4) == 0 else 1, r.below(4), 16 + r.below(64))
 
 
+OUTSIDE = (4, 5, 7, 16, 1000, (1 << 32) - 1, -84, -85, -1000, -(1 << 40))     # the bucket index 83 + sender is not in [0, 87)
+INSIDE = (-1, -10, -83)                                                      # it is, at a cell that is not a bucket
+
+
+def sums(v):
+    """(a0, a1, a2, a3) for which one addition of a0 + (a1 2^8 + (a2 2^16 + a3 2^24)) leaves the signed range, and the sum modulo 2^64
+    is v, but for the case 0+, where the sum cannot come round to a small number"""
+    top, low = (1 << 39) - 1, -(1 << 39)
+    return {'2+': (v, 65792, (1 << 47) - 1, top), '2-': (v, 0, -(1 << 47), low), '1+': (65792 + v, (1 << 55) - 1, 255, top),
+            '1-': (v, -(1 << 55), 0, low), '0+': (HI - v, 255, 255, top), '0-': (LO + v, 0, 0, low)}
+
+
+def aimed():
+    for s in OUTSIDE + INSIDE:
+        for k in range(8):
+            n = f'b{s}-{k}'
+            r = Rng(n)
+            c = frame(r, 0, 0)
+            j = 15 + r.below(N - 15)                     # the ACL index, at any cell after the sender and the topic
+            c[7:15] = [s, 0, 0, 0, j - A - 4 * s, 0, 0, 0]
+            c[j] = 1
+            yield n, 'b', c
+    for who, at in (('s', 7), ('t', 11)):
+        for kind in ('2+', '2-', '1+', '1-', '0+', '0-'):
+            for v in range(4):
+                n = f's-{who}{kind}-{v}'
+                r = Rng(n)
+                other = r.below(4)
+                c = frame(r, *((v, other) if who == 's' else (other, v)))
+                c[at:at + 4] = sums(v)[kind]
+                yield n, 's', c
+    for z in (HI - A, HI - A + 1, HI - 1, HI):           # 4 sender + topic; 67 + z is in range for the first only
+        for k in range(4):
+            n = f's-z{z}-{k}'
+            r = Rng(n)
+            s = (1 << 61) - 17 - k
+            c = frame(r, 0, 0)
+            c[7:15] = [s, 0, 0, 0, z - 4 * s, 0, 0, 0]
+            yield n, 's', c
+    magic = sum(x << 8 * i for i, x in enumerate(MAGIC))
+    for kind in ('2+', '2-', '1+', '1-', '0+', '0-'):
+        for k in range(4):
+            n = f'm-sum{kind}-{k}'
+            r = Rng(n)
+            c = frame(r, r.below(4), r.below(4))
+            c[3:7] = sums(magic if kind != '0+' else k)[kind]
+            yield n, 'm', c
+
+
 if __name__ == '__main__':
-    W = list(worlds())
+    W = list(aimed() if sys.argv[1] == '--aimed' else worlds())
     assert len({n for n, _, _ in W}) == len(W) and all(len(c) == N and all(LO <= v <= HI for v in c) for _, _, c in W)
     b = ''.join(f'{n}\t{k}\t{" ".join(map(str, c))}\n' for n, k, c in W).encode()
-    open(sys.argv[1], 'wb').write(b)
+    open(sys.argv[-1], 'wb').write(b)
     by = {}
     for _, k, _ in W:
         by[k] = by.get(k, 0) + 1

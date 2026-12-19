@@ -38,6 +38,15 @@ jobs:
         run: |
           python3 s4/score_router.py /tmp/run86 s4/image/routeru.P.bin s4/out/worlds.tsv s4/S4-ROUTER-EXPECTED.tsv /tmp/runu.tsv --r4
           cmp /tmp/runu.tsv s4/S4-ROUTERU-RUN.tsv
+      - name: The second population, aimed at the branches the first never takes (RC1), and each such branch removed is seen (RC4)
+        run: |
+          python3 s4/router_worlds.py --aimed s4/out/worlds-2.tsv
+          echo "05ddc13b923fb5197cbea1dcd416bd636b88ddb20c3f45b123fc6a99b5e9d1d7  s4/out/worlds-2.tsv" | sha256sum -c
+          python3 s4/score_router.py /tmp/run86 s4/image/router.P.bin s4/out/worlds-2.tsv s4/S4-ROUTER-EXPECTED-2.tsv /tmp/run2.tsv
+          cmp /tmp/run2.tsv s4/S4-ROUTER-RUN-2.tsv
+          python3 s4/reds_cover.py /tmp/run86 /tmp/cover
+      - name: The C file builds the theorem's start state, and nine wrong ones are each named (RS2 to RS4)
+        run: python3 s4/start_router.py s4/logs/s4at-006.log /tmp/start
       - name: The comparisons go red exactly where predicted (RR2 to RR6)
         run: |
           python3 s4/reds_router.py /tmp/run86 /tmp/reds

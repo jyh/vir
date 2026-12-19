@@ -526,6 +526,17 @@ theorem cellsAre_cell {σ' : Store} {m : X86.Mem} (h : CellsAre σ' m) :
   obtain ⟨v, hv, -, hr⟩ := h i hi
   rw [hr, cell, hv]; rfl
 
+/-- **The region of every start state, cell by cell:** the word of cell i is the world's cell i. -/
+theorem start_words {c : Array Int} (hc : ∀ i, i < 87 → inRange (c.getD i 0) = true) {C : S3.Ctx3} {ret0 : W} {er sr : Nat}
+    {s : X86.Cpu} (hD : S3.DriverCall (layS C ret0 er sr (world p c)) (capWords scaleLay p 87) (scaleMem (world p c)) s)
+    {i : Nat} (hi : i < 87) : S3.rd s.mem (cellAt i) = BitVec.ofInt 64 (c.getD i 0) := by
+  have hR : (world p c).R = Finmap.singleton p 87 := rfl
+  obtain ⟨hl, hm⟩ := loader_ok (world_wf c) (placed hR) (world_inR hc)
+  obtain ⟨v, hv, -, h⟩ := cellsAre_of hR hR hl hm hD.rep i hi
+  rw [h]
+  rw [world_lookup, if_pos (by omega), show (p + (i : Int) - p).toNat = i by omega] at hv
+  rw [Option.some.inj hv]
+
 /-! ## Where the oracle says DONE or FAULT, so does the machine -/
 
 section
@@ -690,6 +701,7 @@ end S4At
 
 #print axioms S4At.layS_ok
 #print axioms S4At.start_exists
+#print axioms S4At.start_words
 #print axioms S4At.length_k
 #print axioms S4At.length_u
 #print axioms S4At.router_at
