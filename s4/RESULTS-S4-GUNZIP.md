@@ -16,6 +16,8 @@ only if all agree. It also runs the stream without its last byte. If that is acc
 a second member. Without that check, a file that has the same member twice would pass, and half of its output would be lost. If that second run is stopped, by a
 time limit or a signal, the file is refused.
 
+A write that fails is exit 1. An output file is then not there at all. With `-c` the first bytes may already have gone to standard output, so look at the exit status.
+
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |
 |---|---|---|---|
@@ -37,6 +39,15 @@ driven red, GY3 and GY5 on the tool as it was, GY4 on a copy that exits 0 when i
 - **GY4.** As a command, in a folder of its own: 75 of 75 bad files give exit 1 and leave nothing, and 2 of 2 good files are written.
 - **GY5.** A write that fails after 4,096 bytes: exit 1, and nothing is left.
 
+## What the second read found, at efaa400c
+The same fault twice more, a write that failed and was not noticed. Each has a control, driven red on the tool as it was and on a copy with only that fault:
+- **GY6. With `-c`, part of the output and exit 0.** Python's standard output was used as it is. When the environment sets `PYTHONUNBUFFERED`, it can write a part and
+  say nothing: 4,096 of 65,000 bytes came out, with exit 0. Now both ways exit 1, and `-c` gives the right bytes on 2 of 2 good files. No test had run `-c`.
+- **GY7. Half of a two-member file accepted.** The input of the run that looks for data after the stream was written without a check. When that one write failed, the run
+  got an empty stream, rejected it, and that counted as "nothing follows". Now it is exit 1.
+
+GY4 is stricter too: a refusal must say which part refused, so a crash of the script does not count as one.
+
 ## Speed
 Under Rosetta 2, 1,000,000 bytes of text come out in 0.2 seconds. One measurement, not a benchmark.
 
@@ -45,7 +56,9 @@ Under Rosetta 2, 1,000,000 bytes of text come out in 0.2 seconds. One measuremen
   program refused the stream, because the output limit comes from the last trailer.
 - Memory is 8 bytes for each byte of input and of output.
 - The header's CRC-16 is skipped. A file above 4 GiB is refused or fails its checks.
+- The output file is written beside its place as `OUT.<number>.part` and then linked there. So a volume without hard links (ExFAT) and a name near the file system's limit
+  are refused, with exit 1, and a tool that is killed in between leaves the `.part` file.
 - A bad file was made by one change at a time, from one good file.
-- Read by a non-author at 4255681e; the corrections above are later than that read.
+- Read by a non-author at 4255681e and at efaa400c; GY6, GY7 and their corrections are later than both reads.
 
 **Run it again:** `python3 s4/vgunzip_test.py WORK`, about 20 seconds on a Mac with Rosetta 2, and under two minutes on GitHub's x86-64 runner.

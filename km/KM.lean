@@ -7,5 +7,6 @@ import K7.DeflateTurns
 import K7.RouterAll
 import K7.RouterEntry
 import K7.RouterProved
+import K7.RouterTied
 import K7.RouterTiedProved
 import K7.TiedK

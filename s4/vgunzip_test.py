@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """vgunzip_test.py WORK: the test of PREDICTIONS-S4-GUNZIP.md. Every good file must come out equal to `gzip -dc`'s output, and every bad one must be
-refused, and by which part is counted. Then the controls GY1 to GY5. Exit 0 iff the results are the recorded ones (WANT). How the 64 flipped bits
+refused, and by which part is counted. Then the controls GY1 to GY7. Exit 0 iff the results are the recorded ones (WANT). How the 64 flipped bits
 divide, and what the system's gzip says, depend on its version and on zlib's, so they are printed and not compared."""
 import collections, os, random, struct, subprocess, sys, zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -14,7 +14,8 @@ PIN = 'c062b1f3'
 WANT = (413, 413, {'magic number': 'header', 'method': 'header', 'reserved flag': 'header', 'cut in the header': 'header', 'cut in the body': 'length',
                    'cut in the trailer': 'length', 'a CRC bit': 'CRC', 'a length bit': 'program', 'a second member': 'program',
                    'the same member twice': 'trailing', 'a zero byte after': 'program'}, 64, True, 0,
-        {'TIMEOUT': 'check', 'DIED9': 'check', 'EXIT3': 'check'}, (75, 2), True)
+        {'TIMEOUT': 'check', 'DIED9': 'check', 'EXIT3': 'check'}, (75, 2), (1, []),
+        (2, {'buffered': 1, 'unbuffered': 1}), 1)
 
 
 def gz(args, data):
@@ -80,39 +81,63 @@ def second_run(d, verdict):
 
 
 def command(k, d, want):
-    """the program as a user runs it, in a folder of its own: exit 0 and gzip's bytes, or (want is None) exit 1 and nothing written"""
+    """the program as a user runs it, in a folder of its own: exit 0 and gzip's bytes, or (want is None) exit 1, a reason, and nothing written"""
     t = f'{work}/cli{k}'
     os.makedirs(t)
-    open(f'{t}/f.gz', 'wb').write(d)
-    rc = subprocess.run([sys.executable, '-B', f'{here}/vgunzip.py', f'{t}/f.gz'], capture_output=True).returncode
+    with open(f'{t}/f.gz', 'wb') as f:
+        f.write(d)
+    r = subprocess.run([sys.executable, '-B', f'{here}/vgunzip.py', f'{t}/f.gz'], capture_output=True, text=True)
     left = sorted(os.listdir(t))
     if want is None:
-        return rc == 1 and left == ['f.gz']
-    return rc == 0 and left == ['f', 'f.gz'] and open(f'{t}/f', 'rb').read() == want
+        return r.returncode == 1 and left == ['f.gz'] and r.stdout == '' and r.stderr.startswith('vgunzip: ') and 'refused by the ' in r.stderr
+    return r.returncode == 0 and left == ['f', 'f.gz'] and open(f'{t}/f', 'rb').read() == want
 
 
-FULL = """import resource, signal, sys
+def to_stdout(d):
+    """what `vgunzip.py -c` writes, if it exits 0"""
+    with open(f'{work}/c.gz', 'wb') as f:
+        f.write(d)
+    r = subprocess.run([sys.executable, '-B', f'{here}/vgunzip.py', '-c', f'{work}/c.gz'], capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+# the program with a disk that fills up. `output`: after the decompression, no file may be longer than 4,096 bytes. `second`: the input of the run that
+# looks for data after the stream cannot be written; as soon as that has failed, there is room again
+FULL = """import resource, sys
 sys.path.insert(0, sys.argv[1])
 import vgunzip
+hard = resource.getrlimit(resource.RLIMIT_FSIZE)[1]
+room = lambda n: resource.setrlimit(resource.RLIMIT_FSIZE, (n, hard))
 real = vgunzip.gunzip
-def full(*a):
+def output(*a):
     out = real(*a)
-    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
-    resource.setrlimit(resource.RLIMIT_FSIZE, (4096, 4096))
+    room(4096)
     return out
-vgunzip.gunzip = full
-sys.argv = ['vgunzip.py', sys.argv[2]]
+def second(path, *a):
+    f = open(path, *a)
+    if path.endswith('/1.in'):
+        room(0)
+    return f
+if sys.argv[2] == 'output':
+    vgunzip.gunzip = output
+else:
+    vgunzip.open = second
+    sys.unraisablehook = lambda _: room(hard)
+sys.argv = ['vgunzip.py'] + sys.argv[3:]
 sys.exit(vgunzip.main())
 """
 
 
-def full_disk():
-    """a write that fails after 4,096 bytes: exit 1, and nothing left"""
-    t = f'{work}/full'
+def full(name, which, d, *args, **env):
+    """(exit status, the files left beside f.gz) of the program on d, with that disk; with -c the output goes to a file too"""
+    t = f'{work}/full-{name}'
     os.makedirs(t)
-    open(f'{t}/f.gz', 'wb').write(member(bytes(65000)))
-    rc = subprocess.run([sys.executable, '-B', '-c', FULL, here, f'{t}/f.gz'], capture_output=True).returncode
-    return rc == 1 and os.listdir(t) == ['f.gz']
+    with open(f'{t}/f.gz', 'wb') as f:
+        f.write(d)
+    with open(f'{work}/full-{name}.out', 'wb') as o:
+        rc = subprocess.run([sys.executable, '-B', '-c', FULL, here, which, *args, f'{t}/f.gz'], stdout=o, stderr=subprocess.PIPE,
+                            env={k: v for k, v in os.environ.items() if k != 'PYTHONUNBUFFERED'} | env).returncode
+    return rc, sorted(set(os.listdir(t)) - {'f.gz'})
 
 
 def main():
@@ -149,9 +174,17 @@ def main():
     with ThreadPoolExecutor(WIDE) as e:
         no = sum(e.map(lambda x: command(x[0], x[1], None), enumerate(bad(one).values())))
         yes = sum(e.map(lambda n: command(n.replace(' ', '_'), files[n], G[n][3]), ('a name', 'text 1 MB zlib 6')))
-    gy5 = full_disk()
-    print(f'GY4 as a command: {no} of {len(B)} bad files exit 1 and leave nothing; {yes} of 2 good files are written; GY5 a failed write leaves nothing: {gy5}')
-    got = (len(G), same, {n: v for n, (v, *_) in named.items()}, sum(by.values()) - by['ok'], gy1, gy2['ok'], gy3, (no, yes), gy5)
+    print(f'GY4 as a command: {no} of {len(B)} bad files exit 1, say why and leave nothing; {yes} of 2 good files are written')
+    long = member(bytes(65000))
+    gy5 = full('file', 'output', long)
+    print(f'GY5 an output file that fails after 4,096 bytes: exit {gy5[0]}, left {gy5[1]}')
+    gy6 = (sum(to_stdout(files[n]) == G[n][3] for n in ('a name', 'text 1 MB zlib 6')),
+           {'buffered': full('c', 'output', long, '-c')[0], 'unbuffered': full('u', 'output', long, '-c', PYTHONUNBUFFERED='1')[0]})
+    print(f'GY6 with -c: {gy6[0]} of 2 good files; exit status when standard output fails after 4,096 bytes: {gy6[1]}')
+    half = member(random.Random(3).randbytes(3000))
+    gy7 = full('second', 'second', half * 2)[0]
+    print(f"GY7 two members, and the second run's input cannot be written: exit {gy7}")
+    got = (len(G), same, {n: v for n, (v, *_) in named.items()}, sum(by.values()) - by['ok'], gy1, gy2['ok'], gy3, (no, yes), gy5, gy6, gy7)
     print('VGUNZIP-END', 'as recorded' if got == WANT else f'recorded: {WANT}; now: {got}')
     return 0 if got == WANT else 1
 
