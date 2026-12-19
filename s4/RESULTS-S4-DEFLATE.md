@@ -1,18 +1,22 @@
 # RESULTS — S4 for DEFLATE: the compiled program as bytes, decoded, and run against zlib
 
 The predictions are `PREDICTIONS-S4-DEFLATE.md`, pinned at 1973f14b before any instruction of the program was printed. This page
-scores them. Nothing proved is edited, and no theorem is added.
+scores them. Its addendum, for the second machine, is pinned at 11e6331b. Nothing proved is edited, and no theorem is added.
 
 **In one line:** the DEFLATE program that the compiler emits is 14,173 instructions, 60,966 bytes. The bytes decode to exactly the
-instructions of the Lean `Program`, and run natively they give zlib 1.4's answer on all 313 test streams.
+instructions of the Lean `Program`, and run on an x86-64 processor they give zlib 1.4's answer on all 313 test streams.
 
-⚠️ **The run is on Rosetta 2**, Apple's translator for x86-64 code, on an Apple-silicon Mac. It is not an x86 processor.
+**Two machines ran it.** The first is Rosetta 2, Apple's translator for x86-64 code, on an Apple-silicon Mac. The second is a GitHub
+Actions runner, a virtual machine on an AMD EPYC 7763. Their per-stream tables are byte-equal.
 
 ## What was run
 - **The program:** `lower3 ilen T main base` with the driver loop at H, the program of `K7.deflate_x86_NS` (k7/K7/DriverKS.lean).
   `ilen` is the assembler's length for each instruction (`lengths.tsv`, 197 distinct texts).
 - **Everything again:** `s4.sh NAME WORK`, about 26 seconds here. Run s4-005 is the one scored. Its logs are `logs/s4-005-a.log` and
-  `logs/s4-005-b.log`, both `saltbuild EXIT=0`. Per stream: `S4-RUN-1.tsv`.
+  `logs/s4-005-b.log`, both `saltbuild EXIT=0`. Per stream: `S4-RUN-1.tsv`. Run s4-006 repeats it with the committed
+  image compared, and changes no file.
+- **On the x86-64 processor:** `.github/workflows/s4-hardware.yml`, run 50465880715 at 45d8c8a3. It runs the committed image
+  `s4/image/`, which `s4.sh` compares with the one it assembles.
 - **The oracle:** zlib 1.4 from its release tarball, sha256 as pinned in `deflate/DECLARATIONS-DEFLATE.md`, Addendum A2, built again.
 
 ## The predictions, scored
@@ -24,6 +28,7 @@ instructions of the Lean `Program`, and run natively they give zlib 1.4's answer
 | SF4 | repaired reading: zlib's verdict and bytes on every stream | **HOLDS** | 313 of 313; 232 accepted, 81 rejected; 9,033,002 bytes of output |
 | SF5 | literal reading: disagrees on X5 run 1's 47 streams | **HOLDS** | 47, the same streams |
 | SF6 | no exit with RES, OVF or FAULT at 64 KiB each | **HOLDS** | none in 626 runs; the deepest ENV is 256 bytes and the deepest STACK 184 |
+| SF7 | on an x86-64 processor the per-stream table is byte-equal to the local one | **HOLDS** | `cmp` rc 0 on the 626 rows: 313 of 313 agree with zlib, and the same 47 disagree on the literal reading |
 
 ## The controls
 | id | the change | predicted | measured |
@@ -33,6 +38,7 @@ instructions of the Lean `Program`, and run natively they give zlib 1.4's answer
 | SR3 | one byte of the code changes | the first difference is at that byte's instruction | that instruction, and only it |
 | SR4 | one index check's `jge` becomes `jl` | at least 1 stream differs | all 313, with the FAULT exit |
 | SR5 | one byte of one expected output changes | that stream and no other | that stream and no other |
+| SR6 | SR4's byte, on the x86-64 processor | red | red: all 313, with the FAULT exit |
 
 SR2 was run on the first address layout (log s4-003-sr2), the others on the final one.
 
@@ -45,8 +51,8 @@ SR2 was run on the first address layout (log s4-003-sr2), the others on the fina
 - `compare.py` first crashed on an optional register in Lean's `repr`.
 
 ## Limits
-- **Rosetta is not hardware.** A run on an x86 processor is owed before anyone writes "on hardware", which is the word in the
-  compiler's object.
+- **One x86-64 processor model**, inside a virtual machine. The job that ran there reads no Lean: that its image is the proved
+  `Program` is SF3's check, made locally.
 - **It is a test on 313 streams.** The theorem covers every input up to its size premises. The test covers the step from instructions
   to bytes, which the theorem does not.
 - **The room figures are measurements.** The theorem does not exclude the RES exit, and these runs do not bound it.

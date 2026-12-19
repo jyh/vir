@@ -91,5 +91,5 @@ The rows above are not edited. This addendum corrects them, and each corrected r
 ## Addendum 2 (2026-12-19): stage S4 for DEFLATE, tested and not proved
 The compiler's object lists a last stage, S4: bytes from an assembler, decoded with XED and compared with the S3 `Program`, then run.
 It has now been done for DEFLATE (`s4/RESULTS-S4-DEFLATE.md`). The bytes decode to the program's instructions, 14,173 of 14,173. Run
-natively, they give zlib 1.4's verdict and bytes on 313 of 313 streams. The run is under Rosetta 2 and not on an x86 processor, and
-it is a test beside the theorems, not a new one.
+on an x86-64 processor (AMD EPYC 7763, a GitHub Actions runner) and under Rosetta 2, they give zlib 1.4's verdict and bytes on 313
+of 313 streams. This is a test beside the theorems, not a new one.
