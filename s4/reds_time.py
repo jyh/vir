@@ -28,14 +28,14 @@ def messages(out):
     msgs, cur = [], None
     for l in out.split('\n'):
         m = re.match(r'(\S+?):(\d+):\d+: (error|warning|info)\b(?:\([^)]*\))?: ?(.*)', l)
-        k = re.match(r'(error|warning|info)\b', l)
+        k = re.match(r'(error|warning|info)(?:\([^)]*\))?: ', l)          # with its colon: a line of text that starts with the word goes on
         if m:
             cur = [m[3], m[1], int(m[2]), m[4]]
             msgs.append(cur)
         elif k:
             cur = [k[1], None, None, l]
             msgs.append(cur)
-        elif re.match(r'saltbuild |S4-KM |Build completed|\'', l):
+        elif re.match(r"saltbuild |S4-KM |Build completed|'\S+' (?:depends on axioms|does not depend on any axioms)", l):
             cur = None
         elif cur is not None:
             cur[3] += '\n' + l

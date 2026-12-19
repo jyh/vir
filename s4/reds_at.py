@@ -11,7 +11,9 @@ must; if any declaration in the output uses `sorry` (in either quotes: a read of
 if an error is a limit of the elaborator or the kernel (a timeout, a recursion depth, memory, simp's steps), which a change does not refute, wherever in
 the error's text it is (the read of #174: only the first line was read, and the kernel's timeout, memory and simp's steps passed); or if an error falls
 outside every copy: before the first, in another file, or with no position (the read of #174: only the copies' own file was read). An error's text is
-its lines up to the next message, the next `saltbuild` or S4-KM line, or a `Build completed` line. It does not read what an error says otherwise: a wrong
+its lines up to the next message (a line `FILE:L:C: kind: ...`, or one that starts `error:`, `warning:` or `info:`, with the colon), an axiom
+answer in its exact form, or the next `saltbuild`, S4-KM or `Build completed` line (a round-2 read of #174: a line of text that merely started with
+a quote or with the word `info` or `warning` ended it, and a limit after it passed). It does not read what an error says otherwise: a wrong
 error at the recorded declaration passes. An error is charged to the nearest line above it that starts `theorem`, `def`, `abbrev` or `elab`, so a
 declaration with a modifier would have its errors charged to the one above (neither file has one).
 An ID that is not a control is refused, exit 2. s4/reds_checks.py tries these refusals with a stand-in for the build."""
@@ -58,14 +60,14 @@ def messages(out):
     msgs, cur = [], None
     for l in out.split('\n'):
         m = re.match(r'(\S+?):(\d+):\d+: (error|warning|info)\b(?:\([^)]*\))?: ?(.*)', l)
-        k = re.match(r'(error|warning|info)\b', l)
+        k = re.match(r'(error|warning|info)(?:\([^)]*\))?: ', l)          # with its colon: a line of text that starts with the word goes on
         if m:
             cur = [m[3], m[1], int(m[2]), m[4]]
             msgs.append(cur)
         elif k:
             cur = [k[1], None, None, l]
             msgs.append(cur)
-        elif re.match(r'saltbuild |S4-KM |Build completed|\'', l):
+        elif re.match(r"saltbuild |S4-KM |Build completed|'\S+' (?:depends on axioms|does not depend on any axioms)", l):
             cur = None
         elif cur is not None:
             cur[3] += '\n' + l

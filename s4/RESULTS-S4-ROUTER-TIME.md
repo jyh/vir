@@ -73,10 +73,11 @@ either, a recursion depth, memory, simp's steps), wherever in the error's text i
 memory nor simp's steps); an error outside every copy: before the first, in another file, or with no position (until that read: only the first); and an ID that
 is not a control. It does not read what an error says otherwise: a wrong error at a recorded declaration passes.
 `s4/reds_checks.py` tries each refusal without Lean, with a stand-in for the build that prints each message as a committed log holds it (the kernel's two texts,
-which no log holds, from the source of the toolchain): `logs/reds-checks-002.log`. There the script at 3a29c234 passes 11 of the 14 changes it is given for
-this file (three wrong exit lines, a `sorry`, five limits, an error in another file and one with no position) and refuses three (no S4-KM line; an error before
-the first copy and an unknown ID, both by a crash); the script at 9ce2ba77 passes seven of them (the `sorry`, four of the limits, the two errors outside its
-file). `reds-checks-001.log` is the run before the read of #174, whose stand-in printed the `sorry` in the quotes Lean does not use.
+which no log holds, from the source of the toolchain): `logs/reds-checks-003.log`. There the script at 3a29c234 passes 14 of the 17 changes it is given for
+this file (three wrong exit lines, a `sorry`, eight limits, an error in another file and one with no position) and refuses three (no S4-KM line; an error before
+the first copy and an unknown ID, both by a crash); the script at 9ce2ba77 passes ten of them (the `sorry`, seven of the limits, the two errors outside its
+file), and the one at 0da6424e three: a limit after a line of the error that begins with a quote or with the word `info` or `warning`, which
+ended the error's text there (a round-2 read of #174). The run of 0da6424e is `reds-checks-002.log`. `reds-checks-001.log` is the run before the read of #174, whose stand-in printed the `sorry` in the quotes Lean does not use.
 
 **Run it again:** `K7=… SALTBUILD=… s4/s4-router-at.sh NAME` for the theorems, 30 seconds; `python3 s4/steps_router.py WORK` for the counts, one second, kept:
 `logs/steps-router-001.log` (RX4 and the counts of the table above are in it); `K7=… SALTBUILD=… python3 s4/reds_at.py WORK RX1 RX2 RX3` for the controls.
