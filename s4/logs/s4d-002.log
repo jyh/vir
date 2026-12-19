@@ -1,0 +1,66 @@
+emit.sh: DeflateAt.lean sha256 c2bbd518a8c1c388 table sha256 e3b0c44298fc1c14 full log 14886782 bytes sha256 5a6d0118249ac9b9
+s4/DeflateAt.lean:249:30: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 18446708889337462784
+  0 ≤ b ≤ 165
+  0 ≤ a ≤ 212595
+where
+ a := ↑(S3.bytes (C ilen) (S3.allCode (C ilen) T M))
+--
+s4/DeflateAt.lean:252:2: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  35184388866048 ≤ c ≤ 18446744073709551615
+  c - d ≤ 35184372088832
+  0 ≤ b ≤ 165
+  b - c ≥ -35184388866048
+--
+s4/DeflateAt.lean:266:29: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 18446708889337462784
+  0 ≤ c ≤ 165
+  0 ≤ b ≤ 212595
+where
+ b := ↑(S3.bytes (C ilen) (S3.allCode (C ilen) T M))
+--
+s4/DeflateAt.lean:266:66: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  140737488355328 ≤ d ≤ 18446744073709551615
+  d - e ≤ 35184372088832
+  0 ≤ c ≤ 165
+  0 ≤ b ≤ 212595
+--
+s4/DeflateAt.lean:488:28: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  i ≥ 18446744073709551616
+  0 ≤ h ≤ 212595
+  f ≥ 0
+  f + g ≤ 1152921504606846976
+  e ≥ 0
+--
+s4/DeflateAt.lean:505:84: error: don't know how to synthesize placeholder for argument `w`
+context:
+⊢ String
+s4/DeflateAt.lean:516:40: error: Application type mismatch: The argument
+  h.right.right.right 0 ?m.120
+has type
+  word (X86.runP (P il15) n (cpuD 65520 65528 (σ0 oneA 64 false) (cells oneA 64))).mem
+      (2080 + (ofBytes oneA).size + 0) =
+    BitVec.ofNat 64 (#[97].getD 0 0)
+but is expected to have type
+'S4D.layD_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4D.start_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4D.start_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4D.initCell_rest' depends on axioms: [propext, Quot.sound]
+'S4D.length_k' depends on axioms: [propext]
+'S4D.fwd_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4D.answer_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4D.deflate_at' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'S4D.run_oneA' depends on axioms: [propext]
+'S4D.oneA_at' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'S4D.badType_at' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+S4-DAT-LAYOUT base=35184372088832 H=35184388866048 X=35184388870144 env0=35188667121648 envTop=35188667121664 envLo=35188667056128 rsp0=35188935557112 stkLo=35188935491584 buf=35189203927040 bufN=512 cb=35189472362496 region=35192962023424
+S4-DAT no jobs
+saltbuild COUNTS err=7 (lake 0 + lean 7; plain 7) warn=6139 (lake 6139 + lean 0; plain 6139)
+saltbuild EXIT=1

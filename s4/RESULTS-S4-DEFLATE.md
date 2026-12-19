@@ -64,10 +64,12 @@ SR2 was run on the first address layout (log s4-003-sr2), the others on the fina
   hand. A non-author read made the start state wrong in one place at a time. Seven such states still gave zlib's answer on 313 of 313:
   the ENV bound 0, the STACK bound 0, the STACK bound at rsp0, the region's length 2^40 too large, rsp 8 too low, and one unused entry
   in each of the distance and length tables. That read also compared every field and cell of the real image with the definitions, and
-  they match.
+  they match. *(2026-12-19, later: a script now makes that comparison, in all 626 runs, and it names each of the seven wrong states:
+  `RESULTS-S4-DEFLATE-AT.md`.)*
 - **No single theorem covers the whole statement.** `K7.deflate_x86_NS` takes the source program to the x86 model, and `correct_bytes`
   (deflate/VIRDeflate/Bytes.lean) takes the source program to the meaning of DEFLATE. No theorem composes the two, and none is
-  instantiated at the addresses used here.
+  instantiated at the addresses used here. *(2026-12-19, later: no longer so. `S4D.deflate_at` in `DeflateAt.lean` composes them at these
+  addresses, with the RES alternative: `RESULTS-S4-DEFLATE-AT.md`.)*
 - **The theorem is about one version of the compiler.** `k7/` pins it at 859bce8b. The compiler on master has changed since, and at
   2e1bf2ec it emits the same bytes (`RESULTS-S4-MASTER.md`).
 - **XED is trusted** for the decode, and its errors would have to agree with the assembler's to hide. No second decoder was run.

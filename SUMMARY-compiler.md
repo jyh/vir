@@ -100,9 +100,12 @@ The same stage, for the program the compiler was built for (`s4/RESULTS-S4-ROUTE
 source run's, and the unchecked one's on the 941 worlds its theorem covers. One thing to know before using it: RES, the out-of-room
 exit, can come back after the sender's token is taken and the accept code is written. No cell can be trusted unless the status is DONE.
 
-## Addendum 4 (2026-12-19): two limits of stage S4 removed
+## Addendum 4 (2026-12-19): limits of stage S4 removed
 - **The router's theorem holds at the test's own addresses** (`s4/RESULTS-S4-ROUTER-AT.md`). Where the Lean oracle of the test says DONE,
   the x86 model is proved to return DONE with the oracle's 87 cells, and where it says FAULT, FAULT: 1,104 of the 1,165 worlds. For the
   other 61, expected OVF, the model is proved to return OVF or the source's status. The processor and the C loader stay outside the proof.
 - **Master's compiler emits the same bytes** (`s4/RESULTS-S4-MASTER.md`). The theorems are about the compiler at 859bce8b. At 2e1bf2ec the
   router, the router without index checks and DEFLATE come out byte-equal.
+- **DEFLATE's theorem is stated whole, at the test's own addresses** (`s4/RESULTS-S4-DEFLATE-AT.md`). For every input below 2^32 bytes the x86
+  model is proved to reach the loop head with the answer of the DEFLATE specification in memory, or to leave the loop with RES, the out-of-room
+  status, which is not excluded. A script shows that the start state the C file builds is the theorem's, in all 626 runs of the test.
