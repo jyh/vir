@@ -36,3 +36,22 @@ Written 2026-12-19, after `DESIGN-BYTES.md` (arm B) and before any Lean or assem
 ## What would show the plan wrong
 - WR1: the memory form ties only the cells that the source theorem speaks of. `crc32_z`'s value theorem has the frame store in its precondition; if its conclusion does not give σf back, step 5 needs the memory form of the source theorem first, and that is a build of another kind.
 - A condition of `Lay3.Ok` that a work area in one block cannot meet for every address that a caller may choose, alignment or the 2^47 of a canonical address: then the theorem has a premise on `work` that a C caller must know.
+
+## Addendum 1 (300th head, 2026-12-19 14:5x PST): the closed witness of `crc32_wrapped`, pinned before any line of it is written
+`crc32_wrapped` (WrapCrc.lean, 2f872d52) has 24 premises. Until one closed program and state meet them all, it may be vacuous. The witness is a new file, WrapWit.lean; no proved file is edited.
+| id | prediction |
+|---|---|
+| WW1 | `crc32_wrapped_at`, a term with no premise, its type inferred: `crc32_wrapped` at one call. crc 0, len 2, the bytes 'a' 'b' at buf = 0x300000, the work area at w = 0x200000 with zlib's 256 table words in it, rsp = 0x7FF000 holding the return address 0x500000; one program whose code is the compiled crc32_z (lower3u, ilen15, base0 = 0x400000) followed by the wrapper's four parts placed at 0x100000, H and E derived from their sizes. |
+| WW2 | No cell is read by evaluation through the table's 256 writes: the table by `putN_read`, the return address by `readN_writeN`. The code facts come from ONE placed list and `codeAt_left`/`codeAt_right`; the compiled program's addresses lie at or above base0 and the wrapper's below it. |
+| WW3 | `crc32_wrapped_ab`: at that call, within 3503 + 302 · 2 steps, the machine runs (not stopped) at 0x500000 with rax = 0x9e83486d: zlib's crc32(0, "ab", 2), as `python3 -c "import zlib; print(hex(zlib.crc32(b'ab')))"` printed it at 14:5x, by the kernel's evaluation of `crc32Val` over the memory's two bytes. |
+| WW4 | Standard axioms for every new theorem. |
+| WW5 | 1 to 3 builds of WrapWit.lean, under 230 lines; footprint under 12 GB (its largest decision is the compiled program's size, as in FnClosedCv). The size is stated as a bound only (`< 2 ^ 40`, true by a margin of about 2^22): no control touches it. |
+
+Controls, in one elaboration of a second file that imports the built witness, each in its own namespace, each one error:
+| id | the change | must fail in |
+|---|---|---|
+| WW-R1 | WX4 at the closed call: buf at w + 4504, inside the work area | `BufApart` by `decide +kernel` |
+| WW-R2 | the value claimed for "ab" is crc32("ba") = 0x2ca74a14 (Python's zlib) | `crc32Val` by `decide +kernel` |
+| WW-R3 | the caller's table one word high (at w + 8) | the premise's entry 1, `(rd mem (w + 8)).toInt` = table[1], by `decide +kernel` |
+
+What would show this wrong: a premise that no closed call can meet (the theorem is vacuous); a premise met only by a state that a C caller cannot set up (then it is a premise the caller must be told, as WR's last line says); a control that fails for a reason other than its meaning, or fails twice.
