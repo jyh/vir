@@ -57,3 +57,29 @@ Three marks in one window are not tested, nor a mark cut by the window's edge. N
 - **No mutant removes `LOCAL`.** `mutants_966.py` gains M36, which drops it from the marks. Predicted, not run: at the head
   M36 fails exactly A23, A24, A25 and A26, so `mutants_966.py` reads 36 run, 36 killed, 36 as pinned. Applied to
   b3203616's tool, before A23, it passes all 31 arms.
+
+## Addendum 2 (2026-12-19): arm A23 compares the pairs, pinned before it changes
+Two non-author reads of #161 at d0efa752 found the same gap, after this page was pinned. A23 compares how many pairs it
+reached with how many the window holds. It does not compare the pairs themselves, so a sweep that drops some pairs and
+repeats others passes, and its comment ("a sweep that skips a pair fails") says more than the check does. The branch now
+takes in master c4c2ddc7, at 169d58e5; the tool before this change is the one there.
+
+**The change.** A23 collects the pairs it reaches, each read from the unit, and compares that set with the window's own,
+written a second time from the window in CLASSES. The check that every pair reads as the rule says stays. The comment says
+what is compared. The rule and the other arms do not change. `mutants_966.py` gains three mutants of the arm:
+- M37 runs the distance after from 2 to 196 and not from 1 to 195. The 75 pairs at distance 1 are dropped, and the count is equal.
+- M38 uses the distance before 1 for every row of the sweep. The count is equal.
+- M39 visits (75, 73) twice and (75, 74) never. (75, 74) is the one pair that M25 changes.
+
+**Predicted:**
+- **PT6.** Applied to 169d58e5's tool, M37, M38 and M39 each pass all 36 arms. The two reads measured all three on d0efa752's
+  tool, which has 32 arms; on this tool they are not run. At the head each is killed and fails exactly A23.
+- **PT7.** M25 and M39 applied together to 169d58e5's tool pass all 36 arms, so a wrong rule goes through. At the head they
+  fail exactly A23.
+- **PT8.** No older pin changes. The selftest reads 36 arms, 0 failed, with A23 at 14,625 pairs. `mutants_966.py` reads 39
+  run, 39 killed, 39 as pinned, and `mutants_964.py` 28 of 28.
+- **PT9.** Run at 169d58e5, the head's tool gives a census TSV byte-equal to 169d58e5's tool's, with the MetaPRL arm's stores
+  and without them. `KNOWN-SHAS.tsv` is blob-equal.
+- **PT10.** Between 169d58e5 and the head the files changed are `sha_census.py`, `mutants_966.py`, this page,
+  `RESULTS-SHAS-966.md` and `RESULTS-SHAS-964.md`. None is added. `RESULTS-SHAS-964.md` gains dated lines only: 0 removed
+  words against c4c2ddc7.
