@@ -132,3 +132,10 @@ refuses 75 of 75 damaged ones. It is not a proved gunzip: the header, the CRC-32
 ## Addendum 7 (2026-12-19): the theorems hold at this tree's compiler too
 `k7/` pins the compiler at 859bce8b. `km/` requires every package of this tree by path and elaborates the same files over `compiler/`, `l2/` and `s3/` as they are:
 DEFLATE's and the router's theorems at the test's addresses, with no file edited (`s4/RESULTS-S4-MASTER-THEOREMS.md`).
+
+## Addendum 8 (2026-12-19): a running time for the compiled DEFLATE
+`S4D.deflate_time_phases` (s4/DeflateAt.lean), under the premises of Addendum 5: the specification's answer is in memory within 2,048 · 4,320 + 1,035 · (4,096 · (8 n + OUTMAX) + 2)
+steps of the x86 model, for n bytes of input and a limit of OUTMAX bytes of output. So the time grows no faster than the sizes. The price of a turn of the program's loop is
+close, real turns reach 96 % of it; the number of turns is a bound from the proof that the program stops, and it is loose: at least 27.9 times on 980 runs, and 81 times on a stream that was
+made to be bad. The simulation lemmas of `s3/` had built every step count and then said "for some n"; a script copied 15 of them with the count kept. Page:
+`s4/RESULTS-S4-DEFLATE-TIME.md`.

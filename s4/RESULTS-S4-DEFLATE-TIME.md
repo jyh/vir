@@ -32,7 +32,7 @@ STACK room from 192 to 65,528, any machine in the start state. A step is one ins
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |
 |---|---|---|---|
-| TM1 | `deflate_time` in the pinned form, three standard axioms, no premise added | **HOLDS** | run s4d-009 |
+| TM1 | `deflate_time` in the pinned form, three standard axioms, no premise added | **HOLDS** | run s4d-009, `saltbuild EXIT=0`: 40 theorems, none outside the three |
 | TM2 | the script is enough for at least 12 of the 16 lemmas | **HOLDS** | 15; two of them need a higher limit on elaboration, and no line of proof by hand |
 | TM3 | K is between 1,500 and 5,000, and TABLE needs it | **HOLDS** | 4,320 |
 | TM4 | the kernel checks the 2,048 costs in eight parts, each in less than 8 GB | **HOLDS** | the whole process that has all eight had at most 6.5 GB resident |

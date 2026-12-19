@@ -146,3 +146,9 @@ Moved to compiler/VIRC/Driver.lean (DECLARATIONS-S2 "Added", 81bd82c), statement
   into the table, so `envM` and `frD` bound its run for any table (`safe_static`). The call is a closed run, and the kernel runs all 2,048 of them
   (`bit_runs`, `safe_run`). Bounds: 41 words of ENV, 10 frames.
 - **Predictions, controls and limits:** s4/PREDICTIONS-S4-DEFLATE-ROOM.md and s4/RESULTS-S4-DEFLATE-ROOM.md.
+
+## Addendum 11 (2026-12-19): the driver's loop with a number of steps
+- **What was missing:** every driver theorem says "after some n machine steps". `K7.deflate_x86_time` and `K7.deflate_x86_turns` say how many, for DEFLATE: a turn of the loop is
+  the word run's cost and 14 more (the call, the entry stub's 3 and the loop's tail of 10). `K7.drv_iter_T` is the same for any step-shaped program, given a bound on its word run.
+- **What is not covered:** a step by the form `mop`, and `K7.drv_iter_T` still takes the premise that no reached state has a reason for RES.
+- **Predictions, controls and limits:** s4/PREDICTIONS-S4-DEFLATE-TIME.md and s4/RESULTS-S4-DEFLATE-TIME.md.
