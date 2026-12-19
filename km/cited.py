@@ -2,8 +2,8 @@
 """cited.py [names | LOG...]: every theorem that a results page of s4/ cites by name must have a `#print axioms` line, in km/Audit.lean or, for a theorem that
 s4/DeflateAt.lean or s4/RouterAt.lean declares, in that file. Exit 0 iff so. With LOGs, each such theorem must also have its answer in one of them, and the union
 of every answer to a name, in all the logs, no axiom outside propext, Classical.choice and Quot.sound; each log must carry `saltbuild EXIT=0`,
-`saltbuild COUNTS err=0` and the line S4-KM that reads true (the compiler it was made over has the form `mop`, which only this tree's has).
-With `names`: print them, each with the file that declares it.
+`saltbuild COUNTS err=0` and the line S4-KM that reads true (the compiler it was made over has the form `mop`, which only this tree's has), and no other
+exit, count or S4-KM line. With `names`: print them, each with the file that declares it.
 A name is a word in backquotes on a page s4/RESULTS-*.md that is the name, or the end of the name, of a theorem of these proofs' packages. Not seen: a theorem that a
 page only describes, or names in other marks or inside a longer code span; one that only a PREDICTIONS page names. Nothing in CI runs this.
 Limits: the hash of the source file that a log names is not compared with the tree's, so an old log answers for a changed theorem; a cited theorem that is
@@ -50,12 +50,16 @@ if sys.argv[1:]:
     for p in sys.argv[1:]:
         text = open(p, encoding='utf-8').read()
         # a log counts only if its build ended well and it shows the compiler it was made over (km/Audit.lean's probe)
-        if not re.search(r'^saltbuild EXIT=0$', text, flags=re.M):
-            bad.append(f'log without saltbuild EXIT=0: {p}')
-        if not re.search(r'^saltbuild COUNTS err=0 ', text, flags=re.M):
-            bad.append(f'log without saltbuild COUNTS err=0: {p}')
-        if not re.search(r'^S4-KM the code form VIRC\.WCode\.mop is in this compiler: true$', text, flags=re.M):
-            bad.append(f'log without the S4-KM line that reads true (not made over this tree\'s compiler, or not shown): {p}')
+        # every such line must be good, and there must be one: a bad line beside a good one is refused (a non-author read of #173, N5)
+        ex = re.findall(r'^saltbuild EXIT=(.*)$', text, flags=re.M)
+        if not ex or any(x != '0' for x in ex):
+            bad.append(f'log without saltbuild EXIT=0 as its only exit: {p}')
+        er = re.findall(r'^saltbuild COUNTS err=(\S*) ', text, flags=re.M)
+        if not er or any(x != '0' for x in er):
+            bad.append(f'log without saltbuild COUNTS err=0 as its only count: {p}')
+        km = re.findall(r'^S4-KM .*$', text, flags=re.M)
+        if not km or any(x != 'S4-KM the code form VIRC.WCode.mop is in this compiler: true' for x in km):
+            bad.append(f'log without the S4-KM line that reads true as its only S4-KM line (not made over this tree\'s compiler, or not shown): {p}')
         for n, a in re.findall(r"^'(\S+)' depends on axioms: \[([^\]]*)\]", text, flags=re.M):
             got[n] |= set(filter(None, re.split(r',\s*', a)))
         for n in re.findall(r"^'(\S+)' does not depend on any axioms", text, flags=re.M):

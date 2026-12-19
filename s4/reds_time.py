@@ -5,7 +5,8 @@ project that has the modules built: km/ or k7/; SALTBUILD, the build wrapper). T
 TX5 makes a statement false that the kernel decides, the 256 calls for bit 0. The kernel finds a false equation by a slow comparison, so there the
 copy ends with its negation, which the kernel must accept.
 Prints, for each, the declarations that fail, in order, and exits 1 if they are not the ones recorded below, or if the axioms of a copy's last
-theorem were not printed: a copy that Lean never finished would otherwise pass for one without errors. The build's output is WORK/reds.log."""
+theorem were not printed: a copy that Lean never finished would otherwise pass for one without errors. The build's output is WORK/reds.log. The file ends with the S4-KM probe, and its line is printed:
+it shows over which compiler the copies were made."""
 import os, re, subprocess, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -49,6 +50,9 @@ for rid, (p, changes, want) in RED.items():
     owner.append((text.count('\n') + 1, rid))
     ends[rid] = re.findall(r'^theorem (\w+)', p, flags=re.M)[-1]
     text += f'\nnamespace K7.{rid}\n{p}\n#print axioms {ends[rid]}\nend K7.{rid}\n'
+PROBE = ('#eval show Lean.Elab.Command.CommandElabM Unit from do\n'
+         '  IO.println s!"S4-KM the code form VIRC.WCode.mop is in this compiler: {(← Lean.getEnv).contains `VIRC.WCode.mop}"\n')
+text += '\n' + PROBE
 path = f'{work}/TimeReds.lean'
 os.makedirs(work, exist_ok=True)
 open(path, 'w', encoding='utf-8').write(text)
@@ -76,5 +80,8 @@ for rid, (_, _, want) in RED.items():
     print(f'{rid}: {said}', '' if same else f'(recorded: {want})')
     for d, w in fails[rid].items():
         print(f'      {d}: {w}')
+km = re.findall(r'^S4-KM .*', out, flags=re.M)
+print(*(km or ['no S4-KM line']), sep='\n')
+ok = ok and bool(km)
 print('reds_time.py:', 'ok, as recorded;' if ok else 'NOT as recorded;', (re.findall(r'saltbuild EXIT=.*', out) or ['no EXIT line'])[-1])
 sys.exit(0 if ok else 1)

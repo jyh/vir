@@ -24,10 +24,16 @@ CONTROLS = [  # name, change to the first log, read it last (else first), the co
     ('sorryAx on K7.pays, read first', sub(r"^('K7\.pays' depends on axioms: \[propext, )", r'\1sorryAx, '), False, 1, "'sorryAx']: K7.pays"),
     ('sorryAx on K7.pays, read last', sub(r"^('K7\.pays' depends on axioms: \[propext, )", r'\1sorryAx, '), True, 1, "'sorryAx']: K7.pays"),
     ('the answer for K7.pays removed from every log', 'drop-pays', False, 1, 'no answer in the logs: K7.pays '),
-    ('saltbuild EXIT=1', sub(r'^saltbuild EXIT=0$', 'saltbuild EXIT=1'), False, 1, 'log without saltbuild EXIT=0: '),
-    ('saltbuild COUNTS err=7', sub(r'^saltbuild COUNTS err=0 ', 'saltbuild COUNTS err=7 '), False, 1, 'log without saltbuild COUNTS err=0: '),
+    ('saltbuild EXIT=1', sub(r'^saltbuild EXIT=0$', 'saltbuild EXIT=1'), False, 1, 'log without saltbuild EXIT=0 as its only exit: '),
+    ('saltbuild COUNTS err=7', sub(r'^saltbuild COUNTS err=0 ', 'saltbuild COUNTS err=7 '), False, 1, 'log without saltbuild COUNTS err=0 as its only count: '),
     ('S4-KM reads false', sub(r'^(S4-KM .*: )true$', r'\1false'), False, 1, 'log without the S4-KM line that reads true'),
     ('S4-KM line removed', sub(r'^S4-KM .*\n', ''), False, 1, 'log without the S4-KM line that reads true'),
+    # a bad line beside the good one (a non-author read of #173, N5)
+    ('EXIT=1 beside EXIT=0', sub(r'^(saltbuild EXIT=0)$', 'saltbuild EXIT=1\n\\1'), False, 1, 'log without saltbuild EXIT=0 as its only exit: '),
+    ('err=7 beside err=0', sub(r'^(saltbuild COUNTS err=0 .*)$', 'saltbuild COUNTS err=7 (added)\n\\1'), False, 1,
+     'log without saltbuild COUNTS err=0 as its only count: '),
+    ('S4-KM false before true', sub(r'^(S4-KM .*: )true$', '\\1false\n\\1true'), False, 1, 'log without the S4-KM line that reads true'),
+    ('S4-KM false after true', sub(r'^(S4-KM .*: )true$', '\\1true\n\\1false'), False, 1, 'log without the S4-KM line that reads true'),
 ]
 bad = 0
 with tempfile.TemporaryDirectory() as d:

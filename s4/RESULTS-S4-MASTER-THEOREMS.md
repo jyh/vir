@@ -40,16 +40,20 @@ The two pages with a running time (`RESULTS-S4-DEFLATE-TIME.md`, `RESULTS-S4-ROU
 A second reading of #172 found that 11 of the 36 theorems declared in the two s4 files had no axiom line in any log: they were elaborated, with no error, and that was all that was known of them.
 - The pages cite 77 theorems now: 45 declared in the two s4 files and 32 elsewhere. Each has a `#print axioms` line, in its own s4 file or in `km/Audit.lean`.
 - `km/cited.py` fails if one has none, and, given the logs, if one has no answer there, or if the axioms of all its answers in all the logs, taken together, go outside propext,
-  Classical.choice and Quot.sound. It also fails on a log without `saltbuild EXIT=0`, without `saltbuild COUNTS err=0`, or without the line S4-KM that reads true.
-- Runs s4km-010 (`km/Audit.lean`), s4km-011 (`RouterAt.lean`) and s4km-012 (`DeflateAt.lean`): 77 of 77, and no axiom outside the three. Each has the line S4-KM; the two s4
+  Classical.choice and Quot.sound. It also fails on a log without `saltbuild EXIT=0`, without `saltbuild COUNTS err=0`, or without the line S4-KM that reads true,
+  and on a log with any other exit, count or S4-KM line beside them.
+- Runs s4km-010 (`km/Audit.lean`), s4km-013 (`RouterAt.lean`) and s4km-012 (`DeflateAt.lean`): 77 of 77, and no axiom outside the three. Each has the line S4-KM; the two s4
   files print it too now, with a name that does not need to exist, so over the compiler that `k7/` pins it reads false instead of failing.
 - `km/cited_reds.py` changes one thing at a time in copies of the logs, and `cited.py` must fail on each, with that one thing as the only line of what is wrong: a fourth axiom in the answer of a name that a later log answers too,
-  read first and read last; that answer gone; `EXIT=1`; `err=7`; S4-KM false; S4-KM gone. Its output over the three runs: `logs/cited-reds-001.log`.
+  read first and read last; that answer gone; `EXIT=1`; `err=7`; S4-KM false; S4-KM gone; and a bad exit, count or S4-KM line beside a good one, S4-KM both before
+  and after: twelve. Its output over the three runs: `logs/cited-reds-002.log`; `cited-reds-001.log` is the eight of the first version.
 - *What a non-author read of #173 found:* `cited.py` kept the last answer to a name, so a fourth axiom in an earlier log passed, while this page said that it fails; and
-  s4km-006 and -007 had no line S4-KM, so nothing in them showed the compiler. Runs s4km-005 to -007 are kept as they are. s4km-008 and -009 are the two s4 files with the
-  probe, before eight comment lines of `k7/K7/` were reworded; s4km-010 to -012 are after.
+  s4km-006 and -007 had no line S4-KM, so nothing in them showed the compiler. Runs s4km-005 to -007 are kept as they are. s4km-008 and -009 are runs of versions of
+  the two s4 files that were never committed (the probe in another place), made before eight comment lines of `k7/K7/` were reworded; they are kept and cited nowhere.
+  s4km-011 is `RouterAt.lean` before a sentence of `router_time`'s docstring was corrected (a second read of #173); s4km-013 is after. A second read also found that
+  `cited.py` passed a log with a bad line beside a good one; it does not now.
 
-**Ask it:** `python3 km/cited.py s4/logs/s4km-010.log s4/logs/s4km-011.log s4/logs/s4km-012.log`, and `python3 km/cited_reds.py` over the same three.
+**Ask it:** `python3 km/cited.py s4/logs/s4km-010.log s4/logs/s4km-013.log s4/logs/s4km-012.log`, and `python3 km/cited_reds.py` over the same three.
 
 ## Limits
 - `km/cited.py` is a check of texts. It sees names in backquotes on the pages `s4/RESULTS-*.md`: not a theorem that a page only describes or names inside a longer code span, and not one that only

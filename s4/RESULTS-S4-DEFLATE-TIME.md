@@ -57,8 +57,8 @@ which records it. No control here changes a byte of the machine code (the router
 `K7=… SALTBUILD=… python3 s4/reds_time.py WORK` for the controls, 20 seconds.
 
 ## The controls
-Each is one change to a copy, in `reds_time.py`. The unchanged copies do not fail. The output of a run over this tree's compiler is kept: `logs/reds-time-001.log`. The runs
-that this page was first written from left no log.
+Each is one change to a copy, in `reds_time.py`. The unchanged copies do not fail. The output of a run is kept: `logs/reds-time-002.log`, with the line S4-KM of the file of
+copies (true: this tree's compiler). `reds-time-001.log` is an earlier run whose compiler only its header names. The runs that this page was first written from left no log.
 
 | id | the change | predicted | fails in |
 |---|---|---|---|

@@ -702,7 +702,8 @@ theorem run_time {b : Bool} {σ : Store} (hR : σ.R = Finmap.singleton p 87) (hw
 
 /-- **router_time.** `router_at` with a running time: for every world, every assignment of lengths in 1 … 15, every return address, every
 room and every machine that `router_at` allows, where the source run returns a value or faults, the checked router at `run_router.c`'s
-addresses is back within 684 steps with `router_at`'s answers. That every source run does one of the two is `router_back`, below. -/
+addresses is back within 684 steps with `router_at`'s answers. For every world, with no condition on the source run, the machine is back within
+684 steps: `router_back`, below. -/
 theorem router_time {σ : Store} (hR : σ.R = Finmap.singleton p 87) (hw : σ.WF) (hc : CellsInR σ)
     {ilen : X86.Op → Nat} (hi : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) {ret0 : W} (hret : X86.canonical ret0 = true)
     {er sr : Nat} (her : 280 ≤ er ∧ er ≤ 65520) (hsr : 48 ≤ sr ∧ sr ≤ 65528)

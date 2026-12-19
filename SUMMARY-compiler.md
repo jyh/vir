@@ -141,7 +141,7 @@ made to be bad. The simulation lemmas of `s3/` had built every step count and th
 `s4/RESULTS-S4-DEFLATE-TIME.md`.
 
 ## Addendum 9 (2026-12-19): a running time for the compiled router
-`S4At.router_back` (s4/RouterAt.lean): at the test's addresses, a call of the compiled router is back within 684 instructions of the x86 model, whatever the message and the
+`S4At.router_back` (s4/RouterAt.lean): at the test's addresses, a call of the compiled checked router is back within 684 instructions of the x86 model, whatever the message and the
 tables are. `S4At.router_time`: where the source run returns a value or faults, with the status that `router_at` gives, and on DONE its 87 cells. The lemmas of Addendum 8 name no
 program, so this took one run of Lean after the cost was known; `router_back` is a non-author reader's proof (#173). The number is
 close: the longest of the test's 1,357 checked runs takes 661 instructions, by an interpreter that leaves the same record as the processor. For the unchecked router the same
