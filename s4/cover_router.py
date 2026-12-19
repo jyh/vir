@@ -160,7 +160,7 @@ def read_worlds(path):
 
 
 FIVE = ['w-trunc', 'w-magic', 'w-acl', 'w-rate', 'a-23-1-1']            # score_router.py's room run
-ONE_WAY = {'literal index': 34, 'literal compare': 2, 'argued': 5, 'room, after the test at 126': 2}      # RC3
+ONE_WAY = {'literal index': 34, 'a boolean, not 1': 2, 'argued': 5, 'room, after the test at 126': 2}      # RC3
 ARGUED = {378, 444, 453, 459, 461}
 
 
@@ -210,7 +210,7 @@ def main():
         if x in m.edges and x not in full | room:
             cc = text.split()[1]
             kind = ('argued' if i in ARGUED else 'room, after the test at 126' if cc == 'b' else 'OPEN' if len(seen[x]) != 1
-                    else 'literal compare' if cc == 'ne' else 'literal index')
+                    else 'a boolean, not 1' if cc == 'ne' else 'literal index')
             kinds.setdefault(kind, []).append((i, cc, len(seen[x])))
     for k, v in sorted(kinds.items()):
         print(f'   {k}: {len(v)}:', ' '.join(f'{i}/{cc}/{n}' for i, cc, n in v))
