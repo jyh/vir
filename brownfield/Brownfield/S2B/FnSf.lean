@@ -26,8 +26,8 @@ set_option maxRecDepth 200000 in
 theorem sfFnP_ok : PA.okC 1 4 sfFnP = true := by by_kernel
 
 set_option maxRecDepth 200000 in
-/-- Room for 55 words of ENV, 1 of them for the arguments, and 1 frame(s). -/
-theorem sfFnP_roomy : RT.roomy 10 55 1 sfFnT sfFnP 5 = true := by by_kernel
+/-- The room is the old program's: 54 words of ENV and 1 frame(s). The widest block is in the table, which did not change. -/
+theorem sfFnP_roomy : RT.roomy 10 54 1 sfFnT sfFnP 5 = true := by by_kernel
 
 /-- **sumcopy_x86_fn.** ONE program, for all values of n that the premises admit: it REACHES a state with the value that it returns; nothing is said of memory. -/
 theorem sumcopy_x86_fn (pb p n : Int) (L : Nat) (f g : Int → Int) (hn1 : -2147483648 ≤ n) (hn2 : n < 2147483648)
@@ -47,7 +47,7 @@ theorem sumcopy_x86_fn (pb p n : Int) (L : Nat) (f g : Int → Int) (hn1 : -2147
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay pb, BitVec.ofNat 64 16, scaleLay p, BitVec.ofNat 64 L, BitVec.ofInt 64 n] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 55 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (1 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 54 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (1 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C pr Ly (.done ws, m') (X86.runP pr mm cpu) ∧
           VIRC.B.VRel (lower2T Γf (eTyF n) []).2 scaleLay σ' sfTr (valOf (b32 (sumTo f p (min n 16)))) ws) := by
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.sf_typed_halts pb p n L f g hn1 hn2 hL hf σ σf hP hd hw

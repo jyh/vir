@@ -29,8 +29,8 @@ set_option maxRecDepth 200000 in
 theorem ujFnP_ok : PA.okC 2 4 ujFnP = true := by by_kernel
 
 set_option maxRecDepth 200000 in
-/-- Room for 67 words of ENV, 2 of them for the arguments, and 2 frame(s). -/
-theorem ujFnP_roomy : RT.roomy 14 67 2 ujFnT ujFnP 6 = true := by by_kernel
+/-- The room is the old program's: 65 words of ENV and 2 frame(s). The widest block is in the table, which did not change. -/
+theorem ujFnP_roomy : RT.roomy 14 65 2 ujFnT ujFnP 6 = true := by by_kernel
 
 /-- **unesc_x86j_fn.** ONE program, for all values of size, k that the premises admit: it REACHES a state with the value that it returns; nothing is said of memory. -/
 theorem unesc_x86j_fn (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int → Int) (zs : List Int)
@@ -51,7 +51,7 @@ theorem unesc_x86j_fn (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int → Int) (
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay fr, BitVec.ofNat 64 Lf, scaleLay ua, BitVec.ofNat 64 Lu, BitVec.ofInt 64 size, BitVec.ofInt 64 k] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 67 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 65 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
           VIRC.B.VRel (lower2T Γuj (eTyUj size k) []).2 scaleLay σ' ujTr
             (valOf (vOfP (joinS fr ff 0 zs) (BitVec.ofInt 64 size).toNat)) ws) := by
@@ -102,7 +102,7 @@ theorem unesc_x86j_out_fn (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int → In
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay fr, BitVec.ofNat 64 Lf, scaleLay ua, BitVec.ofNat 64 Lu, BitVec.ofInt 64 size, BitVec.ofInt 64 k] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 67 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 65 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
           VIRC.B.VRel (lower2T Γuj (eTyUj size k) []).2 scaleLay σ' ujTr
             (valOf (vOfP (joinS fr ff 0 zs) (BitVec.ofInt 64 size).toNat)) ws ∧

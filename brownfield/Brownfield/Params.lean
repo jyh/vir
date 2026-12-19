@@ -6,8 +6,8 @@
   - `okC n d P`: a Boolean on P: the depth is known at every place, and every read lies wholly before or wholly among the n words behind;
   - `rel_step`: a run of P with xs behind the environment and a run of `inC xs d P` without them go in step, stuck states included (`Rel`). After a jump into the
     table the two are equal;
-  - `s3_refines_sem`: the lowering for any program whose reached states meet its conditions;
-  - `compile_x86_mem_fn`, `compile_x86_noovf_fn`: G_mem and G for P, P being such that `inC` gives the compiled program after the pass of FieldReads.lean.
+  - `rel_run`, `rel_run'`, `rel_sem`: so runs pass from the one to the other, and the lowering's condition from the first to the second.
+  The machine side is ParamsX86.lean.
 -/
 import Brownfield.FieldReadsAll
 

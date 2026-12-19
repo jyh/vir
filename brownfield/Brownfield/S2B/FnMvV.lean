@@ -28,8 +28,8 @@ set_option maxRecDepth 200000 in
 theorem mvVFnP_ok : PA.okC 1 4 mvVFnP = true := by by_kernel
 
 set_option maxRecDepth 200000 in
-/-- Room for 47 words of ENV, 1 of them for the arguments, and 1 frame(s). -/
-theorem mvVFnP_roomy : RT.roomy 10 47 1 mvVFnT mvVFnP 5 = true := by by_kernel
+/-- The room is the old program's: 46 words of ENV and 1 frame(s). The widest block is in the table, which did not change. -/
+theorem mvVFnP_roomy : RT.roomy 10 46 1 mvVFnT mvVFnP 5 = true := by by_kernel
 
 /-- **unesc_m2_x86_value_fn.** ONE program, for all values of size that the premises admit: it REACHES a state with the value that it returns; nothing is said of memory. -/
 theorem unesc_m2_x86_value_fn (ua fr size : Int) (Lu Lf : Nat) (fu ff : Int → Int) (hszR : inRange size = true)
@@ -49,7 +49,7 @@ theorem unesc_m2_x86_value_fn (ua fr size : Int) (Lu Lf : Nat) (fu ff : Int → 
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay fr, BitVec.ofNat 64 Lf, scaleLay ua, BitVec.ofNat 64 Lu, BitVec.ofInt 64 size] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 47 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (1 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 46 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (1 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
           VIRC.B.VRel (lower2T Γm (eTyM size) []).2 scaleLay σ' mvTr (valOf vT) ws) := by
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.mv_typed_halts ua fr size Lu Lf fu ff L hL0 hLL hLz hLn hU σ σf hP hd hw

@@ -15,7 +15,7 @@ own conditions keep ENV apart from the stack, the buffer, the control block and 
 | id | prediction (short) | verdict | measured |
 |---|---|---|---|
 | FN1 | nothing needed but the old call, the layout, and the room for the words; less than 130 lines | **HOLDS** | 113 lines |
-| FN2 | 27 calls and one for the number of steps, the three standard axioms | **HOLDS** | 28, run bf-1140, EXIT=0 |
+| FN2 | 27 calls and one for the number of steps, the three standard axioms | **HOLDS** | 28, run bf-1140, EXIT=0; and 29 in run bf-1142, with the corollary on musl's fix, after the theorems got their smaller room |
 | FN3 | decided anew: the room alone | **HOLDS** | `hEnv` and `hStk` in all 28 |
 | FN4 | under a minute, no process over 6 GB | **HOLDS** | 45 seconds, 1.6 GB |
 | FY1 | control: the scalars exchanged | the kernel refuses it | it does, at the start state (bf-1139); the unchanged call beside it is made |

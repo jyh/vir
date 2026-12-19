@@ -46,7 +46,7 @@ def generate():
             if name in EXTRA:
                 mods.append(f'S2B.{EXTRA[name][1]}')
                 text += f'\n  with hbyte := {EXTRA[name][0]}'
-            new = [f'{name}_fn'] + (['crc32_x86_fn_steps'] if name == 'crc32_x86' else [])
+            new = [f'{name}_fn'] + (['crc32_x86_fn_steps'] if name == 'crc32_x86' else []) + (['dnM2_x86j_out_fn_answers'] if name == 'dnM2_x86j_out' else [])
             body = '\n\n'.join(f'closed_call_behind {xns}.{t} as {t}_at from\n  {text}\n  behind {" ".join(args)}' for t in new)
             parts.append(f'section\nnamespace {ns}\n' + '\n'.join(ops) + f'\nopen Brownfield.CC\n\n{body}\n\nend {ns}\nend')
             axs += [f'{ns}.{t}_at' for t in new]

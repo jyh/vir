@@ -27,7 +27,7 @@ theorem crc32_x86_fn_steps (crc len g b : Int) (Lb : Nat) (fb fg : Int → Int)
     (hstub : L.stubRet = base + BitVec.ofNat 64 (S3.bytes C (S3.stubHead C)))
     {s : X86.Cpu} (hD : S3.DriverCall L [scaleLay g, BitVec.ofNat 64 256, scaleLay b, BitVec.ofNat 64 Lb, BitVec.ofInt 64 crc, BitVec.ofInt 64 len] (scaleMem (σ ⊎ σf)) s)
     (hrip : s.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → L.live a)
-    (hEnv : 8 * 260 ≤ L.env0.toNat - L.envLo.toNat) (hStk : 16 * (1 + 2) + 8 ≤ L.rsp0.toNat + 8 - L.stkLo.toNat) :
+    (hEnv : 8 * 258 ≤ L.env0.toNat - L.envLo.toNat) (hStk : 16 * (1 + 2) + 8 ≤ L.rsp0.toNat + 8 - L.stkLo.toNat) :
     ∃ σ' mm, mm ≤ 3458 + 296 * (BitVec.ofInt 64 len).toNat ∧ (∃ ws m', S3.R3 C p L (.done ws, m') (X86.runP p mm s) ∧
           VIRC.B.VRel (lower2T Γc (eTy crc len) []).2 scaleLay σ' cvTr
             (valOf (.const (.bits .w64 (crc32Val crc fb b (BitVec.ofInt 64 len).toNat)) : Atom₂)) ws) := by

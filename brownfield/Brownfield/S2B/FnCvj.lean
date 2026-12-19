@@ -28,8 +28,8 @@ set_option maxRecDepth 200000 in
 theorem cvjFnP_ok : PA.okC 2 4 cvjFnP = true := by by_kernel
 
 set_option maxRecDepth 200000 in
-/-- Room for 394 words of ENV, 2 of them for the arguments, and 2 frame(s). -/
-theorem cvjFnP_roomy : RT.roomy 12 394 2 cvjFnT cvjFnP 6 = true := by by_kernel
+/-- The room is the old program's: 392 words of ENV and 2 frame(s). The widest block is in the table, which did not change. -/
+theorem cvjFnP_roomy : RT.roomy 12 392 2 cvjFnT cvjFnP 6 = true := by by_kernel
 
 /-- **crc32_x86j_fn.** ONE program, for all values of crc, len that the premises admit: it REACHES a state with the value that it returns; nothing is said of memory. -/
 theorem crc32_x86j_fn (crc len g b : Int) (Lb : Nat) (fb fg : Int → Int)
@@ -49,7 +49,7 @@ theorem crc32_x86j_fn (crc len g b : Int) (Lb : Nat) (fb fg : Int → Int)
     (hstub : L.stubRet = base + BitVec.ofNat 64 (S3.bytes C (S3.stubHead C)))
     {s : X86.Cpu} (hD : S3.DriverCall L [scaleLay g, BitVec.ofNat 64 256, scaleLay b, BitVec.ofNat 64 Lb, BitVec.ofInt 64 crc, BitVec.ofInt 64 len] (scaleMem (σ ⊎ σf)) s)
     (hrip : s.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → L.live a)
-    (hEnv : 8 * 394 ≤ L.env0.toNat - L.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ L.rsp0.toNat + 8 - L.stkLo.toNat) :
+    (hEnv : 8 * 392 ≤ L.env0.toNat - L.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ L.rsp0.toNat + 8 - L.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C p L (.done ws, m') (X86.runP p mm s) ∧
           VIRC.B.VRel (lower2T Γcj (eTyj crc len) []).2 scaleLay σ' cvjTr
             (valOf (.const (.bits .w64 (crc32Val crc fb b (BitVec.ofInt 64 len).toNat)) : Atom₂)) ws) := by

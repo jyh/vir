@@ -29,8 +29,8 @@ set_option maxRecDepth 200000 in
 theorem svFnP_ok : PA.okC 1 4 svFnP = true := by by_kernel
 
 set_option maxRecDepth 200000 in
-/-- Room for 51 words of ENV, 1 of them for the arguments, and 1 frame(s). -/
-theorem svFnP_roomy : RT.roomy 12 51 1 svFnT svFnP 5 = true := by by_kernel
+/-- The room is the old program's: 50 words of ENV and 1 frame(s). The widest block is in the table, which did not change. -/
+theorem svFnP_roomy : RT.roomy 12 50 1 svFnT svFnP 5 = true := by by_kernel
 
 /-- **strlcpy_x86_fn.** ONE program, for all values of dsize that the premises admit: it REACHES a state with the value that it returns; nothing is said of memory. -/
 theorem strlcpy_x86_fn (d s dsize : Int) (Ls Ld : Nat) (fs fd : Int → Int) (L : Int)
@@ -50,7 +50,7 @@ theorem strlcpy_x86_fn (d s dsize : Int) (Ls Ld : Nat) (fs fd : Int → Int) (L 
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay s, BitVec.ofNat 64 Ls, scaleLay d, BitVec.ofNat 64 Ld, BitVec.ofInt 64 dsize] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 51 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (1 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 50 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (1 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
           VIRC.B.VRel (lower2T Γs (eTyS dsize) []).2 scaleLay σ' svTr
             (valOf (.const (.bits .w64 (BitVec.ofInt 64 L)) : Atom₂)) ws) := by

@@ -26,8 +26,8 @@ set_option maxRecDepth 200000 in
 theorem sfjFnP_ok : PA.okC 1 4 sfjFnP = true := by by_kernel
 
 set_option maxRecDepth 200000 in
-/-- Room for 145 words of ENV, 1 of them for the arguments, and 2 frame(s). -/
-theorem sfjFnP_roomy : RT.roomy 10 145 2 sfjFnT sfjFnP 5 = true := by by_kernel
+/-- The room is the old program's: 144 words of ENV and 2 frame(s). The widest block is in the table, which did not change. -/
+theorem sfjFnP_roomy : RT.roomy 10 144 2 sfjFnT sfjFnP 5 = true := by by_kernel
 
 /-- **sumcopy_x86j_fn.** ONE program, for all values of n that the premises admit: it REACHES a state with the value that it returns; nothing is said of memory. -/
 theorem sumcopy_x86j_fn (pb p n : Int) (L : Nat) (f g : Int → Int) (hn1 : -2147483648 ≤ n) (hn2 : n < 2147483648)
@@ -47,7 +47,7 @@ theorem sumcopy_x86j_fn (pb p n : Int) (L : Nat) (f g : Int → Int) (hn1 : -214
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay pb, BitVec.ofNat 64 16, scaleLay p, BitVec.ofNat 64 L, BitVec.ofInt 64 n] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 145 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 144 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C pr Ly (.done ws, m') (X86.runP pr mm cpu) ∧
           VIRC.B.VRel (lower2T Γsfj (eTySfj n) []).2 scaleLay σ' sfjTr (valOf (b32 (sumTo f p (min n 16)))) ws) := by
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.sfj_typed_halts pb p n L f g hn1 hn2 hL hf σ σf hP hd hw
@@ -92,7 +92,7 @@ theorem sumcopy_x86j_out_fn (pb p n : Int) (L : Nat) (f g : Int → Int) (hn1 : 
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay pb, BitVec.ofNat 64 16, scaleLay p, BitVec.ofNat 64 L, BitVec.ofInt 64 n] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 145 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 144 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C pr Ly (.done ws, m') (X86.runP pr mm cpu) ∧
           VIRC.B.VRel (lower2T Γsfj (eTySfj n) []).2 scaleLay σ' sfjTr (valOf (b32 (sumTo f p (min n 16)))) ws ∧
           ∀ i : Nat, i < 16 → (X86.runP pr mm cpu).mem.readN (cellAddr (scaleLay pb) (BitVec.ofNat 64 i)) 8 =

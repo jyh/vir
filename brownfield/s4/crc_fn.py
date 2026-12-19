@@ -3,7 +3,7 @@
 crc_fn.py run WORK              the 693 runs of crc_test.py on ONE image, nothing patched in it: PA6, PA7 and PB4 of PREDICTIONS-PARAMS.md
 crc_fn.py count WORK            the same runs in the interpreter that counts, steps_crc.c, against the counts of row 994's program: PT3 of PREDICTIONS-PARAMS-STEPS.md
 The runner is run_crc.c's text with four changes, made here: the image is not touched, env0 is two words lower, and crc and len are words behind the two capabilities.
-Exit 0 iff every run gives zlib's value, the control gives the value of the length that it was told, and the image did not change."""
+Exit 0 iff every run gives zlib's value, the control gives the value of the length that it was told, and no run changed the buffer or the table."""
 import os, subprocess, sys, zlib
 from concurrent.futures import ThreadPoolExecutor
 

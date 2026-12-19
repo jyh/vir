@@ -27,8 +27,8 @@ set_option maxRecDepth 200000 in
 theorem dnFnP_ok : PA.okC 3 4 dnFnP = true := by by_kernel
 
 set_option maxRecDepth 200000 in
-/-- Room for 101 words of ENV, 3 of them for the arguments, and 2 frame(s). -/
-theorem dnFnP_roomy : RT.roomy 20 101 2 dnFnT dnFnP 7 = true := by by_kernel
+/-- The room is the old program's: 98 words of ENV and 2 frame(s). The widest block is in the table, which did not change. -/
+theorem dnFnP_roomy : RT.roomy 20 98 2 dnFnT dnFnP 7 = true := by by_kernel
 
 /-- **dn_x86j_value_fn.** ONE program, for all values of en, src, space that the premises admit: it REACHES a state with the value that it returns; nothing is said of memory. -/
 theorem dn_x86j_value_fn (en src space base dest : Int) (Lb Ld : Nat) (fb gd : Int → Int)
@@ -48,7 +48,7 @@ theorem dn_x86j_value_fn (en src space base dest : Int) (Lb Ld : Nat) (fb gd : I
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay dest, BitVec.ofNat 64 Ld, scaleLay base, BitVec.ofNat 64 Lb, BitVec.ofInt 64 en, BitVec.ofInt 64 src, BitVec.ofInt 64 space] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = xbase) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 101 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 98 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
           VIRC.B.VRel (lower2T Γdn (eTyDn en src space) []).2 scaleLay σ' dnTr
             (valOf (.const (.bits .w32 (BitVec.ofInt 32 (DNS.dnSpec (msgOf base fb en) en src space).1)) : Atom₂)) ws) := by
@@ -97,7 +97,7 @@ theorem dn_x86j_out_fn (en src space base dest : Int) (Lb Ld : Nat) (fb gd : Int
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay dest, BitVec.ofNat 64 Ld, scaleLay base, BitVec.ofNat 64 Lb, BitVec.ofInt 64 en, BitVec.ofInt 64 src, BitVec.ofInt 64 space] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = xbase) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 101 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 98 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
           VIRC.B.VRel (lower2T Γdn (eTyDn en src space) []).2 scaleLay σ' dnTr
             (valOf (.const (.bits .w32 (BitVec.ofInt 32 (DNS.dnSpec (msgOf base fb en) en src space).1)) : Atom₂)) ws ∧

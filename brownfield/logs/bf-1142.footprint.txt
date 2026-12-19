@@ -1,0 +1,7 @@
+MAX 4.82 GB FnClosedWj.lean
+MAX 1.78 GB FnClosedDn.lean
+MAX 1.54 GB FnClosedDnM2.lean
+MAX 1.52 GB FnWj.lean
+MAX 1.13 GB FnClosedUj.lean
+MAX 0.84 GB FnClosedMjV.lean
+watched 18 processes, stopped 0

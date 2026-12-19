@@ -26,8 +26,8 @@ set_option maxRecDepth 200000 in
 theorem avjFnP_ok : PA.okC 2 2 avjFnP = true := by by_kernel
 
 set_option maxRecDepth 200000 in
-/-- Room for 415 words of ENV, 2 of them for the arguments, and 2 frame(s). -/
-theorem avjFnP_roomy : RT.roomy 12 415 2 avjFnT avjFnP 4 = true := by by_kernel
+/-- The room is the old program's: 413 words of ENV and 2 frame(s). The widest block is in the table, which did not change. -/
+theorem avjFnP_roomy : RT.roomy 12 413 2 avjFnT avjFnP 4 = true := by by_kernel
 
 /-- **adler_x86j_fn.** ONE program, for all values of adler, len that the premises admit: it REACHES a state with the value that it returns; nothing is said of memory. -/
 theorem adler_x86j_fn (adler b : Int) (len L : Nat) (f : Int → Int)
@@ -49,7 +49,7 @@ theorem adler_x86j_fn (adler b : Int) (len L : Nat) (f : Int → Int)
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay b, BitVec.ofNat 64 L, BitVec.ofInt 64 adler, BitVec.ofInt 64 len] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 415 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 413 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
           VIRC.B.VRel (lower2T Γaj (eTyAj adler len) []).2 scaleLay σ' avjTr
             (valOf (.const (.bits .w64 (BitVec.ofNat 64 (adlerVal (BitVec.ofInt 64 adler).toNat f b len))) : Atom₂)) ws) := by

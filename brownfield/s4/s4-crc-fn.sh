@@ -29,6 +29,8 @@ lean "$here/lengths-crc-fn.tsv"
   "$work/decode" image/crc32_z_fn.P.bin 35184372088832 2>/dev/null > "$work/crc.dec"
   python3 compare.py "$work/crc.tsv" P "$work/crc.dec" > "$work/cb1.txt" || { echo "NOT EQUAL $(head -2 "$work/cb1.txt" | tr '\n' ' ')"; exit 1; }
   echo "XED $(head -1 "$work/cb1.txt")"
+  echo "image sha256 $(shasum -a 256 < image/crc32_z_fn.P.bin | cut -c1-16)"
   python3 -B crc_fn.py run "$work/run"
+  python3 -B crc_fn.py count "$work/count"
 } 2>&1 | tee -a "logs/$name.log"
 echo "S4-CRC-FN-END $name ok" | tee -a "logs/$name.log"

@@ -28,8 +28,8 @@ set_option maxRecDepth 200000 in
 theorem wjFnP_ok : PA.okC 5 8 wjFnP = true := by by_kernel
 
 set_option maxRecDepth 200000 in
-/-- Room for 199 words of ENV, 5 of them for the arguments, and 2 frame(s). -/
-theorem wjFnP_roomy : RT.roomy 30 199 2 wjFnT wjFnP 13 = true := by by_kernel
+/-- The room is the old program's: 194 words of ENV and 2 frame(s). The widest block is in the table, which did not change. -/
+theorem wjFnP_roomy : RT.roomy 30 194 2 wjFnT wjFnP 13 = true := by by_kernel
 
 /-- **cares_whole_x86j_value_fn.** ONE program, for all values of dnsclass, type, id, rd, max_udp_size that the premises admit: it REACHES a state with the value that it returns; nothing is said of memory. -/
 theorem cares_whole_x86j_value_fn (dnsclass type id rd max_udp_size name call bufp buflenp : Int) (Ln Lc : Nat) (fn gC gB gL : Int → Int)
@@ -52,7 +52,7 @@ theorem cares_whole_x86j_value_fn (dnsclass type id rd max_udp_size name call bu
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay call, BitVec.ofNat 64 Lc, scaleLay buflenp, BitVec.ofNat 64 1, scaleLay bufp, BitVec.ofNat 64 1, scaleLay name, BitVec.ofNat 64 Ln, BitVec.ofInt 64 dnsclass, BitVec.ofInt 64 type, BitVec.ofInt 64 id, BitVec.ofInt 64 rd, BitVec.ofInt 64 max_udp_size] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 199 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 194 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
           VIRC.B.VRel (lower2T Γwj (eTyWj dnsclass type id rd max_udp_size) []).2 scaleLay σ' wjTr
             (valOf ((.const (.bits .w32 (BitVec.ofInt 32 (CWS.query (bsR name fn z 0) (BitVec.ofInt 16 id).toNat (BitVec.ofInt 32 rd).toNat (BitVec.ofInt 32 type).toNat (BitVec.ofInt 32 dnsclass).toNat (BitVec.ofInt 32 max_udp_size).toNat).1))) : Atom₂)) ws) := by
@@ -105,7 +105,7 @@ theorem cares_whole_x86j_out_fn (dnsclass type id rd max_udp_size name call bufp
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay call, BitVec.ofNat 64 Lc, scaleLay buflenp, BitVec.ofNat 64 1, scaleLay bufp, BitVec.ofNat 64 1, scaleLay name, BitVec.ofNat 64 Ln, BitVec.ofInt 64 dnsclass, BitVec.ofInt 64 type, BitVec.ofInt 64 id, BitVec.ofInt 64 rd, BitVec.ofInt 64 max_udp_size] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 199 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 194 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
           VIRC.B.VRel (lower2T Γwj (eTyWj dnsclass type id rd max_udp_size) []).2 scaleLay σ' wjTr
             (valOf ((.const (.bits .w32 (BitVec.ofInt 32 (CWS.query (bsR name fn z 0) (BitVec.ofInt 16 id).toNat (BitVec.ofInt 32 rd).toNat (BitVec.ofInt 32 type).toNat (BitVec.ofInt 32 dnsclass).toNat (BitVec.ofInt 32 max_udp_size).toNat).1))) : Atom₂)) ws ∧

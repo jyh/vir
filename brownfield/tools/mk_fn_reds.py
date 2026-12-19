@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mk_fn_reds.py OUT: one Lean file with the controls PB1, PB2 and PB3 of PREDICTIONS-PARAMS.md, and the sizes for PA6. The texts are the committed files', changed by anchored replacements.
+"""mk_fn_reds.py OUT: one Lean file with the controls PB1, PB2 and PB3 of PREDICTIONS-PARAMS.md. The texts are the committed files', changed by anchored replacements.
 Expected errors, 3 in all:
   PB1  after a `store` the depth grows by one word, in `inC` and in `okC`: `rel_step` (1). The unchanged text beside it has none
   PB2  crc and len exchanged in the list of words: the kernel's comparison (1)

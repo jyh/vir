@@ -27,8 +27,8 @@ set_option maxRecDepth 200000 in
 theorem dnM2FnP_ok : PA.okC 3 4 dnM2FnP = true := by by_kernel
 
 set_option maxRecDepth 200000 in
-/-- Room for 92 words of ENV, 3 of them for the arguments, and 2 frame(s). -/
-theorem dnM2FnP_roomy : RT.roomy 17 92 2 dnM2FnT dnM2FnP 7 = true := by by_kernel
+/-- The room is the old program's: 89 words of ENV and 2 frame(s). The widest block is in the table, which did not change. -/
+theorem dnM2FnP_roomy : RT.roomy 17 89 2 dnM2FnT dnM2FnP 7 = true := by by_kernel
 
 /-- **dnM2_x86j_value_fn.** ONE program, for all values of en, src, space that the premises admit: it REACHES a state with the value that it returns; nothing is said of memory. -/
 theorem dnM2_x86j_value_fn (en src space base dest : Int) (Lb Ld : Nat) (fb gd : Int → Int) (n : Nat) (r : Int × List Int)
@@ -48,7 +48,7 @@ theorem dnM2_x86j_value_fn (en src space base dest : Int) (Lb Ld : Nat) (fb gd :
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay dest, BitVec.ofNat 64 Ld, scaleLay base, BitVec.ofNat 64 Lb, BitVec.ofInt 64 en, BitVec.ofInt 64 src, BitVec.ofInt 64 space] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = xbase) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 92 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 89 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
           VIRC.B.VRel (lower2T ΓdnM2 (eTyDnM2 en src space) []).2 scaleLay σ' dnM2Tr
             (valOf (.const (.bits .w32 (BitVec.ofInt 32 r.1)) : Atom₂)) ws) := by
@@ -97,7 +97,7 @@ theorem dnM2_x86j_out_fn (en src space base dest : Int) (Lb Ld : Nat) (fb gd : I
     {cpu : X86.Cpu}
     (hD : S3.DriverCall Ly [scaleLay dest, BitVec.ofNat 64 Ld, scaleLay base, BitVec.ofNat 64 Lb, BitVec.ofInt 64 en, BitVec.ofInt 64 src, BitVec.ofInt 64 space] (scaleMem (σ ⊎ σf)) cpu)
     (hrip : cpu.rip = xbase) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
-    (hEnv : 8 * 92 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    (hEnv : 8 * 89 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
     ∃ σ' mm, (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
           VIRC.B.VRel (lower2T ΓdnM2 (eTyDnM2 en src space) []).2 scaleLay σ' dnM2Tr
             (valOf (.const (.bits .w32 (BitVec.ofInt 32 r.1)) : Atom₂)) ws ∧
@@ -138,9 +138,41 @@ theorem dnM2_x86j_out_fn (en src space base dest : Int) (Lb Ld : Nat) (fb gd : I
     · exact ⟨mm, .inr hres⟩
   exact ⟨σ', WRD.left_of_noRes H (RT.roomy_noRes dnM2FnP_roomy rfl hEnv hStk)⟩
 
+/-- The same with no premise on the reference function: that it ends is proved (`walkM2_ends`). -/
+theorem dnM2_x86j_out_fn_answers (en src space base dest : Int) (Lb Ld : Nat) (fb gd : Int → Int)
+    (hB1 : B1 Lb en src) (hSpaceOK : SpaceOK Ld space) (hMsgLen : MsgLen en) (hBytes : Bytes base Lb fb)
+    (σ σf : Store) (hP : (RegionAt base Lb fb ∗ RegionAt dest Ld gd) σ) (hd : Store.Disj σ σf) (hwf : Store.WF (σ ⊎ σf))
+    (hpl : Placed (σ ⊎ σf)) (hcl : CellsInR (σ ⊎ σf))
+    (hbR : (σ ⊎ σf).R.lookup base = some Lb) (hdR : (σ ⊎ σf).R.lookup dest = some Ld)
+    {ilen : X86.Op → Nat} {xbase : W} {C : S3.Ctx3} {p : X86.Program} {Ly : S3.Lay3}
+    (hCdef : C = S3.ctxOfU ilen dnM2FnT dnM2FnP xbase)
+    (hp : p = S3.lower3u ilen dnM2FnT dnM2FnP xbase)
+    (hC : ∀ o, 1 ≤ ilen o)
+    (hbytes : S3.bytes C (S3.allCode C dnM2FnT dnM2FnP) < 2 ^ 64)
+    (hNm : S3.needW dnM2FnP ≤ Ly.bufN)
+    (hNt : ∀ x ∈ dnM2FnT, S3.needW x.2 ≤ Ly.bufN)
+    (hLy : Ly.Ok) (hcanon : ∀ a i, p.at? a = some i → X86.canonical a = true) (hretc : X86.canonical Ly.ret0 = true)
+    (hstub : Ly.stubRet = xbase + BitVec.ofNat 64 (S3.bytes C (S3.stubHead C)))
+    {cpu : X86.Cpu}
+    (hD : S3.DriverCall Ly [scaleLay dest, BitVec.ofNat 64 Ld, scaleLay base, BitVec.ofNat 64 Lb, BitVec.ofInt 64 en, BitVec.ofInt 64 src, BitVec.ofInt 64 space] (scaleMem (σ ⊎ σf)) cpu)
+    (hrip : cpu.rip = xbase) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
+    (hEnv : 8 * 89 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    ∃ r σ' mm, DNS.dnSpecM2 (msgOf base fb en) en src space (DNS.dnBoundM2 src space) = some r ∧
+      (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
+          VIRC.B.VRel (lower2T ΓdnM2 (eTyDnM2 en src space) []).2 scaleLay σ' dnM2Tr
+            (valOf (.const (.bits .w32 (BitVec.ofInt 32 r.1)) : Atom₂)) ws ∧
+          (∀ i : Nat, i < Lb → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay base) (BitVec.ofNat 64 i)) 8 =
+            BitVec.ofInt 64 (fb (base + (i : Int)))) ∧
+          (∀ i : Nat, i < Ld → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay dest) (BitVec.ofNat 64 i)) 8 =
+            BitVec.ofInt 64 ((dnPut dest r.2 gd) (dest + (i : Int))))) := by
+  obtain ⟨r, hr⟩ := Option.isSome_iff_exists.mp (DNS.walkM2_ends (msgOf base fb en) en src space hB1.1)
+  obtain ⟨σ', mm, h⟩ := dnM2_x86j_out_fn en src space base dest Lb Ld fb gd _ r hB1 hSpaceOK hMsgLen hBytes hr σ σf hP hd hwf hpl hcl hbR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive hEnv hStk
+  exact ⟨r, σ', mm, hr, h⟩
+
 end Brownfield.S2BX
 end
 
 #print axioms Brownfield.S2BX.dnM2FnP_eq
 #print axioms Brownfield.S2BX.dnM2_x86j_value_fn
 #print axioms Brownfield.S2BX.dnM2_x86j_out_fn
+#print axioms Brownfield.S2BX.dnM2_x86j_out_fn_answers

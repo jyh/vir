@@ -41,8 +41,17 @@ closed_call_behind Brownfield.S2BX.dnM2_x86j_out_fn as dnM2_x86j_out_fn_at from
     driverCallDnM2 rfl hliveDnM2
   behind en src space
 
+closed_call_behind Brownfield.S2BX.dnM2_x86j_out_fn_answers as dnM2_x86j_out_fn_answers_at from
+  dnM2_x86j_out 11 4 2 aBd aDd 11 2 fBd (fun _ => 170) (DNS.dnBoundM2 4 2) rDnM2 hB1DnM2 hSpDnM2 hMsgDnM2 bytesPreDnM2
+    hSpecDnM2 σd Store.empty hPDnM2 dDnM2 wfDnM2u plDnM2u
+    clDnM2u hBRDnM2 hDRDnM2 (ilen := ilen15) (xbase := base0) (C := CDnM2) (p := PDnM2) (Ly := layDnM2) rfl rfl
+    (fun _ => (by decide : 1 ≤ 15)) hbytesDnM2 needMainLDnM2 needTblLDnM2 layDnM2_ok hcanonDnM2 retcDnM2 stubDnM2 (cpu := cpuDnM2)
+    driverCallDnM2 rfl hliveDnM2
+  behind en src space
+
 end Brownfield.S2BDnM2
 end
 
 #print axioms Brownfield.S2BDnM2.dnM2_x86j_value_fn_at
 #print axioms Brownfield.S2BDnM2.dnM2_x86j_out_fn_at
+#print axioms Brownfield.S2BDnM2.dnM2_x86j_out_fn_answers_at

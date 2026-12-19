@@ -22,9 +22,9 @@ Five have none under their own name (two theorems that compare versions of c-are
 | id | prediction (short) | verdict | measured |
 |---|---|---|---|
 | CC1 | 84 theorems with no premise, the three standard axioms | **HOLDS** | 84, run bf-1122, EXIT=0; propext, Classical.choice, Quot.sound |
-| CC2 | decided anew: the room, and `hOutL` in two | **HOLDS** for those; **and one was missing** | `hbyte` for hardened `crc32_z`, because of the other source |
+| CC2 | decided anew: the room, and `hOutL` in two; nothing else is missing | **FALSE** in its last part | `hbyte` for hardened `crc32_z`, because of the other source |
 | CC3 | no old layout is too small; at least twice the ENV needed | **HOLDS** | every layout has at least 8,184 words of ENV, and no program needs more than 413: 19 times at least |
-| CC4 | all files in under three minutes, no process over 12 GB | **HOLDS** in the run of record | 68 seconds, 10 GB. ⚠️ A run before it, bf-1115, had an import built again that passed 53 GB; see below |
+| CC4 | all files in under three minutes, no process over 12 GB | **HOLDS** in the run of record | 68 seconds, 10 GB (`logs/bf-1122.footprint.txt`). ⚠️ A run before it, bf-1115, had an import built again that passed 53 GB; see below |
 | CC5 | the command in 120 lines, at most four repairs | **FALSE** in the repairs | 108 lines; six: two names of Lean's library; the program is called `pr` in one family and `p` is a pointer there; a shadowed variable; a missing type; and the two under "One thing to know" |
 
 ## The controls (bf-1123, three errors)
@@ -44,9 +44,11 @@ whether it is current, and `tools/footprint_guard.sh` follows one process that i
 tried on three stand-ins, it stopped the large one inside the tree, and neither the small one nor the one outside.
 
 ## Limits
-- One call for each theorem, on an input of one to four bytes of text. It shows that the premises can be met together, not for which other inputs they can.
+- One call for each theorem, on a text of one to four bytes, or for musl a message of eleven. It shows that the premises can be met together, not for which other inputs they can.
 - The calls are about the model: a size of 15 bytes for every instruction, a code base at 0x400000. The byte runs of rows 986, 987, 994 and 995 have the real lengths and other addresses.
-- What each theorem says of memory is unchanged: 12 of the 42 in each family.
-- No non-author read yet.
+- What each theorem says of memory is unchanged: 12 of the 41 in each family, and the corollary.
+- `closed_call` would accept an old call with `sorry` in it, and CX1 uses that. None of the 84 has one: their axioms are printed.
+
+**A non-author read** (with rows 997 and 999, at 62071bcc): all 84 have no premise, by their types, and each is the named theorem applied to all its arguments. Corrected here: CC2, the size of the inputs, and the count of the theorems on memory.
 
 **Build it again:** `python3 -I tools/mk_closed.py --check`, then `./logged-build.sh NAME` with the 27 modules `Brownfield.S2B.Closed*`: about a minute when what they import is built. `attempts/ClosedCallReds.lean` has the controls.
