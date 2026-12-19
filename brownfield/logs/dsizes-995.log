@@ -1,0 +1,6 @@
+dsizes-995: tools/mk_dsizes.py's audit, sha256 f70714991093d758, in km/ of the branch s4-router-time at cb50c63e; full log sha256 f2a35fb6166cc744
+SIZES deflate A=2 before=14173 after=14085 pieces-before=[19, 13423, 218, 285, 114, 114] pieces-after=[19, 13397, 204, 237, 114, 114]
+SIZES router A=2 before=731 after=731 pieces-before=[19, 712] pieces-after=[19, 712]
+SIZES routeru A=2 before=651 after=651 pieces-before=[19, 632] pieces-after=[19, 632]
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=6134 (lake 6134 + lean 0; plain 6134)
+saltbuild EXIT=0

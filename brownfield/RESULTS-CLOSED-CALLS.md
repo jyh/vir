@@ -15,7 +15,7 @@ The predictions are `PREDICTIONS-CLOSED-CALLS.md`, pinned at a90e58ea before any
 | the room, and `hOutL` in the two "tight" theorems | decided |
 
 The kernel checks each result whole. `tools/mk_closed.py` writes the 27 files `S2B/Closed*.lean`; the text of each old call is copied as it stands. 35 of the 41 theorems have a call of their own in an old file that is used here.
-Five have none and take a sibling's: the same premises, by name, for another program or another bound. The sixth is hardened `crc32_z`: its own old file imports one whose build passes 53 GB, so it takes the call of the plain
+Five have none under their own name (two theorems that compare versions of c-ares apply them at one), and take a sibling's: the same premises, by name, for another program or another bound. The sixth is hardened `crc32_z`: its own old file imports one whose build passes 53 GB, so it takes the call of the plain
 `crc32_z` from row 991, and one premise more, that each byte is a byte, from c-ares's file.
 
 ## The predictions, scored

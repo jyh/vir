@@ -3,8 +3,8 @@
 The predictions are `PREDICTIONS-FIELD-READS.md`, pinned at d9108527 before any Lean of this row was given to the compiler. This page scores them. No proof that existed before is edited, and the
 compiler is not changed.
 
-**In one line:** a small pass on a compiled program takes out the copies that its field reads make. It is proved for every compiled program. zlib's `crc32_z` after it has 3,210 instructions instead of
-16,302, is proved to return the same CRC-32 within **3,458 + 296 · len** steps of the x86 model instead of 22,247 + 939 · len, and takes a third of the time on a million bytes. The premises are the old theorem's: zlib's table in memory, the compiler's start state and layout, and its 2,064 and 56 bytes of room.
+**In one line:** a small pass on a compiled program takes out the copies that its field reads make. It is proved for every word program, for each run that does not overflow; the machine code answers where the old program's run ends with an answer and there is room. zlib's `crc32_z` after it has 3,210 instructions instead of
+16,302, is proved to return the same CRC-32 within **3,458 + 296 · len** steps of the x86 model instead of 22,247 + 939 · len, and takes a third of the time on a million bytes (one machine, Rosetta 2). The premises are the old theorem's: zlib's table in memory, the compiler's start state and layout, and its 2,064 and 56 bytes of room.
 
 | crc32_z | before | after |
 |---|---|---|
@@ -25,8 +25,8 @@ are copied.
 |---|---|
 | `optO_eval` | generic: where the old operand has a value or overflows, the new one does the same |
 | `opt_run` | generic: a run of the old program that does not end in an overflow is a run of the new one, with the same environments and memory, and as many word steps |
-| `s3_refines_opt` | generic: if the old program's run ends with an answer, the machine code of the new program reaches the same answer, within the price of its run |
-| `crc32_x86_fast` (S2B/X86CvFast.lean) | crc32_z: the statement of `crc32_x86_steps`, with the new program in it and the new number. A script writes the statement from the old one |
+| `s3_refines_opt` | generic: if the old program's run ends with an answer, the machine code of the new program reaches the same answer, within the price of its run and 3 steps, or some state of the new program has no room left; `crc32_x86_fast` excludes that by its two numbers |
+| `crc32_x86_fast` (S2B/X86CvFast.lean) | crc32_z: the statement of `crc32_x86_steps`, with the new program in it and the new number. A script writes the file from the old one: `tools/mk_x86cvfast.py` |
 | `crc32_x86_fastCr` (S2B/X86WitCrFast.lean) | a closed call that meets all its premises: two bytes, within 4,050 steps |
 
 It is an implication and not an equality: the old program must have a run that ends. For crc32_z it has one for every buffer (row 991). The proof needs no new simulation: the word machine is deterministic, so every state of
@@ -35,7 +35,7 @@ the new program is the image of a state of the old run, and what the lowering ne
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |
 |---|---|---|---|
-| PO1 | the pass and the theorem on runs, no program named, in less than 250 lines | **FALSE** in the length | 280 lines to the end of the part on runs; 346 in the file |
+| PO1 | the pass and the theorem on runs, no program named, in less than 250 lines | **HOLDS** | the theorem that it names, `opt_run`, ends at line 240. This row said FALSE: it had counted the two theorems after it, to line 280. The file has 346 |
 | PO2 | `crc32_x86_fast`, the premises of `crc32_x86_steps`, the three standard axioms | **HOLDS** | run bf-1098, `saltbuild EXIT=0` |
 | PO3 | the checker of row 992 accepts the same ten labels, unchanged | **HOLDS** | `f_labels` |
 | PO4 | less than half of the 16,302 instructions | **HOLDS** | 3,210, a fifth |
@@ -61,6 +61,11 @@ The same file has the unchanged text too, and it has no error.
   dispatcher's argument. The same C through clang -O2 was not measured.
 - As before: clang at -O0 and the translator T are trusted; one byte takes one cell of 8 bytes; `crc` and `len` are constants in the program; the theorem says nothing of the memory; a step is an instruction of the
   model, not a time. The machine runs were on a Mac, not on an x86-64 processor.
-- No non-author read yet.
+- The room is three numbers: the two above, and the compiler's operand buffer, 13 words for the new program.
+- The first build, bf-1095, failed. PX1 and PX2 ran on a file that `tools/mk_px_reds.py` writes.
+
+## What a non-author read found
+One reader, of this row and of row 995, at 016278cc: no theorem, size, time or control is wrong. Corrected here: the two sentences on "every program" without their premises; the alternative that `s3_refines_opt` keeps;
+PO1, which holds; where the scripts are. The corrections are later than the read.
 
 **Build it again:** `./logged-build.sh NAME Brownfield.S2B.X86WitCrFast`, seconds when what it imports is built; `XED=… SALTBUILD=… brownfield/s4/s4-crc-fast.sh NAME WORK`, under a minute.

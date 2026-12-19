@@ -5,7 +5,7 @@ The predictions are `PREDICTIONS-TOTAL-OF.md`, with four addenda, each pinned be
 **In one line:** 42 x86 theorems of this layer spoke of "every run of the source that returns", and allowed the program to stop out of room. Each has a form now
 without either: given room for two small numbers, the compiled program reaches a state with its answer.
 
-**What "answer" covers.** 12 of the 42, the ones named `…_out_reaches`, give the returned value and the memory afterwards, cell by cell. The other 30, crc32_z's
+**What "answer" covers.** 12 of the 42, the ones named `…_out_reaches`, give the returned value and the cells afterwards: for three of them every buffer that the theorem speaks of, for nine the buffers that the function writes, and not its input (corrected 2026-12-19, after the read of row 995). The other 30, crc32_z's
 among them, give the returned value and say nothing of memory. For the plain translations of sudo's loop that value is a constant, so those say little more than that the program returns.
 
 ## What changed in a statement
