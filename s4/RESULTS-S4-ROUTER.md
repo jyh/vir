@@ -89,6 +89,7 @@ all 87 cells when sender and topic are below 4 and the wire cells are bytes, and
   process is not looked at. The unchecked router was not run with small rooms.
 - **The theorem is about one version of the compiler.** `k7/` pins it at 859bce8b. The compiler on master has changed since, and at
   2e1bf2ec it emits the same bytes (`RESULTS-S4-MASTER.md`).
+  *(2026-12-19, later: the same theorems are proved over this tree's compiler too: `RESULTS-S4-MASTER-THEOREMS.md`.)*
 - **Three x86-64 processor models**, each in a virtual machine. On the first, the job ran the checked router on the worlds and stopped at
   RF10, before its other steps. On the other two it ran to the end.
 - The router serves one fixed layout: 4 senders, 4 topics, 64 wire bytes, each cell one 8-byte word.

@@ -1,0 +1,11 @@
+emit.sh: ../km/Probe.lean sha256 9b0e1fc2710ba6bf table sha256 e3b0c44298fc1c14 full log 64381 bytes sha256 0c42f1bb41283069
+s4/../km/Probe.lean:8:8: error(lean.unknownIdentifier): Unknown constant `VIRC.WCode.mop`
+s4/../km/Probe.lean:9:13: error(lean.unknownIdentifier): Unknown identifier `VIRL2.MOp`
+s4/../km/Probe.lean:9:66: error(lean.unknownIdentifier): Unknown constant `VIRC.WCode.mop`
+
+Note: Inferred this name from the expected resulting type of `.mop`:
+  WCode
+saltbuild COUNTS err=3 (lake 0 + lean 3; plain 3) warn=230 (lake 230 + lean 0; plain 230)
+saltbuild EXIT=1
+saltbuild COUNTS err=3 (lake 0 + lean 3; plain 3) warn=230 (lake 230 + lean 0; plain 230)
+saltbuild EXIT=1
