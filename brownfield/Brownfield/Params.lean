@@ -67,6 +67,31 @@ def okC (n : Nat) : Nat → WCode → Bool
   | d, .case o n₁ n₂ a b => okO n d o && decide (n₁ + 1 ≤ wid o) && decide (n₂ + 1 ≤ wid o) && okC n (n₁ + d) a && okC n (n₂ + d) b
   | d, .mop _ os k => os.all (okO n d) && okC n (d + 1) k
 
+/-! ## Finding P: the immediates that are marker values become reads behind the environment. Nothing is proved of it, and nothing rests on it. -/
+
+def outO (ms : List W) (d : Nat) : WOpd → WOpd
+  | .slice off len => .slice off len
+  | .imm [w] => match ms.idxOf? w with
+    | some i => .slice (d + i) 1
+    | none => .imm [w]
+  | .imm ws => .imm ws
+  | .arith op a b => .arith op (outO ms d a) (outO ms d b)
+  | .bnot a => .bnot (outO ms d a)
+  | .cat a b => .cat (outO ms d a) (outO ms d b)
+  | .take n a => .take n (outO ms d a)
+  | .drop n a => .drop n (outO ms d a)
+  | .tag t pad a => .tag t pad (outO ms d a)
+
+def outC (ms : List W) : Nat → WCode → WCode
+  | d, .ret o => .ret (outO ms d o)
+  | d, .letE a b => .letE (outC ms d a) (outC ms (rW a + d) b)
+  | d, .load off i k => .load off (outO ms d i) (outC ms (d + 1) k)
+  | d, .store off i v k => .store off (outO ms d i) (outO ms d v) (outC ms (d + 2) k)
+  | d, .app f x => .app (outO ms d f) (outO ms d x)
+  | d, .ite o a b => .ite (outO ms d o) (outC ms d a) (outC ms d b)
+  | d, .case o n₁ n₂ a b => .case (outO ms d o) n₁ n₂ (outC ms (n₁ + d) a) (outC ms (n₂ + d) b)
+  | d, .mop q os k => .mop q (os.map (outO ms d)) (outC ms (d + 1) k)
+
 /-! ## Operands -/
 
 theorem inO_eval {xs ρ : List W} : ∀ o : WOpd, okO xs.length ρ.length o = true → evalW (ρ ++ xs) o = evalW ρ (inO xs ρ.length o)
