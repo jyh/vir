@@ -11,6 +11,7 @@
   Environment of the `#eval` at the end: S4_JOBS (name TAB path TAB reading TAB OUTMAX), S4_OUT. Without S4_JOBS it prints the layout only.
 -/
 import K7.DriverKS
+import K7.DeflateRoom
 import VIRDeflate.Bytes
 
 open VIRL1 VIRL2 VIRC K5 K7 VIRDeflate VIRDeflate.Step
@@ -580,3 +581,141 @@ end S4D
 #print axioms S4D.oneA_at
 #print axioms S4D.badType_at
 #eval S4D.report
+
+/-! ## It never runs out of room (PREDICTIONS-S4-DEFLATE-ROOM.md): `deflate_at` without its RES alternative, for rooms of at least 328 and
+192 bytes. Everything above this line but one `import` is as it was. -/
+
+namespace S4D
+set_option maxRecDepth 200000
+
+theorem iter_add (p : Int) : ∀ (i j : Nat) (σ : Store), iterS p (i + j) σ = (iterS p i σ).bind (iterS p j)
+  | 0, j, σ => by simp [iterS]
+  | i + 1, j, σ => by
+    rw [show i + 1 + j = (i + j) + 1 by omega]
+    simp only [iterS]
+    cases stepS p σ with
+    | none => rfl
+    | some σ₁ => simpa using iter_add p i j σ₁
+
+/-- A store with the answer is a fixed point: every later iteration is at it. -/
+theorem iter_stay {σs σ : Store} {L k : Nat} {f : Int → Int} (hk : iterS p k σs = some σ) (hw : World σ p L f) (hL : 0 < L)
+    (ht : f 0 = 98 ∨ f 0 = 99) (j : Nat) : iterS p (k + j) σs = some σ := by
+  have hs : stepS p σ = some σ := stepS_fixed hw hL ht
+  have h : ∀ j, iterS p j σ = some σ := fun j => by
+    induction j with
+    | zero => rfl
+    | succ j ih => simp only [iterS, hs, Option.bind_some, ih]
+  rw [iter_add, hk]; exact h j
+
+/-- `answer_of`, at every iteration from the k-th on. -/
+theorem answer_stays {bs : ByteArray} {om : Nat} {lit : Bool} (hn : bs.size < 2 ^ 32) (hom : om < 2 ^ 32) :
+    ∃ k σ', (∀ j, iterS p (k + j) (σ0 bs om lit) = some σ') ∧ ∀ (m' : WMem) (m : X86.Mem), MemRel scaleLay σ' m' →
+      VIRBridge.Rep m' m (VIRBridge.Live (σ0 bs om lit) scaleLay) → Answer (ofBytes bs) om lit m := by
+  have hR := (shape0 (lit := lit) hn hom).reg
+  have hN := cells_le hn hom
+  have hpos : 2080 + (ofBytes bs).size + om < cells bs om := by unfold cells L0; omega
+  obtain ⟨hok, herr⟩ := fwd_cells (ofBytes bs) om lit p (ofBytes_lt bs)
+  unfold Answer
+  cases hr : VIRDeflate.run lit (ofBytes bs) om with
+  | ok o =>
+    obtain ⟨k, σ', f, hk, hw, h0, h3, hle, ho⟩ := hok o hr
+    refine ⟨k, σ', iter_stay hk hw (show 0 < cells bs om by omega) (.inl h0), fun m' m hm hrep => ⟨?_, ?_, hle, fun i hi => ?_⟩⟩
+    · rw [word_of hR hN hw hm hrep (by omega)]; simp [h0]
+    · rw [word_of hR hN hw hm hrep (by omega)]
+      show BitVec.ofInt 64 (f 3) = _
+      rw [h3]; exact BitVec.ofInt_natCast ..
+    · rw [word_of hR hN hw hm hrep (by omega)]
+      have e := ho i hi
+      push_cast
+      rw [e]; exact BitVec.ofInt_natCast ..
+  | error r =>
+    obtain ⟨k, σ', f, hk, hw, h0⟩ := herr r hr
+    refine ⟨k, σ', iter_stay hk hw (show 0 < cells bs om by omega) (.inr h0), fun m' m hm hrep => ?_⟩
+    show word m 0 = 99
+    rw [word_of hR hN hw hm hrep (by omega)]; simp [h0]
+
+/-- **deflate_room.** The compiled DEFLATE program at `run.c`'s addresses, for every input below 2 ^ 32 bytes, every OUTMAX below 2 ^ 32,
+either reading, every assignment of lengths in 1 … 15, every ENV room from 328 bytes and STACK room from 192, and every machine in the
+start state: after any number N of steps there is a later one at which the machine is at the loop head with the specification's answer
+in its memory. There is no alternative. -/
+theorem deflate_room {bs : ByteArray} {om : Nat} {lit : Bool} (hn : bs.size < 2 ^ 32) (hom : om < 2 ^ 32)
+    {ilen : X86.Op → Nat} (hi : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) {er sr : Nat} (her : 328 ≤ er ∧ er ≤ 65520) (hsr : 192 ≤ sr ∧ sr ≤ 65528)
+    {s : X86.Cpu} (hs : Start bs om lit ilen er sr s) (N : Nat) :
+    ∃ n, N ≤ n ∧ (X86.runP (P ilen) n s).rip = H ∧ (X86.runP (P ilen) n s).stopped = false ∧
+      Answer (ofBytes bs) om lit (X86.runP (P ilen) n s).mem := by
+  have hS := shape0 (lit := lit) hn hom
+  have hN := cells_le hn hom
+  have hp1 : p + (cells bs om : Int) ≤ 2 ^ 60 := by rw [p_eq]; unfold Nmax at hN; omega
+  have hb := bytes_k hi
+  have hEnv : 8 * 41 ≤ env0.toNat - (env0 - BitVec.ofNat 64 er).toNat := by
+    rw [envLo_toNat her.2, show env0.toNat = 0x20010000FFF0 by decide]; omega
+  have hStk : 16 * (10 + 2) + 8 ≤ rsp0.toNat + 8 - (rsp0 - BitVec.ofNat 64 sr).toNat := by
+    rw [stkLo_toNat hsr.2, show rsp0.toNat = 0x20011000FFF8 by decide]; omega
+  obtain ⟨k, σ', hk, hans⟩ := answer_stays (lit := lit) hn hom
+  obtain ⟨n, ρw', m', hkn, hA, -, -, hm, -⟩ := deflate_x86_room (ofBytes_lt bs) (by rw [ofBytes_size]; exact hn) hom (by rw [p_eq]; decide) hp1
+    (ilen := ilen) (base := base) (C := C ilen) (P := P ilen) (L := layD ilen er sr (σ0 bs om lit)) (H := H) (X := X) rfl sub_code
+    (fun o => (hi o).1) (lt_of_le_of_lt hb (by decide)) need_main need_table (layD_ok hS.reg hN hS.wf hS.cells her.2 hsr.2) (canon_code hi)
+    (show X86.canonical (H + 5) = true by decide) rfl (loop_code hi) (by decide) (by decide) (by decide) rfl (show 2 ≤ 512 by decide)
+    (show env0.toNat + 8 * 2 ≤ envTop.toNat by decide) (fun _ h => h) hs hEnv hStk (k + N) σ' (hk N)
+  exact ⟨n, by omega, hA.rip, hA.stopped, hans m' _ hm hA.rep⟩
+
+/-- The program has no instruction at X. -/
+theorem no_code_X {ilen : X86.Op → Nat} (h : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) : (P ilen).at? X = none := by
+  have h1 := bytes_k h; have h2 := bytes_loop h; have h3 := base_toNat; have h4 := H_toNat
+  have h5 : X.toNat = 0x200001001000 := by decide
+  cases hx : (P ilen).at? X with
+  | none => rfl
+  | some i =>
+    exfalso
+    have hm : (X, i) ∈ (P ilen).code := X86.at?_mem_at hx
+    rcases List.mem_append.mp hm with hA | hB
+    · have := asm_bd (C ilen) base (S3.allCode (C ilen) T M) (by omega) hA; omega
+    · have := asm_bd (C ilen) H loop (by omega) hB; omega
+
+/-- **never_out.** At no step is the machine at X, where the loop leaves to with every status but DONE. So it never returns RES. -/
+theorem never_out {bs : ByteArray} {om : Nat} {lit : Bool} (hn : bs.size < 2 ^ 32) (hom : om < 2 ^ 32)
+    {ilen : X86.Op → Nat} (hi : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) {er sr : Nat} (her : 328 ≤ er ∧ er ≤ 65520) (hsr : 192 ≤ sr ∧ sr ≤ 65528)
+    {s : X86.Cpu} (hs : Start bs om lit ilen er sr s) (n : Nat) : (X86.runP (P ilen) n s).rip ≠ X := by
+  intro hx
+  obtain ⟨n', hn', -, hs', -⟩ := deflate_room hn hom hi her hsr hs (n + 1)
+  obtain ⟨j, rfl⟩ : ∃ j, n' = n + (1 + j) := ⟨n' - n - 1, by omega⟩
+  rw [X86.runP_add, X86.runP_add] at hs'
+  generalize X86.runP (P ilen) n s = t at hx hs'
+  have h1 : (X86.runP (P ilen) 1 t).stopped = true := by
+    show (X86.stepP (P ilen) t).stopped = true
+    unfold X86.stepP
+    split
+    · assumption
+    · rw [hx, no_code_X hi]; cases h0 : t.ms <;> simp_all [X86.Cpu.halt, X86.Cpu.stopped]
+  rw [X86.runP_stopped _ _ _ h1, h1] at hs'
+  cases hs'
+
+/-- "a"'s stream in the least room: 98 in cell 0, 1 in cell 3, 97 in cell 2083. -/
+theorem oneA_room : ∃ n, let s := X86.runP (P il15) n (cpuD 328 192 (σ0 oneA 64 false) (cells oneA 64))
+    s.rip = H ∧ s.stopped = false ∧ S3.rd s.mem 0x200200000000 = 98 ∧ S3.rd s.mem 0x200200000018 = 1 ∧ S3.rd s.mem 0x200200004118 = 97 := by
+  obtain ⟨n, -, h1, h2, h⟩ := deflate_room (bs := oneA) (om := 64) (lit := false) (by decide) (by decide) il15_ok (er := 328)
+    (sr := 192) (by decide) (by decide) (start_exists (by decide) (by decide) (by decide)) 0
+  unfold Answer at h
+  rw [run_oneA] at h
+  have h4 := h.2.2.2 0 (by decide)
+  unfold word at h4
+  rw [show cellAt (2080 + (ofBytes oneA).size + 0) = 0x200200004118 by decide +kernel] at h4
+  exact ⟨n, h1, h2, h.1, h.2.1, h4⟩
+
+/-- The byte 07 in the least room: 99 in cell 0. -/
+theorem badType_room : ∃ n, let s := X86.runP (P il15) n (cpuD 328 192 (σ0 badType 64 false) (cells badType 64))
+    s.rip = H ∧ s.stopped = false ∧ S3.rd s.mem 0x200200000000 = 99 := by
+  obtain ⟨n, -, h1, h2, h⟩ := deflate_room (bs := badType) (om := 64) (lit := false) (by decide) (by decide) il15_ok (er := 328)
+    (sr := 192) (by decide) (by decide) (start_exists (by decide) (by decide) (by decide)) 0
+  obtain ⟨r, hr⟩ := run_badType
+  unfold Answer at h
+  rw [hr] at h
+  exact ⟨n, h1, h2, h⟩
+
+end S4D
+
+#print axioms S4D.answer_stays
+#print axioms S4D.deflate_room
+#print axioms S4D.never_out
+#print axioms S4D.oneA_room
+#print axioms S4D.badType_room
