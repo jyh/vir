@@ -61,3 +61,15 @@ base and extra bits of length codes 263, 276 and 278 and of distance codes 1 to 
 ## Limits known now
 - Both ways at each jump is not every path, and one wrong value per constant is not every wrong value.
 - The stubbed image is not the proved program. It tells where the plain image goes, because the two give the same results.
+
+## Addendum, pinned the same day after the 167 streams ran and before the ten below exist
+**CS7 is false as pinned: the second population sees 133 of the 137 wrong constants.** The four are entries 0, 1, 2 and 18 of the order table, the places of 16, 17,
+18 and 15. No stream of the population uses the repeat codes 16, 17 and 18 or a code of 15 bits, and the page did not ask that. The first population sees
+the four, so no wrong constant gets past both. CS1, CS3, CS4 and CS5 hold for the 167. CS2 has not run yet.
+
+Ten more streams, class **r**, all dynamic blocks: the repeat codes 16, 17 and 18 at their least and greatest counts (six); a repeat that runs from the first set into the
+second; one that ends at the last length, and the same one length too long, which must be rejected; and a set with codes of 1 to 15 bits.
+
+- **CA1.** CS1, CS2 and CS3 for 177 streams and 354 runs: 118 accepted on the repaired reading, 20 on the literal one.
+- **CA2.** The second population sees 137 of 137.
+- **CA3.** The rows of the 167 do not change, and the numbers of CS4 and CS5 stay: 103 `if`s and 16 room checks; 260 seen, 39 not reached, and the same five.

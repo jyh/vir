@@ -52,7 +52,9 @@ def first():
 def second():
     d = f'{work}/s2'
     subprocess.run([sys.executable, f'{here}/deflate_streams.py', d], check=True, stdout=subprocess.DEVNULL)
-    return {(r[0], lit): f'{r[0]}\t{d}/{r[0]}.bin\t{lit}\t{r[2]}\n' for r in tsv(f'{d}/STREAMS.tsv') for lit in '01'}
+    jobs = {(r[0], lit): f'{r[0]}\t{d}/{r[0]}.bin\t{lit}\t{r[2]}\n' for r in tsv(f'{d}/STREAMS.tsv') for lit in '01'}
+    open(f'{work}/jobs2.tsv', 'w').writelines(jobs.values())       # what CoverOracle.lean reads
+    return jobs
 
 
 def size(job):
