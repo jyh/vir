@@ -87,10 +87,5 @@ for (what, want), f in zip(pins, ['router', 'routeru', 'deflate']):
     print(f'S4-MASTER {what}: {b.count(bytes([10])) - 1} instructions, {"EQUAL to" if got == want else "DIFFERS from"} the pinned compiler\'s listing')
 sys.exit(1 if bad else 0)
 E
-if [ -z "$red" ]; then
-  for p in router:lengths-router.tsv routeru:lengths-router.tsv deflate:lengths.tsv; do
-    python3 asm.py image "$work/${p%%:*}.tsv" "${p##*:}" "$work/${p%%:*}" > /dev/null
-  done
-  for i in image/*.bin; do cmp "$work/$(basename "$i")" "$i" && echo "S4-MASTER image $(basename "$i") equal"; done
-fi
+if [ -z "$red" ]; then ./same_images.sh "$work" image "logs/$name.log"; fi      # exit 1 if one of the four differs
 echo "S4-MASTER-END $name ok"
