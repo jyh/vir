@@ -37,3 +37,28 @@ The two C files, the theorems' statements, and what row 986 found for another pr
 | SDX3 | the pattern behind `user_args` is not looked at | the original passes on at least one input where it overflows: so it is the pattern that shows the fault |
 
 **Not claimed.** That this is sudo. It is one loop, with the arguments packed in one buffer. The programs run under Rosetta 2 and not on an x86-64 processor.
+
+## Addendum 1: after a non-author read
+Pinned 2026-12-19, off 2db7d63e, before the program named below is printed and before any input named below is run by a compiled program of this row.
+
+**Why.** A reader found that the numbers hold and that the words and the test fall short. At the machine, `unesc_x86` gives the returned pointer and not the bytes in the buffer. The second returned word was never
+looked at. No input made the fix return NULL. The only white space in the inputs was the blank, and no byte was above 127. The expected memory came from a Python copy alone. (The reader ran 400 inputs of its own
+with a smaller size on the fixed program, and 600 with other bytes, and all agreed with the C.)
+
+**A fourth program, `fixedj`:** the fixed loop, hardened, the program of `unesc_x86j_out` (S2B/X86OutUj.lean:15). That theorem gives every cell of `user_args` in the x86 model. It has not been printed or run.
+
+**More inputs,** beside the 603: 200 with a size below the one that sudo's caller computes, and 200 whose characters come from all of 1 to 255, with white space and backslashes often.
+
+**Native C:** both C files are compiled by clang and run on every input, with marked bytes around the buffer.
+
+- **SD7.** The decoded image of `fixedj` is the program that Lean prints, and two of its programs differ in two fields only.
+- **SD8.** `fixedj` does what the fixed C function does, on all 1,003 inputs, and changes nothing outside `user_args`. So does `fixed`.
+- **SD9.** On at least 100 of the 200 inputs with the smaller size the fixed C returns NULL, and both fixed programs do so too.
+- **SD10.** Every run that ends DONE returns two words, and the second is 0.
+- **SD11.** The native C and the Python copy agree on all 1,003 inputs, for both functions.
+- SD4, SD5 and SD6 hold on the larger set too, with "no bug" read as "no bug, and the caller's size".
+
+| id | the change | what must happen |
+|---|---|---|
+| SDX4 | the constant of the fixed program that the reader changed (its second returned word becomes 1) | SD10's comparison fails |
+| SDX5 | the Python copy of the fixed function without its two tests of the room | SD8's comparison fails |
