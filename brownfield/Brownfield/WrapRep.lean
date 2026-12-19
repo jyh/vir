@@ -26,7 +26,7 @@ def mem3 (m0 : Mem) (regs : Regs) (w crc len : W) : Mem :=
 
 /-- The memory at the call. -/
 def memF (m0 : Mem) (regs : Regs) (w buf crc len X : W) (n : Nat) : Mem :=
-  ((putN (cellOf (mem3 m0 regs w crc len) buf) (w + BitVec.ofNat 64 4504) (mem3 m0 regs w crc len) n).writeSize .q (w + BitVec.ofNat 64 4504 + BitVec.ofNat 64 n * 8) 0).writeSize
+  ((putN (cellOf (mem3 m0 regs w crc len) buf) (w + BitVec.ofNat 64 4504) (mem3 m0 regs w crc len) n).writeSize .q (w + BitVec.ofNat 64 4504 + BitVec.ofNat 64 n * 8) (BitVec.ofNat 64 0)).writeSize
     .q (w + BitVec.ofNat 64 4496) X
 
 /-- The bytes of buf lie apart from the work area. -/
