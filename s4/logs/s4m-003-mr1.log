@@ -1,0 +1,4 @@
+emit.sh: out/EmitMaster.lean sha256 3bc1bc74fbbfd919 table sha256 4649366f1c3b5e88 full log 2890641 bytes sha256 ecf499e255d3620b
+S4-EMIT router lines 731 bytes 3159 stubRet 35184372088843
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=1583 (lake 1583 + lean 0; plain 1583)
+saltbuild EXIT=0

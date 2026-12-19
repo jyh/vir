@@ -1,0 +1,16 @@
+emit.sh: DeflateAt.lean sha256 c1ffc0e7c69604a5 table sha256 4471ce6ec6ea77d4 full log 14883709 bytes sha256 b951889b31527785
+'S4D.layD_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4D.start_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4D.start_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4D.initCell_rest' depends on axioms: [propext, Quot.sound]
+'S4D.length_k' depends on axioms: [propext]
+'S4D.fwd_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4D.answer_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4D.deflate_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4D.run_oneA' depends on axioms: [propext]
+'S4D.oneA_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4D.badType_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+S4-DAT-LAYOUT base=35184372088832 H=35184388866048 X=35184388870144 env0=35188667121648 envTop=35188667121664 envLo=35188667056128 rsp0=35188935557112 stkLo=35188935491584 buf=35189203927040 bufN=512 cb=35189472362496 region=35192962023424
+S4-DAT-IMAGE runs 626 below-2^32 626 cells-not-0 6698537
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=6139 (lake 6139 + lean 0; plain 6139)
+saltbuild EXIT=0
