@@ -39,3 +39,30 @@ M36 drops `LOCAL` from the marks, and fails A23, A24, A25 and A26.
 - The expected classes are the CLASSES rule's. The arms pin the tool to that rule; they do not check the rule.
 - No workflow runs the census's selftest or the mutants.
 - The pin-before-change order is shown by commit ancestry only.
+
+## Addendum (2026-12-19): A23 compares the pairs
+Two non-author reads of #161 at d0efa752 found that A23 checked the number of pairs it reached and not the pairs. Addendum 2 of
+`PREDICTIONS-SHAS-966.md` is pinned at fd573ba9, and the change is acb2e32d. The branch takes in master c4c2ddc7 at 169d58e5.
+
+| applied to | 169d58e5's tool | the head's tool |
+|---|---|---|
+| no change | 36 arms, 0 failed | 36 arms, 0 failed |
+| M25 (a wrong rule) | fails A23 | fails A23 |
+| M37 (the distance after from 2 to 196) | passes | fails A23: 14,550 of the window's pairs reached |
+| M38 (one distance before for every row) | passes | fails A23: 195 reached |
+| M39 (one pair twice, its neighbour never) | passes | fails A23: 14,624 reached |
+| M25 and M39 together | passes | fails A23: 14,624 reached |
+
+- **PT6 HOLDS.** M37, M38 and M39 each pass all 36 arms of 169d58e5's tool, and each fails exactly A23 at the head.
+- **PT7 HOLDS.** M25 is a wrong rule that only the pair (75, 74) shows. With M39 beside it, the old check let it through.
+- **PT8 HOLDS.** No older pin changed. The selftest reads 36 arms, 0 failed, and A23 reads 14,625 of 14,625 pairs, reaching
+  14,625. `mutants_966.py` reads 39 run, 39 killed, 39 as pinned, and `mutants_964.py` 28 of 28.
+- **PT9 HOLDS, before the push.** At 169d58e5 the two tools' census TSVs are byte-equal, with the MetaPRL arm's stores (2,035
+  tokens) and without them (2,033). `KNOWN-SHAS.tsv` is unchanged. Both read rc 1 on 5 unknown rows, which are this page's
+  cites of the branch's own commits, not yet pushed.
+- **PT10 HOLDS.** The files changed since 169d58e5 are the five named, and none is added. `RESULTS-SHAS-964.md` shows 0 removed
+  words against c4c2ddc7.
+- Both reads also name the window's edge before the token, and one the window after it cut as far as 79. A24 tests both
+  edges (M29 to M32), and was built before the reads.
+- **The limit that stays:** the window's set is written from the same two numbers and the same mark length as the sweep, so a
+  wrong window in CLASSES, or a longer mark, moves both.
