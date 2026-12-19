@@ -130,5 +130,5 @@ it needed one bound on one call, because the program calls a function in one of 
 refuses 75 of 75 damaged ones. It is not a proved gunzip: the header, the CRC-32, the script and the C file around the image are ordinary code.
 
 ## Addendum 7 (2026-12-19): the theorems hold at this tree's compiler too
-`k7/` pins the compiler at 859bce8b. `km/` requires every package of this tree by path and elaborates the same files over `compiler/`, `l2/` and `s3/` as they are:
+`k7/` pins the compiler at 859bce8b. `km/` requires the nine packages that these proofs use by path and elaborates the same files over `compiler/`, `l2/` and `s3/` as they are:
 DEFLATE's and the router's theorems at the test's addresses, with no file edited (`s4/RESULTS-S4-MASTER-THEOREMS.md`).
