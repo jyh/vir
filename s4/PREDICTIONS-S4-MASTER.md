@@ -31,3 +31,10 @@ replaced. Nothing of `k7/` is used. The instruction lengths are the committed ta
   line, whose constant is 25 and was 24.
 
 If CM1 is false, the page says which instructions changed and why, and the two pages' limit stays, with that fact in it.
+
+## Addendum 1 (2026-12-19): MR1 is false as pinned, and what replaces it, pinned before it runs
+MR1 was run (s4m-003-mr1) and 695 of the 732 lines differ, not one. Exactly one instruction changed, `mov rax, 24` to `mov rax, 25`. But the
+new text is not in the table of lengths, so the emitter gave it length 1 where `mov rax, 24` has 7, and every later address moved by 6.
+
+- **MR2.** The same change of F, with a table that has one more line: `mov rax, 25`, with the length of `mov rax, 24`. The router's listing
+  differs from the pinned compiler's in exactly one line, that instruction.
