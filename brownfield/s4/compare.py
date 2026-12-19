@@ -7,7 +7,7 @@ import re, sys
 
 XCC = dict(zip('o no b ae e ne be a s ns p np l ge le g'.split(), 'O NO B NB Z NZ BE NBE S NS P NP L NL LE NLE'.split()))
 NAME = {'mov': 'MOV', 'lea': 'LEA', 'push': 'PUSH', 'pop': 'POP', 'ret': 'RET_NEAR', 'jmp': 'JMP', 'call': 'CALL_NEAR', 'imulr': 'IMUL'}
-TOKEN = re.compile(r'\s*(:=|[(){},]|-?0x[0-9a-f]+#64|[A-Za-z_][\w.]*|-?\d+)')
+TOKEN = re.compile(r'\s*(:=|[(){},]|-?0x[0-9a-f]+#64|0x[0-9a-f]+#8|[A-Za-z_][\w.]*|-?\d+)')
 
 
 def parse(s):
@@ -43,6 +43,8 @@ def parse(s):
         if t.endswith('#64'):
             v = int(t[:-3], 16)
             return v - (1 << 64) if v >> 63 else v
+        if t.endswith('#8'):
+            return int(t[:-2], 16)
         return t.split('.')[-1]
 
     def app():
@@ -93,8 +95,8 @@ def want(r):
         assert o[2] == 'q'
         return o[1].upper(), [operand(o[3]), operand(o[4])]
     if h == 'shift':                                               # the one form that master's s4/compare.py does not have
-        assert o[2] == 'q' and o[4] == 'cl'
-        return o[1].upper(), [operand(o[3]), 'r:RCX/8']
+        assert o[2] == 'q' and (o[4] == 'cl' or o[4][0] == 'imm8')
+        return o[1].upper(), [operand(o[3]), 'r:RCX/8' if o[4] == 'cl' else f'i:{o[4][1]}']
     assert o[1] == 'q', ('size', o)
     if h == 'lea':
         return 'LEA', ['r:' + reg(o[2]), mem(o[3], 0)]
