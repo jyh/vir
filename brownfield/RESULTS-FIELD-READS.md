@@ -56,7 +56,7 @@ The same file has the unchanged text too, and it has no error.
 
 ## Limits
 - **The pass is behind the compiler, not in it.** The compiler's theorems are about the old program. `s3_refines_opt` joins the two.
-- Used on crc32_z's plain translation only. Nothing in the pass is special to it.
+- Used here on crc32_z's plain translation only. Nothing in the pass is special to it. *(Later on 2026-12-19: on all 28 programs, `RESULTS-FIELD-READS-ALL.md`.)*
 - The new program does the same word steps as the old one. What is left of the 296: an access of memory or an operation copies its operands in and its answer out, and each trip passes the twelve words of the
   dispatcher's argument. The same C through clang -O2 was not measured.
 - As before: clang at -O0 and the translator T are trusted; one byte takes one cell of 8 bytes; `crc` and `len` are constants in the program; the theorem says nothing of the memory; a step is an instruction of the
