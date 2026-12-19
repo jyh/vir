@@ -3,9 +3,10 @@
 The predictions are `PREDICTIONS-S4-DEFLATE-AT.md`, pinned at 4149e6b9 before any line of `DeflateAt.lean` or of the start-image check
 was written. This page scores them. Nothing proved is edited, and no file of `k7/` or `deflate/` changes.
 
-**In one line:** for every input, the x86 model, started in the test's start state at the test's addresses, is proved to come back to the
-loop head with the answer of the DEFLATE specification in its memory, or to leave the loop with the out-of-room status RES; and the
-start state that the C file builds is the theorem's, in all 626 runs of the test.
+**In one line:** for every input and output limit below 2^32 bytes, the x86 model, started in the test's start state at the test's
+addresses, is proved to come back to the loop head with the answer of the DEFLATE specification in its memory, or to leave the loop with the
+out-of-room status RES, which the proof does not rule out for any input; and the start state that the C file builds is the theorem's, in
+all 626 runs of the test.
 
 ## What is proved
 It is for every byte string below 2^32 bytes, every OUTMAX below 2^32, both readings, any instruction lengths from 1 to 15 bytes, any ENV
@@ -35,7 +36,8 @@ This composes two theorems that no theorem composed before: `K7.deflate_x86_NS`,
 | DA4 | twelve numbers of the C file equal the Lean layout's | **HOLDS** | 12 of 12 (`layout_at.py`) |
 | DA5 | the start image equals the theorem's start state, 626 of 626 | **HOLDS** | 5 registers, 4 words and every cell of every region: 42,019,039,664 cells, 6,698,537 of them not 0 |
 
-**Run it again:** `K7=… SALTBUILD=… s4/s4-deflate-at.sh NAME WORK`, about a minute. The Lean controls are `reds_at.py WORK DM`.
+**Run it again:** `K7=… SALTBUILD=… s4/s4-deflate-at.sh NAME WORK`, about a minute. It first writes the 250 mutated streams, which
+are not committed (`deflate/corpus/gen_corpus.py --check`). The Lean controls are `reds_at.py WORK DM`.
 
 ## The start image
 `run.c` is compiled unchanged but for one macro, and the driver loop's image is replaced by a probe of 49 bytes that stores the registers

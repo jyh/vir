@@ -6,6 +6,7 @@ set -euo pipefail
 name=$1; work=$2; here=$(cd "$(dirname "$0")" && pwd); cd "$here"
 : "${K7:?}"
 mkdir -p "$work"; work=$(cd "$work" && pwd)
+python3 ../deflate/corpus/gen_corpus.py --check ../deflate/corpus/data      # a fresh clone lacks the 250 mutated streams: this writes them
 python3 start_image.py jobs "$work/jobs.tsv"
 S4_LEAN=DeflateAt.lean S4_JOBS="$work/jobs.tsv" ./emit.sh "$name" "$here/lengths.tsv" "$work/lean.tsv"
 python3 layout_at.py run.c "logs/$name.log" | tail -1

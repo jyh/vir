@@ -3,8 +3,9 @@
 The predictions are `PREDICTIONS-S4-ROUTER-AT.md`, pinned at aff875be before any line of `RouterAt.lean` was written. This page scores
 them. The file is `s4/RouterAt.lean`. Nothing proved is edited, and no file of `k7/` changes.
 
-**In one line:** where the test's Lean oracle says DONE, the machine model, started in the test's start state at the test's addresses, is
-proved to return DONE with the oracle's 87 cells; where the oracle says FAULT, it is proved to return FAULT.
+**In one line:** where the test's Lean oracle says DONE, the machine model, started in `DriverCall`'s start state at the test's addresses, is
+proved to return DONE with the oracle's 87 cells; where the oracle says FAULT, it is proved to return FAULT. That the C file starts the
+processor in that state is checked by a script, not proved (`RESULTS-S4-ROUTER-START.md`).
 
 That covers 1,104 of the test's 1,165 worlds. For the other 61, where the source arithmetic leaves the signed 64-bit range, the model is
 proved to return OVF, or the status of the source run. The test showed OVF on all 61.
