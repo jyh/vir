@@ -5,7 +5,7 @@
 set -u
 here=$(cd "$(dirname "$0")" && pwd); K7=${K7:?the k7 project directory}
 log=$here/logs/$1.log; [ -e "$log" ] && { echo "REFUSED: $log exists"; exit 3; }
-export S4_TABLE=$2 S4_OUT=$3 S4_BASE=8589934592 S4_H=8606711808 S4_X=8606715904 S4_ENV0=12884967408
+export S4_TABLE=$2 S4_OUT=$3 S4_BASE=35184372088832 S4_H=35184388866048 S4_X=35184388870144 S4_ENV0=35188667121648
 full=$(mktemp) || exit 4
 cd "$K7" && "$K7/../../saltbuild.sh" "$here/Emit.lean" > "$full" 2>&1
 rc=$?
