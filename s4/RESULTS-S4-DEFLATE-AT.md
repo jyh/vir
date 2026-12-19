@@ -5,7 +5,8 @@ was written. This page scores them. Nothing proved is edited, and no file of `k7
 
 **In one line:** for every input and output limit below 2^32 bytes, the x86 model, started in the test's start state at the test's
 addresses, is proved to come back to the loop head with the answer of the DEFLATE specification in its memory, or to leave the loop with the
-out-of-room status RES, which the proof does not rule out for any input; and the start state that the C file builds is the theorem's, in
+out-of-room status RES, which the proof does not rule out for any input (*later the same day a second theorem does:
+`RESULTS-S4-DEFLATE-ROOM.md`*); and the start state that the C file builds is the theorem's, in
 all 626 runs of the test.
 
 ## What is proved
@@ -80,9 +81,11 @@ each one.
 
 ## Limits
 - **RES is not excluded.** The theorem allows the out-of-room exit for every input, and no proof bounds the room. The test saw no
-  RES in 626 runs with 64 KiB each.
+  RES in 626 runs with 64 KiB each. *(2026-12-19, later: `S4D.deflate_room`, in the same file, has no RES alternative, from 328 bytes of ENV
+  and 192 of STACK: `RESULTS-S4-DEFLATE-ROOM.md`.)*
 - **The theorem reaches the answer and says nothing after it.** It gives no number of steps, and it does not say that the answer stays. The
-  test reads the cells about 2 ms after the mode cell changes, not at the loop head.
+  test reads the cells about 2 ms after the mode cell changes, not at the loop head. *(2026-12-19, later: `deflate_room` says that the answer is
+  there again at arbitrarily late visits to the loop head.)*
 - **Between the theorem and the test there is still** that the processor does what the x86 model does, and that the bytes are the program's
   (decoded, 14,173 of 14,173, in `RESULTS-S4-DEFLATE.md`).
 - **The start image was read under Rosetta 2 only**, not on the x86-64 processors. It is the same C file there.

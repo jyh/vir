@@ -199,3 +199,9 @@
   `router_triple_x86_p` at a free p; `router_triple_x86` is its p = 0 instance.
 - **Builds (P1):** k7-038 (K7.RouterTriple86) EXIT=0, first attempt; k7-039 (root) EXIT=0; k7-audit-015 EXIT=0 (43 rows, three
   axioms, 0 sorryAx); k7-probe-mut-triple-002 (probes/MutTriple86p.lean, post-state at p = 0 against a region at p) EXIT=1 at 42:37.
+
+## ADDENDUM (2026-12-19): RES excluded for DEFLATE (STATUS-vir 978; compiler/DECLARATIONS-DRIVER.md Addendum 10)
+- **K7/RoomRun.lean** (generic, names no program) and **K7/DeflateRoom.lean**: `deflate_x86_room`, `deflate_x86_NS` without its RES alternative, for
+  ENV room of 41 words and STACK room for 10 frames. `drv_iter_W` is the text of `drv_iter_DS` by counted replacement. No proved file is edited.
+  Like DriverKS.lean, neither is imported by the root K7.lean; `s4/DeflateAt.lean` imports them.
+- The record of the runs is in s4/logs, and the page is s4/RESULTS-S4-DEFLATE-ROOM.md.

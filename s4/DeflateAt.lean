@@ -719,3 +719,9 @@ end S4D
 #print axioms S4D.never_out
 #print axioms S4D.oneA_room
 #print axioms S4D.badType_room
+#print axioms K7.safe_static
+#print axioms K7.safe_run
+#print axioms K7.drv_iter_W
+#print axioms K7.bit_runs
+#print axioms K7.step_safe
+#print axioms K7.deflate_x86_room

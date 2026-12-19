@@ -58,6 +58,7 @@ one rejected stream, and a stub that marks the wrong way; each is named by the s
 - **A wrong program counts as seen when a verdict, a size, a reason or the output differs, or when it does not end within 2 seconds.** The right program takes milliseconds.
 - **8159, 9436, the 28, the 477 and three of the five rest on arguments or on a few runs.** The theorem does not need them: it covers every input.
 - **The room checks** are measured on 20 small streams. A stream that goes deeper than all of these would show there only as the RES exit, which the theorem allows.
+  *(2026-12-19, later: no stream can. A theorem bounds the room for every input, and excludes RES: `RESULTS-S4-DEFLATE-ROOM.md`.)*
 - The marks come from an image with a stub at each jump. It gives the plain image's results on all 980 runs, and it is not the proved program.
 - **Two machines**: Rosetta 2, and an Intel Xeon 6975P-C (the job `s4-hardware.yml`, run 50484101611 at 1d23bf34), where the five tables are byte-equal to
   the local ones. The interpreter and the Lean source ran on the Mac only.
