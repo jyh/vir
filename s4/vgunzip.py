@@ -4,7 +4,8 @@ the proved compiler emits for the proved DEFLATE program (s4/RESULTS-S4-DEFLATE-
 NOT PROVED: everything else. This script, the C file that maps the memory (run.c), the gzip header, the CRC-32 and the length checks are ordinary code;
 that the processor runs the bytes as the x86 model says is tested only. So this is not a proved gunzip.
 Refused, with exit 1 and no output: a bad header, a stream that the program rejects, data after the stream (a second member too), a wrong length or
-CRC-32. The header's optional CRC-16 is skipped, not checked. Memory: 8 bytes for each byte of input and of output."""
+CRC-32. A write that fails is exit 1 too: an output file is then not there at all, but with -c the first bytes may be out already. The header's optional
+CRC-16 is skipped, not checked. Memory: 8 bytes for each byte of input and of output."""
 import argparse, hashlib, os, struct, subprocess, sys, tempfile, zlib
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -56,7 +57,8 @@ def inflate(folder, streams, most, image=None):
     with tempfile.TemporaryDirectory(dir=folder) as t:
         with open(f'{t}/jobs', 'w') as j:
             for k, s in enumerate(streams):
-                open(f'{t}/{k}.in', 'wb').write(s)
+                with open(f'{t}/{k}.in', 'wb') as f:              # closed here: a write that fails must be an error, not a shorter stream
+                    f.write(s)
                 j.write(f'{k}\t{t}/{k}.in\t0\t{most}\n')
         limit = 30 + (sum(map(len, streams)) + most) / 1e5        # seconds; a megabyte takes less than one
         r = subprocess.run([f'{folder}/run', image or IMAGE, LOOP, 'x', t, f'{t}/jobs'], capture_output=True, text=True, env=os.environ | {'S4_TIMEOUT': str(limit)})
@@ -109,17 +111,18 @@ def main():
         with tempfile.TemporaryDirectory() as t:
             build(t, a.image)
             data = gunzip(open(a.file, 'rb').read(), t, a.image)
-    except Refused as e:
-        print(f'vgunzip: {a.file}: refused by the {e.args[0]}: {e.args[1]}', file=sys.stderr)
-        return 1
-    if a.c:
-        sys.stdout.buffer.write(data)
-    else:
         try:
-            save(out, data)
+            if a.c:
+                with open(1, 'wb') as f:                          # not sys.stdout: unbuffered, it can write a part and say nothing
+                    f.write(data)
+            else:
+                save(out, data)
         except OSError as e:
-            print(f'vgunzip: {a.file}: refused by the output: {e.strerror}', file=sys.stderr)
-            return 1
+            raise Refused('output', e.strerror)
+    except (Refused, OSError) as e:
+        part, why = e.args if isinstance(e, Refused) else ('system', ': '.join(str(x) for x in (e.strerror, e.filename) if x))
+        print(f'vgunzip: {a.file}: refused by the {part}: {why}', file=sys.stderr)
+        return 1
     what = 'UNCHECKED machine code' if a.image else f'the proved program (machine code {SHA[IMAGE][:12]})'
     print(f'vgunzip: {len(data)} bytes, decompressed by {what}. Not proved: the header, the length and CRC-32 checks, this script, run.c, the processor.', file=sys.stderr)
     return 0
