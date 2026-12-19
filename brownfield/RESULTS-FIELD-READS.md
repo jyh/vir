@@ -4,7 +4,7 @@ The predictions are `PREDICTIONS-FIELD-READS.md`, pinned at d9108527 before any 
 compiler is not changed.
 
 **In one line:** a small pass on a compiled program takes out the copies that its field reads make. It is proved for every compiled program. zlib's `crc32_z` after it has 3,210 instructions instead of
-16,302, is proved to return the same CRC-32 within **3,458 + 296 · len** steps of the x86 model instead of 22,247 + 939 · len, and takes a third of the time on a million bytes.
+16,302, is proved to return the same CRC-32 within **3,458 + 296 · len** steps of the x86 model instead of 22,247 + 939 · len, and takes a third of the time on a million bytes. The premises are the old theorem's: zlib's table in memory, the compiler's start state and layout, and its 2,064 and 56 bytes of room.
 
 | crc32_z | before | after |
 |---|---|---|

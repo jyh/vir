@@ -3,8 +3,9 @@
   - a claim is too small by one step for one byte, in either loop;
   - the trip of 8 bytes may be entered with 7 bytes left;
   - the last loop of the program does not count down.
-  The unchanged claims and the unchanged program are accepted: `cv_labels`, S2B/X86CvSteps.lean. A refusal says nothing about the program; NX3's
-  program does loop for ever, but that is not proved here.
+  The unchanged claims and the unchanged program are accepted: `cv_labels`, S2B/X86CvSteps.lean. A refusal says nothing about the program by itself.
+  NX3's program does cost more than its claim: the offset still grows, so it reads on to the end of the buffer and stops in FAULT. A non-author
+  reader ran it on the word machine: length 3 in a buffer of 100 cells costs 320,589, where the claim allows 25,064.
 -/
 import Brownfield.S2B.X86CvSteps
 
