@@ -42,3 +42,15 @@ Rejected: a premise that the compiled run leaves [rsp_entry] alone (not checkabl
 ## Step 5's composition done (299th head)
 WrapDone.lean (625357b7, bf-1185, green at the first build, standard axioms): `sav_cells` (the eight words at cb + 32 + 8 k are `regs`' saved registers, for any final state of a compiled run for `wlay` whose word memory holds σq ⊎ σf with σf = `regSt (fB w) 8 (fsW regs w)`, disjoint); `crc_word` (a 64-bit value's one word at buf); `wrap_done` (after `epiL` and `ret`: rip = the saved r9, rsp = the saved rsp + 8, rax = the value, rbx, rbp, r12 to r15 the saved ones; premises: `WorkOk`, the R3 state, `MemRel` and the disjointness of `crc32_x86_in`'s conclusion, the code at X, and `canonical` of the saved r9).
 **Step 6, what is left:** `crc32_wrapped`: `wrap_run` (entry to base) → `driver_of` (DriverCall for `wlay`, `wst`) → `crc32_x86_in` with σ = regSt bB ⊎ regSt gB and σf = regSt fB 8 (fsW (rS s0) w) (`st3_sep` for hP and hd, `wst_wf`, `wst_placed`, CellsInR of `wst`, the lookups by `st3_R`, `hlive` by `wlay`'s own live set) → `wrap_done` with regs = `rS s0`, whose r9 is the caller's return address. Then WX1 to WX4 and the bytes.
+**Step 6's theorem done (299th head):** WrapCrc.lean, bf-1187 EXIT=0, standard axioms (bf-1186 red: `by_kernel` takes only an equation, and the first half
+of `st3_sep` left the third region's contents unassigned). `crc32_wrapped`: within 3503 + 302 len steps (WR3's b at most 310: 302), the machine runs at the
+caller's return address with rsp 8 higher, rax = `crc32Val crc (fbW s0.mem buf w n) (bB w) n`, rbx, rbp, r12 to r15 as at entry; premises: the code in
+place (the wrapper's four parts, the compiled program by `hsub`), `WorkOk`, `BufApart`, zlib's table in the first 2048 bytes of w, the return address
+canonical. Nothing about memory after the run (WR4). **OWED before any claim of it:** a closed witness (one program and one state that meet every premise:
+a seat card), then WX1 to WX4, then the bytes (WR6).
+**Notes for WX1 to WX4 (299th head; their design is not done, and the code changed after the pin, so re-read PREDICTIONS-WRAPPER before scoring).** Each control
+must red where the pin says, by meaning, not at the first rewrite that no longer matches (two seat cards on mutants).
+WX1 (stops one byte early): the loop's present shapes cannot express it without a new instruction, which changes the proof's structure; a semantic form is
+needed (for instance the bound compared one lower, with its step lemma). WX2 (`movsx`): a sign-extending step lemma beside `stepP_ldbI`, so that the red is
+`copy_loop`'s cell, for a byte above 127, not the rewrite. WX3 (r12 from a buffer cell): mutate `epiLd` and `epiLd_regs` together, so the red is in
+`epi_run`'s r12 = the saved one. WX4 (work area over buf): without `BufApart`, the red is in `read_mem3` / `rep_final`.
