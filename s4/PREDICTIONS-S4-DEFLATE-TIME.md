@@ -57,3 +57,27 @@ Each is one change to a scratch copy. Predicted is the first declaration that fa
 | TX5 | the closed calls may cost one less than the largest does | the part of the 2,048 that holds the largest |
 
 If a step of the design cannot be proved, that step is the finding, and the results page will name it.
+
+## Addendum 1: two rates
+Pinned 2026-12-19, off c3166d67, where `deflate_time` is green with K = 4,320. No line of what follows is written.
+
+**What is known.** Only mode TABLE costs more than 1,035 machine steps for a turn of the loop; `step_cheap`'s proof shows 1,021 + 14 for every other mode. TABLE fills
+the 2,048 cells of the bit table, one for each turn, and the program starts in it. The bound 4,320 · (4,096 · (2,048 + 8 n + OUTMAX) + 1) charges
+the table's 2,048 cells 4,096 turns each, and every turn at TABLE's price. Measured before this was pinned, by `steps.c`, an interpreter of the committed machine
+code: on the 980 runs (490 streams, both readings) no turn takes more than 4,149 instructions, and `deflate_time`'s bound is at least 5,783 times the count.
+
+**The theorem.** `deflate_time_phases`, with the premises of `deflate_time`:
+
+    n ≤ 2048 · 4320 + 1035 · (4096 · (8 · bs.size + om) + 2)
+
+**The design,** in one new file, `k7/K7/DeflateTurns.lean`. A turn is priced by its mode, and the prices are added up along the iteration. The first 2,048 turns lead from the
+start to mode HDR: `VIRDeflate.Step.table_run`, with its count kept. From there each turn is paid for by a drop of the measure `Φ`, at 1,035 a unit. A turn in TABLE, which
+should not happen again and is not shown not to, drops `Φ` by at least 4,095, so it pays for itself too.
+
+- **TM8.** It is proved in this form, on the three standard axioms, with no premise added, in at most 6 builds, the reds not counted.
+- **TM9.** On the 980 runs this bound is at least 10 and at most 100 times the count for at least one run, and no count is above it.
+
+| id | the change | fails in |
+|---|---|---|
+| TX6 | the price of a turn that is not TABLE's is 1,034 | the lemma that prices a turn |
+| TX7 | a unit of `Φ` pays 1,034 | the lemma that adds the turns up to the end |
