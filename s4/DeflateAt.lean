@@ -12,6 +12,7 @@
 -/
 import K7.DriverKS
 import K7.DeflateRoom
+import K7.DeflateTime
 import VIRDeflate.Bytes
 
 open VIRL1 VIRL2 VIRC K5 K7 VIRDeflate VIRDeflate.Step
@@ -725,3 +726,78 @@ end S4D
 #print axioms K7.bit_runs
 #print axioms K7.step_safe
 #print axioms K7.deflate_x86_room
+
+/-! ## A running time (PREDICTIONS-S4-DEFLATE-TIME.md): `deflate_room` with a bound on the number of steps. Everything above this line but one
+`import` is as it was. -/
+
+namespace S4D
+set_option maxRecDepth 200000
+
+/-- The iteration that has the answer is at most `Nbound` + 1, `Safety`'s bound. -/
+theorem answer_by {bs : ByteArray} {om : Nat} {lit : Bool} (hn : bs.size < 2 ^ 32) (hom : om < 2 ^ 32) :
+    ∃ k σ', k ≤ Nbound bs.size om + 1 ∧ iterS p k (σ0 bs om lit) = some σ' ∧ ∀ (m' : WMem) (m : X86.Mem), MemRel scaleLay σ' m' →
+      VIRBridge.Rep m' m (VIRBridge.Live (σ0 bs om lit) scaleLay) → Answer (ofBytes bs) om lit m := by
+  obtain ⟨k, σ', hk, hans⟩ := answer_stays (lit := lit) hn hom
+  obtain ⟨j, σ₂, hj, hit, hm⟩ := iter_reach stepSafe Φ_nonneg (ofBytes bs) om lit p (ofBytes_lt bs) (Nbound (ofBytes bs).size om + 1)
+    (σ0 bs om lit) (initCell (ofBytes bs) om lit) (initStore_world _ om lit p) (Inv_init _ om lit) (by rw [Φ_init]; push_cast; omega)
+  obtain ⟨f, hw, -, -⟩ := reach_inv (om := om) (lit := lit) (ofBytes_lt bs) j _ σ₂
+    ⟨_, initStore_world _ om lit p, Inv_init _ om lit, Mag_init _ om lit⟩ hit
+  have hpos : 0 < L0 (ofBytes bs).size om := by unfold L0; omega
+  rw [modeOf_world hw hpos] at hm
+  have h1 := iter_stay hit hw hpos hm k
+  have h2 := hk j
+  rw [Nat.add_comm, h1] at h2
+  cases h2
+  exact ⟨j, _, by rw [ofBytes_size] at hj; exact hj, hit, hans⟩
+
+/-- **deflate_time.** The compiled DEFLATE program at `run.c`'s addresses, under the premises of `deflate_room`: after at most
+4,320 (4,096 (2,048 + 8 n + OUTMAX) + 1) machine steps, for n bytes of input, the machine is at the loop head with the specification's answer in its
+memory. -/
+theorem deflate_time {bs : ByteArray} {om : Nat} {lit : Bool} (hn : bs.size < 2 ^ 32) (hom : om < 2 ^ 32)
+    {ilen : X86.Op → Nat} (hi : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) {er sr : Nat} (her : 328 ≤ er ∧ er ≤ 65520) (hsr : 192 ≤ sr ∧ sr ≤ 65528)
+    {s : X86.Cpu} (hs : Start bs om lit ilen er sr s) :
+    ∃ n, n ≤ 4320 * (4096 * (2048 + 8 * bs.size + om) + 1) ∧ (X86.runP (P ilen) n s).rip = H ∧ (X86.runP (P ilen) n s).stopped = false ∧
+      Answer (ofBytes bs) om lit (X86.runP (P ilen) n s).mem := by
+  have hS := shape0 (lit := lit) hn hom
+  have hN := cells_le hn hom
+  have hp1 : p + (cells bs om : Int) ≤ 2 ^ 60 := by rw [p_eq]; unfold Nmax at hN; omega
+  have hb := bytes_k hi
+  have hEnv : 8 * 41 ≤ env0.toNat - (env0 - BitVec.ofNat 64 er).toNat := by
+    rw [envLo_toNat her.2, show env0.toNat = 0x20010000FFF0 by decide]; omega
+  have hStk : 16 * (10 + 2) + 8 ≤ rsp0.toNat + 8 - (rsp0 - BitVec.ofNat 64 sr).toNat := by
+    rw [stkLo_toNat hsr.2, show rsp0.toNat = 0x20011000FFF8 by decide]; omega
+  obtain ⟨k, σ', hkN, hk, hans⟩ := answer_by (lit := lit) hn hom
+  obtain ⟨n, ρw', m', hkn, hA, -, -, hm, -⟩ := deflate_x86_time (ofBytes_lt bs) (by rw [ofBytes_size]; exact hn) hom (by rw [p_eq]; decide) hp1
+    (ilen := ilen) (base := base) (C := C ilen) (P := P ilen) (L := layD ilen er sr (σ0 bs om lit)) (H := H) (X := X) rfl sub_code
+    (fun o => (hi o).1) (lt_of_le_of_lt hb (by decide)) need_main need_table (layD_ok hS.reg hN hS.wf hS.cells her.2 hsr.2) (canon_code hi)
+    (show X86.canonical (H + 5) = true by decide) rfl (loop_code hi) (by decide) (by decide) (by decide) rfl (show 2 ≤ 512 by decide)
+    (show env0.toNat + 8 * 2 ≤ envTop.toNat by decide) (fun _ h => h) hs hEnv hStk k σ' hk
+  refine ⟨n, ?_, hA.rip, hA.stopped, hans m' _ hm hA.rep⟩
+  unfold Nbound at hkN
+  omega
+
+/-- "a"'s stream of 3 bytes, in the least room: 98 in cell 0, 1 in cell 3 and 97 in cell 2083, within 37,795,926,240 steps. -/
+theorem oneA_time : ∃ n ≤ 37795926240, let s := X86.runP (P il15) n (cpuD 328 192 (σ0 oneA 64 false) (cells oneA 64))
+    s.rip = H ∧ s.stopped = false ∧ S3.rd s.mem 0x200200000000 = 98 ∧ S3.rd s.mem 0x200200000018 = 1 ∧ S3.rd s.mem 0x200200004118 = 97 := by
+  obtain ⟨n, hb, h1, h2, h⟩ := deflate_time (bs := oneA) (om := 64) (lit := false) (by decide) (by decide) il15_ok (er := 328)
+    (sr := 192) (by decide) (by decide) (start_exists (by decide) (by decide) (by decide))
+  unfold Answer at h
+  rw [run_oneA] at h
+  have h4 := h.2.2.2 0 (by decide)
+  unfold word at h4
+  rw [show cellAt (2080 + (ofBytes oneA).size + 0) = 0x200200004118 by decide +kernel] at h4
+  exact ⟨n, le_trans hb (by decide), h1, h2, h.1, h.2.1, h4⟩
+
+end S4D
+
+#print axioms S4D.answer_by
+#print axioms S4D.deflate_time
+#print axioms S4D.oneA_time
+#print axioms K7.sim_step_t
+#print axioms K7.cheap_static
+#print axioms K7.cheap_run
+#print axioms K7.s3_refines_t
+#print axioms K7.drv_iter_T
+#print axioms K7.bit_costs
+#print axioms K7.step_cheap
+#print axioms K7.deflate_x86_time
