@@ -21,5 +21,6 @@ python3 compare.py out/listing.tsv P out/P.dec
 python3 compare.py out/listing.tsv H out/H.dec
 cc -arch x86_64 -O1 -Wall run.c -o "$work/run86"
 python3 ../deflate/corpus/gen_corpus.py --check ../deflate/corpus/data
-python3 score.py "$work/run86" "$ZINFLATE" out/deflate.P.bin out/deflate.H.bin "$work/native" S4-RUN-1.tsv
+python3 score.py "$work/run86" "$ZINFLATE" out/deflate.P.bin out/deflate.H.bin "$work/native" out/S4-RUN.tsv
+cmp out/S4-RUN.tsv S4-RUN-1.tsv                                  # the committed table is this one
 echo "S4-END $name"

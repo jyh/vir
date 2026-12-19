@@ -93,3 +93,9 @@ The compiler's object lists a last stage, S4: bytes from an assembler, decoded w
 It has now been done for DEFLATE (`s4/RESULTS-S4-DEFLATE.md`). The bytes decode to the program's instructions, 14,173 of 14,173. Run
 on an x86-64 processor (AMD EPYC 7763, a GitHub Actions runner) and under Rosetta 2, they give zlib 1.4's verdict and bytes on 313
 of 313 streams. This is a test beside the theorems, not a new one.
+
+## Addendum 3 (2026-12-19): stage S4 for the router, tested and not proved
+The same stage, for the program the compiler was built for (`s4/RESULTS-S4-ROUTER.md`). The compiled router is 731 instructions, and
+651 without its index checks. Both decode exactly. On 1,165 test worlds the router's status and all 87 memory cells equal the Lean
+source run's, and the unchecked one's on the 941 worlds its theorem covers. One thing to know before using it: RES, the out-of-room
+exit, can come back after the sender's token is taken and the accept code is written. No cell can be trusted unless the status is DONE.

@@ -1,12 +1,16 @@
 /-
-  S4 for DEFLATE (PREDICTIONS-S4-DEFLATE.md): print the compiled program of `K7.deflate_x86_NS`, `lower3 ilen T main base`, and the
-  driver loop at H, one line per instruction: address, length, assembler text, and Lean's own `repr` of the instruction. The
-  comparison with the decoded bytes reads the `repr`; the text is only what the assembler gets.
+  S4: print a compiled program, one line per instruction: address, length, assembler text, and Lean's own `repr` of the instruction.
+  The comparison with the decoded bytes reads the `repr`; the text is only what the assembler gets. S4_PROG names the program:
+    deflate (the default; PREDICTIONS-S4-DEFLATE.md)  the program of `K7.deflate_x86_NS`, `lower3 ilen T main base`, and the driver
+                                                      loop at H (block H)
+    router  (PREDICTIONS-S4-ROUTER.md)                the program of `K7.router_x86`, `lower3` of the router F; called, so no loop
+    routeru                                           the program of `K7.router_triple_x86_proved_p`, `lower3u` of F
   `ilen` is read from a table file (text TAB length). An instruction that is not in the table has length 1 and is printed, so the
   first pass, with an empty table, gives the list of texts to measure.
-  Environment: S4_TABLE (may be absent), S4_OUT, S4_BASE, S4_H, S4_X, S4_ENV0 (decimal).
+  Environment: S4_PROG, S4_TABLE (either may be absent), S4_OUT, S4_BASE, S4_H, S4_X, S4_ENV0 (decimal).
 -/
 import K7.DriverKS
+import K7.RouterProved
 
 open VIRC VIRL1 VIRL2 X86 S3 VIRDeflate VIRDeflate.Step
 
@@ -77,10 +81,12 @@ def main : IO Unit := do
   let some out ← IO.getEnv "S4_OUT" | throw (IO.userError "S4_OUT is not set")
   let tb := tab
   let ilen : X86.Op → Nat := fun o => max 1 (tb.getD (text o) 1)
-  let L := lower2T [tcap] stepT []
-  let C := ctxOf ilen L.2 L.1 base
-  let P := lower3 ilen L.2 L.1 base
-  let loop := asm C H (loopCode base env0 X H)
+  let prog := (← IO.getEnv "S4_PROG").getD "deflate"
+  unless ["deflate", "router", "routeru"].contains prog do throw (IO.userError s!"S4_PROG: unknown program {prog}")
+  let L := if prog == "deflate" then lower2T [tcap] stepT [] else lower2T [tcap] VIRL3.F []
+  let (C, P) := if prog == "routeru" then (ctxOfU ilen L.2 L.1 base, lower3u ilen L.2 L.1 base)
+    else (ctxOf ilen L.2 L.1 base, lower3 ilen L.2 L.1 base)
+  let loop := if prog == "deflate" then asm C H (loopCode base env0 X H) else []
   let h ← IO.FS.Handle.mk out .write
   let mut n := 0
   for (kind, l) in [("P", P.code), ("H", loop)] do
@@ -88,7 +94,7 @@ def main : IO Unit := do
       h.putStrLn s!"{kind}\t{a.toNat}\t{i.len}\t{text i.op}\t{flat (toString (repr i.op))}"
       n := n + 1
   h.putStrLn s!"END\t{n}\t{bytes C (allCode C L.2 L.1)}\tbase={base.toNat} H={H.toNat} X={X.toNat} env0={env0.toNat} fault={C.fault.toNat} ovf={C.ovf.toNat} res={C.res.toNat} main={(mainAddr C).toNat} tbl={L.2.length} needMain={needW L.1} needTbl={L.2.map (needW ·.2)}"
-  IO.println s!"S4-EMIT lines {n} bytes {bytes C (allCode C L.2 L.1)} stubRet {(base + BitVec.ofNat 64 (bytes C (stubHead C))).toNat}"
+  IO.println s!"S4-EMIT {prog} lines {n} bytes {bytes C (allCode C L.2 L.1)} stubRet {(base + BitVec.ofNat 64 (bytes C (stubHead C))).toNat}"
 
 end S4
 
