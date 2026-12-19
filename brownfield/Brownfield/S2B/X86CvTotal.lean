@@ -4,7 +4,8 @@
   - `crc32_cv_total`: the L2 theorem `crc32_cv_value` with the total triple, from its own proof term by `totalise` (TotalOf.lean);
   - `halts_of_link`: two L2 programs with one IR program return together (S1's two directions), GENERIC;
   - `crc32_x86_total`: `crc32_x86`'s premises, none added, and a conclusion that is no longer about "every run that returns":
-    the compiled program reaches its answer, with the buffer and the table unchanged, or stops out of room.
+    the compiled program reaches the CRC-32, or stops out of room. That the buffer and the table are unchanged is said of the source's
+    store only (σq): nothing here ties σq to the machine's memory.
 -/
 import Brownfield.TotalOf
 import Brownfield.S2B.X86Cv
@@ -48,7 +49,8 @@ theorem cv_typed_halts (crc len b g : Int) (Lb : Nat) (fb fg : Int → Int) (hle
     (crc32_cv_total crc len b g Lb fb fg hlen hinit) hP hd hw
 
 /-- **crc32_x86_total.** From any buffer and any length within it, the compiled crc32_z reaches, after some number of x86 steps, a
-    state that holds the CRC-32 of the buffer, with the buffer and the table unchanged; or it stops out of room. -/
+    state that holds the CRC-32 of the buffer as its answer, or it stops out of room. The conjuncts on σq are about the SOURCE's store, in which
+    both regions are unchanged; they say nothing of the machine's memory. -/
 theorem crc32_x86_total (crc len g b : Int) (Lb : Nat) (fb fg : Int → Int)
     (hcrc : inRange crc = true) (hlenR : inRange len = true) (hlen : (BitVec.ofInt 64 len).toNat ≤ Lb)
     (hinit : ∀ j : Nat, j < 256 → fg (g + j) = tl_crc32_cv_crc_table_init.getD j 0)

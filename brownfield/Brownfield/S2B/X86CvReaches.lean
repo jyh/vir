@@ -18,7 +18,7 @@ theorem cv_roomy (crc len : Int) :
   by_kernel
 
 /-- **crc32_x86_reaches.** From any buffer and any length within it, the compiled crc32_z reaches, after some number of x86 steps, a state
-    that holds the CRC-32 of the buffer, with the buffer and the table unchanged. -/
+    that holds the CRC-32 of the buffer as its answer. It says nothing of the machine's memory besides. -/
 theorem crc32_x86_reaches (crc len g b : Int) (Lb : Nat) (fb fg : Int → Int)
     (hcrc : inRange crc = true) (hlenR : inRange len = true) (hlen : (BitVec.ofInt 64 len).toNat ≤ Lb)
     (hinit : ∀ j : Nat, j < 256 → fg (g + j) = tl_crc32_cv_crc_table_init.getD j 0)
@@ -36,14 +36,13 @@ theorem crc32_x86_reaches (crc len g b : Int) (Lb : Nat) (fb fg : Int → Int)
     {s : X86.Cpu} (hD : S3.DriverCall L [scaleLay g, BitVec.ofNat 64 256, scaleLay b, BitVec.ofNat 64 Lb] (scaleMem (σ ⊎ σf)) s)
     (hrip : s.rip = base) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → L.live a)
     (hEnv : 8 * 258 ≤ L.env0.toNat - L.envLo.toNat) (hStk : 16 * (1 + 2) + 8 ≤ L.rsp0.toNat + 8 - L.stkLo.toNat) :
-    ∃ σq mm, (RegionAt b Lb fb ∗ RegionAt g 256 fg) σq ∧ Store.Disj σq σf ∧
-      (∃ ws m', S3.R3 C p L (.done ws, m') (X86.runP p mm s) ∧
-          VIRC.B.VRel (lower2T Γc (eTy crc len) []).2 scaleLay (σq ⊎ σf) cvTr
+    ∃ σ' mm, (∃ ws m', S3.R3 C p L (.done ws, m') (X86.runP p mm s) ∧
+          VIRC.B.VRel (lower2T Γc (eTy crc len) []).2 scaleLay σ' cvTr
             (valOf (.const (.bits .w64 (crc32Val crc fb b (BitVec.ofInt 64 len).toNat)) : Atom₂)) ws) := by
-  obtain ⟨σq, mm, hR, hdq, h⟩ := crc32_x86_total crc len g b Lb fb fg hcrc hlenR hlen hinit σ σf hP hd hw hpl hcl hg hb hCdef hp hC hbytes hNm hNt
+  obtain ⟨σq, mm, -, -, h⟩ := crc32_x86_total crc len g b Lb fb fg hcrc hlenR hlen hinit σ σf hP hd hw hpl hcl hg hb hCdef hp hC hbytes hNm hNt
     hL hcanon hretc hstub hD hrip hlive
   rcases h with h | ⟨j, Wr, hW, hr, -⟩
-  · exact ⟨σq, mm, hR, hdq, h⟩
+  · exact ⟨σq ⊎ σf, mm, h⟩
   · exact absurd hr (RT.roomy_noRes (cv_roomy crc len) rfl hEnv hStk j Wr hW)
 
 end Brownfield.S2BX

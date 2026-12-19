@@ -113,7 +113,7 @@ theorem unesc_w_x86j_value_total (NewArgv call s1 s2 : Int)
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.uw_typed_halts NewArgv call s1 s2 La Lc L1 L2 fa f1 f2 fu ts z1 z2 hT hne hbyte1 hbyte2 hz1 hz1L hz1_63 hzz1 hnz1 hz2 hz2L hz2_63 hzz2 hnz2 hNlt hLc σ σf hP hd hwf
   exact ⟨σ', unesc_w_x86j_value NewArgv call s1 s2 La Lc L1 L2 fa f1 f2 fu ts z1 z2 hT hne hbyte1 hbyte2 hz1 hz1L hz1_63 hzz1 hnz1 hz2 hz2L hz2_63 hzz2 hnz2 hNlt hLc σ σf hP hd hwf hpl hcl hNR hCR h1R h2R hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem unesc_w_x86j_value_reaches (NewArgv call s1 s2 : Int)
     (La Lc L1 L2 : Nat)
     (fa f1 f2 fu : Int → Int)
@@ -222,7 +222,7 @@ theorem unesc_w_x86j_out_total (NewArgv call s1 s2 : Int)
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.uw_typed_halts NewArgv call s1 s2 La Lc L1 L2 fa f1 f2 fu ts z1 z2 hT hne hbyte1 hbyte2 hz1 hz1L hz1_63 hzz1 hnz1 hz2 hz2L hz2_63 hzz2 hnz2 hNlt hLc σ σf hP hd hwf
   exact ⟨σ', unesc_w_x86j_out NewArgv call s1 s2 La Lc L1 L2 fa f1 f2 fu ts z1 z2 hT hne hbyte1 hbyte2 hz1 hz1L hz1_63 hzz1 hnz1 hz2 hz2L hz2_63 hzz2 hnz2 hNlt hLc σ σf hP hd hwf hpl hcl hNR hCR h1R h2R hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES its answer: the returned value, and the memory as the statement gives it. No run is assumed, and no other way to stop is left. -/
 theorem unesc_w_x86j_out_reaches (NewArgv call s1 s2 : Int)
     (La Lc L1 L2 : Nat)
     (fa f1 f2 fu : Int → Int)

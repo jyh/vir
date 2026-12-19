@@ -73,7 +73,7 @@ theorem adler_x86_total (adler b : Int) (len L : Nat) (f : Int → Int)
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.av_typed_halts adler b L f len hlen hL hb0 σ σf hP hd hw
   exact ⟨σ', adler_x86 adler b len L f haR hlR hlen hL hb0 σ σf hP hd hw hpl hcl hbR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem adler_x86_reaches (adler b : Int) (len L : Nat) (f : Int → Int)
     (haR : inRange adler = true) (hlR : inRange (len : Int) = true) (hlen : len < 2 ^ 64) (hL : len ≤ L)
     (hb0 : len = 1 → (BitVec.ofInt 64 adler).toNat / 65536 % 65536 < 65521)

@@ -79,7 +79,7 @@ theorem unesc_m2_x86j_value_total (ua fr size : Int) (Lu Lf : Nat) (fu ff : Int 
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.mj_typed_halts ua fr size Lu Lf fu ff L hL0 hLL hLz hLn hU hbyte σ σf hP hd hw
   exact ⟨σ', unesc_m2_x86j_value ua fr size Lu Lf fu ff hszR L hL0 hLL hLz hLn hU hbyte σ σf hP hd hw hpl hcl hfR huR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem unesc_m2_x86j_value_reaches (ua fr size : Int) (Lu Lf : Nat) (fu ff : Int → Int) (hszR : inRange size = true)
     (L : Int) (hL0 : 0 ≤ L) (hLL : L < (Lf : Int)) (hLz : BitVec.ofInt 8 (ff (fr + L)) = 0) (hLn : NoZ fr ff L)
     (hU : ((allU fr ff L).length : Int) + 1 ≤ Lu) (hbyte : ∀ j, 0 ≤ j → j < (Lf : Int) → 0 ≤ ff (fr + j) ∧ ff (fr + j) ≤ 255)
@@ -141,7 +141,7 @@ theorem unesc_m2_x86j_out_total (ua fr size : Int) (Lu Lf : Nat) (fu ff : Int �
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.mj_typed_halts ua fr size Lu Lf fu ff L hL0 hLL hLz hLn hU hbyte σ σf hP hd hw
   exact ⟨σ', unesc_m2_x86j_out ua fr size Lu Lf fu ff hszR L hL0 hLL hLz hLn hU hbyte σ σf hP hd hw hpl hcl hfR huR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES its answer: the returned value, and the memory as the statement gives it. No run is assumed, and no other way to stop is left. -/
 theorem unesc_m2_x86j_out_reaches (ua fr size : Int) (Lu Lf : Nat) (fu ff : Int → Int) (hszR : inRange size = true)
     (L : Int) (hL0 : 0 ≤ L) (hLL : L < (Lf : Int)) (hLz : BitVec.ofInt 8 (ff (fr + L)) = 0) (hLn : NoZ fr ff L)
     (hU : ((allU fr ff L).length : Int) + 1 ≤ Lu) (hbyte : ∀ j, 0 ≤ j → j < (Lf : Int) → 0 ≤ ff (fr + j) ∧ ff (fr + j) ≤ 255)

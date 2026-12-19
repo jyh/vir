@@ -7,8 +7,9 @@
   `Triple` gets a twin `<name>.tot`, with `Triple` and the rules replaced, and the kernel checks each twin from nothing.
   Lean keeps a refused declaration AS AN AXIOM, so that later lines do not fail too; `totalise` puts the environment back
   first, and the control checks that nothing is left.
-  Nothing here is trusted. If c's proof uses that `Triple` is partial, some twin does not type-check and the command fails
-  (TotalOfControl.lean has a program that loops for ever: its partial triple holds, and `totalise` is refused).
+  Nothing here is trusted: the kernel checks each twin. The command fails when a proof takes `Triple` apart by itself, whatever it proves: a
+  sound rule was refused for that alone until it got a twin by hand (TripleHMore.lean). TotalOfControl.lean has a program that loops for
+  ever: its partial triple is proved, by taking `Triple` apart, as any such proof must; `totalise` is refused, and no total triple holds of it.
   The map from rules to twins is DERIVED: a theorem `xH` of TripleH.lean or TripleHMore.lean is the twin of every theorem `x` of the
   repository whose type, with `Triple` replaced, is its type. One rule has a twin with one premise more (`step_back`), so it is
   not in the map, and a proof that uses it outside `jump_congr` is refused.

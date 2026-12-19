@@ -79,7 +79,7 @@ theorem cares_count_x86j_value_total (name z : Int) (Ln : Nat) (fn : Int → Int
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.kj_typed_halts name z Ln fn hz0 hzL hzero hnz hK hbyte σ σf hP hd hw
   exact ⟨σ', cares_count_x86j_value name z Ln fn hz0 hzL hzero hnz hK hbyte σ σf hP hd hw hpl hcl hnR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem cares_count_x86j_value_reaches (name z : Int) (Ln : Nat) (fn : Int → Int)
     (hz0 : 0 ≤ z) (hzL : z < (Ln : Int)) (hzero : BitVec.ofInt 8 (fn (name + z)) = 0) (hnz : NoZ name fn z)
     (hK : cntK name fn z < 2 ^ 31) (hbyte : ∀ j, 0 ≤ j → j < (Ln : Int) → 0 ≤ fn (name + j) ∧ fn (name + j) ≤ 255)

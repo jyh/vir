@@ -84,7 +84,7 @@ theorem unesc_p1_x86j_value_total (ua fr size k : Int) (Lu Lf : Nat) (fu ff : In
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.upj_typed_halts ua fr size k Lu Lf fu ff zs hsz hk hne hseg hnb hSD hbyte σ σf hP hd hw
   exact ⟨σ', unesc_p1_x86j_value ua fr size k Lu Lf fu ff zs hszR hkR hsz hk hne hseg hnb hSD hbyte σ σf hP hd hw hpl hcl hfR huR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem unesc_p1_x86j_value_reaches (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int → Int) (zs : List Int)
     (hszR : inRange size = true) (hkR : inRange k = true)
     (hsz : (BitVec.ofInt 64 size).toNat ≤ Lu) (hk : (BitVec.ofInt 64 k).toNat = zs.length) (hne : zs ≠ [])
@@ -151,7 +151,7 @@ theorem unesc_p1_x86j_out_total (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int 
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.upj_typed_halts ua fr size k Lu Lf fu ff zs hsz hk hne hseg hnb hSD hbyte σ σf hP hd hw
   exact ⟨σ', unesc_p1_x86j_out ua fr size k Lu Lf fu ff zs hszR hkR hsz hk hne hseg hnb hSD hbyte σ σf hP hd hw hpl hcl hfR huR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES its answer: the returned value, and the memory as the statement gives it. No run is assumed, and no other way to stop is left. -/
 theorem unesc_p1_x86j_out_reaches (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int → Int) (zs : List Int)
     (hszR : inRange size = true) (hkR : inRange k = true)
     (hsz : (BitVec.ofInt 64 size).toNat ≤ Lu) (hk : (BitVec.ofInt 64 k).toNat = zs.length) (hne : zs ≠ [])

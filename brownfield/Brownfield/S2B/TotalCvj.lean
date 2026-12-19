@@ -73,7 +73,7 @@ theorem crc32_x86j_total (crc len g b : Int) (Lb : Nat) (fb fg : Int → Int)
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BT.cvj_typed_halts crc len b g Lb fb fg hbyte hlen hinit σ σf hP hd hw
   exact ⟨σ', crc32_x86j crc len g b Lb fb fg hbyte hcrc hlenR hlen hinit σ σf hP hd hw hpl hcl hg hb hCdef hp hC hbytes hNm hNt hL hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem crc32_x86j_reaches (crc len g b : Int) (Lb : Nat) (fb fg : Int → Int)
     (hbyte : ∀ i : Int, 0 ≤ i → i < (Lb : Int) → 0 ≤ fb (b + i) ∧ fb (b + i) ≤ 255)
     (hcrc : inRange crc = true) (hlenR : inRange len = true) (hlen : (BitVec.ofInt 64 len).toNat ≤ Lb)

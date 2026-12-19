@@ -103,7 +103,7 @@ theorem cares_fixed_x86_value_total (q0 name z : Int) (Lq Ln : Nat) (fq fn : Int
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.fv_typed_halts q0 name z Lq Ln fq fn hz0 hzL hzero hnz hz64 hroom σ σf hP hd hw
   exact ⟨σ', cares_fixed_x86_value q0 name z Lq Ln fq fn hz0 hzL hzero hnz hz64 hroom σ σf hP hd hw hpl hcl hnR hqR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem cares_fixed_x86_value_reaches (q0 name z : Int) (Lq Ln : Nat) (fq fn : Int → Int)
     (hz0 : 0 ≤ z) (hzL : z < (Ln : Int)) (hzero : BitVec.ofInt 8 (fn (name + z)) = 0) (hnz : NoZ name fn z)
     (hz64 : z < 2 ^ 64) (hroom : z + 2 ≤ (Lq : Int))

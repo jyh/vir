@@ -167,7 +167,7 @@ def closure(mod, seen=None):
 
 
 def rooms_audit(path, only):
-    """An audit file that prints `rooms` of each program, its arguments 0; the answers go to tools/rooms.tsv by --rooms-read."""
+    """An audit file that prints `rooms` of each program, its arguments 0; the answers are copied into tools/rooms.tsv (Cv, crc32_z, by hand)."""
     stems = programs()
     xs = x86_files(stems)
     out, body = ['import Brownfield.RoomTail', 'import Brownfield.S2B.X86Cv'], []
@@ -224,6 +224,23 @@ def reaches(name, stmt, xx, room):
             f"  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes ({' '.join([xx + "_roomy"] + code(stmt)[2])}) rfl hEnv hStk)⟩")
 
 
+def answers(name, stmt, xx, room):
+    """musl's fixed __dn_expand: `<T>_reaches` without the premise that the reference function ends within its fuel (`walkM2_ends` proves it)."""
+    t = reaches(name, stmt, xx, room)
+    t = t[:t.index(' := by\n')]
+    spec = 'DNS.dnSpecM2 (msgOf base fb en) en src space'
+    for a, b in ((f'{name}_reaches', f'{name}_answers'), (' (n : Nat) (r : Int × List Int)', ''), (f' (hSpec : {spec} n = some r)', ''),
+                 ("∃ σ' mm, ", f"∃ r σ' mm, {spec} (DNS.dnBoundM2 src space) = some r ∧\n      ")):
+        if t.count(a) != 1:
+            raise Refused(f'{name}: {a!r} occurs {t.count(a)} times')
+        t = t.replace(a, b)
+    expl = [n for c, names, _ in binders(stmt)[0] if c == '(' for n in names]
+    args = ' '.join({'n': '_', 'hSpec': 'hr'}.get(a, a) for a in expl)
+    return (f"\n\n/-- The same with no premise on the reference function: that it ends is proved (`walkM2_ends`). -/\n{t} := by\n"
+            f"  obtain ⟨r, hr⟩ := Option.isSome_iff_exists.mp (DNS.walkM2_ends (msgOf base fb en) en src space hB1.1)\n"
+            f"  obtain ⟨σ', mm, h⟩ := {name}_reaches {args} hEnv hStk\n  exact ⟨r, σ', mm, hr, h⟩")
+
+
 def generate():
     stems = programs()
     room = rooms()
@@ -249,10 +266,10 @@ def generate():
             pick = min(range(len(hs)), key=lambda i: sum(n not in have for n in hs[i][2]))
             xns = re.search(r'^namespace (\S+)', xt, re.M).group(1)
             body, args = total(name, stmt, f'{ns}.{hs[pick][0]}', hs[pick][2], xx)
-            out.append(f'section\nnamespace {xns}\n' + '\n'.join(opens(xt)) + f'\n\n' + (roomy(lo, stmt, room[xx]) + '\n\n' if i == 0 else '') + f'/-- `{name}` with the run discharged. -/\n{body}\n\n/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/\n{reaches(name, stmt, lo, room[xx])}\n\nend {xns}\nend')
+            out.append(f'section\nnamespace {xns}\n' + '\n'.join(opens(xt)) + f'\n\n' + (roomy(lo, stmt, room[xx]) + '\n\n' if i == 0 else '') + f'/-- `{name}` with the run discharged. -/\n{body}\n\n/-- The compiled program REACHES {'its answer: the returned value, and the memory as the statement gives it' if name.endswith('_out') else 'a state with the value that it returns; nothing is said of memory'}. No run is assumed, and no other way to stop is left. -/\n{reaches(name, stmt, lo, room[xx])}{answers(name, stmt, lo, room[xx]) if name == 'dnM2_x86j_out' else ''}\n\nend {xns}\nend')
             if i == 0:
                 names.append(f'{xns}.{lo}_roomy')
-            names += [f'{xns}.{name}_total', f'{xns}.{name}_reaches']
+            names += [f'{xns}.{name}_total', f'{xns}.{name}_reaches'] + ([f'{xns}.{name}_answers'] if name == 'dnM2_x86j_out' else [])
             census.append((xx, name, [a for a in args if a.startswith('(by')]))
         out.append('\n'.join(f'#print axioms {n}' for n in names))
         files[f'Total{xx}.lean'] = '\n\n'.join(out) + '\n'

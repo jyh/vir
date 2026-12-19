@@ -77,7 +77,7 @@ theorem dnM2_x86j_value_total (en src space base dest : Int) (Lb Ld : Nat) (fb g
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.dnM2_typed_halts en src space base dest Lb Ld fb gd n r hB1 hSpaceOK hMsgLen hBytes hSpec σ σf hP hd hwf
   exact ⟨σ', dnM2_x86j_value en src space base dest Lb Ld fb gd n r hB1 hSpaceOK hMsgLen hBytes hSpec σ σf hP hd hwf hpl hcl hbR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem dnM2_x86j_value_reaches (en src space base dest : Int) (Lb Ld : Nat) (fb gd : Int → Int) (n : Nat) (r : Int × List Int)
     (hB1 : B1 Lb en src) (hSpaceOK : SpaceOK Ld space) (hMsgLen : MsgLen en) (hBytes : Bytes base Lb fb) (hSpec : DNS.dnSpecM2 (msgOf base fb en) en src space n = some r)
     (σ σf : Store) (hP : (RegionAt base Lb fb ∗ RegionAt dest Ld gd) σ) (hd : Store.Disj σ σf) (hwf : Store.WF (σ ⊎ σf))
@@ -142,7 +142,7 @@ theorem dnM2_x86j_out_total (en src space base dest : Int) (Lb Ld : Nat) (fb gd 
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.dnM2_typed_halts en src space base dest Lb Ld fb gd n r hB1 hSpaceOK hMsgLen hBytes hSpec σ σf hP hd hwf
   exact ⟨σ', dnM2_x86j_out en src space base dest Lb Ld fb gd n r hB1 hSpaceOK hMsgLen hBytes hSpec σ σf hP hd hwf hpl hcl hbR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES its answer: the returned value, and the memory as the statement gives it. No run is assumed, and no other way to stop is left. -/
 theorem dnM2_x86j_out_reaches (en src space base dest : Int) (Lb Ld : Nat) (fb gd : Int → Int) (n : Nat) (r : Int × List Int)
     (hB1 : B1 Lb en src) (hSpaceOK : SpaceOK Ld space) (hMsgLen : MsgLen en) (hBytes : Bytes base Lb fb) (hSpec : DNS.dnSpecM2 (msgOf base fb en) en src space n = some r)
     (σ σf : Store) (hP : (RegionAt base Lb fb ∗ RegionAt dest Ld gd) σ) (hd : Store.Disj σ σf) (hwf : Store.WF (σ ⊎ σf))
@@ -171,6 +171,37 @@ theorem dnM2_x86j_out_reaches (en src space base dest : Int) (Lb Ld : Nat) (fb g
   obtain ⟨σ', h⟩ := dnM2_x86j_out_total en src space base dest Lb Ld fb gd n r hB1 hSpaceOK hMsgLen hBytes hSpec σ σf hP hd hwf hpl hcl hbR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive
   exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes (dnM2_roomy en src space) rfl hEnv hStk)⟩
 
+/-- The same with no premise on the reference function: that it ends is proved (`walkM2_ends`). -/
+theorem dnM2_x86j_out_answers (en src space base dest : Int) (Lb Ld : Nat) (fb gd : Int → Int)
+    (hB1 : B1 Lb en src) (hSpaceOK : SpaceOK Ld space) (hMsgLen : MsgLen en) (hBytes : Bytes base Lb fb)
+    (σ σf : Store) (hP : (RegionAt base Lb fb ∗ RegionAt dest Ld gd) σ) (hd : Store.Disj σ σf) (hwf : Store.WF (σ ⊎ σf))
+    (hpl : Placed (σ ⊎ σf)) (hcl : CellsInR (σ ⊎ σf))
+    (hbR : (σ ⊎ σf).R.lookup base = some Lb) (hdR : (σ ⊎ σf).R.lookup dest = some Ld)
+    {ilen : X86.Op → Nat} {xbase : W} {C : S3.Ctx3} {p : X86.Program} {Ly : S3.Lay3}
+    (hCdef : C = S3.ctxOfU ilen (lower2T ΓdnM2 (eTyDnM2 en src space) []).2 (lower2T ΓdnM2 (eTyDnM2 en src space) []).1 xbase)
+    (hp : p = S3.lower3u ilen (lower2T ΓdnM2 (eTyDnM2 en src space) []).2 (lower2T ΓdnM2 (eTyDnM2 en src space) []).1 xbase)
+    (hC : ∀ o, 1 ≤ ilen o)
+    (hbytes : S3.bytes C (S3.allCode C (lower2T ΓdnM2 (eTyDnM2 en src space) []).2 (lower2T ΓdnM2 (eTyDnM2 en src space) []).1) < 2 ^ 64)
+    (hNm : S3.needW (lower2T ΓdnM2 (eTyDnM2 en src space) []).1 ≤ Ly.bufN)
+    (hNt : ∀ x ∈ (lower2T ΓdnM2 (eTyDnM2 en src space) []).2, S3.needW x.2 ≤ Ly.bufN)
+    (hLy : Ly.Ok) (hcanon : ∀ a i, p.at? a = some i → X86.canonical a = true) (hretc : X86.canonical Ly.ret0 = true)
+    (hstub : Ly.stubRet = xbase + BitVec.ofNat 64 (S3.bytes C (S3.stubHead C)))
+    {cpu : X86.Cpu}
+    (hD : S3.DriverCall Ly [scaleLay dest, BitVec.ofNat 64 Ld, scaleLay base, BitVec.ofNat 64 Lb] (scaleMem (σ ⊎ σf)) cpu)
+    (hrip : cpu.rip = xbase) (hlive : ∀ a, VIRBridge.Live (σ ⊎ σf) scaleLay a → Ly.live a)
+    (hEnv : 8 * 89 ≤ Ly.env0.toNat - Ly.envLo.toNat) (hStk : 16 * (2 + 2) + 8 ≤ Ly.rsp0.toNat + 8 - Ly.stkLo.toNat) :
+    ∃ r σ' mm, DNS.dnSpecM2 (msgOf base fb en) en src space (DNS.dnBoundM2 src space) = some r ∧
+      (∃ ws m', S3.R3 C p Ly (.done ws, m') (X86.runP p mm cpu) ∧
+          VIRC.B.VRel (lower2T ΓdnM2 (eTyDnM2 en src space) []).2 scaleLay σ' dnM2Tr
+            (valOf (.const (.bits .w32 (BitVec.ofInt 32 r.1)) : Atom₂)) ws ∧
+          (∀ i : Nat, i < Lb → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay base) (BitVec.ofNat 64 i)) 8 =
+            BitVec.ofInt 64 (fb (base + (i : Int)))) ∧
+          (∀ i : Nat, i < Ld → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay dest) (BitVec.ofNat 64 i)) 8 =
+            BitVec.ofInt 64 ((dnPut dest r.2 gd) (dest + (i : Int))))) := by
+  obtain ⟨r, hr⟩ := Option.isSome_iff_exists.mp (DNS.walkM2_ends (msgOf base fb en) en src space hB1.1)
+  obtain ⟨σ', mm, h⟩ := dnM2_x86j_out_reaches en src space base dest Lb Ld fb gd _ r hB1 hSpaceOK hMsgLen hBytes hr σ σf hP hd hwf hpl hcl hbR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive hEnv hStk
+  exact ⟨r, σ', mm, hr, h⟩
+
 end Brownfield.S2BX
 end
 
@@ -180,3 +211,4 @@ end
 #print axioms Brownfield.S2BX.dnM2_x86j_value_reaches
 #print axioms Brownfield.S2BX.dnM2_x86j_out_total
 #print axioms Brownfield.S2BX.dnM2_x86j_out_reaches
+#print axioms Brownfield.S2BX.dnM2_x86j_out_answers

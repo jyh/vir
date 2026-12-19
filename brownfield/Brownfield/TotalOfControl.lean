@@ -1,6 +1,7 @@
 /-
   STATUS-vir row 991, the control of TotalOf.lean: a program that calls itself for ever. Every triple holds of it, because it never
-  returns and never faults; no total triple does, from any store. So `totalise` must refuse the partial proof.
+  returns and never faults; no total triple does, from any store (`spin_not_total`, which is what carries the point). `totalise` refuses the
+  partial proof at the step where that proof takes `Triple` apart; it would refuse a sound proof at such a step too.
 -/
 import Brownfield.TotalOf
 

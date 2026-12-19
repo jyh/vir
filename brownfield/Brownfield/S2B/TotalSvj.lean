@@ -79,7 +79,7 @@ theorem strlcpy_x86j_total (d s dsize : Int) (Ls Ld : Nat) (fs fd : Int → Int)
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.svj_typed_halts d s dsize Ls Ld fs fd L hds (by have := hpl s Ls hsR; omega) hL0 hLL hLz hLn hbyte σ σf hP hd hw
   exact ⟨σ', strlcpy_x86j d s dsize Ls Ld fs fd L hdsR hds hL0 hLL hLz hLn hbyte σ σf hP hd hw hpl hcl hsR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem strlcpy_x86j_reaches (d s dsize : Int) (Ls Ld : Nat) (fs fd : Int → Int) (L : Int)
     (hdsR : inRange dsize = true) (hds : 0 ≤ dsize ∧ dsize ≤ Ld)
     (hL0 : 0 ≤ L) (hLL : L < (Ls : Int)) (hLz : BitVec.ofInt 8 (fs (s + L)) = 0) (hLn : NoZ s fs L) (hbyte : ∀ j, 0 ≤ j → j < (Ls : Int) → 0 ≤ fs (s + j) ∧ fs (s + j) ≤ 255)
@@ -142,7 +142,7 @@ theorem strlcpy_x86j_out_total (d s dsize : Int) (Ls Ld : Nat) (fs fd : Int → 
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.svj_typed_halts d s dsize Ls Ld fs fd L hds (by have := hpl s Ls hsR; omega) hL0 hLL hLz hLn hbyte σ σf hP hd hw
   exact ⟨σ', strlcpy_x86j_out d s dsize Ls Ld fs fd L hdsR hds hL0 hLL hLz hLn hbyte σ σf hP hd hw hpl hcl hsR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES its answer: the returned value, and the memory as the statement gives it. No run is assumed, and no other way to stop is left. -/
 theorem strlcpy_x86j_out_reaches (d s dsize : Int) (Ls Ld : Nat) (fs fd : Int → Int) (L : Int)
     (hdsR : inRange dsize = true) (hds : 0 ≤ dsize ∧ dsize ≤ Ld)
     (hL0 : 0 ≤ L) (hLL : L < (Ls : Int)) (hLz : BitVec.ofInt 8 (fs (s + L)) = 0) (hLn : NoZ s fs L) (hbyte : ∀ j, 0 ≤ j → j < (Ls : Int) → 0 ≤ fs (s + j) ∧ fs (s + j) ≤ 255)

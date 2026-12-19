@@ -76,7 +76,7 @@ theorem unesc_x86_total (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int → Int)
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.uv_typed_halts ua fr size k Lu Lf fu ff zs hsz hk hne hseg σ σf hP hd hw
   exact ⟨σ', unesc_x86 ua fr size k Lu Lf fu ff zs hszR hkR hsz hk hne hseg σ σf hP hd hw hpl hcl hfR huR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem unesc_x86_reaches (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int → Int) (zs : List Int)
     (hszR : inRange size = true) (hkR : inRange k = true)
     (hsz : (BitVec.ofInt 64 size).toNat ≤ Lu) (hk : (BitVec.ofInt 64 k).toNat = zs.length) (hne : zs ≠ [])

@@ -76,7 +76,7 @@ theorem dn_x86j_value_total (en src space base dest : Int) (Lb Ld : Nat) (fb gd 
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.dn_typed_halts en src space base dest Lb Ld fb gd hB1 hSpaceOK hMsgLen hBytes σ σf hP hd hwf
   exact ⟨σ', dn_x86j_value en src space base dest Lb Ld fb gd hB1 hSpaceOK hMsgLen hBytes σ σf hP hd hwf hpl hcl hbR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem dn_x86j_value_reaches (en src space base dest : Int) (Lb Ld : Nat) (fb gd : Int → Int)
     (hB1 : B1 Lb en src) (hSpaceOK : SpaceOK Ld space) (hMsgLen : MsgLen en) (hBytes : Bytes base Lb fb)
     (σ σf : Store) (hP : (RegionAt base Lb fb ∗ RegionAt dest Ld gd) σ) (hd : Store.Disj σ σf) (hwf : Store.WF (σ ⊎ σf))
@@ -141,7 +141,7 @@ theorem dn_x86j_out_total (en src space base dest : Int) (Lb Ld : Nat) (fb gd : 
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.dn_typed_halts en src space base dest Lb Ld fb gd hB1 hSpaceOK hMsgLen hBytes σ σf hP hd hwf
   exact ⟨σ', dn_x86j_out en src space base dest Lb Ld fb gd hB1 hSpaceOK hMsgLen hBytes σ σf hP hd hwf hpl hcl hbR hdR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES its answer: the returned value, and the memory as the statement gives it. No run is assumed, and no other way to stop is left. -/
 theorem dn_x86j_out_reaches (en src space base dest : Int) (Lb Ld : Nat) (fb gd : Int → Int)
     (hB1 : B1 Lb en src) (hSpaceOK : SpaceOK Ld space) (hMsgLen : MsgLen en) (hBytes : Bytes base Lb fb)
     (σ σf : Store) (hP : (RegionAt base Lb fb ∗ RegionAt dest Ld gd) σ) (hd : Store.Disj σ σf) (hwf : Store.WF (σ ⊎ σf))

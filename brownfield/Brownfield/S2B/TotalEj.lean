@@ -109,7 +109,7 @@ theorem cares_p1_x86j_value_total (q0 name z : Int) (Lq Ln : Nat) (fq fn : Int �
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.wj_typed_halts q0 name z Lq Ln fq fn hz0 hzL hzero hnz hlab hroom hbyte σ σf hP hd hw
   exact ⟨σ', cares_p1_x86j_value q0 name z Lq Ln fq fn hz0 hzL hzero hnz hlab hroom hbyte σ σf hP hd hw hpl hcl hnR hqR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem cares_p1_x86j_value_reaches (q0 name z : Int) (Lq Ln : Nat) (fq fn : Int → Int)
     (hz0 : 0 ≤ z) (hzL : z < (Ln : Int)) (hzero : BitVec.ofInt 8 (fn (name + z)) = 0) (hnz : NoZ name fn z)
     (hlab : labsLt (2 ^ 31) (bsR name fn z 0)) (hroom : z + 2 ≤ (Lq : Int)) (hbyte : ∀ j, 0 ≤ j → j < (Ln : Int) → 0 ≤ fn (name + j) ∧ fn (name + j) ≤ 255)
@@ -175,7 +175,7 @@ theorem cares_p1_x86j_value_tight_total (q0 name z : Int) (Lq Ln : Nat) (fq fn :
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.wj_typed_halts_tight q0 name z Lq Ln fq fn hz0 hzL hzero hnz hlab hOutL hbyte σ σf hP hd hw
   exact ⟨σ', cares_p1_x86j_value_tight q0 name z Lq Ln fq fn hz0 hzL hzero hnz hlab hOutL hbyte σ σf hP hd hw hpl hcl hnR hqR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem cares_p1_x86j_value_tight_reaches (q0 name z : Int) (Lq Ln : Nat) (fq fn : Int → Int)
     (hz0 : 0 ≤ z) (hzL : z < (Ln : Int)) (hzero : BitVec.ofInt 8 (fn (name + z)) = 0) (hnz : NoZ name fn z)
     (hlab : labsLt (2 ^ 31) (bsR name fn z 0)) (hOutL : ((enc (bsR name fn z 0)).1.length : Int) ≤ Lq) (hbyte : ∀ j, 0 ≤ j → j < (Ln : Int) → 0 ≤ fn (name + j) ∧ fn (name + j) ≤ 255)
@@ -243,7 +243,7 @@ theorem cares_p1_x86j_out_total (q0 name z : Int) (Lq Ln : Nat) (fq fn : Int →
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.wj_typed_halts q0 name z Lq Ln fq fn hz0 hzL hzero hnz hlab hroom hbyte σ σf hP hd hw
   exact ⟨σ', cares_p1_x86j_out q0 name z Lq Ln fq fn hz0 hzL hzero hnz hlab hroom hbyte σ σf hP hd hw hpl hcl hnR hqR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES its answer: the returned value, and the memory as the statement gives it. No run is assumed, and no other way to stop is left. -/
 theorem cares_p1_x86j_out_reaches (q0 name z : Int) (Lq Ln : Nat) (fq fn : Int → Int)
     (hz0 : 0 ≤ z) (hzL : z < (Ln : Int)) (hzero : BitVec.ofInt 8 (fn (name + z)) = 0) (hnz : NoZ name fn z)
     (hlab : labsLt (2 ^ 31) (bsR name fn z 0)) (hroom : z + 2 ≤ (Lq : Int)) (hbyte : ∀ j, 0 ≤ j → j < (Ln : Int) → 0 ≤ fn (name + j) ∧ fn (name + j) ≤ 255)

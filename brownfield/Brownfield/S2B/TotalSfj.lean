@@ -73,7 +73,7 @@ theorem sumcopy_x86j_total (pb p n : Int) (L : Nat) (f g : Int → Int) (hn1 : -
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.sfj_typed_halts pb p n L f g hn1 hn2 hL hf σ σf hP hd hw
   exact ⟨σ', sumcopy_x86j pb p n L f g hn1 hn2 hL hf σ σf hP hd hw hpl hcl hbR hsR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem sumcopy_x86j_reaches (pb p n : Int) (L : Nat) (f g : Int → Int) (hn1 : -2147483648 ≤ n) (hn2 : n < 2147483648)
     (hL : min n 16 ≤ L) (hf : ∀ j, 0 ≤ f j ∧ f j ≤ 255)
     (σ σf : Store) (hP : (RegionAt p L f ∗ RegionAt pb 16 g) σ) (hd : Store.Disj σ σf)
@@ -133,7 +133,7 @@ theorem sumcopy_x86j_out_total (pb p n : Int) (L : Nat) (f g : Int → Int) (hn1
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.sfj_typed_halts pb p n L f g hn1 hn2 hL hf σ σf hP hd hw
   exact ⟨σ', sumcopy_x86j_out pb p n L f g hn1 hn2 hL hf σ σf hP hd hw hpl hcl hbR hsR hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES its answer: the returned value, and the memory as the statement gives it. No run is assumed, and no other way to stop is left. -/
 theorem sumcopy_x86j_out_reaches (pb p n : Int) (L : Nat) (f g : Int → Int) (hn1 : -2147483648 ≤ n) (hn2 : n < 2147483648)
     (hL : min n 16 ≤ L) (hf : ∀ j, 0 ≤ f j ∧ f j ≤ 255)
     (σ σf : Store) (hP : (RegionAt p L f ∗ RegionAt pb 16 g) σ) (hd : Store.Disj σ σf)

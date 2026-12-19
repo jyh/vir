@@ -86,7 +86,7 @@ theorem cares_whole_x86j_value_total (dnsclass type id rd max_udp_size name call
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.wj_typed_halts dnsclass type id rd max_udp_size name call bufp buflenp Ln Lc fn gC gB gL z hz hzL hz31 hz0 hnz hbyte hLc σ σf hP hd hwf
   exact ⟨σ', cares_whole_x86j_value dnsclass type id rd max_udp_size name call bufp buflenp Ln Lc fn gC gB gL z hz hzL hz31 hz0 hnz hbyte hLc σ σf hP hd hwf hpl hcl hnR hcR hbR hlR hr1 hr2 hr3 hr4 hr5 hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES a state with the value that it returns; nothing is said of memory. No run is assumed, and no other way to stop is left. -/
 theorem cares_whole_x86j_value_reaches (dnsclass type id rd max_udp_size name call bufp buflenp : Int) (Ln Lc : Nat) (fn gC gB gL : Int → Int)
     (z : Int) (hz : 0 ≤ z) (hzL : z < (Ln : Int)) (hz31 : z < 2147483648) (hz0 : BitVec.ofInt 8 (fn (name + z)) = 0)
     (hnz : NoZ name fn z) (hbyte : ∀ j, 0 ≤ j → j < (Ln : Int) → 0 ≤ fn (name + j) ∧ fn (name + j) ≤ 255)
@@ -161,7 +161,7 @@ theorem cares_whole_x86j_out_total (dnsclass type id rd max_udp_size name call b
   obtain ⟨a, w, σ', hs, hwv⟩ := Brownfield.S2BS.wj_typed_halts dnsclass type id rd max_udp_size name call bufp buflenp Ln Lc fn gC gB gL z hz hzL hz31 hz0 hnz hbyte hLc σ σf hP hd hwf
   exact ⟨σ', cares_whole_x86j_out dnsclass type id rd max_udp_size name call bufp buflenp Ln Lc fn gC gB gL z hz hzL hz31 hz0 hnz hbyte hLc σ σf hP hd hwf hpl hcl hnR hcR hbR hlR hr1 hr2 hr3 hr4 hr5 hCdef hp hC hbytes hNm hNt hLy hcanon hretc hstub hD hrip hlive a σ' w hs hwv⟩
 
-/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/
+/-- The compiled program REACHES its answer: the returned value, and the memory as the statement gives it. No run is assumed, and no other way to stop is left. -/
 theorem cares_whole_x86j_out_reaches (dnsclass type id rd max_udp_size name call bufp buflenp : Int) (Ln Lc : Nat) (fn gC gB gL : Int → Int)
     (z : Int) (hz : 0 ≤ z) (hzL : z < (Ln : Int)) (hz31 : z < 2147483648) (hz0 : BitVec.ofInt 8 (fn (name + z)) = 0)
     (hnz : NoZ name fn z) (hbyte : ∀ j, 0 ≤ j → j < (Ln : Int) → 0 ≤ fn (name + j) ∧ fn (name + j) ≤ 255)
