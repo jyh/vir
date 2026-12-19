@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
-"""cited.py [names]: every theorem that a results page of s4/ cites by name must be printed by km/Audit.lean, or be declared in DeflateAt.lean or RouterAt.lean,
-which the runs elaborate whole. Exit 0 iff so. With `names`: print them, each with the file that declares it.
-A name is a word in backquotes on a page s4/RESULTS-*.md that is the name, or the end of the name, of a theorem of these proofs' packages. A theorem that a page only
-describes, or names in other marks, is not seen."""
+"""cited.py [names | LOG...]: every theorem that a results page of s4/ cites by name must have a `#print axioms` line, in km/Audit.lean or, for a theorem that
+s4/DeflateAt.lean or s4/RouterAt.lean declares, in that file. Exit 0 iff so. With LOGs, each such theorem must also have its answer in one of them, and the union
+of every answer to a name, in all the logs, no axiom outside propext, Classical.choice and Quot.sound; each log must carry `saltbuild EXIT=0`,
+`saltbuild COUNTS err=0` and the line S4-KM that reads true (the compiler it was made over has the form `mop`, which only this tree's has), and no other
+exit, count or S4-KM line. With `names`: print them, each with the file that declares it.
+A name is a word in backquotes on a page s4/RESULTS-*.md that is the name, or the end of the name, of a theorem of these proofs' packages. Not seen: a theorem that a
+page only describes, or names in other marks or inside a longer code span; one that only a PREDICTIONS page names. Nothing in CI runs this.
+Limits: the hash of the source file that a log names is not compared with the tree's, so an old log answers for a changed theorem; a cited theorem that is
+deleted or renamed leaves the count silently; a theorem whose name holds `'`, a declaration line that starts with an attribute (`@[…] theorem`), and a
+`#print axioms` inside a nested comment are misread."""
 import collections, os, re, sys
 T = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+OWN = ('s4/DeflateAt.lean', 's4/RouterAt.lean')
 decl = collections.defaultdict(set)                 # last name part -> {(full name, file)}
 for d in ('compiler', 'l1', 'l2', 'l3', 's3', 'k5', 'k7/K7', 'deflate', 'bridge', 's4'):
     for r, ds, fs in os.walk(f'{T}/{d}'):
@@ -29,8 +36,36 @@ if sys.argv[1:] == ['names']:
     for r in rows:
         print(*r, sep='\t')
     sys.exit(0)
-printed = set(re.findall(r'^#print axioms (\S+)', open(f'{T}/km/Audit.lean', encoding='utf-8').read(), flags=re.M))
-own = {full for path, full in rows if path in ('s4/DeflateAt.lean', 's4/RouterAt.lean')}
-missing = [f'{full} ({path})' for path, full in rows if full not in printed and full not in own]
-print(f'cited {len(rows)}: {len(own)} declared in the two s4 files, {len(rows) - len(own) - len(missing)} printed by km/Audit.lean, missing {len(missing)}', *missing, sep='\n  ')
-sys.exit(1 if missing else 0)
+
+
+def asks(path):
+    """The names whose axioms a Lean file prints. A line inside a block comment does not count."""
+    return set(re.findall(r'^#print axioms (\S+)', re.sub(r'/-.*?-/', '', open(f'{T}/{path}', encoding='utf-8').read(), flags=re.S), flags=re.M))
+
+
+printed = {p: asks(p) for p in ('km/Audit.lean', *OWN)}
+bad = [f'no print: {full} ({path})' for path, full in rows if full not in printed[path if path in OWN else 'km/Audit.lean']]
+if sys.argv[1:]:
+    got = collections.defaultdict(set)              # name -> the union of the axioms of EVERY answer to it, in every log
+    for p in sys.argv[1:]:
+        text = open(p, encoding='utf-8').read()
+        # a log counts only if its build ended well and it shows the compiler it was made over (km/Audit.lean's probe)
+        # every such line must be good, and there must be one: a bad line beside a good one is refused (a non-author read of #173, N5)
+        ex = re.findall(r'^saltbuild EXIT=(.*)$', text, flags=re.M)
+        if not ex or any(x != '0' for x in ex):
+            bad.append(f'log without saltbuild EXIT=0 as its only exit: {p}')
+        er = re.findall(r'^saltbuild COUNTS err=(\S*) ', text, flags=re.M)
+        if not er or any(x != '0' for x in er):
+            bad.append(f'log without saltbuild COUNTS err=0 as its only count: {p}')
+        km = re.findall(r'^S4-KM .*$', text, flags=re.M)
+        if not km or any(x != 'S4-KM the code form VIRC.WCode.mop is in this compiler: true' for x in km):
+            bad.append(f'log without the S4-KM line that reads true as its only S4-KM line (not made over this tree\'s compiler, or not shown): {p}')
+        for n, a in re.findall(r"^'(\S+)' depends on axioms: \[([^\]]*)\]", text, flags=re.M):
+            got[n] |= set(filter(None, re.split(r',\s*', a)))
+        for n in re.findall(r"^'(\S+)' does not depend on any axioms", text, flags=re.M):
+            got[n] |= set()
+    bad += [f'no answer in the logs: {full} ({path})' for path, full in rows if full not in got]
+    bad += [f'axioms {sorted(a)}: {n}' for n, a in got.items() if a - {'propext', 'Classical.choice', 'Quot.sound'}]
+own = sum(path in OWN for path, full in rows)
+print(f'cited {len(rows)}: {own} declared in the two s4 files, {len(rows) - own} elsewhere; {len(sys.argv) - 1} logs read; wrong {len(bad)}', *bad, sep='\n  ')
+sys.exit(1 if bad else 0)

@@ -85,7 +85,8 @@ each one.
   and 192 of STACK: `RESULTS-S4-DEFLATE-ROOM.md`.)*
 - **The theorem reaches the answer and says nothing after it.** It gives no number of steps, and it does not say that the answer stays. The
   test reads the cells about 2 ms after the mode cell changes, not at the loop head. *(2026-12-19, later: `deflate_room` says that the answer is
-  there again at arbitrarily late visits to the loop head.)*
+  there again at arbitrarily late visits to the loop head, and `deflate_time_phases` that the first one comes within a number of steps that is
+  linear in the sizes: `RESULTS-S4-DEFLATE-TIME.md`.)*
 - **Between the theorem and the test there is still** that the processor does what the x86 model does, and that the bytes are the program's
   (decoded, 14,173 of 14,173, in `RESULTS-S4-DEFLATE.md`).
 - **The start image was read under Rosetta 2 only**, not on the x86-64 processors. It is the same C file there.

@@ -4,6 +4,8 @@
 -/
 import K5.DeflateInRange
 import K7.DeflateRoom
+import K7.DeflateTime
+import K7.DeflateTurns
 import K7.DriverKS
 import K7.RoomRun
 import K7.RouterAll
@@ -34,6 +36,17 @@ example (q : VIRL2.MOp) (os : List WOpd) (k : WCode) : K7.noCall (.mop q os k) =
 #print axioms K7.others_noCall
 #print axioms K7.step_safe
 #print axioms K7.deflate_x86_NS
+#print axioms K7.cost0
+#print axioms K7.deflate_x86_time
+#print axioms K7.deflate_x86_turns
+#print axioms K7.pays
+#print axioms K7.step_cheap_else
+#print axioms K7.cheap_run
+#print axioms K7.cheap_static
+#print axioms K7.tcost_step
+#print axioms K7.loop_run_t
+#print axioms K7.sim_ite_t
+#print axioms K7.sim_step_t
 #print axioms K7.safe_run
 #print axioms K7.safe_static
 #print axioms K7.exit_code_all

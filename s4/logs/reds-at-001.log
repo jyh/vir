@@ -1,0 +1,12 @@
+reds_at.py over km/: RouterAt.lean sha256 edf8ed70178feb5a
+AM0 as recorded: no error
+AM1 as recorded: env_room (rw [e1, e3, e]; omega)
+AM2 as recorded: layS_ok (env_live := fun a h h' => by have := bE a h; have := bL a h'; omega); emit_done (refine ⟨mm, h, (hc 1 (by decide)).trans ?_, (hc 83 (by decide)).trans ); emit_done_u (refine ⟨mm, h, (hc 1 (by decide)).trans ?_, (hc 83 (by decide)).trans ); emit_time (exact ⟨mm, hmm, hRet, (hca 1 (by decide)).trans (by rw [e1]; rfl), (hc)
+AM3 as recorded: bytes_k (have := bytes_le (C := Ck ilen) (fun o => (h o).2) (S3.allCode (Ck ile); bytes_u (have := bytes_le (C := Cu ilen) (fun o => (h o).2) (S3.allCode (Cu ile); emit_done (obtain ⟨mm, h, hc⟩ := want_done (c := cEmit) (by decide +kernel) il15_); bad_fault (want_fault (c := cBad) (by decide +kernel) il15_ok (by decide) (by dec); emit_done_u (obtain ⟨mm, h, hc⟩ := want_done_u (c := cEmit) (by decide +kernel) il1); emit_time (obtain ⟨mm, hmm, hRet, hcells⟩ := ((router_time (σ := world p cEmit) r)
+AM4 as recorded: want_fault (refine ((router_at (σ := world p c) rfl (world_wf c) (world_inR hc) hi); bad_fault (want_fault (c := cBad) (by decide +kernel) il15_ok (by decide) (by dec)
+AM5 as recorded: cellAddr_p (unfold region; omega); cellAt_toNat (rw [cellAt, BitVec.toNat_ofNat]; unfold region; omega); emit_done (refine ⟨mm, h, (hc 1 (by decide)).trans ?_, (hc 83 (by decide)).trans ); emit_done_u (refine ⟨mm, h, (hc 1 (by decide)).trans ?_, (hc 83 (by decide)).trans ); emit_time (exact ⟨mm, hmm, hRet, (hca 1 (by decide)).trans (by rw [e1]; rfl), (hc)
+RX1 as recorded: cost_main (theorem cost_main : noCall M = true ∧ tcost T.length M = 680 := ⟨by ke); router_back (rw [cost_main.2] at this; simpa [kcost] using this)
+RX2 as recorded: router_time_u (exact ⟨mm, hmm, hRet, cellsAre_cell (cellsAre_of rfl hpost.1 hl' hm' h)
+RX3 as recorded: run_time (· exact ⟨mm, by omega, h⟩)
+AT-REDS-END ok (saltbuild EXIT=1)
+reds_at.py rc=0

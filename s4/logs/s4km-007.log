@@ -1,0 +1,29 @@
+emit.sh: RouterAt.lean sha256 27fea869cf417968 table sha256 4649366f1c3b5e88 full log 14896903 bytes sha256 bc6c4b017b367ac8
+'S4At.layS_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.start_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.start_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.length_k' depends on axioms: [propext]
+'S4At.length_u' depends on axioms: [propext]
+'S4At.router_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.want_done' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.want_fault' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.want_done_u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.emit_done' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.bad_fault' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.emit_done_u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.emit_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.cost_main' depends on axioms: [propext]
+'S4At.run_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.router_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.router_time_u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.emit_time' depends on axioms: [propext, Classical.choice, Quot.sound]
+S4-AT worlds 1165 in-range 1165 want_done 940 want_fault 164 neither 61 sender-topic-in-[0,4) 941 want_done_u 936
+S4-AT lengths 124 min 1 max 8
+S4-AT-LAYOUT base=35184372088832 env0=35188667121648 envTop=35188667121664 envLo=35188667056128 rsp0=35188935557112 stkLo=35188935491584 buf=35189203927040 bufN=64 cb=35189472362496 region=35192962023424 cells=87
+'S4At.bytes_k' depends on axioms: [propext, Quot.sound]
+'S4At.bytes_u' depends on axioms: [propext, Quot.sound]
+'S4At.cellAddr_p' depends on axioms: [propext, Quot.sound]
+'S4At.cellAt_toNat' depends on axioms: [propext, Quot.sound]
+'S4At.env_room' depends on axioms: [propext, Classical.choice, Quot.sound]
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=6193 (lake 6193 + lean 0; plain 6193)
+saltbuild EXIT=0

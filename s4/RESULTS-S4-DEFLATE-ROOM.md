@@ -74,6 +74,7 @@ NX5 was predicted one lemma too late: `bit_run` did not exist when the page was 
 ## Limits
 - **It is about the x86 model.** That a processor does what the model does is tested, on 490 streams, and not proved.
 - **The theorem says nothing between two visits to the loop head.** The answer is in memory at arbitrarily late visits, and it gives no number of steps.
+  *(2026-12-19, later still: `S4D.deflate_time_phases` bounds it: `RESULTS-S4-DEFLATE-TIME.md`.)*
 - **Below the floors nothing is proved, and far enough below them the program does run out**: at 168 bytes of STACK in all 980 runs, at 232 of ENV in 394. At 176 and 240
   it did not in any of the 980 (NR7).
 - **328 is not the least ENV.** It is the static measure of the code's worst path, and no stream needed more than 240.

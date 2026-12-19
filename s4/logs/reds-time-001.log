@@ -1,0 +1,23 @@
+reds_time.py over km/: TimeSim.lean 9023ffbfee026984 TimeRun.lean 91e01f242fde84ab DeflateTime.lean 0d5eaafa88e686fc DeflateTurns.lean 8e716e00c12b798d
+copies that Lean did not get to the end of: none
+TX0a: fails in nothing 
+TX0b: fails in nothing 
+TX0c: fails in nothing 
+TX0d: fails in nothing 
+TX0e: fails in nothing 
+TX0f: fails in nothing 
+TX1: fails in deflate_x86_time 
+      deflate_x86_time: omega could not prove the goal:
+TX2: fails in loop_run_t 
+      loop_run_t: omega could not prove the goal:
+TX3: fails in sim_ite_t 
+      sim_ite_t: omega could not prove the goal:
+TX4: fails in tcost_step 
+      tcost_step: omega could not prove the goal:
+TX5: cost0 is false, and the kernel accepts its negation 
+TX6: fails in step_cheap_else 
+      step_cheap_else: (kernel) application type mismatch
+TX7: fails in pays 
+      pays: omega could not prove the goal:
+reds_time.py: ok, as recorded; saltbuild EXIT=1
+reds_time.py rc=0

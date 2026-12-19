@@ -6,6 +6,8 @@
     want_done     where RouterOracle.lean says DONE, the machine returns DONE and the 87 cells are the oracle's
     want_fault    where it says FAULT, the machine returns FAULT
     want_done_u   want_done for the unchecked router, with sender and topic in [0, 4)
+    router_time, router_time_u   router_at and want_done_u with a number of steps (PREDICTIONS-S4-ROUTER-TIME.md)
+    router_back   the checked router is back within that number of steps, DONE, FAULT or OVF, with no condition on the source run
   `world`, `cell`, `iter`, `isDone`, `isRet` are RouterOracle.lean's text. `live`, the memory of the start state and its lemmas follow
   k7/probes/RouterWitP.lean, which cannot be imported.
   Environment of the `#eval`s at the end: S4_WORLDS (the test's worlds), S4_TABLE (the length table).
@@ -13,6 +15,9 @@
 import K7.TiedK
 import K7.RouterAll
 import K7.RouterTiedProved
+import K7.TimeRun
+import VIRL2.Preservation
+import VIRL2.RTSubst
 
 open VIRL1 VIRL2 VIRC VIRL3 K5 K7
 
@@ -662,6 +667,286 @@ theorem emit_done_u : ∃ mm, S3.Returned (layS (Cu il15) ret1 65520 65528 (worl
   · rw [emit_cells.1]; rfl
   · rw [emit_cells.2]; rfl
 
+/-! ## A running time (PREDICTIONS-S4-ROUTER-TIME.md) -/
+
+section
+
+/-- The router's word code makes no call into the table, and no run of it costs more than this. -/
+theorem cost_main : noCall M = true ∧ tcost T.length M = 681 := ⟨by kernel_rfl, by kernel_rfl⟩
+
+/-- **run_time.** At the test's addresses, checked (b) or not: whatever the word run of the router reaches, the machine matches within
+684 steps. For the unchecked program, where no reached word state is a fault. -/
+theorem run_time {b : Bool} {σ : Store} (hR : σ.R = Finmap.singleton p 87) (hw : σ.WF) (hc : CellsInR σ)
+    {ilen : X86.Op → Nat} (hi : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) {C : S3.Ctx3} {P : X86.Program} (hC : C = S3.ctxOfB b ilen T M base)
+    (hP : P = S3.lower3B b ilen T M base) (hb : S3.bytes C (S3.allCode C T M) ≤ 10965) {ret0 : W} (hret : X86.canonical ret0 = true)
+    {er sr : Nat} (her : 280 ≤ er ∧ er ≤ 65520) (hsr : 48 ≤ sr ∧ sr ≤ 65528)
+    {s : X86.Cpu} (hD : S3.DriverCall (layS C ret0 er sr σ) (capWords scaleLay p 87) (scaleMem σ) s) (hrip : s.rip = base)
+    (hnf : C.chk = false → ∀ k W₁, WN T k (.run M (capWords scaleLay p 87) [], scaleMem σ) W₁ → W₁.1 ≠ .fault)
+    {n : Nat} {Wf : WSt × WMem} (hWN : WN T n (.run M (capWords scaleLay p 87) [], scaleMem σ) Wf) :
+    ∃ mm, mm ≤ 684 ∧ S3.R3 C P (layS C ret0 er sr σ) Wf (X86.runP P mm s) := by
+  obtain ⟨hl, hm⟩ := loader_ok hw (placed hR) hc
+  have he := envRel_cap1 (T := T) (lay := scaleLay) (lkR hR)
+  have h0 := s2_init [tcap] [true] F tcap _ _ F_typed F_wfB F_fnOk F_ok2 he hl hm
+  obtain ⟨t, ht, hWC⟩ := cheap_static (tbl := T) (c := M) (k := []) cost_main.1 (by simp) _ _ hWN
+  have hT0 : kcost T.length [] = 0 := rfl
+  rw [cost_main.2, hT0] at ht
+  have hcan : ∀ a i, P.at? a = some i → X86.canonical a = true := by
+    intro a i h; subst hP; subst hC; exact canon_of hb (X86.at?_mem_at h)
+  rcases s3_refines_t (L := layS C ret0 er sr σ) hC (by intro a i h; rw [hP]; exact h) (fun o => (hi o).1) (lt_of_le_of_lt hb (by decide))
+      F_table (le_trans F_need (by show 5 ≤ 64; decide))
+      (by show ∀ x ∈ (lower2T [tcap] F []).2, _; rw [F_tbl_nil]; intro x hx; cases hx) (layS_ok hR hw hc her.2 hsr.2) hcan hret
+      (by subst hC; rfl) hD hrip h0 (fun _ h => h) hnf hWC with ⟨mm, hmm, h⟩ | ⟨j, Wr, hj, hwhy⟩
+  · exact ⟨mm, by omega, h⟩
+  · rw [show T = [] from F_tbl_nil] at hj
+    exact absurd hwhy (fun h => S3.resWhy_false hj (env_room her) (stk_room hsr) h)
+
+/-- **router_time.** `router_at` with a running time: for every world, every assignment of lengths in 1 … 15, every return address, every
+room and every machine that `router_at` allows, where the source run returns a value or faults, the checked router at `run_router.c`'s
+addresses is back within 684 steps with `router_at`'s answers. For every world, with no condition on the source run, the machine is back within
+684 steps: `router_back`, below. -/
+theorem router_time {σ : Store} (hR : σ.R = Finmap.singleton p 87) (hw : σ.WF) (hc : CellsInR σ)
+    {ilen : X86.Op → Nat} (hi : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) {ret0 : W} (hret : X86.canonical ret0 = true)
+    {er sr : Nat} (her : 280 ≤ er ∧ er ≤ 65520) (hsr : 48 ≤ sr ∧ sr ≤ 65528)
+    {s : X86.Cpu} (hD : S3.DriverCall (layS (Ck ilen) ret0 er sr σ) (capWords scaleLay p 87) (scaleMem σ) s) (hrip : s.rip = base) :
+    (∀ a σ' w, Steps₂ (prog, σ) (.ret a, σ') → Atom.eval a = some w → ∃ mm, mm ≤ 684 ∧
+      ((S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stDone (X86.runP (Pk ilen) mm s) ∧ CellsAre σ' (X86.runP (Pk ilen) mm s).mem) ∨
+      S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stOvf (X86.runP (Pk ilen) mm s))) ∧
+    (∀ S, Steps₂ (prog, σ) S → Faults S → ∃ mm, mm ≤ 684 ∧
+      (S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stFault (X86.runP (Pk ilen) mm s) ∨
+      S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stOvf (X86.runP (Pk ilen) mm s))) ∧
+    (SrcInRange (prog, σ) →
+      (∀ a σ' w, Steps₂ (prog, σ) (.ret a, σ') → Atom.eval a = some w → ∃ mm, mm ≤ 684 ∧
+        S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stDone (X86.runP (Pk ilen) mm s) ∧ CellsAre σ' (X86.runP (Pk ilen) mm s).mem) ∧
+      (∀ S, Steps₂ (prog, σ) S → Faults S → ∃ mm, mm ≤ 684 ∧ S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stFault (X86.runP (Pk ilen) mm s))) := by
+  obtain ⟨hl, hm⟩ := loader_ok hw (placed hR) hc
+  have he := envRel_cap1 (T := T) (lay := scaleLay) (lkR hR)
+  have hb := bytes_k hi
+  have lift : ∀ {n Wf}, WN T n (.run M (capWords scaleLay p 87) [], scaleMem σ) Wf → ∃ mm, mm ≤ 684 ∧
+      S3.R3 (Ck ilen) (Pk ilen) (layS (Ck ilen) ret0 er sr σ) Wf (X86.runP (Pk ilen) mm s) := by
+    intro n Wf hWN
+    exact run_time (b := true) hR hw hc hi rfl rfl hb hret her hsr hD hrip (fun h => by simp [S3.ctxOfB] at h) hWN
+  have done := S3.compile_refines_mem_R [tcap] [true] F tcap [.const (.cap p)] _ F_typed F_wfB F_fnOk F_ok2 rfl (good_cap p) F_table
+    he hl hm
+  have flt := (compile_refines [tcap] [true] F tcap [.const (.cap p)] _ F_typed F_wfB F_fnOk F_ok2 rfl (good_cap p) F_table
+    he hl hm).2.1
+  have fin : ∀ a σ' w, Steps₂ (prog, σ) (.ret a, σ') → Atom.eval a = some w →
+      (∃ mm, mm ≤ 684 ∧ S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stDone (X86.runP (Pk ilen) mm s) ∧ CellsAre σ' (X86.runP (Pk ilen) mm s).mem) ∨
+      (∃ k W', WN T k (.run M (capWords scaleLay p 87) [], scaleMem σ) W' ∧ W'.1 = .ovf) := by
+    intro a σ' w hs hev
+    rcases done a σ' w hs hev with ⟨j, ws, m', hWN, -, hl', hm', hR'⟩ | h
+    · obtain ⟨mm, hmm, hRet, hcm, -, -⟩ := lift hWN
+      exact .inl ⟨mm, hmm, hRet, cellsAre_of hR (hR'.trans hR) hl' hm' hcm.2.2.2⟩
+    · exact .inr h
+  have ovf : ∀ {k W'}, WN T k (.run M (capWords scaleLay p 87) [], scaleMem σ) W' → W'.1 = .ovf → ∃ mm, mm ≤ 684 ∧
+      S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stOvf (X86.runP (Pk ilen) mm s) := by
+    intro k W' hWN hov
+    obtain ⟨st, wm⟩ := W'
+    simp only at hov; subst hov
+    obtain ⟨mm, hmm, hRet, -⟩ := lift hWN
+    exact ⟨mm, hmm, hRet⟩
+  have fault : ∀ {k W'}, WN T k (.run M (capWords scaleLay p 87) [], scaleMem σ) W' → W'.1 = .fault → ∃ mm, mm ≤ 684 ∧
+      S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stFault (X86.runP (Pk ilen) mm s) := by
+    intro k W' hWN hov
+    obtain ⟨st, wm⟩ := W'
+    simp only at hov; subst hov
+    obtain ⟨mm, hmm, hRet, -⟩ := lift hWN
+    exact ⟨mm, hmm, hRet⟩
+  refine ⟨fun a σ' w hs hev => ?_, fun S hs hF => ?_, fun hsrc => ?_⟩
+  · rcases fin a σ' w hs hev with ⟨mm, hmm, h⟩ | ⟨k, W', hWN, hov⟩
+    · exact ⟨mm, hmm, .inl h⟩
+    · obtain ⟨mm, hmm, h⟩ := ovf hWN hov; exact ⟨mm, hmm, .inr h⟩
+  · obtain ⟨k, W', hWN, h | h⟩ := flt S hs hF
+    · obtain ⟨mm, hmm, h⟩ := fault hWN h; exact ⟨mm, hmm, .inl h⟩
+    · obtain ⟨mm, hmm, h⟩ := ovf hWN h; exact ⟨mm, hmm, .inr h⟩
+  · have hno := compile_noovf [tcap] [true] F tcap [.const (.cap p)] _ F_typed F_wfB F_fnOk F_ok2 rfl (good_cap p) F_table he hl hm hsrc
+    refine ⟨fun a σ' w hs hev => ?_, fun S hs hF => ?_⟩
+    · rcases fin a σ' w hs hev with h | ⟨k, W', hWN, hov⟩
+      · exact h
+      · exact absurd hov (hno k W' hWN)
+    · obtain ⟨k, W', hWN, h | h⟩ := flt S hs hF
+      · exact fault hWN h
+      · exact absurd h (hno k W' hWN)
+
+/-- **router_time_u.** `want_done_u` with a running time: the unchecked router returns DONE, with the oracle's 87 cells, within 684 steps. -/
+theorem router_time_u {c : Array Int} (hc : ∀ i, i < 87 → inRange (c.getD i 0) = true)
+    {ilen : X86.Op → Nat} (hi : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) {ret0 : W} (hret : X86.canonical ret0 = true)
+    {er sr : Nat} (her : 280 ≤ er ∧ er ≤ 65520) (hsr : 48 ≤ sr ∧ sr ≤ 65528) {s : X86.Cpu} {fuel : Nat}
+    (hD : S3.DriverCall (layS (Cu ilen) ret0 er sr (world p c)) (capWords scaleLay p 87) (scaleMem (world p c)) s)
+    (hrip : s.rip = base) (hs0 : 0 ≤ SvA (cell (world p c)) p) (hs4 : SvA (cell (world p c)) p < 4)
+    (ht0 : 0 ≤ TvA (cell (world p c)) p) (ht4 : TvA (cell (world p c)) p < 4)
+    (hh : headB (iter stepFn₂C fuel 0 (prog, world p c)).1.1 = true) (hd : isDone p (iter stepFn₂C fuel 0 (prog, world p c)).1 = true) :
+    ∃ mm, mm ≤ 684 ∧ S3.Returned (layS (Cu ilen) ret0 er sr (world p c)) S3.stDone (X86.runP (Pu ilen) mm s) ∧
+      ∀ i : Nat, i < 87 → S3.rd (X86.runP (Pu ilen) mm s).mem (cellAt i) =
+        BitVec.ofInt 64 (cell (iter stepFn₂C fuel 0 (prog, world p c)).1.2 (p + i)) := by
+  rw [iter_runC] at hh hd ⊢
+  obtain ⟨a, ha, hev⟩ := isDone_ret hd
+  have hs := runC_steps fuel (prog, world p c)
+  generalize hk : run₂C fuel (prog, world p c) = k at *
+  obtain ⟨t, σ'⟩ := k
+  simp only at ha; subst ha
+  have hsrc : SrcInRange (prog, world p c) :=
+    srcInRange_runC fuel _ (by rw [hk]; exact srcInRange_ret (aInR_sound a hh))
+  have hpl : Placed (world p c) := placed rfl
+  have hb := bytes_u hi
+  obtain ⟨hpost, -, ⟨k, ws, m', hWN, -, -, -, hl', hm'⟩ | ⟨k, W', hWN, hov, -, -⟩ | ⟨j, Wr, hWN, hwhy, -⟩⟩ :=
+    router_triple_x86_proved_tied_p (L := layS (Cu ilen) ret0 er sr (world p c)) (world_regionAt c) hs0 hs4 ht0 ht4 (world_wf c) hpl
+      (world_inR hc) (ilen := ilen) (base := base) rfl rfl (fun o => (hi o).1) (lt_of_le_of_lt hb (by decide)) (by show 5 ≤ 64; decide)
+      (layS_ok rfl (world_wf c) (world_inR hc) her.2 hsr.2) (fun a i h => canon_of hb (X86.at?_mem_at h)) hret rfl hD hrip
+      (fun _ h => h) hs hev
+  · obtain ⟨mm, hmm, hRet, hcm, -, -⟩ := run_time (b := false) rfl (world_wf c) (world_inR hc) hi rfl rfl hb hret her hsr hD hrip
+      (fun _ j W₁ hj hf => by
+        obtain ⟨-, hr⟩ := WN.det_stuck hWN rfl hj
+        have := S3.wn_terminal hr (.inr hf)
+        rw [← this] at hf; cases hf) hWN
+    exact ⟨mm, hmm, hRet, cellsAre_cell (cellsAre_of rfl hpost.1 hl' hm' hcm.2.2.2)⟩
+  · obtain ⟨hl, hm⟩ := loader_ok (world_wf c) hpl (world_inR hc)
+    exact absurd hov (compile_noovf [tcap] [true] F tcap [.const (.cap p)] _ F_typed F_wfB F_fnOk F_ok2 rfl (good_cap p) F_table
+      (envRel_cap1 (lkR (σ := world p c) rfl)) hl hm hsrc k W' hWN)
+  · rw [F_tbl_nil] at hWN
+    exact absurd hwhy (fun h => S3.resWhy_false hWN (env_room her) (stk_room hsr) h)
+
+/-- **emit_time.** A closed instance: the checked router on the emit world, every instruction 15 bytes long, returns DONE within 684 steps;
+the word at 0x200200000008 is then 0 (it was 9), and the word at 0x200200000298 is 4 (it was 5). -/
+theorem emit_time : ∃ mm, mm ≤ 684 ∧ S3.Returned (layS (Ck il15) ret1 65520 65528 (world p cEmit)) S3.stDone
+      (X86.runP (Pk il15) mm (cpuS ret1 65520 65528 (world p cEmit))) ∧
+    S3.rd (X86.runP (Pk il15) mm (cpuS ret1 65520 65528 (world p cEmit))).mem 0x200200000008 = 0 ∧
+    S3.rd (X86.runP (Pk il15) mm (cpuS ret1 65520 65528 (world p cEmit))).mem 0x200200000298 = 4 := by
+  have hc : ∀ i, i < 87 → inRange (cEmit.getD i 0) = true := by decide +kernel
+  have hh : headB (iter stepFn₂C 80 0 (prog, world p cEmit)).1.1 = true := by decide +kernel
+  have hd : isDone p (iter stepFn₂C 80 0 (prog, world p cEmit)).1 = true := by decide +kernel
+  obtain ⟨e1, e2⟩ := emit_cells
+  rw [iter_runC] at hh hd e1 e2
+  obtain ⟨a, ha, hev⟩ := isDone_ret hd
+  have hs := runC_steps 80 (prog, world p cEmit)
+  generalize hk : run₂C 80 (prog, world p cEmit) = k at *
+  obtain ⟨t, σ'⟩ := k
+  simp only at ha; subst ha
+  have hsrc : SrcInRange (prog, world p cEmit) := srcInRange_runC 80 _ (by rw [hk]; exact srcInRange_ret (aInR_sound a hh))
+  obtain ⟨mm, hmm, hRet, hcells⟩ := ((router_time (σ := world p cEmit) rfl (world_wf cEmit) (world_inR hc) il15_ok (ret0 := ret1)
+    (by decide) (er := 65520) (sr := 65528) (by decide) (by decide) (start_exists rfl (by decide)).1 rfl).2.2 hsrc).1 a σ' _ hs hev
+  have hca := cellsAre_cell hcells
+  exact ⟨mm, hmm, hRet, (hca 1 (by decide)).trans (by rw [e1]; rfl), (hca 83 (by decide)).trans (by rw [e2]; rfl)⟩
+
+theorem scost_pos_of_noCall (nt : Nat) {c : WCode} (h : noCall c = true) : 1 ≤ scost nt c := by
+  cases c <;> simp [noCall] at h <;> simp only [scost] <;> omega
+
+/-- A word run of call-free code, with a call-free continuation, has at most `tcost + kcost` steps. -/
+theorem wn_len_le_cost {tbl : Table} : ∀ (n : Nat) (c : WCode) (ρ : List W) (k : List (WCode × List W)) (m : WMem) (W₁ : WSt × WMem),
+    noCall c = true → (∀ f ∈ k, noCall f.1 = true) → WN tbl n (.run c ρ k, m) W₁ → n ≤ tcost tbl.length c + kcost tbl.length k := by
+  intro n
+  induction n with
+  | zero => intros; exact Nat.zero_le _
+  | succ n ih =>
+    intro c ρ k m W₁ hc hk hr
+    cases hr with
+    | step hs hr =>
+      rename_i Wb
+      obtain ⟨st, mb⟩ := Wb
+      have h1 := scost_pos_of_noCall tbl.length hc
+      have h2 := scost_le_tcost tbl.length hc
+      cases st with
+      | run cb ρb kb =>
+        obtain ⟨g1, g2⟩ := noCall_step hc hk hs
+        have hp := tcost_step (nt := tbl.length) hc hs
+        have := ih cb ρb kb mb W₁ g1 g2 hr
+        omega
+      | done ws => cases hr with
+        | refl => omega
+        | step h _ => simp [stepW] at h
+      | fault => cases hr with
+        | refl => omega
+        | step h _ => simp [stepW] at h
+      | ovf => cases hr with
+        | refl => omega
+        | step h _ => simp [stepW] at h
+
+/-- **router_back.** With `router_time`'s premises only, and no condition on the source run: the checked router is back within 684
+steps, with DONE, FAULT or OVF, for every world, every assignment of lengths in 1 … 15, every return address, every room and
+every machine that `router_at` allows. 700 source steps would be matched by at least 700 word steps or by a stop at OVF
+(`compile_refines`), and a word run of `M` takes at most 681 (`wn_len_le_cost`, `cost_main`): so the word run stops at OVF, or the
+source run stops within 700 steps, returning a value (which evaluates, by `preservation`) or faulting; `router_time` covers the last two.
+Proved by the second reader of #173. -/
+theorem router_back {σ : Store} (hR : σ.R = Finmap.singleton p 87) (hw : σ.WF) (hc : CellsInR σ)
+    {ilen : X86.Op → Nat} (hi : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) {ret0 : W} (hret : X86.canonical ret0 = true)
+    {er sr : Nat} (her : 280 ≤ er ∧ er ≤ 65520) (hsr : 48 ≤ sr ∧ sr ≤ 65528)
+    {s : X86.Cpu} (hD : S3.DriverCall (layS (Ck ilen) ret0 er sr σ) (capWords scaleLay p 87) (scaleMem σ) s) (hrip : s.rip = base) :
+    ∃ mm, mm ≤ 684 ∧ (S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stDone (X86.runP (Pk ilen) mm s) ∨
+      S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stFault (X86.runP (Pk ilen) mm s) ∨
+      S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stOvf (X86.runP (Pk ilen) mm s)) := by
+  obtain ⟨t1, t2, -⟩ := router_time hR hw hc hi hret her hsr hD hrip
+  obtain ⟨hl, hm⟩ := loader_ok hw (placed hR) hc
+  have he := envRel_cap1 (T := T) (lay := scaleLay) (lkR hR)
+  have h3 := (compile_refines [tcap] [true] F tcap [.const (.cap p)] _ F_typed F_wfB F_fnOk F_ok2 rfl (good_cap p) F_table
+    he hl hm).2.2
+  have bound : ∀ n W', WN T n (.run M (capWords scaleLay p 87) [], scaleMem σ) W' → n ≤ 681 := by
+    intro n W' h
+    have := wn_len_le_cost n M _ [] _ W' cost_main.1 (by simp) h
+    rw [cost_main.2] at this; simpa [kcost] using this
+  -- the source's runtime typing along its run
+  have hrt : RT [] [] [p] prog tcap := by
+    have := RT.substC (Γ₁ := []) (Γ := []) (Δ₁ := []) (Δ := []) p rfl (RT.ofTyped F_typed)
+    simpa [prog, instL] using this
+  have hown : OwnAll [p] σ := by
+    refine ⟨σ, Store.empty, ?_, (Store.union_empty σ).symm, ⟨87, hR, fun a => ?_⟩, rfl⟩
+    · exact ⟨(Finmap.disjoint_empty _).symm _ _, (Finmap.disjoint_empty _).symm _ _⟩
+    · rw [hw.domH]
+      constructor
+      · rintro ⟨q, n, hq, h⟩
+        obtain ⟨rfl, rfl⟩ := lkR_inv hR hq
+        exact h
+      · intro h; exact ⟨p, 87, lkR hR, h⟩
+  have keep : ∀ (c c' : Config), Steps₂ c c' → ∀ (Ω : List Int) (σq : Store), RT [] [] Ω c.1 tcap → OwnAll Ω σq →
+      c.2 = σq ⊎ Store.empty → Store.WF c.2 → ∃ Ω', RT [] [] Ω' c'.1 tcap := by
+    intro c c' h
+    induction h with
+    | refl c => intro Ω σq h _ _ _; exact ⟨Ω, h⟩
+    | step hs _ ih =>
+      intro Ω σq ht ho hq hwf
+      rename_i c₁ c₂ c₃ _
+      obtain ⟨e, τ⟩ := c₁
+      obtain ⟨e', σ'⟩ := c₂
+      simp only at ht hq hwf
+      subst hq
+      obtain ⟨Ω', σq', ht', ho', -, hσ', hwf'⟩ := preservation ht ho
+        ⟨(Finmap.disjoint_empty _).symm _ _, (Finmap.disjoint_empty _).symm _ _⟩ hwf hs
+      exact ih Ω' σq' ht' ho' hσ' hwf'
+  have ovf : ∀ n W', WN T n (.run M (capWords scaleLay p 87) [], scaleMem σ) W' → W'.1 = .ovf → ∃ mm, mm ≤ 684 ∧
+      S3.Returned (layS (Ck ilen) ret0 er sr σ) S3.stOvf (X86.runP (Pk ilen) mm s) := by
+    intro n W' hWN hov
+    obtain ⟨st, wm⟩ := W'
+    simp only at hov; subst hov
+    obtain ⟨mm, hmm, hRet, -⟩ := run_time (b := true) hR hw hc hi rfl rfl (bytes_k hi) hret her hsr hD hrip
+      (fun h => by simp [S3.ctxOfB] at h) hWN
+    exact ⟨mm, hmm, hRet⟩
+  rcases src_classify (prog, σ) 700 with ⟨c', h'⟩ | ⟨k, c', -, h', hstop⟩
+  · obtain ⟨n, W', hWN, hle | hov⟩ := h3 700 c' h'
+    · have := bound n W' hWN; omega
+    · obtain ⟨mm, hmm, h⟩ := ovf n W' hWN hov
+      exact ⟨mm, hmm, .inr (.inr h)⟩
+  · have hsteps := SrcN.to_steps h'
+    obtain ⟨t, σ'⟩ := c'
+    by_cases hr : ∃ a, t = .ret a
+    · obtain ⟨a, rfl⟩ := hr
+      obtain ⟨Ω', ht⟩ := keep _ _ hsteps [p] σ hrt hown (Store.union_empty σ).symm hw
+      have hev : ∃ w, Atom.eval a = some w := by
+        simp only at ht
+        cases ht with
+        | ret _ h => obtain ⟨v, hv, -⟩ := eval_total₂ a h; exact ⟨v, hv⟩
+        | retCap h _ => simp at h
+        | retCapC _ => exact ⟨_, rfl⟩
+      obtain ⟨w, hw'⟩ := hev
+      obtain ⟨mm, hmm, h⟩ := t1 a σ' w hsteps hw'
+      rcases h with ⟨h, -⟩ | h
+      · exact ⟨mm, hmm, .inl h⟩
+      · exact ⟨mm, hmm, .inr (.inr h)⟩
+    · have hf : Faults (t, σ') := ⟨fun hT => by cases t <;> first | exact hr ⟨_, rfl⟩ | exact hT, fun c'' h => hstop c'' h⟩
+      obtain ⟨mm, hmm, h⟩ := t2 _ hsteps hf
+      rcases h with h | h
+      · exact ⟨mm, hmm, .inr (.inl h)⟩
+      · exact ⟨mm, hmm, .inr (.inr h)⟩
+
+end
+
 /-! ## The premises, evaluated on the test's worlds and lengths; the layout, printed for layout_at.py -/
 
 def env (k : String) : IO String := do
@@ -712,4 +997,19 @@ end S4At
 #print axioms S4At.bad_fault
 #print axioms S4At.emit_done_u
 #print axioms S4At.emit_cells
+#print axioms S4At.cost_main
+#print axioms S4At.run_time
+#print axioms S4At.router_time
+#print axioms S4At.router_time_u
+#print axioms S4At.emit_time
+#print axioms S4At.scost_pos_of_noCall
+#print axioms S4At.wn_len_le_cost
+#print axioms S4At.router_back
 #eval S4At.premises
+#print axioms S4At.bytes_k
+#print axioms S4At.bytes_u
+#print axioms S4At.cellAddr_p
+#print axioms S4At.cellAt_toNat
+#print axioms S4At.env_room
+#eval show Lean.Elab.Command.CommandElabM Unit from do
+  IO.println s!"S4-KM the code form VIRC.WCode.mop is in this compiler: {(← Lean.getEnv).contains `VIRC.WCode.mop}"

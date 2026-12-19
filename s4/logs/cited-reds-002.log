@@ -1,0 +1,28 @@
+cited.py sha256 6e75b5def045b9b2 cited_reds.py sha256 aa6a6162df6c50b2 logs s4/logs/s4km-010.log s4/logs/s4km-013.log s4/logs/s4km-012.log
+cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 0
+cited.py rc=0
+ok   clean: want 0, saw 0: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 0
+ok   sorryAx on K7.pays, read first: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     axioms ['Classical.choice', 'Quot.sound', 'propext', 'sorryAx']: K7.pays
+ok   sorryAx on K7.pays, read last: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     axioms ['Classical.choice', 'Quot.sound', 'propext', 'sorryAx']: K7.pays
+ok   the answer for K7.pays removed from every log: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     no answer in the logs: K7.pays (k7/K7/DeflateTurns.lean)
+ok   saltbuild EXIT=1: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild EXIT=0 as its only exit: 0-s4km-010.log
+ok   saltbuild COUNTS err=7: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild COUNTS err=0 as its only count: 0-s4km-010.log
+ok   S4-KM reads false: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 0-s4km-010.log
+ok   S4-KM line removed: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 0-s4km-010.log
+ok   EXIT=1 beside EXIT=0: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild EXIT=0 as its only exit: 0-s4km-010.log
+ok   err=7 beside err=0: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild COUNTS err=0 as its only count: 0-s4km-010.log
+ok   S4-KM false before true: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 0-s4km-010.log
+ok   S4-KM false after true: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 0-s4km-010.log
+cited_reds: 12 controls, 12 as expected
+cited_reds.py rc=0
