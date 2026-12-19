@@ -25,3 +25,11 @@ name = "Brownfield"
 # evidence READ-518 F1 (PREDICTIONS-AUTOIMPLICIT): no name in the library is auto-bound; row 517's `emp` was. A file that
 # needs it says so with a local `set_option autoImplicit true in`, visible at the declaration.
 leanOptions = { autoImplicit = false }
+
+# STATUS-vir row 992: k7/K7/TimeSim.lean (the S3 simulation lemmas with their step counts) is read where it stands, the same file as on
+# s4-router-time; the project k7 itself is not required (it is pinned to the compiler before the fixed-width layer).
+[[lean_lib]]
+name = "K7Steps"
+srcDir = "../k7"
+roots = ["K7.TimeSim"]
+leanOptions = { autoImplicit = false }
