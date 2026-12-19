@@ -2,7 +2,10 @@ name: S4 on x86-64
 
 # The DEFLATE program that the compiler emits (s4/image), run on an x86-64 processor against zlib 1.4
 # (s4/PREDICTIONS-S4-DEFLATE.md, its Addendum: SF7 and SR6). It builds no Lean: that the image is the proved
-# Program is s4/compare.py's check, made locally by s4/s4.sh.
+# Program is s4/compare.py's check, made locally by s4/s4.sh. Then what those streams ask of the program: which way each conditional
+# jump goes, a second population for the ways that the first does not go, and which wrong programs and wrong tables the two see
+# (s4/PREDICTIONS-S4-DEFLATE-COVER.md), and the rooms of the theorem that rules out RES (s4/PREDICTIONS-S4-DEFLATE-ROOM.md). Every table
+# is compared with the committed one.
 on:
   push:
     paths: ['s4/**', '.github/workflows/s4-hardware.yml']
@@ -47,3 +50,14 @@ jobs:
         run: |
           python3 -c "b=bytearray(open('s4/image/deflate.P.bin','rb').read()); o=b.index(b'\x0f\x8d'); b[o+1]=0x8c; print('byte', o); open('/tmp/mut.bin','wb').write(b)"
           if S4_TIMEOUT=1 python3 s4/score.py /tmp/run86 /tmp/zinflate /tmp/mut.bin s4/image/deflate.H.bin /tmp/native2 /tmp/mut.tsv --only-lit0; then echo "the mutant passed"; exit 1; else echo "red, as it must be"; fi
+      - name: The second population agrees with zlib, and which way every conditional jump goes, on both and with less room (CS1, CS3, CS4)
+        run: |
+          mkdir -p /tmp/cover && cp /tmp/run86 /tmp/cover/run && cp /tmp/zinflate /tmp/cover/zinflate
+          cc -O1 -Wall s4/cover.c -o /tmp/cover/cover
+          python3 s4/cover_deflate.py /tmp/cover second jumps
+      - name: The least rooms, all 490 streams at four pairs of rooms (NR6 to NR9)
+        run: python3 s4/rooms.py /tmp/rooms
+      - name: Wrong programs, each with one jump fixed, 304 of them (CS5)
+        run: python3 s4/cover_deflate.py /tmp/cover first both
+      - name: Wrong tables, each with one constant too large, 137 of them (CA2)
+        run: python3 s4/cover_deflate.py /tmp/cover cells

@@ -33,7 +33,7 @@ is the last magic byte, and the page was written without reading it.
 | 8 | both ways on the second: 353, 384, 386, 593, 598, 603, 685, 690 | the interpreter; on the processor, RC4a |
 | 24 | both ways only with less room (the RES exits) | the interpreter, on the five worlds and rooms of the committed room run |
 | 34 | one way: index checks of a literal index, 0 to 14 | the index was one value in every run |
-| 2 | one way: 0 compared with a literal 0 (530, 700) | the same |
+| 2 | one way: 530 and 700, where a computed boolean is compared with 0 after a compare with 1 has failed | argued, not proved: a boolean is 0 or 1. *(Corrected 2026-12-19 after a non-author read: this row said "0 compared with a literal 0".)* |
 | 5 | one way: 378, 444, 453, 459, 461 | argued on the pinned page, not proved |
 | 2 | one way: 220 and 314, which ask for the 16 bytes of STACK that the test at 126 asked for before | argued, not proved |
 
@@ -58,8 +58,8 @@ world in range.
 - **Both ways at each jump is a small thing to ask.** It is not every path.
 - **The interpreter is Python and knows only the instructions that the router uses.** It is vouched for by the status and the cells of 1,357 worlds, not by a
   proof. Where it says which way a jump went, RC4a is the check on the processor for the eight, and nothing is for the rest.
-- **The seven "argued" rows are arguments.**
+- **For the nine jumps marked "argued", what stands here is an argument** (530, 700, the five, and the two of STACK).
 - The unchecked router is not run on the second population: its theorem asks for sender and topic in [0, 4). The 24 worlds of
   class m have both, but there the magic word's sum leaves the signed range, and that theorem says nothing.
-- DEFLATE's 1,841 conditional jumps are not counted here.
+- DEFLATE's 1,841 conditional jumps are not counted here *(2026-12-19, later: they are in `RESULTS-S4-DEFLATE-COVER.md`)*.
 - No non-author read yet.

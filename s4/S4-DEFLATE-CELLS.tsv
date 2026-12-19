@@ -1,0 +1,138 @@
+table	entry	first	second
+LBASE	0	seen	seen
+LBASE	1	seen	seen
+LBASE	2	seen	seen
+LBASE	3	seen	seen
+LBASE	4	seen	seen
+LBASE	5	seen	seen
+LBASE	6	not seen	seen
+LBASE	7	seen	seen
+LBASE	8	seen	seen
+LBASE	9	seen	seen
+LBASE	10	seen	seen
+LBASE	11	seen	seen
+LBASE	12	seen	seen
+LBASE	13	seen	seen
+LBASE	14	seen	seen
+LBASE	15	seen	seen
+LBASE	16	seen	seen
+LBASE	17	seen	seen
+LBASE	18	seen	seen
+LBASE	19	not seen	seen
+LBASE	20	seen	seen
+LBASE	21	not seen	seen
+LBASE	22	seen	seen
+LBASE	23	seen	seen
+LBASE	24	seen	seen
+LBASE	25	seen	seen
+LBASE	26	seen	seen
+LBASE	27	seen	seen
+LBASE	28	seen	seen
+LEXTRA	0	seen	seen
+LEXTRA	1	seen	seen
+LEXTRA	2	seen	seen
+LEXTRA	3	seen	seen
+LEXTRA	4	seen	seen
+LEXTRA	5	seen	seen
+LEXTRA	6	not seen	seen
+LEXTRA	7	seen	seen
+LEXTRA	8	seen	seen
+LEXTRA	9	seen	seen
+LEXTRA	10	seen	seen
+LEXTRA	11	seen	seen
+LEXTRA	12	seen	seen
+LEXTRA	13	seen	seen
+LEXTRA	14	seen	seen
+LEXTRA	15	seen	seen
+LEXTRA	16	seen	seen
+LEXTRA	17	seen	seen
+LEXTRA	18	seen	seen
+LEXTRA	19	not seen	seen
+LEXTRA	20	seen	seen
+LEXTRA	21	not seen	seen
+LEXTRA	22	seen	seen
+LEXTRA	23	seen	seen
+LEXTRA	24	seen	seen
+LEXTRA	25	seen	seen
+LEXTRA	26	seen	seen
+LEXTRA	27	seen	seen
+LEXTRA	28	seen	seen
+DBASE	0	seen	seen
+DBASE	1	not seen	seen
+DBASE	2	not seen	seen
+DBASE	3	not seen	seen
+DBASE	4	not seen	seen
+DBASE	5	not seen	seen
+DBASE	6	not seen	seen
+DBASE	7	not seen	seen
+DBASE	8	not seen	seen
+DBASE	9	seen	seen
+DBASE	10	not seen	seen
+DBASE	11	seen	seen
+DBASE	12	seen	seen
+DBASE	13	seen	seen
+DBASE	14	not seen	seen
+DBASE	15	seen	seen
+DBASE	16	seen	seen
+DBASE	17	seen	seen
+DBASE	18	seen	seen
+DBASE	19	seen	seen
+DBASE	20	seen	seen
+DBASE	21	seen	seen
+DBASE	22	seen	seen
+DBASE	23	seen	seen
+DBASE	24	seen	seen
+DBASE	25	seen	seen
+DBASE	26	seen	seen
+DBASE	27	seen	seen
+DBASE	28	seen	seen
+DBASE	29	seen	seen
+DEXTRA	0	seen	seen
+DEXTRA	1	not seen	seen
+DEXTRA	2	not seen	seen
+DEXTRA	3	not seen	seen
+DEXTRA	4	not seen	seen
+DEXTRA	5	not seen	seen
+DEXTRA	6	not seen	seen
+DEXTRA	7	not seen	seen
+DEXTRA	8	not seen	seen
+DEXTRA	9	seen	seen
+DEXTRA	10	seen	seen
+DEXTRA	11	seen	seen
+DEXTRA	12	seen	seen
+DEXTRA	13	seen	seen
+DEXTRA	14	not seen	seen
+DEXTRA	15	seen	seen
+DEXTRA	16	seen	seen
+DEXTRA	17	seen	seen
+DEXTRA	18	seen	seen
+DEXTRA	19	seen	seen
+DEXTRA	20	seen	seen
+DEXTRA	21	seen	seen
+DEXTRA	22	seen	seen
+DEXTRA	23	seen	seen
+DEXTRA	24	seen	seen
+DEXTRA	25	seen	seen
+DEXTRA	26	seen	seen
+DEXTRA	27	seen	seen
+DEXTRA	28	seen	seen
+DEXTRA	29	seen	seen
+ORDER	0	seen	seen
+ORDER	1	seen	seen
+ORDER	2	seen	seen
+ORDER	3	seen	seen
+ORDER	4	seen	seen
+ORDER	5	seen	seen
+ORDER	6	seen	seen
+ORDER	7	seen	seen
+ORDER	8	seen	seen
+ORDER	9	seen	seen
+ORDER	10	seen	seen
+ORDER	11	seen	seen
+ORDER	12	seen	seen
+ORDER	13	seen	seen
+ORDER	14	seen	seen
+ORDER	15	seen	seen
+ORDER	16	seen	seen
+ORDER	17	seen	seen
+ORDER	18	seen	seen

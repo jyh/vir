@@ -1,0 +1,305 @@
+place	fixed	first	second	both
+49	n	seen	seen	seen
+49	t	seen	seen	seen
+103	n	seen	seen	seen
+103	t	seen	seen	seen
+170	n	seen	seen	seen
+170	t	seen	seen	seen
+243	n	seen	seen	seen
+243	t	seen	seen	seen
+294	n	seen	seen	seen
+294	t	seen	seen	seen
+332	n	no stream goes there	no stream goes there	no stream goes there
+332	t	seen	seen	seen
+346	n	no stream goes there	no stream goes there	no stream goes there
+346	t	no stream goes there	no stream goes there	no stream goes there
+360	n	no stream goes there	no stream goes there	no stream goes there
+360	t	no stream goes there	no stream goes there	no stream goes there
+374	n	no stream goes there	no stream goes there	no stream goes there
+374	t	no stream goes there	no stream goes there	no stream goes there
+402	n	seen	seen	seen
+402	t	seen	seen	seen
+543	n	seen	seen	seen
+543	t	seen	seen	seen
+610	n	seen	seen	seen
+610	t	seen	seen	seen
+764	n	seen	seen	seen
+764	t	seen	seen	seen
+942	n	seen	seen	seen
+942	t	seen	seen	seen
+993	n	seen	seen	seen
+993	t	seen	seen	seen
+1092	n	seen	seen	seen
+1092	t	seen	seen	seen
+1275	n	seen	seen	seen
+1275	t	seen	seen	seen
+1306	n	seen	seen	seen
+1306	t	seen	seen	seen
+1351	n	seen	seen	seen
+1351	t	seen	seen	seen
+1420	n	seen	no stream goes there	seen
+1420	t	seen	seen	seen
+1521	n	seen	seen	seen
+1521	t	seen	seen	seen
+1575	n	seen	seen	seen
+1575	t	seen	seen	seen
+1766	n	seen	seen	seen
+1766	t	no stream goes there	seen	seen
+1798	n	seen	seen	seen
+1798	t	seen	seen	seen
+1865	n	seen	seen	seen
+1865	t	seen	seen	seen
+1883	n	seen	seen	seen
+1883	t	seen	seen	seen
+1982	n	seen	seen	seen
+1982	t	seen	seen	seen
+2001	n	seen	seen	seen
+2001	t	seen	seen	seen
+2020	n	seen	seen	seen
+2020	t	seen	seen	seen
+2039	n	seen	seen	seen
+2039	t	seen	seen	seen
+2459	n	seen	seen	seen
+2459	t	seen	seen	seen
+2600	n	seen	seen	seen
+2600	t	seen	seen	seen
+2783	n	seen	seen	seen
+2783	t	seen	seen	seen
+2911	n	seen	no stream goes there	seen
+2911	t	seen	seen	seen
+2931	n	seen	seen	seen
+2931	t	seen	no stream goes there	seen
+3007	n	seen	seen	seen
+3007	t	no stream goes there	seen	seen
+3164	n	seen	seen	seen
+3164	t	seen	seen	seen
+3195	n	seen	seen	seen
+3195	t	seen	seen	seen
+3226	n	not seen	seen	seen
+3226	t	seen	seen	seen
+3521	n	seen	seen	seen
+3521	t	seen	seen	seen
+3552	n	seen	seen	seen
+3552	t	seen	seen	seen
+3626	n	seen	seen	seen
+3626	t	seen	seen	seen
+3765	n	seen	seen	seen
+3765	t	seen	seen	seen
+3889	n	seen	seen	seen
+3889	t	seen	seen	seen
+3927	n	seen	seen	seen
+3927	t	seen	seen	seen
+4223	n	seen	seen	seen
+4223	t	seen	seen	seen
+4297	n	seen	seen	seen
+4297	t	seen	seen	seen
+4636	n	seen	seen	seen
+4636	t	seen	seen	seen
+4833	n	seen	seen	seen
+4833	t	seen	seen	seen
+4961	n	seen	seen	seen
+4961	t	seen	seen	seen
+5013	n	seen	seen	seen
+5013	t	seen	seen	seen
+5087	n	seen	seen	seen
+5087	t	not seen	seen	seen
+5234	n	not seen	seen	seen
+5234	t	seen	seen	seen
+5321	n	seen	seen	seen
+5321	t	not seen	seen	seen
+5343	n	seen	seen	seen
+5343	t	not seen	seen	seen
+5360	n	seen	seen	seen
+5360	t	seen	seen	seen
+5373	n	seen	seen	seen
+5373	t	no stream goes there	seen	seen
+5552	n	not seen	seen	seen
+5552	t	seen	seen	seen
+5571	n	not seen	not seen	not seen
+5571	t	seen	seen	seen
+5584	n	not seen	seen	seen
+5584	t	no stream goes there	seen	seen
+5613	n	not seen	not seen	not seen
+5613	t	seen	seen	seen
+5626	n	not seen	seen	seen
+5626	t	no stream goes there	seen	seen
+5768	n	seen	seen	seen
+5768	t	seen	seen	seen
+5806	n	seen	seen	seen
+5806	t	seen	seen	seen
+6030	n	seen	seen	seen
+6030	t	seen	seen	seen
+6075	n	seen	seen	seen
+6075	t	seen	seen	seen
+6183	n	seen	seen	seen
+6183	t	not seen	seen	seen
+6444	n	not seen	not seen	not seen
+6444	t	seen	seen	seen
+6501	n	seen	seen	seen
+6501	t	seen	seen	seen
+6629	n	seen	seen	seen
+6629	t	seen	seen	seen
+6830	n	seen	seen	seen
+6830	t	seen	seen	seen
+7162	n	seen	seen	seen
+7162	t	seen	seen	seen
+7342	n	seen	seen	seen
+7342	t	seen	seen	seen
+7445	n	seen	no stream goes there	seen
+7445	t	seen	seen	seen
+7620	n	seen	seen	seen
+7620	t	seen	seen	seen
+7699	n	seen	seen	seen
+7699	t	seen	seen	seen
+7721	n	seen	seen	seen
+7721	t	seen	seen	seen
+7743	n	seen	seen	seen
+7743	t	seen	seen	seen
+7760	n	seen	seen	seen
+7760	t	seen	seen	seen
+7968	n	seen	seen	seen
+7968	t	seen	seen	seen
+8159	n	no stream goes there	no stream goes there	no stream goes there
+8159	t	seen	seen	seen
+8179	n	seen	seen	seen
+8179	t	seen	seen	seen
+8226	n	seen	seen	seen
+8226	t	seen	seen	seen
+8364	n	seen	seen	seen
+8364	t	seen	seen	seen
+8474	n	seen	seen	seen
+8474	t	seen	seen	seen
+8487	n	seen	seen	seen
+8487	t	no stream goes there	seen	seen
+8657	n	seen	seen	seen
+8657	t	seen	seen	seen
+8688	n	seen	seen	seen
+8688	t	seen	seen	seen
+8765	n	seen	seen	seen
+8765	t	seen	seen	seen
+8880	n	seen	seen	seen
+8880	t	seen	seen	seen
+9133	n	seen	seen	seen
+9133	t	seen	seen	seen
+9380	n	seen	seen	seen
+9380	t	seen	seen	seen
+9436	n	seen	seen	seen
+9436	t	no stream goes there	no stream goes there	no stream goes there
+9593	n	seen	seen	seen
+9593	t	seen	seen	seen
+9790	n	seen	seen	seen
+9790	t	seen	seen	seen
+9900	n	seen	seen	seen
+9900	t	seen	seen	seen
+9976	n	seen	seen	seen
+9976	t	no stream goes there	seen	seen
+10108	n	seen	seen	seen
+10108	t	seen	seen	seen
+10139	n	seen	seen	seen
+10139	t	seen	seen	seen
+10385	n	seen	seen	seen
+10385	t	seen	seen	seen
+10575	n	seen	seen	seen
+10575	t	seen	seen	seen
+10765	n	seen	seen	seen
+10765	t	seen	seen	seen
+10863	n	seen	seen	seen
+10863	t	seen	seen	seen
+10932	n	seen	seen	seen
+10932	t	no stream goes there	seen	seen
+11105	n	seen	seen	seen
+11105	t	seen	seen	seen
+11208	n	seen	seen	seen
+11208	t	seen	seen	seen
+11349	n	seen	seen	seen
+11349	t	seen	seen	seen
+11779	n	seen	seen	seen
+11779	t	seen	seen	seen
+12029	n	seen	seen	seen
+12029	t	seen	seen	seen
+12139	n	seen	seen	seen
+12139	t	seen	seen	seen
+12260	n	seen	seen	seen
+12260	t	seen	seen	seen
+12273	n	seen	seen	seen
+12273	t	seen	no stream goes there	seen
+12564	n	seen	seen	seen
+12564	t	seen	seen	seen
+12929	n	seen	seen	seen
+12929	t	seen	seen	seen
+13053	n	seen	seen	seen
+13053	t	seen	seen	seen
+13185	n	seen	seen	seen
+13185	t	seen	seen	seen
+13216	n	seen	seen	seen
+13216	t	seen	seen	seen
+13459	n	seen	seen	seen
+13459	t	seen	seen	seen
+13481	n	seen	seen	seen
+13481	t	seen	seen	seen
+13498	n	seen	seen	seen
+13498	t	seen	seen	seen
+13520	n	seen	seen	seen
+13520	t	no stream goes there	no stream goes there	no stream goes there
+13532	n	seen	seen	seen
+13532	t	no stream goes there	no stream goes there	no stream goes there
+13544	n	not seen	not seen	not seen
+13544	t	no stream goes there	no stream goes there	no stream goes there
+13556	n	no stream goes there	no stream goes there	no stream goes there
+13556	t	seen	seen	seen
+13596	n	seen	seen	seen
+13596	t	no stream goes there	no stream goes there	no stream goes there
+13612	n	no stream goes there	no stream goes there	no stream goes there
+13612	t	seen	seen	seen
+13628	n	no stream goes there	no stream goes there	no stream goes there
+13628	t	no stream goes there	no stream goes there	no stream goes there
+13644	n	no stream goes there	no stream goes there	no stream goes there
+13644	t	no stream goes there	no stream goes there	no stream goes there
+13676	n	seen	seen	seen
+13676	t	seen	seen	seen
+13706	n	seen	seen	seen
+13706	t	seen	seen	seen
+13728	n	seen	seen	seen
+13728	t	seen	seen	seen
+13761	n	seen	seen	seen
+13761	t	no stream goes there	no stream goes there	no stream goes there
+13777	n	no stream goes there	no stream goes there	no stream goes there
+13777	t	seen	seen	seen
+13793	n	no stream goes there	no stream goes there	no stream goes there
+13793	t	no stream goes there	no stream goes there	no stream goes there
+13809	n	no stream goes there	no stream goes there	no stream goes there
+13809	t	no stream goes there	no stream goes there	no stream goes there
+13843	n	seen	seen	seen
+13843	t	seen	seen	seen
+13897	n	seen	seen	seen
+13897	t	no stream goes there	no stream goes there	no stream goes there
+13909	n	seen	seen	seen
+13909	t	no stream goes there	no stream goes there	no stream goes there
+13921	n	no stream goes there	no stream goes there	no stream goes there
+13921	t	seen	seen	seen
+13933	n	no stream goes there	no stream goes there	no stream goes there
+13933	t	no stream goes there	no stream goes there	no stream goes there
+13957	n	seen	seen	seen
+13957	t	seen	seen	seen
+13981	n	seen	seen	seen
+13981	t	seen	seen	seen
+14011	n	seen	seen	seen
+14011	t	no stream goes there	no stream goes there	no stream goes there
+14023	n	seen	seen	seen
+14023	t	no stream goes there	no stream goes there	no stream goes there
+14035	n	no stream goes there	no stream goes there	no stream goes there
+14035	t	seen	seen	seen
+14047	n	no stream goes there	no stream goes there	no stream goes there
+14047	t	no stream goes there	no stream goes there	no stream goes there
+14071	n	seen	seen	seen
+14071	t	seen	seen	seen
+14095	n	seen	seen	seen
+14095	t	seen	seen	seen
+14125	n	seen	seen	seen
+14125	t	no stream goes there	no stream goes there	no stream goes there
+14137	n	seen	seen	seen
+14137	t	no stream goes there	no stream goes there	no stream goes there
+14149	n	not seen	not seen	not seen
+14149	t	no stream goes there	no stream goes there	no stream goes there
+14161	n	no stream goes there	no stream goes there	no stream goes there
+14161	t	seen	seen	seen

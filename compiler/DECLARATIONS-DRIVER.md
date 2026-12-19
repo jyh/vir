@@ -137,3 +137,12 @@ Moved to compiler/VIRC/Driver.lean (DECLARATIONS-S2 "Added", 81bd82c), statement
   small constant: POW recurses non-tail on k ≤ 8; STRIP is tail-recursive but calls POW non-tail; BITc calls STRIPc then POW.
   **Cost of a proof:** a value-dependent depth invariant over every mode of stepT, on the scale of K5's SrcInRange campaign. That
   campaign is not in amend-23's plan, so it is posted as a fork, not started.
+
+## Addendum 10 (2026-12-19): Addendum 9's verdict is superseded; RES is excluded for DEFLATE
+- **Addendum 9 said** that a static measure cannot exclude RES for DEFLATE, and priced a proof as "a value-dependent depth invariant over every
+  mode of stepT, on the scale of K5's SrcInRange campaign". Its measurements stand. Its price was wrong: it did not ask **where** main calls the
+  table. Main calls it once, in mode TABLE, with a byte and a bit index, and `tb_rng` (deflate/VIRDeflate/Safety.lean) already bounded both.
+- **What is proved:** `K7.deflate_x86_room` (k7/K7/DeflateRoom.lean, with the generic k7/K7/RoomRun.lean). The code of every other mode makes no call
+  into the table, so `envM` and `frD` bound its run for any table (`safe_static`). The call is a closed run, and the kernel runs all 2,048 of them
+  (`bit_runs`, `safe_run`). Bounds: 41 words of ENV, 10 frames.
+- **Predictions, controls and limits:** s4/PREDICTIONS-S4-DEFLATE-ROOM.md and s4/RESULTS-S4-DEFLATE-ROOM.md.

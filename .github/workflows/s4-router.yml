@@ -1,6 +1,6 @@
 name: S4 router on x86-64
 
-# The message router that the compiler emits, with and without its index checks (s4/image), called on an x86-64 processor on 1,165
+# The message router that the compiler emits, with and without its index checks (s4/image), called on an x86-64 processor on 1,357
 # test worlds and compared with the Lean source run (s4/PREDICTIONS-S4-ROUTER.md: RF10, and the reds RR2 to RR6). It runs no Lean:
 # that the images are the proved Programs, and the expected table, are made locally by s4/s4-router.sh.
 on:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   run:
-    name: the compiled router agrees with its Lean source on 1,165 worlds (x86-64)
+    name: the compiled router agrees with its Lean source on 1,357 worlds (x86-64)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

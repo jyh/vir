@@ -1,0 +1,59 @@
+COVER-STEP listing
+   1840 conditional jumps in the listing, those of the jump table
+   the 7 places that call a function value go to the same four functions, at (13442, 13660, 13945, 14059); functions 2 and 3 are the same code (114 instructions)
+COVER-END listing ok
+COVER-STEP second
+   177 streams, 354 runs; repaired reading: 177 of 177 as zlib (with the output limit)
+   verdict and reason as the author wrote them: 354 of 354
+   the Lean source (VIRDeflate.run): 354 of 354
+   reason codes and the source's words: {1: ['truncated'], 4: ['overflow'], 5: ['over-subscribed'], 6: ['incomplete'], 7: ['invalid code'], 8: ['invalid literal/length code'], 10: ['distance too far back'], 11: ['too many length or distance symbols'], 12: ['missing end-of-block'], 14: ['invalid bit length repeat']}
+   S4-RUN-2.tsv is the committed one
+COVER-END second ok
+COVER-STEP jumps
+   population 1: 626 runs of the stubbed image, results those of the plain image
+   population 2: 354 runs of the stubbed image, results those of the plain image
+   1840 jumps; 20 small streams at 56 rooms, exits ['DONE', 'EXIT3', 'REJECT']
+       5 FAULT    first -, both -, with less room -
+      20 FAULT    first -, both n, with less room n
+     934 FAULT    first n, both n, with less room n
+     236 OVF      first n, both n, with less room n
+      23 RES      first -, both -, with less room -
+      10 RES      first -, both n, with less room n
+      16 RES      first n, both n, with less room b
+     444 RES      first n, both n, with less room n
+      19 copy     first b, both b, with less room b
+      95 if       first b, both b, with less room b
+       1 if       first n, both n, with less room n
+       8 if       first t, both b, with less room b
+       1 if       first t, both t, with less room t
+       9 tag      first -, both -, with less room -
+       7 tag      first n, both n, with less room n
+      12 tag      first t, both t, with less room t
+   `if`s still one way: 8159/n 9436/t
+   S4-DEFLATE-JUMPS.tsv is the committed one
+COVER-END jumps ok
+COVER-STEP demand
+   population 1: 626 runs of the stubbed image, results those of the plain image
+   population 2: 354 runs of the stubbed image, results those of the plain image
+   20 streams in the interpreter, verdict and length as on the processor ; 4551104 visits to 468 of the 493 room checks
+   checks that ask for more room than all before them, in some run: 16; the same as the 16 that fail in some run with less room; never visited: [351, 365, 379, 2950, 2974, 9455, 9479, 13525, 13537, 13549, 13601, 13633, 13649, 13766, 13798, 13814, 13902, 13914, 13938, 14016, 14028, 14052, 14130, 14142, 14154]
+COVER-END demand ok
+COVER-STEP first
+   population 1: 626 runs of the stubbed image, results those of the plain image
+   the first population: {'seen': 243, 'no stream goes there': 47, 'not seen': 14}
+   gone through, not seen: 3226n 5087t 5234n 5321t 5343t 5552n 5571n 5584n 5613n 5626n 6183t 6444n 13544n 14149n
+   S4-DEFLATE-MUTANTS-1.tsv is the committed one
+COVER-END first ok
+COVER-STEP both
+   population 2: 354 runs of the stubbed image, results those of the plain image
+   the second population alone: {'seen': 255, 'no stream goes there': 44, 'not seen': 5}
+   both together: {'seen': 260, 'no stream goes there': 39, 'not seen': 5}
+   gone through, not seen: 5571n 5613n 6444n 13544n 14149n
+   S4-DEFLATE-MUTANTS.tsv is the committed one
+COVER-END both ok
+COVER-STEP cells
+   first population: 112 of 137 wrong constants seen; not seen: LBASE[6] LBASE[19] LBASE[21] LEXTRA[6] LEXTRA[19] LEXTRA[21] DBASE[1] DBASE[2] DBASE[3] DBASE[4] DBASE[5] DBASE[6] DBASE[7] DBASE[8] DBASE[10] DBASE[14] DEXTRA[1] DEXTRA[2] DEXTRA[3] DEXTRA[4] DEXTRA[5] DEXTRA[6] DEXTRA[7] DEXTRA[8] DEXTRA[14]
+   second population: 137 of 137 wrong constants seen; not seen:
+   S4-DEFLATE-CELLS.tsv is the committed one
+COVER-END cells ok
+S4-DEFLATE-COVER-END s4v-003 ok
