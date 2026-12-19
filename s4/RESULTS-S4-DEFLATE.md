@@ -74,6 +74,7 @@ SR2 was run on the first address layout (log s4-003-sr2), the others on the fina
   addresses, with the RES alternative: `RESULTS-S4-DEFLATE-AT.md`.)*
 - **The theorem is about one version of the compiler.** `k7/` pins it at 859bce8b. The compiler on master has changed since, and at
   2e1bf2ec it emits the same bytes (`RESULTS-S4-MASTER.md`).
+  *(2026-12-19, later: the same theorems are proved over this tree's compiler too: `RESULTS-S4-MASTER-THEOREMS.md`.)*
 - **XED is trusted** for the decode, and its errors would have to agree with the assembler's to hide. No second decoder was run.
 - It is raw DEFLATE: no gzip header and no CRC-32.
 - No speed figure: each step of the loop walks the whole dispatch, and nothing was measured.

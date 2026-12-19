@@ -124,3 +124,7 @@ frames. At the test's addresses (`S4D.deflate_room` and `S4D.never_out`, s4/Defl
 bytes of ENV and 192 of STACK, the x86 model comes back to the loop head with the answer of the DEFLATE specification in memory, as late as one
 asks, and it is never at the loop's exit. So OVF, FAULT and RES are all excluded. The row "DEFLATE at the machine" above judged this a campaign;
 it needed one bound on one call, because the program calls a function in one of its 28 modes only. Page: `s4/RESULTS-S4-DEFLATE-ROOM.md`.
+
+## Addendum 7 (2026-12-19): the theorems hold at this tree's compiler too
+`k7/` pins the compiler at 859bce8b. `km/` requires every package of this tree by path and elaborates the same files over `compiler/`, `l2/` and `s3/` as they are:
+DEFLATE's and the router's theorems at the test's addresses, with no file edited (`s4/RESULTS-S4-MASTER-THEOREMS.md`).

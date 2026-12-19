@@ -1,7 +1,7 @@
 # RESULTS — the bytes do not change under master's compiler
 
 The predictions are `PREDICTIONS-S4-MASTER.md`, pinned at 3bec0534 before master's compiler had emitted any of the three programs. This
-page scores them, with its Addendum 1. It is a comparison and not a proof: the theorems stay about the compiler at 859bce8b, which `k7/` pins.
+page scores them, with its Addendum 1. It is a comparison and not a proof: the theorems stay about the compiler at 859bce8b, which `k7/` pins. *(2026-12-19, later: they are now proved over this tree's as well, `RESULTS-S4-MASTER-THEOREMS.md`.)*
 
 **In one line:** the compiler on master (the sources at 2e1bf2ec) emits the same router, the same router without index checks, and the same
 DEFLATE, instruction for instruction and byte for byte, as the compiler that the theorems are about.
