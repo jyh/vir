@@ -6,8 +6,8 @@ last 24 worlds existed. This page scores them. No Lean file and no proved file c
 **In one line:** the compiled router has 97 conditional jumps; its test now takes 54 of them both ways, 30 with full room and 24 with less, where it took
 46 before; the other 43 are ones that no input can turn, by the reasons below.
 
-On 192 new worlds the processor agrees with the Lean source on 192 of 192, under Rosetta 2. On an x86-64 processor the second population has not run yet:
-the job `s4-router.yml` runs it at the next push.
+On 192 new worlds the processor agrees with the Lean source on 192 of 192: under Rosetta 2, and on an AMD EPYC 9V45 (the job `s4-router.yml`, run
+50480336251 at 60d29d97), where the table is byte-equal to the local one and the controls RC4a read the same.
 
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |

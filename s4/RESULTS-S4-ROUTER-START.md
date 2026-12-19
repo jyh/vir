@@ -14,7 +14,7 @@ theorem `S4At.router_at` asks for; and the check names each of nine wrong start 
 | RS4 | each of nine wrong start states is named, and nothing else is | **HOLDS** | nine of nine |
 
 **Run it again:** `start_router.py logs/s4at-006.log WORK`, about 6 seconds after `router_worlds.py` has written both worlds files. The job `s4-router.yml` runs it
-on an x86-64 processor.
+on an x86-64 processor: the same result on an AMD EPYC 9V45 (run 50480336251 at 60d29d97).
 
 ## How it looks
 `run_router.c` is compiled unchanged but for one macro, which writes the state out when the parent has waited for the child. The router's image is replaced by
