@@ -5,7 +5,9 @@ For each Transfer file Brownfield/S2B/Transfer<Xx>.lean and each theorem `<xx>_v
   * `totalise V`, V the L2 value theorem that the transfer proof applies (TotalOf.lean rewrites V's proof term; the kernel checks it);
   * `<xx>_typed_halts…`: the transfer theorem's own binders, byte for byte up to its run, and the conclusion that such a run exists;
   * `<T>_total` for each x86 theorem T of the program: T's statement byte for byte, with the premise of a returning run
-    (`∀ a σ' w, Steps₂ (…) (.ret a, σ') → Atom.eval a = some w →`) replaced by `∃ σ',`.
+    (`∀ a σ' w, Steps₂ (…) (.ret a, σ') → Atom.eval a = some w →`) replaced by `∃ σ',`;
+  * `<xx>_roomy`, RoomTail.lean's Boolean on the program's code with the numbers of tools/rooms.tsv, and `<T>_reaches`, `<T>_total` with two
+    premises more (room for those numbers) and without the alternative "or it stops out of room".
 Nothing is typed by hand: names, binders and arguments are read from the files. An argument of the halting theorem that T has no
 binder of the same name for is left to `assumption` and `omega`, or is taken from EXTRA.
 
@@ -153,15 +155,26 @@ def code(stmt):
     return g, t, t.strip('()').split()[1:], len(words.split(','))
 
 
+def closure(mod, seen=None):
+    """The modules of this project that mod imports, at any depth."""
+    seen = set() if seen is None else seen
+    p = os.path.join(HERE, *mod.split('.')) + '.lean'
+    if mod not in seen and os.path.exists(p):
+        seen.add(mod)
+        for m in re.findall(r'^import (Brownfield\.\S+)', read(p), re.M):
+            closure(m, seen)
+    return seen
+
+
 def rooms_audit(path, only):
     """An audit file that prints `rooms` of each program, its arguments 0; the answers go to tools/rooms.tsv by --rooms-read."""
     stems = programs()
     xs = x86_files(stems)
     out, body = ['import Brownfield.RoomTail', 'import Brownfield.S2B.X86Cv'], []
     for xx in stems:
-        if (xx == 'Wj') != only:   # TypedWj and TypedEj declare the same names: never in one file
-            continue
         stem, xt, name, stmt = xs[xx][0]
+        if ('Brownfield.S2B.TypedWj' in closure(f'Brownfield.S2B.{stem}')) != only:   # TypedWj and TypedEj declare the same names
+            continue
         out.append(f'import Brownfield.S2B.{stem}')
         g, t, args, n = code(stmt)
         t0 = f'({t.strip("()").split()[0]} {" ".join("0" for _ in args)})' if args else t
@@ -172,31 +185,74 @@ def rooms_audit(path, only):
         f.write('\n'.join(dict.fromkeys(out)) + '\n\n' + '\n\n'.join(body) + '\n')
 
 
+ROOMS = os.path.join(HERE, 'tools', 'rooms.tsv')
+RES = re.compile(r' ∨\s*\(∃ j Wr, WN .*', re.S)
+
+
+def rooms():
+    return {l.split('\t')[0]: tuple(map(int, l.split('\t')[1:4])) for l in read(ROOMS).split('\n')[1:] if l}
+
+
+def roomy(xx, stmt, room):
+    """`<xx>_roomy`: the Boolean of RoomTail.lean on the program's code, its arguments left as variables."""
+    g, t, args, n = code(stmt)
+    ty = {}
+    for _, names, text in binders(stmt)[0]:
+        if ' : ' in text:
+            ty.update({x: text[1:-1].split(' : ', 1)[1] for x in names})
+    bs = ''.join(f' ({a} : {ty[a]})' for a in args)
+    A, E, F = room
+    return (f'set_option maxRecDepth 200000 in\n/-- Its code calls only in tail position; no block needs more than {E} words of ENV and {F} frame(s). -/\n'
+            f'theorem {xx}_roomy{bs} :\n    RT.roomy {A} {E} {F} (lower2T {g} {t} []).2 (lower2T {g} {t} []).1 {n} = true := by\n  by_kernel')
+
+
+def reaches(name, stmt, xx, room):
+    """`<T>_reaches`: `<T>_total` given room, without its second alternative."""
+    bs, concl = binders(stmt)
+    expl = [n for c, names, _ in bs if c == '(' for n in names]
+    lay = [names[0] for _, names, g in bs if g.endswith(': S3.Lay3}')][0]
+    left, k = RES.subn('', concl[RUN.match(concl).end():])
+    if k != 1 or not left.startswith('∃ mm, '):
+        raise Refused(f'{name}: the conclusion is not `∃ mm, A ∨ (∃ j Wr, WN …)`')
+    head = stmt[:stmt.index(concl)].rstrip()
+    if not head.endswith(' :'):
+        raise Refused(f'{name}: no colon before the conclusion')
+    _, E, F = room
+    return (f"theorem {name}_reaches {head[:-2]}\n    (hEnv : 8 * {E} ≤ {lay}.env0.toNat - {lay}.envLo.toNat) (hStk : 16 * ({F} + 2) + 8 ≤ {lay}.rsp0.toNat + 8 - {lay}.stkLo.toNat) :\n"
+            f"    ∃ σ' mm, {left[6:]} := by\n"
+            f"  obtain ⟨σ', h⟩ := {name}_total {' '.join(expl)}\n"
+            f"  exact ⟨σ', WRD.left_of_noRes h (RT.roomy_noRes ({xx}_roomy ..) hEnv hStk)⟩")
+
+
 def generate():
     stems = programs()
+    room = rooms()
     xs = x86_files(stems)
     files, census = {}, []
     for xx, (rows, text) in stems.items():
         ths = xs.get(xx, [])
-        imports = ['import Brownfield.S2B.X86CvTotal', f'import Brownfield.S2B.Transfer{xx}'] + sorted({f'import Brownfield.S2B.{s}' for s, _, _, _ in ths})
+        lo = xx[0].lower() + xx[1:]
+        imports = ['import Brownfield.RoomTail', 'import Brownfield.S2B.WRunOk', 'import Brownfield.S2B.X86CvTotal', f'import Brownfield.S2B.Transfer{xx}'] + sorted({f'import Brownfield.S2B.{s}' for s, _, _, _ in ths})
         ns = re.search(r'^namespace (\S+)', text, re.M).group(1)
         hs = [halts(r) for r in rows]
         out = [f'/-\n  GENERATED by tools/mk_total.py (STATUS-vir row 991, PREDICTIONS-TOTAL-OF). Do not edit; regenerate.\n'
                f'  The program of Transfer{xx}.lean RETURNS on the domain of its value theorem, and its x86 theorems say so: no premise is about\n'
-               f'  "every run that returns". Nothing bounds the steps, and the exit out of room stays.\n-/']
+               f'  "every run that returns". With room for the numbers of `roomy` the exit out of room is gone too. Nothing bounds the steps.\n-/']
         out.append('\n'.join(imports))
         out.append(f'namespace {ns}\n' + '\n'.join(opens(text)) + '\nopen Brownfield')
         for (hname, htext, _), r in zip(hs, rows):
             out.append(('' if r['v'] in ALREADY else f'totalise {r["v"]}\n\n') + f'set_option maxRecDepth 200000 in\n/-- The run that `{r["name"]}` speaks of exists. -/\n{htext}')
         out.append(f'end {ns}')
         names = [f'{ns}.{h[0]}' for h in hs]
-        for stem, xt, name, stmt in ths:
+        for i, (stem, xt, name, stmt) in enumerate(ths):
             have = {n for _, ns, _ in binders(stmt)[0] for n in ns}
             pick = min(range(len(hs)), key=lambda i: sum(n not in have for n in hs[i][2]))
             xns = re.search(r'^namespace (\S+)', xt, re.M).group(1)
             body, args = total(name, stmt, f'{ns}.{hs[pick][0]}', hs[pick][2], xx)
-            out.append(f'section\nnamespace {xns}\n' + '\n'.join(opens(xt)) + f'\n\n/-- `{name}` with the run discharged: the program REACHES it. -/\n{body}\n\nend {xns}\nend')
-            names.append(f'{xns}.{name}_total')
+            out.append(f'section\nnamespace {xns}\n' + '\n'.join(opens(xt)) + f'\n\n' + (roomy(lo, stmt, room[xx]) + '\n\n' if i == 0 else '') + f'/-- `{name}` with the run discharged. -/\n{body}\n\n/-- The compiled program REACHES its answer: no run is assumed, and no other way to stop is left. -/\n{reaches(name, stmt, lo, room[xx])}\n\nend {xns}\nend')
+            if i == 0:
+                names.append(f'{xns}.{lo}_roomy')
+            names += [f'{xns}.{name}_total', f'{xns}.{name}_reaches']
             census.append((xx, name, [a for a in args if a.startswith('(by')]))
         out.append('\n'.join(f'#print axioms {n}' for n in names))
         files[f'Total{xx}.lean'] = '\n\n'.join(out) + '\n'

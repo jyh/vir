@@ -65,3 +65,15 @@ given 8·E bytes of ENV and 16·(F + 2) + 8 of STACK.
 | TO13 | `roomy` is true of crc32_z's code for every crc and len, and the kernel can say so with the two left as variables. Its E is from 138 to 160 words: the runner of row 986 measured 1,104 bytes of ENV, 138 words, at every length from 8 to a million. Its F is 1 or 2: the runner measured 40 bytes of STACK. |
 | TO14 | `roomy` is true of every program in `mk_total.py`'s list. |
 | TO15 | With it, `crc32_x86_total` loses its second alternative: from a buffer, a length within it and room for E and F, the compiled program reaches the CRC-32. Nothing else is assumed beyond `crc32_x86`'s premises. |
+
+## Addendum 3, 2026-12-19, before any statement without "out of room" was given to Lean
+Measured so far: TO8 is FALSE. Four rules of the layer unfold `Triple` (`letE_val`, `letSelT_rule`, `letSelF_rule`, `letIteF_rule`), because my search
+looked for one spelling; each has a total twin by hand now (`TripleHMore.lean`), and then all 30 calls are accepted. TO9 and TO10 hold: 31 halting
+theorems, 41 x86 theorems. TO13's range is FALSE: crc32_z's E is 258, because a static bound takes each block at its worst; its F is 1. The numbers of all
+28 programs, printed by Lean, are in `tools/rooms.tsv`: none needs more than 413 words of ENV and 2 frames.
+
+| id | prediction |
+|---|---|
+| TO16 | The kernel accepts `roomy` for all 28 programs with their arguments left as variables. |
+| TO17 | The 41 x86 theorems and crc32_z's get a form `…_reaches`: given room for the two numbers, the compiled program reaches its answer, with no run assumed and no alternative. |
+| TO18 | `crc32_x86_reachesCr`: the premises are met at a closed call on two bytes. No source run and no word run is evaluated, and the file needs less than half of the 47 GB at which bf-1070 was stopped. |
