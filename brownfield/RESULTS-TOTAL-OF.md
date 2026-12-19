@@ -74,7 +74,7 @@ When the kernel refuses a declaration, Lean keeps the name AS AN AXIOM, so that 
 environment back first, and the control checks that the name is unknown afterwards.
 
 ## Limits
-- **No bound on the number of steps**, at the source or at the machine. DEFLATE and the router have one, on a branch that is not published yet; the route there does not cover this layer's
+- **No bound on the number of steps**, at the source or at the machine. *(Later on 2026-12-19: crc32_z has one, `RESULTS-STEPS-CRC32.md`.)* DEFLATE and the router have one, on a branch that is not published yet; the route there does not cover this layer's
   fixed-width operations.
 - **The machine is the Lean model of x86-64.** Four of these programs have run as bytes (rows 986 and 987); that is a test.
 - **One cell holds one byte:** each byte of a C buffer takes 8 bytes of the machine's memory, as in the old theorems.
