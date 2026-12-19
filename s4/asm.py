@@ -2,7 +2,8 @@
 """Assembler side of S4 (PREDICTIONS-S4-DEFLATE.md).
   asm.py table LISTING TABLE          the length of every distinct non-branch text in LISTING, as clang encodes it
   asm.py image LISTING TABLE OUT.bin  the bytes of each block (P, H) at its own address; a branch from its rel32 displacement, in
-                                      the fixed forms S3 states (jcc 6 bytes, jmp 5, call 5). Writes OUT.P.bin and OUT.H.bin.
+                                      the fixed forms S3 states (jcc 6 bytes, jmp 5, call 5). Writes OUT.P.bin, and OUT.H.bin if
+                                      the listing has a loop (DEFLATE; the router has none).
 The listing is Emit.lean's. A text with a `?` (a form the printer does not know) is refused."""
 import os, struct, subprocess, sys, tempfile
 
@@ -69,6 +70,8 @@ def main(a):
     T = dict(l.rstrip('\n').split('\t') for l in open(a[2]))
     for k in ('P', 'H'):
         B = [r for r in R if r[0] == k]
+        if not B and k == 'H':
+            continue
         start, img = B[0][1], bytearray()
         for _, addr, n, t, _ in B:
             b = branch(t) if t[0] == '!' else E[t]
