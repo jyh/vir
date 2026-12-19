@@ -1,0 +1,44 @@
+name: S4 router on x86-64
+
+# The message router that the compiler emits, with and without its index checks (s4/image), called on an x86-64 processor on 1,165
+# test worlds and compared with the Lean source run (s4/PREDICTIONS-S4-ROUTER.md: RF10, and the reds RR2 to RR6). It runs no Lean:
+# that the images are the proved Programs, and the expected table, are made locally by s4/s4-router.sh.
+on:
+  push:
+    paths: ['s4/**', '.github/workflows/s4-router.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: the compiled router agrees with its Lean source on 1,165 worlds (x86-64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The processor, the images and the worlds
+        run: |
+          test "$(uname -m)" = x86_64
+          grep -m1 'model name' /proc/cpuinfo
+          sha256sum s4/image/router*.bin
+          mkdir -p s4/out
+          python3 s4/router_worlds.py s4/out/worlds.tsv
+          echo "bbabfd60950022284e1c961a09ae00eb0008091abaeb4f2e4e700eff776a1e83  s4/out/worlds.tsv" | sha256sum -c
+          cc -O1 -Wall s4/run_router.c -o /tmp/run86
+      - name: The checked router on every world (RF3, RF4, RF5), and the table is the local one, byte for byte (RF10)
+        run: |
+          python3 s4/score_router.py /tmp/run86 s4/image/router.P.bin s4/out/worlds.tsv s4/S4-ROUTER-EXPECTED.tsv /tmp/run.tsv
+          cmp /tmp/run.tsv s4/S4-ROUTER-RUN.tsv
+      - name: Every ENV and STACK room (RF7)
+        run: |
+          python3 s4/score_router.py --res /tmp/run86 s4/image/router.P.bin s4/out/worlds.tsv /tmp/res.tsv
+          cmp /tmp/res.tsv s4/S4-ROUTER-RES.tsv
+      - name: The unchecked router on the worlds its theorem covers (RF8)
+        run: |
+          python3 s4/score_router.py /tmp/run86 s4/image/routeru.P.bin s4/out/worlds.tsv s4/S4-ROUTER-EXPECTED.tsv /tmp/runu.tsv --r4
+          cmp /tmp/runu.tsv s4/S4-ROUTERU-RUN.tsv
+      - name: The comparisons go red exactly where predicted (RR2 to RR6)
+        run: |
+          python3 s4/reds_router.py /tmp/run86 /tmp/reds
+          python3 s4/reds_loader.py /tmp/run86 /tmp/loader loader

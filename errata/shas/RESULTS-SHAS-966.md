@@ -36,7 +36,9 @@ M36 drops `LOCAL` from the marks, and fails A23, A24, A25 and A26.
 ## Limits
 - The arms test one `LOCAL` or `local <sha>` mark shape each. Three marks in one window are not tested, nor a mark that the
   window's edge cuts.
-- The expected classes are the CLASSES rule's. The arms pin the tool to that rule; they do not check the rule.
+- The expected classes are the CLASSES rule's. The arms catch the named mutants, not every change that breaks that rule, and they do
+  not check the rule. *(2026-12-19: this said that the arms pin the tool to the rule. The non-author read of #165 found five
+  changes that break it and pass all 36 arms.)*
 - No workflow runs the census's selftest or the mutants.
 - The pin-before-change order is shown by commit ancestry only.
 

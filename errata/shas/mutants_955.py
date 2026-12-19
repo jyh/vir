@@ -10,7 +10,7 @@ runs all of them and two more. Row 964 widened M1's pin by A23 (`local <sha>` is
 sweep reads MARKED for CHECK; `LOCAL` still is one) and M8's by A23
 (the sweep's `local <sha>` units lose their mark before); mutants_964.py runs all of them and six more.
 Row 966 widened M1's and M8's pins by A27 (its marks are `local <sha>`) and M6's by A24 (a mark one character past the
-window is found); mutants_966.py runs all of them and eight more than mutants_964.py."""
+window is found); mutants_966.py runs all of them and eleven more than mutants_964.py."""
 import os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
