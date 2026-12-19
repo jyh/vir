@@ -12,7 +12,7 @@
 -/
 import K7.DriverKS
 import K7.DeflateRoom
-import K7.DeflateTime
+import K7.DeflateTurns
 import VIRDeflate.Bytes
 
 open VIRL1 VIRL2 VIRC K5 K7 VIRDeflate VIRDeflate.Step
@@ -788,11 +788,54 @@ theorem oneA_time : ∃ n ≤ 37795926240, let s := X86.runP (P il15) n (cpuD 32
   rw [show cellAt (2080 + (ofBytes oneA).size + 0) = 0x200200004118 by decide +kernel] at h4
   exact ⟨n, le_trans hb (by decide), h1, h2, h.1, h.2.1, h4⟩
 
+/-- Any iteration whose mode is DONE or REJECT has the specification's answer. -/
+theorem answer_end {bs : ByteArray} {om : Nat} {lit : Bool} (hn : bs.size < 2 ^ 32) (hom : om < 2 ^ 32) {j : Nat} {σ₂ : Store}
+    (hit : iterS p j (σ0 bs om lit) = some σ₂) (hm : Terminal p σ₂) : ∀ (m' : WMem) (m : X86.Mem), MemRel scaleLay σ₂ m' →
+      VIRBridge.Rep m' m (VIRBridge.Live (σ0 bs om lit) scaleLay) → Answer (ofBytes bs) om lit m := by
+  obtain ⟨k, σ', hk, hans⟩ := answer_stays (lit := lit) hn hom
+  obtain ⟨f, hw, -⟩ := init_reach_inv (ofBytes bs) om lit p (ofBytes_lt bs) j σ₂ hit
+  have hpos : 0 < L0 (ofBytes bs).size om := by unfold L0; omega
+  unfold Terminal at hm
+  rw [modeOf_world hw hpos] at hm
+  have h1 := iter_stay hit hw hpos hm k
+  have h2 := hk j
+  rw [Nat.add_comm, h1] at h2
+  cases h2
+  exact hans
+
+/-- **deflate_time_phases.** The same with two rates: 2,048 turns of the loop at 4,320 steps each, which fill the program's bit table, and then 1,035 steps for
+each of at most 4,096 (8 n + OUTMAX) + 2 turns. -/
+theorem deflate_time_phases {bs : ByteArray} {om : Nat} {lit : Bool} (hn : bs.size < 2 ^ 32) (hom : om < 2 ^ 32)
+    {ilen : X86.Op → Nat} (hi : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) {er sr : Nat} (her : 328 ≤ er ∧ er ≤ 65520) (hsr : 192 ≤ sr ∧ sr ≤ 65528)
+    {s : X86.Cpu} (hs : Start bs om lit ilen er sr s) :
+    ∃ n, n ≤ 2048 * 4320 + 1035 * (4096 * (8 * bs.size + om) + 2) ∧ (X86.runP (P ilen) n s).rip = H ∧ (X86.runP (P ilen) n s).stopped = false ∧
+      Answer (ofBytes bs) om lit (X86.runP (P ilen) n s).mem := by
+  have hS := shape0 (lit := lit) hn hom
+  have hN := cells_le hn hom
+  have hp1 : p + (cells bs om : Int) ≤ 2 ^ 60 := by rw [p_eq]; unfold Nmax at hN; omega
+  have hb := bytes_k hi
+  have hEnv : 8 * 41 ≤ env0.toNat - (env0 - BitVec.ofNat 64 er).toNat := by
+    rw [envLo_toNat her.2, show env0.toNat = 0x20010000FFF0 by decide]; omega
+  have hStk : 16 * (10 + 2) + 8 ≤ rsp0.toNat + 8 - (rsp0 - BitVec.ofNat 64 sr).toNat := by
+    rw [stkLo_toNat hsr.2, show rsp0.toNat = 0x20011000FFF8 by decide]; omega
+  obtain ⟨k, σ', hk, ht, hkN⟩ := deflate_turns (ofBytes bs) om lit p (ofBytes_lt bs)
+  have hans := answer_end hn hom hk ht
+  obtain ⟨n, ρw', m', hkn, hA, -, -, hm, -⟩ := deflate_x86_turns (ofBytes_lt bs) (by rw [ofBytes_size]; exact hn) hom (by rw [p_eq]; decide) hp1
+    (ilen := ilen) (base := base) (C := C ilen) (P := P ilen) (L := layD ilen er sr (σ0 bs om lit)) (H := H) (X := X) rfl sub_code
+    (fun o => (hi o).1) (lt_of_le_of_lt hb (by decide)) need_main need_table (layD_ok hS.reg hN hS.wf hS.cells her.2 hsr.2) (canon_code hi)
+    (show X86.canonical (H + 5) = true by decide) rfl (loop_code hi) (by decide) (by decide) (by decide) rfl (show 2 ≤ 512 by decide)
+    (show env0.toNat + 8 * 2 ≤ envTop.toNat by decide) (fun _ h => h) hs hEnv hStk k σ' hk
+  refine ⟨n, ?_, hA.rip, hA.stopped, hans m' _ hm hA.rep⟩
+  rw [ofBytes_size] at hkN
+  omega
+
 end S4D
 
 #print axioms S4D.answer_by
 #print axioms S4D.deflate_time
 #print axioms S4D.oneA_time
+#print axioms S4D.answer_end
+#print axioms S4D.deflate_time_phases
 #print axioms K7.sim_step_t
 #print axioms K7.cheap_static
 #print axioms K7.cheap_run
@@ -801,3 +844,8 @@ end S4D
 #print axioms K7.bit_costs
 #print axioms K7.step_cheap
 #print axioms K7.deflate_x86_time
+#print axioms K7.step_turn
+#print axioms K7.table_phase
+#print axioms K7.pays
+#print axioms K7.deflate_turns
+#print axioms K7.deflate_x86_turns
