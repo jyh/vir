@@ -46,8 +46,8 @@ def ruleMap (env : Environment) : NameMap Name × Array Name := Id.run do
     let s := (s.dropEnd 1).toString
     let hits := [`VIRL2, `Brownfield, `Brownfield.SJ].filterMap fun ns =>
       match env.find? (ns.str s) with
-      | some ci => if subst only ci.type == ti.type then some ci.name else none
-      | none => none
+      | some (.thmInfo i) => if subst only i.type == ti.type then some i.name else none
+      | _ => none
     match hits with
     | [p] => m := m.insert p t
     | _ => odd := odd.push t

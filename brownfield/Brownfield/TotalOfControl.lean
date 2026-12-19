@@ -9,13 +9,19 @@ open VIRC VIRL1 VIRL2 Brownfield.TH
 
 def spin : Tm₂ := .app (.fix tunit tunit (.app (.var 1) (.var 0))) (.const .unit)
 
-theorem spin_step : Step spin spin := .appFix rfl rfl
+theorem spin_step : Step spin spin := by
+  have h : Step spin (((Tm.app (.var 1) (.var 0) : Tm₂).subst 0 (.const (.unit : Const) : Atom₂)).subst 0
+      (.fix tunit tunit (.app (.var 1) (.var 0)) : Atom₂)) := .appFix rfl rfl
+  exact h
 
 theorem spin_only {σ c} (h : Steps₂ (spin, σ) c) : c = (spin, σ) := by
   generalize hc : (spin, σ) = c₀ at h
   induction h with
   | refl => rfl
-  | step h₁ _ ih => subst hc; exact ih (det_app spin_step _ _ h₁).symm
+  | step h₁ _ ih =>
+    subst hc
+    obtain rfl := det_app spin_step _ _ h₁
+    exact ih rfl
 
 /-- Partial correctness says that the loop returns a value with a false postcondition. -/
 theorem spin_partial (P : Assn) : Triple P spin (fun _ _ => False) := by
