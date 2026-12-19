@@ -1,0 +1,38 @@
+# PREDICTIONS-WRAPPER: `crc32_z` as a function that a C program can call (STATUS-vir rows 1000 and 1001)
+
+Written 2026-12-19, after `DESIGN-BYTES.md` (arm B) and before any Lean or assembler of the wrapper was written. The sources that the plan rests on were read; they are named.
+
+## The function
+`unsigned long crc32_z_proved(unsigned long crc, const unsigned char *buf, size_t len, uint64_t *work)`, in the System V convention: rdi, rsi, rdx, rcx; the answer in rax; rbx, rbp, r12 to r15 and rsp as they were. `buf` is real bytes.
+`work` is the caller's: 8 bytes for each byte of `buf`, the 256 cells of zlib's table, already set, and the fixed areas of our compiler (ENV, STACK, the operand buffer, the control block).
+
+## The plan
+1. **Prologue**, a straight line of about 40 instructions: save the callee's registers and the caller's rsp in cells of `work`; write the six words of `DriverCall`, the control block, and r12, r14, rbx and rsp.
+2. **Copy in**: a loop of about 7 instructions, `movzx eax, byte ptr [rsi + i]`, `mov [cells + 8 i], rax`. One induction over `runP`.
+3. **`call`** of the program of `crc32_x86_fn`. The wrapper and that program are one program p that CONTAINS its code: `lower3_placedS` (s3/S3/Contain.lean) has the placement for such a p. `crc32_x86_fn` itself says `p = lower3u …`, so its composition is needed once more with
+   "contains" in place of "is" (`s3_refines_sem` and the two `compile_x86_…_fn` of ParamsX86.lean).
+4. **Epilogue**: the answer from the operand buffer into rax, the saved registers back, `ret`.
+5. **The saved registers live in the frame store.** The theorem says what a run does to the cells of the store and nothing about other memory. But it holds for any store beside the function's own, σf, and the memory form gives that store's cells back unchanged. So the
+   saved words are cells of σf. No new theorem about the run's writes is needed.
+
+## Predictions
+| id | prediction |
+|---|---|
+| WR1 | Steps 3 and 5 need no change to any proved file, and no statement about memory outside the store: `compile_x86_mem_fn`'s conclusion, `MemRel` of the final store, is enough to read the saved registers back. |
+| WR2 | One step lemma is missing, the byte load (`movzx` from memory); the other instructions of the wrapper have theirs in s3/S3/. |
+| WR3 | `crc32_wrapped`: from a state as a C caller leaves it, with the work area as above, the program reaches the return address with rsp 8 higher, the CRC-32 of the bytes of `buf` in rax, and the six callee-saved registers as before, within a + b · len steps, b being at most 310 (296, and the loop's turn). Standard axioms. |
+| WR4 | The bytes of `buf` are NOT proved unchanged by it: they are in no store. This needs a statement on what a run writes, and is left as a limit. |
+| WR5 | 6 to 12 builds of the author's files, less than 900 lines. |
+| WR6 | As machine code, called from a C program through its own symbol on the 693 inputs of row 986: zlib's value on each, and the callee-saved registers kept. |
+
+## The controls, named before they are run
+| id | the change | must fail in |
+|---|---|---|
+| WX1 | the loop stops one byte early | the copying lemma; as bytes, the runs |
+| WX2 | `movsx` in place of `movzx` | the copying lemma, for a byte above 127; as bytes, the random buffers |
+| WX3 | the epilogue takes r12 back from a cell of the function's own buffer | the proof that the register is as before |
+| WX4 | a work area that overlaps `buf` | a premise of the theorem |
+
+## What would show the plan wrong
+- WR1: the memory form ties only the cells that the source theorem speaks of. `crc32_z`'s value theorem has the frame store in its precondition; if its conclusion does not give σf back, step 5 needs the memory form of the source theorem first, and that is a build of another kind.
+- A condition of `Lay3.Ok` that a work area in one block cannot meet for every address that a caller may choose, alignment or the 2^47 of a canonical address: then the theorem has a premise on `work` that a C caller must know.
