@@ -79,3 +79,29 @@ The counts of RF1 are derived by hand from the code generator (`s3/S3/Lower3.lea
 - It is a test on 1,165 worlds. The theorem covers every world; the test covers the step from instructions to bytes.
 - The C loader is trusted, as before, and so is XED. The worlds are read twice, once by Lean and once by C.
 - No speed figure.
+
+## Addendum 1 (2026-12-19): the loader's mistakes, and which instructions run. Pinned before either is measured
+RF1 to RF8 and RR1 to RR5 were scored before this addendum was written. It comes from the non-author read of S4 for DEFLATE, which
+found seven wrong start states that still gave 313 of 313 there. So a trusted loader needs more than a right answer.
+
+**RR6, the loader.** The runner is built with one field of the start state wrong, and the two runs of the checked router are scored:
+the population (1,165 worlds) and RF7's rooms (220 runs). Predicted, rows that differ:
+
+| the wrong field | population | rooms |
+|---|---|---|
+| ENV's low bound is 0 | **0: not seen** | exactly 87, the rows that should read RES for ENV |
+| STACK's low bound is 0 | **0: not seen** | exactly 8, the rows that should read RES for STACK |
+| r12 is 8 too low | all 1,165 | all 220 |
+| rsp is 8 too low | all 1,165 | at least 1 |
+| r14 is 8 too high | at least the 940 that should read DONE | at least 1 |
+| rbx is 8 too high | all 1,165 | all 220 |
+| the capability's base is one cell too high | at least the 940 | at least 1 |
+| the capability's length is 86 | at least the 940 | at least 1 |
+| the capability's length is 88 | at least the 940 | at least 1 |
+
+So two fields are invisible to the population run, and only the room run sees them.
+
+**RF11, the instructions that run.** Each instruction in turn gets a breakpoint (`int3`) as its first byte. It runs if some world then
+dies at a breakpoint. With the 1,165 worlds and RF7's rooms, 731 of 731 instructions run. With the 1,165 worlds alone, 727: the four of
+the RES exit do not. Of the unchecked router's 651, on RF8's 941 worlds, 643 run: the RES exit's four and the FAULT exit's four do not.
+This measures which instructions run, and not which conditional jumps go both ways.
