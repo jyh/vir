@@ -76,11 +76,25 @@ def gunzip(d, folder, image=None):
         raise Refused('program', f'the stream is refused: {v}')
     if w == 'DONE':                                               # a stream that needs its last byte has none after it
         raise Refused('trailing', 'there is data after the end of the stream; a second member is not supported')
+    if w != 'REJECT':                                             # a run that was stopped says nothing: the file may hold more
+        raise Refused('check', f'the run that looks for data after the stream did not finish: {w}')
     if len(out) != size:
         raise Refused('length', f'{len(out)} bytes, and the file says {size}')
     if zlib.crc32(out) != crc:
         raise Refused('CRC', 'the CRC-32 is wrong')
     return out
+
+
+def save(out, data):
+    """all of it or nothing: written beside its place, then linked there. A file that exists is never replaced"""
+    part = f'{out}.{os.getpid()}.part'
+    f = open(part, 'xb')
+    try:
+        with f:
+            f.write(data)
+        os.link(part, out)
+    finally:
+        os.unlink(part)
 
 
 def main():
@@ -101,10 +115,13 @@ def main():
     if a.c:
         sys.stdout.buffer.write(data)
     else:
-        with open(out, 'xb') as f:
-            f.write(data)
+        try:
+            save(out, data)
+        except OSError as e:
+            print(f'vgunzip: {a.file}: refused by the output: {e.strerror}', file=sys.stderr)
+            return 1
     what = 'UNCHECKED machine code' if a.image else f'the proved program (machine code {SHA[IMAGE][:12]})'
-    print(f'vgunzip: {len(data)} bytes, decompressed by {what}. Not proved: the header, the CRC-32, this script, the processor.', file=sys.stderr)
+    print(f'vgunzip: {len(data)} bytes, decompressed by {what}. Not proved: the header, the length and CRC-32 checks, this script, run.c, the processor.', file=sys.stderr)
     return 0
 
 

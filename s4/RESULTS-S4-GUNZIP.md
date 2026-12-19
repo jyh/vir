@@ -6,13 +6,15 @@ The predictions are `PREDICTIONS-S4-GUNZIP.md`, pinned at 2dfe1478 before `vgunz
 and on 413 test files, 96,440,780 bytes of output, it gives what `gzip -dc` gives.
 
 **It is not a proved gunzip.** Proved is the DEFLATE program, in the x86 model (`RESULTS-S4-DEFLATE-ROOM.md`). Not proved: that a processor runs the bytes as
-the model says, the script, the C file `run.c` that maps the memory, the gzip header, the length check and the CRC-32. The tool prints that after every file.
+the model says, the script, the C file `run.c` that maps the memory, the gzip header, the length check and the CRC-32. The tool prints that on standard error after every
+file that it writes.
 
 ## How it works
 The script reads the header, and hands the DEFLATE stream to `run.c`, which runs the committed machine code on it, after its hash is found to be the
 recorded one. The output limit is the length that the file's trailer gives. Then the script checks the length and the CRC-32. It writes the output
 only if all agree. It also runs the stream without its last byte. If that is accepted too, the stream ended earlier and something follows it, for example
-a second member. Without that check, a file that has the same member twice would pass, and half of its output would be lost.
+a second member. Without that check, a file that has the same member twice would pass, and half of its output would be lost. If that second run is stopped, by a
+time limit or a signal, the file is refused.
 
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |
@@ -26,6 +28,15 @@ a second member. Without that check, a file that has the same member twice would
 - **GY1.** With one byte of the machine code changed, the tool refuses to run it: HOLDS.
 - **GY2.** Run with the hash check off (`--image`), the changed code fails on 3 of 3 files tried: HOLDS.
 
+## What the non-author read found, at 4255681e
+**The tool could exit 0 with half of the output.** The check for data after the stream refused a file only when its run ended in DONE. If that run was killed, or went past
+its time limit, the tool took the answer as "nothing follows". The reader killed it, and 20,000,000 of 40,000,000 bytes came out with exit 0. Now every end but REJECT is a refusal.
+Two smaller faults went with it: a write that failed left part of the output, and the test never ran the tool as a command. Three controls are new. Each was
+driven red, GY3 and GY5 on the tool as it was, GY4 on a copy that exits 0 when it refuses:
+- **GY3.** A second member, with that run ending in TIMEOUT, DIED9 or EXIT3: refused, 3 of 3.
+- **GY4.** As a command, in a folder of its own: 75 of 75 bad files give exit 1 and leave nothing, and 2 of 2 good files are written.
+- **GY5.** A write that fails after 4,096 bytes: exit 1, and nothing is left.
+
 ## Speed
 Under Rosetta 2, 1,000,000 bytes of text come out in 0.2 seconds. One measurement, not a benchmark.
 
@@ -35,6 +46,6 @@ Under Rosetta 2, 1,000,000 bytes of text come out in 0.2 seconds. One measuremen
 - Memory is 8 bytes for each byte of input and of output.
 - The header's CRC-16 is skipped. A file above 4 GiB is refused or fails its checks.
 - A bad file was made by one change at a time, from one good file.
-- No non-author read yet.
+- Read by a non-author at 4255681e; the corrections above are later than that read.
 
-**Run it again:** `python3 s4/vgunzip_test.py WORK`, about 20 seconds, on a Mac with Rosetta 2 or on x86-64.
+**Run it again:** `python3 s4/vgunzip_test.py WORK`, about 20 seconds on a Mac with Rosetta 2, and under two minutes on GitHub's x86-64 runner.

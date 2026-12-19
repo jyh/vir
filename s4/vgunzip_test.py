@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """vgunzip_test.py WORK: the test of PREDICTIONS-S4-GUNZIP.md. Every good file must come out equal to `gzip -dc`'s output, and every bad one must be
-refused, and by which part is counted. Then the controls GY1 and GY2. Exit 0 iff the results are the recorded ones (WANT). How the 64 flipped bits
+refused, and by which part is counted. Then the controls GY1 to GY5. Exit 0 iff the results are the recorded ones (WANT). How the 64 flipped bits
 divide, and what the system's gzip says, depend on its version and on zlib's, so they are printed and not compared."""
 import collections, os, random, struct, subprocess, sys, zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -13,7 +13,8 @@ WIDE = min(6, os.cpu_count() or 2)
 PIN = 'c062b1f3'
 WANT = (413, 413, {'magic number': 'header', 'method': 'header', 'reserved flag': 'header', 'cut in the header': 'header', 'cut in the body': 'length',
                    'cut in the trailer': 'length', 'a CRC bit': 'CRC', 'a length bit': 'program', 'a second member': 'program',
-                   'the same member twice': 'trailing', 'a zero byte after': 'program'}, 64, True, 0)
+                   'the same member twice': 'trailing', 'a zero byte after': 'program'}, 64, True, 0,
+        {'TIMEOUT': 'check', 'DIED9': 'check', 'EXIT3': 'check'}, (75, 2), True)
 
 
 def gz(args, data):
@@ -68,6 +69,52 @@ def both(files):
         return {n: r for n, *r in rows}
 
 
+def second_run(d, verdict):
+    """the answer on d + d when the run that looks for data after the stream ends in `verdict`"""
+    real = vg.inflate
+    vg.inflate = lambda *a: [real(*a)[0], (verdict, b'')]
+    try:
+        return ask(d + d)[0]
+    finally:
+        vg.inflate = real
+
+
+def command(k, d, want):
+    """the program as a user runs it, in a folder of its own: exit 0 and gzip's bytes, or (want is None) exit 1 and nothing written"""
+    t = f'{work}/cli{k}'
+    os.makedirs(t)
+    open(f'{t}/f.gz', 'wb').write(d)
+    rc = subprocess.run([sys.executable, '-B', f'{here}/vgunzip.py', f'{t}/f.gz'], capture_output=True).returncode
+    left = sorted(os.listdir(t))
+    if want is None:
+        return rc == 1 and left == ['f.gz']
+    return rc == 0 and left == ['f', 'f.gz'] and open(f'{t}/f', 'rb').read() == want
+
+
+FULL = """import resource, signal, sys
+sys.path.insert(0, sys.argv[1])
+import vgunzip
+real = vgunzip.gunzip
+def full(*a):
+    out = real(*a)
+    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (4096, 4096))
+    return out
+vgunzip.gunzip = full
+sys.argv = ['vgunzip.py', sys.argv[2]]
+sys.exit(vgunzip.main())
+"""
+
+
+def full_disk():
+    """a write that fails after 4,096 bytes: exit 1, and nothing left"""
+    t = f'{work}/full'
+    os.makedirs(t)
+    open(f'{t}/f.gz', 'wb').write(member(bytes(65000)))
+    rc = subprocess.run([sys.executable, '-B', '-c', FULL, here, f'{t}/f.gz'], capture_output=True).returncode
+    return rc == 1 and os.listdir(t) == ['f.gz']
+
+
 def main():
     vg.build(work)
     files, one = good()
@@ -97,7 +144,14 @@ def main():
     vg.SHA = real
     gy2 = collections.Counter(ask(files[n], f'{work}/mutant.bin')[0] for n in ('run.c -9', 'empty zlib 6', 'a name'))
     print(f'GY1 the changed image is refused: {gy1}; GY2 run unchecked, on 3 files: {dict(gy2)}')
-    got = (len(G), same, {n: v for n, (v, *_) in named.items()}, sum(by.values()) - by['ok'], gy1, gy2['ok'])
+    gy3 = {v: second_run(one, v) for v in ('TIMEOUT', 'DIED9', 'EXIT3')}
+    print(f'GY3 a second member, when the run that looks for it ends badly: {gy3}')
+    with ThreadPoolExecutor(WIDE) as e:
+        no = sum(e.map(lambda x: command(x[0], x[1], None), enumerate(bad(one).values())))
+        yes = sum(e.map(lambda n: command(n.replace(' ', '_'), files[n], G[n][3]), ('a name', 'text 1 MB zlib 6')))
+    gy5 = full_disk()
+    print(f'GY4 as a command: {no} of {len(B)} bad files exit 1 and leave nothing; {yes} of 2 good files are written; GY5 a failed write leaves nothing: {gy5}')
+    got = (len(G), same, {n: v for n, (v, *_) in named.items()}, sum(by.values()) - by['ok'], gy1, gy2['ok'], gy3, (no, yes), gy5)
     print('VGUNZIP-END', 'as recorded' if got == WANT else f'recorded: {WANT}; now: {got}')
     return 0 if got == WANT else 1
 

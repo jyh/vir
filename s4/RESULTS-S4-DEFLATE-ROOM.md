@@ -74,7 +74,8 @@ NX5 was predicted one lemma too late: `bit_run` did not exist when the page was 
 ## Limits
 - **It is about the x86 model.** That a processor does what the model does is tested, on 490 streams, and not proved.
 - **The theorem says nothing between two visits to the loop head.** The answer is in memory at arbitrarily late visits, and it gives no number of steps.
-- **Below the floors nothing is proved, and the program does run out**: at 168 bytes of STACK in all 980 runs, at 232 of ENV in 394.
+- **Below the floors nothing is proved, and far enough below them the program does run out**: at 168 bytes of STACK in all 980 runs, at 232 of ENV in 394. At 176 and 240
+  it did not in any of the 980 (NR7).
 - **328 is not the least ENV.** It is the static measure of the code's worst path, and no stream needed more than 240.
 - **The rooms must be where the layout says**: the theorem takes the code, the two stacks, the buffers and the data as regions that do not overlap.
 - **"The answer" is this repository's Lean specification of DEFLATE**, `VIRDeflate.run`. That it agrees with zlib is a test (X5, 313 streams; 177 more).
