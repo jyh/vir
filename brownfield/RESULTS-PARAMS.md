@@ -43,9 +43,21 @@ The 10 other programs of the layer have no scalar argument: they were one progra
 | PB3 | reads one word too deep | `okC`, or the comparison | both: `okC` is proved false, and the comparison is refused |
 | PB4 | as bytes: the caller says one byte less than the buffer has | the CRC-32 of the shorter text, or FAULT | the shorter text's on 681 of 681. On 40 of them the two CRCs are equal: a text of zeros with the register at zero, where CRC-32 does not see another zero |
 
+## How soon: the one program of `crc32_z` (STATUS-vir row 999)
+Predictions: `PREDICTIONS-PARAMS-STEPS.md`, pinned at 3d9c96be. A read of one word behind the environment and an immediate of one word take two instructions each, so a step costs the same in both runs (`cost_inC`), and the priced runs of
+row 994 are priced runs of the one program. **`crc32_x86_fn_steps`**: `crc32_x86_fn`'s statement, and the answer is there within **3,458 + 296 · len** steps of the x86 model, the number of row 994.
+
+| id | prediction (short) | verdict | measured |
+|---|---|---|---|
+| PT1 | the generic part in less than 160 lines | **HOLDS** | 128 (Brownfield/ParamsSteps.lean) |
+| PT2 | no premise added, the same number, the standard axioms | **HOLDS** | run bf-1133, EXIT=0 at its first build |
+| PT3 | as bytes, exactly the instructions that row 994's program took, on each run | **HOLDS** | 693 of 693; 435,271,307 in all. Run `s4/logs/s4cn-002.log` |
+| PU1 | control: 3,457 | the last step fails | it does, and nowhere else (bf-1134) |
+| PU2 | control: a read of two words where one is left | `okC`, and the prices differ | `okO` is false, and the prices are 2 and 4: proved in the same file |
+
 ## Limits
 - **The premises of the 27 theorems were not tried at a closed call**: the start state has words that the old closed calls do not have. The byte runs build such a state on the machine, 693 times.
-- **No number of steps** is proved for these programs, `crc32_x86_fn` included. The two runs go step for step and the code has the same size, so the old numbers should carry over; that is not proved.
+- **A number of steps** is proved for `crc32_z` only (below).
 - **A program is still no drop-in replacement.** The call's convention is our own: a control block, our own stacks, the arguments as words at the first environment, one byte of data in 8 bytes of memory.
 - Which values the premises admit is unchanged. For `crc32_z`: a length that the buffer has.
 - As before: clang at -O0 and the translator T are trusted; the machine is the Lean model of x86-64; the byte runs were on a Mac, under Rosetta 2.
