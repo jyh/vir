@@ -10,7 +10,9 @@
               first 64 words and the control block
    The state at the call is S3.DriverCall's, field by field (s3/S3/Place3.lean): rip = base, r14 = BUF, rbx = CB, r12 = env0,
    rsp = rsp0, [rsp0] = the return address, [CB + 16] = envLo, [CB + 24] = stkLo, the two capability words (REGION, 87) at env0, and
-   cell i of the region at REGION + 8 i. Each call runs in a child on shared memory, so a bad program cannot take the runner down. */
+   cell i of the region at REGION + 8 i. DriverCall says nothing of the other registers: r13, rcx and rdx are set to the fill pattern,
+   so that no row depends on what the C compiler left in them. Each call runs in a child on shared memory, so a bad program cannot
+   take the runner down. */
 #include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -75,11 +77,12 @@ static void call_router(void) {
   __asm__ volatile(
       "movabsq $" S(0x200140000000) ", %%rax\n\t movq %%rsp, 24(%%rax)\n\t"
       "movq %0, %%r14\n\t movq %1, %%rbx\n\t movq %2, %%r12\n\t movq %4, %%rax\n\t movq %3, %%rsp\n\t"
+      "movabsq $0xa5a5a5a5a5a5a5a5, %%r13\n\t movq %%r13, %%rcx\n\t movq %%r13, %%rdx\n\t"
       "callq *%%rax\n\t"                                   /* pushes the return address at rsp0 */
       "movabsq $" S(0x200140000000) ", %%rax\n\t movq %%r13, 8(%%rax)\n\t movq %%rsp, 16(%%rax)\n\t movq 24(%%rax), %%rsp\n\t"
       "movq $1, (%%rax)\n\t"
       :: "r"(AT_R14), "r"(AT_RBX), "r"(AT_R12), "r"(AT_RSP), "r"(BASE)
-      : "rax", "rcx", "rdx", "rbx", "r12", "r13", "r14", "cc", "memory");
+      : "rax", "rcx", "rdx", "rbx", "r12", "r13", "r14", "cc", "memory");   /* no input sits in a clobbered register */
 }
 
 static uint64_t used(uint64_t lo, uint64_t top) {   /* bytes from the lowest word that is not the pattern up to top */
