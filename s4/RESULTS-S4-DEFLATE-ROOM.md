@@ -33,7 +33,7 @@ Addendum 9 of `compiler/DECLARATIONS-DRIVER.md` priced it as an invariant on the
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |
 |---|---|---|---|
-| NR1 | green, on the three standard axioms | **HOLDS** | run s4d-007, `saltbuild EXIT=0`: 22 theorems, none outside propext, Classical.choice, Quot.sound |
+| NR1 | green, on the three standard axioms | **HOLDS** | run s4d-007, `saltbuild EXIT=0`: the axioms of 22 theorems printed, none outside propext, Classical.choice, Quot.sound |
 | NR2 | no premise added; the floors are 328 and 192 | **HOLDS** | the statements are the pinned ones |
 | NR3 | the kernel checks the 2,048 runs in one go, in less than five minutes, with no axiom for native code | **HOLDS** | 80 seconds for the file, but 22 GB of memory, so the file now has them in eight statements: 74 seconds, 7 GB |
 | NR4 | no invariant beyond `K5.reach_inv`'s | **HOLDS** | it uses the mode's range and the two counters' |
@@ -74,7 +74,8 @@ NX5 was predicted one lemma too late: `bit_run` did not exist when the page was 
 ## Limits
 - **It is about the x86 model.** That a processor does what the model does is tested, on 490 streams, and not proved.
 - **The theorem says nothing between two visits to the loop head.** The answer is in memory at arbitrarily late visits, and it gives no number of steps.
-  *(2026-12-19, later still: `S4D.deflate_time_phases` bounds it: `RESULTS-S4-DEFLATE-TIME.md`.)*
+  *(2026-12-19, later still: `S4D.deflate_time_phases` bounds the steps to a visit with the answer in memory, not the steps between two later visits:
+  `RESULTS-S4-DEFLATE-TIME.md`. A read of #173 found that this note had said "bounds it".)*
 - **Below the floors nothing is proved, and far enough below them the program does run out**: at 168 bytes of STACK in all 980 runs, at 232 of ENV in 394. At 176 and 240
   it did not in any of the 980 (NR7).
 - **328 is not the least ENV.** It is the static measure of the code's worst path, and no stream needed more than 240.

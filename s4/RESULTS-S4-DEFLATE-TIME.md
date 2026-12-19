@@ -16,23 +16,26 @@ STACK room from 192 to 65,528, any machine in the start state. A step is one ins
 | `S4D.deflate_time` | some n ≤ 4,320 · (4,096 · (2,048 + 8 n₀ + OUTMAX) + 1), for n₀ bytes of input, at which the machine is at H, not stopped, with the specification's answer in memory |
 | `S4D.deflate_time_phases` | the same with n ≤ 2,048 · 4,320 + 1,035 · (4,096 · (8 n₀ + OUTMAX) + 2) |
 | `S4D.oneA_time` | a closed instance of the first, in the least room: for 4b 04 00, the one byte 61 within 37,795,926,240 steps |
-| `K7.sim_step_t` | generic: one word step of code that is `timed` (no fixed-width form) is matched in at most `scost` machine steps, a function of the code alone, or the machine is at the RES exit, after a number of steps that is not bounded there |
-| `K7.cheap_static`, `K7.cheap_run` | generic: the cost of code that makes no call into the table, and of a call that is run on a budget |
+| `K7.sim_step_t` | generic: from a state where the step is allowed (`StepOk`), one word step of code that is `timed` (no fixed-width form) is matched in at most `scost tbl.length c` machine steps, a function of the step's code and of the number of entries in the table of functions, or the machine is at the RES exit, after a number of steps that is not bounded there. For unchecked code, a step whose result is a fault is left out (`hnf`) |
+| `K7.cheap_static`, `K7.cheap_run` | generic: the cost of code that makes no call into the table and has no fixed-width form, the larger arm at each test; and of a call that is run on a budget, for code of returns, `let`s, calls and tests alone (no memory operation, `case` or fixed-width form) |
 | `K7.deflate_x86_turns` | at any layout that meets the premises: the k-th visit to the loop head comes within the sum of the prices of the first k turns |
 
-**The price of a turn** of the program's loop is 4,320 steps in mode TABLE, which fills a table of 2,048 bits, and 1,035 in each of the other 27 modes.
+**The price of a turn** of the program's loop is 4,320 steps in mode TABLE, which fills a table of 2,048 bits, and 1,035 in any other mode: the other 27 that
+work, and DONE and REJECT, where the loop turns at its answer.
 
 ## Why the proof is small
-- **The counts were there.** Each lemma of the simulation in `s3/S3/` builds its machine run as an explicit sum, proves that it is more than 0, and then says only "for some n".
-  `k7/tools/mk_timesim.py` copies the 15 lemmas that do this and keeps the sum: 2,416 lines, of which 167 differ from their source. The 16th, the step over all code forms, is written out.
-- **The cost of a step is a function of its code.** So the cost of code without a call is a static sum, with the larger arm at each test. Mode TABLE's one call touches no memory, and
-  the kernel runs its 2,048 cases on a budget of 3,975 steps.
+- **The counts were there.** Of the 36 lemmas about `runP` in `Sim3`, `SimApp`, `SimLet`, `SimRet` and `Step3` of `s3/S3/`, up to the lemma of one step, 20 state their count. The
+  other 16 build their machine run as an explicit sum and then say only "for some n", ten of them "for some n > 0".
+  `k7/tools/mk_timesim.py` copies 15 of the 16 and keeps the sum: 2,416 lines, of which 167 differ from their source. The 16th, that lemma of one step, is written out as
+  `sim_step_t`, over every code form but the fixed-width one.
+- **The cost of a step is a function of its code** and of the number of entries in the table of functions. So the cost of code without a call is a static sum, with the larger arm at
+  each test. Mode TABLE's one call touches no memory, and the kernel runs its 2,048 cases on a budget of 3,975 steps.
 - **The number of turns was bounded already**, by the measure that proved that the program stops.
 
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |
 |---|---|---|---|
-| TM1 | `deflate_time` in the pinned form, three standard axioms, no premise added | **HOLDS** | run s4d-009, `saltbuild EXIT=0`: 40 theorems, none outside the three |
+| TM1 | `deflate_time` in the pinned form, three standard axioms, no premise added | **HOLDS** | run s4d-009, `saltbuild EXIT=0`: the axioms of 40 theorems printed, none outside the three |
 | TM2 | the script is enough for at least 12 of the 16 lemmas | **HOLDS** | 15; two of them need a higher limit on elaboration, and no line of proof by hand |
 | TM3 | K is between 1,500 and 5,000, and TABLE needs it | **HOLDS** | 4,320 |
 | TM4 | the kernel checks the 2,048 costs in eight parts, each in less than 8 GB | **HOLDS** | the whole process that has all eight had at most 6.5 GB resident |
@@ -48,17 +51,28 @@ which records it. No control here changes a byte of the machine code (the router
 
 ## How loose it is
 - **The price of a turn is close:** real turns reach 96 % of it in mode TABLE and 97 % in the others.
-- **The number of turns is not.** The measure gives each bit of input and each byte of output 4,096 turns. Most need a few.
+- **The number of turns is not.** The measure gives each bit of input and each byte of output 4,096 turns. Most need a few. The second bound's turns,
+  2,048 + 4,096 (8 n + OUTMAX) + 2, are at least 53.7 times the turns counted on each of the 980 runs (`o-copy-0`).
 - **But some bits need many.** A stream of 800 empty blocks, 10 bits each, makes the program build its code tables 800 times: 1,000 bytes take 834,048 turns and
-  418,097,540 instructions, 0.04 seconds under Rosetta 2. There the second bound is 81 times the count. So a bound of this shape can be at most 81 times smaller.
+  418,097,540 instructions, 0.04 seconds under Rosetta 2. There the second bound's turns are 39.3 times the count, and its instructions 81.1 times. So on that
+  input no bound can be more than 81 times smaller than the second and hold. Over the 980 runs the second bound is at least 27.9 times the count
+  of instructions (`o-copy-0`, 5 bytes): divided by more than 27.9, it fails there.
 - OUTMAX is in the bound, not the length of the output. For the first 313 streams OUTMAX is 64 MiB, and the bound is mostly that.
 
-**Run it again:** `K7=… SALTBUILD=… s4/s4-deflate-at.sh NAME WORK` for the theorems, `python3 s4/steps.py WORK` for the counts, one minute, and
-`K7=… SALTBUILD=… python3 s4/reds_time.py WORK` for the controls, 20 seconds.
+**Run it again:** `K7=… SALTBUILD=… s4/s4-deflate-at.sh NAME WORK` for the theorems; `python3 s4/steps.py WORK` for the counts, one minute, after
+`python3 deflate/corpus/gen_corpus.py --check deflate/corpus/data`, which writes the 250 mutated streams that are not committed; and `K7=… SALTBUILD=… python3 s4/reds_time.py WORK` for the
+controls, 20 seconds. The output of `steps.py` is kept: `logs/steps-001.log`. The 97 % of the turns outside TABLE, the stream of empty blocks and the ratios
+above are in that output and not in `S4-DEFLATE-STEPS.tsv`, whose column `in_mode` is the mode of each run's longest turn: TABLE in all 980.
 
 ## The controls
-Each is one change to a copy, in `reds_time.py`. The unchanged copies do not fail. The output of a run is kept: `logs/reds-time-002.log`, with the line S4-KM of the file of
-copies (true: this tree's compiler). `reds-time-001.log` is an earlier run whose compiler only its header names. The runs that this page was first written from left no log.
+Each is one change to a copy, in `reds_time.py`. The unchanged copies do not fail: TX0a to TX0g, one for each of the seven parts (TX0g, the part of the calls,
+was missing until a second read of #173). The output of a run is kept: `logs/reds-time-003.log`, with the line S4-KM of the file of copies (true: this tree's
+compiler). `reds-time-002.log` and `reds-time-001.log` are earlier runs, without TX0g and by the script before it read the axioms of the copies that must not fail
+and the exit line. The runs that this page was first written from left no log.
+`reds_time.py` also refuses an axiom outside the three on the last theorem of a copy that must not fail (TX5's negation among them), a `sorry`, an exit line that
+is not the one expected, and an ID that is not a control. It does not read what an error says. `s4/reds_checks.py` tries each refusal without Lean, with a
+stand-in for the build: `logs/reds-checks-001.log`. There the script at 3a29c234 passes seven of the nine changes (three wrong exit lines, a `sorry`, `sorryAx` on
+TX0a and on TX5's negation, an unknown ID) and refuses two (no S4-KM line, a copy without its axiom line).
 
 | id | the change | predicted | fails in |
 |---|---|---|---|

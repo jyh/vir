@@ -1,0 +1,63 @@
+run: bash WORK
+sha256/16: s4/reds_checks.py 5f54169af9fbdd93 s4/reds_at.py 2fc36e5e2ee3bcfc s4/reds_time.py 30b1bee379ad5183
+ok   reds_at.py (all) good: want 0, saw 0: AT-REDS-END ok (exit lines ['1']; wanted [1])
+ok   reds_at.py (all) exit137: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['137']; wanted [1])
+ok   reds_at.py (all) exit0: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['0']; wanted [1])
+ok   reds_at.py (all) exit-two: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['0', '1']; wanted [1])
+ok   reds_at.py (all) sorry: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['1']; wanted [1])
+ok   reds_at.py (all) nokm: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['1']; wanted [1])
+ok   reds_at.py DM good: want 0, saw 0: AT-REDS-END ok (exit lines ['1']; wanted [1])
+ok   reds_at.py DM exit137: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['137']; wanted [1])
+ok   reds_at.py DM exit0: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['0']; wanted [1])
+ok   reds_at.py DM exit-two: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['0', '1']; wanted [1])
+ok   reds_at.py DM sorry: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['1']; wanted [1])
+ok   reds_at.py DM nokm: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['1']; wanted [1])
+ok   reds_time.py (all) good: want 0, saw 0: reds_time.py: ok, as recorded; exit lines ['1'], wanted [1]
+ok   reds_time.py (all) exit137: want 1, saw 1: reds_time.py: NOT as recorded; exit lines ['137'], wanted [1]
+ok   reds_time.py (all) exit0: want 1, saw 1: reds_time.py: NOT as recorded; exit lines ['0'], wanted [1]
+ok   reds_time.py (all) exit-two: want 1, saw 1: reds_time.py: NOT as recorded; exit lines ['0', '1'], wanted [1]
+ok   reds_time.py (all) sorry: want 1, saw 1: reds_time.py: NOT as recorded; exit lines ['1'], wanted [1]
+ok   reds_time.py (all) nokm: want 1, saw 1: reds_time.py: NOT as recorded; exit lines ['1'], wanted [1]
+ok   reds_at.py (all) limit: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['1']; wanted [1])
+ok   reds_at.py (all) outside: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['1']; wanted [1])
+ok   reds_at.py DM limit: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['1']; wanted [1])
+ok   reds_at.py DM outside: want 1, saw 1: AT-REDS-END NOT OK (exit lines ['1']; wanted [1])
+ok   reds_time.py (all) sorryAx-green: want 1, saw 1: reds_time.py: NOT as recorded; exit lines ['1'], wanted [1]
+ok   reds_time.py (all) sorryAx-TX5: want 1, saw 1: reds_time.py: NOT as recorded; exit lines ['1'], wanted [1]
+ok   reds_time.py (all) silent: want 1, saw 1: reds_time.py: NOT as recorded; exit lines ['1'], wanted [1]
+ok   reds_at.py AM9 good: want 2, saw 2: not a control: AM9
+ok   reds_at.py DM DM9 good: want 2, saw 2: not a control: DM9
+ok   reds_time.py TX99 good: want 2, saw 2: not a control: TX99
+reds_checks: 28 controls, 28 as expected
+reds_checks.py rc=0
+PASSED  reds_at.py (all) good: exit 0: AT-REDS-END ok (saltbuild EXIT=1)
+PASSED  reds_at.py (all) exit137: exit 0: AT-REDS-END ok (saltbuild EXIT=137)
+PASSED  reds_at.py (all) exit0: exit 0: AT-REDS-END ok (saltbuild EXIT=0)
+PASSED  reds_at.py (all) exit-two: exit 0: AT-REDS-END ok (saltbuild EXIT=1)
+PASSED  reds_at.py (all) sorry: exit 0: AT-REDS-END ok (saltbuild EXIT=1)
+refused reds_at.py (all) nokm: exit 1: AT-REDS-END NOT OK (saltbuild EXIT=1)
+PASSED  reds_at.py DM good: exit 0: AT-REDS-END ok (saltbuild EXIT=1)
+PASSED  reds_at.py DM exit137: exit 0: AT-REDS-END ok (saltbuild EXIT=137)
+PASSED  reds_at.py DM exit0: exit 0: AT-REDS-END ok (saltbuild EXIT=0)
+PASSED  reds_at.py DM exit-two: exit 0: AT-REDS-END ok (saltbuild EXIT=1)
+PASSED  reds_at.py DM sorry: exit 0: AT-REDS-END ok (saltbuild EXIT=1)
+refused reds_at.py DM nokm: exit 1: AT-REDS-END NOT OK (saltbuild EXIT=1)
+PASSED  reds_time.py (all) good: exit 0: reds_time.py: ok, as recorded; saltbuild EXIT=1
+PASSED  reds_time.py (all) exit137: exit 0: reds_time.py: ok, as recorded; saltbuild EXIT=137
+PASSED  reds_time.py (all) exit0: exit 0: reds_time.py: ok, as recorded; saltbuild EXIT=0
+PASSED  reds_time.py (all) exit-two: exit 0: reds_time.py: ok, as recorded; saltbuild EXIT=1
+PASSED  reds_time.py (all) sorry: exit 0: reds_time.py: ok, as recorded; saltbuild EXIT=1
+refused reds_time.py (all) nokm: exit 1: reds_time.py: NOT as recorded; saltbuild EXIT=1
+PASSED  reds_at.py (all) limit: exit 0: AT-REDS-END ok (saltbuild EXIT=1)
+refused reds_at.py (all) outside: exit 1: IndexError: list index out of range
+PASSED  reds_at.py DM limit: exit 0: AT-REDS-END ok (saltbuild EXIT=1)
+refused reds_at.py DM outside: exit 1: IndexError: list index out of range
+PASSED  reds_time.py (all) sorryAx-green: exit 0: reds_time.py: ok, as recorded; saltbuild EXIT=1
+PASSED  reds_time.py (all) sorryAx-TX5: exit 0: reds_time.py: ok, as recorded; saltbuild EXIT=1
+refused reds_time.py (all) silent: exit 1: reds_time.py: NOT as recorded; saltbuild EXIT=1
+refused reds_at.py AM9 good: exit 1: KeyError: 'AM9'
+refused reds_at.py DM DM9 good: exit 1: KeyError: 'DM9'
+PASSED  reds_time.py TX99 good: exit 0: reds_time.py: ok, as recorded; saltbuild EXIT=0
+reds_checks --backward: the scripts at 3a29c234 passed 20 of 28 changes; as listed
+reds_checks.py --backward rc=0
+rc=0

@@ -17,7 +17,7 @@ Then the two files with the theorems at the test's addresses, `DeflateAt.lean` a
 |---|---|---|---|
 | KM1 | the probe is green in `km/` and red in `k7/` | **HOLDS** | in `k7/`: unknown constant `VIRC.WCode.mop` |
 | KM2 | at most two files need an edit | **HOLDS** | none does |
-| KM3 | no statement changes; the three standard axioms | **HOLDS** | runs s4km-001 (DEFLATE: 16 theorems of `DeflateAt.lean` and 6 of K7) and s4km-002 (the router: 13 of `RouterAt.lean`), `saltbuild EXIT=0` |
+| KM3 | no statement changes; the three standard axioms | **HOLDS** | runs s4km-001 (DEFLATE: the axioms of 16 theorems of `DeflateAt.lean` and 6 of K7 printed) and s4km-002 (the router: the axioms of 13 of `RouterAt.lean` printed), `saltbuild EXIT=0` |
 | KM4 | 14,173 instructions, and the 2,048 runs pass | **HOLDS** | the kernel counts 14,173, and 731 and 651 for the router |
 | KM5 | the whole build in less than 45 minutes | **HOLDS** | 37 minutes, waits for the build lock included |
 
@@ -41,19 +41,32 @@ A second reading of #172 found that 11 of the 36 theorems declared in the two s4
 - The pages cite 77 theorems now: 45 declared in the two s4 files and 32 elsewhere. Each has a `#print axioms` line, in its own s4 file or in `km/Audit.lean`.
 - `km/cited.py` fails if one has none, and, given the logs, if one has no answer there, or if the axioms of all its answers in all the logs, taken together, go outside propext,
   Classical.choice and Quot.sound. It also fails on a log without `saltbuild EXIT=0`, without `saltbuild COUNTS err=0`, or without the line S4-KM that reads true,
-  and on a log with any other exit, count or S4-KM line beside them.
+  and on a log with any other exit, count or S4-KM line beside them; and on a log with an answer that it cannot read (a second read of #173: an answer wrapped
+  before its list was skipped while another log answered the same name). A declaration may carry an attribute and modifiers such as `noncomputable` now;
+  before, `noncomputable theorem` was not seen, and a cited theorem so declared left the count with no word.
 - Runs s4km-010 (`km/Audit.lean`), s4km-013 (`RouterAt.lean`) and s4km-012 (`DeflateAt.lean`): 77 of 77, and no axiom outside the three. Each has the line S4-KM; the two s4
   files print it too now, with a name that does not need to exist, so over the compiler that `k7/` pins it reads false instead of failing.
-- `km/cited_reds.py` changes one thing at a time in copies of the logs, and `cited.py` must fail on each, with that one thing as the only line of what is wrong: a fourth axiom in the answer of a name that a later log answers too,
-  read first and read last; that answer gone; `EXIT=1`; `err=7`; S4-KM false; S4-KM gone; and a bad exit, count or S4-KM line beside a good one, S4-KM both before
-  and after: twelve. Its output over the three runs: `logs/cited-reds-002.log`; `cited-reds-001.log` is the eight of the first version.
+- `km/cited_reds.py` changes one thing at a time, in a copy of a log or of a Lean file, and runs `cited.py` in a mirror of the tree; it must fail on each, with that one
+  thing as the only line of what is wrong. In the logs: a fourth axiom in the answer of `K7.pays`, which two logs answer, read first and read last; that answer
+  gone; a fourth axiom in the answer of `S4At.router_back`, a theorem of `RouterAt.lean`; the answer of `K7.pays` wrapped before its list, and with its list
+  unclosed; and eight changes to the lines that end a log (`EXIT=1`; `err=7`; S4-KM false; S4-KM gone; a bad exit, count or S4-KM line beside a good one, S4-KM
+  both before and after), each made to each of the three logs in turn. In the Lean files: the `#print axioms` line of `K7.pays` gone from `km/Audit.lean`, that of
+  `router_back` gone from `RouterAt.lean`, and `router_back` declared `noncomputable` with its print gone. 34, and the clean run.
+  A second read of #173 found that the earlier version changed the first log only, so a `cited.py` that read the ends of the first log alone passed it, and
+  that it never removed a print. `km/cited_backward.py` runs the 34 against two `cited.py` that must miss: the one at 3a29c234 misses exactly the wrapped
+  answer, the unclosed list (it refuses it, with two lines) and the `noncomputable` declaration; one that reads the ends of the first log only misses exactly the
+  16 changes to the ends of the later logs. Output: `logs/cited-reds-003.log`; `cited-reds-002.log` is the twelve of the second version and
+  `cited-reds-001.log` the eight of the first.
 - *What a non-author read of #173 found:* `cited.py` kept the last answer to a name, so a fourth axiom in an earlier log passed, while this page said that it fails; and
   s4km-006 and -007 had no line S4-KM, so nothing in them showed the compiler. Runs s4km-005 to -007 are kept as they are. s4km-008 and -009 are runs of versions of
-  the two s4 files that were never committed (the probe in another place), made before eight comment lines of `k7/K7/` were reworded; they are kept and cited nowhere.
+  the two s4 files that were never committed (the probe in another place), made before eight lines of `k7/` were reworded: one comment line in each of four files
+  of `k7/K7/`, the same line in the three generators that write three of them, and one heading of `k7/STAGE-K7.md` (#173 and this page said "eight comment lines of
+  `k7/K7/`"; a read of #173 counted them). They are kept and cited nowhere.
   s4km-011 is `RouterAt.lean` before a sentence of `router_time`'s docstring was corrected (a second read of #173); s4km-013 is after. A second read also found that
   `cited.py` passed a log with a bad line beside a good one; it does not now.
 
-**Ask it:** `python3 km/cited.py s4/logs/s4km-010.log s4/logs/s4km-013.log s4/logs/s4km-012.log`, and `python3 km/cited_reds.py` over the same three.
+**Ask it:** `python3 km/cited.py s4/logs/s4km-010.log s4/logs/s4km-013.log s4/logs/s4km-012.log`, and `python3 km/cited_reds.py` and `python3 km/cited_backward.py`
+over the same three.
 
 ## Limits
 - `km/cited.py` is a check of texts. It sees names in backquotes on the pages `s4/RESULTS-*.md`: not a theorem that a page only describes or names inside a longer code span, and not one that only
@@ -63,4 +76,4 @@ A second reading of #172 found that 11 of the 36 theorems declared in the two s4
 - **Neither program uses the fixed-width layer.** The theorems hold over a compiler that has it, and say nothing new of it.
 - `l3/`, `k5/`, `k7/` and `deflate/` still pin 859bce8b for their own builds, and their counts are of those.
 - Read by a non-author at a06c0e16, and the changes after it by a second at b4850704. The section on the running times was read by two more at cb50c63e (#173);
-  `km/cited.py` and `km/cited_reds.py` as they are now are later.
+  `km/cited.py` and `km/cited_reds.py` as they are now, and `km/cited_backward.py`, are later.

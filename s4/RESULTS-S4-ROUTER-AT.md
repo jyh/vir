@@ -28,7 +28,7 @@ assembler's lengths are among them.
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |
 |---|---|---|---|
-| AT1 | green, on the three standard axioms | **HOLDS** | run s4at-005, `saltbuild EXIT=0`; 12 theorems, none outside propext, Classical.choice, Quot.sound |
+| AT1 | green, on the three standard axioms | **HOLDS** | run s4at-005, `saltbuild EXIT=0`; the axioms of 12 theorems printed, none outside propext, Classical.choice, Quot.sound |
 | AT2 | the kernel evaluates the counts with the lengths free | **HOLDS** | 731 and 651 |
 | AT3 | no premise added, no bound moved | **HOLDS** | the statements are the pinned ones |
 | AT4 | 1,165 worlds in range; 940, 164 and 61; 936 of 941; lengths 1 to 8 | **HOLDS** | Lean evaluates each theorem's premises on each world; the counts equal those of `S4-ROUTER-EXPECTED.tsv` |
@@ -66,5 +66,6 @@ the extra failures are the closed instances, which were given explicit statement
 - **It is about the compiler at 859bce8b**, which `k7/` pins. *(2026-12-19, later: the same theorems are proved over this tree's compiler too: `RESULTS-S4-MASTER-THEOREMS.md`.)*
 - `world` and the oracle's other definitions are copied, because `RouterOracle.lean` is not a library. The script compares the texts.
 - *(2026-12-19, later: these theorems say "after some number of steps". `router_time` and `router_time_u`, in the section *A running time* of the same file, say at most 684:
-  `RESULTS-S4-ROUTER-TIME.md`. Their closed instance `emit_time` fails too under AM2, AM3 and AM5, as the other closed instances do.)*
+  `RESULTS-S4-ROUTER-TIME.md`. `router_time`'s closed instance `emit_time` fails too under AM2, AM3 and AM5, as `emit_done` and `emit_done_u` do; `router_time_u`
+  has none. A second read of #173 found that this sentence had said "their closed instance" and "the other closed instances": `bad_fault` fails under AM3 and AM4.)*
 - No non-author read yet.
