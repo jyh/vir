@@ -74,3 +74,17 @@ Each is one change to a scratch copy. Predicted is the first declaration that fa
 | NX7 | `runC` does not test the bounds | `safe_run` |
 
 If a step of the design cannot be proved, that step is the finding, and the results page will name it.
+
+## Addendum 1: a native check at the floors
+Pinned 2026-12-19, off 8d35ff07. The theorems above are green at that commit; none of the runs below has been made.
+
+The theorem is about the model. `run.c` gives the program 64 KiB of each room, so no native run has tested the floors. In a copy of `run.c` the
+two bounds in the control block become `ENV0 - er` and `RSP0 - sr`, and nothing else changes. The population is all 490 streams (313 and 177), in
+both readings: 980 runs for each pair of rooms. A run is compared with the same run at full room in six columns: verdict, length, reason, the
+bytes of each room that it wrote, and the sha256 of its output.
+
+- **NR6.** At er = 328 and sr = 192, the theorem's floors: 980 of 980 runs are equal to the runs at full room.
+- **NR7.** At er = 240 and sr = 176, what the 20 streams needed: 980 of 980 equal.
+- **NR8.** At sr = 168, with er = 328: all 980 leave with the status RES (3), because every stream goes through TABLE, and TABLE has the
+  deepest calls.
+- **NR9.** At er = 232, with sr = 192: at least one run leaves with RES, and every run that does not is equal to the run at full room.
