@@ -61,7 +61,7 @@ the extra failures are the closed instances, which were given explicit statement
 - **At FAULT and OVF nothing is proved of the memory.** The test compares all 87 cells there too.
 - **An expected OVF is not proved to be one.** `router_at` gives OVF or the source's status on those 61 worlds.
 - **Between the theorem and the test there is still:** that the processor does what the x86 model does, that the C file sets up
-  `DriverCall`'s registers and memory, and that the bytes are the program's (decoded, 731 of 731).
+  `DriverCall`'s registers and memory *(2026-12-19, later: a script checks this now, `RESULTS-S4-ROUTER-START.md`)*, and that the bytes are the program's (decoded, 731 of 731).
 - **It is about the compiler at 859bce8b**, which `k7/` pins.
 - `world` and the oracle's other definitions are copied, because `RouterOracle.lean` is not a library. The script compares the texts.
 - No non-author read yet.

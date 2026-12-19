@@ -78,7 +78,8 @@ all 87 cells when sender and topic are below 4 and the wire cells are bytes, and
   theorem does not.
 - **The capability is at REGION / 8**, not at 0 as in `five_exits`, because no process can map address 0. `K7.router_x86` holds at every
   base. That its layout premises hold at the addresses used here is proved in `RouterAt.lean` (`RESULTS-S4-ROUTER-AT.md`). That the C file
-  sets up the registers and the memory of the theorem's start state is read, not proved.
+  sets up the registers and the memory of the theorem's start state is read, not proved. *(2026-12-19, later: a script
+  checks it now, in every run: `RESULTS-S4-ROUTER-START.md`.)*
 - **The C loader and XED are trusted.** RR6 is what is known of the loader's mistakes. No second decoder was run.
 - **RF11 says which instructions run**, not which conditional jumps go both ways. Some reachable branches are never taken in these
   worlds. All 164 FAULTs stop at the ACL load, so the index check of the bucket load never rejects. A sender of 4 with a topic below 4

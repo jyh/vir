@@ -111,3 +111,5 @@ exit, can come back after the sender's token is taken and the accept code is wri
   status, which is not excluded. A script shows that the start state the C file builds is the theorem's, in all 626 runs of the test.
 - **The router's test takes every branch that an input can turn** (`s4/RESULTS-S4-ROUTER-COVER.md`): 54 of its 97 conditional jumps go both ways, with
   192 more worlds and the runs with less room. For the other 43 the page says why no input turns them; seven of those reasons are arguments.
+- **The router's test starts where the theorem does** (`s4/RESULTS-S4-ROUTER-START.md`): a script compares the C file's registers and memory with the
+  theorem's start state in all 1,357 worlds and 220 runs with less room, and names each of nine wrong ones.
