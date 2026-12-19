@@ -1,8 +1,8 @@
 # RESULTS — S4 for the message router: the compiled program as bytes, decoded, and run against its Lean source
 
 The predictions are `PREDICTIONS-S4-ROUTER.md`, pinned at 1586807b before any instruction of the compiled router was printed. Its
-Addendum 1 is pinned at 3e4f4644, before RR6 and RF11 were measured. This page scores them. Nothing proved is edited, and no theorem
-is added.
+Addendum 1 is pinned at 3e4f4644, before RR6 and RF11 were measured, and Addendum 2 at 6c0bafb4, before RF12 was. This page scores
+them. Nothing proved is edited, and no theorem is added.
 
 **In one line:** the router that the compiler emits is 731 instructions, 3,165 bytes. The bytes decode to exactly the instructions of
 the Lean `Program`. Called on 1,165 test worlds, they end in the same state as the Lean source program on every one: the same status,
@@ -19,8 +19,9 @@ same two programs. The untied ones named above relate the result and the status,
   Run s4r-004 is the one scored here. Its logs are `logs/s4r-004-{a,b,u,o}.log`, each `saltbuild EXIT=0`.
 - **The tables:** `S4-ROUTER-EXPECTED.tsv` is Lean's, `S4-ROUTER-RUN.tsv` and `S4-ROUTERU-RUN.tsv` are the native runs, and
   `S4-ROUTER-RES.tsv` is the room run. The script makes each one again and compares it with the committed file.
-- **The machine** is an Apple-silicon Mac running x86-64 code through Rosetta 2. `.github/workflows/s4-router.yml` runs the same images
-  on an x86-64 processor (RF10).
+- **The machines:** an Apple-silicon Mac running x86-64 code through Rosetta 2, and, by `.github/workflows/s4-router.yml`, two x86-64
+  processors: an Intel Xeon Platinum 8573C (run 50469825954 at bbe79761) and an AMD EPYC 7763 (run 50470271361 at a8265af8). On all
+  three, 1,165 of 1,165 worlds agree.
 
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |
@@ -34,8 +35,9 @@ same two programs. The untied ones named above relate the result and the status,
 | RF7 | the RES exit's thresholds, and the cells written by then | **HOLDS** | 220 of 220 runs; 95 give RES |
 | RF8 | the unchecked router, sender and topic below 4 | **HOLDS** | 941 of 941 |
 | RF9 | the DEFLATE image is unchanged | **HOLDS** | `s4.sh` run s4-007: image and per-stream table byte-equal to the committed ones |
-| RF10 | on an x86-64 processor the tables are byte-equal | **OPEN** | the job runs when this branch is pushed |
+| RF10 | on an x86-64 processor the tables are byte-equal | **FALSE** | on the Intel runner every world agreed, but the table printed a register that the runner had not set (Addendum 2); it stopped there |
 | RF11 | which instructions run | **HOLDS** | checked: 727 of 731 on the worlds, and the other four (the RES exit) with no ENV room; unchecked: 643 of 651 |
+| RF12 | with that register set: local tables unchanged, the runner's three byte-equal to them, RR2 to RR6 red there | **HOLDS** | on the AMD runner; set to another value, the register changes exactly 20 rows |
 
 ## The controls
 | id | the change | predicted | measured |
@@ -44,7 +46,7 @@ same two programs. The untied ones named above relate the result and the status,
 | RR2 | the first index check's `jge` becomes `jl` | class w all FAULT | so; 1,001 of 1,165 worlds differ, all but the 164 that should read FAULT |
 | RR3 | the length test's 24 becomes 25 | exactly the 597 worlds with LEN 24, each CODE 1 | those 597, each CODE 1 |
 | RR4 | one expected cell is changed | that world and no other | that world and no other |
-| RR5 | the unchecked router outside its premise | at least 1 of 224 differs | 164 differ: 120 die on a bad address and 44 return DONE |
+| RR5 | the unchecked router outside its premise | at least 1 of 224 differs | 164 differ: 120 die on a bad address and 44 return DONE (on the AMD runner, 125 and 39) |
 | RR6 | one field of the start state is wrong, nine ways | seen or not seen, as the table in Addendum 1 says | nine of nine as predicted |
 
 ## What the runs show
@@ -55,12 +57,15 @@ same two programs. The untied ones named above relate the result and the status,
   With at least 192 bytes of ENV and 32 of STACK no run gave RES. The bounds that Lean proves enough are 280 and 48
   (`S3.resWhy_false`).
 - **The premise of the unchecked router is needed.** Outside it, 44 worlds return DONE where the source program has no step. Four of them
-  accept the message: their wire cells are not bytes, and an index near −2^63, times 8, wraps to an authorised cell.
+  accept the message: their wire cells are not bytes, and an index far below 0, times 8, wraps to an authorised cell. How many of the 164
+  die depends on what the process has mapped at the wild address, so that split is a fact about one process.
 - **A right answer does not vouch for the loader.** With ENV's or STACK's low bound set to 0, all 1,165 worlds still agree. Only the room
   run sees those two mistakes. It is why RF7 is part of the test. The other seven mistakes show in both runs.
 
 ## What went wrong on the way
 - The first elaboration of `RouterOracle.lean` failed on two casts and a missing equality instance (log s4r-002-o). It wrote no table.
+- **RF10 was false because of the runner, not the router.** In 20 worlds the program leaves before it first writes r13, and the table
+  printed what the C compiler had left there. The theorem's start state does not speak of r13, and no comparison read it.
 - `score_router.py` first crashed while printing its summary, because it read the wrong columns. The comparison of the worlds had
   finished by then; it was run again with the fix and gave the same count.
 
@@ -72,5 +77,7 @@ same two programs. The untied ones named above relate the result and the status,
 - **The C loader and XED are trusted.** RR6 is what is known of the loader's mistakes. No second decoder was run.
 - **RF11 says which instructions run**, not which conditional jumps go both ways.
 - **The theorem is about one version of the compiler.** `k7/` pins it at 859bce8b, and the compiler on master has changed since.
+- **Two x86-64 processor models**, each in a virtual machine. The Intel one ran the checked router on the worlds, and the job stopped at
+  RF10 before its other steps.
 - The router serves one fixed layout: 4 senders, 4 topics, 64 wire bytes, each cell one 8-byte word.
 - No non-author read yet. No speed figure.
