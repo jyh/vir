@@ -1,7 +1,8 @@
 /-
-  STATUS-vir row 991, addendum 3 (PREDICTIONS-TOTAL-OF): `crc32_x86_reaches` at one closed call, so that its premises are known to be met: crc = 0,
-  len = 2, the bytes 97 and 0, zlib's table, a layout and a start state written out. GENERATED from X86WitCr.lean, the witness of `crc32_x86`:
-  everything up to its source run is that file's text; the run is not here, nor the walk of the word program, because the theorem needs neither.
+  STATUS-vir row 991, addenda 3 and 4 (PREDICTIONS-TOTAL-OF): `crc32_x86_reaches` at one closed call, so that its premises are known to be met: crc = 0,
+  len = 2, the bytes 97 and 0, zlib's table, a layout and a start state written out. The store, the layout and the code facts are X86WitCr.lean's text. Two parts of
+  that file are not here, because the theorem needs neither: its run of the source and its walk of the word program. The start memory is new: the old one is read
+  back by evaluation, 256 cells through 260 writes; here an induction over the writes reads every cell.
 -/
 import Brownfield.S2B.X86WitSf
 import Brownfield.S2B.X86CvReaches
@@ -292,57 +293,87 @@ theorem layCr_ok : layCr.Ok where
     omega
   live_sep := VIRBridge.sep_of_layout (loader_ok wfCru plCru clCru).1
 
-/-! ### the machine at crc32's call -/
+/-! ### the machine at crc32's call: no cell is read back by evaluation -/
 
-/-- k cells from b, cell j written with the table's VALUE j (not a store lookup: bf-575 spent 17 min and ~22 GB evaluating the
-258-entry map per cell when the cells carried `scaleMem σCr`). -/
-def wrTblCr (b : W) (m : X86.Mem) : Nat → X86.Mem
+/-- Two words at least 8 bytes apart do not meet. -/
+theorem apart_of {a a' : W} (h : a.toNat + 8 ≤ a'.toNat ∧ a'.toNat + 8 ≤ 2 ^ 64 ∨ a'.toNat + 8 ≤ a.toNat ∧ a.toNat + 8 ≤ 2 ^ 64) :
+    VIRBridge.Apart a a' := by
+  intro i j hi hj e
+  have e' := congrArg BitVec.toNat e
+  rw [BitVec.toNat_add, BitVec.toNat_add, BitVec.toNat_ofNat, BitVec.toNat_ofNat] at e'
+  omega
+
+/-- Cells 0 … n − 1 from b, each with f's word, over a memory. -/
+def cellsMem (f : Nat → W) (b : W) (m : X86.Mem) : Nat → X86.Mem
   | 0 => m
-  | k + 1 => (wrTblCr b m k).writeN (VIRC.cellAddr b (BitVec.ofNat 64 k))
-      (BitVec.ofInt 64 (tl_crc32_cv_crc_table_init.getD k 0)) 8
+  | n + 1 => (cellsMem f b m n).writeN (VIRC.cellAddr b (BitVec.ofNat 64 n)) (f n) 8
 
-/-- The driver's three words (memSc0), the buffer's 2 cells and the table's 256, then the arguments, the table first. -/
-def memCr : X86.Mem :=
-  ((((wrTblCr (scaleLay gTCr) (wrCellsSc σCr (scaleLay p0Z) memSc0 2) 256)
-    |>.writeN layCr.env0 (scaleLay gTCr) 8)
-    |>.writeN (layCr.env0 + 8) (BitVec.ofNat 64 256) 8)
-    |>.writeN (layCr.env0 + 16) (scaleLay p0Z) 8)
-    |>.writeN (layCr.env0 + 24) (BitVec.ofNat 64 2) 8
+theorem cells_over (f : Nat → W) (b : W) (m : X86.Mem) (a : W) : ∀ n, (∀ i, i < n → VIRBridge.Apart (VIRC.cellAddr b (BitVec.ofNat 64 i)) a) →
+    (cellsMem f b m n).readN a 8 = m.readN a 8
+  | 0, _ => rfl
+  | n + 1, h => by
+    show ((cellsMem f b m n).writeN _ _ 8).readN a 8 = _
+    rw [VIRBridge.readN_writeN_apart _ _ _ _ (h n (by omega))]
+    exact cells_over f b m a n (fun i hi => h i (by omega))
+
+theorem cells_read (f : Nat → W) (b : W) (m : X86.Mem) : ∀ n i, i < n →
+    (∀ k l, k < n → l < n → k ≠ l → VIRBridge.Apart (VIRC.cellAddr b (BitVec.ofNat 64 k)) (VIRC.cellAddr b (BitVec.ofNat 64 l))) →
+    (cellsMem f b m n).readN (VIRC.cellAddr b (BitVec.ofNat 64 i)) 8 = f i
+  | 0, _, hi, _ => absurd hi (Nat.not_lt_zero _)
+  | n + 1, i, hi, h => by
+    show ((cellsMem f b m n).writeN _ _ 8).readN _ 8 = _
+    by_cases hin : i = n
+    · subst hin; exact VIRBridge.readN_writeN _ _ _
+    · rw [VIRBridge.readN_writeN_apart _ _ _ _ (h n i (by omega) (by omega) (Ne.symm hin))]
+      exact cells_read f b m n i (by omega) (fun k l hk hl hkl => h k l (by omega) (by omega) hkl)
+
+def wrW (m : X86.Mem) (p : W × W) : X86.Mem := m.writeN p.1 p.2 8
+
+theorem words_over : ∀ (l : List (W × W)) (m : X86.Mem) (a : W), (∀ p ∈ l, VIRBridge.Apart p.1 a) → (l.foldl wrW m).readN a 8 = m.readN a 8
+  | [], _, _, _ => rfl
+  | p :: l, m, a, h => by
+    rw [List.foldl_cons, words_over l _ a (fun q hq => h q (List.mem_cons_of_mem _ hq))]
+    exact VIRBridge.readN_writeN_apart _ _ _ _ (h p (List.mem_cons_self ..))
+
+theorem words_read (l₁ l₂ : List (W × W)) (a v : W) (m : X86.Mem)
+    (h : (l₂.all fun p => decide (p.1.toNat + 8 ≤ a.toNat ∧ a.toNat + 8 ≤ 2 ^ 64 ∨ a.toNat + 8 ≤ p.1.toNat ∧ p.1.toNat + 8 ≤ 2 ^ 64)) = true) :
+    ((l₁ ++ (a, v) :: l₂).foldl wrW m).readN a 8 = v := by
+  rw [List.foldl_append, List.foldl_cons,
+    words_over l₂ _ a (fun p hp => apart_of (of_decide_eq_true (List.all_eq_true.mp h p hp)))]
+  exact VIRBridge.readN_writeN _ _ _
+
+/-- The caller's seven words: the return address, the two bounds in the control block, the four arguments, the table first. -/
+def callCr : List (W × W) :=
+  [(layCr.rsp0, layCr.ret0), (layCr.cb + 16, layCr.envLo), (layCr.cb + 24, layCr.stkLo),
+   (layCr.env0 + BitVec.ofNat 64 (8 * 0), scaleLay gTCr), (layCr.env0 + BitVec.ofNat 64 (8 * 1), BitVec.ofNat 64 256),
+   (layCr.env0 + BitVec.ofNat 64 (8 * 2), scaleLay p0Z), (layCr.env0 + BitVec.ofNat 64 (8 * 3), BitVec.ofNat 64 2)]
+
+/-- The buffer's 2 cells and the table's 256, each with the store's word, then the caller's words. -/
+def cellsCr : X86.Mem :=
+  cellsMem (fun i => scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i))) (scaleLay gTCr)
+    (cellsMem (fun i => scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay p0Z) (BitVec.ofNat 64 i))) (scaleLay p0Z) X86.Mem.empty 2) 256
+
+def memCr : X86.Mem := callCr.foldl wrW cellsCr
 
 def cpuCr : X86.Cpu :=
   { regs := { r14 := layCr.buf, rbx := layCr.cb, r12 := layCr.env0, rsp := layCr.rsp0 }, rip := base0, mem := memCr }
 
-theorem repCr_S : ∀ i, i < 2 → cpuCr.mem.readN (VIRC.cellAddr (scaleLay p0Z) (BitVec.ofNat 64 i)) 8 =
+theorem callCr_low : ∀ p ∈ callCr, p.1.toNat + 8 ≤ 0x60000000 := by decide +kernel
+
+theorem repCr_S (i : Nat) (hi : i < 2) : memCr.readN (VIRC.cellAddr (scaleLay p0Z) (BitVec.ofNat 64 i)) 8 =
     scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay p0Z) (BitVec.ofNat 64 i)) := by
-  decide +kernel
+  have hc := cellS_toNat i hi
+  unfold memCr cellsCr
+  rw [words_over _ _ _ (fun p hp => apart_of (by have := callCr_low p hp; omega)),
+    cells_over _ _ _ _ 256 (fun k hk => apart_of (by have := cellT_toNat k hk; omega))]
+  exact cells_read _ _ _ 2 i hi (fun k l hk hl hkl => apart_of (by have := cellS_toNat k hk; have := cellS_toNat l hl; omega))
 
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-/-- The memory side of the table's read-back: no store map in it. -/
-theorem memTCr : ∀ i, i < 256 → cpuCr.mem.readN (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) 8 =
-    BitVec.ofInt 64 (tl_crc32_cv_crc_table_init.getD i 0) := by
-  decide +kernel
-
-/-- The store side, generically: the table cell i holds the table's entry i. -/
-theorem storeTCr : ∀ i, i < 256 → scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) =
-    BitVec.ofInt 64 (tl_crc32_cv_crc_table_init.getD i 0) := by
-  intro i hi
+theorem repCr_T (i : Nat) (hi : i < 256) : memCr.readN (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) 8 =
+    scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) := by
   have hc := cellT_toNat i hi
-  have hk : (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)).toNat / 8 = 0x0E000000 + i := by omega
-  have h1 : ¬ Store.InRegion (((0x0E000000 + i : Nat)) : Int) p0Z 2 := by
-    simp only [Store.InRegion, p0Z]; omega
-  have h2 : Store.InRegion (((0x0E000000 + i : Nat)) : Int) gTCr 256 := by
-    simp only [Store.InRegion, gTCr]; omega
-  have hf : fgCr (((0x0E000000 + i : Nat)) : Int) = tl_crc32_cv_crc_table_init.getD i 0 := by
-    have e : ((((0x0E000000 + i : Nat)) : Int) - gTCr).toNat = i := by simp only [gTCr]; omega
-    simp only [fgCr, e]
-  show BitVec.ofInt 64 (((σCr ⊎ Store.empty).H.lookup
-    (((VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)).toNat / 8 : Nat) : Int)).getD 0) = _
-  rw [hk, uCr, HCr_lookup, if_neg h1, if_pos h2, Option.getD_some, hf]
-
-theorem repCr_T : ∀ i, i < 256 → cpuCr.mem.readN (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) 8 =
-    scaleMem (σCr ⊎ Store.empty) (VIRC.cellAddr (scaleLay gTCr) (BitVec.ofNat 64 i)) := fun i hi =>
-  (memTCr i hi).trans (storeTCr i hi).symm
+  unfold memCr cellsCr
+  rw [words_over _ _ _ (fun p hp => apart_of (by have := callCr_low p hp; omega))]
+  exact cells_read _ _ _ 256 i hi (fun k l hk hl hkl => apart_of (by have := cellT_toNat k hk; have := cellT_toNat l hl; omega))
 
 theorem driverCall_cr :
     S3.DriverCall layCr [scaleLay gTCr, BitVec.ofNat 64 256, scaleLay p0Z, BitVec.ofNat 64 2] (scaleMem (σCr ⊎ Store.empty))
@@ -352,9 +383,9 @@ theorem driverCall_cr :
   rbx := rfl
   r12 := rfl
   rsp := rfl
-  ret := by decide +kernel
-  cb16 := by decide +kernel
-  cb24 := by decide +kernel
+  ret := words_read [] (callCr.drop 1) _ _ cellsCr (by decide +kernel)
+  cb16 := words_read (callCr.take 1) (callCr.drop 2) _ _ cellsCr (by decide +kernel)
+  cb24 := words_read (callCr.take 2) (callCr.drop 3) _ _ cellsCr (by decide +kernel)
   rep := by
     intro a h
     rcases liveCr_eq h with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩
@@ -363,10 +394,10 @@ theorem driverCall_cr :
   words := by
     intro j hj
     match j, hj with
-    | 0, _ => simp only [List.getElem_cons_zero]; decide +kernel
-    | 1, _ => simp only [List.getElem_cons_succ, List.getElem_cons_zero]; decide +kernel
-    | 2, _ => simp only [List.getElem_cons_succ, List.getElem_cons_zero]; decide +kernel
-    | 3, _ => simp only [List.getElem_cons_succ, List.getElem_cons_zero]; decide +kernel
+    | 0, _ => exact words_read (callCr.take 3) (callCr.drop 4) _ _ cellsCr (by decide +kernel)
+    | 1, _ => exact words_read (callCr.take 4) (callCr.drop 5) _ _ cellsCr (by decide +kernel)
+    | 2, _ => exact words_read (callCr.take 5) (callCr.drop 6) _ _ cellsCr (by decide +kernel)
+    | 3, _ => exact words_read (callCr.take 6) [] _ _ cellsCr (by decide +kernel)
     | n + 4, h => simp only [List.length_cons, List.length_nil] at h; omega
   hi := by decide
   stk := by decide

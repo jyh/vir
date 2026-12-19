@@ -77,3 +77,10 @@ theorems, 41 x86 theorems. TO13's range is FALSE: crc32_z's E is 258, because a 
 | TO16 | The kernel accepts `roomy` for all 28 programs with their arguments left as variables. |
 | TO17 | The 41 x86 theorems and crc32_z's get a form `…_reaches`: given room for the two numbers, the compiled program reaches its answer, with no run assumed and no alternative. |
 | TO18 | `crc32_x86_reachesCr`: the premises are met at a closed call on two bytes. No source run and no word run is evaluated, and the file needs less than half of the 47 GB at which bf-1070 was stopped. |
+
+## Addendum 4, 2026-12-19, before the second form of the witness was given to Lean
+TO18 is FALSE as written: bf-1081 was stopped by the guard at 41 GB. The premises were still proved by evaluation: the start memory reads 256 cells back through 260 writes.
+
+| id | prediction |
+|---|---|
+| TO19 | With the start memory read by one induction over the writes, `crc32_x86_reachesCr` builds, in less than 12 GB. |
