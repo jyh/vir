@@ -7,7 +7,8 @@ words and the A20 arm are row 958's, after a non-author read of #154, its LOW 1;
 after a non-author read of #155, its LOW 2; the A22 arm, the near tie, is row 962's, after a non-author read of #156, its
 NOTE 1; the A23 arm, the sweep over every pair of distances the window allows, is row 964's, after a non-author read of
 #160, its NOTE F2, and that arm's check of its own pair count after one of #161, its LOW F2; the A24-A27 arms,
-the window's edges, two marks on one side and the mark that holds the token, are row 966's, after its NOTE F3).
+the window's edges, two marks on one side and the mark that holds the token, are row 966's, after its NOTE F3, and so is
+A23's comparison of the pairs themselves, after two later reads of #161).
 
 usage:
   sha_census.py --repo DIR --rev REV --public DIR [--public DIR ...] [--private DIR ...] [--forge OWNER/REPO ...]
@@ -399,11 +400,13 @@ def selftest():
         # token before it (when b does), else a `local <sha>` mark before it, whose own sha is foreign to the token. The
         # filler is '-': after a capital LOCAL, a space and a hex token would match `local <sha>`, which ignores case. The
         # window is the one CLASSES states, not MARKWIN, and each distance is the unit's own offset, not MARK's, so a mutant
-        # of either cannot move the arm. The rule: the nearer mark decides, and on a tie the mark before. The number of pairs
-        # reached is checked against the window's own product, so a sweep that skips a pair fails.
+        # of either cannot move the arm. The rule: the nearer mark decides, and on a tie the mark before. The pairs
+        # reached, each read from its unit, are compared with the window's own set, written a second time here, so a sweep
+        # that skips a pair fails even when it repeats another in its place (row 966, addendum 2).
         tA, tB, tS, mk_ = 'abc1234', 'def5678', 'fed8765', 'LOCAL'
         room = len(tB) + 2  # the second token and a '-' on each side
-        full = (80 - len(mk_)) * (200 - len(mk_))
+        window = {(b, a) for b in range(1, 81 - len(mk_)) for a in range(1, 201 - len(mk_))}
+        seen = set()
         pairs = hits = 0
         miss = None
         for b in range(1, 80 - len(mk_) + 1):
@@ -428,14 +431,15 @@ def selftest():
                 except Exception as e:  # a raise is a miss, not a crash of the selftest
                     got = f'raised {type(e).__name__}'
                 pairs += 1
+                seen.add((db, da))
                 if got == want:
                     hits += 1
                 elif miss is None:
                     miss = (b, a, side, got, want)
         n += 1
-        ok = hits == pairs == full
+        ok = hits == pairs and seen == window
         bad += 0 if ok else 1
-        print(f'ARM A23-sweep\texpect {full} pairs as the rule says\tgot {hits} of {pairs}'
+        print(f'ARM A23-sweep\texpect {len(window)} pairs as the rule says\tgot {hits} of {pairs}, reaching {len(seen & window)}'
               f'{"" if miss is None else f", first miss (before, after, side, got, want) {miss}"}\t{"ok" if ok else "FAIL"}')
         # A24-A27 (row 966): what the sweep's one mark before and one mark after leave out. The expected classes are the
         # CLASSES rule's; the second token stands where only the wrong decision sees it, so that decision reads CHECK.
