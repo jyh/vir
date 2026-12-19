@@ -61,5 +61,5 @@ world in range.
 - **The seven "argued" rows are arguments.**
 - The unchecked router is not run on the second population: its theorem asks for sender and topic in [0, 4). The 24 worlds of
   class m have both, but there the magic word's sum leaves the signed range, and that theorem says nothing.
-- DEFLATE's 1,841 conditional jumps are not counted here.
+- DEFLATE's 1,841 conditional jumps are not counted here *(2026-12-19, later: they are in `RESULTS-S4-DEFLATE-COVER.md`)*.
 - No non-author read yet.

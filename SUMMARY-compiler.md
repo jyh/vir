@@ -113,3 +113,7 @@ exit, can come back after the sender's token is taken and the accept code is wri
   192 more worlds and the runs with less room. For the other 43 the page says why no input turns them; seven of those reasons are arguments.
 - **The router's test starts where the theorem does** (`s4/RESULTS-S4-ROUTER-START.md`): a script compares the C file's registers and memory with the
   theorem's start state in all 1,357 worlds and 220 runs with less room, and names each of nine wrong ones.
+- **DEFLATE's test takes every branch of its source that an input can turn** (`s4/RESULTS-S4-DEFLATE-COVER.md`). Its 313 streams could not tell the program
+  from 14 others that differ at one jump, and 25 of the 137 constants in its tables could be wrong unseen. With 177 more streams, 103 of the 105
+  `if`s go both ways, and the page says why no input turns the other two. Every wrong constant is seen, and every wrong program that a stream
+  reaches but five that give the right answers. No error was found in the program: it agrees with zlib and with the Lean specification on all 177.

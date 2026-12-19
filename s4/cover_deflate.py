@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """cover_deflate.py WORK STEP...: what do S4's streams ask of the compiled DEFLATE program? (PREDICTIONS-S4-DEFLATE-COVER.md)
 WORK holds `run` and `cover` (run.c and cover.c, built for x86-64), `zinflate`, and what the steps write. No Lean and no proof is used here.
-  listing FILE  the jump table's first four columns are those of FILE, the listing that Emit.lean prints
+  listing       the jump table's first five columns are those of WORK/listing.tsv, which Emit.lean prints; functions 2 and 3 are the same code
   second        the second population (deflate_streams.py): the processor, zlib and the author agree on every stream. WORK/lean.tsv and
                 WORK/lean.tsv.d, if they are there (CoverOracle.lean), must agree too, and then the committed table is checked or made
   jumps1        which way each conditional jump goes on the first population, and nothing written
@@ -22,6 +22,7 @@ WIDE = min(6, os.cpu_count() or 2)
 P = open(f'{here}/image/deflate.P.bin', 'rb').read()
 H = f'{here}/image/deflate.H.bin'
 JUMPS, SECOND, MUT, CELLS = (f'{here}/S4-{x}.tsv' for x in ('DEFLATE-JUMPS', 'RUN-2', 'DEFLATE-MUTANTS', 'DEFLATE-CELLS'))
+CC = 'o no b ae e ne be a s ns p np l ge le g'.split()           # the conditions in the order of their codes
 GOES = {FAULT: 'FAULT', OVF: 'OVF', RES: 'RES'}
 tsv = lambda p: [l.rstrip('\n').split('\t') for l in open(p, encoding='utf-8')]
 
@@ -113,8 +114,8 @@ def static(listing=''):
 def stubbed(J):
     """the image with every conditional jump sent through a stub that marks which way it goes; a mark changes no register and no flag"""
     img = bytearray(P) + b'\xcc' * (STUBS - len(P))
-    for k, (_, o, *_) in enumerate(J):
-        assert P[o] == 0x0f and P[o + 1] & 0xf0 == 0x80
+    for k, (_, o, cc, *_) in enumerate(J):
+        assert P[o] == 0x0f and P[o + 1] & 0xf0 == 0x80 and cc == CC[P[o + 1] & 15]
         nxt, s = o + 6, len(img)
         tgt = nxt + struct.unpack_from('<i', P, o + 2)[0]
         mark = lambda b, at: b'\xc6\x05' + struct.pack('<i', MAP + b - (at + 7)) + b'\x01'            # mov byte ptr [rip + ...], 1
@@ -212,13 +213,14 @@ class Region(dict):
         return 0
 
 
-def demand_of(job):
+def demand_of(a):
     """run one stream in cover_router.py's interpreter: {place: how often the check asked for more than any check of its kind before it}, {place: visits}"""
+    job, listing = a                                              # a process of its own: it gets the path, not this module's `work`
     name, path, lit, om = job.rstrip('\n').split('\t')
     om, data = int(om), open(path, 'rb').read()
     n = len(data)
     X, L0 = 2080 + n + om + 1393, n + om + 3473 + 153
-    m = cr.Machine([r[:4] for r in tsv(f'{work}/listing.tsv') if r[0] == 'P'])
+    m = cr.Machine([r[:4] for r in tsv(listing) if r[0] == 'P'])
     S = cr.State([], cr.ROOM - 16, cr.ROOM - 8)
     M = S.M = Region(L0)                                          # run.c's start state: a cell of the region that it does not set is 0
     tables = [int(x) for t in ('LBASE', 'LEXTRA', 'DBASE', 'DEXTRA', 'ORDER') for x in re.search(
@@ -266,7 +268,7 @@ def step_demand():
     J = {s[0]: r for s, r in zip(static(), tsv(JUMPS)[1:]) if s[4] == 'RES'}
     more, visits, ok = collections.Counter(), collections.Counter(), True
     with ProcessPoolExecutor(WIDE) as e:
-        for name, lit, v, m, a, b, high in e.map(demand_of, sorted(jobs.values(), key=lambda j: -size(j))):
+        for name, lit, v, m, a, b, high in e.map(demand_of, [(j, f'{work}/listing.tsv') for j in sorted(jobs.values(), key=lambda j: -size(j))]):
             ok = ok and (v, str(m)) == R[name, lit][:2]
             more.update(a), visits.update(b)
     turn = {i for i, r in J.items() if r[7] == 'b'}
@@ -342,7 +344,7 @@ def step_cells():
     def go(k):
         env = nothing | {'COVER_CELL': str(16 + k)}
         a = look(f'k1-{k}', one, plain(1), (2, 8, 40), exe='cover', env=env, timeout='2')
-        key = (aim.get(names[k], 'd-286-30'), '0')
+        key = (aim.get(names[k], 'r-18-most'), '0')
         b = look(f'k2-{k}', {key: two[key]} | two, plain(2), (1, 40), exe='cover', env=env, timeout='2')
         return (*names[k], a, b)
     assert look('k0', {k: two[k] for k in list(two)[:20]}, plain(2), (), exe='cover', env=nothing, timeout='2') == 'not seen'
@@ -390,7 +392,19 @@ def step_second():
 def step_listing():
     a, b = static(f'{work}/listing.tsv'), static()
     print(f'   {len(a)} conditional jumps in the listing,', 'those of the jump table' if a == b else 'NOT those of the jump table')
-    return a == b
+    L = [r for r in tsv(f'{work}/listing.tsv') if r[0] == 'P']
+    at = {int(r[1]): i for i, r in enumerate(L)}
+    to = lambda i: at.get(int(L[i][1]) + int(L[i][2]) + int(L[i][3].split()[-1]))
+    tags = [s[0] for s in a if s[4] == 'tag']                     # in fours: where does each place go for function 0, 1, 2 and 3?
+    sites = {tuple(to(next(i for i in range(x, len(L)) if L[i][3].startswith('!jmp'))) for x in tags[k:k + 4]) for k in range(0, len(tags), 4)}
+    (f,) = sites
+    ends = (*f[1:], len(L))
+    # a jump inside a function is compared by its distance from the function's first instruction, any other jump by the place it goes to
+    goal = lambda i, x, y: ('function', f.index(to(i))) if to(i) in f else ('inside', to(i) - x) if x <= to(i) < y else ('place', to(i))
+    code = [[L[i][3] if L[i][3][0] != '!' else (*L[i][3].split()[:-1], *goal(i, x, y)) for i in range(x, y)] for x, y in zip(f, ends)]
+    print(f'   the {len(tags) // 4} places that call a function value go to the same four functions, at {f}; functions 2 and 3 are',
+          'the same code' if code[2] == code[3] else 'NOT the same code', f'({len(code[3])} instructions)')
+    return a == b and code[2] == code[3] and code[1] != code[2]
 
 
 work, listing_ = '', ''

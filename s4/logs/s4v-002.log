@@ -1,0 +1,4 @@
+emit.sh: CoverOracle.lean sha256 ef1b39e7dcb68f3c table sha256 323fbd0b885dbb6c full log 2819 bytes sha256 15619d520581d38e
+S4-COVER runs 354
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=10 (lake 10 + lean 0; plain 10)
+saltbuild EXIT=0

@@ -13,7 +13,7 @@ LEXTRA = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0]
 DBASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577]
 DEXTRA = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13]
 OM = 40000
-TRUNC, STORED, OVER, OVERSUB, INCOMP, INVCODE, BADLIT, FAR, TOOMANY, NOEOB = 1, 3, 4, 5, 6, 7, 8, 10, 11, 12
+TRUNC, STORED, OVER, OVERSUB, INCOMP, INVCODE, BADLIT, FAR, TOOMANY, NOEOB, REPEAT = 1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14
 
 
 def noise(n, seed=1):
@@ -64,6 +64,22 @@ class W(BW):
         for x in [L.get(i, 0) for i in range(hlit)] + D:
             self.code(x, 4)
         self.L = canon([L.get(i, 0) for i in range(hlit)])
+        return self
+
+    def repeats(self, hlit, hdist, tokens):
+        """a final dynamic block's header whose code-length code has all 19 symbols: 0 to 12 in four bits, 13 to 18 in five. A token is a length,
+        or (16, n), (17, n), (18, n): repeat the last length, or 0, n times"""
+        cl = {i: 4 if i < 13 else 5 for i in range(19)}
+        dynamic_header(self, hlit, hdist, 19, cl)
+        C, lens = canon([cl[i] for i in range(19)]), []
+        for x in tokens:
+            s, n = x if isinstance(x, tuple) else (x, 1)
+            self.code(*C[s])
+            if s > 15:
+                least, b = {16: (3, 2), 17: (3, 3), 18: (11, 7)}[s]
+                self.put(n - least, b)
+            lens += [lens[-1] if s == 16 else 0 if s > 16 else s] * n
+        self.L, self.D = canon(lens[:hlit]), canon(lens[hlit:])
         return self
 
     def sym(self, *ss):
@@ -126,6 +142,20 @@ def population():
     add('d-hdist-32', W().dynamic(ab, [1, 1] + [0] * 30).sym(97, 256), TOOMANY)
     add('d-hlit-287', W().dynamic(ab, [1, 1], 287).sym(97, 256), TOOMANY)
     add('d-hlit-288', W().dynamic(ab, [1, 1], 288).sym(97, 256), TOOMANY)
+    # r (the addendum): the repeat codes at their least and greatest counts, across the end of the first set, and up to the end of the second; 15-bit codes
+    two = [2, 2]
+    add('r-18-most', W().repeats(258, 2, [(18, 97), *two, (18, 138), (18, 19), *two, 1, 1]).sym(97, 98, 256), A)
+    add('r-18-least', W().repeats(258, 2, [(18, 86), (18, 11), *two, (18, 138), (18, 19), *two, 1, 1]).sym(97, 98, 256), A)
+    add('r-17-most', W().repeats(258, 2, [*[(17, 10)] * 9, (17, 7), *two, *[(17, 10)] * 15, (17, 7), *two, 1, 1]).sym(97, 98, 256), A)
+    add('r-17-least', W().repeats(258, 2, [*[(17, 3)] * 32, 0, *two, *[(17, 3)] * 52, 0, *two, 1, 1]).sym(97, 98, 256), A)
+    add('r-16-least', W().repeats(257, 2, [(18, 97), 3, (16, 3), 3, 3, 3, (18, 138), (18, 14), 3, 1, 1]).sym(97, 100, 103, 256), A)
+    add('r-16-most', W().repeats(257, 2, [(18, 97), 3, (16, 6), (18, 138), (18, 14), 3, 1, 1]).sym(97, 100, 103, 256), A)
+    w = W().repeats(258, 4, [(18, 97), *two, (18, 138), (18, 19), 2, (16, 5)]).sym(97, 98, 257)
+    w.code(*w.D[1]); add('r-16-across', w.sym(97, 256), A)
+    add('r-18-to-end', W().repeats(258, 12, [(18, 97), *two, (18, 138), (18, 19), *two, 1, (18, 11)]).sym(97, 98, 256), A)
+    add('r-18-past-end', W().repeats(258, 11, [(18, 97), *two, (18, 138), (18, 19), *two, 1, (18, 11)]).sym(97, 98, 256), REPEAT)
+    w = W().repeats(271, 1, [*range(1, 15), 15, (18, 138), (18, 103), 15, (17, 10), (17, 4), 1])
+    add('r-15', w.sym(0, 13, 14, 1, 256), A)
     # b: the codes of the fixed sets that stand for nothing
     for d in (30, 31):
         w = W().fixed(1, b'abcabc'); fixed_lit(w, 257); w.code(d, 5); add(f'b-dist-{d}', w, INVCODE, pad=8)
@@ -161,7 +191,7 @@ def main():
     assert len({r[0] for r in R}) == len(R)
     with open(f'{d}/STREAMS.tsv', 'w') as f:
         f.writelines('\t'.join(map(str, r)) + '\n' for r in R)
-    print('STREAMS', len(R), {c: sum(r[1] == c for r in R) for c in 'asodblvfc'}, 'accept', sum(r[5] == 'A' for r in R))
+    print('STREAMS', len(R), {c: sum(r[1] == c for r in R) for c in 'asodrblvfc'}, 'accept', sum(r[5] == 'A' for r in R))
 
 
 if __name__ == '__main__':

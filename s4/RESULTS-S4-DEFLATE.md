@@ -59,6 +59,7 @@ SR2 was run on the first address layout (log s4-003-sr2), the others on the fina
   to bytes, which the theorem does not.
 - **The sample is narrow.** The 313 streams are 287 distinct inputs, the largest of 40,010 bytes. In their 26,650 copies no distance is
   from 2 to 26, and the length codes 263, 276 and 278 never occur. So some entries of the length and distance tables were never read in these runs.
+  *(2026-12-19, later: a second population of 177 streams reads every entry and takes the branches that these 313 do not: `RESULTS-S4-DEFLATE-COVER.md`.)*
 - **The room figures are measurements.** The theorem does not exclude the RES exit, and these runs do not bound it.
 - **The C loader is trusted, and a right answer does not vouch for it.** `run.c` writes the memory image of `AtHead` and `initStore` by
   hand. A non-author read made the start state wrong in one place at a time. Seven such states still gave zlib's answer on 313 of 313:

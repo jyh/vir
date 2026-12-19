@@ -117,9 +117,9 @@ DEXTRA	26	seen	seen
 DEXTRA	27	seen	seen
 DEXTRA	28	seen	seen
 DEXTRA	29	seen	seen
-ORDER	0	seen	not seen
-ORDER	1	seen	not seen
-ORDER	2	seen	not seen
+ORDER	0	seen	seen
+ORDER	1	seen	seen
+ORDER	2	seen	seen
 ORDER	3	seen	seen
 ORDER	4	seen	seen
 ORDER	5	seen	seen
@@ -135,4 +135,4 @@ ORDER	14	seen	seen
 ORDER	15	seen	seen
 ORDER	16	seen	seen
 ORDER	17	seen	seen
-ORDER	18	seen	not seen
+ORDER	18	seen	seen
