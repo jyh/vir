@@ -48,8 +48,9 @@ def loader(i):
     p = int(re.search(r'disagree (\d+)', r.stdout).group(1))
     r = sh(sys.executable, f'{here}/score_router.py', '--res', exe, image('router'), worlds, f'{work}/m{i}-res.tsv')
     a, b = map(int, re.search(r'runs (\d+), as predicted (\d+)', r.stdout).groups())
+    OP = {'=': 'exactly', '>': 'at least'}
     good = all(n == k if op == '=' else n >= k for n, (op, k) in ((p, wp), (a - b, wr)))
-    return good, f'{name:10} population {p:5} of {len(E)} (predicted {wp[0]} {wp[1]}) · rooms {a - b:3} of {a} (predicted {wr[0]} {wr[1]})'
+    return good, f'{name:10} population {p:5} of {len(E)} (predicted {OP[wp[0]]} {wp[1]}) · rooms {a - b:3} of {a} (predicted {OP[wr[0]]} {wr[1]})'
 
 
 def starts(p):

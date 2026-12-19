@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The router's test worlds (PREDICTIONS-S4-ROUTER.md). usage: router_worlds.py OUT.tsv
 One line per world: name TAB class TAB its 87 cells, decimal, separated by blanks. The layout is inputs/L3-programs.md's: cell 0 LEN,
-1 CODE, 2 the length out, 3 to 66 the wire bytes, 67 to 82 the ACL (sender * 4 + topic), 83 to 86 the buckets.
+1 CODE, 2 PAY (the payload's offset), 3 to 66 the wire bytes, 67 to 82 the ACL (sender * 4 + topic), 83 to 86 the buckets.
 Every random number is the SHA-256 of a fixed seed, the world's name and a counter, so the file is the same on every machine.
 Classes: w the five inputs of k7/K7/RouterExits.lean · a authorised or not, every sender and topic · l LEN at its edges · m the magic
 bytes · o sender and topic any 32-bit number · v wire cells that are not bytes · r in-contract frames."""
@@ -9,7 +9,7 @@ import hashlib, sys
 
 A, K, N, LO, HI = 67, 83, 87, -(1 << 63), (1 << 63) - 1
 MAGIC = [49, 71, 83, 77]
-PAT = -0x5a5a5a5a5a5a5a5b  # CODE and the length out before the call: never a value the router writes
+PAT = -0x5a5a5a5a5a5a5a5b  # CODE and PAY before the call: never a value the router writes
 
 
 class Rng:

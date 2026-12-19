@@ -98,4 +98,4 @@ of 313 streams. This is a test beside the theorems, not a new one.
 The same stage, for the program the compiler was built for (`s4/RESULTS-S4-ROUTER.md`). The compiled router is 731 instructions, and
 651 without its index checks. Both decode exactly. On 1,165 test worlds the router's status and all 87 memory cells equal the Lean
 source run's, and the unchecked one's on the 941 worlds its theorem covers. One thing to know before using it: RES, the out-of-room
-exit, can come back after the sender's token is already taken.
+exit, can come back after the sender's token is taken and the accept code is written. No cell can be trusted unless the status is DONE.

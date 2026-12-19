@@ -11,17 +11,19 @@ and all 87 memory cells equal.
 **The second program** is the router without its index checks, which `K7.router_triple_x86_proved_p` covers when sender and topic are
 below 4. It is 651 instructions, 2,805 bytes, and it agrees on all 941 worlds that meet that premise.
 
-**The theorems that speak of the memory** are the tied ones, `K7.router_x86_tied` and `K7.router_triple_x86_proved_tied_p`, about the
-same two programs. The untied ones named above relate the result and the status, and not the cells (errata/ERRATA-COMPILER.md, E-C4).
+**The theorems that speak of the memory**, for a capability at any base, are the tied ones, `K7.router_x86_tied` and
+`K7.router_triple_x86_proved_tied_p`, about the same two programs. The untied ones named above relate the result and the status, and not
+the cells (errata/ERRATA-COMPILER.md, E-C4). For a capability at 0 there are also `K7.router_R4_x86`, for all 87 cells, and
+`K7.five_exits` and `K7.exit_code_all`, for the CODE cell.
 
 ## What was run
 - **Everything again:** `s4-router.sh NAME WORK`, then `reds_router.py` and `reds_loader.py`. About 25 seconds for the first.
   Run s4r-004 is the one scored here. Its logs are `logs/s4r-004-{a,b,u,o}.log`, each `saltbuild EXIT=0`.
 - **The tables:** `S4-ROUTER-EXPECTED.tsv` is Lean's, `S4-ROUTER-RUN.tsv` and `S4-ROUTERU-RUN.tsv` are the native runs, and
   `S4-ROUTER-RES.tsv` is the room run. The script makes each one again and compares it with the committed file.
-- **The machines:** an Apple-silicon Mac running x86-64 code through Rosetta 2, and, by `.github/workflows/s4-router.yml`, two x86-64
-  processors: an Intel Xeon Platinum 8573C (run 50469825954 at bbe79761) and an AMD EPYC 7763 (run 50470271361 at a8265af8). On all
-  three, 1,165 of 1,165 worlds agree.
+- **The machines:** an Apple-silicon Mac running x86-64 code through Rosetta 2, and, by `.github/workflows/s4-router.yml`, three
+  x86-64 processors: an Intel Xeon Platinum 8573C (run 50469825954 at bbe79761), an AMD EPYC 7763 (run 50470271361 at a8265af8) and an
+  Intel Xeon Platinum 8370C (run 50470962259 at db76248d). On all four, 1,165 of 1,165 worlds agree.
 
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |
@@ -50,12 +52,14 @@ same two programs. The untied ones named above relate the result and the status,
 | RR6 | one field of the start state is wrong, nine ways | seen or not seen, as the table in Addendum 1 says | nine of nine as predicted |
 
 ## What the runs show
-- **RES is not a transaction.** If ENV runs out on the emit path, the router can return RES after it has already taken the sender's
-  token: with 144 to 184 bytes of room the bucket is decremented, and the message is not reported as accepted. A caller must not read
-  RES as "nothing happened". The router's theorems do not warn of it: their RES clause gives the status and says nothing of the memory.
-  `S3.s3_refines_lower3` does (the memory is the reached state's). RF7's remark credits "the theorem"; it is true of that one only.
-  With at least 192 bytes of ENV and 32 of STACK no run gave RES. The bounds that Lean proves enough are 280 and 48
-  (`S3.resWhy_false`).
+- **RES is not a transaction.** If ENV runs out on the emit path, the router can return RES after it has already written cells. With
+  144 to 184 bytes of room the sender's token is taken. At 160 to 184 the CODE cell also reads 0, the code of an accepted message, and at
+  176 and 184 cell 2, the payload's offset, is written too (RF7 calls that cell "the length"). So a caller must trust no cell unless the
+  status is DONE.
+  - The router's theorems do not warn of it: their RES clause gives the status and says nothing of the memory. `S3.s3_refines_lower3`
+    does (the memory is the reached state's). RF7's remark credits "the theorem"; it is true of that one only.
+  - With at least 192 bytes of ENV and 32 of STACK no run gave RES. The bounds that Lean proves enough are 280 of ENV together with 48 of
+    STACK (`S3.resWhy_false`). The router's theorems apply it only for a capability at 0.
 - **The premise of the unchecked router is needed.** Outside it, 44 worlds return DONE where the source program has no step. Four of them
   accept the message: their wire cells are not bytes, and an index far below 0, times 8, wraps to an authorised cell. How many of the 164
   die depends on what the process has mapped at the wild address, so that split is a fact about one process.
@@ -75,9 +79,14 @@ same two programs. The untied ones named above relate the result and the status,
 - **The capability is at REGION / 8**, not at 0 as in `five_exits`, because no process can map address 0. `K7.router_x86` holds at every
   base. No Lean theorem is instantiated at the addresses used here: that its layout premises hold for them is read, not proved.
 - **The C loader and XED are trusted.** RR6 is what is known of the loader's mistakes. No second decoder was run.
-- **RF11 says which instructions run**, not which conditional jumps go both ways.
+- **RF11 says which instructions run**, not which conditional jumps go both ways. Some reachable branches are never taken in these
+  worlds. All 164 FAULTs stop at the ACL load, so the index check of the bucket load never rejects. A sender of 4 with a topic below 4
+  would reach it. The non-author read lists six additions where no world overflows.
+- **"Nothing outside changed" is checked in five places:** the pages of ENV, STACK, BUF, the control block and the region. The rest of the
+  process is not looked at. The unchecked router was not run with small rooms.
 - **The theorem is about one version of the compiler.** `k7/` pins it at 859bce8b, and the compiler on master has changed since.
-- **Two x86-64 processor models**, each in a virtual machine. The Intel one ran the checked router on the worlds, and the job stopped at
-  RF10 before its other steps.
+- **Three x86-64 processor models**, each in a virtual machine. On the first, the job ran the checked router on the worlds and stopped at
+  RF10, before its other steps. On the other two it ran to the end.
 - The router serves one fixed layout: 4 senders, 4 topics, 64 wire bytes, each cell one 8-byte word.
-- No non-author read yet. No speed figure.
+- A non-author read found one false sentence here: it said that a message is not reported as accepted at RES. The text above is the
+  corrected one. The other remarks of that read are the limits on branches and on "outside". No speed figure.
