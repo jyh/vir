@@ -1,0 +1,40 @@
+emit.sh: RouterAt.lean sha256 f2bc30bdf243cd36 table sha256 4649366f1c3b5e88 full log 14887319 bytes sha256 c8d43a519678c5e1
+s4/RouterAt.lean:171:92: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+s4/RouterAt.lean:365:59: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (lower2T [tcap] F []).2
+in the target expression
+  ∀ e ∈ T, S3.needW e.2 ≤ (layS (Ck ilen) ret0 er sr σ).bufN
+
+σ : Store
+hR : σ.R = Finmap.singleton p 87
+--
+s4/RouterAt.lean:368:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (lower2T [tcap] F []).2
+in the target expression
+  WN T j' (WSt.run M (capWords scaleLay p 87) [], scaleMem σ) Wr
+
+case inr
+σ : Store
+--
+s4/RouterAt.lean:619:88: error: Expected type must not contain free variables
+  1 ≤ il15 x✝ ∧ il15 x✝ ≤ 15
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+s4/RouterAt.lean:622:88: error: Expected type must not contain free variables
+  1 ≤ il15 x✝ ∧ il15 x✝ ≤ 15
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+s4/RouterAt.lean:626:92: error: Expected type must not contain free variables
+  1 ≤ il15 x✝ ∧ il15 x✝ ≤ 15
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+'S4At.layS_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.start_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.length_k' depends on axioms: [propext]
+S4-AT worlds 1165 in-range 1165 want_done 940 want_fault 164 neither 61 sender-topic-in-[0,4) 941 want_done_u 936
+S4-AT lengths 124 min 1 max 8
+S4-AT-LAYOUT base=35184372088832 env0=35188667121648 envTop=35188667121664 envLo=35188667056128 rsp0=35188935557112 stkLo=35188935491584 buf=35189203927040 bufN=64 cb=35189472362496 region=35192962023424 cells=87
+saltbuild COUNTS err=6 (lake 0 + lean 6; plain 6) warn=6133 (lake 6133 + lean 0; plain 6133)
+saltbuild EXIT=1
