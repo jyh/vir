@@ -5,7 +5,7 @@ the processor's, which the committed tables S4-RUN-1.tsv and S4-RUN-2.tsv record
 price, and no run more than the bounds of `S4D.deflate_time` and `S4D.deflate_time_phases`. One more stream, made here, is as bad as the author could
 make it: empty blocks with fixed codes, 10 bits each, for which the program builds its tables again each time. The counts are
 compared with the committed S4-DEFLATE-STEPS.tsv. Exit 0 iff all of it holds."""
-import hashlib, os, re, subprocess, sys
+import hashlib, math, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import cover_deflate as cd
 
@@ -24,6 +24,16 @@ OTHER = int(m[3])
 
 def bounds(n, om):
     return PER_TURN * (W * (TBL + 8 * n + om) + 1), TBL * PER_TURN + OTHER * (W * (8 * n + om) + 2)
+
+
+def turns2(n, om):
+    """the turns of the second bound: TBL at the first price, then W (8 n + OUTMAX) + 2 at the second"""
+    return TBL + W * (8 * n + om) + 2
+
+
+def down(x):
+    """x to two places, rounded down, so that `at least` is true of what is printed (a non-author read of #174, F3 and F4)"""
+    return f'{math.floor(x * 100) / 100:.2f}'
 
 
 def empty_blocks(k):
@@ -53,6 +63,7 @@ def main():
     ok = set(got) == set(native) == set(jobs)
     print(f'runs {len(got)}, recorded on the processor {len(native)}')
     rows, agree, worst, ratio, modes, total = [['name', 'lit', 'n', 'OUTMAX', 'turns', 'steps', 'longest', 'in_mode']], 0, (0, ''), [], {}, 0
+    tratio = []
     for k in sorted(got):
         r, (v, ln, why, sha) = got[k], native[k]
         _, path, _, om = jobs[k].rstrip('\n').split('\t')
@@ -66,6 +77,7 @@ def main():
         worst = max(worst, (long, k[0]))
         one, two = bounds(n, om)
         ratio.append((one / steps, two / steps, k[0]))
+        tratio.append((turns2(n, om) / turns, k[0]))
         total += steps
         ok = ok and steps <= min(one, two) and turns <= W * (TBL + 8 * n + om) + 1
         rows.append([*k, n, om, turns, steps, long, at])
@@ -82,6 +94,10 @@ def main():
     open(f'{work}/empty.in', 'wb').write(d)
     e = run(('x', [f'empty-blocks\t{work}/empty.in\t0\t0\n']))[0]
     print(f'800 empty blocks in {len(d)} bytes: {e[2]}, {e[5]} turns, {e[6]} instructions; the second bound is {bounds(len(d), 0)[1] / int(e[6]):.0f} times that')
+    tt = min(tratio)
+    print(f'the second bound to two places, rounded down: its turns at least {down(tt[0])} times the count ({tt[1]}), its instructions at least '
+          f'{down(two[1])} times ({two[2]}); on the 800 empty blocks, its turns {down(turns2(len(d), 0) / int(e[5]))} times and its instructions '
+          f'{down(bounds(len(d), 0)[1] / int(e[6]))} times')
     ok = ok and e[2:4] == ['DONE', '0'] and int(e[6]) <= min(bounds(len(d), 0))
     ok = cd.keep(TABLE, rows) and ok
     print('S4-STEPS-END', 'ok' if ok else 'NOT OK')

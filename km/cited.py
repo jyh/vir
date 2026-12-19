@@ -6,13 +6,18 @@ of every answer to a name, in all the logs, no axiom outside propext, Classical.
 exit, count or S4-KM line. With `names`: print them, each with the file that declares it.
 A name is a word in backquotes on a page s4/RESULTS-*.md that is the name, or the end of the name, of a theorem of these proofs' packages. Not seen: a theorem that a
 page only describes, or names in other marks or inside a longer code span; one that only a PREDICTIONS page names. Nothing in CI runs this.
+A declaration is a line that starts with `theorem` or `lemma`, after an attribute on the same line and any of the modifiers private, protected,
+noncomputable, nonrec, unsafe and partial (a second read of #173 found `noncomputable theorem` unseen). An answer is a line `'name' depends on
+axioms: [...]`, the list possibly over several lines, or `'name' does not depend on any axioms`, at the start of its line; a line that holds the words
+`depends on axioms` or `does not depend on any axioms` anywhere else, or in another form (wrapped, unclosed, after `info: FILE:L:C: `), is refused.
 Limits: the hash of the source file that a log names is not compared with the tree's, so an old log answers for a changed theorem; a cited theorem that is
-deleted or renamed leaves the count silently; a theorem whose name holds `'`, a declaration line that starts with an attribute (`@[…] theorem`), and a
-`#print axioms` inside a nested comment are misread."""
+deleted or renamed leaves the count silently; a theorem whose name holds `'`, an indented declaration, and a `#print axioms` inside a nested comment
+are misread."""
 import collections, os, re, sys
 T = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OWN = ('s4/DeflateAt.lean', 's4/RouterAt.lean')
-decl = collections.defaultdict(set)                 # last name part -> {(full name, file)}
+DECL = r'(?:@\[[^\]]*\] *)?(?:(?:private|protected|noncomputable|nonrec|unsafe|partial) +)*(?:theorem|lemma) ([\w.₂₁]+)'
+decl =collections.defaultdict(set)                 # last name part -> {(full name, file)}
 for d in ('compiler', 'l1', 'l2', 'l3', 's3', 'k5', 'k7/K7', 'deflate', 'bridge', 's4'):
     for r, ds, fs in os.walk(f'{T}/{d}'):
         ds[:] = [x for x in ds if x not in ('.lake', 'logs', 'attempts', 'probes')]
@@ -22,7 +27,7 @@ for d in ('compiler', 'l1', 'l2', 'l3', 's3', 'k5', 'k7/K7', 'deflate', 'bridge'
                 for l in open(f'{r}/{f}', encoding='utf-8'):
                     if m := re.match(r'namespace ([\w.]+)', l): ns.append(m[1])
                     elif (m := re.match(r'end ([\w.]+)', l)) and ns and ns[-1] == m[1]: ns.pop()
-                    elif m := re.match(r'(?:private |protected )?(?:theorem|lemma) ([\w.₂₁]+)', l):
+                    elif m := re.match(DECL, l):
                         full = '.'.join(ns + [m[1]]); decl[full.split('.')[-1]].add((full, os.path.relpath(f'{r}/{f}', T)))
 cites = collections.defaultdict(set)
 for f in sorted(os.listdir(f'{T}/s4')):
@@ -60,10 +65,18 @@ if sys.argv[1:]:
         km = re.findall(r'^S4-KM .*$', text, flags=re.M)
         if not km or any(x != 'S4-KM the code form VIRC.WCode.mop is in this compiler: true' for x in km):
             bad.append(f'log without the S4-KM line that reads true as its only S4-KM line (not made over this tree\'s compiler, or not shown): {p}')
-        for n, a in re.findall(r"^'(\S+)' depends on axioms: \[([^\]]*)\]", text, flags=re.M):
+        # an answer's list holds no quote and no bracket, so an unclosed one cannot run on into the next answer
+        dep = re.findall(r"^'(\S+)' depends on axioms: \[([^\]\['`]*)\]", text, flags=re.M)
+        nodep = re.findall(r"^'(\S+)' does not depend on any axioms$", text, flags=re.M)
+        for n, a in dep:
             got[n] |= set(filter(None, re.split(r',\s*', a)))
-        for n in re.findall(r"^'(\S+)' does not depend on any axioms", text, flags=re.M):
+        for n in nodep:
             got[n] |= set()
+        # a second read of #173: a wrapped answer was skipped while another log answered the name; a read of #174 (F7): so was one in the build tool's
+        # `info: FILE:L:C: 'name' depends on axioms` form. Every line that holds an answer's words, wherever on the line, must be an answer read.
+        heads = re.findall(r"^.*(?:depends on axioms|does not depend on any axioms).*$", text, flags=re.M)
+        if len(heads) != len(dep) + len(nodep):
+            bad.append(f'answers not in the form read: {len(heads) - len(dep) - len(nodep)} in {p}')
     bad += [f'no answer in the logs: {full} ({path})' for path, full in rows if full not in got]
     bad += [f'axioms {sorted(a)}: {n}' for n, a in got.items() if a - {'propext', 'Classical.choice', 'Quot.sound'}]
 own = sum(path in OWN for path, full in rows)

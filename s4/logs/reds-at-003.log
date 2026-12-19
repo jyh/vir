@@ -1,0 +1,36 @@
+run: python3 -I s4/reds_at.py WORK
+sha256/16: s4/reds_at.py 2fc36e5e2ee3bcfc s4/RouterAt.lean 06daaa85c9357fb0
+AM0 as recorded: no error
+AM1 as recorded: env_room
+      env_room: omega could not prove the goal:
+AM2 as recorded: layS_ok, emit_done, emit_done_u, emit_time
+      layS_ok: omega could not prove the goal:
+      emit_done: Application type mismatch: The argument
+      emit_done_u: Application type mismatch: The argument
+      emit_time: Application type mismatch: The argument
+AM3 as recorded: bytes_k, bytes_u, emit_done, bad_fault, emit_done_u, emit_time
+      bytes_k: Type mismatch
+      bytes_u: Type mismatch
+      emit_done: Application type mismatch: The argument
+      bad_fault: Application type mismatch: The argument
+      emit_done_u: Application type mismatch: The argument
+      emit_time: Application type mismatch: The argument
+AM4 as recorded: want_fault, bad_fault
+      want_fault: Type mismatch
+      bad_fault: Expected type must not contain metavariables
+AM5 as recorded: cellAddr_p, cellAt_toNat, emit_done, emit_done_u, emit_time
+      cellAddr_p: omega could not prove the goal:
+      cellAt_toNat: omega could not prove the goal:
+      emit_done: Application type mismatch: The argument
+      emit_done_u: Application type mismatch: The argument
+      emit_time: Application type mismatch: The argument
+RX1 as recorded: cost_main, router_back
+      cost_main: (kernel) application type mismatch
+      router_back: Type mismatch: After simplification, term
+RX2 as recorded: router_time_u
+      router_time_u: Application type mismatch: The argument
+RX3 as recorded: run_time
+      run_time: omega could not prove the goal:
+S4-KM the code form VIRC.WCode.mop is in this compiler: true
+AT-REDS-END ok (exit lines ['1']; wanted [1])
+rc=0

@@ -1,0 +1,10 @@
+run: python3 s4/steps_router.py WORK
+sha256/16: s4/steps_router.py 0bf17fb70e1895f3 s4/S4-ROUTER-STEPS.tsv 1755d6b75954ede7
+checked, S4-ROUTER-RUN.tsv: 1165 worlds, the same record as the processor on 1165 of 1165; the longest takes 661 of 684 instructions (96.6 %), a-00-1-1, DONE 
+checked, S4-ROUTER-RUN-2.tsv: 192 worlds, the same record as the processor on 192 of 192; the longest takes 661 of 684 instructions (96.6 %), b-1-0, DONE 
+unchecked, S4-ROUTERU-RUN.tsv: 941 worlds, the same record as the processor on 941 of 941; the longest takes 589 of 684 instructions (86.1 %), a-00-1-1, DONE 
+the longest by verdict: checked DONE 661, checked FAULT 519, checked OVF 486, unchecked DONE 589, unchecked OVF 125 ; 1199815 instructions in all
+RX4 one byte of the code changed: exit 0 ; the record is another one, or missing, on 1165 of 1165 worlds
+   S4-ROUTER-STEPS.tsv is the committed one
+S4-ROUTER-STEPS-END ok
+rc=0

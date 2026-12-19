@@ -1,0 +1,12 @@
+run: python3 s4/steps.py WORK
+sha256/16: s4/steps.py d28b995a65a6d398 s4/steps.c 6fba07f82814da21 s4/S4-DEFLATE-STEPS.tsv c4789c66e452358d s4/DeflateAt.lean 82889ce5db19f822
+runs 980, recorded on the processor 980
+the same verdict, length and reason, and for 138 of them the same output: 980 of 980; instructions 55808214088
+TM6 the longest turn: 4149 of 4320 instructions (96.0 %), in v-9
+   by mode: 0:4149 1:190 2:544 3:262 4:226 5:384 6:601 7:280 8:337 9:408 10:448 11:841 12:674 13:409 14:1006 15:657 16:521 17:591 18:514 19:566 20:524 21:539 22:596 23:806 24:644 25:784 26:626 27:672
+    the longest turn outside mode 0: 1006 of 1035 (97.2 %)
+TM7 the first bound is at least 5783 times the count (o-copy-10); TM9 the second, 27.9 times (o-copy-0)
+800 empty blocks in 1000 bytes: DONE, 834048 turns, 418097540 instructions; the second bound is 81 times that
+   S4-DEFLATE-STEPS.tsv is the committed one
+S4-STEPS-END ok
+rc=0

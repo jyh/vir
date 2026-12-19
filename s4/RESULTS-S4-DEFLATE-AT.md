@@ -31,14 +31,19 @@ This composes two theorems that no theorem composed before: `K7.deflate_x86_NS`,
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |
 |---|---|---|---|
-| DA1 | green, on the three standard axioms | **HOLDS** | run s4d-005, `saltbuild EXIT=0`; 11 theorems, none outside propext, Classical.choice, Quot.sound |
+| DA1 | green, on the three standard axioms | **HOLDS** | run s4d-005, `saltbuild EXIT=0`; the axioms of 11 theorems printed, none outside propext, Classical.choice, Quot.sound |
 | DA2 | the kernel evaluates the count with the lengths free | **HOLDS** | 14,173 |
 | DA3 | no premise added, no bound moved | **HOLDS** | the statements are the pinned ones |
 | DA4 | twelve numbers of the C file equal the Lean layout's | **HOLDS** | 12 of 12 (`layout_at.py`) |
 | DA5 | the start image equals the theorem's start state, 626 of 626 | **HOLDS** | 5 registers, 4 words and every cell of every region: 42,019,039,664 cells, 6,698,537 of them not 0 |
 
 **Run it again:** `K7=… SALTBUILD=… s4/s4-deflate-at.sh NAME WORK`, about a minute. It first writes the 250 mutated streams, which
-are not committed (`deflate/corpus/gen_corpus.py --check`). The Lean controls are `reds_at.py WORK DM`.
+are not committed (`deflate/corpus/gen_corpus.py --check deflate/corpus/data`). The Lean controls are `reds_at.py WORK DM`. *(2026-12-19, later: their
+output over this tree's compiler is kept, `logs/reds-at-dm-001.log`, every copy as recorded below; the runs that this page was written from left no log. The script
+now also refuses a wrong exit line, a `sorry` and an error from a limit of Lean, as `RESULTS-S4-ROUTER-TIME.md` says.)* *(Later again, after a non-author read
+of #174, which found that the script saw no `sorry` in the quotes Lean prints, read only an error's first line for a limit, missed the kernel's timeout and memory
+and simp's steps, and read no error outside the copies' own file: `logs/reds-at-dm-002.log`, by the script that does, the same as `reds-at-dm-001.log` past
+its header.)*
 
 ## The start image
 `run.c` is compiled unchanged but for one macro, and the driver loop's image is replaced by a probe of 49 bytes that stores the registers
