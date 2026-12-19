@@ -11,7 +11,7 @@ The loop joins a command's arguments into one buffer, whose size the caller has 
 what lies behind, and behind the buffer's end too. It has been public and fixed since January 2021.
 
 ## What was run, and what is proved of it
-Every theorem here is about runs that finish, in the Lean model of x86, and each allows one other end: out of room. **Nothing here proves that a loop finishes.**
+Every theorem here is about runs that finish, in the Lean model of x86, and each allows one other end: out of room. **Nothing here proves that a loop finishes.** *(Later on 2026-12-19: both are proved, that it finishes and that it does not run out of room; for the old loop only away from the bug. `RESULTS-TOTAL-OF.md`.)*
 
 | program | from | at the machine, a theorem gives | instructions | checks |
 |---|---|---|---|---|

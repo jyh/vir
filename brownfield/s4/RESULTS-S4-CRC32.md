@@ -41,7 +41,7 @@ The figures held. The page said "693 buffers" where there are 693 runs: 362 diff
 not stop when CB1 was red. It does now: with the reader's wrong byte in the image it ends with exit 1, at the comparison of the images, and at CB1 when that one is taken out. Run s4c-002 is the corrected script's.
 
 ## Limits
-- **Nothing here proves that the loop finishes.** The theorem is about source runs that do.
+- **Nothing here proves that the loop finishes.** The theorem is about source runs that do. *(Later on 2026-12-19: it is proved. `crc32_x86_reaches`, S2B/X86CvReaches.lean, has no such premise and no exit out of room; `RESULTS-TOTAL-OF.md`.)*
 - **It is not a library function.** `crc` and `len` are constants in the program, so each call is its own program: the runner writes the two values into the code before it calls. Lean printed the
   program for each of the 324 pairs, and they differ nowhere else. That they differ nowhere else for EVERY pair is not proved.
 - **One cell holds one byte.** The buffer takes 8 bytes of memory for each byte of data, as the theorem has it. A C caller's buffer would have to be copied first.
