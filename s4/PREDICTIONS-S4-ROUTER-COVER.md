@@ -52,3 +52,16 @@ the first), LEN 24 and the magic bytes. The ones below are aimed. A wire cell ma
 - Both ways at each jump is a small thing to ask of a test. It is not every path, and it is not every pair of values.
 - That the 43 cannot go the other way is argued, not proved. The theorem covers those inputs whatever the test does: `router_at` is for every world in
   range.
+
+## Addendum, pinned the same day after the 168 worlds ran and before the 24 below exist
+**RC3 is false as pinned: 28 jumps go both ways at full room, not 30.** 685 and 690 stay one way. The page took them for the topic's sums, by their place
+in the listing. They are the sums of the magic word, cells 3 to 6, which is read by the same formula. The topic's are 593, 598 and 603, and the
+sender's went both ways already. RC4 is false for the same two jumps: without them, no row changes in either population. RC1 and RC2 hold for the 168.
+
+**Class m, the magic word's sums (24 worlds),** added to the second population, which is then 192. The six kinds of class s, on cells 3 to 6: an
+addition leaves the signed range, and the sum modulo 2^64 is the magic word where that is possible. Four worlds each. Sender and topic are legal.
+
+- **RC1a.** The processor and the interpreter agree with the Lean source on 192 of 192. The rows of the 168 do not change.
+- **RC2a.** 84 FAULT, 24 DONE, 84 OVF.
+- **RC3a.** 30 both ways at full room, 24 more with less room, 43 one way, divided as the table above says.
+- **RC4a.** RC4, for each of the 8 jumps. For 685 and 690 the rows that change are in class m.
