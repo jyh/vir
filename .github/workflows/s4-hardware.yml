@@ -1,0 +1,49 @@
+name: S4 on x86-64
+
+# The DEFLATE program that the compiler emits (s4/image), run on an x86-64 processor against zlib 1.4
+# (s4/PREDICTIONS-S4-DEFLATE.md, its Addendum: SF7 and SR6). It builds no Lean: that the image is the proved
+# Program is s4/compare.py's check, made locally by s4/s4.sh.
+on:
+  push:
+    paths: ['s4/**', '.github/workflows/s4-hardware.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: the compiled DEFLATE agrees with zlib on X5's 313 streams (x86-64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The processor
+        run: |
+          test "$(uname -m)" = x86_64
+          grep -m1 'model name' /proc/cpuinfo
+          sha256sum s4/image/*.bin
+      - name: zlib 1.4 from the pinned tarball, and the oracle
+        run: |
+          want=02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
+          # a mirror may answer 200 with something else: the hash decides, and the next mirror is tried
+          for u in https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz https://zlib.net/zlib-1.4.tar.gz https://zlib.net/fossils/zlib-1.4.tar.gz; do
+            curl -fsSL --retry 3 -o /tmp/zlib.tar.gz "$u" || continue
+            got=$(sha256sum /tmp/zlib.tar.gz | cut -d' ' -f1)
+            echo "$u $got"
+            [ "$got" = "$want" ] && break
+          done
+          echo "$want  /tmp/zlib.tar.gz" | sha256sum -c
+          mkdir /tmp/z && tar -xzf /tmp/zlib.tar.gz -C /tmp/z --strip-components=1
+          cd /tmp/z && cc -O2 -I. -o /tmp/zinflate "$GITHUB_WORKSPACE/deflate/x5/zinflate.c" adler32.c crc32.c inffast.c inflate.c inftrees.c zutil.c
+      - name: Build the runner and re-derive the mutated streams
+        run: |
+          cc -O1 -Wall s4/run.c -o /tmp/run86
+          python3 deflate/corpus/gen_corpus.py --check deflate/corpus/data
+      - name: Run the 313 streams, both readings, against zlib (SF4, SF5, SF6)
+        run: python3 s4/score.py /tmp/run86 /tmp/zinflate s4/image/deflate.P.bin s4/image/deflate.H.bin /tmp/native /tmp/hw.tsv
+      - name: The per-stream table is the local one, byte for byte (SF7)
+        run: cmp /tmp/hw.tsv s4/S4-RUN-1.tsv
+      - name: One changed byte turns the comparison red (SR6)
+        run: |
+          python3 -c "b=bytearray(open('s4/image/deflate.P.bin','rb').read()); o=b.index(b'\x0f\x8d'); b[o+1]=0x8c; print('byte', o); open('/tmp/mut.bin','wb').write(b)"
+          if S4_TIMEOUT=1 python3 s4/score.py /tmp/run86 /tmp/zinflate /tmp/mut.bin s4/image/deflate.H.bin /tmp/native2 /tmp/mut.tsv --only-lit0; then echo "the mutant passed"; exit 1; else echo "red, as it must be"; fi
