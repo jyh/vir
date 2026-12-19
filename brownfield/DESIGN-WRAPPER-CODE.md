@@ -23,3 +23,7 @@ The address of every `st` is `base + slot k`, `putN`'s own form, so the memory a
 4. The composition for a program that contains the compiled one, for crc32: `crc32_x86_fn`'s proof with `PA.compile_x86_steps_in` in place of `compile_x86_noovf_fn`, and `cv_value_typed`'s frame (σ' = σq ⊎ σf) for the saved cells at the end.
 5. The epilogue: `R3 (.done ws, m')` gives rip = X, rsp = rsp0 + 8, r14 = buf, rbx = cb, `WordsAt buf ws`, `Rep m' mem live`; `MemRel` of σ' gives the saved cells; nine steps and `ret`.
 6. `crc32_wrapped` (WR3), then the controls WX1 to WX4 in one elaboration, then the bytes (WR6).
+
+## Done (297th head): steps 1 to 3
+
+WrapExec.lean (execL, run_execL), WrapPro.lean (the prologue), WrapMem.lean and WrapRep.lean (`rep_final`), WrapRun.lean (`wrap_run`: entry to base), WrapDriver.lean (`driver_of`: DriverCall). The code is as in the table but for two details: the constants are written `BitVec.ofNat 64 c` (an OfNat literal does not match `add_toNat`), and the tail is `tailL` = movi r8 0; stIdx; lea rsp, [rcx + 4504]. Next: step 4.
