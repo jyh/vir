@@ -121,8 +121,10 @@ theorem main_shape : (lower2T [tcap] stepT []).1 =
       (.load 1 (.imm [18]) (.load 2 (.imm [19]) (.letE (.app (.imm [0]) (.cat (.slice 1 1) (.slice 0 1))) tabRest))) others) := by
   by_kernel
 
-theorem others_noCall : noCall others = true ∧ S3.envM others 3 ≤ 41 ∧ S3.frD others ≤ 10 := by decide +kernel
-theorem tabRest_noCall : noCall tabRest = true ∧ S3.envM tabRest 6 ≤ 41 ∧ S3.frD tabRest ≤ 10 := by decide +kernel
+theorem others_noCall : noCall others = true ∧ S3.envM others 3 ≤ 41 ∧ S3.frD others ≤ 10 :=
+  ⟨by by_kernel, by decide +kernel⟩
+theorem tabRest_noCall : noCall tabRest = true ∧ S3.envM tabRest 6 ≤ 41 ∧ S3.frD tabRest ≤ 10 :=
+  ⟨by by_kernel, by decide +kernel⟩
 
 /-! ## The one call -/
 
