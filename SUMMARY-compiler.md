@@ -139,3 +139,9 @@ steps of the x86 model, for n bytes of input and a limit of OUTMAX bytes of outp
 close, real turns reach 96 % of it; the number of turns is a bound from the proof that the program stops, and it is loose: at least 27.9 times on 980 runs, and 81 times on a stream that was
 made to be bad. The simulation lemmas of `s3/` had built every step count and then said "for some n"; a script copied 15 of them with the count kept. Page:
 `s4/RESULTS-S4-DEFLATE-TIME.md`.
+
+## Addendum 9 (2026-12-19): a running time for the compiled router
+`S4At.router_time` (s4/RouterAt.lean): at the test's addresses, a call of the compiled router is back within 684 instructions of the x86 model, whatever the message and the
+tables are, with the status and the 87 cells that `router_at` gives. The lemmas of Addendum 8 name no program, so this took one run of Lean after the cost was known. The number is
+close: the longest of the test's 1,357 checked runs takes 661 instructions, by an interpreter that leaves the same record as the processor. For the unchecked router the same
+number is proved, and it is loose, 589 at most on 941 runs, because the proved price of a step does not know that the checks are gone. Page: `s4/RESULTS-S4-ROUTER-TIME.md`.

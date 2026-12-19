@@ -65,4 +65,6 @@ the extra failures are the closed instances, which were given explicit statement
   `DriverCall`'s registers and memory *(2026-12-19, later: a script checks this now, `RESULTS-S4-ROUTER-START.md`)*, and that the bytes are the program's (decoded, 731 of 731).
 - **It is about the compiler at 859bce8b**, which `k7/` pins. *(2026-12-19, later: the same theorems are proved over this tree's compiler too: `RESULTS-S4-MASTER-THEOREMS.md`.)*
 - `world` and the oracle's other definitions are copied, because `RouterOracle.lean` is not a library. The script compares the texts.
+- *(2026-12-19, later: these theorems say "after some number of steps". `router_time` and `router_time_u`, at the end of the same file, say at most 684:
+  `RESULTS-S4-ROUTER-TIME.md`. Their closed instance `emit_time` fails too under AM2, AM3 and AM5, as the other closed instances do.)*
 - No non-author read yet.

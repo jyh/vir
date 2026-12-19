@@ -63,6 +63,8 @@ jobs:
           python3 s4/vgunzip_test.py /tmp/gunzip
       - name: How many instructions 980 runs take, against the two proved bounds (an interpreter; s4/PREDICTIONS-S4-DEFLATE-TIME.md)
         run: python3 s4/steps.py /tmp/steps
+      - name: How many instructions the router takes on 2,298 worlds, against the proved bound (an interpreter; s4/PREDICTIONS-S4-ROUTER-TIME.md)
+        run: python3 s4/steps_router.py /tmp/steps-router
       - name: Wrong programs, each with one jump fixed, 304 of them (CS5)
         run: python3 s4/cover_deflate.py /tmp/cover first both
       - name: Wrong tables, each with one constant too large, 137 of them (CA2)

@@ -1,0 +1,71 @@
+# RESULTS — a running time for the compiled router
+
+The predictions are `PREDICTIONS-S4-ROUTER-TIME.md`, pinned at dda4bff0 before any Lean of this row was written and before either cost was evaluated. This page
+scores them. Nothing proved is edited; the new section is at the end of `s4/RouterAt.lean`.
+
+**In one line:** in the x86 model, at the test's addresses, a call of the compiled router is back within 684 instructions, whatever the message and the tables are,
+with the right status and the right 87 cells. The longest run that the test has takes 661.
+
+This is a running time in the plain sense. The router is one call that returns, unlike the compiled DEFLATE (`RESULTS-S4-DEFLATE-TIME.md`), which is a loop that turns for ever.
+
+## What is proved
+The premises are those of `router_at` and `want_done_u` (`RESULTS-S4-ROUTER-AT.md`); none is added. A step is one instruction of the model. They are counted from the first
+instruction of the program to its return, without the caller's call.
+
+| theorem | what it says |
+|---|---|
+| `S4At.router_time` | the checked router, every world: what `router_at` says, DONE, FAULT and OVF alike, after at most 684 steps |
+| `S4At.router_time_u` | the unchecked router, where the test's oracle says DONE, with sender and topic in [0, 4): DONE with the oracle's 87 cells after at most 684 steps |
+| `S4At.emit_time` | a closed instance: the emit world, every instruction 15 bytes long, returns DONE within 684 steps, with 0 at 0x200200000008 and 4 at 0x200200000298 |
+| `S4At.run_time` | both programs: whatever state the compiler's word program reaches, the machine matches it after at most 684 steps |
+| `S4At.cost_main` | the router's code makes no call into the table of functions, and no run of it costs more than 681; the entry stub takes 3 |
+
+**The proof is short** because the parts name no program. `K7.cheap_static` bounds any run of code without a call by a function of the code, and the kernel evaluates that function for the
+router. `router_at` lost the number of steps in one place, a local lemma, and `router_time` is its own text with that lemma replaced.
+
+## The predictions, scored
+| id | prediction (short) | verdict | measured |
+|---|---|---|---|
+| RT1 | all three proved in the pinned form, three standard axioms, no premise added | **HOLDS** | run s4rt-001, `saltbuild EXIT=0`: 18 theorems, none outside the three |
+| RT2 | NC is between 300 and 731 | **HOLDS** | 684, and the program has 731 instructions |
+| RT3 | NU is smaller than NC | **FALSE** | the proved price of a step does not know whether the program has checks, so both numbers are 684 |
+| RT4 | at most 6 runs of Lean to the first green of the last theorem | **HOLDS** | 3: one red, for a missing import, one that printed the cost, and the first green |
+| RT5 | no run takes more than its number | **HOLDS** | 1,165 and 941 worlds; and 192 more, the second population, that the prediction did not name |
+| RT6 | the longest checked run takes at least 85 % of NC, and ends DONE | **HOLDS** | 661 of 684, 96.6 %, a world that is delivered |
+| RT7 | the interpreter leaves what the processor left, on every world | **HOLDS** | 2,298 of 2,298: verdict, registers, room used and every changed cell |
+
+RT5 to RT7 are tests, by `steps_router.py`: the interpreter of `steps.c`, which decodes the committed machine code itself, on `run_router.c`'s memory image. The counts are in
+`S4-ROUTER-STEPS.tsv`.
+
+| | longest DONE | longest FAULT | longest OVF |
+|---|---|---|---|
+| checked | 661 | 519 | 486 |
+| unchecked | 589 | not run | 125 |
+
+**For the unchecked program the number is loose**, 589 of 684. The two longest runs differ by 72 instructions. The dearest path has 18 loads and stores, so that is what 4
+instructions of check for each would give. A price that knew about the checks would close most of the gap. It is not proved.
+
+## The controls
+Each is one change to a scratch copy. RX1 to RX3 are in `reds_at.py`, beside the controls of `router_at`, and RX4 is in `steps_router.py`. The unchanged copy does not fail.
+
+| id | the change | predicted | fails in |
+|---|---|---|---|
+| RX1 | the cost is 680, and the number 683 | the lemma that states the cost of the checked program | `cost_main`, and nothing else |
+| RX2 | the unchecked number is 683 | the lemma that states the cost of the unchecked program | `router_time_u`, and nothing else: there is one cost lemma for both programs, so the lemma that was predicted does not exist |
+| RX3 | the three steps of the entry stub are left out | `router_time` | `run_time`, and nothing else: that is where the steps are added |
+| RX4 | one byte of the committed machine code is changed | the comparison with the processor's record | there, on 1,165 of 1,165 worlds |
+
+So each control fails, and only where its change is. For two of them, RX2 and RX3, the prediction named the wrong theorem.
+
+The file is also green over this tree's own compiler, in `km/`: the unchanged copy of the controls, AM0, is that run.
+
+**Run it again:** `K7=… SALTBUILD=… s4/s4-router-at.sh NAME` for the theorems, 30 seconds; `python3 s4/steps_router.py WORK` for the counts, one second;
+`K7=… SALTBUILD=… python3 s4/reds_at.py WORK RX1 RX2 RX3` for the controls.
+
+## Limits
+- **It is about the x86 model**, and a step is an instruction, not a time. How long an instruction takes on a processor is not a subject of this repository.
+- **The 684 is the number for these two programs at any instruction lengths, any room and any return address that `router_at` allows.** Another program has another number; the lemmas that give it
+  name no program, but they need code that makes no call into the table.
+- **The unchecked router has a number only where the oracle says DONE** and the sender and the topic are in [0, 4). Outside that, nothing is proved about it.
+- For the 61 worlds where the source arithmetic leaves the signed 64-bit range, `router_time` says OVF or the status of the source run, as `router_at` does.
+- That the C file starts the processor in the theorem's start state is checked by a script, not proved (`RESULTS-S4-ROUTER-START.md`).

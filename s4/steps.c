@@ -101,6 +101,33 @@ static uint8_t *slurp(const char *p, size_t *n) {
   uint8_t *b = calloc(*n + 16, 1); if (fread(b, 1, *n, f) != *n) exit(9); fclose(f); return b;
 }
 
+/* run the instruction x, which stands at pc: the address of the next one */
+static uint64_t run1(const I *x, uint64_t pc) {
+  uint64_t next = pc + x->len, b, a, v;
+  switch (x->op) {
+    case MOV: v = x->simm ? (uint64_t)x->imm : x->smem ? *word(ea(x)) : R[x->s]; if (x->dmem) *word(ea(x)) = v; else R[x->d] = v; break;
+    case LEA: R[x->d] = ea(x); break;
+    case PUSH: push(R[x->d]); break;
+    case POP: v = pop(); R[x->d] = v; break;
+    case CALL: push(next); next += x->imm; break;
+    case JMP: next += x->imm; break;
+    case JCC: if (cond(x->cc, pc)) next += x->imm; break;
+    case SETCC: R[x->d] = (R[x->d] & ~0xffull) | cond(x->cc, pc); break;
+    case RET: next = pop(); break;
+    default:
+      a = x->dmem ? *word(ea(x)) : R[x->d]; b = x->simm ? (uint64_t)x->imm : x->smem ? *word(ea(x)) : R[x->s];
+      known = ALLFLAGS; __int128 w;
+      if (x->op == ADD) { w = (__int128)(int64_t)a + (int64_t)b; v = a + b; cf = v < a; }
+      else if (x->op == SUB || x->op == CMP) { w = (__int128)(int64_t)a - (int64_t)b; v = a - b; cf = a < b; }
+      else if (x->op == IMUL) { w = (__int128)(int64_t)a * (int64_t)b; v = a * b; cf = w != (int64_t)v; known = 3; }
+      else { v = a & b; w = (int64_t)v; cf = 0; }
+      of = w != (int64_t)v; zf = v == 0; sf = v >> 63;
+      if (x->op != CMP && x->op != TEST) { if (x->dmem) *word(ea(x)) = v; else R[x->d] = v; }
+  }
+  return next;
+}
+
+#ifndef STEPS_CORE                                   /* steps_router.c has a main of its own */
 int main(int argc, char **argv) {
   if (argc != 5) return 2;
   size_t np, nh; uint8_t *P = slurp(argv[1], &np), *H = slurp(argv[2], &nh);
@@ -132,29 +159,8 @@ int main(int argc, char **argv) {
       if ((k = pc - BASE) < np) { x = ip + k; if (!x->len) *x = decode(P + k, pc); }
       else if ((k = pc - HH) < nh) { x = ih + k; if (!x->len) *x = decode(H + k, pc); }
       else die("no code", pc);
-      uint64_t next = pc + x->len, b, a, v;
       steps++;
-      switch (x->op) {
-        case MOV: v = x->simm ? (uint64_t)x->imm : x->smem ? *word(ea(x)) : R[x->s]; if (x->dmem) *word(ea(x)) = v; else R[x->d] = v; break;
-        case LEA: R[x->d] = ea(x); break;
-        case PUSH: push(R[x->d]); break;
-        case POP: v = pop(); R[x->d] = v; break;
-        case CALL: push(next); next += x->imm; break;
-        case JMP: next += x->imm; break;
-        case JCC: if (cond(x->cc, pc)) next += x->imm; break;
-        case SETCC: R[x->d] = (R[x->d] & ~0xffull) | cond(x->cc, pc); break;
-        case RET: next = pop(); break;
-        default:
-          a = x->dmem ? *word(ea(x)) : R[x->d]; b = x->simm ? (uint64_t)x->imm : x->smem ? *word(ea(x)) : R[x->s];
-          known = ALLFLAGS; __int128 w;
-          if (x->op == ADD) { w = (__int128)(int64_t)a + (int64_t)b; v = a + b; cf = v < a; }
-          else if (x->op == SUB || x->op == CMP) { w = (__int128)(int64_t)a - (int64_t)b; v = a - b; cf = a < b; }
-          else if (x->op == IMUL) { w = (__int128)(int64_t)a * (int64_t)b; v = a * b; cf = w != (int64_t)v; known = 3; }
-          else { v = a & b; w = (int64_t)v; cf = 0; }
-          of = w != (int64_t)v; zf = v == 0; sf = v >> 63;
-          if (x->op != CMP && x->op != TEST) { if (x->dmem) *word(ea(x)) = v; else R[x->d] = v; }
-      }
-      pc = next;
+      pc = run1(x, pc);
       if (steps > 40000000000ull) die("no answer after 4e10 steps", pc);
     }
     uint64_t m = cell[3];
@@ -171,3 +177,4 @@ int main(int argc, char **argv) {
   }
   return 0;
 }
+#endif
