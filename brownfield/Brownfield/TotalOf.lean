@@ -9,11 +9,12 @@
   first, and the control checks that nothing is left.
   Nothing here is trusted. If c's proof uses that `Triple` is partial, some twin does not type-check and the command fails
   (TotalOfControl.lean has a program that loops for ever: its partial triple holds, and `totalise` is refused).
-  The map from rules to twins is DERIVED: a declaration `xH` of TripleH.lean is the twin of `VIRL2.x`, `Brownfield.x` or
-  `Brownfield.SJ.x` when its type is that declaration's type with `Triple` replaced. One rule has a twin with one premise more
-  (`step_back`), so it is not in the map, and a proof that uses it outside `jump_congr` is refused.
+  The map from rules to twins is DERIVED: a theorem `xH` of TripleH.lean or TripleHMore.lean is the twin of every theorem `x` of the
+  repository whose type, with `Triple` replaced, is its type. One rule has a twin with one premise more (`step_back`), so it is
+  not in the map, and a proof that uses it outside `jump_congr` is refused.
 -/
 import Brownfield.TripleH
+import Brownfield.TripleHMore
 import Lean.Elab.Command
 
 namespace Brownfield.TotalOf
@@ -33,25 +34,28 @@ def subst (m : NameMap Name) (e : Expr) : Expr :=
     | .const n us => (m.find? n).map fun n' => .const n' us
     | _ => none
 
-/-- The rules with a hand-proved twin of the same type, read from TripleH.lean, and the `…H` names that are not such twins. -/
+/-- The rules with a hand-proved twin of the same type, and the names `…H` that are no such twin. The twins are the theorems of
+    TripleH.lean and TripleHMore.lean; a rule is any theorem of the repository with the same last name, less the `H`. -/
 def ruleMap (env : Environment) : NameMap Name × Array Name := Id.run do
-  let some i := env.getModuleIdx? `Brownfield.TripleH | return ({}, #[])
   let only : NameMap Name := ({} : NameMap Name).insert plain total
+  let mut twins : Std.HashMap String Name := {}
+  for mod in [`Brownfield.TripleH, `Brownfield.TripleHMore] do
+    let some i := env.getModuleIdx? mod | continue
+    for t in env.header.moduleData[i.toNat]!.constNames do
+      let .str (.str (.str .anonymous "Brownfield") "TH") s := t | continue
+      if s.endsWith "H" && (env.find? t).any (· matches .thmInfo _) then twins := twins.insert (s.dropEnd 1).toString t
   let mut m := only
-  let mut odd := #[]
-  for t in env.header.moduleData[i.toNat]!.constNames do
-    let .str (.str (.str .anonymous "Brownfield") "TH") s := t | continue
-    unless s.endsWith "H" && t != total do continue
-    let some ti := env.find? t | continue
-    let s := (s.dropEnd 1).toString
-    let hits := [`VIRL2, `Brownfield, `Brownfield.SJ].filterMap fun ns =>
-      match env.find? (ns.str s) with
-      | some (.thmInfo i) => if subst only i.type == ti.type then some i.name else none
-      | _ => none
-    match hits with
-    | [p] => m := m.insert p t
-    | _ => odd := odd.push t
-  return (m, odd)
+  let mut used : NameSet := {}
+  for h : i in [0:env.header.moduleNames.size] do
+    unless [`Brownfield, `VIRL2].contains env.header.moduleNames[i].getRoot do continue
+    for c in env.header.moduleData[i]!.constNames do
+      let .str _ s := c | continue
+      let some t := twins[s]? | continue
+      let (some (.thmInfo ci), some ti) := (env.find? c, env.find? t) | continue
+      if subst only ci.type == ti.type then
+        m := m.insert c t
+        used := used.insert t
+  return (m, (twins.toArray.map (·.2)).filter (!used.contains ·))
 
 structure St where
   speaks : NameMap Bool := {}

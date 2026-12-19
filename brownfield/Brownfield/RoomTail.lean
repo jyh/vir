@@ -12,6 +12,7 @@
   code with no call at all; this file is for a table that calls itself.
 -/
 import S3.ResFree
+import Lean.Elab.Tactic
 
 namespace Brownfield.RT
 open VIRC S3
@@ -92,7 +93,7 @@ theorem tails_step {A : Nat} {tbl : Table} {c c' : WCode} {ρ ρ' : List W} {k k
     simp only [stepW] at h
     split at h
     · split at h
-      · injrun h; exact tails_sub (fun h => h) (fun h => h) hk
+      · injrun h; exact tails_sub (c := .load off idx kc) (c₁ := kc) (fun h => h) (fun h => h) hk
       · simp at h
     · simp at h
     · simp at h
@@ -100,7 +101,7 @@ theorem tails_step {A : Nat} {tbl : Table} {c c' : WCode} {ρ ρ' : List W} {k k
     simp only [stepW] at h
     split at h
     · split at h
-      · injrun h; exact tails_sub (fun h => h) (fun h => h) hk
+      · injrun h; exact tails_sub (c := .store off idx v kc) (c₁ := kc) (fun h => h) (fun h => h) hk
       · simp at h
     · simp at h
     · simp at h
@@ -139,7 +140,7 @@ theorem tails_step {A : Nat} {tbl : Table} {c c' : WCode} {ρ ρ' : List W} {k k
     split at h
     · split at h
       · split at h
-        · injrun h; exact tails_sub (fun h => h) (fun h => h) hk
+        · injrun h; exact tails_sub (c := .mop q os kc) (c₁ := kc) (fun h => h) (fun h => h) hk
         · simp at h
       · simp at h
     · simp at h
@@ -174,6 +175,12 @@ theorem app_step {tbl : Table} {f x : WOpd} {c' : WCode} {ρ ρ' : List W} {k k'
 def roomy (A E F : Nat) (tbl : Table) (main : WCode) (n : Nat) : Bool :=
   tailOnly A main && decide (envM main n ≤ E) && decide (frD main ≤ F) &&
     tbl.all fun e => tailOnly A e.2 && decide (envM e.2 (A + 1) ≤ E) && decide (frD e.2 ≤ F)
+
+/-- Close `a = b` by the kernel alone: `roomy` of a program's code, its arguments left as variables. -/
+elab "by_kernel" : tactic => do
+  let g ← Lean.Elab.Tactic.getMainGoal
+  let some (_, a, _) := (← Lean.instantiateMVars (← g.getType)).eq? | throwError "not an equation"
+  g.assign (← Lean.Meta.mkEqRefl a)
 
 /-- The widest argument of a call. -/
 def argW : WCode → Nat
@@ -227,8 +234,8 @@ theorem roomy_run {A E F : Nat} {tbl : Table} {main : WCode} {ρ₀ : List W} (h
               have hk' : tailOnly A (.app f x) = true := hk
               simpa only [tailOnly, decide_eq_true_eq] using hk'
             obtain ⟨⟨t1, t2⟩, t3⟩ := hT _ hmem
-            have := envM_mono cb (show ρb.length ≤ A + 1 by omega)
-            exact ih cb ρb [] mb c' ρ' k' m' t1 (show envM cb ρb.length ≤ E by omega) t3 hr
+            have hle := envM_mono cb (show ρb.length ≤ A + 1 by omega)
+            exact ih cb ρb [] mb c' ρ' k' m' t1 (show envM cb ρb.length ≤ E from le_trans hle t2) t3 hr
         · have hc' : ∀ f x, c ≠ .app f x := fun f x h => hc ⟨f, x, h⟩
           have hk' := tails_step hc' hk hs
           rw [step_noTable hc'] at hs

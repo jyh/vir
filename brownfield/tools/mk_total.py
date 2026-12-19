@@ -146,6 +146,32 @@ def total(name, stmt, hname, hargs, xx):
             f"  exact ⟨σ', {name} {' '.join(expl)} a σ' w hs hwv⟩"), args
 
 
+def code(stmt):
+    """(Γ, the typed term, its arguments, the number of argument words) of the program that a x86 statement is about."""
+    g, t = re.search(r'S3\.lower3u ilen \(lower2T (\S+) (\(.*?\)|\w+) \[\]\)\.2', stmt, re.S).groups()
+    words = re.search(r'S3\.DriverCall \S+ \[(.*?)\] \(scaleMem', stmt, re.S).group(1)
+    return g, t, t.strip('()').split()[1:], len(words.split(','))
+
+
+def rooms_audit(path, only):
+    """An audit file that prints `rooms` of each program, its arguments 0; the answers go to tools/rooms.tsv by --rooms-read."""
+    stems = programs()
+    xs = x86_files(stems)
+    out, body = ['import Brownfield.RoomTail', 'import Brownfield.S2B.X86Cv'], []
+    for xx in stems:
+        if (xx == 'Wj') != only:   # TypedWj and TypedEj declare the same names: never in one file
+            continue
+        stem, xt, name, stmt = xs[xx][0]
+        out.append(f'import Brownfield.S2B.{stem}')
+        g, t, args, n = code(stmt)
+        t0 = f'({t.strip("()").split()[0]} {" ".join("0" for _ in args)})' if args else t
+        ns = re.search(r'^namespace (\S+)', xt, re.M).group(1)
+        body.append(f'section\nnamespace {ns}\n' + '\n'.join(opens(xt)) +
+                    f'\n#eval IO.println s!"ROOMS {xx} {{Brownfield.RT.rooms (lower2T {g} {t0} []).2 (lower2T {g} {t0} []).1 {n}}} {{(lower2T {g} {t0} []).2.length}}"\nend {ns}\nend')
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(dict.fromkeys(out)) + '\n\n' + '\n\n'.join(body) + '\n')
+
+
 def generate():
     stems = programs()
     xs = x86_files(stems)
@@ -161,7 +187,7 @@ def generate():
         out.append('\n'.join(imports))
         out.append(f'namespace {ns}\n' + '\n'.join(opens(text)) + '\nopen Brownfield')
         for (hname, htext, _), r in zip(hs, rows):
-            out.append(('' if r['v'] in ALREADY else f'totalise {r["v"]}\n\n') + f'/-- The run that `{r["name"]}` speaks of exists. -/\nset_option maxRecDepth 200000 in\n{htext}')
+            out.append(('' if r['v'] in ALREADY else f'totalise {r["v"]}\n\n') + f'set_option maxRecDepth 200000 in\n/-- The run that `{r["name"]}` speaks of exists. -/\n{htext}')
         out.append(f'end {ns}')
         names = [f'{ns}.{h[0]}' for h in hs]
         for stem, xt, name, stmt in ths:
@@ -178,6 +204,9 @@ def generate():
 
 
 def main(argv):
+    if '--rooms' in argv:
+        rooms_audit(argv[argv.index('--rooms') + 1], '--wj' in argv)
+        return 0
     files, stems, xs, census = generate()
     if '--list' in argv:
         for xx, (rows, _) in stems.items():
