@@ -138,7 +138,7 @@ Moved to compiler/VIRC/Driver.lean (DECLARATIONS-S2 "Added", 81bd82c), statement
   **Cost of a proof:** a value-dependent depth invariant over every mode of stepT, on the scale of K5's SrcInRange campaign. That
   campaign is not in amend-23's plan, so it is posted as a fork, not started.
 
-## Addendum 10 (2026-12-19): Addendum 9's verdict is superseded; RES is excluded for DEFLATE
+## Addendum 10 (2026-12-19): Addendum 9's verdict is superseded; RES is excluded for DEFLATE, given room for 41 words and 10 frames
 - **Addendum 9 said** that a static measure cannot exclude RES for DEFLATE, and priced a proof as "a value-dependent depth invariant over every
   mode of stepT, on the scale of K5's SrcInRange campaign". Its measurements stand. Its price was wrong: it did not ask **where** main calls the
   table. Main calls it once, in mode TABLE, with a byte and a bit index, and `tb_rng` (deflate/VIRDeflate/Safety.lean) already bounded both.

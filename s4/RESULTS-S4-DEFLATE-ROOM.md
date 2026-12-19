@@ -1,4 +1,4 @@
-# RESULTS — the compiled DEFLATE never runs out of room
+# RESULTS — given 328 and 192 bytes of its two stacks, the compiled DEFLATE never runs out of room
 
 The predictions are `PREDICTIONS-S4-DEFLATE-ROOM.md`, pinned at 3d1539df before any Lean of this row was written; its addendum is pinned at
 9da8cfd5, before the native runs. This page scores them. Nothing proved is edited.
@@ -9,7 +9,8 @@ never leaves the loop. The clause "or it stops out of room" is gone.
 
 ## What is proved
 The premises are `deflate_at`'s: every byte string below 2^32 bytes, every OUTMAX below 2^32, both readings, any instruction lengths from 1 to
-15 bytes, any machine in `AtHead` on the layout of `run.c`. New are the floors of the two rooms. Their upper ends are `run.c`'s 64 KiB, as before.
+15 bytes, any machine in `AtHead` on the layout of `run.c`. New are the floors of the two rooms, 328 bytes of ENV and 192 of STACK. The upper ends are
+`run.c`'s, as before: 65,520 and 65,528.
 
 | theorem | what it says |
 |---|---|
@@ -73,6 +74,8 @@ NX5 was predicted one lemma too late: `bit_run` did not exist when the page was 
 ## Limits
 - **It is about the x86 model.** That a processor does what the model does is tested, on 490 streams, and not proved.
 - **The theorem says nothing between two visits to the loop head.** The answer is in memory at arbitrarily late visits, and it gives no number of steps.
+- **Below the floors nothing is proved, and far enough below them the program does run out**: at 168 bytes of STACK in all 980 runs, at 232 of ENV in 394. At 176 and 240
+  it did not in any of the 980 (NR7).
 - **328 is not the least ENV.** It is the static measure of the code's worst path, and no stream needed more than 240.
 - **The rooms must be where the layout says**: the theorem takes the code, the two stacks, the buffers and the data as regions that do not overlap.
 - **"The answer" is this repository's Lean specification of DEFLATE**, `VIRDeflate.run`. That it agrees with zlib is a test (X5, 313 streams; 177 more).
