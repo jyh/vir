@@ -55,3 +55,14 @@ results page will say so beside every run figure.
 - The C loader is trusted. Its memory image is written from the same definitions, by hand.
 - XED is trusted for the decode, as x86lean states. A second decoder is not run.
 - No speed figure.
+
+## Addendum (2026-12-19): a run on an x86 processor, pinned before it is made
+The run of `RESULTS-S4-DEFLATE.md` is under Rosetta 2. The object says hardware. The same image is committed as `s4/image/`, and a
+GitHub Actions job runs it on a Linux runner of type `ubuntu-latest`, which is a virtual machine on an x86-64 processor. The job
+builds zlib 1.4 from the pinned tarball, builds `run.c` with the runner's compiler, and prints the processor's name. Nothing in the
+job reads Lean, so the link from the image to the theorem is still the local one (SF3).
+- **SF7.** The runner's per-stream table is byte-equal to `S4-RUN-1.tsv`: every verdict, output length, reason code, and depth of ENV
+  and STACK, in both readings. So 313 of 313 agree with zlib, and the literal reading disagrees on the same 47.
+- **SR6.** With SR4's changed byte, the job's comparison is red on the runner too.
+- **What would make SF7 false for a dull reason:** the runner maps something at one of the fixed addresses. Then the runner stops with
+  "address … is taken", and no verdict is read.
