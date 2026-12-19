@@ -13,8 +13,8 @@ below 4. It is 651 instructions, 2,805 bytes, and it agrees on all 941 worlds th
 
 **The theorems that speak of the memory**, for a capability at any base, are the tied ones, `K7.router_x86_tied` and
 `K7.router_triple_x86_proved_tied_p`, about the same two programs. The untied ones named above relate the result and the status, and not
-the cells (errata/ERRATA-COMPILER.md, E-C4). For a capability at 0 there are also `K7.router_R4_x86`, for all 87 cells, and
-`K7.five_exits` and `K7.exit_code_all`, for the CODE cell.
+the cells (errata/ERRATA-COMPILER.md, E-C4). For a capability at 0 there are also `K7.router_R4_x86`, which gives DONE and
+all 87 cells when sender and topic are below 4 and the wire cells are bytes, and `K7.five_exits` and `K7.exit_code_all`, for the CODE cell.
 
 ## What was run
 - **Everything again:** `s4-router.sh NAME WORK`, then `reds_router.py` and `reds_loader.py`. About 25 seconds for the first.
@@ -59,7 +59,7 @@ the cells (errata/ERRATA-COMPILER.md, E-C4). For a capability at 0 there are als
   - The router's theorems do not warn of it: their RES clause gives the status and says nothing of the memory. `S3.s3_refines_lower3`
     does (the memory is the reached state's). RF7's remark credits "the theorem"; it is true of that one only.
   - With at least 192 bytes of ENV and 32 of STACK no run gave RES. The bounds that Lean proves enough are 280 of ENV together with 48 of
-    STACK (`S3.resWhy_false`). The router's theorems apply it only for a capability at 0.
+    STACK (`S3.resWhy_false`). `k7/`'s theorems apply it only for a capability at 0, and `RouterAt.lean` at the address used here.
 - **The premise of the unchecked router is needed.** Outside it, 44 worlds return DONE where the source program has no step. Four of them
   accept the message: their wire cells are not bytes, and an index far below 0, times 8, wraps to an authorised cell. How many of the 164
   die depends on what the process has mapped at the wild address, so that split is a fact about one process.
@@ -77,14 +77,16 @@ the cells (errata/ERRATA-COMPILER.md, E-C4). For a capability at 0 there are als
 - **It is a test on 1,165 worlds.** The theorem covers every world. The test covers the step from instructions to bytes, which the
   theorem does not.
 - **The capability is at REGION / 8**, not at 0 as in `five_exits`, because no process can map address 0. `K7.router_x86` holds at every
-  base. No Lean theorem is instantiated at the addresses used here: that its layout premises hold for them is read, not proved.
+  base. That its layout premises hold at the addresses used here is proved in `RouterAt.lean` (`RESULTS-S4-ROUTER-AT.md`). That the C file
+  sets up the registers and the memory of the theorem's start state is read, not proved.
 - **The C loader and XED are trusted.** RR6 is what is known of the loader's mistakes. No second decoder was run.
 - **RF11 says which instructions run**, not which conditional jumps go both ways. Some reachable branches are never taken in these
   worlds. All 164 FAULTs stop at the ACL load, so the index check of the bucket load never rejects. A sender of 4 with a topic below 4
   would reach it. The non-author read lists six additions where no world overflows.
 - **"Nothing outside changed" is checked in five places:** the pages of ENV, STACK, BUF, the control block and the region. The rest of the
   process is not looked at. The unchecked router was not run with small rooms.
-- **The theorem is about one version of the compiler.** `k7/` pins it at 859bce8b, and the compiler on master has changed since.
+- **The theorem is about one version of the compiler.** `k7/` pins it at 859bce8b. The compiler on master has changed since, and at
+  2e1bf2ec it emits the same bytes (`RESULTS-S4-MASTER.md`).
 - **Three x86-64 processor models**, each in a virtual machine. On the first, the job ran the checked router on the worlds and stopped at
   RF10, before its other steps. On the other two it ran to the end.
 - The router serves one fixed layout: 4 senders, 4 topics, 64 wire bytes, each cell one 8-byte word.

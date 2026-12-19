@@ -68,8 +68,8 @@ SR2 was run on the first address layout (log s4-003-sr2), the others on the fina
 - **No single theorem covers the whole statement.** `K7.deflate_x86_NS` takes the source program to the x86 model, and `correct_bytes`
   (deflate/VIRDeflate/Bytes.lean) takes the source program to the meaning of DEFLATE. No theorem composes the two, and none is
   instantiated at the addresses used here.
-- **The theorem is about one version of the compiler.** `k7/` pins it at 859bce8b. The compiler on master has changed since, and the
-  bytes it would emit have not been checked.
+- **The theorem is about one version of the compiler.** `k7/` pins it at 859bce8b. The compiler on master has changed since, and at
+  2e1bf2ec it emits the same bytes (`RESULTS-S4-MASTER.md`).
 - **XED is trusted** for the decode, and its errors would have to agree with the assembler's to hide. No second decoder was run.
 - It is raw DEFLATE: no gzip header and no CRC-32.
 - No speed figure: each step of the loop walks the whole dispatch, and nothing was measured.
