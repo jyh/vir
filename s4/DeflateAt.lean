@@ -849,3 +849,9 @@ end S4D
 #print axioms K7.pays
 #print axioms K7.deflate_turns
 #print axioms K7.deflate_x86_turns
+#print axioms S4D.apart_code
+#print axioms S4D.atHead
+#print axioms S4D.bytes_k
+#print axioms S4D.bytes_loop
+#print axioms S4D.cellAddr_p
+#print axioms S4D.cellAt_toNat

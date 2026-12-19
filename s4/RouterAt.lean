@@ -880,3 +880,8 @@ end S4At
 #print axioms S4At.router_time_u
 #print axioms S4At.emit_time
 #eval S4At.premises
+#print axioms S4At.bytes_k
+#print axioms S4At.bytes_u
+#print axioms S4At.cellAddr_p
+#print axioms S4At.cellAt_toNat
+#print axioms S4At.env_room

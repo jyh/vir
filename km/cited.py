@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""cited.py [names]: every theorem that a results page of s4/ cites by name must be printed by km/Audit.lean, or be declared in DeflateAt.lean or RouterAt.lean,
-which the runs elaborate whole. Exit 0 iff so. With `names`: print them, each with the file that declares it.
-A name is a word in backquotes on a page s4/RESULTS-*.md that is the name, or the end of the name, of a theorem of these proofs' packages. A theorem that a page only
-describes, or names in other marks, is not seen."""
+"""cited.py [names | LOG...]: every theorem that a results page of s4/ cites by name must have a `#print axioms` line, in km/Audit.lean or, for a theorem that
+s4/DeflateAt.lean or s4/RouterAt.lean declares, in that file. Exit 0 iff so. With LOGs, each such theorem must also have its answer in one of them, with no axiom
+outside propext, Classical.choice and Quot.sound. With `names`: print them, each with the file that declares it.
+A name is a word in backquotes on a page s4/RESULTS-*.md that is the name, or the end of the name, of a theorem of these proofs' packages. Not seen: a theorem that a
+page only describes, or names in other marks or inside a longer code span; one that only a PREDICTIONS page names. Nothing in CI runs this."""
 import collections, os, re, sys
 T = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+OWN = ('s4/DeflateAt.lean', 's4/RouterAt.lean')
 decl = collections.defaultdict(set)                 # last name part -> {(full name, file)}
 for d in ('compiler', 'l1', 'l2', 'l3', 's3', 'k5', 'k7/K7', 'deflate', 'bridge', 's4'):
     for r, ds, fs in os.walk(f'{T}/{d}'):
@@ -29,8 +31,21 @@ if sys.argv[1:] == ['names']:
     for r in rows:
         print(*r, sep='\t')
     sys.exit(0)
-printed = set(re.findall(r'^#print axioms (\S+)', open(f'{T}/km/Audit.lean', encoding='utf-8').read(), flags=re.M))
-own = {full for path, full in rows if path in ('s4/DeflateAt.lean', 's4/RouterAt.lean')}
-missing = [f'{full} ({path})' for path, full in rows if full not in printed and full not in own]
-print(f'cited {len(rows)}: {len(own)} declared in the two s4 files, {len(rows) - len(own) - len(missing)} printed by km/Audit.lean, missing {len(missing)}', *missing, sep='\n  ')
-sys.exit(1 if missing else 0)
+
+
+def asks(path):
+    """The names whose axioms a Lean file prints. A line inside a block comment does not count."""
+    return set(re.findall(r'^#print axioms (\S+)', re.sub(r'/-.*?-/', '', open(f'{T}/{path}', encoding='utf-8').read(), flags=re.S), flags=re.M))
+
+
+printed = {p: asks(p) for p in ('km/Audit.lean', *OWN)}
+bad = [f'no print: {full} ({path})' for path, full in rows if full not in printed[path if path in OWN else 'km/Audit.lean']]
+if sys.argv[1:]:
+    text = '\n'.join(open(p, encoding='utf-8').read() for p in sys.argv[1:])
+    got = {n: set(filter(None, re.split(r',\s*', a))) for n, a in re.findall(r"^'(\S+)' depends on axioms: \[([^\]]*)\]", text, flags=re.M)}
+    got.update({n: set() for n in re.findall(r"^'(\S+)' does not depend on any axioms", text, flags=re.M)})
+    bad += [f'no answer in the logs: {full} ({path})' for path, full in rows if full not in got]
+    bad += [f'axioms {sorted(a)}: {n}' for n, a in got.items() if a - {'propext', 'Classical.choice', 'Quot.sound'}]
+own = sum(path in OWN for path, full in rows)
+print(f'cited {len(rows)}: {own} declared in the two s4 files, {len(rows) - own} elsewhere; {len(sys.argv) - 1} logs read; wrong {len(bad)}', *bad, sep='\n  ')
+sys.exit(1 if bad else 0)
