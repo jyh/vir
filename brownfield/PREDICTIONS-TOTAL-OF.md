@@ -49,3 +49,19 @@ replaced by `∃ σ',`.
 
 What I doubt most is the size of the kernel's work on the three largest proofs (c-ares's whole function, sudo's whole loop nest, musl's
 `dn_expand`).
+
+## Addendum 2, 2026-12-19, before `RoomTail.lean` or any `Total<Xx>.lean` was given to Lean
+**TO6 will not be measured as written.** Its build, bf-1070, was stopped by the footprint guard at 47 GB: `X86WitCr.lean` evaluates a whole run of the
+source in the kernel to have one returning run. A total theorem needs no such run, so the witness gets its own file, without one.
+
+**The other alternative of the x86 theorems, "stops out of room", can go too.** The translator's programs are loops written as tail calls, so
+each call gives the room back. `Brownfield/RoomTail.lean` (generic) has a Boolean, `roomy A E F`, on the compiled code: calls in tail position
+only, at most A words of argument, at most E words of ENV and F frames in any one block. If it is true, no run of any length stops out of room,
+given 8·E bytes of ENV and 16·(F + 2) + 8 of STACK.
+
+| id | prediction |
+|---|---|
+| TO12 | `roomy_noRes` builds after at most three repairs, on the three standard axioms. |
+| TO13 | `roomy` is true of crc32_z's code for every crc and len, and the kernel can say so with the two left as variables. Its E is from 138 to 160 words: the runner of row 986 measured 1,104 bytes of ENV, 138 words, at every length from 8 to a million. Its F is 1 or 2: the runner measured 40 bytes of STACK. |
+| TO14 | `roomy` is true of every program in `mk_total.py`'s list. |
+| TO15 | With it, `crc32_x86_total` loses its second alternative: from a buffer, a length within it and room for E and F, the compiled program reaches the CRC-32. Nothing else is assumed beyond `crc32_x86`'s premises. |
