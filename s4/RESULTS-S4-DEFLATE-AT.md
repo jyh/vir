@@ -40,7 +40,10 @@ This composes two theorems that no theorem composed before: `K7.deflate_x86_NS`,
 **Run it again:** `K7=… SALTBUILD=… s4/s4-deflate-at.sh NAME WORK`, about a minute. It first writes the 250 mutated streams, which
 are not committed (`deflate/corpus/gen_corpus.py --check deflate/corpus/data`). The Lean controls are `reds_at.py WORK DM`. *(2026-12-19, later: their
 output over this tree's compiler is kept, `logs/reds-at-dm-001.log`, every copy as recorded below; the runs that this page was written from left no log. The script
-now also refuses a wrong exit line, a `sorry` and an error from a limit of Lean, as `RESULTS-S4-ROUTER-TIME.md` says.)*
+now also refuses a wrong exit line, a `sorry` and an error from a limit of Lean, as `RESULTS-S4-ROUTER-TIME.md` says.)* *(Later again, after a non-author read
+of #174, which found that the script saw no `sorry` in the quotes Lean prints, read only an error's first line for a limit, missed the kernel's timeout and memory
+and simp's steps, and read no error outside the copies' own file: `logs/reds-at-dm-002.log`, by the script that does, the same as `reds-at-dm-001.log` past
+its header.)*
 
 ## The start image
 `run.c` is compiled unchanged but for one macro, and the driver loop's image is replaced by a probe of 49 bytes that stores the registers

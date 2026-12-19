@@ -52,27 +52,35 @@ which records it. No control here changes a byte of the machine code (the router
 ## How loose it is
 - **The price of a turn is close:** real turns reach 96 % of it in mode TABLE and 97 % in the others.
 - **The number of turns is not.** The measure gives each bit of input and each byte of output 4,096 turns. Most need a few. The second bound's turns,
-  2,048 + 4,096 (8 n + OUTMAX) + 2, are at least 53.7 times the turns counted on each of the 980 runs (`o-copy-0`).
+  2,048 + 4,096 (8 n + OUTMAX) + 2, are at least 53.70 times the turns counted on each of the 980 runs (`o-copy-0`).
 - **But some bits need many.** A stream of 800 empty blocks, 10 bits each, makes the program build its code tables 800 times: 1,000 bytes take 834,048 turns and
-  418,097,540 instructions, 0.04 seconds under Rosetta 2. There the second bound's turns are 39.3 times the count, and its instructions 81.1 times. So on that
-  input no bound can be more than 81 times smaller than the second and hold. Over the 980 runs the second bound is at least 27.9 times the count
-  of instructions (`o-copy-0`, 5 bytes): divided by more than 27.9, it fails there.
+  418,097,540 instructions, 0.04 seconds under Rosetta 2. There the second bound's turns are 39.29 times the count, and its instructions 81.13 times (each rounded
+  down). So on that input no bound 82 or more times smaller than the second holds. Over the 980 runs the second bound is at least 27.94 times the count
+  of instructions (`o-copy-0`, 5 bytes): divided by 28, it fails there.
 - OUTMAX is in the bound, not the length of the output. For the first 313 streams OUTMAX is 64 MiB, and the bound is mostly that.
 
 **Run it again:** `K7=… SALTBUILD=… s4/s4-deflate-at.sh NAME WORK` for the theorems; `python3 s4/steps.py WORK` for the counts, one minute, after
 `python3 deflate/corpus/gen_corpus.py --check deflate/corpus/data`, which writes the 250 mutated streams that are not committed; and `K7=… SALTBUILD=… python3 s4/reds_time.py WORK` for the
-controls, 20 seconds. The output of `steps.py` is kept: `logs/steps-001.log`. The 97 % of the turns outside TABLE, the stream of empty blocks and the ratios
-above are in that output and not in `S4-DEFLATE-STEPS.tsv`, whose column `in_mode` is the mode of each run's longest turn: TABLE in all 980.
+controls, 20 seconds. The output of `steps.py` is kept: `logs/steps-002.log` (`steps-001.log` is the run before it printed the ratios to two places). The 97 % of the
+turns outside TABLE, the stream of empty blocks and the ratios above (rounded down to two places) are in that output and not in `S4-DEFLATE-STEPS.tsv`, whose column `in_mode` is the mode of each run's longest turn: TABLE in all 980.
 
 ## The controls
 Each is one change to a copy, in `reds_time.py`. The unchanged copies do not fail: TX0a to TX0g, one for each of the seven parts (TX0g, the part of the calls,
-was missing until a second read of #173). The output of a run is kept: `logs/reds-time-003.log`, with the line S4-KM of the file of copies (true: this tree's
-compiler). `reds-time-002.log` and `reds-time-001.log` are earlier runs, without TX0g and by the script before it read the axioms of the copies that must not fail
-and the exit line. The runs that this page was first written from left no log.
-`reds_time.py` also refuses an axiom outside the three on the last theorem of a copy that must not fail (TX5's negation among them), a `sorry`, an exit line that
-is not the one expected, and an ID that is not a control. It does not read what an error says. `s4/reds_checks.py` tries each refusal without Lean, with a
-stand-in for the build: `logs/reds-checks-001.log`. There the script at 3a29c234 passes seven of the nine changes (three wrong exit lines, a `sorry`, `sorryAx` on
-TX0a and on TX5's negation, an unknown ID) and refuses two (no S4-KM line, a copy without its axiom line).
+was missing until a second read of #173). The output of a run is kept: `logs/reds-time-004.log`, with the line S4-KM of the file of copies (true: this tree's
+compiler); it is the run of the script after a non-author read of #174, and past its header the same, byte for byte, as `reds-time-003.log`, the run before.
+`reds-time-002.log` and `reds-time-001.log` are earlier runs, without TX0g and by the script before it read the axioms of the copies that must not fail and the
+exit line. The runs that this page was first written from left no log.
+`reds_time.py` also refuses an axiom outside the three on the last theorem of a copy that must not fail (TX5's negation among them); a `sorry`, in the backquotes
+Lean prints (until the read of #174 it looked for single quotes, which Lean does not print, so it saw none); an exit line that is not the one expected; and an ID
+that is not a control. Since that read it also refuses an error that is a limit of the elaborator or the kernel (a timeout of either, a recursion depth, memory,
+simp's steps), wherever in the error's text it is, and an error outside every copy (before the first, in another file, or with no position). It does not read
+what an error says otherwise. `s4/reds_checks.py` tries each refusal without Lean, with a stand-in for the build that prints each message as a committed log
+holds it (the kernel's two texts, which no log holds, from the source of the toolchain): `logs/reds-checks-002.log`. There the script at 3a29c234 passes 14 of
+the 17 changes made for this file (three wrong exit lines, a `sorry`, `sorryAx` on TX0a and on TX5's negation, five limits, an error in another file and one
+with no position, an unknown ID) and refuses three (no S4-KM line, a copy without its axiom line, an error before the first copy); the script at 9ce2ba77
+misses nine of them: it passes eight (the `sorry`, the five limits, the errors in another file and with no position) and refuses the error before the
+first copy for another reason (a copy not as recorded). `reds-checks-001.log` is the run before the read of #174, whose
+stand-in printed the `sorry` in the quotes Lean does not use.
 
 | id | the change | predicted | fails in |
 |---|---|---|---|

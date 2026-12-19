@@ -4,12 +4,50 @@ reads the file of copies the script wrote and answers as a build would, with the
 each `#print axioms`, the S4-KM line and the exit line. Each control then changes one thing in that answer, and the script must exit as expected:
 0 for the answer as it should be, 1 for each change, 2 for an ID that is not a control. A second read of #173 found that the scripts passed these.
 With --backward the same controls run against the scripts at 3a29c234 (master after #173), in a mirror of s4/, and the changes that they passed
-(exit 0) are printed; the run exits 0 iff those are exactly the ones listed in BACKWARD below."""
+(exit 0) are printed; the run exits 0 iff those are exactly the ones listed in BACKWARD below. With --at REV the controls run, as without it, against the
+scripts at REV (to show them red against an earlier version).
+The stand-in prints what Lean prints (a non-author read of #174 found it printing a `sorry` warning in a form Lean never prints): each message is read
+from a committed log, and the kernel's two limit texts, which no committed log holds, from the source of the toolchain that k7/ pins
+(src/lean/Lean/Message.lean under ELAN_HOME, default ~/.elan)."""
 import os, re, shutil, subprocess, sys, tempfile
 
 S4 = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(S4)
 KM = 'S4-KM the code form VIRC.WCode.mop is in this compiler: true'
-LIMIT_TEXT = '(deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached'
+POS = r'^(?:(?:error|warning|info): )?\S+?:\d+:\d+: (?:(?:error|warning|info)\b[^:]*: )?'
+
+
+def committed(path, pat, n=1):
+    """n lines from the first that matches pat, in a committed file of this tree (the working copy, else git's: a sparse checkout has it too)."""
+    try:
+        t = open(os.path.join(ROOT, path), encoding='utf-8').read()
+    except FileNotFoundError:
+        t = subprocess.run(['git', '-C', ROOT, 'show', f'HEAD:{path}'], capture_output=True, text=True, check=True).stdout
+    t = t.split('\n')
+    i = next(i for i, l in enumerate(t) if re.search(pat, l))
+    return t[i:i + n]
+
+
+def kernel_text(name):
+    """The kernel's text for a limit, from the toolchain's own source."""
+    tc = open(os.path.join(ROOT, 'k7', 'lean-toolchain'), encoding='utf-8').read().strip().replace('/', '--').replace(':', '---')
+    src = os.path.join(os.environ.get('ELAN_HOME', os.path.expanduser('~/.elan')), 'toolchains', tc, 'src', 'lean', 'Lean', 'Message.lean')
+    return re.search(rf'\| {name} +=> "([^"]*)"', open(src, encoding='utf-8').read())[1]
+
+
+def texts():
+    """What the stand-in prints, each from where Lean itself printed it; a message without its position, or a whole line where the position matters."""
+    nested = committed('deflate/logs/df-070.log', r'failed with a nested error:$', 2)
+    return {
+        'sorry': re.sub(POS, '', committed('lean/repro/audit-control-003.log', r': warning: declaration uses ')[0]),
+        'limit': [nested[1]],                                                             # (deterministic) timeout, the elaborator's
+        'limit-kernel': [kernel_text('deterministicTimeout')],
+        'limit-memory': [kernel_text('excessiveMemory')],
+        'limit-steps': [re.sub(POS, '', committed('deflate/logs/df-119.log', r'maximum number of steps exceeded')[0])],
+        'limit-2line': [re.sub(POS, '', nested[0]), nested[1]],                          # the limit on the second line of the error
+        'outside-file': committed('lean/repro/audit-control-001.log', r'^\S+:\d+:\d+: error')[0],   # an error positioned in another file
+        'outside-nopos': committed('deflate/logs/df-030.log', r'^error: Lean exited with code')[0],  # an error with no position
+    }
 
 
 def stub(path):
@@ -39,39 +77,46 @@ def stub(path):
             if first is None and re.match(r'(theorem|def) ', lines[j]):
                 first = j + 1
     exit_line = f'saltbuild EXIT={1 if errs else 0}'
-    if mode == 'limit':
-        errs[0] = errs[0].replace('omega could not prove the goal:', LIMIT_TEXT)
+    T = texts()
+    if mode.startswith('limit'):
+        errs[0] = errs[0].replace('omega could not prove the goal:', '\n'.join(T[mode]))
     if mode == 'outside':
         errs.append(f'{path}:1:0: error: unknown module prefix')
+    if mode in ('outside-file', 'outside-nopos'):
+        errs.append(T[mode])
     if mode == 'sorryAx-green':
         ax = [(r, a.replace('[propext, ', '[propext, sorryAx, ') if r == 'TX0a' else a) for r, a in ax]
     if mode == 'sorryAx-TX5':
         ax = [(r, a.replace('[propext, ', '[propext, sorryAx, ') if r == 'TX5' else a) for r, a in ax]
     if mode == 'silent':
         ax = ax[:-1]
-    out = errs + [a for _, a in ax]
+    # in the order a build prints: the imports' build, then the file's messages, its S4-KM line last, then the exit line
+    out = ['Build completed successfully.'] + errs + [a for _, a in ax]
     if mode == 'sorry':
-        out.append(f"{path}:{first}:8: warning: declaration uses 'sorry'")
-    out += ['Build completed successfully.'] + ([] if mode == 'nokm' else [KM])
+        out.append(f'{path}:{first}:8: warning: {T["sorry"]}')
+    out += [] if mode == 'nokm' else [KM]
     out += {'exit137': ['saltbuild EXIT=137'], 'exit0': ['saltbuild EXIT=0'], 'exit-two': ['saltbuild EXIT=0', 'saltbuild EXIT=1']}.get(mode, [exit_line])
     print(*out, sep='\n')
 
 
 # script, the IDs it is given, the change, the exit expected
 AT, TIME = 'reds_at.py', 'reds_time.py'
+LIMITS = ('limit', 'limit-kernel', 'limit-memory', 'limit-steps', 'limit-2line')     # a non-author read of #174 (F2): all but the first were passed
+OUTSIDE = ('outside', 'outside-file', 'outside-nopos')                                # the same read (N1): the last two were passed
 CONTROLS = [(s, ids, m, 0 if m == 'good' else 1) for s, ids in ((AT, []), (AT, ['DM']), (TIME, []))
-            for m in ('good', 'exit137', 'exit0', 'exit-two', 'sorry', 'nokm')]
-CONTROLS += [(AT, ids, m, 1) for ids in ([], ['DM']) for m in ('limit', 'outside')]
+            for m in ('good', 'exit137', 'exit0', 'exit-two', 'sorry', 'nokm', *LIMITS, *OUTSIDE)]
 CONTROLS += [(TIME, [], m, 1) for m in ('sorryAx-green', 'sorryAx-TX5', 'silent')]
 CONTROLS += [(AT, ['AM9'], 'good', 2), (AT, ['DM', 'DM9'], 'good', 2), (TIME, ['TX99'], 'good', 2)]
-# what the scripts at 3a29c234 passed (exit 0): (script, IDs, change); 'good' is the answer as it should be, which they pass too
-BACKWARD = {(s, i, m) for s, i in ((AT, ''), (AT, 'DM'), (TIME, '')) for m in ('good', 'exit137', 'exit0', 'exit-two', 'sorry')} | \
-    {(AT, i, 'limit') for i in ('', 'DM')} | {(TIME, '', 'sorryAx-green'), (TIME, '', 'sorryAx-TX5'), (TIME, 'TX99', 'good')}
+# what the scripts at 3a29c234 passed (exit 0): (script, IDs, change); 'good' is the answer as it should be, which they pass too.
+# Written before the run with the controls of #174's read: those scripts read no limit, sorry or exit line, and no error outside their file of copies.
+BACKWARD = {(s, i, m) for s, i in ((AT, ''), (AT, 'DM'), (TIME, ''))
+            for m in ('good', 'exit137', 'exit0', 'exit-two', 'sorry', *LIMITS, 'outside-file', 'outside-nopos')} | \
+    {(TIME, '', 'sorryAx-green'), (TIME, '', 'sorryAx-TX5'), (TIME, 'TX99', 'good')}
 
 
 WHY = {'exit137': "exit lines ['137']", 'exit0': "exit lines ['0']", 'exit-two': "exit lines ['0', '1']", 'sorry': "use 'sorry'",
-       'nokm': 'no S4-KM line', 'limit': 'limits, not refutations', 'outside': 'outside every copy', 'sorryAx-green': 'TX0a: [\'sorryAx\']',
-       'sorryAx-TX5': 'TX5: [\'sorryAx\']', 'silent': 'NOT REACHED'}
+       'nokm': 'no S4-KM line', **{m: 'limits, not refutations' for m in LIMITS}, **{m: 'outside every copy' for m in OUTSIDE},
+       'sorryAx-green': 'TX0a: [\'sorryAx\']', 'sorryAx-TX5': 'TX5: [\'sorryAx\']', 'silent': 'NOT REACHED'}
 
 
 def run_all(s4, d, backward_run=False):
@@ -93,15 +138,15 @@ def run_all(s4, d, backward_run=False):
     return seen
 
 
-def mirror(d):
-    """s4/ as links, with the scripts at 3a29c234 in place of these; k7/ beside it, for reds_time.py's parts."""
+def mirror(d, rev):
+    """s4/ as links, with the scripts at rev in place of these; k7/ beside it, for reds_time.py's parts."""
     root = tempfile.mkdtemp(dir=d)
     os.mkdir(os.path.join(root, 's4'))
     for e in os.listdir(S4):
         if e not in (AT, TIME):
             os.symlink(os.path.join(S4, e), os.path.join(root, 's4', e))
     for s in (AT, TIME):
-        src = subprocess.run(['git', '-C', S4, 'show', f'3a29c234:s4/{s}'], capture_output=True, text=True, check=True).stdout
+        src = subprocess.run(['git', '-C', S4, 'show', f'{rev}:s4/{s}'], capture_output=True, text=True, check=True).stdout
         open(os.path.join(root, 's4', s), 'w', encoding='utf-8').write(src)
     os.symlink(os.path.join(os.path.dirname(S4), 'k7'), os.path.join(root, 'k7'))
     return os.path.join(root, 's4')
@@ -110,9 +155,13 @@ def mirror(d):
 def main():
     if sys.argv[1:2] == ['--stub']:
         return stub(sys.argv[2])
-    backward = sys.argv[1:] == ['--backward']
+    args = sys.argv[1:]
+    backward = args == ['--backward']
+    if not (args == [] or backward or (args[:1] == ['--at'] and len(args) == 2)):
+        sys.exit(__doc__)
+    rev = '3a29c234' if backward else (args[1] if args else None)
     with tempfile.TemporaryDirectory() as d:
-        seen = run_all(mirror(d) if backward else S4, d, backward)
+        seen = run_all(mirror(d, rev) if rev else S4, d, backward)
     good = True
     passed = set()
     for s, ids, mode, want, rc, last in seen:
@@ -128,9 +177,11 @@ def main():
         good = passed == BACKWARD
         for k in sorted(passed ^ BACKWARD):
             print('NOT AS LISTED:', k, 'passed' if k in passed else 'refused')
-        print(f'reds_checks --backward: the scripts at 3a29c234 passed {len(passed)} of {len(seen)} changes;', 'as listed' if good else 'NOT as listed')
+        same = sum(want == 0 and rc == 0 for _, _, _, want, rc, _ in seen)
+        print(f'reds_checks --backward: the scripts at 3a29c234 passed {len(passed)} of {len(seen)} runs: the unchanged answer {same} times, and '
+              f'{len(passed) - same} of the {sum(want != 0 for _, _, _, want, _, _ in seen)} changes;', 'as listed' if good else 'NOT as listed')
     else:
-        print(f'reds_checks: {len(seen)} controls, {sum(rc == want for _, _, _, want, rc, _ in seen)} as expected')
+        print(f'reds_checks{" --at " + rev if rev else ""}: {len(seen)} controls, {sum(rc == want for _, _, _, want, rc, _ in seen)} as expected')
     sys.exit(0 if good else 1)
 
 

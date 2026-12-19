@@ -8,7 +8,8 @@ A name is a word in backquotes on a page s4/RESULTS-*.md that is the name, or th
 page only describes, or names in other marks or inside a longer code span; one that only a PREDICTIONS page names. Nothing in CI runs this.
 A declaration is a line that starts with `theorem` or `lemma`, after an attribute on the same line and any of the modifiers private, protected,
 noncomputable, nonrec, unsafe and partial (a second read of #173 found `noncomputable theorem` unseen). An answer is a line `'name' depends on
-axioms: [...]`, the list possibly over several lines, or `'name' does not depend on any axioms`; a line that starts an answer in another form is refused.
+axioms: [...]`, the list possibly over several lines, or `'name' does not depend on any axioms`, at the start of its line; a line that holds the words
+`depends on axioms` or `does not depend on any axioms` anywhere else, or in another form (wrapped, unclosed, after `info: FILE:L:C: `), is refused.
 Limits: the hash of the source file that a log names is not compared with the tree's, so an old log answers for a changed theorem; a cited theorem that is
 deleted or renamed leaves the count silently; a theorem whose name holds `'`, an indented declaration, and a `#print axioms` inside a nested comment
 are misread."""
@@ -71,8 +72,10 @@ if sys.argv[1:]:
             got[n] |= set(filter(None, re.split(r',\s*', a)))
         for n in nodep:
             got[n] |= set()
-        heads = re.findall(r"^'(\S+)' (?:depends on|does not depend)", text, flags=re.M)
-        if len(heads) != len(dep) + len(nodep):        # a second read of #173: a wrapped answer was skipped while another log answered the name
+        # a second read of #173: a wrapped answer was skipped while another log answered the name; a read of #174 (F7): so was one in the build tool's
+        # `info: FILE:L:C: 'name' depends on axioms` form. Every line that holds an answer's words, wherever on the line, must be an answer read.
+        heads = re.findall(r"^.*(?:depends on axioms|does not depend on any axioms).*$", text, flags=re.M)
+        if len(heads) != len(dep) + len(nodep):
             bad.append(f'answers not in the form read: {len(heads) - len(dep) - len(nodep)} in {p}')
     bad += [f'no answer in the logs: {full} ({path})' for path, full in rows if full not in got]
     bad += [f'axioms {sorted(a)}: {n}' for n, a in got.items() if a - {'propext', 'Classical.choice', 'Quot.sound'}]

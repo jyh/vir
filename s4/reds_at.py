@@ -7,8 +7,13 @@ k7 project; SALTBUILD, the build wrapper). Prints, for each, the declarations th
 ones recorded below. The copies have no `#eval` and no `#print axioms`. The unchanged file goes in too, as AM0 or DM0: it must not fail.
 The file ends with the S4-KM probe, and its line is printed: it shows over which compiler the copies were made, and that Lean got to the end.
 It also exits 1 (a second read of #173) if the build's one exit line is not `saltbuild EXIT=1` when a copy must fail, or `saltbuild EXIT=0` when none
-must; if any declaration uses `sorry`; if an error is a limit of the elaborator or the kernel (a timeout, a recursion depth), which a change does not refute;
-or if an error falls outside every copy. It does not read what an error says otherwise: a wrong error at the recorded declaration passes.
+must; if any declaration in the output uses `sorry` (in either quotes: a read of #174 found that the warning Lean prints, in backquotes, was not seen);
+if an error is a limit of the elaborator or the kernel (a timeout, a recursion depth, memory, simp's steps), which a change does not refute, wherever in
+the error's text it is (the read of #174: only the first line was read, and the kernel's timeout, memory and simp's steps passed); or if an error falls
+outside every copy: before the first, in another file, or with no position (the read of #174: only the copies' own file was read). An error's text is
+its lines up to the next message, the next `saltbuild` or S4-KM line, or a `Build completed` line. It does not read what an error says otherwise: a wrong
+error at the recorded declaration passes. An error is charged to the nearest line above it that starts `theorem`, `def`, `abbrev` or `elab`, so a
+declaration with a modifier would have its errors charged to the one above (neither file has one).
 An ID that is not a control is refused, exit 2. s4/reds_checks.py tries these refusals with a stand-in for the build."""
 import os, re, subprocess, sys
 
@@ -42,7 +47,29 @@ SHARE_D = [('(S3.allCode (C ilen) T M).length = 14173 := by kernel_rfl', '(S3.al
            ('S3.needW x.2 ≤ 512 := by decide +kernel', 'S3.needW x.2 ≤ 512 := S4DDM0.need_table')]
 PROBE = ('#eval show Lean.Elab.Command.CommandElabM Unit from do\n'
          '  IO.println s!"S4-KM the code form VIRC.WCode.mop is in this compiler: {(← Lean.getEnv).contains `VIRC.WCode.mop}"\n')
-LIMIT = r'\(deterministic\) timeout|maximum recursion depth|deep recursion|maximum number of heartbeats'
+LIMIT = (r'deterministic\)? timeout|maximum recursion depth|deep recursion|maximum number of heartbeats|excessive memory|'
+         r'maximum number of steps')
+SORRY = r'declaration uses [`\']sorry[`\']'
+
+
+def messages(out):
+    """The build's messages, each [kind, file, line, text]: a line `FILE:L:C: kind: ...` (Lean's form) or one that starts `error`, `warning` or `info`
+    (no position, or lake's form `kind: FILE:L:C: ...`, read as no position); its text runs to the next message or to a line that ends the messages."""
+    msgs, cur = [], None
+    for l in out.split('\n'):
+        m = re.match(r'(\S+?):(\d+):\d+: (error|warning|info)\b(?:\([^)]*\))?: ?(.*)', l)
+        k = re.match(r'(error|warning|info)\b', l)
+        if m:
+            cur = [m[3], m[1], int(m[2]), m[4]]
+            msgs.append(cur)
+        elif k:
+            cur = [k[1], None, None, l]
+            msgs.append(cur)
+        elif re.match(r'saltbuild |S4-KM |Build completed|\'', l):
+            cur = None
+        elif cur is not None:
+            cur[3] += '\n' + l
+    return msgs
 
 
 def main():
@@ -74,21 +101,23 @@ def main():
     out = r.stdout + r.stderr
     lines = text.split('\n')
     fails, outside, limits = {rid: {} for rid in todo}, [], []
-    for n, what in re.findall(FILE + r'Reds\.lean:(\d+):\d+: error[^:]*: (.*)', out):
-        n = int(n)
-        if n < owner[0][0]:
-            outside.append(f'line {n}: {what[:110]}')
+    for kind, f, n, text in messages(out):
+        if kind != 'error':
+            continue
+        what = text.split('\n')[0]
+        if f is None or not f.endswith(f'{FILE}Reds.lean') or n < owner[0][0]:
+            outside.append(f'{f or "no position"}{f" line {n}" if f else ""}: {what[:110]}')
             continue
         k = n
         while not re.match(r'(theorem|def|abbrev|elab) ', lines[k - 1]):
             k -= 1
         rid = [x for first, x in owner if first <= n][-1]
         fails[rid].setdefault(lines[k - 1].split()[1], what[:110])
-        if re.search(LIMIT, what):
-            limits.append(f'{rid} line {n}: {what[:110]}')
+        if m := re.search(LIMIT, text):
+            limits.append(f'{rid} line {n}: {what[:110]}' + ('' if m.start() < len(what) else f' ... {m[0]}'))
     ends = re.findall(r'^saltbuild EXIT=(\S*)', out, flags=re.M)
     want_exit = '1' if any(red[rid][1] for rid in todo) else '0'
-    sorry = re.findall(FILE + r"Reds\.lean:(\d+):\d+: warning: declaration uses 'sorry'", out)
+    sorry = re.findall(rf'^.*{SORRY}.*$', out, flags=re.M)
     good = ends == [want_exit] and not sorry and not limits and not outside
     for rid in todo:
         same = set(fails[rid]) == red[rid][1]
@@ -96,7 +125,7 @@ def main():
         print(f'{rid} {"as recorded" if same else "NOT AS RECORDED"}: ' + (', '.join(fails[rid]) or 'no error'))
         for d, w in fails[rid].items():
             print(f'      {d}: {w}')
-    for what, xs in (("declarations that use 'sorry', at lines", sorry), ('errors that are limits, not refutations', limits),
+    for what, xs in (("declarations that use 'sorry', the warnings", [x[:160] for x in sorry]), ('errors that are limits, not refutations', limits),
                      ('errors outside every copy', outside)):
         if xs:
             print(f'{what}:', *xs, sep='\n      ')

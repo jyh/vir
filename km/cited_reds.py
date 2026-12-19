@@ -21,6 +21,10 @@ assert answered(PAYS) >= 2, 'K7.pays must be answered by two logs at least'
 assert answered(BACK) >= 1, 'S4At.router_back must be answered by a log'
 first_pays = next(i for i, t in enumerate(texts0) if re.search(PAYS, t, flags=re.M))
 first_back = next(i for i, t in enumerate(texts0) if re.search(BACK, t, flags=re.M))
+# the build tool's form of an answer, `info: FILE:L:C: 'name' depends on axioms: [...]`: its prefix read from a committed log, not typed (a read of #174, F7)
+INFO_LOG = 'l3/logs/row661-red-001.log'
+INFO = re.search(r"^(info: \S+:\d+:\d+: )'\S+' depends on axioms",
+                 subprocess.run(['git', '-C', T, 'show', f'HEAD:{INFO_LOG}'], capture_output=True, text=True, check=True).stdout, flags=re.M)[1]
 
 
 def sub(pat, rep):
@@ -59,6 +63,9 @@ CONTROLS = [
                                                                           "'K7.pays' depends on axioms:\n[propext, sorryAx, ")}, {}, False, 1,
      'answers not in the form read: 1 in '),
     ('the answer for K7.pays with its list unclosed', {first_pays: sub(r"^('K7\.pays' depends on axioms: \[[^\]]*)\]", r'\1, sorryAx')}, {}, False, 1,
+     'answers not in the form read: 1 in '),
+    # the same in the build tool's form, with a fourth axiom: before, it was not read and another log answered the name (a read of #174, F7)
+    ('the answer for K7.pays in the form info: FILE:L:C:, with sorryAx', {first_pays: sub(PAYS, lambda m: INFO + m[1] + 'sorryAx, ')}, {}, False, 1,
      'answers not in the form read: 1 in '),
     # the Lean files: a cited theorem without its #print axioms line
     ('no #print axioms for K7.pays in km/Audit.lean', {}, {'km/Audit.lean': sub(r'^#print axioms K7\.pays\n', '')}, False, 1, 'no print: K7.pays '),
