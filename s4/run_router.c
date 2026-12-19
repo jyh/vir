@@ -36,6 +36,31 @@
 #define W(a) (*(volatile uint64_t *)(a))
 #define S_(x) #x
 #define S(x) S_(x)
+/* The start state, one name per field, so that a test can build the runner with one field wrong (reds_loader.py: -DAT_ENVLO=0). */
+#ifndef AT_R14
+#define AT_R14 BUF
+#endif
+#ifndef AT_RBX
+#define AT_RBX CB
+#endif
+#ifndef AT_R12
+#define AT_R12 ENV0
+#endif
+#ifndef AT_RSP
+#define AT_RSP (RSP0 + 8)           /* before the call pushes the return address */
+#endif
+#ifndef AT_ENVLO
+#define AT_ENVLO (ENV0 - envroom)
+#endif
+#ifndef AT_STKLO
+#define AT_STKLO (RSP0 - stkroom)
+#endif
+#ifndef AT_CAPBASE
+#define AT_CAPBASE REGION
+#endif
+#ifndef AT_CAPLEN
+#define AT_CAPLEN CELLS
+#endif
 
 static const struct { uint64_t a, n; } MAP[] = {{ENVLO, ROOM}, {STKLO, ROOM}, {BUF, PAGE}, {CB, PAGE}, {OUT, PAGE}, {REGION, PAGE}};
 #define NMAP (sizeof MAP / sizeof MAP[0])
@@ -53,7 +78,7 @@ static void call_router(void) {
       "callq *%%rax\n\t"                                   /* pushes the return address at rsp0 */
       "movabsq $" S(0x200140000000) ", %%rax\n\t movq %%r13, 8(%%rax)\n\t movq %%rsp, 16(%%rax)\n\t movq 24(%%rax), %%rsp\n\t"
       "movq $1, (%%rax)\n\t"
-      :: "r"(BUF), "r"(CB), "r"(ENV0), "r"(RSP0 + 8), "r"(BASE)
+      :: "r"(AT_R14), "r"(AT_RBX), "r"(AT_R12), "r"(AT_RSP), "r"(BASE)
       : "rax", "rcx", "rdx", "rbx", "r12", "r13", "r14", "cc", "memory");
 }
 
@@ -80,8 +105,8 @@ int main(int argc, char **argv) {
     for (int i = 0; i < CELLS; i++) { char *e; in[i] = strtoll(q, &e, 10); if (e == q) return 9; q = e; }
     for (size_t i = 0; i < NMAP; i++) for (uint64_t a = MAP[i].a; a < MAP[i].a + MAP[i].n; a += 8) W(a) = PAT;
     for (int i = 0; i < CELLS; i++) W(REGION + 8 * i) = (uint64_t)in[i];
-    W(CB + 16) = ENV0 - envroom; W(CB + 24) = RSP0 - stkroom;
-    W(ENV0) = REGION; W(ENV0 + 8) = CELLS;
+    W(CB + 16) = AT_ENVLO; W(CB + 24) = AT_STKLO;
+    W(ENV0) = AT_CAPBASE; W(ENV0 + 8) = AT_CAPLEN;
     W(OUT) = 0;
     fflush(stdout);
     pid_t pid = fork();
@@ -98,9 +123,9 @@ int main(int argc, char **argv) {
 #define CHECK(lo, hi) for (uint64_t a = (lo); a < (hi); a += 8) if (!bad && W(a) != PAT) bad = a;
     CHECK(ENVLO, ENV0 - envroom) CHECK(STKLO, RSP0 - stkroom) CHECK(BUF + 512, BUF + PAGE) CHECK(CB + 32, CB + PAGE)
     CHECK(REGION + 8 * CELLS, REGION + PAGE)
-    if (W(CB + 16) != ENV0 - envroom) bad = CB + 16;
-    if (W(CB + 24) != RSP0 - stkroom) bad = CB + 24;
-    if (W(ENV0) != REGION || W(ENV0 + 8) != CELLS) bad = ENV0;
+    if (W(CB + 16) != AT_ENVLO) bad = CB + 16;        /* the call leaves these words as they were */
+    if (W(CB + 24) != AT_STKLO) bad = CB + 24;
+    if (W(ENV0) != AT_CAPBASE || W(ENV0 + 8) != AT_CAPLEN) bad = ENV0;
     printf("%s\t%s\t%llu\t%lld\t%lld\t%s\t%llu\t%llu\t%llu\t%lld\t", name, v, (unsigned long long)W(OUT + 8), (long long)W(BUF),
            (long long)W(BUF + 8), W(OUT + 16) == RSP0 + 8 ? "ok" : "BAD", (unsigned long long)used(ENVLO, ENVLO + ROOM),
            (unsigned long long)used(STKLO, STKLO + ROOM), (unsigned long long)buf, (long long)W(REGION + 8));
