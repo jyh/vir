@@ -1,0 +1,5 @@
+emit.sh: RouterOracle.lean sha256 7526953209f22c49 table sha256 4649366f1c3b5e88 full log 14875202 bytes sha256 8edb5c27dcd24bfa
+S4-ORACLE worlds 168 p 4399120252928 steps-max 23 five-exits-inputs-equal false
+S4-ROOM envM 35 frD 1 needW 5 table 0
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=6112 (lake 6112 + lean 0; plain 6112)
+saltbuild EXIT=0

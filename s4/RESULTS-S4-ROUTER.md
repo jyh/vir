@@ -82,7 +82,8 @@ all 87 cells when sender and topic are below 4 and the wire cells are bytes, and
 - **The C loader and XED are trusted.** RR6 is what is known of the loader's mistakes. No second decoder was run.
 - **RF11 says which instructions run**, not which conditional jumps go both ways. Some reachable branches are never taken in these
   worlds. All 164 FAULTs stop at the ACL load, so the index check of the bucket load never rejects. A sender of 4 with a topic below 4
-  would reach it. The non-author read lists six additions where no world overflows.
+  would reach it. The non-author read lists six additions where no world overflows. *(2026-12-19, later: a second
+  population takes them, and the 43 jumps that still go one way are named: `RESULTS-S4-ROUTER-COVER.md`.)*
 - **"Nothing outside changed" is checked in five places:** the pages of ENV, STACK, BUF, the control block and the region. The rest of the
   process is not looked at. The unchecked router was not run with small rooms.
 - **The theorem is about one version of the compiler.** `k7/` pins it at 859bce8b. The compiler on master has changed since, and at

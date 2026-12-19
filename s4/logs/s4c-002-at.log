@@ -1,0 +1,18 @@
+emit.sh: RouterAt.lean sha256 7884c8a31e09d52e table sha256 4649366f1c3b5e88 full log 14883449 bytes sha256 825eacc548f5f4ca
+'S4At.layS_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.start_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.length_k' depends on axioms: [propext]
+'S4At.length_u' depends on axioms: [propext]
+'S4At.router_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.want_done' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.want_fault' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.want_done_u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.emit_done' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.bad_fault' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.emit_done_u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'S4At.emit_cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+S4-AT worlds 192 in-range 192 want_done 24 want_fault 84 neither 84 sender-topic-in-[0,4) 24 want_done_u 0
+S4-AT lengths 124 min 1 max 8
+S4-AT-LAYOUT base=35184372088832 env0=35188667121648 envTop=35188667121664 envLo=35188667056128 rsp0=35188935557112 stkLo=35188935491584 buf=35189203927040 bufN=64 cb=35189472362496 region=35192962023424 cells=87
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=6133 (lake 6133 + lean 0; plain 6133)
+saltbuild EXIT=0

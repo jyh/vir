@@ -109,3 +109,5 @@ exit, can come back after the sender's token is taken and the accept code is wri
 - **DEFLATE's theorem is stated whole, at the test's own addresses** (`s4/RESULTS-S4-DEFLATE-AT.md`). For every input below 2^32 bytes the x86
   model is proved to reach the loop head with the answer of the DEFLATE specification in memory, or to leave the loop with RES, the out-of-room
   status, which is not excluded. A script shows that the start state the C file builds is the theorem's, in all 626 runs of the test.
+- **The router's test takes every branch that an input can turn** (`s4/RESULTS-S4-ROUTER-COVER.md`): 54 of its 97 conditional jumps go both ways, with
+  192 more worlds and the runs with less room. For the other 43 the page says why no input turns them; seven of those reasons are arguments.

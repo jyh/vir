@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""cover_router.py LISTING.tsv WORLDS.tsv [EXPECTED.tsv]: which way does each conditional jump of the compiled router go?
-Runs the listing (the `P` lines that Emit.lean prints) in a small x86-64 interpreter of its own, from run_router.c's start state with full room,
-on each world. With EXPECTED.tsv, the status and the cells of every world must be the table's: that is what vouches for the interpreter.
-Prints every conditional jump that never goes one of its two ways, with the address, the text and the compare before it. No Lean, no
-processor, no assembler: the operand texts are read, and every memory access must be to a whole word at a multiple of 8."""
+"""cover_router.py LISTING.tsv WORLDS.tsv EXPECTED.tsv [WORLDS.tsv EXPECTED.tsv]...: which way does each conditional jump of the compiled
+router go? (PREDICTIONS-S4-ROUTER-COVER.md)
+Runs the listing (the `P` lines that Emit.lean prints) in a small x86-64 interpreter of its own, from run_router.c's start state, on each
+world. The status and the cells of every world must be those of EXPECTED.tsv: that is what vouches for the interpreter. Then the five
+worlds of score_router.py's room run, at each of its rooms. Counts the jumps that went both ways at full room, the ones that did only
+with less room, and prints the rest by kind, with the number of different operands that the compare before them met. No Lean, no
+processor, no assembler: the operand texts are read, and every memory access must be to a whole word at a multiple of 8.
+Exit 0 iff every world agrees and, with two populations, the jumps are divided as RC3 says."""
 import re, sys
 
 M64 = (1 << 64) - 1
@@ -156,28 +159,66 @@ def read_worlds(path):
         yield n, k, [int(x) for x in c.split(' ')]
 
 
+FIVE = ['w-trunc', 'w-magic', 'w-acl', 'w-rate', 'a-23-1-1']            # score_router.py's room run
+ONE_WAY = {'literal index': 34, 'literal compare': 2, 'argued': 5, 'room, after the test at 126': 2}      # RC3
+ARGUED = {378, 444, 453, 459, 461}
+
+
+def watch(m, seen):
+    """record the operands of the instruction before each conditional jump"""
+    for i, (a, _, _) in enumerate(m.order):
+        if a in m.edges:
+            p, _, text = m.order[i - 1]
+            rs = [m.operand(x)[0] for x in re.split(r', (?![^\[]*\])', text.partition(' ')[2])]
+
+            def step(S, f=m.I[p], rs=rs, out=seen.setdefault(a, set())):
+                out.add(tuple(rd(S) for rd in rs))
+                return f(S)
+            m.I[p] = step
+
+
+def agree(m, worlds, expected):
+    E = [l.rstrip('\n').split('\t') for l in open(expected, encoding='utf-8')][1:-1]
+    bad, by = [], {}
+    for e, (n, _, c) in zip(E, worlds, strict=True):
+        status, cells = m.run(c)
+        changed = ','.join(f'{i}:{v}' for i, (v, u) in enumerate(zip(cells, c)) if v != u) or '-'
+        by[status] = by.get(status, 0) + 1
+        if (e[0], e[2], e[6]) != (n, status, changed):
+            bad.append((n, e[2], status, e[6], changed))
+    print(f'COVER-ORACLE {len(E) - len(bad)} of {len(E)} worlds as in {expected.split("/")[-1]}:', dict(sorted(by.items())), *bad[:3])
+    return not bad
+
+
 def main():
-    m, worlds = load(sys.argv[1]), list(read_worlds(sys.argv[2]))
-    out = {n: m.run(c) for n, _, c in worlds}
-    if len(sys.argv) > 3:
-        E = [l.rstrip('\n').split('\t') for l in open(sys.argv[3], encoding='utf-8')][1:-1]
-        bad = []
-        for e, (n, _, c) in zip(E, worlds, strict=True):
-            status, cells = out[n]
-            changed = ','.join(f'{i}:{v}' for i, (v, u) in enumerate(zip(cells, c)) if v != u) or '-'
-            if e[0] != n or e[2] != status or e[6] != changed:
-                bad.append((n, e[2], status, e[6], changed))
-        print(f'COVER-ORACLE {len(E) - len(bad)} of {len(E)} worlds as in {sys.argv[3].split("/")[-1]}', bad[:3])
-        if bad:
-            return 1
-    text = {a: t for a, _, t in m.order}
-    prev = {a: m.order[i - 1] for i, (a, _, _) in enumerate(m.order)}
-    never = [(a, not next(iter(s)) if s else None) for a, s in m.edges.items() if len(s) < 2]
-    print(f'COVER worlds {len(worlds)} jumps {len(m.edges)} both-ways {len(m.edges) - len(never)} one-way {len(never)}')
-    idx = {a: i for i, (a, _, _) in enumerate(m.order)}
-    for a, t in never:
-        print(f'  {idx[a]:4} {text[a]:16} after {prev[a][2]:24} never {"runs" if t is None else "taken" if t else "falls through"}')
-    return 0
+    m, seen, a = load(sys.argv[1]), {}, sys.argv[2:]
+    watch(m, seen)
+    pops = [(list(read_worlds(w)), e) for w, e in zip(a[::2], a[1::2], strict=True)]
+    ok = all([agree(m, w, e) for w, e in pops])
+    both = lambda: {x for x, s in m.edges.items() if len(s) == 2}
+    full = both()
+    cells = {n: c for w, _ in pops for n, _, c in w}
+    for n in FIVE:
+        for er in range(0, 289, 8):
+            m.run(cells[n], er=er)
+        for sr in range(16, 65, 8):
+            m.run(cells[n], sr=sr)
+    room = both() - full
+    print(f'COVER jumps {len(m.edges)}: both ways at full room {len(full)}, only with less room {len(room)}, one way {len(m.edges) - len(full | room)}')
+    kinds = {}
+    for i, (x, _, text) in enumerate(m.order):
+        if x in m.edges and x not in full | room:
+            cc = text.split()[1]
+            kind = ('argued' if i in ARGUED else 'room, after the test at 126' if cc == 'b' else 'OPEN' if len(seen[x]) != 1
+                    else 'literal compare' if cc == 'ne' else 'literal index')
+            kinds.setdefault(kind, []).append((i, cc, len(seen[x])))
+    for k, v in sorted(kinds.items()):
+        print(f'   {k}: {len(v)}:', ' '.join(f'{i}/{cc}/{n}' for i, cc, n in v))
+    if len(pops) == 2:
+        good = (len(full), len(room)) == (30, 24) and {k: len(v) for k, v in kinds.items()} == ONE_WAY
+        print('RC3', 'as predicted' if good else 'NOT PREDICTED')
+        ok = ok and good
+    return 0 if ok else 1
 
 
 if __name__ == '__main__':
