@@ -2,7 +2,7 @@
 """rooms.py WORK: the compiled DEFLATE at smaller rooms (PREDICTIONS-S4-DEFLATE-ROOM.md, Addendum 1). run.c gives the program 64 KiB of ENV
 and of STACK. Here a copy of it with two changed lines gives er bytes of ENV and sr of STACK, by the two bounds in the control block. All 490
 streams run in both readings at each pair of rooms, and each run is compared with the same run at full room, which must be the committed one.
-Writes S4-DEFLATE-ROOMS.tsv, or compares it with the committed one. Exit 0 iff the runs at full room and the table are the committed ones."""
+Compares its table with the committed S4-DEFLATE-ROOMS.tsv, which must be there. Exit 0 iff the runs at full room and the table are the committed ones."""
 import collections, os, subprocess, sys
 import cover_deflate as cd
 

@@ -47,7 +47,7 @@ def jobs(path):
 
 def build(work, runc, tag):
     exe = f'{work}/image-{tag}'
-    cc = ['cc', '-O2', '-Wall'] + (['-arch', 'x86_64'] if platform.system() == 'Darwin' else [])
+    cc = ['cc', '-O1', '-Wall'] + (['-arch', 'x86_64'] if platform.system() == 'Darwin' else [])
     subprocess.run([*cc, f'-DRUN_C="{runc}"', f'{here}/start_image.c', '-o', exe], check=True)
     return exe
 
