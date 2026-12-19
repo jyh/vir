@@ -2,7 +2,8 @@
   O95, STATUS-vir 978 (s4/PREDICTIONS-S4-DEFLATE-ROOM.md, steps 1 to 3): RES excluded for a program whose table is NOT empty. Generic,
   names no program. `S3.res_free` bounds a word run by static measures when the table is empty. Here the same measures bound the run of
   any code that makes no call into the table, for any table (`safe_static`), and a call whose run is closed (no memory operation) is
-  bounded by running it (`runC`, `safe_run`). `s3/S3/ResFree.lean` is imported, not edited.
+  bounded by running it (`runC`, `safe_run`). `s3/S3/ResFree.lean` is imported, not edited. A code form that these functions do not name
+  (a call, or one that a later compiler adds) counts as a call in `noCall` and gives no answer in `runC`.
 -/
 import S3.ResFree
 
@@ -46,9 +47,9 @@ def noCall : WCode → Bool
   | .letE a b => noCall a && noCall b
   | .load _ _ k => noCall k
   | .store _ _ _ k => noCall k
-  | .app _ _ => false
   | .ite _ a b => noCall a && noCall b
   | .case _ _ _ a b => noCall a && noCall b
+  | _ => false
 
 /-- Such a code steps as it does with no table. -/
 theorem step_noTable {c : WCode} (hc : noCall c = true) (ρ : List W) (k : List (WCode × List W)) (m : WMem) :
@@ -94,7 +95,6 @@ theorem noCall_step {c c' : WCode} {ρ ρ' : List W} {k k' : List (WCode × List
     · simp at h
     · simp at h
     · simp at h
-  | app f x => simp [noCall] at hc
   | ite o a b =>
     simp only [noCall, Bool.and_eq_true] at hc
     simp only [stepW] at h
@@ -117,6 +117,7 @@ theorem noCall_step {c c' : WCode} {ρ ρ' : List W} {k k' : List (WCode × List
         · simp at h
     · simp at h
     · simp at h
+  | _ => simp [noCall] at hc
 
 /-- **safe_static.** Where the code and the pending frames make no call into the table, the two measures of `ResFree.lean` bound the run,
     whatever the table is. -/
@@ -275,9 +276,7 @@ theorem safe_run {E' F' : Nat} {c₂ : WCode} {ρ₂ : List W} {K : List (WCode 
           · cases hs; exact ih _ _ _ _ h _ hn
           · cases hs; exact ih _ _ _ _ h _ hn
         · simp at h
-      | load _ _ _ => simp at h
-      | store _ _ _ _ => simp at h
-      | case _ _ _ _ _ => simp at h
+      | _ => simp at h
     · simp at h
 
 end K7

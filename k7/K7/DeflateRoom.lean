@@ -3,7 +3,7 @@
   ends in an alternative, RES; here it is gone, for ENV room of 41 words and STACK room for 10 frames.
     main_shape, table_shape   the compiled step: one test of the mode, one call in the branch for mode TABLE, four functions
     others_noCall             the code of every other mode makes no call into the table
-    bit_runs                  the 2,048 closed runs of that one call, checked by the kernel
+    bit_runs                  the 2,048 closed runs of that one call, checked by the kernel in eight parts
     step_safe                 no state of one step's word run needs more
     deflate_x86_room          for every k the machine is at the loop head for the k-th time
   `drv_iter_W` is the text of `K7.drv_iter_DS` (DriverKS.lean) by counted replacement: its premise on the table becomes a premise on the
@@ -134,12 +134,34 @@ def bitOk (tb ti : Nat) : Bool :=
   | some [_] => true
   | _ => false
 
+/-- The 256 runs for bit ti. -/
+def bitsOk (ti : Nat) : Bool := (List.range 256).all fun tb => bitOk tb ti
+
+-- One statement for all 2,048 is checked too, but in 22 GB of memory. In eight parts it is 7 GB.
+theorem bits0 : bitsOk 0 = true := by by_kernel
+theorem bits1 : bitsOk 1 = true := by by_kernel
+theorem bits2 : bitsOk 2 = true := by by_kernel
+theorem bits3 : bitsOk 3 = true := by by_kernel
+theorem bits4 : bitsOk 4 = true := by by_kernel
+theorem bits5 : bitsOk 5 = true := by by_kernel
+theorem bits6 : bitsOk 6 = true := by by_kernel
+theorem bits7 : bitsOk 7 = true := by by_kernel
+
 /-- **bit_runs.** All 2,048 of them. -/
-theorem bit_runs : ((List.range 256).all fun tb => (List.range 8).all fun ti => bitOk tb ti) = true := by by_kernel
+theorem bit_runs : ∀ ti : Nat, ti < 8 → bitsOk ti = true
+  | 0, _ => bits0
+  | 1, _ => bits1
+  | 2, _ => bits2
+  | 3, _ => bits3
+  | 4, _ => bits4
+  | 5, _ => bits5
+  | 6, _ => bits6
+  | 7, _ => bits7
+  | _ + 8, h => absurd h (by omega)
 
 theorem bit_run {tb ti : Nat} (h1 : tb < 256) (h2 : ti < 8) :
     ∃ w, runC stepTbl 25 9 200 bitB [BitVec.ofNat 64 tb, BitVec.ofNat 64 ti, 0] [] = some [w] := by
-  have h := List.all_eq_true.mp (List.all_eq_true.mp bit_runs tb (List.mem_range.mpr h1)) ti (List.mem_range.mpr h2)
+  have h := List.all_eq_true.mp (bit_runs ti h2) tb (List.mem_range.mpr h1)
   unfold bitOk at h
   split at h
   · rename_i w hw; exact ⟨w, hw⟩

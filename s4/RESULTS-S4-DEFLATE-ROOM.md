@@ -27,14 +27,14 @@ Addendum 9 of `compiler/DECLARATIONS-DRIVER.md` priced it as an invariant on the
   table of functions, so its room is a static measure of the code: 41 words and 1 frame.
 - **The 28th mode makes one call**, to find a bit of a byte. There are 2,048 arguments, 256 bytes and 8 bit positions, and that they are in range
   was proved already, as a part of the safety of DEFLATE's source program.
-- **That call touches no memory**, so its run depends on nothing else. The kernel runs all 2,048, 254,976 word steps. The deepest takes 25 words and 9 frames.
+- **That call touches no memory**, so its run depends on nothing else. The kernel runs all 2,048 of them, 254,976 word steps. The deepest takes 25 words and 9 frames.
 
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |
 |---|---|---|---|
-| NR1 | green, on the three standard axioms | **HOLDS** | run s4d-006, `saltbuild EXIT=0`: 22 theorems, none outside propext, Classical.choice, Quot.sound |
+| NR1 | green, on the three standard axioms | **HOLDS** | run s4d-007, `saltbuild EXIT=0`: 22 theorems, none outside propext, Classical.choice, Quot.sound |
 | NR2 | no premise added; the floors are 328 and 192 | **HOLDS** | the statements are the pinned ones |
-| NR3 | the kernel checks the 2,048 runs in one go, in less than five minutes, with no axiom for native code | **HOLDS** | the whole file that has them builds in 80 seconds |
+| NR3 | the kernel checks the 2,048 runs in one go, in less than five minutes, with no axiom for native code | **HOLDS** | 80 seconds for the file, but 22 GB of memory, so the file now has them in eight statements: 74 seconds, 7 GB |
 | NR4 | no invariant beyond `K5.reach_inv`'s | **HOLDS** | it uses the mode's range and the two counters' |
 | NR5 | at most 15 builds to the first green of the last theorem | **HOLDS** | 6 |
 | NR6 | native, at 328 and 192: every run equal to the run at full room | **HOLDS** | 980 of 980 |
@@ -56,9 +56,9 @@ Each is one change to a copy, in `reds_room.py`. The unchanged copies do not fai
 |---|---|---|---|
 | NX1 | the floor of ENV is 320 | `deflate_room` | there, and nothing else |
 | NX2 | the floor of STACK is 184 | `deflate_room` | there, and nothing else |
-| NX3 | the runs may use 8 frames | `bit_runs` | `bit_runs` is then false: the kernel accepts its negation |
+| NX3 | the runs may use 8 frames | `bit_runs` | `bits0`, the part of `bit_runs` for bit 0, is then false: the kernel accepts its negation |
 | NX4 | the runs may use 24 words | `bit_runs` | the same |
-| NX5 | the runs are checked for the bit indices 0 to 6 only | `step_safe`, not `bit_runs` | not `bit_runs`, but `bit_run`, the lemma that reads one run out of the 2,048 |
+| NX5 | the runs are checked for the bit indices 0 to 6 only | `step_safe`, not `bit_runs` | not `bit_runs`, but `bit_run`, the lemma that reads one run out of them |
 | NX6 | "no call into the table" is asked of the main code whole | the lemma that states that check | `others_noCall` is then false: the kernel accepts its negation |
 | NX7 | `runC` does not test the bounds | `safe_run` | there, and nothing else |
 
@@ -67,6 +67,7 @@ NX5 was predicted one lemma too late: `bit_run` did not exist when the page was 
 ## What went wrong on the way
 - The first two runs of the controls were stopped at 22 GB of memory. An equation that the kernel finds false takes a slow comparison, and it had not
   ended after two minutes. So NX3, NX4 and NX6 prove the negation, which is quick, and says more than a failure does.
+- The first green form had the 2,048 runs in one statement, and needed 22 GB of memory to build (run s4d-006). Run s4d-007 is the form with eight.
 - The other red builds were one implicit argument, one name, and three arguments that Lean could not infer. None was a fault in a statement.
 
 ## Limits

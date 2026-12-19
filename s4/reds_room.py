@@ -2,9 +2,12 @@
 """reds_room.py WORK [ID...]: the controls NX1 to NX7 of PREDICTIONS-S4-DEFLATE-ROOM.md. Each is one change to a copy of the part of a file that it is
 about: the generic lemmas (k7/K7/RoomRun.lean), the DEFLATE half (k7/K7/DeflateRoom.lean, from the shape of the compiled step to step_safe),
 or the last section of DeflateAt.lean. The copies go into one file, each in a namespace of its own, so they need one elaboration and one turn of
-the build lock (K7, the k7 project; SALTBUILD, the build wrapper). NX0 is each part unchanged: it must not fail. NX3, NX4 and NX6 make a
-statement false that the kernel decides. A false one takes the kernel's slow comparison (22 GB, not finished in two minutes), so there the copy
-ends at that statement and has its negation, "not … = true", which the kernel must accept. Prints, for each, the declarations that fail, in order, and exits 1 if they are not the ones recorded below. The build's output is WORK/reds.log."""
+the build lock (K7, the k7 project; SALTBUILD, the build wrapper). NX0 is each part unchanged: it must not fail. The DEFLATE half has two
+parts, before and after the 2,048 runs; the part after them uses K7.DeflateRoom's, which the kernel has checked.
+NX3, NX4 and NX6 make a statement false that the kernel decides; for NX3 and NX4 it is bits0, the 256 runs for bit 0. The kernel finds a false
+equation by a slow comparison (22 GB, not finished in two minutes), so there the copy ends at that statement and has its negation, "not … = true",
+which the kernel must accept.
+Prints, for each, the declarations that fail, in order, and exits 1 if they are not the ones recorded below. The build's output is WORK/reds.log."""
 import os, re, subprocess, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -14,23 +17,24 @@ cut = lambda s, a, b: s[s.index(a):s.index(b, s.index(a))]
 gen, dfl, at = src(f'{here}/../k7/K7/RoomRun.lean'), src(f'{here}/../k7/K7/DeflateRoom.lean'), src(f'{here}/DeflateAt.lean')
 GEN = 'open VIRC S3\n' + cut(gen, '/-- A run state holds', '\nend K7')
 DFL = 'open VIRL1 VIRL2 VIRC VIRDeflate VIRDeflate.Step K5\n' + cut(dfl, '/-! ## The shape of the compiled step -/', '/-! ## The driver -/')
+RUN = DFL[:DFL.index('\n')] + '\n' + DFL[DFL.index('/-- **bit_runs.**'):]       # what follows the runs
 OLD = at[:at.index('#print axioms')]                              # what stood before this row, and the imports
 NEW = 'set_option maxRecDepth 200000\n' + cut(at[at.index('/-! ## It never runs out of room'):], 'theorem iter_add', '\nend S4D')
 def negated(part, name):
     """the part up to the theorem, then `not` of the first equation that it states"""
     i = part.index(f'theorem {name} : ')
     said = part[i + len(f'theorem {name} : '):part.index(' = true', i)]
-    return part[:part.rindex('/--', 0, i) if name == 'bit_runs' else i] + f'theorem {name}_is_false : (!({said})) = true := by by_kernel\n'
+    return part[:i] + f'theorem {name}_is_false : (!({said})) = true := by by_kernel\n'
 
 
 WHOLE = [('noCall others = true ∧ S3.envM others 3 ≤ 41', 'noCall (lower2T [tcap] stepT []).1 = true ∧ S3.envM others 3 ≤ 41')]
 RED = {        # the part, the change, and the declarations that failed when the results page was written
-    'NX0g': (GEN, [], []), 'NX0d': (DFL, [], []), 'NX0a': (NEW, [], []),
+    'NX0g': (GEN, [], []), 'NX0d': (RUN, [], []), 'NX0a': (NEW, [], []),
     'NX1': (NEW, [('328 ≤ er', '320 ≤ er')], ['deflate_room']),
     'NX2': (NEW, [('192 ≤ sr', '184 ≤ sr')], ['deflate_room']),
-    'NX3': (DFL, [('stepTbl 25 9 200', 'stepTbl 25 8 200')], 'bit_runs'),
-    'NX4': (DFL, [('stepTbl 25 9 200', 'stepTbl 24 9 200')], 'bit_runs'),
-    'NX5': (DFL, [('(List.range 8).all', '(List.range 7).all')], ['bit_run']),
+    'NX3': (DFL, [('stepTbl 25 9 200', 'stepTbl 25 8 200')], 'bits0'),
+    'NX4': (DFL, [('stepTbl 25 9 200', 'stepTbl 24 9 200')], 'bits0'),
+    'NX5': (RUN, [('ti < 8 → bitsOk ti', 'ti < 7 → bitsOk ti')], ['bit_run']),
     'NX6': (DFL, WHOLE, 'others_noCall'),
     'NX7': (GEN, [('if ρ.length + kSize k + grow c ≤ E ∧ k.length ≤ F then', 'if True then')], ['safe_run']),
 }
