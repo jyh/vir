@@ -1,19 +1,22 @@
 /-
-  STATUS-vir row 987 (PREDICTIONS-S4-SUDO.md): print three programs, as EmitCrc.lean does for crc32_z. One run prints all three:
+  STATUS-vir row 987 (PREDICTIONS-S4-SUDO.md): print four programs, as EmitCrc.lean does for crc32_z. One run prints all four:
     fixed     the program of `unesc_x86` (S2B/X86Uv.lean:51): sudo 1.9.5p2's loop, unchecked
+    fixedj    the program of `unesc_x86j_out` (S2B/X86OutUj.lean:15): the same loop, hardened; that theorem gives the buffer's cells
     orig      the program of `unesc_p1_x86_value` (S2B/X86Up.lean:51): sudo 1.9.5p1's loop, unchecked
     origchk   the same term with the compiler's bounds checks (`lower3`)
-  The two arguments are size and k. S4_OUT and S4_DIFF are the beginnings of three names each, `.fixed`, `.orig` and `.origchk` follow; S4_PAIRS is EmitCrc.lean's, and there is no table of lengths.
+  The two arguments are size and k. S4_OUT and S4_DIFF are the beginnings of four names each, `.fixed` and so on follow; S4_PAIRS is EmitCrc.lean's, and there is no table of lengths.
 -/
 import Brownfield.S2B.X86Uv
 import Brownfield.S2B.X86Up
+import Brownfield.S2B.X86OutUj
 
 open VIRC VIRL1 VIRL2 X86 S3 Brownfield.S2BS Brownfield.S2BE
 
 namespace S4B
 
-/-- The word program of the fixed loop, or of the original, at (size, k). -/
-def low (fixed : Bool) (size k : Int) := if fixed then lower2T Γu (eTyU size k) [] else lower2T Γp (eTyUp size k) []
+/-- The word program at (size, k). -/
+def low (which : String) (size k : Int) :=
+  if which == "fixed" then lower2T Γu (eTyU size k) [] else if which == "fixedj" then lower2T Γuj (eTyUj size k) [] else lower2T Γp (eTyUp size k) []
 def base : W := 0x200000000000
 
 def rg (r : GPR) : String := ((toString (repr r)).splitOn ".").getLastD "?"
@@ -101,7 +104,7 @@ def envS (k : String) : IO String := do
   | none => throw (IO.userError s!"{k} is not set")
 
 def one (which : String) : IO Unit := do
-  let low := low (which == "fixed")
+  let low := low which
   let chk := which == "origchk"
   let mut pairs : List (Int × Int) := []
   for l in (← IO.FS.lines (← envS "S4_PAIRS")) do
@@ -122,9 +125,9 @@ def one (which : String) : IO Unit := do
     if q.length ≠ p0.length then .error s!"another length at {x.1} {x.2}" else
       let df := (p0.zip q).filter fun x => x.1.1 ≠ x.2.1 || x.1.2.len ≠ x.2.2.len || x.1.2.op ≠ x.2.2.op
       .ok (df.length, s!"{x.1}\t{x.2}" ++ String.join (df.map fun x => s!"\t{x.1.1.toNat}|{x.2.1.toNat}|{x.2.2.len}|{text x.2.2.op}"))
-  -- eight tasks, one for every eighth pair
+  -- twelve tasks, one for every twelfth pair
   let all := ((c0, n0) :: rest).toArray
-  let ts := (List.range 8).map fun k => Task.spawn fun _ => ((List.range all.size).filter (· % 8 = k)).map fun i => (i, one all[i]!)
+  let ts := (List.range 12).map fun k => Task.spawn fun _ => ((List.range all.size).filter (· % 12 = k)).map fun i => (i, one all[i]!)
   let mut res : Array (Except String (Nat × String)) := Array.replicate all.size (.error "missing")
   for t in ts do for (i, r) in t.get do res := res.set! i r
   for r in res do
@@ -136,5 +139,6 @@ def one (which : String) : IO Unit := do
 end S4B
 
 #eval S4B.one "fixed"
+#eval S4B.one "fixedj"
 #eval S4B.one "orig"
 #eval S4B.one "origchk"

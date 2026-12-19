@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """sudo_test.py pairs OUT             the (size, k) pairs that the test uses, for EmitSudo.lean
 sudo_test.py sites LISTING DIFF OUT   the two fields to patch, from Lean's own lists; refuses if any pair's program differs anywhere else
-sudo_test.py run WORK DIR             DIR has sudo-NAME.P.bin and sudo-NAME.sites.tsv for fixed, orig and origchk. SD3 to SD6, then the controls SDX1 to SDX3
+sudo_test.py run WORK DIR             DIR has sudo-NAME.P.bin and sudo-NAME.sites.tsv for the four programs. SD3 to SD11, then the controls SDX1 to SDX5
 The inputs, and what each program must do to the memory, are PREDICTIONS-S4-SUDO.md's. Exit 0 iff every prediction about the runs holds."""
 import collections, os, random, struct, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 
 here = os.path.dirname(os.path.abspath(__file__))
 BASE, BACK = 0x200000000000, 92
@@ -22,7 +23,21 @@ def inputs():
     for i in range(600):
         args = [bytes(r.choice(b'ab \\') for _ in range(r.randrange(9))) for _ in range(r.randrange(1, 5))]
         out[f'r{i}'] = packed(args, bytes(r.choice(b'abcdAB \\') for _ in range(r.randrange(13))))
+    r = random.Random(31562)                                       # addendum 1: a size below the caller's
+    for i in range(200):
+        args = [bytes(r.choice(b'ab \\') for _ in range(r.randrange(9))) for _ in range(r.randrange(1, 5))]
+        size, k, m = packed(args, bytes(r.choice(b'abcdAB \\') for _ in range(r.randrange(13))))
+        out[f's{i}'] = r.randrange(size), k, m
+    wide = bytes(range(1, 256)) + b'\t\n\v\f\r ' * 8 + b'\\' * 120     # addendum 1: every byte, with white space and backslashes often
+    for i in range(200):
+        args = [bytes(r.choice(wide) for _ in range(r.randrange(9))) for _ in range(r.randrange(1, 5))]
+        out[f'w{i}'] = packed(args, bytes(r.choice(wide) for _ in range(r.randrange(13))))
     return out
+
+
+def callers_size(x):
+    size, k, m = x
+    return size == sum(len(a) + 1 for a in m.split(b'\0')[:k])
 
 
 def has_bug(x):
@@ -67,18 +82,18 @@ def c_orig(x):
     return s, 1
 
 
-def c_fixed(x, test_end=True):
-    """unescape_packed_fixed.c, line by line; test_end=False leaves out `from[1] != '\\0'` (SDX2)"""
+def c_fixed(x, test_end=True, test_room=True):
+    """unescape_packed_fixed.c, line by line; test_end=False leaves out `from[1] != '\\0'` (SDX2), test_room=False the two returns of NULL (SDX5)"""
     s, to, f = Run(x), 0, 0
     for _ in range(s.k):
         while s.rd(f):
             if s.rd(f) == BACK and (s.rd(f + 1) or not test_end) and s.rd(f + 1) not in SPACE:
                 f += 1
-            if s.size - to < 1:
+            if s.size - to < 1 and test_room:
                 return s, 0
             s.wr(to, s.rd(f))
             to, f = to + 1, f + 1
-        if s.size - to < 1:
+        if s.size - to < 1 and test_room:
             return s, 0
         s.wr(to, 32)
         to, f = to + 1, f + 1
@@ -93,17 +108,29 @@ def want(c, x, **kw):
 
 
 def call(work, d, name, X):
-    with open(f'{work}/jobs.bin', 'wb') as f:
+    with open(f'{work}/jobs-{name}.bin', 'wb') as f:
         for size, k, m in X:
             f.write(struct.pack('<QQQ', size, k, len(m)) + m)
-    r = subprocess.run([f'{work}/run_sudo', f'{d}/sudo-{name}.P.bin', f'{d}/sudo-{name}.sites.tsv', f'{work}/jobs.bin'], capture_output=True, text=True)
+    r = subprocess.run([f'{work}/run_sudo', f'{d}/sudo-{name}.P.bin', f'{d}/sudo-{name}.sites.tsv', f'{work}/jobs-{name}.bin'], capture_output=True, text=True)
     rows = [l.split('\t') for l in r.stdout.splitlines()]
     assert r.returncode == 0 and len(rows) == len(X), (r.returncode, len(rows), r.stderr[:200])
     out = []
     for v, n, a0, a1, e, st, ch in rows:
         cells = {} if ch == '-' else dict((c.split(':')[0], int(c.split(':')[1])) for c in ch.split(','))
-        out.append((v, int(a0) if v == 'DONE' else None, {int(c[1:]): x for c, x in cells.items() if c[0] == 'u'}, any(c[0] == 'a' for c in cells)))
+        out.append((v, int(a0) if v == 'DONE' else None, {int(c[1:]): x for c, x in cells.items() if c[0] == 'u'}, any(c[0] == 'a' for c in cells), (n, a1)))
     return out
+
+
+def native(work, name, X):
+    """the C function, compiled by clang: [(answer, the bytes that changed)]"""
+    exe = f'{work}/native-{name}'
+    subprocess.run(['cc', '-O0', '-w', f'{here}/native_sudo.c', f'{here}/../object-SUDO/{name}.c', '-o', exe], check=True)
+    with open(f'{work}/native.bin', 'wb') as f:
+        for size, k, m in X:
+            f.write(struct.pack('<QQQ', size, k, len(m)) + m)
+    rows = [l.split('\t') for l in subprocess.run([exe, f'{work}/native.bin'], capture_output=True, text=True, check=True).stdout.splitlines()]
+    assert len(rows) == len(X)
+    return [(int(a), {} if c == '-' else {int(x.split(':')[0]): int(x.split(':')[1]) for x in c.split(',')}) for a, c in rows]
 
 
 def outside(x, cells):
@@ -112,7 +139,7 @@ def outside(x, cells):
 
 def same(x, row, c, **kw):
     ans, cells, _ = want(c, x, **kw)
-    return row[0] == 'DONE' and row[1] == ans and row[2] == cells and not row[3]
+    return row[0] == 'DONE' and row[1] == ans and row[2] == cells and not row[3] and row[4] == ('2', '0')
 
 
 def main(work, d):
@@ -122,14 +149,25 @@ def main(work, d):
     I = inputs()
     names, X = list(I), list(I.values())
     bug = [has_bug(x) for x in X]
-    R = {p: call(work, d, p, X) for p in ('fixed', 'orig', 'origchk')}
+    four = ('fixed', 'fixedj', 'orig', 'origchk')
+    with ThreadPoolExecutor(4) as e:
+        R = dict(zip(four, e.map(lambda p: call(work, d, p, X), four)))
     n = len(X)
-    a = sum(same(x, r, c_fixed) and not outside(x, r[2]) for x, r in zip(X, R['fixed']))
+    a, aj = (sum(same(x, r, c_fixed) and not outside(x, r[2]) for x, r in zip(X, R[p])) for p in ('fixed', 'fixedj'))
     print(f'inputs {n}: {sum(bug)} with the bug, {n - sum(bug)} without')
-    print(f'SD3 fixed: as the fixed C function, and nothing outside user_args changes: {a} of {n}')
-    nb = [i for i in range(n) if not bug[i]]
+    print(f'SD3 and SD8, as the fixed C function, and nothing outside user_args changes: fixed {a}, fixedj {aj} of {n}')
+    null = [i for i in range(n) if want(c_fixed, X[i])[0] == 0]
+    nl = [sum(R[p][i][1] == 0 for i in null) for p in ('fixed', 'fixedj')]
+    print(f'SD9 the fixed C function returns NULL on {len(null)} inputs; fixed does so on {nl[0]} of them, fixedj on {nl[1]}')
+    two = {p: sum(r[4] == ('2', '0') for r in R[p] if r[0] == 'DONE') for p in R}
+    done = {p: sum(r[0] == 'DONE' for r in R[p]) for p in R}
+    print(f'SD10 runs that end DONE with two words, the second 0: {two} of {done}')
+    N = {nm: native(work, nm, X) for nm in ('unescape_packed', 'unescape_packed_fixed')}
+    py = [sum(want(c, x)[:2] == m for x, m in zip(X, N[nm])) for nm, c in (('unescape_packed', c_orig), ('unescape_packed_fixed', c_fixed))]
+    print(f'SD11 the C compiled by clang and the Python copy agree: the original on {py[0]} of {n}, the fixed one on {py[1]}')
+    nb = [i for i in range(n) if not bug[i] and callers_size(X[i])]
     b = sum(R['orig'][i][:3] == R['fixed'][i][:3] for i in nb)
-    print(f'SD4 original, no bug in the input: the same answer and memory as the fixed one: {b} of {len(nb)}')
+    print(f'SD4 original, no bug in the input and the caller\'s size: the same answer and memory as the fixed one: {b} of {len(nb)}')
     over = [i for i in range(n) if outside(X[i], want(c_orig, X[i])[1])]
     c = sum(same(X[i], R['orig'][i], c_orig) and bool(outside(X[i], R['orig'][i][2])) for i in over)
     v2 = outside(X[1], R['orig'][1][2])
@@ -148,7 +186,17 @@ def main(work, d):
     x3 = sum(R['orig'][i][0] == 'DONE' and not outside(X[i], {}) for i in over)
     print(f'SDX1 the fixed program in the place of the original: as the original C function on {x1} of those {len(over)}; SDX2 the fixed C function without its test: {x2} of {n}; '
           f'SDX3 without a look at the cells behind the buffer, the original ends DONE on {x3} of {len(over)}')
-    ok = a == n and b == len(nb) and c == len(over) > 0 and bool(v2) and e == len(left) > 0 and g == n - len(left) and x1 < len(over) and x2 < n and x3 > 0
+    x5 = sum(same(x, r, c_fixed, test_room=False) for x, r in zip(X, R['fixed']))
+    img = bytearray(open(f'{d}/sudo-fixed.P.bin', 'rb').read())
+    assert img[267346:267356] == b'\x48\xb8' + bytes(8)              # movabs rax, 0
+    img[267348] = 1
+    open(f'{work}/sudo-m4.P.bin', 'wb').write(img)
+    open(f'{work}/sudo-m4.sites.tsv', 'w').write(open(f'{d}/sudo-fixed.sites.tsv').read())
+    M4 = call(work, work, 'm4', X)
+    x4 = sum(r[4] != ('2', '0') for r in M4 if r[0] == 'DONE')
+    print(f'SDX4 a wrong constant in the fixed program: the second word is not 0 in {x4} of {n} runs; SDX5 the fixed C function without its tests of the room: {x5} of {n}')
+    ok = a == aj == n and nl == [len(null)] * 2 and len(null) >= 100 and two == done and py == [n, n] and x4 > 0 and x5 < n
+    ok = ok and b == len(nb) and c == len(over) > 0 and bool(v2) and e == len(left) > 0 and g == n - len(left) and x1 < len(over) and x2 < n and x3 > 0
     print('S4-SUDO-RUN-END', 'ok' if ok else 'NOT OK')
     return 0 if ok else 1
 

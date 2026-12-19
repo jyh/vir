@@ -15,10 +15,13 @@ rc=0; (cd .. && S4_TABLE="$here/lengths-crc.tsv" S4_OUT="$work/crc.tsv" S4_PAIRS
   python3 -B crc_test.py sites "$work/crc.tsv" "$work/crc.diff" "$work/sites.tsv"
   python3 asm.py table "$work/crc.tsv" "$work/lengths.tsv" && cmp "$work/lengths.tsv" lengths-crc.tsv
   python3 asm.py image "$work/crc.tsv" lengths-crc.tsv "$work/crc"
-  cmp "$work/crc.P.bin" image/crc32_z.P.bin && cmp "$work/sites.tsv" image/crc32_z.sites.tsv && echo 'the committed image and fields are these'
+  cmp "$work/crc.P.bin" image/crc32_z.P.bin
+  cmp "$work/sites.tsv" image/crc32_z.sites.tsv
+  echo 'the committed image and fields are these'
   cc -O1 -Wall -I"$XED/include" decode.c "$XED/lib/libxed.a" -o "$work/decode"
   "$work/decode" image/crc32_z.P.bin 35184372088832 2>/dev/null > "$work/crc.dec"
-  echo "CB1 $(python3 compare.py "$work/crc.tsv" P "$work/crc.dec" | head -1)"
+  python3 compare.py "$work/crc.tsv" P "$work/crc.dec" > "$work/cb1.txt" || { echo "CB1 NOT EQUAL $(head -2 "$work/cb1.txt" | tr '\n' ' ')"; exit 1; }
+  echo "CB1 $(head -1 "$work/cb1.txt")"
   python3 -c "b=bytearray(open('image/crc32_z.P.bin','rb').read()); b[b.index(b'\x0f\x82')+1]=0x83; open('$work/m.bin','wb').write(b)"
   "$work/decode" "$work/m.bin" 35184372088832 2>/dev/null > "$work/m.dec"
   if python3 compare.py "$work/crc.tsv" P "$work/m.dec" > "$work/m.txt"; then echo 'CBX1 NOT SEEN'; exit 1; fi
