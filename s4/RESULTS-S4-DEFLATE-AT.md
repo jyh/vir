@@ -43,7 +43,7 @@ are not committed (`deflate/corpus/gen_corpus.py --check`). The Lean controls ar
 ## The start image
 `run.c` is compiled unchanged but for one macro, and the driver loop's image is replaced by a probe of 49 bytes that stores the registers
 it finds at H and leaves at X. So the check reads what the program would have met: the registers after the C file's assembler line, and the
-memory after its loader. Lean prints `initCell` for each run, and the two are compared cell by cell.
+memory after its loader. *(2026-12-19, later: the probe is now compiled at `-O1`, as the test is; it was `-O2`. Run s4d-008: 626 of 626 again.)* Lean prints `initCell` for each run, and the two are compared cell by cell.
 
 ## The controls
 **In the Lean file.** Each fails first where it was predicted to. Three of the five also fail in places that the prediction did not name.

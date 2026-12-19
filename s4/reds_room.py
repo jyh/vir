@@ -7,7 +7,8 @@ parts, before and after the 2,048 runs; the part after them uses K7.DeflateRoom'
 NX3, NX4 and NX6 make a statement false that the kernel decides; for NX3 and NX4 it is bits0, the 256 runs for bit 0. The kernel finds a false
 equation by a slow comparison (22 GB, not finished in two minutes), so there the copy ends at that statement and has its negation, "not … = true",
 which the kernel must accept.
-Prints, for each, the declarations that fail, in order, and exits 1 if they are not the ones recorded below. The build's output is WORK/reds.log."""
+Prints, for each, the declarations that fail, in order, and exits 1 if they are not the ones recorded below, or if the axioms of a copy's last
+theorem were not printed: a copy that Lean never finished would otherwise pass for one without errors. The build's output is WORK/reds.log."""
 import os, re, subprocess, sys
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -41,12 +42,16 @@ RED = {        # the part, the change, and the declarations that failed when the
 if sys.argv[2:]:
     RED = {k: v for k, v in RED.items() if k in sys.argv[2:]}
 text, owner = OLD.replace('import K7.DeflateRoom\n', 'import K7.DeflateRoom\nimport K7.RoomRun\n'), []
+ends = {}
 for rid, (part, changes, want) in RED.items():
     for a, b in changes:
         assert part.count(a), (rid, a)
         part = part.replace(a, b)
     part = negated(part, want) if isinstance(want, str) else part
     owner.append((text.count('\n') + 1, rid))
+    last = re.findall(r'^theorem (\w+)', part, flags=re.M)[-1]
+    part += f'\n#print axioms {last}\n'                              # Lean got to the end of this copy: required below
+    ends[rid] = last
     ns = f'S4D.{rid}' if rid in ('NX0a', 'NX1', 'NX2') else f'K7.{rid}'
     text += f'\nnamespace {ns}\n{part}\nend {ns}\n'
 path = f'{work}/RoomReds.lean'
@@ -63,8 +68,13 @@ for n, what in re.findall(r'RoomReds\.lean:(\d+):\d+: error[^:]*: (.*)', out):
         k -= 1
     rid = [o for a, o in owner if a <= int(n)][-1] if int(n) >= owner[0][0] else 'OLD'
     fails.setdefault(rid, {}).setdefault(lines[k - 1].split()[1], what[:110])
-ok = set(fails) == set(RED) and 'Build completed successfully' in out and 'saltbuild EXIT=' in out
+silent = [rid for rid, last in ends.items() if not re.search(rf"'\S*\.{rid}\.{last}' (depends on axioms|does not depend)", out)]
+print('copies that Lean did not get to the end of:', silent or 'none')
+ok = not silent and set(fails) == set(RED) and 'Build completed successfully' in out and 'saltbuild EXIT=' in out
 for rid, (_, _, want) in RED.items():
+    if rid in silent:
+        print(f'{rid}: NOT REACHED')
+        continue
     same = list(fails[rid]) == (want if isinstance(want, list) else [])
     ok = ok and same
     said = f"{want} is false, and the kernel accepts its negation" if isinstance(want, str) and same else f"fails in {', '.join(fails[rid]) or 'nothing'}"

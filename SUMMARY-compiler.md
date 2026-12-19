@@ -118,12 +118,16 @@ exit, can come back after the sender's token is taken and the accept code is wri
   `if`s go both ways, and the page says why no input turns the other two. Every wrong constant is seen, and every wrong program that a stream
   reaches but five that give the right answers. No error was found in the program: it agrees with zlib and with the Lean specification on all 177.
 
-## Addendum 5 (2026-12-19): the compiled DEFLATE never runs out of room
+## Addendum 5 (2026-12-19): given 328 and 192 bytes of its two stacks, the compiled DEFLATE never runs out of room
 `K7.deflate_x86_room` (k7/K7/DeflateRoom.lean) is `deflate_x86_NS` without its RES alternative, when ENV has room for 41 words and STACK for 10
 frames. At the test's addresses (`S4D.deflate_room` and `S4D.never_out`, s4/DeflateAt.lean): for every input below 2^32 bytes, with at least 328
 bytes of ENV and 192 of STACK, the x86 model comes back to the loop head with the answer of the DEFLATE specification in memory, as late as one
 asks, and it is never at the loop's exit. So OVF, FAULT and RES are all excluded. The row "DEFLATE at the machine" above judged this a campaign;
 it needed one bound on one call, because the program calls a function in one of its 28 modes only. Page: `s4/RESULTS-S4-DEFLATE-ROOM.md`.
+
+## Addendum 6 (2026-12-19): a gunzip that uses the proved machine code
+`s4/vgunzip.py` decompresses a real gzip file with the committed DEFLATE image (`s4/RESULTS-S4-GUNZIP.md`). On 413 test files it gives what `gzip` gives, and it
+refuses 75 of 75 damaged ones. It is not a proved gunzip: the header, the CRC-32, the script and the C file around the image are ordinary code.
 
 ## Addendum 7 (2026-12-19): the theorems hold at this tree's compiler too
 `k7/` pins the compiler at 859bce8b. `km/` requires every package of this tree by path and elaborates the same files over `compiler/`, `l2/` and `s3/` as they are:
