@@ -7,7 +7,7 @@ before its last ten existed. This page scores them. No proof and no existing tab
 aimed, every `if` of the source goes both ways but two that no input turns, and every wrong program that a stream can reach is seen but five that give the right
 answers.
 
-On the 177 new streams the program agrees with zlib 1.4 and with the Lean specification on every one. No error was found in the program.
+On the 177 new streams the program agrees with zlib 1.4 and with the Lean specification on every one, under Rosetta 2 and on an x86-64 processor. No error was found in the program.
 
 ## The predictions, scored
 | id | prediction (short) | verdict | measured |
@@ -59,5 +59,6 @@ one rejected stream, and a stub that marks the wrong way; each is named by the s
 - **8159, 9436, the 28, the 477 and three of the five rest on arguments or on a few runs.** The theorem does not need them: it covers every input.
 - **The room checks** are measured on 20 small streams. A stream that goes deeper than all of these would show there only as the RES exit, which the theorem allows.
 - The marks come from an image with a stub at each jump. It gives the plain image's results on all 980 runs, and it is not the proved program.
-- **Measured under Rosetta 2 only** until the job `s4-hardware.yml` has run with these steps.
+- **Two machines**: Rosetta 2, and an Intel Xeon 6975P-C (the job `s4-hardware.yml`, run 50484101611 at 1d23bf34), where the five tables are byte-equal to
+  the local ones. The interpreter and the Lean source ran on the Mac only.
 - No non-author read yet.
