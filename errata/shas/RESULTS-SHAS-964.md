@@ -24,6 +24,7 @@ The 27 new tokens at ca8e5b09 are 21 on `PREDICTIONS-SHAS-964.md` and 2 on each 
 `RESULTS-SHAS-962.md` and `RESULTS-SHAS-963.md`. The 3 unknown rows are this branch's own commits, 8857ff94, 49a94d97 and
 1c75d277, on line 92 of `PREDICTIONS-SHAS-964.md`; before a push they read PRIVATE. At 3ad73f05 the unknown rows are rows
 that `KNOWN-SHAS.tsv` does not hold at that rev.
+*(2026-12-19, row 966: line 92 is the line at ca8e5b09. 9143325a put a note above it, and at d0efa752 the three are on line 94.)*
 
 ## The predictions, scored at ca8e5b09
 - **PS1 HOLDS, before the push.** The only unknown rows are the 3 above. Outside `errata/shas/`, the 1,749 TSV rows (class,
@@ -66,8 +67,13 @@ the distances from where it put the marks, and runs in about a quarter of a seco
   token and one is after it; it does not check the rule. It does not reach two marks on one side of the token, the mark
   that holds the token, or the window's edge after the token. PS13 in the addendum names five changes there that pass the
   whole selftest.
+  *(2026-12-18, row 966: four arms, A24 to A27, now test those three. Each of PS13's five changes fails one of them, with the
+  holding mark at distance 2 as well as 20. The sentence left one out: a window of 81 characters before the token also passed
+  all 32 arms, and it fails A24. `RESULTS-SHAS-966.md` has the runs.)*
 - A23's pair count is checked against the window in CLASSES and the length of the arm's own mark. A longer mark in the arm
   shrinks both, and the arm still passes.
+  *(2026-12-19, row 966: the check was of the number of pairs only, so a sweep that dropped pairs and repeated others passed.
+  The arm now compares the pairs themselves. `RESULTS-SHAS-966.md`, its addendum, has the runs.)*
 - No workflow runs the census's selftest or the mutants. Each pin is run by the author, and a reader can run it again.
 - The pin-before-change order is shown by commit ancestry only.
 
@@ -91,3 +97,5 @@ pinned before the changes, which are 9143325a. The Limits above are edited in pl
   adds six mutants, not four. Three reasons why A23 fails an old mutant were wrong or too wide: M1's in `mutants_955.py`
   (it still finds a `LOCAL` mark, so A23 misses 36 pairs, not all), M16's in `mutants_957.py` (the 75 ties have no far
   mark) and M20's in `mutants_959.py` (it misses 67 of the 75 ties).
+  *(2026-12-19, row 966: the subject of the last of those commits, d0efa752, ends "docstrings only". It also changed this page,
+  by the lines above.)*
