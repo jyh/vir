@@ -12,7 +12,7 @@ open VIRC X86 S3 VIRL2 Brownfield.BH Brownfield.LoaderB Brownfield.WS Brownfield
 theorem driver_of {sF : Cpu} {m0 : Mem} {regs : Regs} {w buf X stubRet : W} {n : Nat} {crcI lenI : Int}
     (h : WorkOk w n) (hb : BufApart buf w n) (hlen : BitVec.ofInt 64 lenI = BitVec.ofNat 64 n)
     (hst : sF.stopped = false) (hm : sF.mem = memF m0 regs w buf (BitVec.ofInt 64 crcI) (BitVec.ofNat 64 n) X n)
-    (h14 : sF.regs.get .r14 = w + BitVec.ofNat 64 2136) (hbx : sF.regs.get .rbx = w + BitVec.ofNat 64 2048)
+    (h14 : sF.regs.get .r14 = w + BitVec.ofNat 64 2144) (hbx : sF.regs.get .rbx = w + BitVec.ofNat 64 2048)
     (h12 : sF.regs.get .r12 = w + BitVec.ofNat 64 4328) (hsp : sF.regs.get .rsp = w + BitVec.ofNat 64 4496) :
     DriverCall (wlay w n X stubRet (fbW m0 buf w n) (fgW m0 w) (fsW regs w))
       [scaleLay (gB w), BitVec.ofNat 64 256, scaleLay (bB w), BitVec.ofNat 64 (n + 1), BitVec.ofInt 64 crcI, BitVec.ofInt 64 lenI]

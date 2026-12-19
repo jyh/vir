@@ -22,7 +22,7 @@ def fsW (regs : Regs) (w : W) : Int → Int := fun q => (regs.get (savReg (q - f
 
 /-- The memory below the copy: the saves, the control block, ENV. -/
 def mem3 (m0 : Mem) (regs : Regs) (w crc len : W) : Mem :=
-  putN (fenv w crc len) (w + BitVec.ofNat 64 4328) (putN (fcb w) (w + BitVec.ofNat 64 2064) (putN (fun k => regs.get (savReg k)) (w + BitVec.ofNat 64 2080) m0 7) 2) 6
+  putN (fenv w crc len) (w + BitVec.ofNat 64 4328) (putN (fcb w) (w + BitVec.ofNat 64 2064) (putN (fun k => regs.get (savReg k)) (w + BitVec.ofNat 64 2080) m0 8) 2) 6
 
 /-- The memory at the call. -/
 def memF (m0 : Mem) (regs : Regs) (w buf crc len X : W) (n : Nat) : Mem :=
@@ -125,7 +125,7 @@ theorem rep_final {m0 : Mem} {regs : Regs} {w buf crc len X : W} {n : Nat} (h : 
       rw [ea, et]; unfold fB; omega
     rw [hq8, wst, st3_H, if_neg (show ¬ Store.InRegion (fB w + i) (bB w) (n + 1) by unfold Store.InRegion bB fB; omega),
       if_neg (show ¬ Store.InRegion (fB w + i) (gB w) 256 by unfold Store.InRegion gB fB; omega),
-      if_pos (show Store.InRegion (fB w + i) (fB w) 7 by unfold Store.InRegion; omega), Option.getD_some, ea]
+      if_pos (show Store.InRegion (fB w + i) (fB w) 8 by unfold Store.InRegion; omega), Option.getD_some, ea]
     rw [VIRBridge.readN_writeN_apart _ _ _ _ (apart_toNat (by rw [wtoNat (by omega)]; omega) (by rw [et]; omega)
       (by rw [wtoNat (by omega), et]; omega))]
     rw [VIRBridge.readN_writeN_apart _ _ _ _ (apart_toNat (by rw [bF]; omega) (by rw [et]; omega) (by rw [bF, et]; omega))]

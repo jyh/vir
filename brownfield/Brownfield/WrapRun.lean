@@ -60,8 +60,8 @@ theorem wrap_run {C : Ctx3} {p : Program} {A H E base : W} {s0 : Cpu} {w buf crc
     (runP p (proL.length + (6 * n + 2) + tailL.length + 1) s0).stopped = false ∧
       (runP p (proL.length + (6 * n + 2) + tailL.length + 1) s0).rip = base ∧
       (runP p (proL.length + (6 * n + 2) + tailL.length + 1) s0).mem =
-        memF s0.mem s0.regs w buf crc (BitVec.ofNat 64 n) (E + BitVec.ofNat 64 (bytes C (tailL.map SL.ai)) + 5) n ∧
-      (runP p (proL.length + (6 * n + 2) + tailL.length + 1) s0).regs.get .r14 = w + BitVec.ofNat 64 2136 ∧
+        memF s0.mem (rS s0) w buf crc (BitVec.ofNat 64 n) (E + BitVec.ofNat 64 (bytes C (tailL.map SL.ai)) + 5) n ∧
+      (runP p (proL.length + (6 * n + 2) + tailL.length + 1) s0).regs.get .r14 = w + BitVec.ofNat 64 2144 ∧
       (runP p (proL.length + (6 * n + 2) + tailL.length + 1) s0).regs.get .rbx = w + BitVec.ofNat 64 2048 ∧
       (runP p (proL.length + (6 * n + 2) + tailL.length + 1) s0).regs.get .r12 = w + BitVec.ofNat 64 4328 ∧
       (runP p (proL.length + (6 * n + 2) + tailL.length + 1) s0).regs.get .rsp = w + BitVec.ofNat 64 4496 := by
@@ -73,21 +73,21 @@ theorem wrap_run {C : Ctx3} {p : Program} {A H E base : W} {s0 : Cpu} {w buf crc
   have ea := execL_append C proSave proSet s0
   obtain ⟨ms, rs⟩ := pro_save C s0
   obtain ⟨m1, x14, x12, x12', x9, xax, xcx, xsi, xdx⟩ := pro_set C (execL C proSave s0)
-  have g : ∀ r, r ≠ .r8 → (execL C proSave s0).regs.get r = s0.regs.get r := fun r hr => by
-    rw [rs]; exact Regs.get_set_ne _ _ _ _ (Ne.symm hr)
+  have g : ∀ r, r ≠ .r8 → r ≠ .r9 → (execL C proSave s0).regs.get r = s0.regs.get r := fun r hr hr9 => by
+    rw [rs, Regs.get_set_ne _ _ _ _ (Ne.symm hr)]; exact rS_ne hr9
   generalize hs1 : execL C proL s0 = s1 at r1 st1 rip1
   have e1 : s1 = execL C proSet (execL C proSave s0) := hs1 ▸ ea
-  have mem1 : s1.mem = mem3 s0.mem s0.regs w crc (BitVec.ofNat 64 n) := by
-    rw [e1, m1, ms, g .rcx (by decide), g .rdi (by decide), g .rdx (by decide), hw, hcrc, hlen]; rfl
+  have mem1 : s1.mem = mem3 s0.mem (rS s0) w crc (BitVec.ofNat 64 n) := by
+    rw [e1, m1, ms, g .rcx (by decide) (by decide), g .rdi (by decide) (by decide), g .rdx (by decide) (by decide), hw, hcrc, hlen]; rfl
   have q : ∀ (P : Cpu → Prop), P (execL C proSet (execL C proSave s0)) → P s1 := fun P hp => by rw [e1]; exact hp
-  have s1rcx : s1.regs.get .rcx = w := q (fun s => s.regs.get .rcx = w) (by rw [xcx, g .rcx (by decide), hw])
-  have s1rsi : s1.regs.get .rsi = buf := q (fun s => s.regs.get .rsi = buf) (by rw [xsi, g .rsi (by decide), hbuf])
-  have s1rdx : s1.regs.get .rdx = BitVec.ofNat 64 n := q (fun s => s.regs.get .rdx = _) (by rw [xdx, g .rdx (by decide), hlen])
+  have s1rcx : s1.regs.get .rcx = w := q (fun s => s.regs.get .rcx = w) (by rw [xcx, g .rcx (by decide) (by decide), hw])
+  have s1rsi : s1.regs.get .rsi = buf := q (fun s => s.regs.get .rsi = buf) (by rw [xsi, g .rsi (by decide) (by decide), hbuf])
+  have s1rdx : s1.regs.get .rdx = BitVec.ofNat 64 n := q (fun s => s.regs.get .rdx = _) (by rw [xdx, g .rdx (by decide) (by decide), hlen])
   have s1rax : s1.regs.get .rax = BitVec.ofNat 64 0 := q (fun s => s.regs.get .rax = _) xax
-  have s1r9 : s1.regs.get .r9 = w + BitVec.ofNat 64 4504 := q (fun s => s.regs.get .r9 = _) (by rw [x9, g .rcx (by decide), hw])
-  have s1r14 : s1.regs.get .r14 = w + BitVec.ofNat 64 2136 := q (fun s => s.regs.get .r14 = _) (by rw [x12, g .rcx (by decide), hw])
-  have s1rbx : s1.regs.get .rbx = w + BitVec.ofNat 64 2048 := q (fun s => s.regs.get .rbx = _) (by rw [x14, g .rcx (by decide), hw])
-  have s1r12 : s1.regs.get .r12 = w + BitVec.ofNat 64 4328 := q (fun s => s.regs.get .r12 = _) (by rw [x12', g .rcx (by decide), hw])
+  have s1r9 : s1.regs.get .r9 = w + BitVec.ofNat 64 4504 := q (fun s => s.regs.get .r9 = _) (by rw [x9, g .rcx (by decide) (by decide), hw])
+  have s1r14 : s1.regs.get .r14 = w + BitVec.ofNat 64 2144 := q (fun s => s.regs.get .r14 = _) (by rw [x12, g .rcx (by decide) (by decide), hw])
+  have s1rbx : s1.regs.get .rbx = w + BitVec.ofNat 64 2048 := q (fun s => s.regs.get .rbx = _) (by rw [x14, g .rcx (by decide) (by decide), hw])
+  have s1r12 : s1.regs.get .r12 = w + BitVec.ofNat 64 4328 := q (fun s => s.regs.get .r12 = _) (by rw [x12', g .rcx (by decide) (by decide), hw])
   -- 2. the loop
   have hap : ∀ k, k < n → ∀ k', k' < n → ∀ i, i < 8 →
       w + BitVec.ofNat 64 4504 + BitVec.ofNat 64 (8 * k') + BitVec.ofNat 64 i ≠ buf + BitVec.ofNat 64 k := by
@@ -100,12 +100,12 @@ theorem wrap_run {C : Ctx3} {p : Program} {A H E base : W} {s0 : Cpu} {w buf crc
     have t4 : (buf + BitVec.ofNat 64 k).toNat = buf.toNat + k := add_toNat (by omega)
     rw [t3, t4] at this
     omega
-  obtain ⟨f1, f2, f3, f4, f5⟩ := copy_loop (m0 := mem3 s0.mem s0.regs w crc (BitVec.ofNat 64 n)) (src := buf) hcL hcE hcH (by omega) hap n 0 s1
+  obtain ⟨f1, f2, f3, f4, f5⟩ := copy_loop (m0 := mem3 s0.mem (rS s0) w crc (BitVec.ofNat 64 n)) (src := buf) hcL hcE hcH (by omega) hap n 0 s1
     (by omega) st1 (by rw [rip1, hrip]; exact hH.symm) s1rax s1rdx s1rsi s1r9 (mem1.trans (putN_zero _ _ _).symm)
   generalize hs2 : runP p (6 * n + 2) s1 = s2 at f1 f2 f3 f4 f5
   -- 3. the tail and the call
-  obtain ⟨g1, g2, g3, g4, g5⟩ := tail_call (w := w) (n := n) (MC := putN (cellOf (mem3 s0.mem s0.regs w crc (BitVec.ofNat 64 n)) buf) (w + BitVec.ofNat 64 4504)
-      (mem3 s0.mem s0.regs w crc (BitVec.ofNat 64 n)) n) hcT hcb (by omega) f1 f2 f3 (by rw [f5 .r9 (by decide) (by decide), s1r9]) f4
+  obtain ⟨g1, g2, g3, g4, g5⟩ := tail_call (w := w) (n := n) (MC := putN (cellOf (mem3 s0.mem (rS s0) w crc (BitVec.ofNat 64 n)) buf) (w + BitVec.ofNat 64 4504)
+      (mem3 s0.mem (rS s0) w crc (BitVec.ofNat 64 n)) n) hcT hcb (by omega) f1 f2 f3 (by rw [f5 .r9 (by decide) (by decide), s1r9]) f4
     (by rw [f5 .rcx (by decide) (by decide), s1rcx])
   have split : runP p (proL.length + (6 * n + 2) + tailL.length + 1) s0 = runP p (tailL.length + 1) s2 := by
     rw [show proL.length + (6 * n + 2) + tailL.length + 1 = proL.length + (6 * n + 2) + (tailL.length + 1) by omega, runP_add p (proL.length + (6 * n + 2)) (tailL.length + 1) s0, runP_add p proL.length (6 * n + 2) s0, r1, hs2]
