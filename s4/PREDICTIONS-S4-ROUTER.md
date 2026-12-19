@@ -105,3 +105,13 @@ So two fields are invisible to the population run, and only the room run sees th
 dies at a breakpoint. With the 1,165 worlds and RF7's rooms, 731 of 731 instructions run. With the 1,165 worlds alone, 727: the four of
 the RES exit do not. Of the unchecked router's 651, on RF8's 941 worlds, 643 run: the RES exit's four and the FAULT exit's four do not.
 This measures which instructions run, and not which conditional jumps go both ways.
+
+## Addendum 2 (2026-12-19): RF10 is false as pinned, and what replaces it, pinned before the next run
+The first job on an x86-64 processor (run 50469825954, at bbe79761, an Intel Xeon Platinum 8573C) agreed with the Lean source on 1,165
+of 1,165 worlds, and its table was **not** byte-equal to the local one. So RF10 is **false**. The first row that differs is `v-7`, an OVF,
+in the column `r13`. The program writes r13 only when a `ret` runs, and 20 worlds leave by OVF before the first one. There r13 is
+whatever the C compiler left in it. `DriverCall` says nothing of r13, and the comparison of a world reads it only at DONE. The runner
+did not set it, and the table printed it.
+- **The change:** the runner sets r13, rcx and rdx to its fill pattern before the call.
+- **RF12.** With it, the local tables do not change by a byte (the local compiler happened to leave the pattern in r13). The three
+  tables made on the x86-64 runner are byte-equal to them, and RR2 to RR6 are red there as here.
