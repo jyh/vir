@@ -1,0 +1,57 @@
+name = "km"
+defaultTargets = ["KM"]
+
+# The theorems of k7/ and k5/ at THIS tree's compiler. k5/, k7/, l3/ and deflate/ pin the compiler at 859bce8b (ERRATA-MODINT E1), so that
+# they build the sources they built before. Here the root requires every one of them by path, and a root's require wins over a
+# dependency's, so the same files are elaborated over ../compiler, ../l2 and ../s3 as they are. No file is copied.
+# ⚠️ A path package builds into its own directory. Building km/ in a checkout replaces k5/'s, k7/'s, l3/'s and deflate/'s own builds
+# there, and the next build of those goes back. Use a checkout of its own.
+
+[[require]]
+name = "compiler"
+path = "../compiler"
+
+[[require]]
+name = "l1"
+path = "../l1"
+
+[[require]]
+name = "l2"
+path = "../l2"
+
+[[require]]
+name = "l3"
+path = "../l3"
+
+[[require]]
+name = "deflate"
+path = "../deflate"
+
+[[require]]
+name = "k5"
+path = "../k5"
+
+[[require]]
+name = "bridge"
+path = "../bridge"
+
+[[require]]
+name = "s3"
+path = "../s3"
+
+[[require]]
+name = "k7"
+path = "../k7"
+
+[[require]]
+name = "x86lean"
+git = "https://github.com/jyh/x86lean"
+rev = "6f85116b138d435ce3e9d971427e6fe9c95ea982"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.32.0-rc1"
+
+[[lean_lib]]
+name = "KM"
