@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""reds_at.py WORK [ID...]: the controls AM1 to AM5 of PREDICTIONS-S4-ROUTER-AT.md. Each is one change to a copy of RouterAt.lean.
+"""reds_at.py WORK [ID...]: the controls AM1 to AM5 of PREDICTIONS-S4-ROUTER-AT.md, and RX1 to RX3 of PREDICTIONS-S4-ROUTER-TIME.md. Each is one
+change to a copy of RouterAt.lean.
 reds_at.py WORK DM [ID...]: the same for DM1 to DM5 of PREDICTIONS-S4-DEFLATE-AT.md, with DeflateAt.lean.
-The copies go into one file, each in a namespace of its own, so that the five need one elaboration and one turn of the build lock (K7, the
+The copies go into one file, each in a namespace of its own, so that they need one elaboration and one turn of the build lock (K7, the
 k7 project; SALTBUILD, the build wrapper). Prints, for each, the declarations that fail, and exits 1 if they are not the ones recorded
 below. The copies have no `#eval` and no `#print axioms`. The unchanged file goes in too, as AM0 or DM0: it must not fail."""
 import os, re, subprocess, sys
@@ -13,7 +14,7 @@ FILE, NS, ZERO = ('DeflateAt', 'S4D', 'DM0') if deflate else ('RouterAt', 'S4At'
 src = open(f'{here}/{FILE}.lean', encoding='utf-8').read()
 src = src[:src.index('#print axioms')]
 head, body = src[:src.index(f'namespace {NS}')], src[src.index(f'namespace {NS}'):]
-CLOSED = {'emit_done', 'emit_done_u'}
+CLOSED = {'emit_done', 'emit_done_u', 'emit_time'}
 RED = {       # the change, and the declarations that failed when the results page was written
     'AM0': ([], set()),
     'AM1': ([('280 ≤ er', '272 ≤ er')], {'env_room'}),
@@ -22,6 +23,9 @@ RED = {       # the change, and the declarations that failed when the results pa
     'AM4': ([('S3.Returned (layS (Ck ilen) ret0 er sr (world p c)) S3.stFault',
               'S3.Returned (layS (Ck ilen) ret0 er sr (world p c)) S3.stOvf')], {'want_fault', 'bad_fault'}),
     'AM5': ([('BitVec.ofNat 64 (region + 8 * i)', 'BitVec.ofNat 64 (region + 8 * i + 8)')], {'cellAddr_p', 'cellAt_toNat'} | CLOSED),
+    'RX1': ([('tcost T.length M = 681', 'tcost T.length M = 680'), ('mm ≤ 684', 'mm ≤ 683')], {'cost_main'}),
+    'RX2': ([('∃ mm, mm ≤ 684 ∧ S3.Returned (layS (Cu ilen)', '∃ mm, mm ≤ 683 ∧ S3.Returned (layS (Cu ilen)')], {'router_time_u'}),
+    'RX3': ([('mm ≤ 684', 'mm ≤ 681')], {'run_time'}),
 }
 CLOSED_D = {'oneA_at', 'badType_at'}
 RED_D = {
