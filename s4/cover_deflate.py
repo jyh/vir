@@ -9,7 +9,7 @@ WORK holds `run` and `cover` (run.c and cover.c, built for x86-64), `zinflate`, 
   demand        the room checks that never fail: the same runs, in cover_router.py's interpreter, ask for as much room earlier
   first, both   each of the program's own jumps is fixed, one way and then the other: which of these wrong programs does a population see?
   cells         each of the 137 constants that run.c puts in memory is made one too large: is it seen?
-A table that does not exist is written; one that exists is compared. Exit 0 iff every step says ok."""
+Every table is compared with the committed one. A missing one fails the step, unless S4_NEW_TABLES=1, which writes it. Exit 0 iff every step says ok."""
 import collections, functools, hashlib, os, re, struct, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import cover_router as cr
@@ -28,9 +28,12 @@ tsv = lambda p: [l.rstrip('\n').split('\t') for l in open(p, encoding='utf-8')]
 
 
 def keep(path, rows):
-    """write the table, or compare it with the one that is there"""
+    """compare the table with the committed one; a missing one is an error, unless S4_NEW_TABLES is set: then it is written"""
     text = ''.join('\t'.join(map(str, r)) + '\n' for r in rows)
     if not os.path.exists(path):
+        if not os.environ.get('S4_NEW_TABLES'):
+            print('   MISSING:', os.path.basename(path), '(S4_NEW_TABLES=1 writes it)')
+            return False
         open(path, 'w', encoding='utf-8').write(text)
         print('   written:', os.path.basename(path))
         return True

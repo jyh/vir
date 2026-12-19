@@ -22,12 +22,12 @@ S4_LEAN=RouterOracle.lean S4_WORLDS="$here/out/worlds-2.tsv" S4_REGION=351929620
 cc -O1 -Wall -I"$XED/include" decode.c "$XED/lib/libxed.a" -o "$work/decode"
 for p in router routeru; do
   python3 asm.py image "out/$p.tsv" lengths-router.tsv "out/$p"
-  if [ -e "image/$p.P.bin" ]; then cmp "out/$p.P.bin" "image/$p.P.bin"; fi                 # the committed image is this one
+  cmp "out/$p.P.bin" "image/$p.P.bin"                                                                      # the committed image is this one
   "$work/decode" "out/$p.P.bin" "$(addr "out/$p.tsv")" > "out/$p.dec"
   python3 compare.py "out/$p.tsv" P "out/$p.dec"
 done
 cc -arch x86_64 -O1 -Wall run_router.c -o "$work/run86"
-same() { for t in "$@"; do if [ -e "$t" ]; then cmp "out/$t" "$t"; else cp "out/$t" "$t"; echo "new table $t"; fi; done; }
+same() { for t in "$@"; do if [ -z "${S4_NEW_TABLES:-}" ] || [ -e "$t" ]; then cmp "out/$t" "$t"; else cp "out/$t" "$t"; echo "new table $t"; fi; done; }   # a missing table fails
 same S4-ROUTER-EXPECTED.tsv S4-ROUTER-EXPECTED-2.tsv
 python3 cover_router.py out/router.tsv out/worlds.tsv S4-ROUTER-EXPECTED.tsv out/worlds-2.tsv S4-ROUTER-EXPECTED-2.tsv
 # the four runs do not depend on each other
