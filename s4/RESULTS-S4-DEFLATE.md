@@ -49,6 +49,8 @@ SR2 was run on the first address layout (log s4-003-sr2), the others on the fina
   stops at the first failure.
 - The first elaboration of `Emit.lean` failed on an ambiguous name, and its log was replaced under the same name (s4-001).
 - `compare.py` first crashed on an optional register in Lean's `repr`.
+- The job's second run (50466594622, at 6977fa6d) failed before it ran the program. The zlib site answered with something that was
+  not the tarball, and the hash check refused it. The job now tries the next mirror until the hash matches.
 
 ## Limits
 - **One x86-64 processor model**, inside a virtual machine. The job that ran there reads no Lean: that its image is the proved

@@ -24,10 +24,15 @@ jobs:
           sha256sum s4/image/*.bin
       - name: zlib 1.4 from the pinned tarball, and the oracle
         run: |
-          for u in https://zlib.net/zlib-1.4.tar.gz https://zlib.net/fossils/zlib-1.4.tar.gz https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz; do
-            curl -fsSL -o /tmp/zlib.tar.gz "$u" && break
+          want=02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
+          # a mirror may answer 200 with something else: the hash decides, and the next mirror is tried
+          for u in https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz https://zlib.net/zlib-1.4.tar.gz https://zlib.net/fossils/zlib-1.4.tar.gz; do
+            curl -fsSL --retry 3 -o /tmp/zlib.tar.gz "$u" || continue
+            got=$(sha256sum /tmp/zlib.tar.gz | cut -d' ' -f1)
+            echo "$u $got"
+            [ "$got" = "$want" ] && break
           done
-          echo "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584  /tmp/zlib.tar.gz" | sha256sum -c
+          echo "$want  /tmp/zlib.tar.gz" | sha256sum -c
           mkdir /tmp/z && tar -xzf /tmp/zlib.tar.gz -C /tmp/z --strip-components=1
           cd /tmp/z && cc -O2 -I. -o /tmp/zinflate "$GITHUB_WORKSPACE/deflate/x5/zinflate.c" adler32.c crc32.c inffast.c inflate.c inftrees.c zutil.c
       - name: Build the runner and re-derive the mutated streams
