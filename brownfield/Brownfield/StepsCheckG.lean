@@ -94,6 +94,8 @@ def arithG : AOp → AVG → AVG → AVG
   | .add, .idx c, .con d => .idx (c + d.toInt)
   | .add, .con d, .idx c => .idx (c + d.toInt)
   | .sub, .idx c, .con d => .idx (c - d.toInt)
+  | .add, .gl, .con d => if d = 0 then .gl else .top
+  | .sub, .gl, .con d => if d = 0 then .gl else .top
   | _, _, _ => .top
 
 def evalAG (ρ : List AVG) : WOpd → List AVG
@@ -387,6 +389,28 @@ theorem arithG_sound {p : LPG} {a b : W} {op : AOp} {u v : AVG} {ws : List W} (h
     simp only [List.cons.injEq, and_true] at h1
     show w.toInt = p.i.toInt + (c - b.toInt)
     rw [h1, h2, ha]; omega
+  · rename_i d
+    obtain rfl : a = p.L := hu
+    obtain rfl : b = d := hv
+    split
+    · rename_i hd; subst hd
+      obtain ⟨h1, h2⟩ := chk_ok (show VIRC.chk (p.L.toInt + (0 : W).toInt) = .ok [w] from h)
+      simp only [List.cons.injEq, and_true] at h1
+      show w = p.L
+      apply BitVec.eq_of_toInt_eq
+      rw [h1, h2]; simp
+    · trivial
+  · rename_i d
+    obtain rfl : a = p.L := hu
+    obtain rfl : b = d := hv
+    split
+    · rename_i hd; subst hd
+      obtain ⟨h1, h2⟩ := chk_ok (show VIRC.chk (p.L.toInt - (0 : W).toInt) = .ok [w] from h)
+      simp only [List.cons.injEq, and_true] at h1
+      show w = p.L
+      apply BitVec.eq_of_toInt_eq
+      rw [h1, h2]; simp
+    · trivial
   · trivial
 
 /-- **evalAG_sound.** Where an operand has a value, its words are as the abstract ones say. -/
