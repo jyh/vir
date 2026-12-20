@@ -76,6 +76,8 @@ plain report before it was run on the hardened one.
   path, so a mutant `negIdx2 := false`, or one that dropped the ite's false branch, would leave AJX1 to AJX7 as they are. Nor are
   `chkLet2`'s non-FAULT load, store and nested `letE (ret …)` arms exercised: inside these let-blocks there are only operations, one
   test, a return and the load at -1. All these arms are kernel-checked (`chkLet2_sound`); this is a gap in reach, not in proof.
+  (*Row 1027, RESULTS-K2-FAULT: on a synthetic term whose FAULT path is the costly one, each of the three pieces decides a verdict
+  and a mutant of each moves it as predicted; on adler32_z's term the gap stands.*)
 - Dropping StepsCheckK's `ldRef` and `zi` only loses what a load would teach the box inside a let-block (StepsCheck2's own load arm
   keeps the box too); no adler claim needs either. (*This said "it knows less than K does, never more", false as a comparison of the
   two checkers: StepsCheck2K has two words, the 32-bit forms and "rate 0 takes any word", which K has not; the read's F4.*)

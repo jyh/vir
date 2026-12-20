@@ -61,7 +61,9 @@ corrected and the file regenerated) and bf-1307 (0.22 GB); the instance, control
   leaf (Y2) are tested only on the hardened term (NC1, CJX6).
 - No control reaches `chkLet2`'s FAULT arm at all (the `negIdx2` short-circuit, the byte test's false side, the FAULT leaf's price
   check), nor its non-FAULT load, store and nested `letE (ret …)` arms: as row 1025 (its read's F5), every FAULT path is cheaper than
-  its label's call path. These arms are kernel-checked; the gap is in reach, not in proof.
+  its label's call path. These arms are kernel-checked; the gap is in reach, not in proof. (*Row 1027, RESULTS-K2-FAULT: on a
+  synthetic term whose FAULT path is the costly one, each of the three pieces decides a verdict and a mutant of each moves it as
+  predicted; on crc32_z's term the gap stands.*)
 - One more `--poison-join` function priced: adler32_z, c-ares's count and crc32_z each pay 57 steps of the step price per byte
   tested, each a difference of upper bounds over different premises (`hbyte`, the room; the read's F1).
 - The route: PRICE-STEPS-CRC32-J planned the generator from mk_av(j)_steps.py; mk_cvj_steps.py was written new instead (the table and
