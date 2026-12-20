@@ -1,0 +1,26 @@
+run: python3 -I s4/reds_time.py WORK
+sha256/16: s4/reds_time.py d1530a87fc8166a8 k7/K7/TimeSim.lean 9023ffbfee026984 k7/K7/TimeRun.lean 91e01f242fde84ab k7/K7/DeflateTime.lean 0d5eaafa88e686fc k7/K7/DeflateTurns.lean 8e716e00c12b798d
+copies that Lean did not get to the end of: none
+TX0a: fails in nothing  ; loop_run_t: axioms ['Classical.choice', 'Quot.sound', 'propext']
+TX0b: fails in nothing  ; sim_ite_t: axioms ['Classical.choice', 'Quot.sound', 'propext']
+TX0c: fails in nothing  ; tcost_step: axioms ['Quot.sound', 'propext']
+TX0d: fails in nothing  ; deflate_x86_time: axioms ['Classical.choice', 'Quot.sound', 'propext']
+TX0e: fails in nothing  ; step_turn: axioms ['Classical.choice', 'Quot.sound', 'propext']
+TX0f: fails in nothing  ; pays: axioms ['Classical.choice', 'Quot.sound', 'propext']
+TX0g: fails in nothing  ; cost0: axioms ['Quot.sound', 'propext']
+TX1: fails in deflate_x86_time  
+      deflate_x86_time: omega could not prove the goal:
+TX2: fails in loop_run_t  
+      loop_run_t: omega could not prove the goal:
+TX3: fails in sim_ite_t  
+      sim_ite_t: omega could not prove the goal:
+TX4: fails in tcost_step  
+      tcost_step: omega could not prove the goal:
+TX5: cost0 is false, and the kernel accepts its negation  ; cost0_is_false: axioms ['Quot.sound', 'propext']
+TX6: fails in step_cheap_else  
+      step_cheap_else: (kernel) application type mismatch
+TX7: fails in pays  
+      pays: omega could not prove the goal:
+S4-KM the code form VIRC.WCode.mop is in this compiler: true
+reds_time.py: ok, as recorded; exit lines ['1'], wanted [1]
+rc=0

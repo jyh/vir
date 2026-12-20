@@ -64,7 +64,8 @@ prediction named the wrong theorem.
 The controls' output is kept: `logs/reds-at-004.log`, AM0 to AM5 and RX1 to RX3, with the first error of each declaration that fails and the line S4-KM of the
 file of copies, which says over which compiler they were made (true: this tree's own, in `km/`) and that Lean got to the end of the file. AM0, the unchanged copy,
 is green there; the file itself, with its axioms, is run s4km-013. It is the run of the script after a non-author read of #174; past its header it is the same,
-byte for byte, as `reds-at-003.log`, the run of the script before. `reds-at-002.log` and `reds-at-001.log` are earlier runs, by the script before it read the exit
+byte for byte, as `reds-at-003.log`, the run of the script before. `logs/reds-at-005.log` is the run of the script after a round-2 read of #174 (an
+error's text ends only at a real message), the same past its header as `reds-at-004.log`. `reds-at-002.log` and `reds-at-001.log` are earlier runs, by the script before it read the exit
 line; `reds-at-002.log` has the line S4-KM, and the compiler of `reds-at-001.log` only its header names, the author's statement. The runs of RX1 to RX3 that this
 page was first written from left no log.
 `reds_at.py` now refuses (a second read of #173, and the read of #174) an exit line other than the one expected; a `sorry`, in the backquotes Lean prints (until

@@ -68,6 +68,8 @@ turns outside TABLE, the stream of empty blocks and the ratios above (rounded do
 Each is one change to a copy, in `reds_time.py`. The unchanged copies do not fail: TX0a to TX0g, one for each of the seven parts (TX0g, the part of the calls,
 was missing until a second read of #173). The output of a run is kept: `logs/reds-time-004.log`, with the line S4-KM of the file of copies (true: this tree's
 compiler); it is the run of the script after a non-author read of #174, and past its header the same, byte for byte, as `reds-time-003.log`, the run before.
+`logs/reds-time-005.log` is the run of the script after a round-2 read of #174 (an error's text ends only at a real message), the same past its header as
+`reds-time-004.log`.
 `reds-time-002.log` and `reds-time-001.log` are earlier runs, without TX0g and by the script before it read the axioms of the copies that must not fail and the
 exit line. The runs that this page was first written from left no log.
 `reds_time.py` also refuses an axiom outside the three on the last theorem of a copy that must not fail (TX5's negation among them); a `sorry`, in the backquotes

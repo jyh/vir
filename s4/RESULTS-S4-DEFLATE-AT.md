@@ -43,7 +43,8 @@ output over this tree's compiler is kept, `logs/reds-at-dm-001.log`, every copy 
 now also refuses a wrong exit line, a `sorry` and an error from a limit of Lean, as `RESULTS-S4-ROUTER-TIME.md` says.)* *(Later again, after a non-author read
 of #174, which found that the script saw no `sorry` in the quotes Lean prints, read only an error's first line for a limit, missed the kernel's timeout and memory
 and simp's steps, and read no error outside the copies' own file: `logs/reds-at-dm-002.log`, by the script that does, the same as `reds-at-dm-001.log` past
-its header.)*
+its header.)* *(And after a round-2 read of #174, which found that a line of an error beginning with a quote or with the word `info` or `warning` ended the
+error's text: `logs/reds-at-dm-003.log`, by the script that ends it only at a real message, the same as `reds-at-dm-002.log` past its header.)*
 
 ## The start image
 `run.c` is compiled unchanged but for one macro, and the driver loop's image is replaced by a probe of 49 bytes that stores the registers
