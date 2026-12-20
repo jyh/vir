@@ -10,6 +10,10 @@ MODES = {
                   pin='PREDICTIONS-STEPS-ADLER', closed='ClosedAv.lean', twin='TransferAv.lean', wit='X86WitAd', inst='X86AvSteps'),
     'strlcpy': dict(prog='strlcpy', reaches='strlcpy_x86_reaches', steps='strlcpy_x86_steps', fast='strlcpy_x86_fast', row='1009',
                     pin='PREDICTIONS-STEPS-STRLCPY', closed='ClosedSv.lean', twin='TransferSv.lean', wit='X86WitSt', inst='X86SvSteps'),
+    # STATUS-vir row 1017: the unescape loop's closed file opens namespace Brownfield.S2BXJ (ClosedUj.lean), hence `ns`.
+    'unesc': dict(prog='unesc', reaches='unesc_x86j_reaches', steps='unesc_x86j_steps', fast='unesc_x86j_fast', row='1017',
+                  pin='PREDICTIONS-STEPS-UNESC', closed='ClosedUj.lean', twin='TransferUj.lean', wit='X86WitUnj', inst='X86UjSteps',
+                  ns='S2BXJ'),
 }
 args = sys.argv[1:]
 M = MODES[args.pop(0)] if args and args[0] in MODES else MODES['adler']
@@ -34,6 +38,7 @@ head = head.replace(old, new)
 imp = f"import Brownfield.S2B.{M['wit']}\n"
 assert imp in head, imp
 head = head.replace(imp, imp + f"import Brownfield.S2B.{M['inst']}\n")
-tail = f"\nend Brownfield.S2BX\nend\n\n#print axioms Brownfield.S2BX.{M['steps']}_at\n"
+ns = M.get('ns', 'S2BX')
+tail = f"\nend Brownfield.{ns}\nend\n\n#print axioms Brownfield.{ns}.{M['steps']}_at\n"
 open(dst, 'x', encoding='utf-8').write(head + block + tail)
 print('ok')

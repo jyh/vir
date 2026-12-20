@@ -1,0 +1,4 @@
+premises: unesc_x86j_steps 1639 chars, unesc_x86j_reaches 1639 chars: EQUAL; control dn_x86j_value_reaches 1540 chars: DIFFERS, as it must
+bound: 22121 + 19187 * Lf; claims 19; controls UX1 [12, 16]; UX2 [0]; UX3 [3, 7, 8, 12]
+wrote Brownfield/S2B/X86UjSteps.lean: 126 lines
+wrote Brownfield/S2B/X86UjStepsCtl.lean: 53 lines
