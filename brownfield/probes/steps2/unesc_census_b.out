@@ -1,0 +1,28 @@
+MAIN: table length nt=1; MAIN: price 90 f=0 words(14) 0:0 1:1000 2:1 3:0 4:0 5:0 6:0 7:0 8:w102 9:w103 10:w100 11:w101 12:0 13:0
+labels printed 80; real (the default arm repeats from 19 dropped) 19: 0..18
+paths 44: by kind {'CALL': 34, 'FAULT': 8, 'RET': 2}; let-blocks on paths 24; FAULT leaves 8
+loads by capability (base, len): {('w10', 'w11'): 37, ('w8', 'w9'): 4}
+stores by capability (base, len): {('w8', 'w9'): 8}
+tests by form (each printed test on a path, both arms counted): {'x test (w4)': 2, 'byte test (a loaded cell)': 12, 'idx test': 18, 'room test (w3 - w5)': 4}
+word 3 changes on: 0->1: w1
+word 4 changes on: 0->1: w2, 16->1: w4-1
+word 5 changes on: 0->1: 0, 12->3: w5+1*, 15->16: w5+1*, 17->18: w5-1*
+word 6 changes on: 0->1: 0, 12->3: w6+1*, 16->1: w6+1*, 9->10: w6+1*
+word 7 changes on: 0->1: 0, 17->18: 0
+word 12 changes on: 0->1: 0, 11->18: 1, 14->18: 1, 17->18: 0
+word 13 changes on: 0->1: 0, 1->17: 0, 1->2: 0, 10->11: 0, 10->12: 0, 11->18: 0, 12->3: 0, 13->14: 0, 13->15: 0, 14->18: 0, 15->16: 0, 16->1: 0, 17->18: 0, 2->3: 0, 3->13: 0, 3->4: 0, 4->10: 0, 4->5: 0, 5->10: 0, 5->6: 0, 6->10: 0, 6->7: 0, 7->8: 0, 7->9: 0, 8->10: 0, 8->9: 0, 9->10: 0
+strongly connected classes (size > 1): [[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16]]
+elementary cycles 36 (an edge whose word 6 is not w6 plus a constant is not followed)
+  price  19187 decrements 1  per decrement   19187.0  3->4->5->6->7->8->10->12->3
+  price  18807 decrements 1  per decrement   18807.0  3->4->5->6->7->8->10->12->3
+  price  18783 decrements 1  per decrement   18783.0  3->4->5->6->7->8->10->12->3
+  price  18403 decrements 1  per decrement   18403.0  3->4->5->6->7->8->10->12->3
+  price  14648 decrements 1  per decrement   14648.0  3->4->5->6->10->12->3
+  price  14268 decrements 1  per decrement   14268.0  3->4->5->6->10->12->3
+  price  14244 decrements 1  per decrement   14244.0  3->4->5->6->10->12->3
+  price  13864 decrements 1  per decrement   13864.0  3->4->5->6->10->12->3
+  price  13239 decrements 1  per decrement   13239.0  1->2->3->13->15->16->1
+  price  12859 decrements 1  per decrement   12859.0  1->2->3->13->15->16->1
+  price  12835 decrements 1  per decrement   12835.0  1->2->3->13->15->16->1
+  price  12455 decrements 1  per decrement   12455.0  1->2->3->13->15->16->1
+cycles that do NOT advance word 6: 0 []
