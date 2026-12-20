@@ -2,34 +2,38 @@
 """STATUS-vir row 1010 (PRICE-STEPS-DN, arm C's instance, BEFORE any Lean of it): from the log of probes/steps2/DnPaths.lean (fourth
 version: op names, let-blocks, FAULT leaves), derive a claim for every label of dn_expand's dispatcher by modelling
 Brownfield/StepsCheckG.lean's `chkG` as the Lean code does, re-check every claim against every printed path, and read the start from
-MAIN's lead as `startG` does. Nothing is typed from the code: words, prices, tests, loads, stores and calls come from the log; the
-rates are derived from the loops' prices.
+MAIN's lead as `startG` does. Nothing is typed from the code: words, prices, tests, loads, stores, calls and the step k come from the
+log; the rates are derived from the loops' prices.
+Second version (after ADDENDUM 3; the checker at c88cec73, green at bf-1252): the first measure is h = toNat (cdiv (L.toInt - I32 I) k),
+cdiv x k = (x + k - 1) / k, k = ParG.k (derived here: the outer loop's step on I, 2); startG reads a constant bound (boundG). The first
+version (at 7bce6ed9, the checker at 029627f2) found the two refusals the fix answers; its output is in git there.
 
-The model, each rule named by the Lean definition it copies (StepsCheckG.lean line; Box in StepsCheck2.lean):
-  AVG values          `AVG` (64): top, con w, rng n a b, idx c, len, gi c, gs c, gl.
-  entry words         `entryG` (297): word 0 = con k; pI = gi 0 (con 0 if zi); pL = gl; pi = idx 0 (con 0 if zi); pl = len; else top.
-  AOps                `arithG` (92): eq con con; add idx con / con idx; sub idx con; add/sub gl (con 0) = gl; all else top.
-  mops                `mopG` (114): chk.addNsw.w32 [gi c, con k] = gi (c + I32 k); sext.p32_64 [gi c] = gs c; ofInt.w64 [gl] = gl,
-                      [con c] = con c; cmp.slt.w64 [gs c, gl] = rng false (c+1) 2^64 if c >= 0; all else top.
-  bnot                `notG` (86).  a loaded cell: top (chkG's load pushes `.top`, 275).
-  tests               `refineG` (123) on the test's value; the check before it at the box BEFORE the test (chkG 285-288).
-  loads, stores       `ldRef` (140) with `ioff` (134): D-LOAD and D-STORE, the same rule (chkG 273-279, chkLet 243-251).
-  let-blocks          chkG's letE (267-272): a first part that is not a `ret` is checked by `chkLet` (234) at s + 7; inside it a
-                      `ret` checks and hands on (237), a nested non-ret letE is REFUSED (242), an app is refused (252), a load at a
-                      negative constant (`negIdx`, 224) is a FAULT leaf, accepted after its own price check (245).
-  calls               `callOkG` (209): the label word a constant k with an entry; the word count n; `ziOk` (190); `gOk` (181) with
-                      `goff` (146); `dOk` (195) with `ioff`; `fitsG` (204) at the four corners with `gcut` (187) / `dcut` (201).
+The model, each rule named by the Lean definition it copies (StepsCheckG.lean line at c88cec73; Box in StepsCheck2.lean):
+  AVG values          `AVG` (103): top, con w, rng n a b, idx c, len, gi c, gs c, gl.
+  entry words         `entryG` (340): word 0 = con k; pI = gi 0 (con 0 if zi); pL = gl; pi = idx 0 (con 0 if zi); pl = len; else top.
+  AOps                `arithG` (131): eq con con; add idx con / con idx; sub idx con; add/sub gl (con 0) = gl; all else top.
+  mops                `mopG k` (153): chk.addNsw.w32 [gi c, con d] = gi (c + I32 d); sext.p32_64 [gi c] = gs c; ofInt.w64 [gl] = gl,
+                      [con c] = con c; cmp.slt.w64 [gs c, gl] = rng false (c / k + 1) 2^64 if 0 <= c, 0 < k, k | c; all else top.
+  bnot                `notG` (125).  a loaded cell: top (chkG's load pushes `.top`, 316-318).
+  tests               `refineG` (163) on the test's value; the check before it at the box BEFORE the test (chkG 328-331).
+  loads, stores       `ldRef` (180) with `ioff` (174): D-LOAD and D-STORE, the same rule (chkG 316-322, chkLet 286-294).
+  let-blocks          chkG's letE (310-315): a first part that is not a `ret` is checked by `chkLet` (277) at s + 7; inside it a
+                      `ret` checks and hands on (280), a nested non-ret letE is REFUSED (285), an app is refused (295), a load at a
+                      negative constant (`negIdx`, 267) is a FAULT leaf, accepted after its own price check (288).
+  calls               `callOkG` (252): the label word a constant k with an entry; the word count n; `ziOk` (233); `gOk k` (223) with
+                      `goff` (186): 0 <= c, 0 < k, k | c, c/k <= the caller's low end of h, l + c/k <= it, its high end <= h' + c/k;
+                      `dOk` (238) with `ioff`; `fitsG` (247) at the four corners with `gcut k` (230) = c / k and `dcut` (244).
   CHECK               at every node `B.empty || price <= low a rx rd B` (Box.empty, low: StepsCheck2 93, 101). The printer prints the
                       price at every test, load, store, let bracket and path end; a node it does not print (a mop, a letE whose first
                       part is a ret) sits between two printed ones with no box change, so its check is implied by the next printed one.
-  the start           `startG` (1194) over `leadG` (1178) and `mainG` (1189).
+  the start           `startG` (1265) over `leadG` (1235), `mainG` (1246) and `boundG` (1251): `gl` or a constant at the bound place.
 How the printer's names map to AVG (the risky part; each assumption is printed again in the output):
   `wI` is the entry word I unchanged; `wI+c*` is ONE checked AOp add/sub of c (the printer folds a chain and keeps `*` if any step was an
   AOp); `wI+c` with c != 0 and no `*` came through 64-bit mop adds, which mopG reads as top; `wI+c~32` is a 32-bit add/sub, top.
 usage (from brownfield/): python3 -I -B probes/steps2/dn_claims.py logs/bf-1238.log [probes/steps2/dn_claims.out]
-Exit 0 iff every label passes; the start's verdict is printed beside the labels' (a refused start is reported, not counted).
+Exit 0 iff every label passes and the start is accepted.
 """
-import re, sys
+import math, re, sys
 
 M64 = 2 ** 64
 TOP = ('top',)
@@ -290,8 +294,15 @@ def arithG(op, u, v):
 
 ARMS = dict(gl=True)   # model control M3 turns arithG's gl arms off
 
+PAR = dict(k=None)   # ParG.k, set in main (derived from the outer loop's step); model control M4 changes it
+
+def ediv(c, k):
+    """Int's `/` (Int.ediv) for a divisor k >= 0: the floor for k > 0, and 0 for k = 0 (Lean's x / 0 = 0)"""
+    return 0 if k == 0 else c // k
+
 def mopG(name, params, vs):
-    """mopG (114)"""
+    """mopG (153), at k = PAR['k']"""
+    k = PAR['k']
     q = (name,) + tuple(params)
     if q == ('chk', 'VIRL2.Chk.addNsw', 'VIRL2.Width.w32') and len(vs) == 2 and vs[0][0] == 'gi' and vs[1][0] == 'con':
         return ('gi', vs[0][1] + i32(vs[1][1]))
@@ -302,7 +313,8 @@ def mopG(name, params, vs):
     if q == ('ofInt', 'VIRL2.Width.w64') and len(vs) == 1 and vs[0][0] == 'con':
         return vs[0]
     if q == ('cmp', 'slt', 'w64') and len(vs) == 2 and vs[0][0] == 'gs' and vs[1] == GL:
-        return ('rng', False, vs[0][1] + 1, M64) if vs[0][1] >= 0 else TOP
+        c = vs[0][1]
+        return ('rng', False, ediv(c, k) + 1, M64) if (0 <= c and 0 < k and c % k == 0) else TOP
     return TOP
 
 def notG(v):
@@ -425,16 +437,23 @@ def entry(k, e, n, idx=0):
     env[n] = con(idx)
     return env
 
-RULES = dict(dload=True, gtrunc=False)   # gtrunc: NOT THE CHECKER (the end of the output prices a fix with it)
+RULES = dict(dload=True)   # ParG.dload
 
-def gOk(zi, vI, vL, B, l, h, rules):
-    """gOk (181); with rules['gtrunc'] (NOT StepsCheckG) the callee's g is g - c truncated at 0, and c <= B.xl is not asked"""
+def gOk(zi, vI, vL, B, l, h):
+    """gOk k (223), k = PAR['k']; returns (verdict, c, c / k)"""
+    k = PAR['k']
     c = goff(zi, vI)
-    if c is None or vL != GL or c < 0:
-        return False, c
-    if rules['gtrunc']:
-        return (l <= sub(B[0], c) and sub(B[1], c) <= h), c
-    return (c <= B[0] and l + c <= B[0] and B[1] <= h + c), c
+    if c is None or vL != GL:
+        return False, c, None
+    if not (0 <= c and 0 < k and c % k == 0):
+        return False, c, None
+    q = ediv(c, k)
+    return (q <= B[0] and l + q <= B[0] and B[1] <= h + q), c, q
+
+def gcut(zi, vI):
+    """gcut k (230): ((goff zi vI).getD 0 / k).toNat"""
+    c = goff(zi, vI)
+    return max(ediv(0 if c is None else c, PAR['k']), 0)
 
 def dOk(zi, vi, vl, B, l, h):
     """dOk (195)"""
@@ -507,18 +526,18 @@ def walk(k, p, T, n, rules):
     if e2['zi'] and not (zi and isCon0(av(e2['pi'])) and isCon0(av(e2['pI']))):
         return checks, ('refused', f'ziOk (190): callee {k2} is zi; caller zi={zi}, its words at {e2["pi"]}, {e2["pI"]}: '
                                    f'{rshow(av(e2["pi"]))}, {rshow(av(e2["pI"]))}')
-    okg, gc = gOk(zi, av(e2['pI']), av(e2['pL']), B, e2['B'][0], e2['B'][1], rules)
+    okg, c, q = gOk(zi, av(e2['pI']), av(e2['pL']), B, e2['B'][0], e2['B'][1])
     if not okg:
-        return checks, ('refused', f'gOk (181) at the call to {k2}: its index word {e2["pI"]} reads {rshow(av(e2["pI"]))} '
-                                   f'(goff {gc}), its bound word {e2["pL"]} reads {rshow(av(e2["pL"]))}; caller g in [{B[0]}, '
-                                   f'{B[1]}], callee g in [{e2["B"][0]}, {e2["B"][1]}]: needs 0 <= c, c <= {B[0]}, '
-                                   f'{e2["B"][0]} + c <= {B[0]}, {B[1]} <= {e2["B"][1]} + c')
+        return checks, ('refused', f'gOk (223) at the call to {k2}: its index word {e2["pI"]} reads {rshow(av(e2["pI"]))} '
+                                   f'(goff {c}, k {PAR["k"]}, c/k {q}), its bound word {e2["pL"]} reads {rshow(av(e2["pL"]))}; '
+                                   f'caller h in [{B[0]}, {B[1]}], callee h in [{e2["B"][0]}, {e2["B"][1]}]: needs 0 <= c, 0 < k, '
+                                   f'k | c, c/k <= {B[0]}, {e2["B"][0]} + c/k <= {B[0]}, {B[1]} <= {e2["B"][1]} + c/k')
     okd, dc = dOk(zi, av(e2['pi']), av(e2['pl']), B, e2['B'][2], e2['B'][3])
     if not okd:
-        return checks, ('refused', f'dOk (195) at the call to {k2}: its index word {e2["pi"]} reads {rshow(av(e2["pi"]))} '
+        return checks, ('refused', f'dOk (238) at the call to {k2}: its index word {e2["pi"]} reads {rshow(av(e2["pi"]))} '
                                    f'(ioff {dc}), its length word {e2["pl"]} reads {rshow(av(e2["pl"]))}; caller d in '
                                    f'[{B[2]}, {B[3]}], callee d in [{e2["B"][2]}, {e2["B"][3]}]')
-    return checks, ('call', p['price'], B, k2, max(gc, 0), max(dc, 0))
+    return checks, ('call', p['price'], B, k2, gcut(zi, av(e2['pI'])), max(dc, 0))
 
 def requirements(k, p, T, A, n, rules, w=None):
     """the least a_k each check of the path asks for (CHECK, and fitsG at the four corners), given the callees' a. A refused path
@@ -627,17 +646,18 @@ def main():
         f'fault {sum(p["kind"] == "fault" for p in allp)}, refused/dead {sum(p["kind"] == "refused" for p in allp)}, '
         f'non-tail {sum(p.get("nontail", False) for p in allp)})')
     # -- the tracked words, read from the code
-    t7 = [it['val'] for p in labels[7] for it in p['items'] if it['kind'] == 'test']
-    loops = [v for v in t7 if v[0] == 'cmp' and v[1] == 'slt' and v[2] == 'w64']
-    assert len(loops) == 2 and loops[0] == loops[1], loops
-    cmp7 = loops[0]
+    # the outer loop's head: the one label whose test is G-TEST's form, slt.w64 of a sign-extended word against ofInt.w64 of a word
+    heads = {(k, show(it['val'])): it['val'] for k in range(last + 1) for p in labels[k] for it in p['items'] if it['kind'] == 'test'
+             and it['val'][0] == 'cmp' and it['val'][1:3] == ('slt', 'w64') and it['val'][3][0] == 'mop' and it['val'][3][1] == 'sext'}
+    assert len(heads) == 1, heads
+    (head, _), cmp7 = next(iter(heads.items()))
     pI = cmp7[3][3][0][1]          # <sext.p32_64 wI>
     pL = cmp7[4][3][0][1]          # <ofInt.w64 wL*>
     st = {(show(it['idx']), show(it['len'])) for p in allp for it in p['items'] if it['kind'] == 'store'}
     assert len(st) == 1, st
     (si, sl), = st
     pi, pl = int(si[1:]), int(sl[1:])
-    say(f'tracked words: g = toNat (w{pL}.toInt - I32 w{pI}) from label 7\'s test {show(cmp7)}; d = toNat (w{pl}.toInt - w{pi}.toInt) '
+    say(f'tracked words: h = toNat (cdiv (w{pL}.toInt - I32 w{pI}) k) from label {head}\'s test {show(cmp7)}; d = toNat (w{pl}.toInt - w{pi}.toInt) '
         f'from every store (index {si}, length {sl}: {sum(it["kind"] == "store" for p in allp for it in p["items"])} store items)')
     # -- zi: label 0 (MAIN passes con 0 at both index places), and every label all of whose callers are zi and pass 0 or the word itself
     Z = {0}
@@ -668,9 +688,23 @@ def main():
                     PL[j] = v[1]
     say(f'zi labels (both indexes 0 at entry; derived from the calls): {sorted(Z)}; the bound word: '
         + ', '.join(f'{k}: w{PL[k]}' for k in sorted(PL) if PL[k] != pL) + f', every other label w{pL}')
-    # -- rates: the copy loop (a cycle that avoids the outer head) and the outer trips (simple cycles through it)
-    head = 7
+    # -- k: the outer loop's step on I, read from the calls into the loop's head (G-MOP keeps the raw offset; gOk divides it by k)
+    PAR['k'] = 1
     T0 = {k: dict(pI=pI, pL=PL[k], pi=pi, pl=pl, zi=k in Z, rx=0, rd=0, B=(0, M64, 0, M64)) for k in range(last + 1)}
+    scc = sorted(k for k in reach(E, head) if head in reach(E, k))
+    steps = set()
+    for j in scc:
+        for p in labels[j]:
+            if p['kind'] == 'call' and p['to'] == ('num', head):
+                c = goff(T0[j]['zi'], ev(p['words'].get(T0[head]['pI'], TOP), entry(j, T0[j], n)))
+                if c:
+                    steps.add(c)
+    K = 0
+    for c in steps:
+        K = math.gcd(K, c)
+    PAR['k'] = K
+    say(f'k (ParG.k): the steps on I at the calls into label {head} from its class: {sorted(steps)}; k = their gcd = {K}')
+    # -- rates: the copy loop (a cycle that avoids the outer head) and the outer trips (simple cycles through it)
     def edge_cost(k, k2, T, rd):
         best = None
         for p in labels[k]:
@@ -679,7 +713,7 @@ def main():
             env = entry(k, T[k], n)
             gc = goff(T[k]['zi'], ev(p['words'].get(T[k2]['pI'], TOP), env))
             dc = ioff(T[k]['zi'], ev(p['words'].get(T[k2]['pi'], TOP), env))
-            v = (p['price'] - rd * (dc or 0), p['price'], gc or 0, dc or 0)
+            v = (p['price'] - rd * (dc or 0), p['price'], ediv(gc or 0, K), dc or 0)
             best = v if best is None or v[0] > best[0] else best
         return best
     inner_nodes = sorted(reach(E, head) - {head})
@@ -693,26 +727,24 @@ def main():
                 inner = (cyc, tot, dcut, [c[1] for c in cost])
     rd = -(-inner[1] // inner[2])
     say(f'the copy loop: {" -> ".join(map(str, inner[0]))}, worst prices {" + ".join(map(str, inner[3]))} = {inner[1]}, d down by '
-        f'{inner[2]}: rd = {rd}')
-    scc = sorted(k for k in reach(E, head) if head in reach(E, k))
+        f'{inner[2]}: rd = {rd} (one trip per unit of d)')
     cycles = simple_cycles_through(E, head, set(scc))
     worst = None
     for cyc in cycles:
         cost = [edge_cost(a, b, T0, rd) for a, b in zip(cyc, cyc[1:])]
-        net, gcut = sum(c[0] for c in cost), sum(c[2] for c in cost)
+        net, hcut = sum(c[0] for c in cost), sum(c[2] for c in cost)
         if worst is None or net > worst[1]:
-            worst = (cyc, net, gcut, sum(c[1] for c in cost), sum(c[3] for c in cost))
-    gstep = worst[2]
-    rx_full = worst[1]
-    rx = -(-rx_full // gstep)
+            worst = (cyc, net, hcut, sum(c[1] for c in cost), sum(c[3] for c in cost))
+    rx = -(-worst[1] // worst[2])
     say(f'the outer loop: the class {scc} ({len(scc)} labels), {len(cycles)} simple cycles through label {head}; the worst, net of rd '
-        f'per cell stored: {" -> ".join(map(str, worst[0]))}, price {worst[3]} less {rd} x {worst[4]} = {worst[1]}; g down by {gstep} '
-        f'per trip (G-MOP at the back edge): rx = ceil({worst[1]} / {gstep}) = {rx}')
-    # -- the design: rates where a label can reach the loop (rx) or a store (rd); g boxes from the checker's own refinements
+        f'per cell stored: {" -> ".join(map(str, worst[0]))}, price {worst[3]} less {rd} x {worst[4]} = {worst[1]}; h down by '
+        f'{worst[2]} per trip (the step {sorted(steps)} / k): rx = ceil({worst[1]} / {worst[2]}) = {rx} per unit of h '
+        f'(h = ceil((L - I) / {K}): about {rx / K:.1f} per unit of L)')
+    # -- the design: rates where a label can reach the loop (rx) or a store (rd); h boxes from the checker's own refinements
     up7 = can_reach(E, range(last + 1), [head])
     upd = can_reach(E, range(last + 1), [k for k in range(last + 1) for p in labels[k] for it in p['items'] if it['kind'] == 'store'])
     T = {k: dict(T0[k], rx=rx if k in up7 else 0, rd=rd if k in upd else 0) for k in T0}
-    # g interval each label can be entered with (unions over its callers' boxes after their refinements, shifted by the call's c),
+    # the h interval each label can be entered with (unions over its callers' boxes after their refinements, less the call's c/k),
     # from label 0 at [0, 2^64]; a label with rx = 0 keeps the full box
     G = {k: None for k in T}
     G[0] = (0, M64)
@@ -726,7 +758,7 @@ def main():
             for p in labels[k]:
                 if p['kind'] != 'call':
                     continue
-                checks, end = walk(k, p, Tk, n, dict(RULES, gtrunc=True))
+                checks, end = walk(k, p, Tk, n, RULES)
                 if end[0] != 'call':
                     continue
                 _, s, B, k2, gc, dc = end
@@ -739,22 +771,23 @@ def main():
     for k in T:
         if T[k]['rx'] > 0 and G[k] is not None:
             T[k]['B'] = (G[k][0], G[k][1], 0, M64)
-    say(f'rx > 0 at {sorted(up7)}; rd > 0 at {sorted(upd)}; g boxes: '
+    say(f'rx > 0 at {sorted(up7)}; rd > 0 at {sorted(upd)}; h boxes: '
         + ', '.join(f'{k}: [{T[k]["B"][0]}, {"2^64" if T[k]["B"][1] == M64 else T[k]["B"][1]}]' for k in sorted(T)
                     if T[k]['B'][:2] != (0, M64)) + '; every other box, and every d box, [0, 2^64]')
-    # -- the claims: least a by the checker's rules; a refused path asks nothing of a (no a can mend it) and fails its label
-    A, its = least_a(labels, T, n, RULES)
+    # -- the claims: least a by the checker's rules
+    W = walks(labels, T, n, RULES)
+    A, its = least_a(labels, T, n, RULES, W=W)
     if A is None:
         raise SystemExit('no fixpoint with the checker\'s rules')
     say(f'least a: a fixpoint in {its} rounds')
     say('')
-    say('per label, chkG with the table as written (label: pI, pL, pi, pl, zi, a, rx, rd, g box, d box: verdict):')
+    say('per label, chkG with the table as written (label: pI, pL, pi, pl, zi, a, rx, rd, h box, d box: verdict):')
     fails = {}
     for k in sorted(T):
         e = T[k]
         bad = None
         for j, p in enumerate(labels[k]):
-            r = accepts(k, p, T, A, n, RULES)
+            r = accepts(k, p, T, A, n, RULES, W[(k, j)])
             if r is not None:
                 bad = (j, p, r)
                 break
@@ -767,19 +800,27 @@ def main():
         say(f'  {k}: {e["pI"]}, {e["pL"]}, {e["pi"]}, {e["pl"]}, {str(e["zi"]).lower()}, {A[k]}, {e["rx"]}, {e["rd"]}, '
             f'[{b[0]}, {"2^64" if b[1] == M64 else b[1]}], [{b[2]}, {"2^64" if b[3] == M64 else b[3]}]: {verdict}')
     say(f'labels that pass: {len(T) - len(fails)} of {len(T)}; that fail: {sorted(fails)}')
-    # model controls: each changes one arm or rate (the a above kept) and must move the verdict; a model that cannot fail proves nothing
-    def refused_with(T1, rules1):
-        return sorted({k for k in T1 for p in labels[k] if accepts(k, p, T1, A, n, rules1) is not None})
-    withd = [k for k in T if T[k]['rd'] > 0]
-    say(f'model control M1, D-LOAD/D-STORE off (ParG.dload false): labels refused {refused_with(T, dict(RULES, dload=False))}')
-    say(f'model control M2, rd {rd} -> {rd - 1} at {len(withd)} labels: labels refused '
-        f'{refused_with({k: dict(T[k], rd=rd - 1 if k in withd else 0) for k in T}, RULES)}')
-    ARMS['gl'] = False
-    say(f'model control M3, arithG without its gl arms (97-98; label 7 reads `w7*` as top): labels refused {refused_with(T, RULES)}')
-    ARMS['gl'] = True
+    # what sets each a: the binding requirement (an interior CHECK at a test, load, store or let bracket; the path's end; or a call's fit)
+    bind = {}
+    for k in sorted(T):
+        e = T[k]
+        best = None
+        for j, p in enumerate(labels[k]):
+            checks, end = W[(k, j)]
+            interior = checks[:-1] if end[0] in ('call', 'ok') and checks and checks[-1][2].startswith(('CALL', 'RET')) else checks
+            for s, B, what in interior:
+                r = s - e['rx'] * B[0] - e['rd'] * B[2]
+                if best is None or r > best[0]:
+                    best = (r, f'CHECK at {what}', j)
+            r, _ = requirements(k, p, T, A, n, RULES, W[(k, j)])
+            tail = r if r is not None else 0
+            r_int = max([0] + [s - e['rx'] * B[0] - e['rd'] * B[2] for s, B, _ in interior])
+            if tail > r_int and (best is None or tail > best[0]):
+                best = (tail, f'the end of path {j} ({p["kind"].upper()}{" to " + show(p["to"]) if p["kind"] == "call" else ""})', j)
+        bind[k] = best
     say('')
-    # -- why no claim can mend a failing outer-loop call: where g's low end can come from (the checker's own rules)
-    say('g on the outer loop, read from the model (every claim table, not only this one):')
+    # -- h on the outer loop: what the step asks of gOk and what the test gives
+    say(f'h on the outer loop (k = {K}):')
     refs = []
     for k in scc:
         for p in labels[k]:
@@ -789,21 +830,19 @@ def main():
                     v = ev(it['val'], env)
                     if v[0] == 'rng':
                         refs.append((k, it['truth'], rshow(v), it['at']))
-    say(f'  tests whose value is a range of g (the only thing that raises g\'s low end): {sorted(set(refs))}')
+    say(f'  tests whose value is a range of h (G-TEST; the only thing that raises h\'s low end): {sorted(set(refs))}')
     cuts = {}
     for k in scc:
         for p in labels[k]:
             if p['kind'] == 'call' and p['to'][1] in scc:
                 env = entry(k, T[k], n)
-                c = goff(T[k]['zi'], ev(p['words'].get(T[p['to'][1]]['pI'], TOP), env))
-                cuts[(k, p['to'][1])] = c
-    say(f'  g\'s index offset (goff) on the class\'s calls, where not 0: {{{", ".join(f"{a}->{b}: {c}" for (a, b), c in sorted(cuts.items()) if c != 0)}}}')
-    back = [(a, b) for (a, b), c in cuts.items() if c and c > 0]
-    for (a, b) in back:
+                cuts[(k, p['to'][1])] = goff(T[k]['zi'], ev(p['words'].get(T[p['to'][1]]['pI'], TOP), env))
+    say(f'  I\'s offset (goff) on the class\'s calls, where not 0: '
+        f'{{{", ".join(f"{a}->{b}: c {c}, c/k {ediv(c, K)}" for (a, b), c in sorted(cuts.items()) if c)}}}')
+    for (a, b) in [(a, b) for (a, b), c in cuts.items() if c and c > 0]:
+        q = ediv(cuts[(a, b)], K)
         rows = []
-        for x7 in range(0, 6):
-            # the greatest low end label a's box can have when label b's is x7: down every chain from b, the box low end is
-            # at most the caller's after its refinements (gOk: l + 0 <= B.xl); only the tests listed above refine it
+        for x7 in range(0, 4):
             U = {k: None for k in scc}
             U[b] = x7
             for _ in range(len(scc) + 2):
@@ -819,71 +858,92 @@ def main():
                             if it['kind'] == 'test':
                                 B = refineG(it['truth'], ev(it['val'], env), B)
                         k2 = p['to'][1]
-                        hi = sub(B[0], cuts.get((k, k2)) or 0) if not empty(B) else None
+                        hi = sub(B[0], ediv(cuts.get((k, k2)) or 0, K)) if not empty(B) else None
                         if hi is not None:
                             U[k2] = hi if U[k2] is None else min(U[k2], hi)
-            rows.append(f'x{b}={x7}: x{a} <= {U[a]}, gOk asks x{a} >= {x7 + cuts[(a, b)]}')
-        say(f'  the call {a} -> {b} cuts g by {cuts[(a, b)]}; gOk (181) asks c <= the caller\'s g low end and (callee low end) + c <= it. '
-            f'With label {b}\'s low end x{b}: ' + '; '.join(rows))
-        say(f'  => in StepsCheckG as written NO claim table passes every label of the class: with the boxes its callers allow, the '
-            f'low end at {a} is at most max(x{b}, 1) and gOk asks x{b} + {cuts[(a, b)]} (a box at {a} raised past its callers\' '
-            f'moves the refusal to the call into {a}). The rates do not enter gOk.')
+            rows.append(f'x{b}={x7}: x{a} <= {U[a]}, gOk asks x{a} >= {x7 + q}{" (holds)" if U[a] >= x7 + q else ""}')
+        say(f'  the call {a} -> {b} lowers h by c/k = {q}; with label {b}\'s low end x{b}: ' + '; '.join(rows))
     say('')
-    # -- the start (startG 1194)
+    # -- model controls: each changes one arm, rate, k or a (the rest of the table kept); each must move the verdict
+    def refused_with(T1, A1=None, rules1=RULES):
+        A1 = A if A1 is None else A1
+        return sorted({k for k in T1 for p in labels[k] if accepts(k, p, T1, A1, n, rules1) is not None})
+    withd = [k for k in T if T[k]['rd'] > 0]
+    withx = [k for k in T if T[k]['rx'] > 0]
+    ctl = []
+    ctl.append(('M1', 'dload', 'false', 'the checker without D-LOAD and D-STORE (ParG.dload false)',
+                refused_with(T, rules1=dict(RULES, dload=False))))
+    ctl.append(('M2', 'rd', f'{rd - 1} {withd}', f'rd {rd} -> {rd - 1} at labels {withd}',
+                refused_with({k: dict(T[k], rd=rd - 1 if k in withd else 0) for k in T})))
+    ctl.append(('M5', 'rx', f'{rx - 1} {withx}', f'rx {rx} -> {rx - 1} at labels {withx}',
+                refused_with({k: dict(T[k], rx=rx - 1 if k in withx else 0) for k in T})))
+    PAR['k'] = 1
+    ctl.append(('M4', 'k', '1', f'k {K} -> 1 (ParG.k: h is the old g; the step {sorted(steps)} overshoots the test)', refused_with(T)))
+    PAR['k'] = K
+    cands = [k for k in sorted(T) if bind[k] and bind[k][1].startswith('CHECK') and A[k] > 0]
+    pick = ([k for k in cands if k in scc] or cands or [None])[0]
+    if pick is not None:
+        A6 = dict(A)
+        A6[pick] = A[pick] - 1
+        ctl.append(('M6', 'a', f'{pick} {A[pick] - 1}', f'the a of label {pick} one less ({A[pick]} -> {A[pick] - 1}): its a is set by the '
+                    f'{bind[pick][1]} (path {bind[pick][2]}), so only CHECK refuses it', refused_with(T, A6)))
+    ARMS['gl'] = False
+    ctl.append(('M3', 'model-only', '-', 'arithG without its gl arms (131: 136-137; label 7 reads `w7*` as top; a rule, not a field: '
+                'no Lean control without a checker edit)', refused_with(T)))
+    ARMS['gl'] = True
+    for cid, kind, arg, what, refused in ctl:
+        say(f'model control {cid} | {kind} {arg} | {what} | refused {refused}')
+    say(f'labels whose a is set by an interior CHECK (not by a call\'s fit or the path\'s end): {cands}')
+    say('')
+    # -- the start (startG 1265, boundG 1251)
     e0 = T[0]
-    own = sorted({v[1] for v in mainp['words'].values() if v[0] == 'lin' and v[1] >= 100})
-    lj = [int(show(v)[1:]) - 100 for j, v in mainp['words'].items() if j == e0['pl'] and show(v).startswith('w1')]
-    vL = mainp['words'].get(e0['pL'], TOP)
-    vI, vi = mainp['words'].get(e0['pI'], TOP), mainp['words'].get(e0['pi'], TOP)
-    say(f'the start (startG 1194): MAIN calls f={show(mainp["f"])} at label {show(mainp["words"][0])} with {n} words, price {mainp["price"]}; '
-        f'at label 0\'s index places w{e0["pI"]}, w{e0["pi"]}: {show(vI)}, {show(vi)} (con 0: as startG asks); at its length place '
-        f'w{e0["pl"]}: {show(mainp["words"].get(e0["pl"], TOP))} (the main code\'s word {lj[0] if lj else "?"}: `.len` with lj = '
-        f'{lj[0] if lj else "?"}); at its bound place w{e0["pL"]}: {show(vL)}')
-    start_ok = vL[0] == 'lin' and vL[1] >= 100 and vL[2] == 0 and not vL[3]
+    lj = [v[1] - 100 for j, v in mainp['words'].items() if j == e0['pl'] and v[0] == 'lin' and v[1] >= 100 and v[2] == 0 and not v[3]]
+    mws = {j: (LEN if (v[0] == 'lin' and lj and v[1] == 100 + lj[0] and v[2] == 0 and not v[3]) else ev(v, {}))
+           for j, v in mainp['words'].items()}
+    vL, vl = mws.get(e0['pL'], TOP), mws.get(e0['pl'], TOP)
+    vI, vi = mws.get(e0['pI'], TOP), mws.get(e0['pi'], TOP)
+    bound = ('gl' if vL == GL else ('con', vL[1]) if vL[0] == 'con' else None)
+    n0 = len({v[1] for v in mainp['words'].values() if v[0] == 'lin' and v[1] >= 100})
+    start_ok = (bound is not None and vl == LEN and isCon0(vI) and isCon0(vi) and ev(mainp['f'], {}) == con(0)
+                and len(mainp['words']) <= n and mainp['n'] == n and mws.get(0) == con(0))
+    say(f'the start (startG 1265): MAIN calls f={show(mainp["f"])} at label {show(mainp["words"][0])} with {mainp["n"]} words, price '
+        f'{mainp["price"]}; label 0\'s index places w{e0["pI"]}, w{e0["pi"]}: {rshow(vI)}, {rshow(vi)}; its length place w{e0["pl"]}: '
+        f'{show(mainp["words"].get(e0["pl"], TOP))} = the main code\'s word {lj[0] if lj else "?"} (`.len` with lj = {lj[0] if lj else "?"}); '
+        f'its bound place w{e0["pL"]}: {show(mainp["words"].get(e0["pL"], TOP))}, read by boundG as {rshow(vL)}')
     if start_ok:
-        say(f'START: ACCEPTED with lL = {vL[1] - 100}, lj = {lj[0]}: bound {mainp["price"]} + {A[0]} + {e0["rx"]} g + {e0["rd"]} d')
+        say(f'START: ACCEPTED: startG {n0} {lj[0]} {n0} = some ({mainp["price"]}, 0, '
+            f'{"none" if bound == "gl" else "some <the constant at word " + str(e0["pL"]) + ">"}) (lL = {n0}: no main word is the '
+            f'bound; MAIN passes the constant, printed {show(mainp["words"].get(e0["pL"], TOP))} at en = src = space = 0: the program\'s '
+            f'`en`, `.const (.int en)` in dnState, TypedDn.lean)')
     else:
-        say(f'START: REFUSED for every claim table and every lL. startG asks `avG ws e.pL = .gl`, and mainG gives `.gl` only to one of the '
-            f'main code\'s own words (MAIN passes {", ".join(f"w{x}" for x in own)}, at places '
-            f'{sorted(j for j, v in mainp["words"].items() if v[0] == "lin" and v[1] >= 100)}); '
-            f'MAIN passes the constant {show(vL)} at w{e0["pL"]} (printed at en = src = space = 0: the bound is the PROGRAM\'S constant en, '
-            f'`.const (.int en)` in dnState, TypedDn.lean), which evalAG reads as `.con`. strlcpy\'s startL took its x as a constant; '
-            f'startG has no such arm.')
+        say('START: REFUSED')
+    a0 = A[0]
+    say(f'word program: {mainp["price"]} + {a0} + {e0["rx"]} h + {e0["rd"]} d = {mainp["price"] + a0} + {e0["rx"]} h + {e0["rd"]} d, '
+        f'h = toNat (cdiv L.toInt {K}) at L = the constant (en: h = ceil(en / {K}) for 0 <= en), d = toNat (the length word) '
+        f'(the main code\'s word {lj[0] if lj else "?"}: the driver\'s Ld)')
+    say(f'machine (+3, s3_refines_n): {mainp["price"] + a0 + 3} + {e0["rx"]} * ceil(en / {K}) + {e0["rd"]} * Ld')
     say('')
-    # -- NOT THE CHECKER: the price of the obvious fix, for the seat's decision
-    say('NOT THE CHECKER (a pricing of one fix, for the seat\'s decision; StepsCheckG has no such arm): gOk with the callee\'s g = g - c '
-        'truncated at 0 (true of toNat (x - c) for c >= 0), c <= the low end not asked, fitsG at the corners as written:')
-    hyp = dict(RULES, gtrunc=True)
-    Wh = walks(labels, T, n, hyp)
-    A1, i1 = least_a(labels, T, n, hyp, iters=300, W=Wh)
-    say(f'  at rx = {rx} (half the worst trip): {"no fixpoint in 300 rounds (a claim linear in g cannot pay the trip that ends at g = 1 with half a trip)" if A1 is None else f"a fixpoint, a0 = {A1[0]}"}')
-    lo, hi = rx, 4 * rx_full
-    def conv(r):
-        T2 = {k: dict(T[k], rx=r if T[k]['rx'] else 0) for k in T}
-        A2, _ = least_a(labels, T2, n, hyp, iters=300, W=Wh)   # a walk reads no rate
-        return A2, T2
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if conv(mid)[0] is None:
-            lo = mid + 1
-        else:
-            hi = mid
-    A2, T2 = conv(lo)
-    if A2 is not None:
-        bad2 = sorted(k for k in T2 for p in labels[k] if accepts(k, p, T2, A2, n, hyp) is not None)
-        say(f'  the least rx with a fixpoint: {lo} (the worst trip net of rd is {rx_full}); then a0 = {A2[0]}, labels refused '
-            f'{sorted(set(bad2))}; with a start that read the constant bound, the word program would cost at most '
-            f'{mainp["price"]} + {A2[0]} + {lo} en + {rd} Ld = {mainp["price"] + A2[0]} + {lo} en + {rd} Ld (machine +3).')
-    say('')
-    say('assumptions in the reading of the printer (each could make Lean disagree with this model; none touches the two findings):')
+    say('assumptions in the reading of the printer (each could make Lean disagree with this model):')
     say('  `wI+c*` taken as ONE checked AOp add/sub of c (a chain with a 64-bit mop step in it reads top in AVG, and the printer keeps *);')
     say('  `wI` taken as the word unchanged (a 64-bit mop add of 0 would print the same and read top);')
-    say('  `w7*` at label 7 taken as `w7 + 0` with the word on the LEFT (arithG has no `con + gl` arm).')
-    say(f'verdict: {"EVERY LABEL PASSES" if not fails else f"{len(fails)} LABEL(S) FAIL: {sorted(fails)}"}; start {"accepted" if start_ok else "REFUSED"}')
+    say(f'  `w{pL}*` at label {head} taken as `w{pL} + 0` with the word on the LEFT (arithG has no `con + gl` arm);')
+    say('  MAIN\'s bound word evaluates to a `.con` (the printer shows a number there; startG needs `.con` or `.gl`).')
+    say('')
+    say('claims table for Lean (label: pI, pL, pi, pl, zi, a, rx, rd, xl, xh, yl, yh):')
+    for k in sorted(T):
+        e = T[k]
+        b = e['B']
+        say(f'  {k}: {e["pI"]}, {e["pL"]}, {e["pi"]}, {e["pl"]}, {str(e["zi"]).lower()}, {A[k]}, {e["rx"]}, {e["rd"]}, '
+            f'{b[0]}, {b[1]}, {b[2]}, {b[3]}')
+    say(f'ParG for Lean: nt 1, idx 0, n {n}, dload true, k {K}; startG n0 {n0}, lj {lj[0] if lj else "?"}, lL {n0}; main price '
+        f'{mainp["price"]}; bound word {e0["pL"]}')
+    ok = not fails and start_ok
+    say(f'verdict: {"EVERY LABEL PASSES" if not fails else f"{len(fails)} LABEL(S) FAIL: {sorted(fails)}"}; start '
+        f'{"accepted" if start_ok else "REFUSED"}')
     if outp:
-        with open(outp, 'x', encoding='utf-8') as fh:
+        with open(outp, 'w', encoding='utf-8') as fh:
             fh.write('\n'.join(OUT) + '\n')
-    return 0 if not fails else 1
+    return 0 if ok else 1
 
 if __name__ == '__main__':
     sys.exit(main())
