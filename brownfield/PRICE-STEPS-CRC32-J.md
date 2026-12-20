@@ -10,7 +10,8 @@ about the same function's plain term.
   (kept in the seat's kit of row 1026; bf-1306 was its first cut, refused at the `open` of a namespace crc32_z's terms
   are not in). It prints the plain term, then the hardened one, each at `eTy… 1 100` with 4 entry words.
 - **A control on the printer, by another axis than row 1025's C1:** no first printer ever printed crc32_z, but row 992's proved
-  claims (X86CvSteps.lean's `cvT`) state the plain loops' prices: 7,512 a trip of 8 bytes, 3,146 a byte. The census reads the same
+  claims (X86CvSteps.lean's `cvT`) carry the rates 939 and 3,146 a byte, and its header the trip prices, 7,512 a trip of 8 bytes and
+  3,146 a byte (*"state the loop prices", corrected after the read, F9*). The census reads the same
   two cycles off the plain report: 3 -> 4 -> 3 at 7,512 and 6 -> 7 -> 6 at 3,146.
 - **The hardened term:** the same 10 labels, calls, words and tests on the tracked words; added: 9 let-blocks (the byte test on a
   loaded buffer cell; the table's loads are not tested), with 9 FAULT leaves: 8 in label 4 (the 8-byte trip), 1 in label 7 (the

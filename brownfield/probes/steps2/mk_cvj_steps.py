@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """STATUS-vir row 1026 (PREDICTIONS-STEPS-CRC32-J, pinned at 3d19a6e4 before this file): write Brownfield/S2B/X86CvjSteps.lean (the
-instance and crc32_x86j_steps) and Brownfield/S2B/X86CvjStepsCtl.lean (the controls CJX1, CJX2, CJX6). Nothing is typed:
+instance and crc32_x86j_steps) and Brownfield/S2B/X86CvjStepsCtl.lean (the controls CJX1, CJX2, CJX6). Typed here (the read of
+row 1026, F7): the `+ 3` (s3_refines_n's), the Par2 literal, the 4 entry words and the header's sentences; the kernel checks all
+but the `+ 3`. Read, not typed:
   - the claims and the controls' lists from probes/steps2/crcj_claims.out (one word each; in Lean a two-word Ent2 with the second word
     free, py = px, rate 0, every word: row 996's NA4 form);
   - the theorem's statement from TotalCvj.lean's `crc32_x86j_reaches` (its text, the name changed and the bound put into the
