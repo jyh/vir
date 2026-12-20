@@ -56,3 +56,17 @@ size from 0 to 34; 29 inputs with size 0.
 **Not claimed.** That the start state is all the theorems ask: their premises on the code (where it is, its bytes, canonical addresses) and the layout
 premise `Ly.Ok` are not checked here. The other registers and the flags. The cells outside the two regions. The probe is not the program: that each
 program is then called in the same state rests on the C file being the same but for the image. The runs are under Rosetta 2.
+
+## Addendum 1: the layout premise at these addresses
+Pinned 2026-12-19, off 063c7314 (SST1 to SST4 scored there, all HOLD), before any line of what it predicts is written.
+
+**Why.** Row 990's second step: `Ly.Ok`, the theorems' layout premise, proved for `layU` (run_sudo.c's layout) in Lean, as `RouterAt.lean`'s `layS_ok`
+does for the router. The live set is the theorems' `Live σ scaleLay`; the store is any one whose regions are placed, well formed and hold in-range
+cells, and all start at or after the arguments' capability fr. The test's store, the arguments' region and user_args' region, is one of them.
+
+- **SSL1.** `layU_ok` elaborates on the three standard axioms, in at most three builds. Nothing already in `SudoStart.lean` changes.
+- **SSL2.** A copy in which the regions need only start at or after cb's cell (cb / 8) instead of fr is red at exactly one field of `Lay3.Ok`,
+  `cb_live`: the regions may then hold the control block's 32 bytes, and every other pair stays apart.
+
+**Not claimed.** The theorems' code premises (where the code is, its bytes below 2^64, canonical addresses, the result buffer's need): the program
+changes with size and k. That the test's two-region store is well formed and placed is the script's (SST3), not a Lean proof.
