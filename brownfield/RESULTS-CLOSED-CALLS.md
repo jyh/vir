@@ -52,3 +52,8 @@ tried on three stand-ins, it stopped the large one inside the tree, and neither 
 **A non-author read** (with rows 997 and 999, at 62071bcc): all 84 have no premise, by their types, and each is the named theorem applied to all its arguments. Corrected here: CC2, the size of the inputs, and the count of the theorems on memory.
 
 **Build it again:** `python3 -I tools/mk_closed.py --check`, then `./logged-build.sh NAME` with the 27 modules `Brownfield.S2B.Closed*`: about a minute when what they import is built. `attempts/ClosedCallReds.lean` has the controls.
+
+**Erratum (2026-12-20, STATUS-vir row 1019).** "In one line" says the 41 theorems of row 991 and the 41 of row 995 say "the
+compiled program reaches its answer". What "answer" covers is said in RESULTS-TOTAL-OF.md and RESULTS-FIELD-READS-ALL.md, each
+under **What "answer" covers**: the theorems named `…_out_reaches` and `…_out_fast` give the returned value and the cells
+afterwards; the others give the returned value alone and say nothing of memory. A closed call changes none of it.

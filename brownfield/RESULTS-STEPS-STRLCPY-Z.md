@@ -71,3 +71,10 @@ Besides names against roles (ADDENDUM 1): (a) the checker applies Z-KNOWN after 
 
 ## The non-author read
 A fresh reader that did not build it, at cd042892: HOLDS WITH CORRECTIONS, F1 to F10, none about what the theorem states (premises and conclusion checked, the bound's arithmetic, the axioms, every script regenerating its committed output byte for byte). Taken: F1 the coverage above; F2 ZX6's arm; F3 the lists' source and a kernel pin (bf-1267); F4 a slip line; F5 the closed call (bf-1268); F6 the model's differences; F7, F8 the errata; F9 ZN4's label (cd042892's title, "ZN4 holds for seven", is generous: this page is the record); F10 the log numbers.
+
+## Erratum (2026-12-20, STATUS-vir row 1019)
+- X86SvStepsZ.lean's generated header said the compiled strlcpy "reaches its answer" in L: more than `strlcpy_x86_steps_z` says,
+  which bounds the steps until the machine holds the value strlcpy returns ("It says nothing of the machine's memory besides", its
+  docstring); strlcpy writes dst. mk_sv_steps_z.py's header now says "returns its value … says nothing of the bytes strlcpy writes
+  into dst"; X86SvStepsZ.lean regenerated from it (X86SvStepsZCtl.lean byte-identical) and rebuilt (bf-1279). Row 1017's non-author
+  read found the phrase (its F1, in sudo's step file).

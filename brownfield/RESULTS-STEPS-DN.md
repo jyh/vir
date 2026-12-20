@@ -62,3 +62,11 @@ the module's own build at 7.2 s.)*
   git (bf-1253's is).
 - Built partly by executors of the seat (the checker's x-to-g step, ADDENDUM 3's fix, the claims script and the generator); every
   build was read and every commit made by the seat. The read (above) is by a fresh subagent, not by another seat.
+
+## Erratum (2026-12-20, STATUS-vir row 1019)
+- X86DnSteps.lean's generated header said the compiled __dn_expand "reaches its answer" within the bound: more than `dn_x86j_steps`
+  says. It bounds the steps until the machine holds the value __dn_expand returns and says nothing of the bytes it writes into dest
+  (its docstring), and `dn_x86j_value_reaches`, whose premises it takes, gives the value alone. mk_dn_steps.py's header now says
+  "returns its value … says nothing of the bytes __dn_expand writes into dest"; X86DnSteps.lean regenerated from it
+  (X86DnStepsCtl.lean byte-identical; the generator's premises comparison EQUAL again, its control DIFFERS) and rebuilt (bf-1278).
+  This page and PREDICTIONS-STEPS-DN do not use the phrase. Row 1017's non-author read found it (its F1, in sudo's step file).

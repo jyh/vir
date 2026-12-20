@@ -65,3 +65,12 @@ header's word numbers from the .out (X86SvSteps.lean regenerates byte-identical)
 ## Slips
 - bf-1230: five errors at one place, a renamed variable (`w1` after `obtain ⟨rfl, rfl, rfl⟩` is gone; the twin's proof names `w1'`).
 - bf-1231: one wrong lemma name.
+
+## Erratum (2026-12-20, STATUS-vir row 1019; the pinned text is not edited)
+- "Reaches its answer" (PREDICTIONS-STEPS-STRLCPY.md lines 9 and 71, and X86SvSteps.lean's generated header until this row) said
+  more than the theorem. `strlcpy_x86_steps` bounds the steps until the machine holds the value strlcpy returns; it says nothing of
+  the bytes strlcpy writes into dst (its docstring: "a state that holds the value it returns. It says nothing of the machine's memory
+  besides"), and `strlcpy_x86_reaches`, whose premises it takes, gives the value alone. mk_sv_steps.py's header now says "returns
+  its value … says nothing of the bytes strlcpy writes into dst"; X86SvSteps.lean regenerated from it (with strlcpy_claims_add1.out,
+  as built; X86SvStepsCtl.lean byte-identical) and rebuilt (bf-1277). Row 1017's non-author read found the phrase (its F1, in sudo's
+  step file).
