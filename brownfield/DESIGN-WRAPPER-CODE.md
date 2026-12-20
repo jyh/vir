@@ -93,3 +93,18 @@ BitVec.setWidth 64 (m0.read (src + j))`, which `congr 1` left whole; the step le
 `sext_cell_iff`, that equation holds exactly for the bytes below 128: `copy_loop` fails, for a byte above 127, where the register after the load
 is claimed to be the cell. Footprint UNMEASURED (a foreground build of seconds; no guard was run). As machine code (WR6), WX2 has no form yet.
 **Left of the controls: WX1** (design first: the loop's bound one lower changes `proL`'s length and every count that uses it).
+
+## WX1 in Lean done (301st head; PREDICTIONS-WRAPPER addendum 4 FALSIFIED, addendum 5 held, pinned at efaad066)
+The form: after ENV's length word, the prologue sets `rdx := rdx - 1` (`lea rdx, [rdx + 2^64 - 1]`; x86 has no compare one lower), so the
+unchanged loop copies len - 1 bytes and the tail's zero cell lands on the last byte's place. `copy_loop` is generic in its bound, so the red is
+where `wrap_run` gives it n = len. Addendum 4 (bf-1195): the pinned error fired (line 243), but both copies of `tail_call`, unchanged, timed out
+at `whnf`: FALSIFIED. Addendum 5 copies `proSet`, `proL`, `pro_set` and `wrap_run` only (`tools/mk_wrap_reds.py Brownfield/WrapReds4.lean WX0w
+WX1w`): bf-1197 EXIT=1 with exactly the 1 error pinned, line 163, `have s1rdx`, "unsolved goals" `⊢ BitVec.ofNat 64 n +
+18446744073709551615#64 = BitVec.ofNat 64 n`, none a limit; WX0w green (the `<;>` linter only). So the four Lean controls WX1 to WX4 have each
+failed where their pins say, and each unchanged copy is green.
+**A finding about WrapRun.lean (bf-1196):** `tail_call` uses 199,826 of its 200,000 heartbeats in elaboration (`tools/hb_profile.py
+--skip-kernel`; `wrap_run` 5,177, `putN_zero` 18). It builds green, but a copy of it under a longer name does not, and a toolchain or mathlib
+change of 0.1 % would break the library itself. The heavy step is not located yet (bf-1195 reported one copy at its declaration, the other at
+the `rfl` that ends `have split`). Not changed here: a change to a proved file is its own row.
+**Left of row 1000: WR6**, the bytes: the wrapper as machine code, called from C through its own symbol on the 693 inputs of row 986, zlib's
+value on each and the callee-saved registers kept; and WX1 to WX4 as bytes (WX2: the random buffers; WX1: the runs).
