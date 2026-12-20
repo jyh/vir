@@ -1,0 +1,5 @@
+MAX 0.56 GB X86KjStepsZCtl.lean
+MAX 0.36 GB X86KjStepsZ.lean
+MAX 0.19 GB KjZeroStart.lean
+rounds 13, longest round 0.14 s, poll 0.5 s
+watched 3 processes, stopped 0

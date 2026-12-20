@@ -38,6 +38,10 @@ PAIRS = {
     # STATUS-vir row 1026: crc32_z's hardened term; the near miss is its value theorem.
     'crc-j': (('Brownfield/S2B/TotalCvj.lean', 'crc32_x86j_reaches'), ('Brownfield/S2B/X86CvjSteps.lean', 'crc32_x86j_steps'),
               ('Brownfield/S2B/X86Cvj.lean', 'crc32_x86j')),
+    # STATUS-vir row 1024 (PREDICTIONS-STEPS-CARES-Z, NZ3): c-ares's bound in z on exactly row 1020's premises; the near miss is
+    # the value theorem, as for 'cares'.
+    'cares-z': (('Brownfield/S2B/X86KjSteps.lean', 'cares_count_x86j_steps'), ('Brownfield/S2B/X86KjStepsZ.lean', 'cares_count_x86j_steps_z'),
+                ('Brownfield/S2B/X86Kj.lean', 'cares_count_x86j_value')),
 }
 (fa, na), (fb, nb), (fc, nc) = PAIRS[sys.argv[1] if len(sys.argv) > 1 else 'adler']
 a = binders(fa, na)
