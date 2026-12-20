@@ -1,0 +1,59 @@
+# cares_a1_claims.py on logs/bf-1288.log (StepsCheckK.lean's chkK modelled; each rule's line in the docstring)
+# parser control: 105 of 105 printed item lists and word lists read back byte-equal from the parsed values
+# MAIN: price 38, f=0, 6 words: 0:0 1:0 2:0 3:w100 4:w101 5:0
+# labels reached from 0: 0..9 (10); paths 20: {'call': 15, 'fault': 4, 'ret': 1}; non-tail 0; let-blocks on paths 12
+# the measure: d = toNat (w4 - w2): 18 of 18 loads have length word w4 (the most loaded capability), every one indexed by w2 plus a constant, or by the negative constants ['-1'] (the FAULT leaves), or by the constants ['0'] at labels [7] (not FAULT leaves; a constant index refines only at a zi label, ioff StepsCheckL.lean:119-122); EXEC-CLAIMS names word 4 and word 2: the same
+# the term (Brownfield/TL_cares_count_a1_mcvj.lean, read): 64-bit mop add/subs 0; AOp adds 9, subs 2; so a `*` word is an AOp chain (arithL's idx), and the mop chains are the `wI+c` (no *) words
+# the term's checked mops (`.m (.chk …)`): 2; the log prints them in the call words (label, word) [(5, 1), (8, 1)]: words [1], none of them a claim word (index w2, length w4); mopL reads them as top
+# the log shows 0 mop bin(s) [] and 0 unstarred offset word(s) []: 0 of the term's 0
+# the x word (rx = 0 everywhere, full x boxes): words that pass X-CALL at every call and that MAIN passes as a constant: [5]; px = 5 (MAIN passes 0)
+#   word 1 not: refused at label 5 path 0 (CALL to 6 price 293): xOk at the call to 6: its x word 1 reads top; caller x in [0, M], callee x in [0, M]
+#   word 2 not: refused at label 4 path 0 (CALL to 5 price 300): xOk at the call to 5: its x word 2 reads top; caller x in [0, M], callee x in [0, M]
+#   word 3 not: MAIN does not pass a constant there (startL needs `.con`)
+#   word 4 not: MAIN does not pass a constant there (startL needs `.con`)
+# box: label 4 d in [2, M]: path 0 (CALL to 5 price 300) reaches its call with d low end 1, and D-CALL (dOk, StepsCheckL.lean:170) needs 1 (its cut) + 1 (label 5's low end) = 2; no load on the path gives it
+# box: label 5 d in [1, M]: path 0 (CALL to 6 price 293) reaches its call with d low end 0, and D-CALL (dOk, StepsCheckL.lean:170) needs 0 (its cut) + 1 (label 6's low end) = 1; no load on the path gives it
+# box: label 6 d in [1, M]: path 0 (CALL to 1 price 350) reaches its call with d low end 0, and D-CALL (dOk, StepsCheckL.lean:170) needs 1 (its cut) + 0 (label 1's low end) = 1; no load on the path gives it
+# every other box FULL: x in [0, M], d in [0, M]
+# rd = 2011: the least rd with a fixpoint (binary search; rd - 1 has none, C1 below); the fixpoint in 5 rounds
+# the return label(s) [9]: rd 0 gives a [266], rd 2011 gives a [266]; every other a the same: True; so rd 0 there
+# PRICE-STEPS-CARES-A1.md says rd = 2,011,: EQUAL to the derived rd
+CLAIM 0 5 2 4 true 1628 0 2011 0 M 0 M
+CLAIM 1 5 2 4 false 1533 0 2011 0 M 0 M
+CLAIM 2 5 2 4 false 1155 0 2011 0 M 0 M
+CLAIM 3 5 2 4 false 742 0 2011 0 M 0 M
+CLAIM 4 5 2 4 false 0 0 2011 0 M 2 M
+CLAIM 5 5 2 4 false 293 0 2011 0 M 1 M
+CLAIM 6 5 2 4 false 0 0 2011 0 M 1 M
+CLAIM 7 5 2 4 false 1134 0 2011 0 M 0 M
+CLAIM 8 5 2 4 false 634 0 2011 0 M 0 M
+CLAIM 9 5 2 4 false 266 0 0 0 M 0 M
+#   a of label 0 = 1628: set by path 0 (CALL to 1 price 95), its end (fitsL at the call)
+#   a of label 1 = 1533: set by path 0 (CALL to 2 price 378), its end (fitsL at the call)
+#   a of label 2 = 1155: set by path 0 (CALL to 3 price 413), its end (fitsL at the call)
+#   a of label 3 = 742: set by path 1 (CALL to 5 price 449), its end (fitsL at the call)
+#   a of label 4 = 0: set by path 0 (CALL to 5 price 300), a CHECK on it
+#   a of label 5 = 293: set by path 0 (CALL to 6 price 293), its end (fitsL at the call)
+#   a of label 6 = 0: set by path 0 (CALL to 1 price 350), a CHECK on it
+#   a of label 7 = 1134: set by path 0 (CALL to 8 price 500), its end (fitsL at the call)
+#   a of label 8 = 634: set by path 0 (CALL to 9 price 368), its end (fitsL at the call)
+#   a of label 9 = 266: set by path 0 (RET price 266), a CHECK on it
+# PRICE-STEPS-CARES-A1.md says "a is near 1,607" (an estimate, not a figure): the derived a of label 0 is 1628, of label 1 1533, s + a0 = 1666: DIFFERS (label 0: +21)
+START 38 0 1
+# startL (StepsCheckL.lean:903): n0 = 2 (the main code's words w100..w101), lj = 1 (label 0's length word w4 is MAIN's w101), its x word w5 = 0; accepted: True
+BOUND 38 + 1628 + 2011 * Ln = 1666 + 2011 * Ln
+# (Ln = name's capability length word, MAIN's word 1: d at label 0 is toNat Ln.toInt, the index 0 by D-ZERO)
+CHECKED paths=20 failing=0
+C1 rd 2011 -> 2010 at every label with rd > 0: no fixpoint (least_a still moving after 24 rounds); with the table's a: FAIL label 6: path 1 (CALL to 1 price 478): fitsL at corner (x 0, d 1) of the call to 1: 2011 > 2010
+C2 label 0 (the largest a) a 1628 -> 1627: FAIL label 0: path 0 (CALL to 1 price 95): fitsL at corner (x 0, d 0) of the call to 1: 1628 > 1627
+C3 dload off (D-LOAD and D-STORE off, ParL.dload false): FAIL label 2: path 1 (CALL to 5 price 413): refused: dOk at the call to 5: its index word 2 reads idx 0 (ioff 0), its length word 4 reads len; caller d in [0, M], callee d in [1, M] ; FAIL label 3: path 0 (CALL to 4 price 449): refused: dOk at the call to 4: its index word 2 reads idx 0 (ioff 0), its length word 4 reads len; caller d in [0, M], callee d in [2, M]
+# model control, not a Lean field: D-STORE alone off (D-LOAD kept): OK (the log has 0 store(s))
+C4 the 4 FAULT leaves walked on as ordinary loads (no negIdx; 8 walked-on paths, each the leaf's `ret 0` into its let-block's continuation): FAIL label 1: path 2 (CALL to 2 price 464): fitsL at corner (x 0, d 1) of the call to 2: 3630 > 3544 ; FAIL label 2: path 2 (CALL to 3 price 499): fitsL at corner (x 0, d 1) of the call to 3: 3252 > 3166 ; FAIL label 3: path 3 (CALL to 5 price 535): fitsL at corner (x 0, d 2) of the call to 5: 4850 > 4764 ; FAIL label 7: path 2 (CALL to 8 price 586): fitsL at corner (x 0, d 0) of the call to 8: 1220 > 1134
+# C4's reading of the code after a FAULT load, from the term: `load (-1)` then `ret (.const (.int 0))`, 4 times (the let-blocks' true arms return the same `.const (.int 0)`); its cost is the true arm's `}@` less its test's price
+# C5 reads the returned value: the term's default arm returns slot 1 of its argument (the last `.ret` of the body); the capability is slot 3 (the 6 `letE (.ret …)` that bind it before a load), so the returned word is printer word 1; the log's call words give its value on every edge: 1 on ['0->1']; <VIRL2.MOp.chk (VIRL2.Chk.addNsw) (VIRL2.Width.w32) w1, 1> on ['5->6', '8->9']; w1 on ['1->2', '1->7', '2->3', '2->5', '3->4', '3->5', '4->5', '6->1', '7->8', '7->9']
+C5 runs=88 (name = the string, Ln its length; the term has no other input): ends {'fault': 14, 'ret': 74}; the C model agrees on 88 of 88 (the returned word against len, a fault against a fault; return-or-fault alone 88); over the BOUND 0; largest total / bound = 64125 / 84117 = 0.762331 (Ln 41): OK
+# C5 strings with a backslash 62, a dot 53, a NUL 76, no NUL 12; ending (at the first NUL) in a backslash then the NUL 18, in a dot then the NUL 27, of them in an ESCAPED dot (the CVE's case, by C's walk) 8; the empty name (cell 0 is 0) 6, no cells 2, a byte from 128 23, a cell outside 0..255 3; the largest total 64125; the largest ratio's string b'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\x00'
+# C5 the CVE's case: b'a\\.\x00': run ret 4, C model ret 4; b'www.example.com\\.\x00': run ret 18, C model ret 18; b'\\.\x00': run ret 3, C model ret 3; b'a.b\\.\x00': run ret 6, C model ret 6; b'\\.\\.\\.\x00': run ret 5, C model ret 5; b'.\\.\x00': run ret 4, C model ret 4; b'\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\\.\x00': run ret 22, C model ret 22; b'b.\\..-\\.\x00\x00\\a\x00.\\\\.\x00.\x00': run ret 8, C model ret 8
+# C5 the runs' own rate: the least r with total <= 1666 + r * Ln for every run with Ln > 0: 1524 (rd 2011); runs with Ln 0: [297, 297] (a0 + s = 1666)
+# ParL for Lean: nt 1, idx 0, n 6, xoff true, dload true; startL n0 2, lj 1
+# verdict: every path passes; start accepted; controls as controls should
