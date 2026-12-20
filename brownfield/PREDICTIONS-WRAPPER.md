@@ -100,3 +100,21 @@ application of `copy_loop` at 261, the tail and the memory use `s1rdx` as it is 
 What would show this wrong: an error at 155 (the prologue's claim does not hold as stated: the copy, not the meaning); an error in WX0s (the slicing
 of WrapPro breaks a name); a second error; an error at 261 or later; a limit. As machine code (WR6), WX1 has no form yet: the displacement is -1,
 which fits the 8-bit form.
+
+## Addendum 5 (301st head, 2026-12-19 17:0x PST): WX1 again, without the copy of `tail_call`; pinned before its run
+**Addendum 4 is FALSIFIED** (bf-1195, EXIT=1, 6 errors, not 1). Its one predicted error fired, as pinned: line 243, "unsolved goals",
+`⊢ BitVec.ofNat 64 n + 18446744073709551615#64 = BitVec.ofNat 64 n`. But both copies of `tail_call`, which WX1 does not change, timed out at
+`whnf` (200000 heartbeats; WX0s at its declaration, line 39; WX1 at line 203, the `rfl` that ends `have split`), and each `wrap_run` then met
+"(kernel) unknown constant" for its `tail_call` (lines 76 and 212): an error in WX0s, and limits, both named in addendum 4 as what would show it
+wrong. The cause, measured after the run: the library's own `tail_call` uses 199,826 of its 200,000 heartbeats in elaboration (bf-1196,
+`tools/hb_profile.py --skip-kernel`, attempts/HbWrapRun.lean; `wrap_run` 5,177), so a copy of it under a longer name tips over the limit.
+That 0.09 % margin is a finding about WrapRun.lean itself, recorded in DESIGN-WRAPPER-CODE.md.
+The new form: `tools/mk_wrap_reds.py Brownfield/WrapReds4.lean WX0w WX1w` writes 198 lines. Each copy is `proSet`, `proL` and `pro_set` of
+WrapPro.lean and, of WrapRun.lean, `wrap_run` alone: `tailL`, `tail_call` and `putN_zero` are the library's. The change in WX1w is addendum 4's,
+the same two replacements. The generator still writes the files of addenda 2, 3 and 4 byte for byte; open_census.py: 0 findings.
+| id | the copy and its change | must fail in |
+|---|---|---|
+| WX0w | unchanged | nothing |
+| WX1w | `proSet` (line 106): `lea rdx, [rdx + 2^64 - 1]` after ENV's length word; `pro_set` (115) says so | `wrap_run` only: one error, line 163, `have s1rdx`: "unsolved goals", `⊢ BitVec.ofNat 64 n + 18446744073709551615#64 = BitVec.ofNat 64 n` (len - 1 = len), the bound that `copy_loop` is given at 181 |
+So the build: EXIT=1, exactly 1 error, at line 163, none a limit. Both `pro_set` copies held in bf-1195 already (no error at 19 or 155 there).
+What would show this wrong: any error in WX0w; an error at 115 or at 181 and after; a second error; a limit.

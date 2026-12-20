@@ -45,6 +45,9 @@ LOOP = ('WrapLoop', [
 PRO_CUTS = [('def proSet : List SL :=', '/-- The two words of the control block. -/'),
             ('set_option maxRecDepth 200000 in\ntheorem pro_set ', 'end Brownfield.WR\n')]
 PRORUN = [('WrapPro', PRO_CUTS), ('WrapRun', None)]
+# Addendum 5: addendum 4's copies of `tail_call` timed out (bf-1195); the library's own uses 199,826 of its 200,000 heartbeats (bf-1196,
+# elaboration only). So of WrapRun.lean only `wrap_run` is copied; `tailL`, `tail_call` and `putN_zero` are the library's.
+PROWRAP = [('WrapPro', PRO_CUTS), ('WrapRun', [('set_option maxRecDepth 200000 in\n/-- **wrap_run.** -/', 'end Brownfield.WR\n')])]
 EARLY = [
     ('.st .r12 (slot 5) .rdx, .movi .rax (BitVec.ofNat 64 0)]',
      '.st .r12 (slot 5) .rdx, .lea .rdx .rdx (BitVec.ofNat 64 18446744073709551615), .movi .rax (BitVec.ofNat 64 0)]'),
@@ -52,10 +55,12 @@ EARLY = [
      '(execL C proSet s).regs.get .rdx = s.regs.get .rdx + BitVec.ofNat 64 18446744073709551615 := by')]
 # name -> (parts, changes, import, addendum); a part is (file, None for the whole body, or the [from, to) slices kept).
 LATER = {'WX0l': ([('WrapLoop', None)], [], 'Brownfield.WrapLdS', 3), 'WX2': ([('WrapLoop', None)], LOOP[1], 'Brownfield.WrapLdS', 3),
-         'WX0s': (PRORUN, [], 'Brownfield.WrapRun', 4), 'WX1': (PRORUN, EARLY, 'Brownfield.WrapRun', 4)}
+         'WX0s': (PRORUN, [], 'Brownfield.WrapRun', 4), 'WX1': (PRORUN, EARLY, 'Brownfield.WrapRun', 4),
+         'WX0w': (PROWRAP, [], 'Brownfield.WrapRun', 5), 'WX1w': (PROWRAP, EARLY, 'Brownfield.WrapRun', 5)}
 MARK = {'WX3': ['have g12 '], 'WX4': ['theorem read_mem3 ', 'theorem cell_eq '],
         'WX2': ['theorem stepP_ldbI ', 'theorem copy_loop ', 'have r8v ', 'exact putN_read_byte _ _ _ _ j'],
-        'WX1': ['def proSet ', 'theorem pro_set ', 'theorem wrap_run ', 'have s1rdx ', 'obtain ⟨f1, f2, f3, f4, f5⟩ := copy_loop']}
+        'WX1': ['def proSet ', 'theorem pro_set ', 'theorem wrap_run ', 'have s1rdx ', 'obtain ⟨f1, f2, f3, f4, f5⟩ := copy_loop'],
+        'WX1w': ['def proSet ', 'theorem pro_set ', 'theorem wrap_run ', 'have s1rdx ', 'obtain ⟨f1, f2, f3, f4, f5⟩ := copy_loop']}
 
 
 def body(name, cuts=None):
