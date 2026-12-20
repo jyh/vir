@@ -82,3 +82,14 @@ does not fail. As machine code (WR6), the two have no form yet.
 extension). WX1 (one byte early): a form that changes no proof's structure is the prologue's length word `lea r8, [rdx + 1]` and the loop's bound; the
 cheapest semantic form is the loop's compare against r8 = len − 1 written by one more prologue instruction, which changes `proL`'s length (28 → 29) and
 every count that uses it; design it before pinning.
+
+## WX2 in Lean done (301st head; PREDICTIONS-WRAPPER addendum 3, pinned at 9cacf17a)
+First a library lemma, WrapLdS.lean: `stepP_ldbS` (`movsx r, byte [b + i]`; the register gets `Value.sext .b` of the byte) and `sext_cell_iff`
+(the sign-extended byte n equals its zero extension exactly when n < 128); bf-1193 EXIT=0, standard axioms. Then
+`tools/mk_wrap_reds.py Brownfield/WrapReds2.lean WX0l WX2` (copies chosen by name; with no names it still writes WrapReds.lean byte for byte):
+bf-1194 EXIT=1 with exactly the 1 error pinned, line 269, a type mismatch, none a limit. WX0l, the unchanged copy, is green (linter warnings only).
+The error's expected type is the pinned goal: `Value.sext Size.b (BitVec.setWidth 64 ((putN (cellOf m0 src) dst m0 j).read (src + j))) =
+BitVec.setWidth 64 (m0.read (src + j))`, which `congr 1` left whole; the step lemma at 163 and the rewrites at 266 and 267 did not fail. By
+`sext_cell_iff`, that equation holds exactly for the bytes below 128: `copy_loop` fails, for a byte above 127, where the register after the load
+is claimed to be the cell. Footprint UNMEASURED (a foreground build of seconds; no guard was run). As machine code (WR6), WX2 has no form yet.
+**Left of the controls: WX1** (design first: the loop's bound one lower changes `proL`'s length and every count that uses it).
