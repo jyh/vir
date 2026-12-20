@@ -1,0 +1,16 @@
+kF:
+  lean: (.letE (.ite (.slice 0 1) (.ret (.imm [5])) (.letE (.ret (.imm [1, 2, 3])) (.load 0 (.imm [BitVec.ofInt 64 (-1)]) (.ret (.imm [0]))))) (.ret (.slice 0 1)))
+  thresholds: real 76, MN 118, MF 56, MP 58
+  claims: [55, 56, 57, 58, 75, 76, 117, 118]
+  real ['F', 'F', 'F', 'F', 'F', 'T', 'T', 'T']
+  MN   ['F', 'F', 'F', 'F', 'F', 'F', 'F', 'T']
+  MF   ['F', 'T', 'T', 'T', 'T', 'T', 'T', 'T']
+  MP   ['F', 'F', 'F', 'T', 'T', 'T', 'T', 'T']
+kR:
+  lean: (.letE (.letE (.ret (.imm [4])) (.store 0 (.imm [0]) (.slice 0 1) (.load 0 (.imm [0]) (.ret (.slice 0 1))))) (.ret (.slice 0 1)))
+  thresholds: real 119, MN 119, MF 119, MP 119
+  claims: [118, 119]
+  real ['F', 'T']
+  MN   ['F', 'T']
+  MF   ['F', 'T']
+  MP   ['F', 'T']
