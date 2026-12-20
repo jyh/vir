@@ -7,6 +7,8 @@ after it, and five changes to the tool outside that pass the whole selftest (`RE
 ## What will be built
 Four arms, each on crafted units through `mark_class`, as A23 is. Every expected class is the CLASSES rule's. The second
 token stands where only the wrong decision would see it, so a wrong decision reads CHECK where the rule reads MARKED.
+*(2026-12-19, row 971, after #165's read, its NOTE F4: the second token is in A25 to A27. A24's units hold one token and one mark, as
+the table says, and a wrong edge reads MARKED where the rule reads no class, or the reverse. `RESULTS-SHAS-971.md`.)*
 
 | arm | the unit | the rule reads |
 |---|---|---|

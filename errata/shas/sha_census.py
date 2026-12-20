@@ -442,7 +442,9 @@ def selftest():
         print(f'ARM A23-sweep\texpect {len(window)} pairs as the rule says\tgot {hits} of {pairs}, reaching {len(seen & window)}'
               f'{"" if miss is None else f", first miss (before, after, side, got, want) {miss}"}\t{"ok" if ok else "FAIL"}')
         # A24-A27 (row 966): what the sweep's one mark before and one mark after leave out. The expected classes are the
-        # CLASSES rule's; the second token stands where only the wrong decision sees it, so that decision reads CHECK.
+        # CLASSES rule's. In A25 to A27 the second token stands where only the wrong decision sees it, so that decision reads
+        # CHECK. A24's units hold one token and one mark: a wrong edge reads MARKED where the rule reads no class, or the
+        # reverse (row 971, after #165's read, its NOTE F4).
         for name, cases in (
                 ('A24-window-edges', [(mk_ + '-' * (80 - len(mk_)) + tA, 'MARKED'), (mk_ + '-' * (81 - len(mk_)) + tA, None),
                                       (tA + '-' * (200 - len(mk_)) + mk_, 'MARKED'),

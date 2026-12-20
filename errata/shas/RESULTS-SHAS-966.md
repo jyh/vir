@@ -68,3 +68,9 @@ Two non-author reads of #161 at d0efa752 found that A23 checked the number of pa
   edges (M29 to M32), and was built before the reads.
 - **The limit that stays:** the window's set is written from the same two numbers and the same mark length as the sweep, so a
   wrong window in CLASSES, or a longer mark, moves both.
+
+## Addendum 2 (2026-12-19, row 971): the run at distance 20
+The dated note on `RESULTS-SHAS-964.md` says that the holding-mark change fails its arm at distance 2 as well as 20, and that this page
+has the runs; it had the run at 2 (M35) only. `mutants_971.py` adds the run at 20, M40, and it fails exactly the arm that M35 fails:
+`MUTANT M40-holding-mark-at-20  rc=1  failed=['A27-holding-mark']  pinned=['A27-holding-mark']  KILLED  AS PINNED`. The predictions
+and the scores are `PREDICTIONS-SHAS-971.md` and `RESULTS-SHAS-971.md`.
