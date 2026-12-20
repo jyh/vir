@@ -81,3 +81,22 @@ So the build: EXIT=1, exactly 1 error, at line 269, a type mismatch, none a limi
 What would show this wrong: an error at 163 (the sign-extending step lemma does not hold in the copy); an error at 266 or 267 (a rewrite that no
 longer matches: a red by shape, not by meaning); an error at 268; a second error; a limit (a timeout or a recursion depth). As machine code (WR6),
 WX2 has no form yet.
+
+## Addendum 4 (301st head, 2026-12-19 17:0x PST): the Lean form of WX1, pinned before its run
+The form (DESIGN-WRAPPER-CODE.md's note): x86 has no compare one lower, so a loop that stops one byte early takes one instruction more. After ENV's
+length word is stored (so ENV still says len), the prologue sets `rdx := rdx - 1` (`lea rdx, [rdx + 2^64 - 1]`); the loop, unchanged, then copies
+len - 1 bytes, and the tail writes the zero cell at index len - 1, over the last byte's place. `copy_loop` is GENERIC in its bound (it copies as
+many bytes as rdx says), so it cannot fail; the row's "the copying lemma" is read as the place where `wrap_run` gives `copy_loop` its bound, n = len.
+`tools/mk_wrap_reds.py Brownfield/WrapReds3.lean WX0s WX1` writes 278 lines, in a file that imports Brownfield.WrapRun: each copy is `proSet`,
+`proL` and `pro_set` of WrapPro.lean (the rest of WrapPro is the library's, so the memory forms of WrapMem and WrapRep match by name) and the whole
+body of WrapRun.lean, in one namespace nested in Brownfield.WR. The generator still writes addendum 2's and addendum 3's files byte for byte (cmp
+against WrapReds.lean and WrapReds2.lean); open_census.py: 0 findings. One elaboration. The line numbers are the generator's own output.
+| id | the copy and its change | must fail in |
+|---|---|---|
+| WX0s | unchanged | nothing |
+| WX1 | `proSet` (line 146): `.lea .rdx .rdx (BitVec.ofNat 64 18446744073709551615)` after `.st .r12 (slot 5) .rdx`; `pro_set` (155) says that rdx after the prologue is `s.regs.get .rdx + BitVec.ofNat 64 18446744073709551615`, so it still holds | `wrap_run` only: one error, line 243, `have s1rdx` (rdx after the prologue is len, the bound that `copy_loop` is given at 261): its three rewrites go through and leave `BitVec.ofNat 64 n + BitVec.ofNat 64 18446744073709551615 = BitVec.ofNat 64 n`, len - 1 = len, which no rfl closes: "unsolved goals" |
+So the build: EXIT=1, exactly 1 error, at line 243, "unsolved goals", none a limit. `pro_set` of WX1 does not fail; nothing after 243 fails (the
+application of `copy_loop` at 261, the tail and the memory use `s1rdx` as it is stated).
+What would show this wrong: an error at 155 (the prologue's claim does not hold as stated: the copy, not the meaning); an error in WX0s (the slicing
+of WrapPro breaks a name); a second error; an error at 261 or later; a limit. As machine code (WR6), WX1 has no form yet: the displacement is -1,
+which fits the 8-bit form.
