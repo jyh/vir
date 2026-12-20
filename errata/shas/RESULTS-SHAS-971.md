@@ -12,7 +12,17 @@ its arms).
   tool differ in 19 of 37 lines, every one a scratch sha). With the quoted 7-to-40-digit shas masked, the output before the change, after
   it, and after it again are byte-equal: 36 arms, 0 failed. `mutants_966.py` still reads 39 run, 39 killed, 39 as pinned. The pin
   should have said "equal but for the scratch commits' shas"; it was written without running the selftest twice.
-- **PS971-3** is scored at the pushed head, by the census.
+- **PS971-3 HOLDS** at the pushed head, where it was to be scored. The census, in row 955's run shape with `--forge`, once with the MetaPRL arm's 24 stores and once without them:
+
+| rev | the MetaPRL arm's stores | tokens | PUBLIC | unknown (PRIVATE + CHECK) | rc |
+|---|---|---|---|---|---|
+| cd5762fa | with them (24) | 2,156 | 1,558 | 0 + 0 | 0 |
+| cd5762fa | without them | 2,154 | 1,558 | 0 + 0 | 0 |
+| eef64abb | with them (24) | 2,156 | 1,558 | 0 + 0 | 0 |
+| eef64abb | without them | 2,154 | 1,558 | 0 + 0 | 0 |
+
+- In both shapes, the rows outside the six files this PR touches are equal at the head and at master, row for row (2,117 and 2,115); a planted control (one class flipped) reads as a difference.
+- Inside those six files the census reads 39 tokens at master and 39 at the head (with the stores), 39 and 39 without them.
 
 ## What changed
 - `mutants_971.py`: row 966's thirty-nine mutants and M40, which counts the mark that holds the token at distance 20, where M35 counts
@@ -24,4 +34,5 @@ its arms).
 
 ## Limits
 - M40 is one more distance, as the note claimed one; 20 is not shown to be the only other distance that matters.
-- No non-author read of this row yet.
+- A non-author read at eef64abb concurs on the tool, the mutant and the comment. Its one note, that this page gave PS971-3
+  no score (the score was in the PR body only), is taken above.
