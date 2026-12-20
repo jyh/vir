@@ -46,6 +46,8 @@ not stop when CB1 was red. It does now: with the reader's wrong byte in the imag
   program for each of the 324 pairs, and they differ nowhere else. That they differ nowhere else for EVERY pair is not proved.
 - **One cell holds one byte.** The buffer takes 8 bytes of memory for each byte of data, as the theorem has it. A C caller's buffer would have to be copied first.
 - **The theorem's premises are not proved at the addresses that the runner uses.** Master's `s4/` has that step for DEFLATE and the router (`DeflateAt.lean`, `RouterAt.lean`); this row has not.
+  *(Later on 2026-12-19, row 990: the start state is checked against `DriverCall` on all 693 jobs by a script, and the layout premise `Lay3.Ok` is
+  proved at these addresses, `CrcStart.lean`'s `layC_ok`; the code premises are still not proved here. `RESULTS-S4-CRC-START.md`.)*
 - **The theorem allows an exit out of room.** The runs never took it with 1 MiB for each stack, and from 8 bytes of input on the room used did not grow, but nothing excludes it.
 - **Not run on an x86-64 processor.** Rosetta 2 translates the code. This branch is not public, so GitHub's runners cannot have it.
 - zlib is the judge of the value, and it is also where the C came from. The catalogue value for "123456789" is checked in `CrcSpec.lean`, apart from zlib.
