@@ -14,6 +14,10 @@ MODES = {
     'unesc': dict(prog='unesc', reaches='unesc_x86j_reaches', steps='unesc_x86j_steps', fast='unesc_x86j_fast', row='1017',
                   pin='PREDICTIONS-STEPS-UNESC', closed='ClosedUj.lean', twin='TransferUj.lean', wit='X86WitUnj', inst='X86UjSteps',
                   ns='S2BXJ'),
+    # STATUS-vir row 1020: c-ares's count (ClosedKj.lean, namespace Brownfield.S2BX).
+    'cares': dict(prog='cares', reaches='cares_count_x86j_value_reaches', steps='cares_count_x86j_steps',
+                  fast='cares_count_x86j_value_fast', row='1020', pin='PREDICTIONS-STEPS-CARES', closed='ClosedKj.lean',
+                  twin='TransferKj.lean', wit='X86WitKj', inst='X86KjSteps'),
 }
 args = sys.argv[1:]
 M = MODES[args.pop(0)] if args and args[0] in MODES else MODES['adler']
