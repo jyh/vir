@@ -7,13 +7,34 @@ probes/steps2/cares_zk_claims.out; the main code's word count, its price, its wo
 Brownfield/S2B/X86KjSteps.lean (`kj_start`, the DriverCall list, `kjPL`); row 1020's bound and the top theorem's text from the same
 file (the premises are copied, never retyped).
 usage (from brownfield/): python3 -I -B probes/steps2/mk_kj_steps_z.py probes/steps2/cares_zk_claims.out
+Modes (rows 1029 and 1030, PREDICTIONS-STEPS-CARES-PA-Z): `plain` (row 1021's term, X86KvSteps.lean) and `a1` (row 1022's agent
+A1 term, X86KA1jSteps.lean), as the first argument:
+       python3 -I -B probes/steps2/mk_kj_steps_z.py plain probes/steps2/cares_plain_zk_claims.out
+       python3 -I -B probes/steps2/mk_kj_steps_z.py a1 probes/steps2/cares_a1_zk_claims.out
+The template is c-ares's (the default mode, whose output is unchanged); for another mode its names are replaced by that mode's
+(`sub`), each replacement asserted to occur, and no c-ares name left; the top theorem is spliced from the mode's own file.
 """
-import re, sys
+import os, re, sys
 
 M64 = 2 ** 64
-OUT1 = 'Brownfield/S2B/X86KjStepsZ.lean'
-OUT2 = 'Brownfield/S2B/X86KjStepsZCtl.lean'
-OLD = 'Brownfield/S2B/X86KjSteps.lean'
+MODES = {
+    'cares': dict(p='kj', G='Γkj', ty='eTyKj', old='X86KjSteps', out='X86KjStepsZ', steps='cares_count_x86j_steps', row='1024',
+                  pin='PREDICTIONS-STEPS-CARES-Z', what="c-ares 1.11.0's compiled count", cmp='cares_steps_z', oldrow='1020',
+                  ids=('NZ5', 'NZ6')),
+    'plain': dict(p='kv', G='Γk', ty='eTyK', old='X86KvSteps', out='X86KvStepsZ', steps='cares_count_x86_steps', row='1029',
+                  pin='PREDICTIONS-STEPS-CARES-PA-Z', what="c-ares 1.11.0's count, compiled from its plain term,",
+                  cmp='cares_plain_steps_z', oldrow='1021', ids=('PZ5', 'PZ6')),
+    'a1': dict(p='ka1j', G='Γka1j', ty='eTyKA1j', old='X86KA1jSteps', out='X86KA1jStepsZ', steps='cares_count_a1_x86j_steps',
+               row='1030', pin='PREDICTIONS-STEPS-CARES-PA-Z', what="agent A1's text of c-ares 1.11.0's count, compiled,",
+               cmp='cares_a1_steps_z', oldrow='1022', ids=('AZ5', 'AZ6')),
+}
+ARGS = sys.argv[1:]
+MODE = ARGS.pop(0) if ARGS and ARGS[0] in MODES else 'cares'
+M = MODES[MODE]
+CLAIMS = ARGS[0]
+OUT1 = f"Brownfield/S2B/{M['out']}.lean"
+OUT2 = f"Brownfield/S2B/{M['out']}Ctl.lean"
+OLD = f"Brownfield/S2B/{M['old']}.lean"
 CIDS = ['CZ1', 'CZ2', 'CZ3', 'CZ4', 'CZ5', 'CZ6']
 NUM = r'(2 \^ 64|-?\d+)'
 
@@ -33,6 +54,9 @@ def parse(path):
         assert int(k) == len(tbl), (k, len(tbl))
         tbl.append(dict(px=int(px), pi=int(pi), pl=int(pl), pb=int(pb), pdb=int(pdb), pdl=int(pdl), zi=zi == 'true',
                         zx=val(zx), a=val(a), rx=val(rx), rz=val(rz), xl=val(xl), xh=val(xh), zl=val(zl), zh=val(zh)))
+    # the read of row 1024, F6: the table must have one row per label of the .out's own a-list (a malformed row stops the loop)
+    alist = re.search(r'^cares_zk_claims\.py on \S+: rz \d+, a \{([^}]*)\}$', out, re.M).group(1).split(', ')
+    assert len(tbl) == len(alist) and [int(x.split(':')[0]) for x in alist] == list(range(len(tbl))), (len(tbl), alist)
     ctl = {}
     for cid in CIDS:
         line = [l for l in out.splitlines() if l.startswith(cid + ' ')]
@@ -80,12 +104,34 @@ def control(cid, what, T, n):
     return T2, f'⟨1, 0, {n}, kjTZ_{cid.lower()}, true, {ztest}, {zknown}⟩'
 
 
+def sub(text):
+    """c-ares's names in the template replaced by the mode's; each replaced name must occur, and no c-ares name may remain"""
+    if MODE == 'cares':
+        return text
+    P = M['p']
+    pairs = [('kjTZ', P + 'TZ'), ('kjPZ', P + 'PZ'), ('kj_lenZ', P + '_lenZ'), ('kj_bodyZ', P + '_bodyZ'),
+             ('kj_labelsZ', P + '_labelsZ'), ('kj_startZ', P + '_startZ'), ('kj_cheapZ', P + '_cheapZ'), ('kjWBody', P + 'WBody'),
+             ('kj_cz', P + '_cz'), ('Γkj', M['G']), ('eTyKj', M['ty']), ('X86KjSteps', M['old']),
+             ('cares_count_x86j_steps', M['steps']), ('cares_steps_z', M['cmp']), ('STATUS-vir row 1024', 'STATUS-vir row ' + M['row']),
+             ('PREDICTIONS-STEPS-CARES-Z', M['pin']), ("c-ares 1.11.0's compiled count", M['what']),
+             ("row 1020's", f"row {M['oldrow']}'s"), ('NZ5', M['ids'][0]), ('NZ6', M['ids'][1]),
+             ('cares_zk_claims.out', os.path.basename(CLAIMS))]
+    for a, _ in pairs:
+        assert a in text, (MODE, 'a name to replace does not occur', a)
+    for a, b in pairs:
+        text = text.replace(a, b)
+    for a, _ in pairs:
+        assert a not in text, (MODE, 'a c-ares name is left', a)
+    return text
+
+
 def main():
-    T, ctl, (price, a0, rz, Aword, rz2, Amach, rz3) = parse(sys.argv[1])
+    T, ctl, (price, a0, rz, Aword, rz2, Amach, rz3) = parse(CLAIMS)
     old = open(OLD, encoding='utf-8').read()
-    st = re.search(r'NSL\.startL kjPL \(lower2T Γkj eTyKj \[\]\)\.1 (\d+) (\d+) = some \((\d+), 0, 0\)', old)
+    st = re.search(rf"NSL\.startL {M['p']}PL \(lower2T {M['G']} {M['ty']} \[\]\)\.1 (\d+) (\d+) = some \((\d+), 0, 0\)", old)
     n0, lj, oprice = int(st.group(1)), int(st.group(2)), int(st.group(3))
-    n = int(re.search(r'def kjPL : NSL\.ParL := ⟨1, 0, (\d+), kjTL, true, true⟩', old).group(1))
+    n = int(re.search(rf"def {M['p']}PL : NSL\.ParL := ⟨1, 0, (\d+), {M['p']}TL, true, true⟩", old).group(1))
+    opens = re.search(r'\nnamespace Brownfield\.S2BX\n((?:open [^\n]*\n)+)', old).group(1)
     drv = re.search(r'S3\.DriverCall Ly \[([^\]]*)\]', old).group(1).split(', ')
     lb = drv.index('scaleLay name')
     ob = re.search(r'mm ≤ (\d+) \+ (\d+) \* Ln ∧', old)
@@ -178,8 +224,8 @@ theorem kj_startZP (name z : Int) (Ln : Nat) (fn : Int → Int)
     exact absurd hj1 (by show ¬ j.toInt < (0 : W).toInt; omega)
 
 """
-    f1 += top_theorem(old, Amach, rz, oA, orz)
-    f1 += f"""
+    tt = top_theorem(old, Amach, rz, oA, orz)
+    f1b = f"""
 /-- NZ6: the bound in z is never above row 1020's bound in Ln (`cares_count_x86j_steps`, the same premises), and is {slack} below it
     at z = Ln - 1 (`cares_steps_z_tight`). -/
 theorem cares_steps_z_le (z : Int) (Ln : Nat) (hz0 : 0 ≤ z) (hzL : z < (Ln : Int)) :
@@ -191,7 +237,7 @@ theorem cares_steps_z_tight (Ln : Nat) (h : 1 ≤ Ln) : {Amach} + {rz} * ((Ln : 
 end Brownfield.S2BX
 
 """
-    f1 += ''.join(f'#print axioms Brownfield.S2BX.{x}\n' for x in
+    f1b += ''.join(f'#print axioms Brownfield.S2BX.{x}\n' for x in
                   ('kj_labelsZ', 'kj_startZ', 'kj_cheapZ', 'kj_startZP', 'cares_count_x86j_steps_z', 'cares_steps_z_le',
                    'cares_steps_z_tight'))
     f2 = f"""/-
@@ -212,6 +258,17 @@ open VIRC VIRL1 VIRL2 Brownfield.S2BS
         f2 += (f"set_option maxRecDepth 200000 in\n/-- {cid}, {what} (predicted, cares_zk_claims.out: {fails}). -/\n"
                f"theorem kj_{cid.lower()} : NSZK.refusedZ {P2} kjWBody kjTZ_{cid.lower()} 0 = {fails} := by by_kernel\n\n")
     f2 += 'end Brownfield.S2BX\n'
+    # the opens are the mode's own file's; the template's are c-ares's, the same lines as X86KjSteps.lean's
+    tmpl_opens = 'open VIRC VIRL1 VIRL2 Brownfield.S2BS Brownfield.S2BE Brownfield.LoaderB\nopen Brownfield.SL (NoZ)\nopen Brownfield.CK (cntK)\n'
+    assert f1.count(tmpl_opens) == 1
+    assert MODE != 'cares' or opens == tmpl_opens, opens
+    f1 = f1.replace(tmpl_opens, opens)
+    SEP = '\x00'
+    f1, f1b, f2 = sub(f1 + SEP + f1b + SEP + f2).split(SEP)
+    f1 = f1 + tt + f1b
+    for text in (f1, f2):
+        left = set(re.findall(r'\bkj\w*', text)) - {'kj_zero_word'}
+        assert MODE == 'cares' or not left, (MODE, left)
     for path, text in ((OUT1, f1), (OUT2, f2)):
         with open(path, 'x', encoding='utf-8') as f:
             f.write(text)
@@ -219,20 +276,22 @@ open VIRC VIRL1 VIRL2 Brownfield.S2BS
 
 
 def top_theorem(old, Amach, rz, oA, orz):
-    """row 1020's `cares_count_x86j_steps`, spliced: its premises verbatim, the bound in z, the cost from kj_cheapZ at Z = z + 1"""
-    i = old.index('/-- **cares_count_x86j_steps.**')
+    """the mode's row 1020-1022 theorem (c-ares's `cares_count_x86j_steps`), spliced: its premises verbatim, the bound in z, the
+    cost from the mode's _cheapZ at Z = z + 1"""
+    S, P = M['steps'], M['p']
+    i = old.index(f'/-- **{S}.**')
     j = old.index('\nend Brownfield.S2BX', i)
     t = old[i:j]
     reps = [
-        (t[:t.index('theorem cares_count_x86j_steps (')],
-         f"/-- **cares_count_x86j_steps_z.** On the premises of `cares_count_x86j_steps`, c-ares 1.11.0's compiled count reaches, after\n"
+        (t[:t.index(f'theorem {S} (')],
+         f"/-- **{S}_z.** On the premises of `{S}`, {M['what']} reaches, after\n"
          f"    at most {Amach} + {rz} * z steps of the x86 model, z the index of name's first zero byte, a state that holds the value it\n"
          f"    returns. It says nothing of the machine's memory besides. -/\n"),
-        ('theorem cares_count_x86j_steps (', 'theorem cares_count_x86j_steps_z ('),
+        (f'theorem {S} (', f'theorem {S}_z ('),
         (f'mm ≤ {oA} + {orz} * Ln ∧', f'mm ≤ {Amach} + {rz} * z.toNat ∧'),
-        ('  obtain ⟨t, ht, hcost⟩ := kj_cheap [scaleLay name, BitVec.ofNat 64 Ln] rfl _ _ _ hrun\n',
-         '  obtain ⟨t, ht, hcost⟩ := kj_cheapZ [scaleLay name, BitVec.ofNat 64 Ln] rfl _\n'
-         '    (z.toNat + 1) (by omega) (kj_startZP name z Ln fn hz0 hzL hzero σ σf hP hw hpl hcl hnR _) _ _ hrun\n'),
+        (f'  obtain ⟨t, ht, hcost⟩ := {P}_cheap [scaleLay name, BitVec.ofNat 64 Ln] rfl _ _ _ hrun\n',
+         f'  obtain ⟨t, ht, hcost⟩ := {P}_cheapZ [scaleLay name, BitVec.ofNat 64 Ln] rfl _\n'
+         f'    (z.toNat + 1) (by omega) ({P}_startZP name z Ln fn hz0 hzL hzero σ σf hP hw hpl hcl hnR _) _ _ hrun\n'),
         (t[t.index('  have hdL : '):t.index('  rcases NS.s3_refines_n')], ''),
         (f'    have := Nat.mul_le_mul_left {orz} hdL\n', ''),
     ]

@@ -119,7 +119,9 @@ def walk_req(k, p, design, a, rules, need):
                 tok, zero_truth = zt
                 truth = not it['neg']
                 c = cells.get(tok)
-                if rules['ztest'] and c is not None and truth != zero_truth and bz[0] >= c + 1:
+                # row 1030 (bf-1334, bf-1336): the checker's ldZ asks Z >= c + 1 only for c >= 1 (c = 0: nothing); this asked it at
+                # every c, stricter than the checker, so A1's CZ3 was predicted [1] where the checker gives [].
+                if rules['ztest'] and c is not None and truth != zero_truth and (c == 0 or bz[0] >= c + 1):
                     bz = (max(bz[0], c + 2), bz[1])
             elif '<' not in it['text']:
                 r = S.x_test(it['text'], e['px'], bx, rules)

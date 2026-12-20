@@ -42,6 +42,11 @@ PAIRS = {
     # the value theorem, as for 'cares'.
     'cares-z': (('Brownfield/S2B/X86KjSteps.lean', 'cares_count_x86j_steps'), ('Brownfield/S2B/X86KjStepsZ.lean', 'cares_count_x86j_steps_z'),
                 ('Brownfield/S2B/X86Kj.lean', 'cares_count_x86j_value')),
+    # STATUS-vir rows 1029 and 1030 (PREDICTIONS-STEPS-CARES-PA-Z): the plain term's and agent A1's bounds in z; near misses as theirs.
+    'plain-z': (('Brownfield/S2B/X86KvSteps.lean', 'cares_count_x86_steps'), ('Brownfield/S2B/X86KvStepsZ.lean', 'cares_count_x86_steps_z'),
+                ('Brownfield/S2B/X86Kv.lean', 'cares_count_x86_value')),
+    'a1-z': (('Brownfield/S2B/X86KA1jSteps.lean', 'cares_count_a1_x86j_steps'), ('Brownfield/S2B/X86KA1jStepsZ.lean', 'cares_count_a1_x86j_steps_z'),
+             ('Brownfield/S2B/X86KA1j.lean', 'cares_count_a1_x86j_value')),
 }
 (fa, na), (fb, nb), (fc, nc) = PAIRS[sys.argv[1] if len(sys.argv) > 1 else 'adler']
 a = binders(fa, na)
