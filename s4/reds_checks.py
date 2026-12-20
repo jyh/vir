@@ -50,6 +50,9 @@ def texts():
         'limit-after-quote': [re.sub(POS, '', nested[0]), "'x' is the name of the term above", nested[1]],
         'limit-after-info': [re.sub(POS, '', nested[0]), 'info about the goal follows', nested[1]],
         'limit-after-warning': [re.sub(POS, '', nested[0]), 'warning signs in the goal follow', nested[1]],
+        # the limit after a line that BEGINS as an axiom answer and is not one (a non-author read of #175, F1): made up, as the reader's was
+        'limit-after-answerlike': [re.sub(POS, '', nested[0]), "'K7.x' depends on axioms because of the term above", nested[1]],
+        'limit-after-noaxiomslike': [re.sub(POS, '', nested[0]), "'K7.x' does not depend on any axioms, nor on the term above", nested[1]],
         'outside-file': committed('lean/repro/audit-control-001.log', r'^\S+:\d+:\d+: error')[0],   # an error positioned in another file
         'outside-nopos': committed('deflate/logs/df-030.log', r'^error: Lean exited with code')[0],  # an error with no position
     }
@@ -93,6 +96,9 @@ def stub(path):
         ax = [(r, a.replace('[propext, ', '[propext, sorryAx, ') if r == 'TX0a' else a) for r, a in ax]
     if mode == 'sorryAx-TX5':
         ax = [(r, a.replace('[propext, ', '[propext, sorryAx, ') if r == 'TX5' else a) for r, a in ax]
+    if mode in ENDS:                    # a whole answer, then a limit's text that is in no error: the answer must have ended the error before it
+        answer = "'K7.x' depends on axioms: [propext, Quot.sound]" if mode == 'answer-ends' else "'K7.x' does not depend on any axioms"
+        errs[0] = errs[0] + '\n' + answer + '\n' + T['limit'][0]
     if mode == 'silent':
         ax = ax[:-1]
     # in the order a build prints: the imports' build, then the file's messages, its S4-KM line last, then the exit line
@@ -107,16 +113,18 @@ def stub(path):
 # script, the IDs it is given, the change, the exit expected
 AT, TIME = 'reds_at.py', 'reds_time.py'
 LIMITS = ('limit', 'limit-kernel', 'limit-memory', 'limit-steps', 'limit-2line',     # a non-author read of #174 (F2): all but the first were passed
-          'limit-after-quote', 'limit-after-info', 'limit-after-warning')          # its round-2 read (a NOTE): these three were passed
+          'limit-after-quote', 'limit-after-info', 'limit-after-warning',          # its round-2 read (a NOTE): these three were passed
+          'limit-after-answerlike', 'limit-after-noaxiomslike')                    # #175's read (F1): both passed at ac36e6e5
 OUTSIDE = ('outside', 'outside-file', 'outside-nopos')                                # the same read (N1): the last two were passed
-CONTROLS = [(s, ids, m, 0 if m == 'good' else 1) for s, ids in ((AT, []), (AT, ['DM']), (TIME, []))
-            for m in ('good', 'exit137', 'exit0', 'exit-two', 'sorry', 'nokm', *LIMITS, *OUTSIDE)]
+ENDS = ('answer-ends', 'noaxioms-ends')                                               # #175's read (F1): no control pinned the stop; want 0
+CONTROLS = [(s, ids, m, 0 if m in ('good', *ENDS) else 1) for s, ids in ((AT, []), (AT, ['DM']), (TIME, []))
+            for m in ('good', 'exit137', 'exit0', 'exit-two', 'sorry', 'nokm', *LIMITS, *OUTSIDE, *ENDS)]
 CONTROLS += [(TIME, [], m, 1) for m in ('sorryAx-green', 'sorryAx-TX5', 'silent')]
 CONTROLS += [(AT, ['AM9'], 'good', 2), (AT, ['DM', 'DM9'], 'good', 2), (TIME, ['TX99'], 'good', 2)]
 # what the scripts at 3a29c234 passed (exit 0): (script, IDs, change); 'good' is the answer as it should be, which they pass too.
 # Written before the run with the controls of #174's read: those scripts read no limit, sorry or exit line, and no error outside their file of copies.
 BACKWARD = {(s, i, m) for s, i in ((AT, ''), (AT, 'DM'), (TIME, ''))
-            for m in ('good', 'exit137', 'exit0', 'exit-two', 'sorry', *LIMITS, 'outside-file', 'outside-nopos')} | \
+            for m in ('good', 'exit137', 'exit0', 'exit-two', 'sorry', *LIMITS, 'outside-file', 'outside-nopos', *ENDS)} | \
     {(TIME, '', 'sorryAx-green'), (TIME, '', 'sorryAx-TX5'), (TIME, 'TX99', 'good')}
 
 

@@ -35,7 +35,7 @@ def messages(out):
         elif k:
             cur = [k[1], None, None, l]
             msgs.append(cur)
-        elif re.match(r"saltbuild |S4-KM |Build completed|'\S+' (?:depends on axioms|does not depend on any axioms)", l):
+        elif re.match(r"saltbuild |S4-KM |Build completed|'\S+' depends on axioms: \[|'\S+' does not depend on any axioms$", l):
             cur = None
         elif cur is not None:
             cur[3] += '\n' + l
