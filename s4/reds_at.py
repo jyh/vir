@@ -12,7 +12,8 @@ if an error is a limit of the elaborator or the kernel (a timeout, a recursion d
 the error's text it is (the read of #174: only the first line was read, and the kernel's timeout, memory and simp's steps passed); or if an error falls
 outside every copy: before the first, in another file, or with no position (the read of #174: only the copies' own file was read). An error's text is
 its lines up to the next message (a line `FILE:L:C: kind: ...`, or one that starts `error:`, `warning:` or `info:`, with the colon), an axiom
-answer in its exact form, or the next `saltbuild`, S4-KM or `Build completed` line (a round-2 read of #174: a line of text that merely started with
+answer in its exact form (a line that begins `'NAME' depends on axioms: [`, or is `'NAME' does not depend on any axioms` and ends there;
+a non-author read of #175, F1: an answer's first words were enough), or the next `saltbuild`, S4-KM or `Build completed` line (a round-2 read of #174: a line of text that merely started with
 a quote or with the word `info` or `warning` ended it, and a limit after it passed). It does not read what an error says otherwise: a wrong
 error at the recorded declaration passes. An error is charged to the nearest line above it that starts `theorem`, `def`, `abbrev` or `elab`, so a
 declaration with a modifier would have its errors charged to the one above (neither file has one).
@@ -67,7 +68,7 @@ def messages(out):
         elif k:
             cur = [k[1], None, None, l]
             msgs.append(cur)
-        elif re.match(r"saltbuild |S4-KM |Build completed|'\S+' (?:depends on axioms|does not depend on any axioms)", l):
+        elif re.match(r"saltbuild |S4-KM |Build completed|'\S+' depends on axioms: \[|'\S+' does not depend on any axioms$", l):
             cur = None
         elif cur is not None:
             cur[3] += '\n' + l
