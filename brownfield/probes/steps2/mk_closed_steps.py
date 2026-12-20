@@ -30,6 +30,10 @@ MODES = {
     'adler-j': dict(prog='adler', reaches='adler_x86j_reaches', steps='adler32_x86j_steps', fast='adler_x86j_fast', row='1025',
                     pin='PREDICTIONS-STEPS-ADLER-J', closed='ClosedAvj.lean', twin='TransferAvj.lean', wit='X86WitAdj',
                     inst='X86AvjSteps', ns='S2BXJ'),
+    # STATUS-vir row 1026: crc32_z's hardened term (ClosedCvj.lean, namespace Brownfield.S2BX.WitT; its witness import X86WitZj).
+    'crc-j': dict(prog='crc32', reaches='crc32_x86j_reaches', steps='crc32_x86j_steps', fast='crc32_x86j_fast', row='1026',
+                  pin='PREDICTIONS-STEPS-CRC32-J', closed='ClosedCvj.lean', twin='TransferCvj.lean', wit='X86WitZj',
+                  inst='X86CvjSteps', ns='S2BX.WitT'),
 }
 args = sys.argv[1:]
 M = MODES[args.pop(0)] if args and args[0] in MODES else MODES['adler']

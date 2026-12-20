@@ -35,6 +35,9 @@ PAIRS = {
     # STATUS-vir row 1025: adler32_z's hardened term; the near miss is its value theorem (the same binders but the room's two).
     'adler-j': (('Brownfield/S2B/TotalAvj.lean', 'adler_x86j_reaches'), ('Brownfield/S2B/X86AvjSteps.lean', 'adler32_x86j_steps'),
                 ('Brownfield/S2B/X86Avj.lean', 'adler_x86j')),
+    # STATUS-vir row 1026: crc32_z's hardened term; the near miss is its value theorem.
+    'crc-j': (('Brownfield/S2B/TotalCvj.lean', 'crc32_x86j_reaches'), ('Brownfield/S2B/X86CvjSteps.lean', 'crc32_x86j_steps'),
+              ('Brownfield/S2B/X86Cvj.lean', 'crc32_x86j')),
 }
 (fa, na), (fb, nb), (fc, nc) = PAIRS[sys.argv[1] if len(sys.argv) > 1 else 'adler']
 a = binders(fa, na)
