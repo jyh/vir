@@ -55,3 +55,12 @@ Controls, in one elaboration of a second file that imports the built witness, ea
 | WW-R3 | the caller's table one word high (at w + 8) | the premise's entry 1, `(rd mem (w + 8)).toInt` = table[1], by `decide +kernel` |
 
 What would show this wrong: a premise that no closed call can meet (the theorem is vacuous); a premise met only by a state that a C caller cannot set up (then it is a premise the caller must be told, as WR's last line says); a control that fails for a reason other than its meaning, or fails twice.
+
+## Addendum 2 (300th head, 2026-12-19 16:3x PST): the Lean forms of WX3 and WX4, pinned before their run
+`tools/mk_wrap_reds.py` writes `Brownfield/WrapReds.lean` (494 lines): copies of the bodies of WrapEpi.lean and WrapRep.lean, each in a namespace nested in Brownfield.WR, so that their own names shadow the originals. One elaboration. The line numbers below are the generator's own output for that file.
+| id | the copy and its change | must fail in |
+|---|---|---|
+| WX0e, WX0r | WrapEpi.lean and WrapRep.lean unchanged | nothing |
+| WX3 | WrapEpi.lean: the epilogue loads r12 from [r14 + 8], a cell of the function's own operand buffer, in place of its save slot [rbx + 48]; `epiLd_regs` says the same, so that it still holds | `epi_run` only: one error, line 354 (`have g12`, r12 is the saved one) |
+| WX4 | WrapRep.lean: `BufApart` without its second half (the bytes of buf below w or above the copy), `∧ True` in its place | `read_mem3` only: one error on each of its three `read_putN_far` lines, 396, 397 and 398 (a byte of buf apart from each block below the copy); `rep_final` does not fail (it needs the apartness only through `read_mem3`) |
+So the build: EXIT=1, exactly 4 errors, at lines 354, 396, 397 and 398, none a limit. WX1 and WX2 are not in this file: each needs a step lemma that the wrapper does not have yet (DESIGN-WRAPPER-CODE.md's notes).
