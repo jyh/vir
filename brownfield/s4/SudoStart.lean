@@ -139,6 +139,53 @@ theorem layU_ok {σ : Store} (hw : σ.WF) (hpl : Placed σ) (hc : CellsInR σ) (
     cb_live := fun a h h' => by have := bC a h; have := bL a h'; omega
     live_sep := VIRBridge.sep_of_layout (loader_ok hw hpl hc).1 }
 
+/-! ## From the non-author read of row 990 (its appendix, copied by a script): `no_zero_word`, `sudo_size0`, the `example` that fits
+    `layU_ok` to `unesc_x86`, `unesc_x86j_out` and `unesc_p1_x86_value`; and DriverCall's `hi` and `stk` at these addresses (the read's F5). -/
+
+/-- R1. A region whose length word reads 0 is in no well-formed, placed store: `Placed` gives n ≤ 2 ^ 60, so `BitVec.ofNat 64 n = 0`
+    forces n = 0, and `Store.WF.pos` refuses a region of 0 cells. -/
+theorem no_zero_word {σ : Store} {p : Int} {n : Nat} (hw : σ.WF) (hpl : Placed σ) (hR : σ.R.lookup p = some n)
+    (h0 : BitVec.ofNat 64 n = 0) : False := by
+  have h1 := hw.pos p n hR
+  obtain ⟨hp0, hpn⟩ := hpl p n hR
+  have h2 : n % 2 ^ 64 = 0 := by simpa using congrArg BitVec.toNat h0
+  have h3 : n < 2 ^ 64 := by omega
+  rw [Nat.mod_eq_of_lt h3] at h2
+  omega
+
+/-- R2 (SST3). Under the store premises the three sudo theorems share and their `DriverCall`, a machine whose word at r12 + 24 is 0 is
+    impossible: no store, no `Lu`, no layout. -/
+theorem sudo_size0 {fr ua : Int} {Lu Lf : Nat} {σ σf : Store} {Ly : S3.Lay3} {cpu : X86.Cpu}
+    (hw : Store.WF (σ ⊎ σf)) (hpl : Placed (σ ⊎ σf)) (huR : (σ ⊎ σf).R.lookup ua = some Lu)
+    (hD : S3.DriverCall Ly [scaleLay fr, BitVec.ofNat 64 Lf, scaleLay ua, BitVec.ofNat 64 Lu] (scaleMem (σ ⊎ σf)) cpu)
+    (h0 : cpu.mem.readN (cpu.regs.get .r12 + BitVec.ofNat 64 (8 * 3)) 8 = 0) : False := by
+  have hw3 : cpu.mem.readN (Ly.env0 + BitVec.ofNat 64 (8 * 3)) 8 = BitVec.ofNat 64 Lu := hD.words 3 (by simp)
+  rw [hD.r12, hw3] at h0
+  exact no_zero_word hw hpl huR h0
+
+/-- R4. layU_ok fits the three sudo theorems' `hLy` (and `hlive` is the identity) with their own store premises and one more, `hlo`
+    on σ ⊎ σf: each theorem elaborates with `Ly := layU …` and `hLy := layU_ok …`. -/
+example {σ σf : Store} (hw : Store.WF (σ ⊎ σf)) (hpl : Placed (σ ⊎ σf)) (hcl : CellsInR (σ ⊎ σf))
+    (hlo : ∀ q n, (σ ⊎ σf).R.lookup q = some n → S4SS.fr ≤ q) (sr r0 : W)
+    (ilen : X86.Op → Nat) (base : W) (C : S3.Ctx3) (p : X86.Program) (cpu : X86.Cpu) : True := by
+  have _a := Brownfield.S2BX.unesc_x86 (σ := σ) (σf := σf) (hw := hw) (hpl := hpl) (hcl := hcl) (ilen := ilen) (base := base)
+    (C := C) (p := p) (cpu := cpu) (Ly := S4SS.layU sr r0 (VIRBridge.Live (σ ⊎ σf) scaleLay)) (hLy := S4SS.layU_ok hw hpl hcl hlo)
+    (hlive := fun _ h => h)
+  have _b := Brownfield.S2BX.unesc_x86j_out (σ := σ) (σf := σf) (hw := hw) (hpl := hpl) (hcl := hcl) (ilen := ilen) (base := base)
+    (C := C) (p := p) (cpu := cpu) (Ly := S4SS.layU sr r0 (VIRBridge.Live (σ ⊎ σf) scaleLay)) (hLy := S4SS.layU_ok hw hpl hcl hlo)
+    (hlive := fun _ h => h)
+  have _c := Brownfield.S2BX.unesc_p1_x86_value (σ := σ) (σf := σf) (hw := hw) (hpl := hpl) (hcl := hcl) (ilen := ilen) (base := base)
+    (C := C) (p := p) (cpu := cpu) (Ly := S4SS.layU sr r0 (VIRBridge.Live (σ ⊎ σf) scaleLay)) (hLy := S4SS.layU_ok hw hpl hcl hlo)
+    (hlive := fun _ h => h)
+  trivial
+
+/-- `DriverCall`'s `hi` and `stk` at run_sudo.c's addresses: four words fit below envTop exactly, and the stack holds its 16 bytes. -/
+theorem layU_hi_stk {stubRet ret0 : W} {live : W → Prop} :
+    (layU stubRet ret0 live).env0.toNat + 8 * 4 ≤ (layU stubRet ret0 live).envTop.toNat ∧
+    (layU stubRet ret0 live).stkLo.toNat + 16 ≤ (layU stubRet ret0 live).rsp0.toNat := by
+  show env0.toNat + 8 * 4 ≤ envTop.toNat ∧ stkLo.toNat + 16 ≤ rsp0.toNat
+  decide
+
 def report : IO Unit := do
   let L := layU 0 0 (fun _ => False)
   IO.println s!"S4-SUDO-START-LAYOUT base={base.toNat} envLo={L.envLo.toNat} envTop={L.envTop.toNat} env0={L.env0.toNat} stkLo={L.stkLo.toNat} rsp0={L.rsp0.toNat} buf={L.buf.toNat} bufN={L.bufN} cb={L.cb.toNat} args={(scaleLay fr).toNat} args1={(cellAddr (scaleLay fr) 1).toNat} user={(scaleLay ua).toNat} user1={(cellAddr (scaleLay ua) 1).toNat}"
@@ -149,3 +196,6 @@ end S4SS
 
 #print axioms S4SS.start_cells
 #print axioms S4SS.layU_ok
+#print axioms S4SS.no_zero_word
+#print axioms S4SS.sudo_size0
+#print axioms S4SS.layU_hi_stk

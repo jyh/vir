@@ -63,7 +63,9 @@ not say that nothing proves that the loops finish, nor that the loop header is n
 - The theorems' premises are not proved at the addresses of the runner. The reader compared the start state with them by reading. *(Later on
   2026-12-19, row 990: a script checks the start state against `DriverCall` on all 1,003 inputs, and no theorem applies to the 29 inputs with size 0,
   29 of SD9's 180, because no store has a region of 0 cells. The premises on the code and the layout are still not proved there.
-  `RESULTS-S4-SUDO-START.md`.)*
+  `RESULTS-S4-SUDO-START.md`.)* *(Corrected later the same day, after that row's non-author read, its F2 and F3: the layout premise `Ly.Ok` IS
+  proved there (`layU_ok`); only the code premises are open. "No store has a region of 0 cells" needs `Placed` beside `Store.WF`, and is proved
+  for every store and layout, `sudo_size0`.)*
 - The refutations on V1 and V2 are for the term with constant addresses, not for the one that was compiled.
 - The corrections, addendum 1 and run s4u-002 are later than the non-author read.
 

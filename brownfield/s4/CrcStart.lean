@@ -144,6 +144,45 @@ theorem layC_ok {σ : Store} (hw : σ.WF) (hpl : Placed σ) (hc : CellsInR σ) (
     cb_live := fun a h h' => by have := bC a h; have := bL a h'; omega
     live_sep := VIRBridge.sep_of_layout (loader_ok hw hpl hc).1 }
 
+/-! ## From the non-author read of row 990 (its appendix, copied by a script): `no_zero_word`, `crc_len0`, the `example` that fits
+    `layC_ok` to `crc32_x86`; and DriverCall's `hi` and `stk` at these addresses (the read's F5). -/
+
+/-- R1. A region whose length word reads 0 is in no well-formed, placed store: `Placed` gives n ≤ 2 ^ 60, so `BitVec.ofNat 64 n = 0`
+    forces n = 0, and `Store.WF.pos` refuses a region of 0 cells. -/
+theorem no_zero_word {σ : Store} {p : Int} {n : Nat} (hw : σ.WF) (hpl : Placed σ) (hR : σ.R.lookup p = some n)
+    (h0 : BitVec.ofNat 64 n = 0) : False := by
+  have h1 := hw.pos p n hR
+  obtain ⟨hp0, hpn⟩ := hpl p n hR
+  have h2 : n % 2 ^ 64 = 0 := by simpa using congrArg BitVec.toNat h0
+  have h3 : n < 2 ^ 64 := by omega
+  rw [Nat.mod_eq_of_lt h3] at h2
+  omega
+
+/-- R3 (SCT4's fourteenth control). The same for crc32_x86's store premises and `DriverCall`: a length word 0 at r12 + 24 is impossible. -/
+theorem crc_len0 {g b : Int} {Lb : Nat} {σ σf : Store} {L : S3.Lay3} {s : X86.Cpu}
+    (hw : Store.WF (σ ⊎ σf)) (hpl : Placed (σ ⊎ σf)) (hb : (σ ⊎ σf).R.lookup b = some Lb)
+    (hD : S3.DriverCall L [scaleLay g, BitVec.ofNat 64 256, scaleLay b, BitVec.ofNat 64 Lb] (scaleMem (σ ⊎ σf)) s)
+    (h0 : s.mem.readN (s.regs.get .r12 + BitVec.ofNat 64 (8 * 3)) 8 = 0) : False := by
+  have hw3 : s.mem.readN (L.env0 + BitVec.ofNat 64 (8 * 3)) 8 = BitVec.ofNat 64 Lb := hD.words 3 (by simp)
+  rw [hD.r12, hw3] at h0
+  exact no_zero_word hw hpl hb h0
+
+/-- R5. layC_ok fits crc32_x86's `hL` in the same way. -/
+example {σ σf : Store} (hw : Store.WF (σ ⊎ σf)) (hpl : Placed (σ ⊎ σf)) (hcl : CellsInR (σ ⊎ σf))
+    (hlo : ∀ q n, (σ ⊎ σf).R.lookup q = some n → S4CS.g ≤ q) (sr r0 : W)
+    (ilen : X86.Op → Nat) (base : W) (C : S3.Ctx3) (p : X86.Program) (s : X86.Cpu) : True := by
+  have _a := Brownfield.S2BX.crc32_x86 (σ := σ) (σf := σf) (hw := hw) (hpl := hpl) (hcl := hcl) (ilen := ilen) (base := base)
+    (C := C) (p := p) (s := s) (L := S4CS.layC sr r0 (VIRBridge.Live (σ ⊎ σf) scaleLay)) (hL := S4CS.layC_ok hw hpl hcl hlo)
+    (hlive := fun _ h => h)
+  trivial
+
+/-- `DriverCall`'s `hi` and `stk` at run_crc.c's addresses: four words fit below envTop exactly, and the stack holds its 16 bytes. -/
+theorem layC_hi_stk {stubRet ret0 : W} {live : W → Prop} :
+    (layC stubRet ret0 live).env0.toNat + 8 * 4 ≤ (layC stubRet ret0 live).envTop.toNat ∧
+    (layC stubRet ret0 live).stkLo.toNat + 16 ≤ (layC stubRet ret0 live).rsp0.toNat := by
+  show env0.toNat + 8 * 4 ≤ envTop.toNat ∧ stkLo.toNat + 16 ≤ rsp0.toNat
+  decide
+
 def report : IO Unit := do
   let L := layC 0 0 (fun _ => False)
   IO.println s!"S4-CRC-START-LAYOUT base={base.toNat} envLo={L.envLo.toNat} envTop={L.envTop.toNat} env0={L.env0.toNat} stkLo={L.stkLo.toNat} rsp0={L.rsp0.toNat} buf={L.buf.toNat} bufN={L.bufN} cb={L.cb.toNat} table={(scaleLay g).toNat} table1={(cellAddr (scaleLay g) 1).toNat} data={(scaleLay b).toNat} data1={(cellAddr (scaleLay b) 1).toNat}"
@@ -156,3 +195,6 @@ end S4CS
 
 #print axioms S4CS.start_cells
 #print axioms S4CS.layC_ok
+#print axioms S4CS.no_zero_word
+#print axioms S4CS.crc_len0
+#print axioms S4CS.layC_hi_stk
