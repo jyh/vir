@@ -57,7 +57,7 @@ The generator counts each change (1, or it refuses) and refuses a copy that is n
   that ever decide a verdict: the FAULT leaf's, and a test's on a known word that is neither 0 nor 1.*)
 - `negIdx2` is tested in ONE direction only (the read's F2). MN makes the checker stricter. No mutant makes `negIdx2` true where
   it must be false, i.e. accepting too much. In the reader's transcription a mutant `c.toInt ≤ 0` would move kR's least claim
-  from 119 to 77, at kR's load at index 0. It is not built.
+  from 119 to 77, at kR's load at index 0. It is not built. [Built by row 1028, the addendum below: MZ accepts kR at 77.]
 - The controls see prices only (the read's F3). With rx = ry = 0 and the only test on an unknown word, no box effect and no
   pushed or returned word can move a verdict, and a let-block test's true side never decides one.
 - The model (k2fault_model.py) is a transcription of the checker over five forms. These eight theorems check it, and nothing else
@@ -75,3 +75,15 @@ LOW and F4 to F6 NOTE, none on a theorem or a list.
 Taken: F1, F2, F3, F4 and F5 above. F6: the colon-order error count has no positive control in this log, but a case-insensitive
 "error" count is also 0. Left for Lean, and not done: where propext enters, the `c.toInt ≤ 0` mutant on kR, and a false list
 to show the kernel refuses one. The read itself is in the seat's private record.
+
+## Addendum: row 1028, MZ, the accept-too-much direction (2026-12-20, the 311th head)
+Scored against PREDICTIONS-K2-FAULT addendum 1, pinned at 48a8ff5c before the generator existed. **MZ1 to MZ4 HOLD.**
+probes/steps2/K2FaultMZ.lean (mk_k2_mz.py) builds EXIT=0 at its FIRST build (bf-1330), with 0 errors in both orders and 0
+case-insensitive "error" lines. The header's file sha256/16 (5931c488c0b24405) is the file's.
+- MZ is StepsCheck2K's definitions with negIdx2's `c.toInt < 0` read as `c.toInt ≤ 0`. A diff against StepsCheck2K.lean shows that
+  one line and the removed `negIdx2_sound`, which is false under MZ and unused by any definition.
+- kR over [76, 77, 118, 119]: the real checker [F, F, F, T] (`k2r_real2`), MZ [F, T, T, T] (`k2r_mz`). MZ takes kR's load at
+  index 0 for a FAULT leaf and accepts at 77, the price through that load, a term that needs 119. The short-circuit's TEST now
+  decides a verdict in the direction that matters. kF over [75, 76]: [F, T] under both (its load is at -1).
+- Axioms: `k2r_real2` and `k2r_mz` on [propext] only.
+Not done: where propext enters `k2f_real`.
