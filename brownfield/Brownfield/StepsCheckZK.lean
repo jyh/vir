@@ -223,13 +223,14 @@ def fitsZ (e : EntZ) (vx : AVZ) (dc a rx rz s X Z : Nat) : Bool :=
 def fitsN (e : EntZ) (vx : AVZ) (a rx rz s X Z : Nat) : Bool :=
   decide (s + e.a + e.rx * xval vx X + e.rz * e.B.yl ≤ a + rx * X + rz * Z)
 
-/-- Z-CALL (i): the callee's index is the caller's plus c, its src and dst words are the caller's, its Z (the caller's less c)
+/-- Z-CALL (i): the callee's index is the caller's plus c, its src words are the caller's, and its dst words too unless its
+    dst length position is past the call's words (no dst: its dst length is 0; row 1024, PRICE-STEPS-Z-K item 3), its Z (the caller's less c)
     lands in its box, wherever it assumes ZP so does the caller, and it fits at the four corners. -/
 def modeI (e : EntZ) (zi : Bool) (zx : Int) (ws : List AVZ) (B : Box) (a rx rz s : Nat) : Bool :=
   match ioff zi (avZ ws e.pi) with
   | some c =>
     decide (0 ≤ c) && decide (c.toNat + 1 ≤ max 1 B.yl) && (avZ ws e.pl).isLen && (avZ ws e.pb).isBase &&
-      (avZ ws e.pdb).isDbase && (avZ ws e.pdl).isDlen && decide (e.B.yl + c.toNat ≤ B.yl) &&
+      (decide (ws.length ≤ e.pdl) || ((avZ ws e.pdb).isDbase && (avZ ws e.pdl).isDlen)) && decide (e.B.yl + c.toNat ≤ B.yl) &&
       decide (B.yh ≤ e.B.yh + c.toNat) && regionOk (avZ ws e.px) B zx e.zx &&
       fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xl B.yl && fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xl B.yh &&
       fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xh B.yl && fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xh B.yh
@@ -842,6 +843,16 @@ theorem ZP_of {m : WMem} {p q : LP} (h : ZP m p) (hb : q.b = p.b) (hl : q.l = p.
   rw [hz, hb, hl, hdb, hdl]
   exact ⟨h1, a2, a3, a4, a5⟩
 
+/-- ZP for a claim with no dst capability (its dst length 0): the dst clause holds of no cell. -/
+theorem ZP_of_nodst {m : WMem} {p q : LP} (h : ZP m p) (hb : q.b = p.b) (hl : q.l = p.l) (hdl : q.dl = 0)
+    (hz : q.zi = p.zi) (h1 : 1 ≤ q.Z) : ZP m q := by
+  unfold ZP at h ⊢
+  obtain ⟨-, a2, a3, a4, -⟩ := h
+  rw [hz, hb, hl, hdl]
+  refine ⟨h1, a2, a3, a4, fun j hj1 hj2 => ?_⟩
+  have h0 : (0 : W).toInt = 0 := by decide
+  omega
+
 /-! ## Calls: the four corners decide -/
 
 /-- A callee's x: the word in the call at its place (if any) is x', x' is in the callee's interval, and its price is xval's. -/
@@ -988,17 +999,17 @@ theorem callOkZ_spec {P : ParZ} {a rx rz : Nat} {zi : Bool} {zx : Int} {ws : Lis
 theorem modeI_spec {e : EntZ} {zi : Bool} {zx : Int} {ws : List AVZ} {B : Box} {a rx rz s : Nat}
     (h : modeI e zi zx ws B a rx rz s = true) :
     ∃ c, ioff zi (avZ ws e.pi) = some c ∧ 0 ≤ c ∧ c.toNat + 1 ≤ max 1 B.yl ∧ avZ ws e.pl = .len ∧ avZ ws e.pb = .base ∧
-      avZ ws e.pdb = .dbase ∧ avZ ws e.pdl = .dlen ∧ e.B.yl + c.toNat ≤ B.yl ∧ B.yh ≤ e.B.yh + c.toNat ∧
+      (ws.length ≤ e.pdl ∨ (avZ ws e.pdb = .dbase ∧ avZ ws e.pdl = .dlen)) ∧ e.B.yl + c.toNat ≤ B.yl ∧ B.yh ≤ e.B.yh + c.toNat ∧
       regionOk (avZ ws e.px) B zx e.zx = true ∧
       fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xl B.yl = true ∧ fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xl B.yh = true ∧
       fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xh B.yl = true ∧ fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xh B.yh = true := by
   unfold modeI at h
   split at h
   · rename_i c hc
-    simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc] at h
-    obtain ⟨g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13⟩ := h
-    exact ⟨c, hc, g1, g2, AVZ.isLen_eq g3, AVZ.isBase_eq g4, AVZ.isDbase_eq g5, AVZ.isDlen_eq g6, g7, g8, g9, g10, g11,
-      g12, g13⟩
+    simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, and_assoc] at h
+    obtain ⟨g1, g2, g3, g4, g5, g7, g8, g9, g10, g11, g12, g13⟩ := h
+    exact ⟨c, hc, g1, g2, AVZ.isLen_eq g3, AVZ.isBase_eq g4,
+      g5.imp_right (fun h => ⟨AVZ.isDbase_eq h.1, AVZ.isDlen_eq h.2⟩), g7, g8, g9, g10, g11, g12, g13⟩
   · cases h
 
 theorem modeII_spec {e : EntZ} {ws : List AVZ} {B : Box} {a rx rz s : Nat} (h : modeII e ws B a rx rz s = true) :
@@ -1075,16 +1086,12 @@ theorem callZ_sound {P : ParZ} {a rx rz : Nat} {zi : Bool} {zx : Int} {wsA : Lis
   have g3 := hB.2.2.1
   have g4 := hB.2.2.2
   rcases gm with gm | gm
-  · obtain ⟨c, hc1, hc0, hc2, hpl, hpb, hpdb, hpdl, hy1, hy2, hreg, c1, c2, c3, c4⟩ := modeI_spec gm
+  · obtain ⟨c, hc1, hc0, hc2, hpl, hpb, hpd, hy1, hy2, hreg, c1, c2, c3, c4⟩ := modeI_spec gm
     have hi' := ioff_sound hc1 (holds_getDZ hws e.pi fun h => by rw [h] at hc1; simp [ioff] at hc1) hz
     have hl' : ws[e.pl]?.getD 0 = p.l := by
       have := holds_word hws hpl (fun h => AVZ.noConfusion h); exact this
     have hb' : ws[e.pb]?.getD 0 = p.b := by
       have := holds_word hws hpb (fun h => AVZ.noConfusion h); exact this
-    have hdb' : ws[e.pdb]?.getD 0 = p.db := by
-      have := holds_word hws hpdb (fun h => AVZ.noConfusion h); exact this
-    have hdl' : ws[e.pdl]?.getD 0 = p.dl := by
-      have := holds_word hws hpdl (fun h => AVZ.noConfusion h); exact this
     have hB2 : InZ e.B ⟨x', ws[e.pi]?.getD 0, ws[e.pl]?.getD 0, ws[e.pb]?.getD 0, ws[e.pdb]?.getD 0, ws[e.pdl]?.getD 0,
         p.Z - c.toNat⟩ :=
       ⟨hx2, hx3, (show e.B.yl ≤ p.Z - c.toNat by omega), (show p.Z - c.toNat ≤ e.B.yh by omega)⟩
@@ -1092,9 +1099,17 @@ theorem callZ_sound {P : ParZ} {a rx rz : Nat} {zi : Bool} {zx : Int} {wsA : Lis
         ws[e.pdb]?.getD 0, ws[e.pdl]?.getD 0, p.Z - c.toNat⟩ := fun hx' => by
       have hzp := hZ (regionOk_sound hreg g2 (by omega))
       have h1 : c.toNat + 1 ≤ p.Z := by have := ZP.one hzp; omega
-      refine ZP_of hzp hb' hl' hdb' hdl' ?_ (show 1 ≤ p.Z - c.toNat by omega)
-      show (ws[e.pi]?.getD 0).toInt + (((p.Z - c.toNat : Nat) : Int) - 1) = p.i.toInt + ((p.Z : Int) - 1)
-      omega
+      have hzi : (ws[e.pi]?.getD 0).toInt + (((p.Z - c.toNat : Nat) : Int) - 1) = p.i.toInt + ((p.Z : Int) - 1) := by
+        omega
+      rcases hpd with hnd | ⟨hpdb, hpdl⟩
+      · have hdl0 : ws[e.pdl]?.getD 0 = 0 := by
+          rw [List.getElem?_eq_none (by have := hws.length_eq; omega)]; rfl
+        exact ZP_of_nodst hzp hb' hl' hdl0 hzi (show 1 ≤ p.Z - c.toNat by omega)
+      · have hdb' : ws[e.pdb]?.getD 0 = p.db := by
+          have := holds_word hws hpdb (fun h => AVZ.noConfusion h); exact this
+        have hdl' : ws[e.pdl]?.getD 0 = p.dl := by
+          have := holds_word hws hpdl (fun h => AVZ.noConfusion h); exact this
+        exact ZP_of hzp hb' hl' hdb' hdl' hzi (show 1 ≤ p.Z - c.toNat by omega)
     refine ⟨k.toNat, e, ⟨x', ws[e.pi]?.getD 0, ws[e.pl]?.getD 0, ws[e.pb]?.getD 0, ws[e.pdb]?.getD 0, ws[e.pdl]?.getD 0,
       p.Z - c.toNat⟩, ge, hent _, zkB_sound hB2 hZ2, (fun h => by rw [gz] at h; cases h), hZ2, ?_⟩
     have hin := fits_insideI gx (show c.toNat ≤ B.yl by omega) c1 c2 c3 c4 g1 g2 g3 g4

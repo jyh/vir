@@ -89,3 +89,18 @@ present; item 3 is a call in a program with no dst capability.
 - The control is then green: A, B, C and D as stated (bf-1318). strlcpy's 16 results are unchanged (bf-1319).
 - The model put the condition Z >= c + 1 at the test; the checker puts it at the load. Tests only raise z's low end, so on c-ares
   the two agree.
+
+## Addendum 4 (2026-12-20, the 310th head): item 3 done, red first. Route step 2 is complete
+- **The control first** (probes/steps2/ZKItem3.lean, 9133d879). Its program's words hold no dst capability, and a claim says "no
+  dst" by naming dst positions past the words. G: a mode-(i) call between two such claims, accepted. H: the callee's z >= 3,
+  refused. E: the callee names a dst word the caller lacks, refused. Red at G alone (bf-1320).
+- **The rule** (probes/steps2/mk_zk2.py, counted, in place). Z-CALL (i) needs the callee's dst words to be the caller's UNLESS the
+  callee's dst length position is past the call's words. Then the callee's dst length is 0, and ZP's dst clause holds of no cell
+  (new: `ZP_of_nodst`). Every store is refused, since no word is marked `dbase`. The start needs nothing new: at positions past
+  main's words `mainZ` marks no dst word, so the top theorem's ZP has dst length 0. This is the page's "length-0 dst pair", and it
+  comes from the claim's own words; no flag was needed. **bf-1321: EXIT=0 at the first build**, the four theorems on the three
+  axioms.
+- Item 3's control is then green: G, H, E as stated (bf-1322). Item 2's is green (bf-1323), and strlcpy's 16 results are
+  unchanged (bf-1324).
+Next: route step 3, the claims model and predictions for c-ares in z, then the instance. The design is cares_z_walk.py's, with
+dst positions past the six words.
