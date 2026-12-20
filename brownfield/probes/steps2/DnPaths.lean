@@ -8,6 +8,8 @@
   `ite` with its own cost (chk2's check there is against the box BEFORE the test), and every load and store is printed in path
   order as `{LOAD cO idx=… base=… len=…}@s`: the capability's offset O in the environment, the index, the cap's two words. A load
   whose index is outside [0, len) faults (Word.lean's stepW), so a load bounds its index by its cap's length.
+  Row 1010, after bf-1234: a letE whose first part is not a return (a call with a continuation) prints that first part's own paths,
+  each line marked `|`; its continuation is not walked (its words start with the callee's answer, of unknown size).
 -/
 import Brownfield.StepsCheck
 import Brownfield.FieldReads
@@ -87,7 +89,8 @@ partial def walk (nt : Nat) (c : WCode) (ρ : List SV) (s : Nat) (ts : List Stri
   | .letE c₁ c₂ =>
     match c₁ with
     | .ret o => walk nt c₂ (evalS ρ o ++ ρ) (s + (7 + cost nt (.ret o))) ts
-    | _ => [s!"  REFUSED letE with a non-return first part, at price {s}"]
+    | _ => [s!"  REFUSED letE with a non-return first part, at price {s}; its first part's paths, each line marked `|`:"] ++
+        (walk nt c₁ ρ s ts).map (fun l => "    | " ++ l)
   | .load off i k =>
     walk nt k (.top :: ρ) (s + cost nt c)
       (s!"\{LOAD c{off} idx={(sv (evalS ρ i) 0).show} base={(sv ρ off).show} len={(sv ρ (off + 1)).show}}@{s + cost nt c}" :: ts)
