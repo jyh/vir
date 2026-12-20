@@ -14,6 +14,7 @@ printer printed.
 | `adler32_x86_steps` (S2B/X86AvSteps.lean) | what `adler_x86_reaches` says, and the number of steps is at most 242,729 + 620 · len. Its premises are those of `adler_x86_reaches`, the same text (whitespace aside, 1,435 characters each, compared by a script) |
 | `cheap_main2` (StepsCheck2.lean) | generic: if the two-word checker accepts a table of claims for a compiled dispatcher, no run of the word program costs more than the claims allow |
 | `av_labels` (S2B/X86AvSteps.lean) | the kernel evaluates the two-word checker on adler32_z's compiled dispatcher, with adler and len left as variables, and it accepts the 31 claims |
+| `adler32_x86_steps_at` (S2B/ClosedAvSteps.lean) | a closed call that meets all the premises: ClosedAv.lean's call of `adler_x86_reaches_at` (two bytes), copied by a script; `closed_call` decided hEnv and hStk. No premise; bf-1225 |
 | `av_ax1` to `av_ax5`, `cv_na4` (S2B/X86AvStepsCtl.lean) | the controls: which labels the checker refuses under each change; and the two-word checker accepts crc32_z's ten one-word claims |
 
 ## How
@@ -57,7 +58,10 @@ Each theorem states the predicted list as an equation the kernel decides, so a d
 ## Runs
 bf-1215 to bf-1219: the printer (bf-1215 red, `catOf` not qualified). bf-1220: the twin, red at one `omega` (a `+ 0` that simp did not
 remove; taken through the existing `hc0` instead). bf-1221: the twin green. bf-1222: the instance and the controls green.
-bf-1223: the measurement file red (a name not qualified at top level); bf-1224: the measurement.
+bf-1223: the measurement file red (a name not qualified at top level); bf-1224: the measurement. bf-1225: the closed call, green (3.8 s).
+A FINDING about an instrument, not about the proof: during bf-1225 `tools/footprint_guard_all.py` read no process: its first
+`footprint -p` call, on the build's lean, did not return for 10 minutes (the lean had ended), and the guard has no timeout on it, so it
+never reached the build's EXIT line. Stopped by pid. Queued as a repair with a red first.
 
 ## Not claimed
 A step is one instruction of the Lean model, not a time. Nothing here is measured on adler32_z's machine code, and the bound says nothing
