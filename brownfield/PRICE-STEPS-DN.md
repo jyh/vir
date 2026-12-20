@@ -77,3 +77,14 @@ C's design, fixed here before its first line (a twin `StepsCheckG.lean` of Steps
   calls 7); labels 7 to 29 with I = word 5, L = word 7; d over (w11, w15), with zi at label 0 (it sets w11 := 0).
 - Price for C unchanged: 4 to 8 builds from bf-1244. If its first build of the twin's x-to-g rewrite is not green by the third,
   re-price before the fourth.
+
+## ADDENDUM 2 (2026-12-19, the same head, before any line of C's step 2; StepsCheckG step 1 green at bf-1245)
+
+C's design refined from ADDENDUM 1, read against StepsCheckL's own D arms: g is a second d. Its index word I is read at 32 bits
+(`gi c`, as `idx c`), its length word L is `gl` (as `len`), `goff`/`gOk`/`gcut` mirror `ioff`/`dOk`/`dcut`; G-TEST (the slt test)
+refines the box where D-LOAD's load does; G-MOP (the checked 32-bit add) moves the index where D-IDX's checked add does.
+NO `gz` flag: `zi` now means that BOTH indexes are 0 at entry (hz : zi = true → p.i = 0 ∧ p.I = 0), and a `zi` claim's entry
+reads both index words as `con 0`. A `zi` caller reads a constant at either index place as an offset (D-ZERO and G-ZERO), so label
+6's `i := 0` passes `con 0` to label 7 at offset 0. NEW: a `zi` label may be CALLED, by a `zi` caller that passes `con 0` at both
+index places (StepsCheckL refuses every `zi` callee). dn_expand: labels 0 to 6 are `zi` (w5 = 0 and w11 = 0 there: label 0 sets
+both, MAIN passes 0, and labels 1 to 6 keep them); labels 7 to 29 are not.
