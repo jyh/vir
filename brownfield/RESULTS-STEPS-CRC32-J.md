@@ -10,13 +10,15 @@ premises_same.py's `crc-j` pair compares the two files: EQUAL, 1,596 characters;
 DIFFERS, 1,487), zlib's crc32_z, compiled from T's `--cap-var --poison-join` term, reaches within **22,247 + 996 · len** steps of
 the x86 model a state that holds the CRC-32 of its buffer as its answer (`crc32_x86j_steps`, Brownfield/S2B/X86CvjSteps.lean:62,
 bf-1308, first build). With row 992's `crc32_x86_steps` (22,247 + 939 · len, the plain term), the two proved constants differ by
-exactly **0 + 57 · len**. Axioms: propext, Classical.choice, Quot.sound. T and clang are trusted.
+exactly **0 + 57 · len** (a difference of two upper bounds whose premises differ: the hardened one also takes `hbyte` and 392 words
+and 2 frames of room; as row 1025's read's F1 asked of its page). Axioms: propext, Classical.choice, Quot.sound. T and clang are
+trusted.
 
 ## What is proved
 | theorem | what it says | build |
 |---|---|---|
 | `cvj_labels`, `cvj_start` | StepsCheck2K accepts the 10 claims (one word, the second free); the main code reaches label 0 at 82 with len in word 2 | bf-1308, [propext] |
-| `cvj_cheap` | every run of the word program costs at most 22,244 + 996 · len | bf-1308, three axioms |
+| `cvj_cheap` | every run of the word program costs at most 22,244 + 996 · len | bf-1308; its axioms not printed: at most the three of `crc32_x86j_steps`, which uses it |
 | `crc32_x86j_steps` | the line above | bf-1308, three axioms |
 | `cvj_cx1`, `cvj_cx2`, `cvj_cx6` | the pinned controls, each `refused… =` the model's list | bf-1309, by the kernel |
 | `crc32_x86j_steps_at` | the theorem at closed arguments (ClosedCvjSteps.lean, mk_closed_steps.py's new `crc-j` mode from ClosedCvj.lean) | bf-1310, three axioms |
@@ -47,7 +49,9 @@ corrected and the file regenerated) and bf-1307 (0.22 GB); the instance, control
   3,203 - 3,146); every a is unchanged.
 - The control that shows StepsCheck2K's new arms are reached (label 18's a one less, refused, and accepted under two mutants of the
   checker) is row 1025's, on adler32_z; this row's CJX6 shows only that the old checker refuses the two labels with let-blocks.
-- No control reaches a FAULT leaf's price check (as row 1025: every FAULT path is cheaper than its label's call path).
+- No control reaches `chkLet2`'s FAULT arm at all (the `negIdx2` short-circuit, the byte test's false side, the FAULT leaf's price
+  check), nor its non-FAULT load, store and nested `letE (ret …)` arms: as row 1025 (its read's F5), every FAULT path is cheaper than
+  its label's call path. These arms are kernel-checked; the gap is in reach, not in proof.
 - One more `--poison-join` function priced: adler32_z, c-ares's count and crc32_z each pay 57 steps per byte tested.
 
 ## The non-author read

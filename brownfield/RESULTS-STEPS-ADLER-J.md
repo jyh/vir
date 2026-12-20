@@ -10,7 +10,8 @@ The checker StepsCheck2K was built before the pin (c559a6da). Every build below 
 compiled from T's `--cap-var --poison-join` term, reaches within **242,729 + 677 · len** steps of the x86 model a state that holds
 the Adler-32 of its buffer as its answer (`adler32_x86j_steps`, Brownfield/S2B/X86AvjSteps.lean:67, bf-1302, first build). With row
 996's `adler32_x86_steps` (242,729 + 620 · len, the plain term of the same function), the two proved constants differ by exactly
-**0 + 57 · len**: 57 steps for each byte the program loads and tests. Axioms: propext, Classical.choice, Quot.sound. The code is T's
+**0 + 57 · len**: 57 steps of the step price for each byte the program loads and tests (*a difference of two upper bounds whose
+premises differ: the hardened one also takes `hbyte` and 413 words and 2 frames of room; the read's F1*). Axioms: propext, Classical.choice, Quot.sound. The code is T's
 reading of clang -O0's output, and T and clang are trusted.
 
 ## What is proved
@@ -19,7 +20,7 @@ reading of clang -O0's output, and T and clang are trusted.
 | `NS2K.chkK2_sound`, `NS2K.cheap_mainK2` | StepsCheck2's two-word checker with StepsCheckK's let-blocks and FAULT leaves is sound (StepsCheck2K.lean, written by mk_2k.py from the two texts) | bf-1300, bf-1301, three axioms |
 | `av_labelsK2` | the new checker accepts row 996's 31 claims on the plain term (K2Baseline.lean) | bf-1300, bf-1301, [propext] |
 | `avj_labels`, `avj_start` | StepsCheck2K accepts the 31 claims on the hardened term; the main code reaches label 0 at 82 with len in word 2 | bf-1302, [propext] |
-| `avj_cheap` | every run of the word program costs at most 242,726 + 677 · len | bf-1302, three axioms |
+| `avj_cheap` | every run of the word program costs at most 242,726 + 677 · len | bf-1302; its axioms not printed: at most the three of `adler32_x86j_steps`, which uses it (*the read's F3*) |
 | `adler32_x86j_steps` | the line above | bf-1302, three axioms |
 | `avj_ax1`, `avj_ax2`, `avj_ax4`, `avj_ax5`, `avj_ax6` | the pinned controls, each `refused… =` the model's list | bf-1303, by the kernel |
 | `adler32_x86j_steps_at` | the theorem at closed arguments (ClosedAvjSteps.lean, mk_closed_steps.py's new `adler-j` mode from ClosedAvj.lean) | bf-1304, three axioms |
@@ -70,11 +71,25 @@ plain report before it was run on the hardened one.
 - The start is the same (242,644 at label 0) because the path that sets label 0's least a pays 57 for each byte it tests, and the rate
   pays it; labels 1, 11 and 27 (each tests one byte) cost 57 more, and label 19 912 less (row 996's 231,375 against 230,463), since
   its claim's inner rate rises by 912 while label 18's a stays.
-- No control reaches a FAULT leaf's price check: on this term every FAULT path is cheaper than its label's call path, so a mutant
-  that skipped that check would pass every control here. The check is in `chkLet2_sound`'s load arm, which the kernel checked.
-- The new checker drops StepsCheckK's `ldRef` (a load refines the box) and `zi`: it knows less than K does, never more; no adler
-  claim needs either.
+- No control reaches `chkLet2`'s FAULT arm at all (*widened after the read's F5*): not the `negIdx2` short-circuit, not the false
+  side of a let-block's byte test, not the FAULT leaf's price check. On this term every FAULT path is cheaper than its label's call
+  path, so a mutant `negIdx2 := false`, or one that dropped the ite's false branch, would leave AJX1 to AJX7 as they are. Nor are
+  `chkLet2`'s non-FAULT load, store and nested `letE (ret …)` arms exercised: inside these let-blocks there are only operations, one
+  test, a return and the load at -1. All these arms are kernel-checked (`chkLet2_sound`); this is a gap in reach, not in proof.
+- Dropping StepsCheckK's `ldRef` and `zi` only loses what a load would teach the box inside a let-block (StepsCheck2's own load arm
+  keeps the box too); no adler claim needs either. (*This said "it knows less than K does, never more", false as a comparison of the
+  two checkers: StepsCheck2K has two words, the 32-bit forms and "rate 0 takes any word", which K has not; the read's F4.*)
 - Nothing is measured on machine code; a step is one instruction of the Lean model.
 
 ## The non-author read
-Commissioned at this commit's push to the seat's reader folder of row 1025; its verdict and findings go here when they land.
+A fresh subagent, briefed cold, read 8d03a455..1c603595 (16 min): **HOLDS WITH CORRECTIONS**, nine findings, all LOW or NOTE, none
+on a proof or the bound. It re-ran mk_2k.py, the census, the claims model on both terms, the generators and the AJX7 model, each
+byte-equal to the committed output; its own rename diff of StepsCheck2K against K found only the two `ldRef` drops; the seven logs
+EXIT=0 with 0 errors both ways and their source hashes match the commits. Taken: F1, F3, F4, F5 above; F2: the plain-report control
+of PREDICTIONS-STEPS-ADLER-J (its "controls on the model") can fail only on Y1 (the reader) and Y4 (the rates), not on Y2 or Y3,
+which the plain report never meets; Y3 is tested on the hardened term by NJ1 and by AJX7's tightness at label 18, Y2 by nothing, since
+no FAULT path binds. F6: mk_2k.py's docstring said every replacement count is checked, but its name map is applied uncounted,
+guarded by the leftover-name check (reworded; the one trace is a trailing space at StepsCheck2K.lean:140, kept, since the built file
+is byte-equal to the script's output). F7: the census's C1 plants are not in the tree and C1 prints DIFFERENCES without a nonzero
+exit (the reader re-planted and it went red). F8: PRICE-STEPS-ADLER-J's 35 let-blocks are distinct; the census prints 36 because label
+1's two paths share one. F9: the conclusion is the reaches theorem's plus the bound by a text diff, not by a corollary.

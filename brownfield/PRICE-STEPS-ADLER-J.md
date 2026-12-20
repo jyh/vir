@@ -15,7 +15,7 @@ steps), is about the same function's PLAIN term (`--cap-var`); the two differ on
   (bf-1219, read by adler_claims.py's own `parse`): 40 labels, 51 paths, the same kinds, targets, prices, tests and words in the
   same order. Two plants red it: a price changed by 1 (one difference) and a word `w5-1` changed to `w5-2` (two).
 - **The hardened term:** the same 31 labels (0 to 30), the same 41 calls and 1 return, the same words on every call, the same
-  tests on the tracked words; added: 35 let-blocks, one per load of the buffer, each the byte test `0 <=s M` and `M <=s 255` on
+  tests on the tracked words; added: 35 let-blocks (*36 counted per path in adlerj_census.out: label 1's two paths share one; the read's F8*), one per load of the buffer, each the byte test `0 <=s M` and `M <=s 255` on
   the loaded cell, whose failing arm loads at index -1 and ends as a FAULT leaf (35 FAULT leaves). Labels 1, 11 and 27 test one
   byte each, labels 18 and 24 (the two DO16 bodies) sixteen each; the other 26 labels are unchanged.
 - **Each tested byte costs 57 steps more:** labels 1, 11 and 27 +57, labels 18 and 24 +912 (16 · 57). The cycles, plain to
@@ -25,7 +25,7 @@ steps), is about the same function's PLAIN term (`--cap-var`); the two differ on
   (16 -> ... -> 20 -> 16) 15,038 to 15,950.
 
 ## What hardening costs, on this function
-57 x86-model steps per byte that the program loads, on every loop: c-ares's count (row 1021) paid the same 57 per tested load.
+57 x86-model steps of the step price per byte that the program loads (*a difference of upper bounds over different premises, see RESULTS; the read's F1*), on every loop: c-ares's count (row 1021) paid the same 57 per tested load.
 On adler32_z every byte is loaded once, so the per-byte rate of the bound rises on each of the four loops; the claims model
 derives the new rates and the new `a`, by the rule of row 996's (the rate of a 5,552-byte NMAX block, rounded up). The figures
 above are differences of printed prices, per path, from one run of one printer; they are not yet a difference of two proved bounds.

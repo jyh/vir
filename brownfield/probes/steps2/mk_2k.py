@@ -5,7 +5,8 @@ StepsCheckK.lean, by sections and renames, nothing retyped:
      with L's names mapped to StepsCheck2's (KMAP; `zi`, `hz` and `ldRef` dropped: StepsCheck2 learns nothing from a load);
   from StepsCheck2: chk2 (its letE arm replaced by chkK's), labels2, refused2, chk2_sound (its letE arm replaced by chkK_sound's),
      labels2_spec, cheap_label2, cheap_main2, with chk2/labels2/refused2/cheap_* renamed to the K2 names (SMAP).
-Every section marker and every replacement must occur the stated number of times, or the script refuses.
+Every section marker and every `rep` replacement must occur the stated number of times, or the script refuses; the name map KMAP
+is applied uncounted, guarded by the check that no name of the other checkers is left in the code (the read of row 1025, F6).
 Usage (from brownfield/): mk_2k.py Brownfield/StepsCheck2.lean Brownfield/StepsCheckK.lean Brownfield/StepsCheck2K.lean"""
 import re, sys
 

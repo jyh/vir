@@ -17,7 +17,9 @@ about the same function's plain term.
   last bytes). Label 4 costs 456 more (8 · 57), label 7 57 more; the cycles 7,968 a trip of 8 bytes and 3,203 a byte.
 
 ## What hardening costs, on this function
-57 steps a tested byte, as on adler32_z (row 1025) and c-ares's count (row 1021): the per-byte rate rises from 939 to 996.
+57 steps of the step price a tested byte, as on adler32_z (row 1025) and c-ares's count (row 1021): the per-byte rate rises from
+939 to 996. (A difference of printed prices here; as two proved bounds it is a difference of upper bounds over different premises:
+`hbyte` and the room.)
 
 ## Which checker
 StepsCheck2K (row 1025): its let-block arm and FAULT leaf take the byte tests, and StepsCheck2's form "a claim with no rate takes
