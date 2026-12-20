@@ -88,3 +88,26 @@ reads both index words as `con 0`. A `zi` caller reads a constant at either inde
 6's `i := 0` passes `con 0` to label 7 at offset 0. NEW: a `zi` label may be CALLED, by a `zi` caller that passes `con 0` at both
 index places (StepsCheckL refuses every `zi` callee). dn_expand: labels 0 to 6 are `zi` (w5 = 0 and w11 = 0 there: label 0 sets
 both, MAIN passes 0, and labels 1 to 6 keep them); labels 7 to 29 are not.
+
+## ADDENDUM 3 (2026-12-19, the same head, after C step 2 and before any line of a fix): TWO FINDINGS, C's design was wrong
+
+StepsCheckG built to ADDENDUM 2 (bf-1247, with arithG's gl rule bf-1251) CANNOT accept dn_expand, under any claim table. Found by
+an executor's model of chkG over bf-1238 (probes/steps2/dn_claims.py, dn_claims.out; no Lean run), verified by the seat against
+the code:
+1. LABEL 29 FAILS gOk. The outer step is `chk.addNsw.w32 w5 2` (gi 2), and gOk, mirrored from dOk, asks c <= the caller's low
+   end of g. For d that holds because a load at the index proves d >= c + 1 before the index moves; for g the only refinement is
+   label 7's test, which proves g >= 1, and every call from 8 to 29 passes I unchanged. So 29's low end is at most 1 and the step
+   asks 2. The error is ADDENDUM 2's ("g is a second d"): g's steps can overshoot the test that guards them.
+2. THE START FAILS startG. It asks `gl` at the first label's bound place (word 17); MAIN passes a program constant there (`en`;
+   0 in the printed instance). StepsCheckL's startL took a constant for x; startG lost that arm.
+A truncating G-CALL (g' = g minus c, cut at 0) is sound but forces a full outer trip per unit of g (one linear claim must pay the
+trip at g = 1 that lowers g by 1): 54,305 per unit of en, twice the loop's cost per unit. REJECTED for the next fix.
+
+THE FIX, fixed here: (F1) the measure is h = toNat (ceil ((L.toInt - I32 I) / k)), k a field of ParG (k = 1 gives g back; dn
+uses k = 2). As integers ceil ((x - c) / k) = ceil (x / k) - c / k when k divides c, so a step of c lowers h by exactly c / k;
+the test I + c' < L gives h >= ceil ((c' + 1) / k) (h >= 1 at c' = 0); G-CALL asks k | c and c / k <= the caller's low end of h
+(label 29: 1 <= 1). The rate is one outer trip per unit of h, half a trip per unit of L. (F2) startG accepts `con w` at the
+first label's bound place and reads L as w, the bound stated at that constant.
+Price: F1 3 to 6 builds, F2 2 to 3; then dn_claims.py's model follows (G-CALL in units of k) and the instance is pinned. The
+executor's per-label table (labels 0 to 28, 30, 31 pass; rd = 15,205; three controls each move the verdict) is the part a later
+pin reuses.
