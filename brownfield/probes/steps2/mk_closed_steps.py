@@ -18,6 +18,10 @@ MODES = {
     'cares': dict(prog='cares', reaches='cares_count_x86j_value_reaches', steps='cares_count_x86j_steps',
                   fast='cares_count_x86j_value_fast', row='1020', pin='PREDICTIONS-STEPS-CARES', closed='ClosedKj.lean',
                   twin='TransferKj.lean', wit='X86WitKj', inst='X86KjSteps'),
+    # STATUS-vir row 1021: the same count's plain term (ClosedKv.lean; its witness file is X86WitKj, shared with the hardened twin).
+    'cares-plain': dict(prog='cares', reaches='cares_count_x86_value_reaches', steps='cares_count_x86_steps',
+                        fast='cares_count_x86_value_fast', row='1021', pin='PREDICTIONS-STEPS-CARES-PLAIN', closed='ClosedKv.lean',
+                        twin='TransferKv.lean', wit='X86WitKj', inst='X86KvSteps'),
 }
 args = sys.argv[1:]
 M = MODES[args.pop(0)] if args and args[0] in MODES else MODES['adler']
