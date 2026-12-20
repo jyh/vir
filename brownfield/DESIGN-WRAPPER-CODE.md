@@ -70,3 +70,15 @@ printer's recursion depth), so it was not readable as a red by meaning; with `ma
 10, 16 and 25, each `decide` proving its proposition false: buf inside the work area (WW-R1), crc32("ba") claimed for "ab" (WW-R2), the table one
 word high (WW-R3). Footprint 0.67 and 0.70 GB. One warning: `crc32_wrapped_at` is a `def` of a proposition (the pattern of X86WitCrReaches.lean).
 What it does not show: a caller with any other bytes, length or addresses; WR4 (the bytes of buf after the run) stays a limit. Next: WX1 to WX4, then WR6.
+
+## WX3 and WX4 in Lean done (300th head; PREDICTIONS-WRAPPER addendum 2, pinned at c168664c)
+`tools/mk_wrap_reds.py` → `Brownfield/WrapReds.lean`; bf-1191 EXIT=1 with exactly the 4 errors pinned, none a limit (footprint 0.41 GB). WX0e and WX0r,
+the unchanged copies, are green. WX3 (r12 from [r14 + 8]): one error, line 354, in `epi_run`: the rewrite to the saved slot finds no `s.regs.get .rbx` in
+`rd s.mem (s.regs.get .r14 + 8#64) = sv 2`; the register's value is the buffer's cell, and nothing ties it to the caller's. WX4 (`BufApart` without its
+apartness): three errors, lines 396 to 398, in `read_mem3`, each omega failing to set a byte of buf apart from a block below the copy; `rep_final`
+does not fail. As machine code (WR6), the two have no form yet.
+**Left of the controls: WX1 and WX2**, each needing a step lemma the wrapper lacks. WX2 (`movsx`): x86lean's sign-extending load as a step lemma beside
+`stepP_ldbI`, a copy of WrapLoop.lean with `ldbI`'s `.zero` as `.sign` and that lemma, so that the red is `copy_loop`'s cell (`cellOf` is the zero
+extension). WX1 (one byte early): a form that changes no proof's structure is the prologue's length word `lea r8, [rdx + 1]` and the loop's bound; the
+cheapest semantic form is the loop's compare against r8 = len − 1 written by one more prologue instruction, which changes `proL`'s length (28 → 29) and
+every count that uses it; design it before pinning.
