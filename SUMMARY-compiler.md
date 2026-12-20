@@ -137,7 +137,7 @@ DEFLATE's and the router's theorems at the test's addresses, with no file edited
 `S4D.deflate_time_phases` (s4/DeflateAt.lean), under the premises of Addendum 5: the specification's answer is in memory within 2,048 · 4,320 + 1,035 · (4,096 · (8 n + OUTMAX) + 2)
 steps of the x86 model, for n bytes of input and a limit of OUTMAX bytes of output. So the time grows no faster than the sizes. The price of a turn of the program's loop is
 close, real turns reach 96 % of it; the number of turns is a bound from the proof that the program stops, and it is loose: at least 53.7 times the turns counted on 980 runs, and
-39.3 times on a stream that was made to be bad. In instructions the bound is at least 27.9 times the count on the 980 runs and 81 times on that stream. Of the simulation
+39.29 times on a stream that was made to be bad. In instructions the bound is at least 27.9 times the count on the 980 runs and 81 times on that stream. Of the simulation
 lemmas of `s3/` up to the lemma of one step, 16 had built their step count and then said "for some n"; a script copied 15 of them with the count kept. Page:
 `s4/RESULTS-S4-DEFLATE-TIME.md`.
 

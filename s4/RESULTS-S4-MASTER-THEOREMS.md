@@ -50,15 +50,17 @@ A second reading of #172 found that 11 of the 36 theorems declared in the two s4
 - `km/cited_reds.py` changes one thing at a time, in a copy of a log or of a Lean file, and runs `cited.py` in a mirror of the tree; it must fail on each, with that one
   thing as the only line of what is wrong. In the logs: a fourth axiom in the answer of `K7.pays`, which two logs answer, read first and read last; that answer
   gone; a fourth axiom in the answer of `S4At.router_back`, a theorem of `RouterAt.lean`; the answer of `K7.pays` wrapped before its list, with its list
-  unclosed, and in the form `info: FILE:L:C: ...` with a fourth axiom (its prefix read from a committed log); and eight changes to the lines that end a log (`EXIT=1`; `err=7`; S4-KM false; S4-KM gone; a bad exit, count or S4-KM line beside a good one, S4-KM
+  unclosed, in the form `info: FILE:L:C: ...` with a fourth axiom (its prefix read from a committed log), and broken after `depends on` with a
+  fourth axiom; and eight changes to the lines that end a log (`EXIT=1`; `err=7`; S4-KM false; S4-KM gone; a bad exit, count or S4-KM line beside a good one, S4-KM
   both before and after), each made to each of the three logs in turn. In the Lean files: the `#print axioms` line of `K7.pays` gone from `km/Audit.lean`, that of
-  `router_back` gone from `RouterAt.lean`, and `router_back` declared `noncomputable` with its print gone. 34 changes, and the clean run: 35 runs.
+  `router_back` gone from `RouterAt.lean`, and `router_back` declared `noncomputable` with its print gone. 35 changes, and the clean run: 36 runs.
   A second read of #173 found that the earlier version changed the first log only, so a `cited.py` that read the ends of the first log alone passed it, and
-  that it never removed a print. `km/cited_backward.py` runs the 35 against three `cited.py` that must miss: the one at 3a29c234 misses exactly the wrapped
-  answer, the unclosed list (it refuses it, with two lines), the answer in the form `info: ...` (it does not read it, and another log answers the name) and
-  the `noncomputable` declaration; one that reads the ends of the first log only misses exactly the 16 changes to the ends of the later logs. The third, the `cited.py`
-  of 9ce2ba77 (#174 before a read of it) misses exactly the `info:` answer. Output: `logs/cited-reds-004.log`; `cited-reds-003.log` is the 34 runs of the
-  third version, `cited-reds-002.log` the twelve of the second and `cited-reds-001.log` the eight of the first, each count with its clean run.
+  that it never removed a print. `km/cited_backward.py` runs the 36 against four `cited.py` that must miss: the one at 3a29c234 misses exactly the wrapped
+  answer, the unclosed list (it refuses it, with two lines), the answer in the form `info: ...` and the one broken after `depends on` (it reads neither, and another log answers
+  the name) and the `noncomputable` declaration; one that reads the ends of the first log only misses exactly the 16 changes to the ends of the later logs. The third, the `cited.py`
+  of 9ce2ba77 (#174 before a read of it) misses exactly the `info:` answer; the fourth, of 0da6424e (#174's round 2), exactly the broken one, which
+  it no longer counted (a round-2 read of #174). Output: `logs/cited-reds-005.log`; `cited-reds-004.log` is the 35 runs of 0da6424e,
+  `cited-reds-003.log` the 34 runs of the third version, `cited-reds-002.log` the twelve of the second and `cited-reds-001.log` the eight of the first, each count with its clean run.
 - *What a non-author read of #173 found:* `cited.py` kept the last answer to a name, so a fourth axiom in an earlier log passed, while this page said that it fails; and
   s4km-006 and -007 had no line S4-KM, so nothing in them showed the compiler. Runs s4km-005 to -007 are kept as they are. s4km-008 and -009 are runs of versions of
   the two s4 files that were never committed (the probe in another place), made before eight lines of `k7/` were reworded: one comment line in each of four files

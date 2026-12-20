@@ -1,0 +1,106 @@
+run: python3 -I km/cited.py s4/logs/s4km-010.log s4/logs/s4km-013.log s4/logs/s4km-012.log; python3 -I km/cited_reds.py s4/logs/s4km-010.log s4/logs/s4km-013.log s4/logs/s4km-012.log; python3 -I km/cited_backward.py s4/logs/s4km-010.log s4/logs/s4km-013.log s4/logs/s4km-012.log
+sha256/16: km/cited.py 6531c75a713a503c km/cited_reds.py 5e78a501dfa0a44a km/cited_backward.py 33b76a2005852b84 s4/logs/s4km-010.log 42c632f8b1e4a5a9 s4/logs/s4km-013.log e8eb0a5cc5079472 s4/logs/s4km-012.log b48b9b3b88ab63ca
+cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 0
+km/cited.py s4/logs/s4km-010.log s4/logs/s4km-013.log s4/logs/s4km-012.log rc=0
+ok   clean: want 0, saw 0: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 0
+ok   sorryAx on K7.pays, read first: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     axioms ['Classical.choice', 'Quot.sound', 'propext', 'sorryAx']: K7.pays
+ok   sorryAx on K7.pays, read last: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     axioms ['Classical.choice', 'Quot.sound', 'propext', 'sorryAx']: K7.pays
+ok   the answer for K7.pays removed from every log: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     no answer in the logs: K7.pays (k7/K7/DeflateTurns.lean)
+ok   sorryAx on S4At.router_back, a theorem of RouterAt.lean: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     axioms ['Classical.choice', 'Quot.sound', 'propext', 'sorryAx']: S4At.router_back
+ok   saltbuild EXIT=1, log 1: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild EXIT=0 as its only exit: 0-s4km-010.log
+ok   saltbuild EXIT=1, log 2: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild EXIT=0 as its only exit: 1-s4km-013.log
+ok   saltbuild EXIT=1, log 3: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild EXIT=0 as its only exit: 2-s4km-012.log
+ok   saltbuild COUNTS err=7, log 1: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild COUNTS err=0 as its only count: 0-s4km-010.log
+ok   saltbuild COUNTS err=7, log 2: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild COUNTS err=0 as its only count: 1-s4km-013.log
+ok   saltbuild COUNTS err=7, log 3: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild COUNTS err=0 as its only count: 2-s4km-012.log
+ok   S4-KM reads false, log 1: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 0-s4km-010.log
+ok   S4-KM reads false, log 2: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 1-s4km-013.log
+ok   S4-KM reads false, log 3: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 2-s4km-012.log
+ok   S4-KM line removed, log 1: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 0-s4km-010.log
+ok   S4-KM line removed, log 2: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 1-s4km-013.log
+ok   S4-KM line removed, log 3: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 2-s4km-012.log
+ok   EXIT=1 beside EXIT=0, log 1: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild EXIT=0 as its only exit: 0-s4km-010.log
+ok   EXIT=1 beside EXIT=0, log 2: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild EXIT=0 as its only exit: 1-s4km-013.log
+ok   EXIT=1 beside EXIT=0, log 3: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild EXIT=0 as its only exit: 2-s4km-012.log
+ok   err=7 beside err=0, log 1: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild COUNTS err=0 as its only count: 0-s4km-010.log
+ok   err=7 beside err=0, log 2: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild COUNTS err=0 as its only count: 1-s4km-013.log
+ok   err=7 beside err=0, log 3: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without saltbuild COUNTS err=0 as its only count: 2-s4km-012.log
+ok   S4-KM false before true, log 1: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 0-s4km-010.log
+ok   S4-KM false before true, log 2: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 1-s4km-013.log
+ok   S4-KM false before true, log 3: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 2-s4km-012.log
+ok   S4-KM false after true, log 1: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 0-s4km-010.log
+ok   S4-KM false after true, log 2: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 1-s4km-013.log
+ok   S4-KM false after true, log 3: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     log without the S4-KM line that reads true as its only S4-KM line (not made over this tree's compiler, or not shown): 2-s4km-012.log
+ok   the answer for K7.pays wrapped before its list: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     answers not in the form read: 1 in 0-s4km-010.log
+ok   the answer for K7.pays with its list unclosed: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     answers not in the form read: 1 in 0-s4km-010.log
+ok   the answer for K7.pays in the form info: FILE:L:C:, with sorryAx: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     answers not in the form read: 1 in 0-s4km-010.log
+ok   the answer for K7.pays broken after depends on, with sorryAx: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     answers not in the form read: 1 in 0-s4km-010.log
+ok   no #print axioms for K7.pays in km/Audit.lean: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     no print: K7.pays (k7/K7/DeflateTurns.lean)
+ok   no #print axioms for S4At.router_back in RouterAt.lean: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     no print: S4At.router_back (s4/RouterAt.lean)
+ok   router_back declared noncomputable, its print removed: want 1, saw 1: cited 77: 45 declared in the two s4 files, 32 elsewhere; 3 logs read; wrong 1
+     no print: S4At.router_back (s4/RouterAt.lean)
+cited_reds: 36 controls, 36 as expected
+km/cited_reds.py s4/logs/s4km-010.log s4/logs/s4km-013.log s4/logs/s4km-012.log rc=0
+OLD: cited_reds: 36 controls, 31 as expected; rc 1; the misses are those expected
+   miss expected: router_back declared noncomputable, its print removed
+   miss expected: the answer for K7.pays broken after depends on, with sorryAx
+   miss expected: the answer for K7.pays in the form info: FILE:L:C:, with sorryAx
+   miss expected: the answer for K7.pays with its list unclosed
+   miss expected: the answer for K7.pays wrapped before its list
+FIRST: cited_reds: 36 controls, 20 as expected; rc 1; the misses are those expected
+   miss expected: EXIT=1 beside EXIT=0, log 2
+   miss expected: EXIT=1 beside EXIT=0, log 3
+   miss expected: S4-KM false after true, log 2
+   miss expected: S4-KM false after true, log 3
+   miss expected: S4-KM false before true, log 2
+   miss expected: S4-KM false before true, log 3
+   miss expected: S4-KM line removed, log 2
+   miss expected: S4-KM line removed, log 3
+   miss expected: S4-KM reads false, log 2
+   miss expected: S4-KM reads false, log 3
+   miss expected: err=7 beside err=0, log 2
+   miss expected: err=7 beside err=0, log 3
+   miss expected: saltbuild COUNTS err=7, log 2
+   miss expected: saltbuild COUNTS err=7, log 3
+   miss expected: saltbuild EXIT=1, log 2
+   miss expected: saltbuild EXIT=1, log 3
+PREV: cited_reds: 36 controls, 35 as expected; rc 1; the misses are those expected
+   miss expected: the answer for K7.pays in the form info: FILE:L:C:, with sorryAx
+R2: cited_reds: 36 controls, 35 as expected; rc 1; the misses are those expected
+   miss expected: the answer for K7.pays broken after depends on, with sorryAx
+cited_backward: ok
+km/cited_backward.py s4/logs/s4km-010.log s4/logs/s4km-013.log s4/logs/s4km-012.log rc=0

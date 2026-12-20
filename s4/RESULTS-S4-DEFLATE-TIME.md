@@ -68,6 +68,8 @@ turns outside TABLE, the stream of empty blocks and the ratios above (rounded do
 Each is one change to a copy, in `reds_time.py`. The unchanged copies do not fail: TX0a to TX0g, one for each of the seven parts (TX0g, the part of the calls,
 was missing until a second read of #173). The output of a run is kept: `logs/reds-time-004.log`, with the line S4-KM of the file of copies (true: this tree's
 compiler); it is the run of the script after a non-author read of #174, and past its header the same, byte for byte, as `reds-time-003.log`, the run before.
+`logs/reds-time-005.log` is the run of the script after a round-2 read of #174 (an error's text ends only at a real message), the same past its header as
+`reds-time-004.log`.
 `reds-time-002.log` and `reds-time-001.log` are earlier runs, without TX0g and by the script before it read the axioms of the copies that must not fail and the
 exit line. The runs that this page was first written from left no log.
 `reds_time.py` also refuses an axiom outside the three on the last theorem of a copy that must not fail (TX5's negation among them); a `sorry`, in the backquotes
@@ -75,11 +77,14 @@ Lean prints (until the read of #174 it looked for single quotes, which Lean does
 that is not a control. Since that read it also refuses an error that is a limit of the elaborator or the kernel (a timeout of either, a recursion depth, memory,
 simp's steps), wherever in the error's text it is, and an error outside every copy (before the first, in another file, or with no position). It does not read
 what an error says otherwise. `s4/reds_checks.py` tries each refusal without Lean, with a stand-in for the build that prints each message as a committed log
-holds it (the kernel's two texts, which no log holds, from the source of the toolchain): `logs/reds-checks-002.log`. There the script at 3a29c234 passes 14 of
-the 17 changes made for this file (three wrong exit lines, a `sorry`, `sorryAx` on TX0a and on TX5's negation, five limits, an error in another file and one
+holds it (the kernel's two texts, which no log holds, from the source of the toolchain): `logs/reds-checks-003.log`. There the script at 3a29c234 passes 17 of
+the 20 changes made for this file (three wrong exit lines, a `sorry`, `sorryAx` on TX0a and on TX5's negation, eight limits, an error in another file and one
 with no position, an unknown ID) and refuses three (no S4-KM line, a copy without its axiom line, an error before the first copy); the script at 9ce2ba77
-misses nine of them: it passes eight (the `sorry`, the five limits, the errors in another file and with no position) and refuses the error before the
-first copy for another reason (a copy not as recorded). `reds-checks-001.log` is the run before the read of #174, whose
+misses twelve of them: it passes eleven (the `sorry`, the eight limits, the errors in another file and with no position) and refuses the error before the
+first copy for another reason: it charges that error to an extra entry, `imports`, which its verdict counts and does not print (every copy prints as
+recorded; a round-2 read of #174 found that this page gave the wrong reason). The script at 0da6424e misses three: a limit after a line of the error that
+begins with a quote or with the word `info` or `warning`, which ended the error's text there (the same read). The run of 0da6424e is
+`reds-checks-002.log`. `reds-checks-001.log` is the run before the read of #174, whose
 stand-in printed the `sorry` in the quotes Lean does not use.
 
 | id | the change | predicted | fails in |

@@ -45,6 +45,11 @@ def texts():
         'limit-memory': [kernel_text('excessiveMemory')],
         'limit-steps': [re.sub(POS, '', committed('deflate/logs/df-119.log', r'maximum number of steps exceeded')[0])],
         'limit-2line': [re.sub(POS, '', nested[0]), nested[1]],                          # the limit on the second line of the error
+        # the limit after a line that starts like the end of a message (a round-2 read of #174, a NOTE): those middle lines are made up,
+        # as the reader's were; no committed log has one
+        'limit-after-quote': [re.sub(POS, '', nested[0]), "'x' is the name of the term above", nested[1]],
+        'limit-after-info': [re.sub(POS, '', nested[0]), 'info about the goal follows', nested[1]],
+        'limit-after-warning': [re.sub(POS, '', nested[0]), 'warning signs in the goal follow', nested[1]],
         'outside-file': committed('lean/repro/audit-control-001.log', r'^\S+:\d+:\d+: error')[0],   # an error positioned in another file
         'outside-nopos': committed('deflate/logs/df-030.log', r'^error: Lean exited with code')[0],  # an error with no position
     }
@@ -101,7 +106,8 @@ def stub(path):
 
 # script, the IDs it is given, the change, the exit expected
 AT, TIME = 'reds_at.py', 'reds_time.py'
-LIMITS = ('limit', 'limit-kernel', 'limit-memory', 'limit-steps', 'limit-2line')     # a non-author read of #174 (F2): all but the first were passed
+LIMITS = ('limit', 'limit-kernel', 'limit-memory', 'limit-steps', 'limit-2line',     # a non-author read of #174 (F2): all but the first were passed
+          'limit-after-quote', 'limit-after-info', 'limit-after-warning')          # its round-2 read (a NOTE): these three were passed
 OUTSIDE = ('outside', 'outside-file', 'outside-nopos')                                # the same read (N1): the last two were passed
 CONTROLS = [(s, ids, m, 0 if m == 'good' else 1) for s, ids in ((AT, []), (AT, ['DM']), (TIME, []))
             for m in ('good', 'exit137', 'exit0', 'exit-two', 'sorry', 'nokm', *LIMITS, *OUTSIDE)]

@@ -64,7 +64,8 @@ prediction named the wrong theorem.
 The controls' output is kept: `logs/reds-at-004.log`, AM0 to AM5 and RX1 to RX3, with the first error of each declaration that fails and the line S4-KM of the
 file of copies, which says over which compiler they were made (true: this tree's own, in `km/`) and that Lean got to the end of the file. AM0, the unchanged copy,
 is green there; the file itself, with its axioms, is run s4km-013. It is the run of the script after a non-author read of #174; past its header it is the same,
-byte for byte, as `reds-at-003.log`, the run of the script before. `reds-at-002.log` and `reds-at-001.log` are earlier runs, by the script before it read the exit
+byte for byte, as `reds-at-003.log`, the run of the script before. `logs/reds-at-005.log` is the run of the script after a round-2 read of #174 (an
+error's text ends only at a real message), the same past its header as `reds-at-004.log`. `reds-at-002.log` and `reds-at-001.log` are earlier runs, by the script before it read the exit
 line; `reds-at-002.log` has the line S4-KM, and the compiler of `reds-at-001.log` only its header names, the author's statement. The runs of RX1 to RX3 that this
 page was first written from left no log.
 `reds_at.py` now refuses (a second read of #173, and the read of #174) an exit line other than the one expected; a `sorry`, in the backquotes Lean prints (until
@@ -73,10 +74,11 @@ either, a recursion depth, memory, simp's steps), wherever in the error's text i
 memory nor simp's steps); an error outside every copy: before the first, in another file, or with no position (until that read: only the first); and an ID that
 is not a control. It does not read what an error says otherwise: a wrong error at a recorded declaration passes.
 `s4/reds_checks.py` tries each refusal without Lean, with a stand-in for the build that prints each message as a committed log holds it (the kernel's two texts,
-which no log holds, from the source of the toolchain): `logs/reds-checks-002.log`. There the script at 3a29c234 passes 11 of the 14 changes it is given for
-this file (three wrong exit lines, a `sorry`, five limits, an error in another file and one with no position) and refuses three (no S4-KM line; an error before
-the first copy and an unknown ID, both by a crash); the script at 9ce2ba77 passes seven of them (the `sorry`, four of the limits, the two errors outside its
-file). `reds-checks-001.log` is the run before the read of #174, whose stand-in printed the `sorry` in the quotes Lean does not use.
+which no log holds, from the source of the toolchain): `logs/reds-checks-003.log`. There the script at 3a29c234 passes 14 of the 17 changes it is given for
+this file (three wrong exit lines, a `sorry`, eight limits, an error in another file and one with no position) and refuses three (no S4-KM line; an error before
+the first copy and an unknown ID, both by a crash); the script at 9ce2ba77 passes ten of them (the `sorry`, seven of the limits, the two errors outside its
+file), and the one at 0da6424e three: a limit after a line of the error that begins with a quote or with the word `info` or `warning`, which
+ended the error's text there (a round-2 read of #174). The run of 0da6424e is `reds-checks-002.log`. `reds-checks-001.log` is the run before the read of #174, whose stand-in printed the `sorry` in the quotes Lean does not use.
 
 **Run it again:** `K7=… SALTBUILD=… s4/s4-router-at.sh NAME` for the theorems, 30 seconds; `python3 s4/steps_router.py WORK` for the counts, one second, kept:
 `logs/steps-router-001.log` (RX4 and the counts of the table above are in it); `K7=… SALTBUILD=… python3 s4/reds_at.py WORK RX1 RX2 RX3` for the controls.

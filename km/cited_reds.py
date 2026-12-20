@@ -67,6 +67,10 @@ CONTROLS = [
     # the same in the build tool's form, with a fourth axiom: before, it was not read and another log answered the name (a read of #174, F7)
     ('the answer for K7.pays in the form info: FILE:L:C:, with sorryAx', {first_pays: sub(PAYS, lambda m: INFO + m[1] + 'sorryAx, ')}, {}, False, 1,
      'answers not in the form read: 1 in '),
+    # broken between `depends on` and `axioms`: refused at 9ce2ba77, passed at 0da6424e (its round-2 read, a NOTE)
+    ('the answer for K7.pays broken after depends on, with sorryAx', {first_pays: sub(r"^'K7\.pays' depends on axioms: \[propext, ",
+                                                                                    "'K7.pays' depends on\naxioms: [propext, sorryAx, ")}, {}, False, 1,
+     'answers not in the form read: 1 in '),
     # the Lean files: a cited theorem without its #print axioms line
     ('no #print axioms for K7.pays in km/Audit.lean', {}, {'km/Audit.lean': sub(r'^#print axioms K7\.pays\n', '')}, False, 1, 'no print: K7.pays '),
     ('no #print axioms for S4At.router_back in RouterAt.lean', {}, {'s4/RouterAt.lean': sub(r'^#print axioms S4At\.router_back\n', '')}, False, 1,
