@@ -8,7 +8,7 @@ it. Every build below is judged by its `saltbuild EXIT` line.
 **In one line.** On exactly the premises of `unesc_x86j_reaches` (TotalUj.lean; compared as text by mk_uj_steps.py, with
 `dn_x86j_value_reaches` as the control that must differ), sudo 1.9.5p2's fixed unescape loop, compiled with size and k as
 constants of the program, reaches within **22,121 + 19,187 · Lf** steps of the x86 model a state that holds the value it returns,
-Lf the from capability's length (`unesc_x86j_steps`, Brownfield/S2B/X86UjSteps.lean:71, bf-1272). It says nothing of the
+Lf the from capability's length (`unesc_x86j_steps`, Brownfield/S2B/X86UjSteps.lean:72, bf-1272; the file rebuilt at bf-1275 after the read's F1, its header only). It says nothing of the
 machine's memory besides. Its axioms: propext, Classical.choice, Quot.sound. As for every result of this layer, the code is T's
 reading (tools/llvm2s1.py) of clang -O0's output, and T and clang are trusted.
 
@@ -38,7 +38,8 @@ reading (tools/llvm2s1.py) of clang -O0's output, and T and clang are trusted.
 ## The route, in builds
 Before the pin: the printer twice (bf-1270, bf-1271, row 1016). After it: the instance green at its first build (bf-1272, peak
 footprint 0.73 GB by footprint_guard_all), the controls (bf-1273, 0.88 GB), the closed call (bf-1274, 0.23 GB). The price said 5
-to 10 builds; 3 were used, because the claims model was checked against every printed path before the pin.
+to 10 builds; 3 were used, because the claims model was checked against every printed path before the pin. A fourth, bf-1275,
+rebuilt X86UjSteps.lean after the read's F1 changed its generated header (no declaration changed).
 
 ## Limits
 - The bound is in Lf, the from capability's length, not in the bytes the loop reads before its k-th NUL; row 1012's Z measure is
@@ -48,3 +49,35 @@ to 10 builds; 3 were used, because the claims model was checked against every pr
 - The claims model is a Python model of chkK; the kernel's acceptance of the claims (`uj_labels`) is what is relied on, and the
   model's control lists were checked against the kernel's (US7).
 - The printer ran at two pairs of constants; `uj_labels` holds for every size and k.
+
+## After the non-author read (reader-1017, a fresh session, no Lean run: HOLDS WITH CORRECTIONS, F1 to F11, all taken)
+The read re-derived the 19 claims, the rate and the four raised boxes with its own model, checked the five build headers' hashes
+against git, and re-ran the census, the claims model and both generators byte for byte.
+- **F1 (MEDIUM), taken.** "Reaches its answer" said more than the theorem: it bounds the steps to the returned value, not to the
+  bytes the loop writes into user_args (TotalUj.lean keeps "its answer" for value and memory). The generator's header now says
+  "returns its value … says nothing of the bytes the loop writes into user_args"; X86UjSteps.lean regenerated from it (the controls
+  file byte-identical) and rebuilt (bf-1275). Not edited: the pinned PREDICTIONS:10 (this line is its erratum) and the subject of
+  commit 7b7417a0 (this line is its correction). The same phrase heads the step files of rows 992, 996, 1009, 1010 and 1012: queued
+  as STATUS-vir row 1019.
+- **F2 (LOW), taken.** mk_uj_steps.py's premise comparison reads one string twice and cannot fail. probes/steps2/premises_same.py
+  now has an `unesc` pair over the FILES: `unesc_x86j_reaches` 1,639 characters, `unesc_x86j_steps` 1,639, EQUAL; the control
+  `dn_x86j_steps` DIFFERS; rc 0. On a copy of X86UjSteps.lean without `(hne : zs ≠ [])` it reads DIFFER, rc 1.
+- **F3 (LOW), taken.** The claims model ran before the pin (its outputs 02:44, the pin 02:47), not after it as PRICE:56 put the
+  steps. So US1, US3 and US7 predicted the kernel's agreement with a model that had already run; the generator and every build came
+  after the pin.
+- **F4 (LOW), erratum to PREDICTIONS:19-20.** Labels 9 and 16 advance the index on a path with no load; 13 and 15 need d ≥ 1 because
+  they lead to 16 with no load, not because their own call advances it.
+- **F5 (LOW), erratum to PREDICTIONS:42.** 0.717 is the largest RATIO (236,032 of 329,110, Lf 16); the largest total is 257,632.
+- **F6 (LOW), taken.** PRICE-STEPS-UNESC.md:19: 8 of the 37 from-loads are at index -1 (the FAULT leaves); corrected there.
+- **F7 (LOW), recorded.** `refusedK` names labels, not checks; the read derived from the code that UX1 and UX2 refuse at the call's
+  fit and UX3 at D-CALL (labels 3, 7, 8) and at CHECK (label 12). No control here reaches chkLet's FAULT-leaf arm (`negIdx`, used 8
+  times), its `ret` hand-on, D-STORE (not exercised at all: every store goes to user_args, whose length word is not the claim's),
+  X-CALL (rx = 0) or startL's length place. So "StepsCheckK's first instance" exercised its let-blocks and FAULT leaves, not D-STORE.
+- **F8 (NOTE).** No theorem here states `refusedK` of the real table is `[]`; it follows from `uj_labels` by definition. No red was
+  run in this row; that `by_kernel` refuses a wrong list was shown in row 1012 (bf-1264).
+- **F9 (NOTE), erratum to PREDICTIONS:29-30.** The 3 in 22,121 is `s3_refines_n`'s `m ≤ t + 3` (StepsRun.lean:312), the entry stub.
+- **F10 (NOTE).** 24 of the 65 runs at (16, 4) and 11 at (1000, 1) end in a fault: inputs the theorem's premises exclude. The 0.717
+  mixes them in; none is over the bound.
+- **F11 (NOTE).** That 19,187 is the least rate for any table and every a least are the model's results; Lean shows UX1 and UX2.
+  The read's own cycle check: the cycle 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 10 -> 12 -> 3 has price 19,187 and one advance, so no table
+  pays it at 19,186.

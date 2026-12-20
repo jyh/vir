@@ -21,6 +21,9 @@ PAIRS = {
               ('Brownfield/S2B/X86CvSteps.lean', 'crc32_x86_steps')),
     'strlcpy': (('Brownfield/S2B/TotalSv.lean', 'strlcpy_x86_reaches'), ('Brownfield/S2B/X86SvSteps.lean', 'strlcpy_x86_steps'),
                 ('Brownfield/S2B/X86AvSteps.lean', 'adler32_x86_steps')),
+    # STATUS-vir row 1017 (F2 of its non-author read: mk_uj_steps.py's own comparison reads one string twice): the FILES compared.
+    'unesc': (('Brownfield/S2B/TotalUj.lean', 'unesc_x86j_reaches'), ('Brownfield/S2B/X86UjSteps.lean', 'unesc_x86j_steps'),
+              ('Brownfield/S2B/X86DnSteps.lean', 'dn_x86j_steps')),
 }
 (fa, na), (fb, nb), (fc, nc) = PAIRS[sys.argv[1] if len(sys.argv) > 1 else 'adler']
 a = binders(fa, na)

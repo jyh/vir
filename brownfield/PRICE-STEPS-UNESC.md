@@ -16,7 +16,8 @@ else: every path, price and cycle is the same (unesc_census.out, unesc_census_b.
   label 1); word 6 is from's index (0 at 0 -> 1, `w6+1*`, a checked add, on 9 -> 10, 12 -> 3 and 16 -> 1, and on no other edge);
   word 5 is to's index (`w5+1*` on 12 -> 3 and 15 -> 16, `w5-1*` on 17 -> 18); words 10, 11 are the from capability, 8, 9 the
   user_args capability; word 3 is size.
-- Loads: 37 of the from capability (w10, w11), at index w6 or w6 + 1; 4 of user_args (w8, w9). Stores: 8, all into user_args.
+- Loads: 37 of the from capability (w10, w11), at index w6 or w6 + 1, and 8 of them at -1 (the FAULT leaves; *corrected
+  2026-12-20 after row 1017's non-author read, F6*); 4 of user_args (w8, w9). Stores: 8, all into user_args.
 - 24 let-blocks on paths, each the hardened byte test (`0 <= M <= 255`, return) or a load at index -1 (a FAULT leaf): dn's shape.
 - Tests (bracketed ones, both arms counted): 12 on a loaded cell (the byte tests of the C: `\\`, `\0`, `' '`, 9 to 13), 18
   equalities with 0 of a checked index (w6 + 1, w5 + 1, w5 - 1), 4 room tests (`size - to < 1`), 2 on k; and label 18's
