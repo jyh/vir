@@ -86,4 +86,16 @@ case-insensitive "error" lines. The header's file sha256/16 (5931c488c0b24405) i
   index 0 for a FAULT leaf and accepts at 77, the price through that load, a term that needs 119. The short-circuit's TEST now
   decides a verdict in the direction that matters. kF over [75, 76]: [F, T] under both (its load is at -1).
 - Axioms: `k2r_real2` and `k2r_mz` on [propext] only.
-Not done: where propext enters `k2f_real`.
+Not done: where propext enters `k2f_real`. [Row 1031 below.]
+
+## Addendum: row 1031, where propext enters (2026-12-20, the 311th head; no prediction pinned, a measurement)
+probes/steps2/K2Propext.lean (mk_k2_propext.py: `k2f_real` and `k2r_real` copied as text from K2Fault.lean) walks, breadth first,
+every constant reachable from each theorem's type and value, the way `#print axioms` does. It names each constant whose OWN type or
+value names `propext` (bf-1331, EXIT=0). Controls: from `propext`, 0. From `Classical.em`, 6, Classical.em itself first.
+- `k2f_real`: 2,841 queue entries, 27 constants. The nearest is `Int.toNat_lt` (depth 4), reached from `BitVec.ofInt._proof_1`,
+  the proof inside `BitVec.ofInt` that kF's load index `BitVec.ofInt 64 (-1)` evaluates.
+- `k2r_real`: 2,757 queue entries, 27 constants. The nearest is `eq_true` (depth 7, from `eq_self`); `BitVec.ofInt._proof_1`'s
+  `Int.toNat_lt` is at depth 11, with `Nat.div_lt_self`'s `eq_false` and `and_self`.
+The nearest entries are core Lean proofs inside definitions the evaluation reaches (BitVec.ofInt's bound, Nat division). The
+probe prints only the first 12 of each walk's 27, all of them Lean core's. The other 15 are not printed, so this does not show
+that no constant of the checker names propext.
