@@ -1,5 +1,6 @@
 /-
-  STATUS-vir row 1024 (PRICE-STEPS-Z-K, route step 1, a BASELINE: no Z rule changes): StepsCheckZ.lean with let-blocks and FAULT
+  STATUS-vir row 1024 (PRICE-STEPS-Z-K, route step 1, a BASELINE: no Z rule changes; items 2 and 3 by mk_zk1.py and mk_zk2.py;
+  the start with no dst by mk_zk3.py, PREDICTIONS-STEPS-CARES-Z addendum 1): StepsCheckZ.lean with let-blocks and FAULT
   leaves (the page's item 1), a standalone copy in its own namespace, Brownfield.NSZK. WRITTEN BY A SCRIPT (probes/steps2/mk_zk0.py)
   from the texts of StepsCheckZ.lean and StepsCheck2K.lean: every name of StepsCheckZ kept, in the new namespace; added `negIdxZ`,
   `chkLetZ` (chkZ's own arms, but a return hands its words, box and price to a continuation, a load at a negative constant is a
@@ -363,7 +364,8 @@ def mainZ (n₀ lb lj ldb ldl : Nat) : List AVZ :=
     else if i = ldl then .dlen else .top
 
 /-- The price of the main code, its first label and the first x. The first label's claim has no index word (D-ZERO), its x is
-    a constant, and its src length, src base, dst base and dst length words are the main code's words lj, lb, ldb, ldl. -/
+    a constant, and its src length, src base, dst base and dst length words are the main code's words lj, lb, ldb, ldl; or
+    its dst positions are both past the call's words (no dst; row 1024, PREDICTIONS-STEPS-CARES-Z addendum 1). -/
 def startZ (P : ParZ) (main : WCode) (n₀ lb lj ldb ldl : Nat) : Option (Nat × Nat × W) :=
   match leadZ P main (mainZ n₀ lb lj ldb ldl) 0 with
   | some (s, f, ws) =>
@@ -374,7 +376,8 @@ def startZ (P : ParZ) (main : WCode) (n₀ lb lj ldb ldl : Nat) : Option (Nat ×
         match avZ ws e.px with
         | .con w1 =>
           if l.toNat = P.idx ∧ ws.length = P.n ∧ e.zi = true ∧ (avZ ws e.pl).isLen = true ∧ (avZ ws e.pb).isBase = true ∧
-              (avZ ws e.pdb).isDbase = true ∧ (avZ ws e.pdl).isDlen = true then some (s, k.toNat, w1) else none
+              ((ws.length ≤ e.pdb ∧ ws.length ≤ e.pdl) ∨ ((avZ ws e.pdb).isDbase = true ∧ (avZ ws e.pdl).isDlen = true)) then
+            some (s, k.toNat, w1) else none
         | _ => none
       | none => none
     | _, _ => none
@@ -1586,7 +1589,7 @@ theorem cheap_mainZ {P : ParZ} (hnt : tbl.length = P.nt) {body main : WCode} (hb
             obtain ⟨rfl, rfl, rfl⟩ := hstart
             have hee : e = e' := by rw [he] at he'; exact Option.some.inj he'
             subst hee
-            obtain ⟨hc1, hc2, hc3, hc4, hc5, hc6, hc7⟩ := hcond
+            obtain ⟨hc1, hc2, hc3, hc4, hc5, hc67⟩ := hcond
             intro N W₁ hr
             have hρ := mainZ_holds (lb := lb) (lj := lj) (ldb := ldb) (ldl := ldl) hn w1' Z
             obtain ⟨t, t1, t2⟩ := leadZ_sound hnt hbody
@@ -1600,8 +1603,14 @@ theorem cheap_mainZ {P : ParZ} (hnt : tbl.length = P.nt) {body main : WCode} (hb
                   (fun hz => by rw [hc3] at hz; cases hz)
                   (fun w hw => by have := holds_avZ hws e.pl hw; rw [AVZ.isLen_eq hc4] at this; exact this)
                   (fun w hw => by have := holds_avZ hws e.pb hw; rw [AVZ.isBase_eq hc5] at this; exact this)
-                  (fun w hw => by have := holds_avZ hws e.pdb hw; rw [AVZ.isDbase_eq hc6] at this; exact this)
-                  (fun w hw => by have := holds_avZ hws e.pdl hw; rw [AVZ.isDlen_eq hc7] at this; exact this) hidx)
+                  (fun w hw => by
+                    rcases hc67 with ⟨hn6, -⟩ | ⟨hc6, -⟩
+                    · rw [List.getElem?_eq_none (by have := hws.length_eq; omega)] at hw; cases hw
+                    · have := holds_avZ hws e.pdb hw; rw [AVZ.isDbase_eq hc6] at this; exact this)
+                  (fun w hw => by
+                    rcases hc67 with ⟨-, hn7⟩ | ⟨-, hc7⟩
+                    · rw [List.getElem?_eq_none (by have := hws.length_eq; omega)] at hw; cases hw
+                    · have := holds_avZ hws e.pdl hw; rw [AVZ.isDlen_eq hc7] at this; exact this) hidx)
                 hB (fun _ => rfl) m hZ)
               main hl hρ hr
             exact ⟨t, by omega, t2⟩
