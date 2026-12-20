@@ -40,9 +40,9 @@ def ZP (m : WMem) (p : LP) : Prop :=
 /-- (x, Z) is in the box. -/
 abbrev InZ (B : Box) (p : LP) : Prop := B.xl ≤ p.x.toNat ∧ p.x.toNat ≤ B.xh ∧ B.yl ≤ p.Z ∧ p.Z ≤ B.yh
 
-/-- StepsCheckL's words, and: `base`, `dbase`, `dlen`: the src base, dst base and dst length words. `cz`: a src cell loaded at
-    the index, whose low byte is 0 if Z ≤ 1 (Z-LOAD). `zw`: a word that is 0 if Z ≤ 1. `zt n`: a truth value that is `!n` if
-    Z ≤ 1. -/
+/-- StepsCheckL's words, and: `base`, `dbase`, `dlen`: the src base, dst base and dst length words. `cz c`: a src cell loaded at
+    the index plus c, whose low byte is 0 if Z ≤ c + 1 (Z-LOAD). `zw c`: a word that is 0 if Z ≤ c + 1. `zt n c`: a truth
+    value that is `!n` if Z ≤ c + 1 (row 1024, PRICE-STEPS-Z-K item 2: the offset c; at c = 0 the old forms). -/
 inductive AVZ
   | top
   | con (c : W)
@@ -53,9 +53,9 @@ inductive AVZ
   | base
   | dbase
   | dlen
-  | cz
-  | zw
-  | zt (n : Bool)
+  | cz (c : Nat)
+  | zw (c : Nat)
+  | zt (n : Bool) (c : Nat)
 
 def AVZ.Holds (p : LP) : AVZ → W → Prop
   | .top, _ => True
@@ -67,9 +67,9 @@ def AVZ.Holds (p : LP) : AVZ → W → Prop
   | .base, w => w = p.b
   | .dbase, w => w = p.db
   | .dlen, w => w = p.dl
-  | .cz, w => p.Z ≤ 1 → Z8 w
-  | .zw, w => p.Z ≤ 1 → w = 0
-  | .zt n, w => p.Z ≤ 1 → w = boolW (!n)
+  | .cz c, w => p.Z ≤ c + 1 → Z8 w
+  | .zw c, w => p.Z ≤ c + 1 → w = 0
+  | .zt n c, w => p.Z ≤ c + 1 → w = boolW (!n)
 
 def AVZ.isLen : AVZ → Bool
   | .len => true
@@ -92,7 +92,7 @@ def avZ (l : List AVZ) (i : Nat) : AVZ := l.getD i .top
 def notZ : AVZ → AVZ
   | .con c => .con (1 - c)
   | .rng n a b => .rng (!n) a b
-  | .zt n => .zt (!n)
+  | .zt n c => .zt (!n) c
   | _ => .top
 
 /-- D-IDX: a checked add or subtraction of a constant to the index. -/
@@ -125,12 +125,12 @@ def mopZ (xoff : Bool) : VIRL2.MOp → List AVZ → AVZ
   | .cmp .ult .w64, [.lin c, .con a] => if c = 0 then .rng true a.toNat (2 ^ 64) else .top
   | .cmp .eq .w64, [.lin c, .con a] => if xoff = true ∨ c = 0 then .rng false (a - c).toNat (a - c).toNat else .top
   | .cmp .eq .w64, [.con a, .lin c] => if xoff = true ∨ c = 0 then .rng false (a - c).toNat (a - c).toNat else .top
-  | .ofInt .w8, [.cz] => .zw
-  | .sext .p8_32, [.zw] => .zw
-  | .cmp .eq _, [.zw, .con c] => if c = 0 then .zt false else .top
+  | .ofInt .w8, [.cz c] => .zw c
+  | .sext .p8_32, [.zw c] => .zw c
+  | .cmp .eq _, [.zw c, .con d] => if d = 0 then .zt false c else .top
   | _, _ => .top
 
-/-- The box where a test came out as t. Z-TEST (if `ztest`): where a `zt n` test came out as n, Z ≤ 1 is false, so Z ≥ 2. -/
+/-- The box where a test came out as t. Z-TEST (if `ztest`): where a `zt n c` test came out as n, Z ≤ c + 1 is false, so Z ≥ c + 2. -/
 def refineZ (ztest : Bool) (t : Bool) (v : AVZ) (B : Box) : Box :=
   match v with
   | .con c => if c = boolW t then B else B.set false 1 0
@@ -139,7 +139,7 @@ def refineZ (ztest : Bool) (t : Bool) (v : AVZ) (B : Box) : Box :=
     else if a ≤ B.xl then B.set false (max B.xl (b + 1)) B.xh
     else if B.xh ≤ b then B.set false B.xl (min B.xh (a - 1))
     else B
-  | .zt n => if ztest && (t == n) then B.set true (max B.yl 2) B.yh else B
+  | .zt n c => if ztest && (t == n) then B.set true (max B.yl (c + 2)) B.yh else B
   | _ => B
 
 /-- Z-KNOWN (if `zknown`): where x ≤ zx on the whole box, ZP holds, so Z ≥ 1. -/
@@ -152,11 +152,11 @@ def ioff (zi : Bool) : AVZ → Option Int
   | .con k => if zi = true then some k.toInt else none
   | _ => none
 
-/-- Z-LOAD: a load whose base word is the claim's src base, whose length word is the claim's src length, at the index itself,
-    where x ≤ zx on the whole box, yields a cell whose low byte is 0 if Z ≤ 1. -/
+/-- Z-LOAD: a load whose base word is the claim's src base, whose length word is the claim's src length, at the index plus c ≥ 0,
+    where x ≤ zx on the whole box and c = 0 or the box has Z ≥ c + 1, yields a cell whose low byte is 0 if Z ≤ c + 1. -/
 def ldZ (zi : Bool) (zx : Int) (vb vl vi : AVZ) (B : Box) : AVZ :=
   match vb, vl, ioff zi vi with
-  | .base, .len, some c => if c = 0 ∧ (B.xh : Int) ≤ zx then .cz else .top
+  | .base, .len, some c => if 0 ≤ c ∧ (c = 0 ∨ c.toNat + 1 ≤ B.yl) ∧ (B.xh : Int) ≤ zx then .cz c.toNat else .top
   | _, _, _ => .top
 
 /-! ## The checker -/
@@ -429,9 +429,9 @@ theorem notZ_sound {p : LP} {w : W} {v : AVZ} (h : v.Holds p w) : (notZ v).Holds
     subst h'
     show _ = boolW (!n ^^ decide (a ≤ p.x.toNat ∧ p.x.toNat ≤ b))
     cases n <;> cases decide (a ≤ p.x.toNat ∧ p.x.toNat ≤ b) <;> rfl
-  | zt n =>
-    have h' : p.Z ≤ 1 → w = boolW (!n) := h
-    show p.Z ≤ 1 → 1 - w = boolW (!!n)
+  | zt n c =>
+    have h' : p.Z ≤ c + 1 → w = boolW (!n) := h
+    show p.Z ≤ c + 1 → 1 - w = boolW (!!n)
     intro hz
     rw [h' hz]
     cases n <;> rfl
@@ -674,19 +674,19 @@ theorem mopZ_sound {p : LP} {xoff : Bool} {q : VIRL2.MOp} {vs : List AVZ} {xs : 
     | cons h1 h => cases h with
       | nil =>
         rename_i y
-        have h1' : p.Z ≤ 1 → Z8 y := h1
+        have h1' : p.Z ≤ _ + 1 → Z8 y := h1
         simp only [VIRL2.MOp.args, decWL, decW, Option.bind_some, Option.map_some, Option.some.injEq] at hd
         subst hd
         obtain rfl := Option.some.inj hr
-        show p.Z ≤ 1 → BitVec.setWidth 64 (BitVec.ofInt 8 y.toInt) = 0
+        show p.Z ≤ _ + 1 → BitVec.setWidth 64 (BitVec.ofInt 8 y.toInt) = 0
         intro hz
         rw [show BitVec.ofInt 8 y.toInt = 0 from h1' hz]
         decide +kernel
   · -- Z-TEST, 2: `sext p8_32` of such a word
     obtain ⟨y, h1, rfl⟩ := one rfl rfl
-    have h1' : p.Z ≤ 1 → y = 0 := h1
+    have h1' : p.Z ≤ _ + 1 → y = 0 := h1
     obtain rfl := Option.some.inj ((apply_sext .p8_32 _).symm.trans hr)
-    show p.Z ≤ 1 → BitVec.setWidth 64 (BitVec.signExtend 32 (BitVec.setWidth 8 y)) = 0
+    show p.Z ≤ _ + 1 → BitVec.setWidth 64 (BitVec.signExtend 32 (BitVec.setWidth 8 y)) = 0
     intro hz
     rw [h1' hz]
     decide +kernel
@@ -694,11 +694,11 @@ theorem mopZ_sound {p : LP} {xoff : Bool} {q : VIRL2.MOp} {vs : List AVZ} {xs : 
     split
     next hc =>
       obtain ⟨y, z, h1, h2, rfl⟩ := twoW rfl rfl
-      have h1' : p.Z ≤ 1 → y = 0 := h1
+      have h1' : p.Z ≤ _ + 1 → y = 0 := h1
       have hz0 : z = 0 := (show z = _ from h2).trans hc
       subst hz0
       obtain rfl := Option.some.inj ((apply_cmp .eq _ _ _).symm.trans hr)
-      show p.Z ≤ 1 → boolW (VIRL2.Cmp.ap .eq _ _) = boolW (!false)
+      show p.Z ≤ _ + 1 → boolW (VIRL2.Cmp.ap .eq _ _) = boolW (!false)
       intro hz
       rw [h1' hz]
       all_goals simp [VIRL2.Cmp.ap]
@@ -749,13 +749,13 @@ theorem refineZ_sound {p : LP} {ztest t : Bool} {v : AVZ} {B : Box} (h : v.Holds
       · split
         · exact hB.setx (by omega) (by omega)
         · exact hB
-  | zt n =>
-    have h1 : p.Z ≤ 1 → boolW t = boolW (!n) := h
+  | zt n c =>
+    have h1 : p.Z ≤ c + 1 → boolW t = boolW (!n) := h
     simp only [refineZ]
     split
     · rename_i hc
       simp only [Bool.and_eq_true, beq_iff_eq] at hc
-      have h2 : ¬ p.Z ≤ 1 := fun hz => by
+      have h2 : ¬ p.Z ≤ c + 1 := fun hz => by
         have h3 := boolW_inj (h1 hz)
         rw [hc.2] at h3
         cases n <;> simp at h3
@@ -802,7 +802,7 @@ theorem ldZ_sound {p : LP} {m : WMem} {zi : Bool} {zx : Int} {vb vl vi : AVZ} {B
   · rename_i c hc
     split
     · rename_i h0
-      obtain ⟨rfl, hxz⟩ := h0
+      obtain ⟨hc0, hcz, hxz⟩ := h0
       have hbw : bw = p.b := hb
       subst hbw
       have hi' := ioff_sound hc hi hz
@@ -810,8 +810,12 @@ theorem ldZ_sound {p : LP} {m : WMem} {zi : Bool} {zx : Int} {vb vl vi : AVZ} {B
       have hzp := hZ (by omega)
       unfold ZP at hzp
       obtain ⟨hz1, -, -, h8, -⟩ := hzp
-      show p.Z ≤ 1 → Z8 (m (cellAddr p.b iw))
+      show p.Z ≤ c.toNat + 1 → Z8 (m (cellAddr p.b iw))
       intro hz2
+      have hct : ((c.toNat : Nat) : Int) = c := Int.toNat_of_nonneg hc0
+      have hzc : p.Z = c.toNat + 1 := by
+        have := hB.2.2.1
+        rcases hcz with h | h <;> omega
       have hcell : BitVec.ofInt 64 p.zi = iw := by
         have : p.zi = iw.toInt := by
           show p.i.toInt + ((p.Z : Int) - 1) = iw.toInt

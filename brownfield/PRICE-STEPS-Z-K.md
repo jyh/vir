@@ -76,3 +76,16 @@ Next on this route: step 1, `mk_zk0.py` and the baseline build.
   is kept.
 Next: items 2 and 3 in this copy, each red first on a synthetic term that isolates it. Item 2 is a double advance with dst words
 present; item 3 is a call in a program with no dst capability.
+
+## Addendum 3 (2026-12-20, the 310th head): item 2 done, red first
+- **The control first** (probes/steps2/ZKItem2.lean, cd9245d5). It is a synthetic label shaped like c-ares's label 3, with dst
+  words. A: offset 0, z 1 -> 2, accepted. B: offset 1, z 2 -> 3, accepted. C: offset 1, z 2 -> 4, refused. D: offset 1, z 1 -> 3,
+  refused. On the baseline it was red at B alone, 1 error (bf-1316).
+- **The rule** (probes/steps2/mk_zk1.py, counted replacements in StepsCheckZK.lean, 36 lines in, 32 out). `cz`, `zw` and `zt n`
+  carry the load's offset c and mean "if Z <= c + 1". Z-LOAD gives `cz c` at the index plus c >= 0 where c = 0 or the box already
+  has Z >= c + 1. Z-TEST gives Z >= c + 2. At c = 0 every arm is the old one. The proofs changed only there: notZ_sound, mopZ_sound's
+  three Z-TEST bullets, and refineZ_sound's zt arm. In ldZ_sound, Z = c + 1 follows from either side of the new condition.
+  **bf-1317: EXIT=0 at the first build**, the four theorems on the three axioms.
+- The control is then green: A, B, C and D as stated (bf-1318). strlcpy's 16 results are unchanged (bf-1319).
+- The model put the condition Z >= c + 1 at the test; the checker puts it at the load. Tests only raise z's low end, so on c-ares
+  the two agree.
