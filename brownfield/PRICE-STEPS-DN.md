@@ -55,3 +55,25 @@ pinned before the instance's first build, as for rows 996 and 1009.
 That the bound exists in this form: C is argued from the printer's names, not from the code's semantics; an op the printer
 names may not mean what its name says at a width (`ofInt.w64` of a checked word, for one). That 14 positions are 14 code sites
 (two paths can reach one site at one price; none is counted twice here, but the census is by price, not by site).
+
+## ADDENDUM 1 (2026-12-19, the same head, after arms A and B and before any line of C)
+
+Done since the price: A, `Brownfield/StepsCheckK.lean` (bf-1239, green at the first build; probe bf-1240); B, D-STORE in the same
+file (bf-1241, green at the first build). 3 builds, against A's 2 to 4 and B's 1 to 2. C's risky part first:
+`probes/steps2/GProbe.lean`, the four word facts C needs, against `decWL`, `MOp.apply` and `encW` (bf-1242 red at the first, the
+width pitfall; bf-1243 green): G1 a checked 32-bit add that does not fault adds exactly at 32 bits; G2 `sext.p32_64` keeps the
+number; G3 `ofInt.w64` of an int word gives the word back; G4 `cmp.slt.w64` is the order of `toInt`.
+
+C's design, fixed here before its first line (a twin `StepsCheckG.lean` of StepsCheckL with x replaced by g, A and B carried):
+- The tracked words: I (the counter, a 32-bit value in a word), L (its bound), and d's i and l as StepsCheckL's.
+  g = toNat (L.toInt - I32 I), I32 w = (w.setWidth 32).toInt. The box is over (g, d).
+- Abstract values: StepsCheckL's minus `lin`, plus `gi c` (I32 w = I32 I + c), `gs c` (w.toInt = I32 I + c), `gl` (w = L);
+  `rng` reads g in place of x.
+- G-MOP: `chk.addNsw.w32 [gi c, con k]` is `gi (c + I32 k)` (G1); `sext.p32_64 [gi c]` is `gs c` (G2); `ofInt.w64 [gl]` is `gl`
+  (G3); `cmp.slt.w64 [gs c, gl]` with 0 <= c is `rng false (c + 1) (2^64)` (G4: I32 I + c < L iff g >= c + 1).
+- G-CALL: a callee's I word `gi c` (0 <= c) with its L word `gl` gives g' = g - c; a callee's I word `con 0` from a caller whose
+  claim reads I as 0 (G-ZERO, the flag `gz`, as D-ZERO's `zi`) gives g' = g.
+- dn_expand's claims, from the printer: labels 0 to 6 with gz (L at word 17 at label 0, word 7 after it; label 6 sets I := 0 and
+  calls 7); labels 7 to 29 with I = word 5, L = word 7; d over (w11, w15), with zi at label 0 (it sets w11 := 0).
+- Price for C unchanged: 4 to 8 builds from bf-1244. If its first build of the twin's x-to-g rewrite is not green by the third,
+  re-price before the fourth.
