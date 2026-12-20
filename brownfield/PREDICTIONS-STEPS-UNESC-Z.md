@@ -1,0 +1,44 @@
+# PREDICTIONS-STEPS-UNESC-Z: can StepsCheckZK bound sudo's unescape loop in Z? (STATUS-vir row 1032)
+
+Sealed before any Lean line of this row. Before it: one MODEL run (probes/steps2/unesc_zk_walk.py over logs/bf-1270.log, its
+output unesc_zk_walk.out, both at the commit before this one). What it read is recorded below as READ, not predicted.
+
+## The question the row puts first
+Row 1017's theorem is about k packed NUL-terminated strings (`Seg fr Lf ff 0 zs`, k = zs.length, zs ≠ []). The loop's edge
+16 -> 1 (bf-1270.log:2471-2474, both paths) passes word 4 less 1 (x, the strings left) and word 6 plus 1 (the index, past a NUL).
+The claim: no StepsCheckZK table (Brownfield.NSZK) closes that edge, for any k, so `unesc_x86j_steps_z` cannot be had from this
+checker as it stands.
+
+## The argument, from the checker's rules (StepsCheckZK.lean:205-256) and the log
+1. The index offset at 16 -> 1 is c = 1. Z-CALL (i) (`modeI`, :230) asks `c + 1 ≤ max 1 B.yl`: the caller's z low at least 2.
+2. Z-CALL (ii) (`modeII`, :241) asks `neverZ`: the callee's ZP threshold below the passed x on the whole box. x at 16 is x - 1 at
+   label 1, and label 16 is entered with x = 1 (the last string), so label 1 would assume ZP nowhere from x = 0 up; ZP never comes
+   back along a call (Z-CALL (i)'s REGION, :206, asks the caller to assume ZP wherever the callee does), so labels 2, 3 and the
+   inner loop 3 -> ... -> 12 -> 3 would run with no Z-LOAD and no Z-TEST, and that loop (index +1 at 12 -> 3, no Z decrease without
+   them) is not paid for.
+3. Under Z-CALL (i) Z is carried exactly (the callee's Z is the caller's less c) from the start. The counterexample input: k = 1,
+   zs = [0], Lf = 1, the one byte of from a NUL (Seg holds: 0 ≤ 0, 0 < 1, the byte 0). ZP at the start asks the zero cell's index
+   i + Z - 1 = Z - 1 to be below Lf = 1, so Z = 1. The run: 0 -> 1 (x = 1) -> 2 -> 3 (the load at index 0 reads 0: the zero arm,
+   bf-1270.log:2400) -> 13 -> 15 -> 16, with nothing between that changes the index, so it reaches 16 with (x, Z) = (1, 1). Label
+   16's box must hold it, so its z low is at most 1, and step 1 refuses the call.
+4. The polarity the readers named (`x ≤ zx`) is not what refuses: with zx = 2^64 (ZP at every x, as row 1024's tables have it)
+   step 1 still refuses. Flipping the polarity would not help either while one box per label holds x = 1 and x ≥ 2 together.
+
+## READ before the seal (the model run, unesc_zk_walk.out)
+- (A) the z lows derived as row 1024's walk derives them have no fixpoint: they climb.
+- (B) with the edge 16 -> 1 left out of the derivation, every path but label 16's passes the structure checks; label 16's two
+  paths are refused by Z-CALL (i) (needs z low ≥ 2) at every forced z low of label 1 from 0 to 6, and label 0's call too from 2 up.
+- (C) with ZP nowhere on the loop (Z-CALL (ii) at 16 -> 1), no least a exists: it still grows on every loop label between rounds
+  30 and 60.
+
+## Predictions (for the one Lean file of this row, Brownfield/UnescZWhyNot.lean, not yet written)
+| | prediction | wrong if |
+|---|---|---|
+| UZ1 | `zcall_i_refuses`: for every claim e, zx, words ws with `ioff false (avZ ws e.pi) = some 1` and a box with `B.yl ≤ 1`, `modeI … = false` | the build refuses it, or it needs an axiom besides the three standard ones |
+| UZ2 | `zcall_ii_refuses`: for x passed as `.lin c` with `(0 - c).toNat = 1`, a box with `B.xl ≤ 1` and a threshold `0 ≤ ezx`, `neverZ … = false` | as UZ1 |
+| UZ3 | the witness `zcall_i_two`: a concrete claim and box with `B.yl = 2`, the same c = 1, where `modeI … = true` (so UZ1's hypothesis is what refuses, not the instance) | the build refuses it |
+| UZ4 | the file is green at its first build, `saltbuild EXIT=0`, 0 errors in both orders; axioms at most propext, Classical.choice, Quot.sound | EXIT ≠ 0 at the first build |
+| UZ5 | at most 2 builds in this row | a third |
+
+A failure of UZ1 to UZ3 by a proof that does not go through is NOT evidence against the argument: it is a proof-script miss, and
+the result page says which.
