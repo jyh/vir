@@ -41,7 +41,7 @@ theorem tail_call {C : Ctx3} {p : Program} {E base : W} {s2 : Cpu} {w : W} {n : 
     rw [BitVec.toNat_sub, wtoNat (by omega), wtoNat (by omega)]; simp; omega
   have split : runP p (tailL.length + 1) s2 = stepP p (execL C tailL s2) := by rw [runP_add, r3]; rfl
   rw [split, e4]
-  refine ⟨st3, rfl, ?_, ?_, fun r a b => ?_⟩
+  refine ⟨by dsimp only [Cpu.stopped]; exact st3, rfl, ?_, ?_, fun r a b => ?_⟩
   · show (execL C tailL s2).mem.writeSize .q ((execL C tailL s2).regs.get .rsp - 8) ((execL C tailL s2).rip + 5) = _
     rw [m3, rsp3, e8, rip3, hr]
   · show ((execL C tailL s2).regs.set .rsp _).get .rsp = _

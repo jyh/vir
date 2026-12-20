@@ -26,3 +26,13 @@ show it wrong. The cause: `Cpu.stopped` is not a field but a definition, `s.ms.i
 projection to reduce. The new line: `refine ⟨by dsimp only [Cpu.stopped]; exact st3, rfl, ?_, ?_, fun r a b => ?_⟩`: the unfolding exposes
 `.ms` of the structure update, which reduces to `(execL C tailL s2).ms`, and `st3` then needs only `Cpu.stopped` unfolded on its own side.
 TC1 to TC4 as above, for a build bf-1203 at this line.
+
+## Scored (301st head, after bf-1203 to bf-1205)
+| id | verdict | measured |
+|---|---|---|
+| TC1 | FALSIFIED at bf-1202 (addendum 1); **HOLDS** at bf-1203 | one build of Brownfield.WrapWit: EXIT=0, 0 errors in both orders |
+| TC2 | **HOLDS** | `git diff` touches line 44 only; the axiom lines of `tail_call`, `wrap_run`, `crc32_wrapped`, `crc32_wrapped_at`, `crc32_wrapped_ab` in bf-1203 equal bf-1188's, each [propext, Classical.choice, Quot.sound] |
+| TC3 | **HOLDS** | bf-1204 (hb_profile --skip-kernel over WrapRun, attempts/HbWrapRun2.lean): `tail_call` 1,524 (was 199,826), `wrap_run` 5,176 (was 5,177), `putN_zero` 18 |
+| TC4 | **HOLDS** | bf-1205, the committed old-line copy (attempts/HbTailCall4.lean) rebuilt in the same state: FULL 199,911, `st3` by sorry 1,508, `st3` alone 199,666, as at bf-1201 |
+WrapReds3.lean (addendum 4's file) no longer regenerates byte for byte (4 lines: its two copies of line 44), as pinned; the files of addenda 2, 3
+and 5 do. `tail_call` now sits at 0.8 % of its limit, and its copies no longer need slicing to survive a longer name.
