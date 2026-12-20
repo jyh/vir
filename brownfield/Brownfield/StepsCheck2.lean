@@ -4,8 +4,11 @@
   StepsCheck follows one word x. A loop inside a loop counts a second word while the first stays the same (adler32_z's
   `do { DO16 } while (--n)`, with len constant), so a claim here is `a + rx * x + ry * y` on a BOX: an interval for each word.
   - an abstract word is nothing known; a constant; x or y plus a constant; the truth value of a test of x or of y;
-  - new: a 32-bit add of a constant to x or y, where the box keeps the sum in one window of 2^32, and a 32-bit equality of such a word
-    with a constant (n is a 32-bit word, and `--n` is compiled as an add of 4,294,967,295); `Par2.w32` turns both off;
+  - new: a 32-bit add of a constant d < 2^32 to x or y itself (no offset), only where the box keeps the word below 2^32 and the sum
+    wraps exactly once (2^32 <= its low end + d): then it is the word less 2^32 - d. And a 32-bit EQUALITY of a tracked word plus an
+    offset (the word first) with a constant, where the box keeps the word at least the offset's size and its value below 2^32. That is
+    what adler32_z needs: n is a 32-bit word, `--n` is compiled as an add of 4,294,967,295, and the loop tests n - 1 = 0. Any other
+    32-bit add, a 32-bit subtraction, and the 32-bit order tests are unknown (top). `Par2.w32` turns both forms off;
   - new: a callee's word may be a constant (n := 347), and a claim whose rate on a word is 0 over the whole range takes ANY word
     there (`Par2.any` turns it off): a `while (len--)` exit hands on len - 1 = 2^64 - 1;
   - both sides are linear in x and y, so the four corners of the box decide (`nbox`, from `nseg`, StepsCheck's `line_le` in one word).
@@ -132,8 +135,9 @@ theorem low_le {a rx ry : Nat} {B : Box} {p : W × W} (h : B.In p) : low a rx ry
 
 /-! ## Operations and tests -/
 
-/-- The abstract value of an operation's answer: StepsCheck's forms on either word, and (if `w32`) a 32-bit add of a constant where the
-    box keeps the sum in one window of 2^32, and a 32-bit test of such a word against a constant. Everything else is unknown. -/
+/-- The abstract value of an operation's answer: StepsCheck's forms on either word, and (if `w32`) a 32-bit add of a constant to a tracked
+    word itself where the sum wraps exactly once on the box, and a 32-bit equality of a tracked word plus an offset with a constant where
+    the box keeps it in [the offset's size, 2^32 + that size). Everything else is unknown. -/
 def mopA2 (w32 : Bool) (B : Box) : VIRL2.MOp → List AV2 → AV2
   | .bin .add .w64, [.lin j c, .con d] => .lin j (c + d)
   | .bin .sub .w64, [.lin j c, .con d] => .lin j (c - d)
