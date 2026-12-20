@@ -406,6 +406,30 @@ def main():
     for k in sorted(D):
         e = D[k]
         print(f'  {k}: {e["px"]}, {e["pi"]}, {e["pl"]}, {a[k]}, {e["rx"]}, {e["rd"]}, {e["bx"][0]}, {e["bx"][1]}, {e["bd"][0]}, {e["bd"][1]}')
+    return labels, D, a, rows
+
+def addendum1(labels, D, a, rows):
+    """ADDENDUM 1 (after the non-author read of 788bddf3, F3 and F5; written before LX6 is run in Lean)."""
+    back = max(((k, p['to']) for k in labels for p in labels[k] if p['kind'] == 'call' and p['to'] <= k))
+    loop = sorted({back[1], back[0]})
+    a6 = {k: (v - 1 if k in loop else v) for k, v in a.items()}
+    print(f'LX6 the a of loop B\'s labels {loop} (the back edge {back[0]} -> {back[1]}) one less each '
+          f'({", ".join(f"{k}: {a[k]} -> {a6[k]}" for k in loop)}): fails at {failing(labels, D, a6, RULES)}; '
+          f'without CHECK at tests and loads: fails at {failing(labels, D, a6, dict(RULES, mid=False))}')
+    prem = [r for r in rows if r[2] is not None]   # a zero within src: L < Ls, as strlcpy_x86_reaches's premises ask
+    print(f'NL4 on the runs that meet the theorem\'s premises (a zero in src): {len(prem)} runs, ends '
+          f'{sorted({r[4] for r in prem})}; over the bound {sum(r[3] > r[5] for r in prem)}; least slack {min(r[5] - r[3] for r in prem)}; '
+          f'largest exact / bound {max(r[3] / r[5] for r in prem):.4f}')
+    off = [r for r in rows if r[2] is None]
+    print(f'NL4 on the runs with no zero in src (outside the premises): {len(off)} runs, ends {sorted({r[4] for r in off})}; '
+          f'meeting the bound exactly {sum(r[3] == r[5] for r in off)}')
 
 if __name__ == '__main__':
-    main()
+    if '--addendum1' in sys.argv:
+        import io, contextlib
+        sys.argv.remove('--addendum1')
+        with contextlib.redirect_stdout(io.StringIO()):
+            got = main()
+        addendum1(*got)
+    else:
+        main()

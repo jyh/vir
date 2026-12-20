@@ -1,0 +1,3 @@
+LX6 the a of loop B's labels [12, 13] (the back edge 13 -> 12) one less each (12: 933 -> 932, 13: 2307 -> 2306): fails at {12: 'asks a >= 933, has 932 (to 13)'}; without CHECK at tests and loads: fails at {}
+NL4 on the runs that meet the theorem's premises (a zero in src): 3312 runs, ends ['ret']; over the bound 0; least slack 78; largest exact / bound 0.9992
+NL4 on the runs with no zero in src (outside the premises): 288 runs, ends ['fault']; meeting the bound exactly 209

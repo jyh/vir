@@ -99,3 +99,14 @@ In Lean each control is a label-by-label evaluation of the checker (its `chk` at
 - The one-rate route (d alone at 4,705 a cell) is simpler and was not taken: it charges loop B's 3,513 trip at loop A's price.
 - A step is one instruction of the Lean model, not a time. Nothing is said of strlcpy as clang compiles it, and nothing is
   measured on strlcpy's machine code in this row.
+
+## ADDENDUM 1 (2026-12-19, after the green at 788bddf3 and its non-author read; written before LX6 is run in Lean)
+- **LX6, a control for CHECK** (the read's F3: no control of the six reaches the price check at tests and loads, the one arm by which
+  this row's script differs from adler's). The a of loop B's two labels one less each (12: 933 → 932, 13: 2,307 → 2,306): every call
+  still fits, and only the check at label 12's first load (@933, d's low end 0) refuses it. Predicted by `strlcpy_claims.py --addendum1`
+  (output `probes/steps2/strlcpy_claims_add1.out`): refused at **[12]** alone; a checker without CHECK would accept it.
+- **A correction to "Not claimed"** (the read's F8): "It holds under that theorem's premises" says more than is proved. A bound in L is
+  ARGUED, not proved: the premises make the regions disjoint, so the stores cannot move src's first zero; nothing here checks it.
+- **NL4 restated** (the read's F5): NL4 was derived at the pin and cannot fail after it. Its 209 runs that meet the bound exactly all
+  have no zero in src and end in a fault, outside the theorem's premises. On the 3,312 runs that meet them (a zero in src), every run
+  returns, the least slack is 78 and the largest exact / bound 0.9992 (`strlcpy_claims_add1.out`).
