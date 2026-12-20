@@ -5,6 +5,7 @@ its dst positions past the words (entryZ then marks no word `dbase` or `dlen`, s
 rule, in Z-CALL (i): the callee's dst words must be the caller's UNLESS the callee's dst length position is past the call's words;
 then the callee's dst length is 0 (the word list's default) and ZP's dst clause holds of no cell (`ZP_of_nodst`). The start needs
 nothing new: `mainZ` marks no dst word at a position past main's words, and the top theorem's ZP then has a dst length of 0.
+[REFUTED for startZ (PREDICTIONS-STEPS-CARES-Z addendum 1): startZ also asks for dbase and dlen in the CALL's words; mk_zk3.py.]
 Usage (from brownfield/): python3 -I -B probes/steps2/mk_zk2.py   (refuses unless every replacement count holds; writes in place)"""
 import sys
 

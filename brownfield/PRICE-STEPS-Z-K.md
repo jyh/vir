@@ -98,7 +98,9 @@ present; item 3 is a call in a program with no dst capability.
   callee's dst length position is past the call's words. Then the callee's dst length is 0, and ZP's dst clause holds of no cell
   (new: `ZP_of_nodst`). Every store is refused, since no word is marked `dbase`. The start needs nothing new: at positions past
   main's words `mainZ` marks no dst word, so the top theorem's ZP has dst length 0. This is the page's "length-0 dst pair", and it
-  comes from the claim's own words; no flag was needed. **bf-1321: EXIT=0 at the first build**, the four theorems on the three
+  comes from the claim's own words; no flag was needed. [REFUTED for startZ, 12-20 by the 311th head: startZ also asks for dbase
+  and dlen at the claim's dst positions in the CALL's words, so it refused c-ares's start. PREDICTIONS-STEPS-CARES-Z addendum 1;
+  fixed by probes/steps2/mk_zk3.py at 028b546c.] **bf-1321: EXIT=0 at the first build**, the four theorems on the three
   axioms.
 - Item 3's control is then green: G, H, E as stated (bf-1322). Item 2's is green (bf-1323), and strlcpy's 16 results are
   unchanged (bf-1324).
