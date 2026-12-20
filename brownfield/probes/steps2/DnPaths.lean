@@ -1,6 +1,8 @@
 /-
   STATUS-vir row 1010, the first act (row 1009's printer, its last command pointed at dn_expand at en = src = space = 0): print dn_expand's compiled dispatcher, label by label, every path from a
   label's entry to a return or a call, with its price (StepsCheck's own `cost`), its tests, and the call's words in terms of the entry's words.
+  Fourth version (row 1010, after bf-1237): what the printer does not follow is NAMED, `<…>`: an op with its operands, or `M{off}[idx]`, a
+  loaded cell; it was `?`. Nothing it follows changes.
   A word `wI` is the entry's word I unchanged; `wI+c` / `wI-c` is it plus a constant through a 64-bit add/sub (mopA's forms); `wI+c*` came
   through a checked AOp, which StepsCheck's evalA does not follow (it reads top); `wI+c~32` is a 32-bit add/sub of a constant, which mopA
   does not follow either. `?` is unknown. Run from brownfield/ (logged-build.sh); probes/steps2/adler_claims.py reads its log.
@@ -25,6 +27,7 @@ inductive SV
   | lin (i : Nat) (c : W) (viaA : Bool)
   | tst (s : String)
   | nar (i : Nat) (c : Int)
+  | opq (s : String)
   deriving Inhabited
 
 def SV.show : SV → String
@@ -33,6 +36,7 @@ def SV.show : SV → String
   | .lin i c f => (if c = 0 then s!"w{i}" else if c.toInt < 0 then s!"w{i}{c.toInt}" else s!"w{i}+{c.toInt}") ++ (if f then "*" else "")
   | .tst s => s!"[{s}]"
   | .nar i c => s!"w{i}{if c < 0 then "" else "+"}{c}~32"
+  | .opq s => s!"<{s}>"
 
 def sv (l : List SV) (i : Nat) : SV := l.getD i .top
 
@@ -53,7 +57,7 @@ def arithS (op : AOp) (u v : SV) : SV :=
   | .lt, _, _ => .tst s!"{u.show} {aopName op} {v.show}"
   | .le, _, _ => .tst s!"{u.show} {aopName op} {v.show}"
   | .eq, _, _ => .tst s!"{u.show} {aopName op} {v.show}"
-  | _, _, _ => .top
+  | _, _, _ => .opq s!"{u.show} {aopName op} {v.show}"
 
 def evalS (ρ : List SV) : WOpd → List SV
   | .slice off len => (ρ.drop off).take len
@@ -75,7 +79,7 @@ def mopS (q : VIRL2.MOp) (vs : List SV) : SV :=
   | .bin .add .w32, [.nar i c, .con d] => .nar i (c + d.toInt)
   | .ofInt .w64, [.con c] => .con c
   | .cmp o w, [u, v] => .tst s!"{u.show} {repr o}.{repr w} {v.show}"
-  | _, _ => .top
+  | q, vs => .opq s!"{repr q} {String.intercalate ", " (vs.map SV.show)}"
 
 def wordsS (ws : List SV) : String :=
   String.intercalate " " ((List.range ws.length).filterMap fun j =>
@@ -83,31 +87,41 @@ def wordsS (ws : List SV) : String :=
     | .top => none
     | v => some s!"{j}:{v.show}")
 
-partial def walk (nt : Nat) (c : WCode) (ρ : List SV) (s : Nat) (ts : List String) : List String :=
+/-- Third version (row 1010, after bf-1235): the walk carries the stack of continuations, as stepW does: `letE c₁ c₂` (cost 7) runs c₁ with
+  (c₂, ρ) pushed, and a `ret o` with a frame on the stack (cost of the ret) runs c₂ with o's words ++ that frame's ρ. A first part that is more
+  than a return is bracketed in the path as `LET{@s` … `}@s`. A load whose index is a NEGATIVE constant ends its path as FAULT (stepW: a load
+  needs 0 ≤ i.toInt). A call with a frame on the stack is marked NON-TAIL (no checker takes one). -/
+partial def walk (nt : Nat) (c : WCode) (k : List (WCode × List SV × Bool)) (ρ : List SV) (s : Nat) (ts : List String) : List String :=
   match c with
-  | .ret o => [s!"  RET price {s + cost nt (.ret o)} | {String.intercalate " ; " ts.reverse}"]
+  | .ret o =>
+    match k with
+    | [] => [s!"  RET price {s + cost nt (.ret o)} | {String.intercalate " ; " ts.reverse}"]
+    | (c₂, ρ', m) :: k' => walk nt c₂ k' (evalS ρ o ++ ρ') (s + cost nt (.ret o))
+        (if m then s!"}@{s + cost nt (.ret o)}" :: ts else ts)
   | .letE c₁ c₂ =>
-    match c₁ with
-    | .ret o => walk nt c₂ (evalS ρ o ++ ρ) (s + (7 + cost nt (.ret o))) ts
-    | _ => [s!"  REFUSED letE with a non-return first part, at price {s}; its first part's paths, each line marked `|`:"] ++
-        (walk nt c₁ ρ s ts).map (fun l => "    | " ++ l)
-  | .load off i k =>
-    walk nt k (.top :: ρ) (s + cost nt c)
-      (s!"\{LOAD c{off} idx={(sv (evalS ρ i) 0).show} base={(sv ρ off).show} len={(sv ρ (off + 1)).show}}@{s + cost nt c}" :: ts)
-  | .store off i _ k =>
-    walk nt k (.top :: .top :: ρ) (s + cost nt c)
+    let m := match c₁ with | .ret _ => false | _ => true
+    walk nt c₁ ((c₂, ρ, m) :: k) ρ (s + cost nt c) (if m then s!"LET\{@{s + cost nt c}" :: ts else ts)
+  | .load off i c' =>
+    let iv := sv (evalS ρ i) 0
+    let line := s!"\{LOAD c{off} idx={iv.show} base={(sv ρ off).show} len={(sv ρ (off + 1)).show}}@{s + cost nt c}"
+    match iv with
+    | .con v => if v.toInt < 0 then [s!"  FAULT price {s + cost nt c} | {String.intercalate " ; " (line :: ts).reverse}"]
+                else walk nt c' k (.opq s!"M{off}[{iv.show}]" :: ρ) (s + cost nt c) (line :: ts)
+    | _ => walk nt c' k (.opq s!"M{off}[{iv.show}]" :: ρ) (s + cost nt c) (line :: ts)
+  | .store off i _ c' =>
+    walk nt c' k (.top :: .top :: ρ) (s + cost nt c)
       (s!"\{STORE c{off} idx={(sv (evalS ρ i) 0).show} base={(sv ρ off).show} len={(sv ρ (off + 1)).show}}@{s + cost nt c}" :: ts)
   | .app f x =>
     let ws := evalS ρ x
-    [s!"  CALL f={(sv (evalS ρ f) 0).show} to {(sv ws 0).show} price {s + cost nt c} | {String.intercalate " ; " ts.reverse}\n      words({ws.length}) {wordsS ws}"]
+    [s!"  {if k.isEmpty then "" else s!"NON-TAIL (depth {k.length}) "}CALL f={(sv (evalS ρ f) 0).show} to {(sv ws 0).show} price {s + cost nt c} | {String.intercalate " ; " ts.reverse}\n      words({ws.length}) {wordsS ws}"]
   | .ite o c₁ c₂ =>
     let t := sv (evalS ρ o) 0
     let s' := s + cost nt c
     match t with
-    | .con v => if v = 1 then walk nt c₁ ρ s' ts else if v = 0 then walk nt c₂ ρ s' ts else [s!"  DEAD ite on {v.toInt}"]
-    | _ => walk nt c₁ ρ s' (s!"{t.show}@{s'}" :: ts) ++ walk nt c₂ ρ s' (s!"NOT {t.show}@{s'}" :: ts)
+    | .con v => if v = 1 then walk nt c₁ k ρ s' ts else if v = 0 then walk nt c₂ k ρ s' ts else [s!"  DEAD ite on {v.toInt}"]
+    | _ => walk nt c₁ k ρ s' (s!"{t.show}@{s'}" :: ts) ++ walk nt c₂ k ρ s' (s!"NOT {t.show}@{s'}" :: ts)
   | .case .. => [s!"  REFUSED case, at price {s}"]
-  | .mop q os k => walk nt k (mopS q (evalS ρ (S3.catOf os)) :: ρ) (s + cost nt c) ts
+  | .mop q os c' => walk nt c' k (mopS q (evalS ρ (S3.catOf os)) :: ρ) (s + cost nt c) ts
 
 def entryS (n idx k : Nat) : List SV :=
   (List.range n).map (fun i => if i = 0 then .con (BitVec.ofNat 64 k) else .lin i 0 false) ++ [.con (BitVec.ofNat 64 idx)]
@@ -130,7 +144,7 @@ def report (tbl : List (Bool × WCode)) (main : WCode) (n₀ nlab : Nat) : Strin
   | none => return out ++ "no dispatcher"
   | some (_, body) =>
     for k in List.range nlab do
-      out := out ++ s!"LABEL {k}\n" ++ String.intercalate "\n" (walk nt body (entryS n 0 k) 0 []) ++ "\n"
+      out := out ++ s!"LABEL {k}\n" ++ String.intercalate "\n" (walk nt body [] (entryS n 0 k) 0 []) ++ "\n"
     return out
 
 end Brownfield.P1010

@@ -1,0 +1,3 @@
+MAX 0.26 GB DnPaths.lean
+rounds 20, longest round 0.14 s, poll 0.5 s
+watched 1 processes, stopped 0
