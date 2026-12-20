@@ -54,3 +54,19 @@ WX1 (stops one byte early): the loop's present shapes cannot express it without 
 needed (for instance the bound compared one lower, with its step lemma). WX2 (`movsx`): a sign-extending step lemma beside `stepP_ldbI`, so that the red is
 `copy_loop`'s cell, for a byte above 127, not the rewrite. WX3 (r12 from a buffer cell): mutate `epiLd` and `epiLd_regs` together, so the red is in
 `epi_run`'s r12 = the saved one. WX4 (work area over buf): without `BufApart`, the red is in `read_mem3` / `rep_final`.
+
+## The closed witness done (300th head; PREDICTIONS-WRAPPER addendum 1, pinned at f5e66957)
+WrapWit.lean, bf-1188 EXIT=0 at the first build (0 errors in both orders; the file 6.7 s). `crc32_wrapped_at` is `crc32_wrapped` applied to closed
+arguments, its type inferred, no premise left: crc 0, len 2, 'a' 'b' at buf = 0x300000, zlib's table at w = 0x200000, the return address 0x500000 at
+rsp = 0x7FF000; the program is the compiled crc32_z (lower3u, ilen15, base0) and then the wrapper's four parts as ONE list placed at 0x100000
+(`wxL`), H and E from their sizes. The code facts are `codeAt_left`/`codeAt_right` of one `wxCode`, which holds because the compiled program's
+addresses lie at or above base0 (`wx_asm_ge`, `wxLow_ne`) and the wrapper's below. `crc32_wrapped_ab`: at that call, within 3503 + 302 · 2 steps,
+the machine runs at 0x500000 with rax = 0x9e83486d, zlib's crc32(0, "ab", 2) as Python's zlib printed it (`wx_val`, by the kernel over the memory's
+two bytes). Scored: WW1 to WW4 hold (axioms: `crc32_wrapped_at` and `crc32_wrapped_ab` the three standard ones, `wx_val` propext and Quot.sound).
+WW5: one build (held); 235 lines by `wc -l`, not under 230 (FALSIFIED); bf-1188's footprint UNMEASURED (I started the guard with a log name that was not
+the build's, so it never ended and its output went nowhere; it was stopped by pid after the build).
+Controls (WrapWitReds.lean, one elaboration): bf-1189 EXIT=1 with exactly 3 errors, at r1, r2 and r3, but r3's error text did not print (the pretty
+printer's recursion depth), so it was not readable as a red by meaning; with `maxRecDepth` set on r3 only, bf-1190 EXIT=1, exactly 3 errors at lines
+10, 16 and 25, each `decide` proving its proposition false: buf inside the work area (WW-R1), crc32("ba") claimed for "ab" (WW-R2), the table one
+word high (WW-R3). Footprint 0.67 and 0.70 GB. One warning: `crc32_wrapped_at` is a `def` of a proposition (the pattern of X86WitCrReaches.lean).
+What it does not show: a caller with any other bytes, length or addresses; WR4 (the bytes of buf after the run) stays a limit. Next: WX1 to WX4, then WR6.
