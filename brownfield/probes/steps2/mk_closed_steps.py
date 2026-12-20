@@ -22,6 +22,10 @@ MODES = {
     'cares-plain': dict(prog='cares', reaches='cares_count_x86_value_reaches', steps='cares_count_x86_steps',
                         fast='cares_count_x86_value_fast', row='1021', pin='PREDICTIONS-STEPS-CARES-PLAIN', closed='ClosedKv.lean',
                         twin='TransferKv.lean', wit='X86WitKj', inst='X86KvSteps'),
+    # STATUS-vir row 1022: agent A1's text of the count (ClosedKA1j.lean).
+    'a1': dict(prog='cares_a1', reaches='cares_count_a1_x86j_value_reaches', steps='cares_count_a1_x86j_steps',
+               fast='cares_count_a1_x86j_value_fast', row='1022', pin='PREDICTIONS-STEPS-CARES-A1', closed='ClosedKA1j.lean',
+               twin='TransferKA1j.lean', wit='X86WitKA1j', inst='X86KA1jSteps'),
 }
 args = sys.argv[1:]
 M = MODES[args.pop(0)] if args and args[0] in MODES else MODES['adler']
