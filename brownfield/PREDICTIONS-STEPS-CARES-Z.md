@@ -37,3 +37,24 @@ Nothing about runs on machine code. The 76 exact word-level runs of cares_z_walk
 ## What would show it wrong
 A label refused by labelsZ, a control red at other labels than named, a premise added to NZ3, an axiom beyond the three, a
 start other than (38, 0, 0).
+
+## Addendum 1 (2026-12-20, the 311th head, before any build after the pin): NZ1 and NZ2 cannot both hold
+- **The finding, by reading.** `NSZK.startZ` (StepsCheckZK.lean:367-381 at e856092e) accepts the first call only if
+  `(avZ ws e.pdb).isDbase = true ∧ (avZ ws e.pdl).isDlen = true`, where `ws` are the CALL's words. c-ares's call has 6 words
+  (`ws.length = P.n` is the conjunct before it) and label 0's pdb = pdl = 9, so `avZ ws 9 = .top`, `isDbase` is false, and
+  startZ returns `none`. NZ2's start cannot hold on StepsCheckZK as it stands, so NZ1's "StepsCheckZK.lean is not edited" and
+  NZ2 cannot both hold. PRICE-STEPS-Z-K addendum 4 said "the start needs nothing new" from `mainZ` (which marks no dst word
+  past main's words); it did not read startZ's test of the call's words. Item 3's control (ZKItem3.lean) checks `chkZ` on
+  fragments and never reaches startZ.
+- **SZ1 (red first, probes/steps2/ZKStart.lean on e856092e's checker).** `kz_lead`: the main code reaches the call at a price
+  of 38 with 6 words, green. `kz_start`, NZ2's statement on label 0's claim alone: red, EXIT=1, exactly 1 error, at kz_start.
+- **SZ2 (the rule, probes/steps2/mk_zk3.py, counted, in place).** startZ's dst conjunct becomes "both dst positions past the
+  call's words, or dbase and dlen there" (1 replacement, and its docstring); in cheap_mainZ's proof, the obtain (1) and the two
+  dst premises of entryZ_holds (2), vacuous when the position is past the words. No other declaration changes: chkZ, labelsZ,
+  refusedZ and their proofs are untouched, so ZKItem2 and ZKItem3 are not re-run. StepsCheckZK green at its first build, its 4
+  NSZK axiom lines within the three.
+- **SZ3.** ZKStart green whole on the new checker (kz_start = some (38, 0, 0)); ZKBaseline (strlcpy's results on NSZK, bf-1315's
+  file) green unchanged, sv_startZK included.
+- **Effect on the pin.** NZ1's second sentence is refuted (StepsCheckZK.lean is edited); its first is unchanged. NZ2 is then
+  measured on the new checker. These builds count against NZ7's 8: SZ1, SZ2 (with ZKStart), SZ3 (ZKBaseline) are 3, and the
+  instance is built as one module with its imports (KjZeroStart, X86KjStepsZ, X86KjStepsZCtl).
