@@ -1,0 +1,1422 @@
+/-
+  STATUS-vir row 1012 (its PREDICTIONS file, "The route" item 1): StepsCheckL's checker with the measure d replaced by Z, a measure that
+  READS MEMORY. GENERIC: names no program. StepsCheck.lean, StepsRun.lean, StepsMop.lean, StepsCheck2.lean and StepsCheckL.lean are
+  used as they are (from StepsCheck2: the box, `low` and `nbox`; from StepsCheckL: `chk_ok` and `eq_off`); nothing is edited.
+  A loop like `while (*src++)` ends at a byte in memory. StepsCheckL bounds it by d, the cells left before the capability's length.
+  Here the bound is in Z: a claim `a + rx * x + rz * Z` holds for every Z with ZP: Z ≥ 1, the src cell at index + Z - 1 is in the
+  capability, its low byte is 0 (`BitVec.ofInt 8 w.toInt = 0`, the test's own reading), and no cell of the dst capability has its
+  address. A claim assumes ZP only where its x is at most its threshold zx. The arms (each the rule of the same name in
+  the row's claims script, `walk_req`, under probes/steps2/):
+  - X-MOP, X-TEST, X-CALL, D-IDX, D-ZERO, CHECK: StepsCheckL's, with d read as Z. There is no D-LOAD.
+  - Z-LOAD: a load whose base and length words are the claim's src words, at index offset 0, where the box's x high end is at most
+    zx, yields a cell whose low byte is 0 if Z ≤ 1. Z-TEST (`ztest`): an equality with 0 of that cell through `ofInt w8` (and
+    `sext p8_32`), negated or not: where it says the low byte is not 0, Z ≥ 2.
+  - Z-KNOWN (`zknown`): where the box's x high end is at most zx, Z ≥ 1 (at a label's entry and after every test).
+  - Z-STORE: a store's base and length words must be the claim's dst words (then ZP survives it); any other store is refused.
+  - Z-CALL: (i) the callee's index is the caller's plus c (0 ≤ c, c + 1 ≤ max 1 (the box's z low end)), its src and dst words are
+    the caller's, its Z is the caller's less c, and wherever the callee assumes ZP so does the caller; or (ii) the callee assumes ZP
+    nowhere on the box, and its Z is its own box's z low end.
+  `cheap_labelZ`: if it accepts every label, the claims hold. `cheap_mainZ`: then a bound for the whole program. A refusal says
+  nothing about the program.
+-/
+import Brownfield.StepsCheck2
+import Brownfield.StepsCheckL
+
+namespace Brownfield.NSZ
+open VIRC S3 K7 Brownfield.NS Brownfield.NS2
+
+/-! ## What is known of a word -/
+
+/-- The tracked words: x, the src index, the src capability's length and base words, the dst capability's base and length words;
+    and the measure Z. -/
+structure LP where
+  x : W
+  i : W
+  l : W
+  b : W
+  db : W
+  dl : W
+  Z : Nat
+
+/-- The low byte of a word is 0, as the test reads it. -/
+def Z8 (w : W) : Prop := BitVec.ofInt 8 w.toInt = 0
+
+/-- The zero cell's index. -/
+def LP.zi (p : LP) : Int := p.i.toInt + ((p.Z : Int) - 1)
+
+/-- ZP: Z ≥ 1, the src cell at index + Z - 1 is in the capability, its low byte is 0, and no dst cell has its address. -/
+def ZP (m : WMem) (p : LP) : Prop :=
+  1 ≤ p.Z ∧ 0 ≤ p.zi ∧ p.zi < p.l.toInt ∧ Z8 (m (cellAddr p.b (BitVec.ofInt 64 p.zi))) ∧
+  ∀ j : W, 0 ≤ j.toInt → j.toInt < p.dl.toInt → cellAddr p.db j ≠ cellAddr p.b (BitVec.ofInt 64 p.zi)
+
+/-- (x, Z) is in the box. -/
+abbrev InZ (B : Box) (p : LP) : Prop := B.xl ≤ p.x.toNat ∧ p.x.toNat ≤ B.xh ∧ B.yl ≤ p.Z ∧ p.Z ≤ B.yh
+
+/-- StepsCheckL's words, and: `base`, `dbase`, `dlen`: the src base, dst base and dst length words. `cz`: a src cell loaded at
+    the index, whose low byte is 0 if Z ≤ 1 (Z-LOAD). `zw`: a word that is 0 if Z ≤ 1. `zt n`: a truth value that is `!n` if
+    Z ≤ 1. -/
+inductive AVZ
+  | top
+  | con (c : W)
+  | lin (c : W)
+  | rng (n : Bool) (a b : Nat)
+  | idx (c : Int)
+  | len
+  | base
+  | dbase
+  | dlen
+  | cz
+  | zw
+  | zt (n : Bool)
+
+def AVZ.Holds (p : LP) : AVZ → W → Prop
+  | .top, _ => True
+  | .con c, w => w = c
+  | .lin c, w => w = p.x + c
+  | .rng n a b, w => w = boolW (n ^^ decide (a ≤ p.x.toNat ∧ p.x.toNat ≤ b))
+  | .idx c, w => w.toInt = p.i.toInt + c
+  | .len, w => w = p.l
+  | .base, w => w = p.b
+  | .dbase, w => w = p.db
+  | .dlen, w => w = p.dl
+  | .cz, w => p.Z ≤ 1 → Z8 w
+  | .zw, w => p.Z ≤ 1 → w = 0
+  | .zt n, w => p.Z ≤ 1 → w = boolW (!n)
+
+def AVZ.isLen : AVZ → Bool
+  | .len => true
+  | _ => false
+
+def AVZ.isBase : AVZ → Bool
+  | .base => true
+  | _ => false
+
+def AVZ.isDbase : AVZ → Bool
+  | .dbase => true
+  | _ => false
+
+def AVZ.isDlen : AVZ → Bool
+  | .dlen => true
+  | _ => false
+
+def avZ (l : List AVZ) (i : Nat) : AVZ := l.getD i .top
+
+def notZ : AVZ → AVZ
+  | .con c => .con (1 - c)
+  | .rng n a b => .rng (!n) a b
+  | .zt n => .zt (!n)
+  | _ => .top
+
+/-- D-IDX: a checked add or subtraction of a constant to the index. -/
+def arithZ : AOp → AVZ → AVZ → AVZ
+  | .eq, .con a, .con b => .con (boolW (decide (a = b)))
+  | .add, .idx c, .con d => .idx (c + d.toInt)
+  | .add, .con d, .idx c => .idx (c + d.toInt)
+  | .sub, .idx c, .con d => .idx (c - d.toInt)
+  | _, _, _ => .top
+
+def evalAZ (ρ : List AVZ) : WOpd → List AVZ
+  | .slice off len => (ρ.drop off).take len
+  | .imm ws => ws.map .con
+  | .arith op a b => [arithZ op (avZ (evalAZ ρ a) 0) (avZ (evalAZ ρ b) 0)]
+  | .bnot a => [notZ (avZ (evalAZ ρ a) 0)]
+  | .cat a b => evalAZ ρ a ++ evalAZ ρ b
+  | .take n a => (evalAZ ρ a).take n
+  | .drop n a => (evalAZ ρ a).drop n
+  | .tag t pad a => .con t :: evalAZ ρ a ++ List.replicate pad (.con 0)
+
+/-- X-MOP and X-TEST as StepsCheckL's `mopL`; and Z-TEST's chain: `ofInt w8` of a cell is 0 if Z ≤ 1, so is its `sext p8_32`,
+    and an equality of such a word with 0, at any width, is true if Z ≤ 1. Everything else is unknown. -/
+def mopZ (xoff : Bool) : VIRL2.MOp → List AVZ → AVZ
+  | .bin .add .w64, [.lin c, .con d] => .lin (c + d)
+  | .bin .sub .w64, [.lin c, .con d] => .lin (c - d)
+  | .ofInt .w64, [.con c] => .con c
+  | .cmp .ule .w64, [.con a, .lin c] => if c = 0 then .rng false a.toNat (2 ^ 64) else .top
+  | .cmp .ule .w64, [.lin c, .con a] => if c = 0 then .rng false 0 a.toNat else .top
+  | .cmp .ult .w64, [.con a, .lin c] => if c = 0 then .rng false (a.toNat + 1) (2 ^ 64) else .top
+  | .cmp .ult .w64, [.lin c, .con a] => if c = 0 then .rng true a.toNat (2 ^ 64) else .top
+  | .cmp .eq .w64, [.lin c, .con a] => if xoff = true ∨ c = 0 then .rng false (a - c).toNat (a - c).toNat else .top
+  | .cmp .eq .w64, [.con a, .lin c] => if xoff = true ∨ c = 0 then .rng false (a - c).toNat (a - c).toNat else .top
+  | .ofInt .w8, [.cz] => .zw
+  | .sext .p8_32, [.zw] => .zw
+  | .cmp .eq _, [.zw, .con c] => if c = 0 then .zt false else .top
+  | _, _ => .top
+
+/-- The box where a test came out as t. Z-TEST (if `ztest`): where a `zt n` test came out as n, Z ≤ 1 is false, so Z ≥ 2. -/
+def refineZ (ztest : Bool) (t : Bool) (v : AVZ) (B : Box) : Box :=
+  match v with
+  | .con c => if c = boolW t then B else B.set false 1 0
+  | .rng n a b =>
+    if (t ^^ n) = true then B.set false (max B.xl a) (min B.xh b)
+    else if a ≤ B.xl then B.set false (max B.xl (b + 1)) B.xh
+    else if B.xh ≤ b then B.set false B.xl (min B.xh (a - 1))
+    else B
+  | .zt n => if ztest && (t == n) then B.set true (max B.yl 2) B.yh else B
+  | _ => B
+
+/-- Z-KNOWN (if `zknown`): where x ≤ zx on the whole box, ZP holds, so Z ≥ 1. -/
+def zkB (zknown : Bool) (zx : Int) (B : Box) : Box :=
+  if zknown && decide ((B.xh : Int) ≤ zx) then B.set true (max B.yl 1) B.yh else B
+
+/-- The index's offset: `idx c`; or (D-ZERO) a constant k, when the claim's index is 0. -/
+def ioff (zi : Bool) : AVZ → Option Int
+  | .idx c => some c
+  | .con k => if zi = true then some k.toInt else none
+  | _ => none
+
+/-- Z-LOAD: a load whose base word is the claim's src base, whose length word is the claim's src length, at the index itself,
+    where x ≤ zx on the whole box, yields a cell whose low byte is 0 if Z ≤ 1. -/
+def ldZ (zi : Bool) (zx : Int) (vb vl vi : AVZ) (B : Box) : AVZ :=
+  match vb, vl, ioff zi vi with
+  | .base, .len, some c => if c = 0 ∧ (B.xh : Int) ≤ zx then .cz else .top
+  | _, _, _ => .top
+
+/-! ## The checker -/
+
+/-- A label's claim: x is the argument's word px; the src index, length and base words are pi, pl, pb (no index word if zi: the
+    index is 0); the dst base and length words are pdb, pdl; ZP is assumed where x ≤ zx; with (x, Z) in the box B, every run costs
+    at most a + rx * x + rz * Z. -/
+structure EntZ where
+  px : Nat
+  pi : Nat
+  pl : Nat
+  pb : Nat
+  pdb : Nat
+  pdl : Nat
+  zi : Bool
+  zx : Int
+  a : Nat
+  rx : Nat
+  rz : Nat
+  B : Box
+
+/-- What does not change during a check: StepsCheck's four, and three arms that can be turned off (the controls). -/
+structure ParZ where
+  nt : Nat
+  idx : Nat
+  n : Nat
+  T : List EntZ
+  xoff : Bool
+  ztest : Bool
+  zknown : Bool
+
+/-- A callee's x at the caller's x: the caller's x less (0 - c), or a constant. -/
+def xval : AVZ → Nat → Nat
+  | .lin c, X => X - (0 - c).toNat
+  | .con w, _ => w.toNat
+  | _, _ => 0
+
+/-- X-CALL: on the caller's box, v lands in [l, h]. -/
+def xOk (v : AVZ) (B : Box) (l h : Nat) : Bool :=
+  match v with
+  | .lin c => decide ((0 - c).toNat ≤ B.xl) && decide (l + (0 - c).toNat ≤ B.xl) && decide (B.xh ≤ h + (0 - c).toNat)
+  | .con w => decide (l ≤ w.toNat) && decide (w.toNat ≤ h)
+  | _ => false
+
+/-- Z-CALL (i): wherever the callee (threshold ezx) assumes ZP, the caller (threshold zx) does. -/
+def regionOk (v : AVZ) (B : Box) (zx ezx : Int) : Bool :=
+  match v with
+  | .lin c => decide (min (B.xh : Int) (ezx + ((0 - c).toNat : Int)) ≤ zx)
+  | .con w => decide (ezx < (w.toNat : Int)) || decide ((B.xh : Int) ≤ zx)
+  | _ => false
+
+/-- Z-CALL (ii): the callee (threshold ezx) assumes ZP nowhere on the box. -/
+def neverZ (v : AVZ) (B : Box) (ezx : Int) : Bool :=
+  match v with
+  | .lin c => decide (ezx + ((0 - c).toNat : Int) < (B.xl : Int))
+  | .con w => decide (ezx < (w.toNat : Int))
+  | _ => false
+
+/-- Z-CALL (i) at the caller's corner (X, Z): the callee's claim at Z - dc and the price so far fit in the caller's claim. -/
+def fitsZ (e : EntZ) (vx : AVZ) (dc a rx rz s X Z : Nat) : Bool :=
+  decide (s + e.a + e.rx * xval vx X + e.rz * (Z - dc) ≤ a + rx * X + rz * Z)
+
+/-- Z-CALL (ii) at the caller's corner (X, Z): the callee's claim at its box's z low end and the price so far fit. -/
+def fitsN (e : EntZ) (vx : AVZ) (a rx rz s X Z : Nat) : Bool :=
+  decide (s + e.a + e.rx * xval vx X + e.rz * e.B.yl ≤ a + rx * X + rz * Z)
+
+/-- Z-CALL (i): the callee's index is the caller's plus c, its src and dst words are the caller's, its Z (the caller's less c)
+    lands in its box, wherever it assumes ZP so does the caller, and it fits at the four corners. -/
+def modeI (e : EntZ) (zi : Bool) (zx : Int) (ws : List AVZ) (B : Box) (a rx rz s : Nat) : Bool :=
+  match ioff zi (avZ ws e.pi) with
+  | some c =>
+    decide (0 ≤ c) && decide (c.toNat + 1 ≤ max 1 B.yl) && (avZ ws e.pl).isLen && (avZ ws e.pb).isBase &&
+      (avZ ws e.pdb).isDbase && (avZ ws e.pdl).isDlen && decide (e.B.yl + c.toNat ≤ B.yl) &&
+      decide (B.yh ≤ e.B.yh + c.toNat) && regionOk (avZ ws e.px) B zx e.zx &&
+      fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xl B.yl && fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xl B.yh &&
+      fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xh B.yl && fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xh B.yh
+  | none => false
+
+/-- Z-CALL (ii): the callee assumes ZP nowhere on the box, its Z is its box's z low end, and it fits at the four corners. -/
+def modeII (e : EntZ) (ws : List AVZ) (B : Box) (a rx rz s : Nat) : Bool :=
+  neverZ (avZ ws e.px) B e.zx && decide (e.B.yl ≤ e.B.yh) &&
+    fitsN e (avZ ws e.px) a rx rz s B.xl B.yl && fitsN e (avZ ws e.px) a rx rz s B.xl B.yh &&
+    fitsN e (avZ ws e.px) a rx rz s B.xh B.yl && fitsN e (avZ ws e.px) a rx rz s B.xh B.yh
+
+/-- The dispatcher is called with label k, at the price s so far: k's claim has an index word, its x lands in its box, and
+    Z-CALL (i) or (ii) holds. -/
+def callOkZ (P : ParZ) (a rx rz : Nat) (zi : Bool) (zx : Int) (ws : List AVZ) (B : Box) (s : Nat) : Bool :=
+  match avZ ws 0 with
+  | .con k =>
+    match P.T[k.toNat]? with
+    | some e =>
+      decide (ws.length = P.n) && !e.zi && xOk (avZ ws e.px) B e.B.xl e.B.xh &&
+        (modeI e zi zx ws B a rx rz s || modeII e ws B a rx rz s)
+    | none => false
+  | _ => false
+
+/-- Every run of c, with the words ρ, (x, Z) in B, ZP where x ≤ zx and the price s so far, stays within a + rx * x + rz * Z. -/
+def chkZ (P : ParZ) (a rx rz : Nat) (zi : Bool) (zx : Int) : WCode → List AVZ → Box → Nat → Bool
+  | .ret o, _, B, s => B.empty || decide (s + cost P.nt (.ret o) ≤ low a rx rz B)
+  | .letE c₁ c₂, ρ, B, s => B.empty ||
+    match c₁ with
+    | .ret o => decide (s + (7 + cost P.nt (.ret o)) ≤ low a rx rz B) &&
+        chkZ P a rx rz zi zx c₂ (evalAZ ρ o ++ ρ) B (s + (7 + cost P.nt (.ret o)))
+    | _ => false
+  | .load off i c, ρ, B, s => B.empty ||
+    (decide (s + cost P.nt (.load off i c) ≤ low a rx rz B) &&
+      chkZ P a rx rz zi zx c (ldZ zi zx (avZ ρ off) (avZ ρ (off + 1)) (avZ (evalAZ ρ i) 0) B :: ρ) B
+        (s + cost P.nt (.load off i c)))
+  | .store off i v c, ρ, B, s => B.empty ||
+    (decide (s + cost P.nt (.store off i v c) ≤ low a rx rz B) && (avZ ρ off).isDbase && (avZ ρ (off + 1)).isDlen &&
+      chkZ P a rx rz zi zx c (.top :: .top :: ρ) B (s + cost P.nt (.store off i v c)))
+  | .app f x, ρ, B, s => B.empty ||
+    (decide (s + cost P.nt (.app f x) ≤ low a rx rz B) &&
+      (match avZ (evalAZ ρ f) 0 with
+        | .con l => decide (l.toNat = P.idx)
+        | _ => false) && callOkZ P a rx rz zi zx (evalAZ ρ x) B (s + cost P.nt (.app f x)))
+  | .ite o c₁ c₂, ρ, B, s => B.empty ||
+    (decide (s + cost P.nt (.ite o c₁ c₂) ≤ low a rx rz B) &&
+      chkZ P a rx rz zi zx c₁ ρ (zkB P.zknown zx (refineZ P.ztest true (avZ (evalAZ ρ o) 0) B)) (s + cost P.nt (.ite o c₁ c₂)) &&
+      chkZ P a rx rz zi zx c₂ ρ (zkB P.zknown zx (refineZ P.ztest false (avZ (evalAZ ρ o) 0) B)) (s + cost P.nt (.ite o c₁ c₂)))
+  | .case _ _ _ _ _, _, _, _ => false
+  | .mop q os c, ρ, B, s => B.empty ||
+    (decide (s + cost P.nt (.mop q os c) ≤ low a rx rz B) &&
+      chkZ P a rx rz zi zx c (mopZ P.xoff q (evalAZ ρ (catOf os)) :: ρ) B (s + cost P.nt (.mop q os c)))
+
+/-- The dispatcher's words at label k: the label, x, the index (unless zi), the src length and base, the dst base and length at
+    their places, nothing known of the others; then its own index. -/
+def entryZ (P : ParZ) (k : Nat) (e : EntZ) : List AVZ :=
+  (List.range P.n).map (fun i => if i = 0 then .con (BitVec.ofNat 64 k) else if i = e.px then .lin 0
+    else if e.zi = false ∧ i = e.pi then .idx 0 else if i = e.pl then .len else if i = e.pb then .base
+    else if i = e.pdb then .dbase else if i = e.pdl then .dlen else .top) ++ [.con (BitVec.ofNat 64 P.idx)]
+
+/-- The checker accepts every label from k on; the box at a label's entry is its claim's box after Z-KNOWN. -/
+def labelsZ (P : ParZ) (body : WCode) : List EntZ → Nat → Bool
+  | [], _ => true
+  | e :: es, k => chkZ P e.a e.rx e.rz e.zi e.zx body (entryZ P k e) (zkB P.zknown e.zx e.B) 0 && labelsZ P body es (k + 1)
+
+/-- The labels from k on that the checker does not accept: the controls name them. -/
+def refusedZ (P : ParZ) (body : WCode) : List EntZ → Nat → List Nat
+  | [], _ => []
+  | e :: es, k => (if chkZ P e.a e.rx e.rz e.zi e.zx body (entryZ P k e) (zkB P.zknown e.zx e.B) 0 then [] else [k]) ++
+      refusedZ P body es (k + 1)
+
+/-! ## The code before the first call -/
+
+/-- Follow the main code to its call of the dispatcher: the price, the callee's word, the argument's words. No test and no store
+    is allowed on the way; a load's word is unknown. -/
+def leadZ (P : ParZ) : WCode → List AVZ → Nat → Option (Nat × List AVZ × List AVZ)
+  | .letE c₁ c₂, ρ, s =>
+    match c₁ with
+    | .ret o => leadZ P c₂ (evalAZ ρ o ++ ρ) (s + (7 + cost P.nt (.ret o)))
+    | _ => none
+  | .load off i c, ρ, s => leadZ P c (.top :: ρ) (s + cost P.nt (.load off i c))
+  | .mop q os c, ρ, s => leadZ P c (mopZ P.xoff q (evalAZ ρ (catOf os)) :: ρ) (s + cost P.nt (.mop q os c))
+  | .app f x, ρ, s => some (s + cost P.nt (.app f x), evalAZ ρ f, evalAZ ρ x)
+  | _, _, _ => none
+
+/-- The main code's n₀ words: word lb is the src base, lj the src length, ldb the dst base, ldl the dst length; nothing known
+    of the others. -/
+def mainZ (n₀ lb lj ldb ldl : Nat) : List AVZ :=
+  (List.range n₀).map fun i => if i = lb then .base else if i = lj then .len else if i = ldb then .dbase
+    else if i = ldl then .dlen else .top
+
+/-- The price of the main code, its first label and the first x. The first label's claim has no index word (D-ZERO), its x is
+    a constant, and its src length, src base, dst base and dst length words are the main code's words lj, lb, ldb, ldl. -/
+def startZ (P : ParZ) (main : WCode) (n₀ lb lj ldb ldl : Nat) : Option (Nat × Nat × W) :=
+  match leadZ P main (mainZ n₀ lb lj ldb ldl) 0 with
+  | some (s, f, ws) =>
+    match avZ f 0, avZ ws 0 with
+    | .con l, .con k =>
+      match P.T[k.toNat]? with
+      | some e =>
+        match avZ ws e.px with
+        | .con w1 =>
+          if l.toNat = P.idx ∧ ws.length = P.n ∧ e.zi = true ∧ (avZ ws e.pl).isLen = true ∧ (avZ ws e.pb).isBase = true ∧
+              (avZ ws e.pdb).isDbase = true ∧ (avZ ws e.pdl).isDlen = true then some (s, k.toNat, w1) else none
+        | _ => none
+      | none => none
+    | _, _ => none
+  | none => none
+
+
+/-! ## It is right: words, operations, tests, loads, stores -/
+
+theorem AVZ.isLen_eq {v : AVZ} (h : v.isLen = true) : v = .len := by
+  cases v <;> first | rfl | simp [AVZ.isLen] at h
+
+theorem AVZ.isBase_eq {v : AVZ} (h : v.isBase = true) : v = .base := by
+  cases v <;> first | rfl | simp [AVZ.isBase] at h
+
+theorem AVZ.isDbase_eq {v : AVZ} (h : v.isDbase = true) : v = .dbase := by
+  cases v <;> first | rfl | simp [AVZ.isDbase] at h
+
+theorem AVZ.isDlen_eq {v : AVZ} (h : v.isDlen = true) : v = .dlen := by
+  cases v <;> first | rfl | simp [AVZ.isDlen] at h
+
+theorem holds_avZ {p : LP} {l : List AVZ} {ws : List W} (h : List.Forall₂ (AVZ.Holds p) l ws) (i : Nat) {w : W}
+    (hw : ws[i]? = some w) : (avZ l i).Holds p w := by
+  induction h generalizing i with
+  | nil => simp at hw
+  | cons h1 _ ih =>
+    cases i with
+    | zero => simp only [List.getElem?_cons_zero, Option.some.injEq] at hw; subst hw; exact h1
+    | succ i => exact ih i (by simpa using hw)
+
+theorem holds_headZ {p : LP} {l : List AVZ} {w : W} (h : List.Forall₂ (AVZ.Holds p) l [w]) : (avZ l 0).Holds p w :=
+  holds_avZ h 0 rfl
+
+/-- A known abstract word has a word under it. -/
+theorem holds_getDZ {p : LP} {l : List AVZ} {ws : List W} (h : List.Forall₂ (AVZ.Holds p) l ws) (i : Nat)
+    (hnt : avZ l i ≠ .top) : (avZ l i).Holds p (ws[i]?.getD 0) := by
+  cases hw : ws[i]? with
+  | some w => exact holds_avZ h i hw
+  | none =>
+    have hlen := h.length_eq
+    have hn : l[i]? = none := by rw [List.getElem?_eq_none_iff] at hw ⊢; omega
+    exact absurd (by simp [avZ, List.getD_eq_getElem?_getD, hn]) hnt
+
+/-- The same, for a word whose abstract value is named. -/
+theorem holds_word {p : LP} {l : List AVZ} {ws : List W} (h : List.Forall₂ (AVZ.Holds p) l ws) {i : Nat} {v : AVZ}
+    (hv : avZ l i = v) (hnt : v ≠ .top) : v.Holds p (ws[i]?.getD 0) := by
+  subst hv; exact holds_getDZ h i hnt
+
+theorem notZ_sound {p : LP} {w : W} {v : AVZ} (h : v.Holds p w) : (notZ v).Holds p (1 - w) := by
+  cases v with
+  | con c => obtain rfl : w = c := h; rfl
+  | rng n a b =>
+    have h' : w = boolW (n ^^ decide (a ≤ p.x.toNat ∧ p.x.toNat ≤ b)) := h
+    subst h'
+    show _ = boolW (!n ^^ decide (a ≤ p.x.toNat ∧ p.x.toNat ≤ b))
+    cases n <;> cases decide (a ≤ p.x.toNat ∧ p.x.toNat ≤ b) <;> rfl
+  | zt n =>
+    have h' : p.Z ≤ 1 → w = boolW (!n) := h
+    show p.Z ≤ 1 → 1 - w = boolW (!!n)
+    intro hz
+    rw [h' hz]
+    cases n <;> rfl
+  | _ => trivial
+
+theorem arithZ_sound {p : LP} {a b : W} {op : AOp} {u v : AVZ} {ws : List W} (hu : u.Holds p a) (hv : v.Holds p b)
+    (h : op.apply a b = .ok ws) : ∃ w, ws = [w] ∧ (arithZ op u v).Holds p w := by
+  have h1 : ∃ w, ws = [w] := by
+    cases op <;> simp only [AOp.apply, VIRC.chk] at h <;> (try split at h) <;> simp only [WRes.ok.injEq, reduceCtorEq] at h <;> exact ⟨_, h.symm⟩
+  obtain ⟨w, rfl⟩ := h1
+  refine ⟨w, rfl, ?_⟩
+  unfold arithZ
+  split
+  · obtain rfl : a = _ := hu
+    obtain rfl : b = _ := hv
+    simp only [AOp.apply, WRes.ok.injEq, List.cons.injEq, and_true] at h
+    exact h.symm
+  · rename_i c d
+    have ha : a.toInt = p.i.toInt + c := hu
+    obtain rfl : b = d := hv
+    obtain ⟨h1, h2⟩ := NSL.chk_ok (show VIRC.chk (a.toInt + b.toInt) = .ok [w] from h)
+    simp only [List.cons.injEq, and_true] at h1
+    show w.toInt = p.i.toInt + (c + b.toInt)
+    rw [h1, h2, ha, Int.add_assoc]
+  · rename_i d c
+    obtain rfl : a = d := hu
+    have hb : b.toInt = p.i.toInt + c := hv
+    obtain ⟨h1, h2⟩ := NSL.chk_ok (show VIRC.chk (a.toInt + b.toInt) = .ok [w] from h)
+    simp only [List.cons.injEq, and_true] at h1
+    show w.toInt = p.i.toInt + (c + a.toInt)
+    rw [h1, h2, hb]; omega
+  · rename_i c d
+    have ha : a.toInt = p.i.toInt + c := hu
+    obtain rfl : b = d := hv
+    obtain ⟨h1, h2⟩ := NSL.chk_ok (show VIRC.chk (a.toInt - b.toInt) = .ok [w] from h)
+    simp only [List.cons.injEq, and_true] at h1
+    show w.toInt = p.i.toInt + (c - b.toInt)
+    rw [h1, h2, ha]; omega
+  · trivial
+
+/-- **evalAZ_sound.** Where an operand has a value, its words are as the abstract ones say. -/
+theorem evalAZ_sound {p : LP} {ρA : List AVZ} {ρ : List W} (h : List.Forall₂ (AVZ.Holds p) ρA ρ) :
+    ∀ (o : WOpd) {ws : List W}, evalW ρ o = .ok ws → List.Forall₂ (AVZ.Holds p) (evalAZ ρA o) ws
+  | .slice off len, ws, he => by
+    simp only [evalW] at he
+    split at he
+    · simp only [WRes.ok.injEq] at he; subst he
+      exact List.forall₂_take _ (List.forall₂_drop _ h)
+    · cases he
+  | .imm us, ws, he => by
+    simp only [evalW, WRes.ok.injEq] at he; subst he
+    simp only [evalAZ]
+    induction us with
+    | nil => exact .nil
+    | cons u us ih => exact .cons rfl ih
+  | .arith op a b, ws, he => by
+    simp only [evalW] at he
+    cases ha : evalW ρ a <;> simp only [ha, WRes.bind, reduceCtorEq] at he
+    cases hb : evalW ρ b <;> simp only [hb, reduceCtorEq] at he
+    rename_i xs ys
+    split at he
+    · rename_i q r
+      obtain ⟨w, rfl, hw⟩ := arithZ_sound (holds_headZ (evalAZ_sound h a ha)) (holds_headZ (evalAZ_sound h b hb)) he
+      exact .cons hw .nil
+    · cases he
+  | .bnot a, ws, he => by
+    simp only [evalW] at he
+    cases ha : evalW ρ a <;> simp only [ha, WRes.bind, reduceCtorEq] at he
+    split at he
+    · simp only [WRes.ok.injEq] at he; subst he
+      exact .cons (notZ_sound (holds_headZ (evalAZ_sound h a ha))) .nil
+    · cases he
+  | .cat a b, ws, he => by
+    simp only [evalW] at he
+    cases ha : evalW ρ a <;> simp only [ha, WRes.bind, reduceCtorEq] at he
+    cases hb : evalW ρ b <;> simp only [hb, reduceCtorEq] at he
+    simp only [WRes.ok.injEq] at he; subst he
+    exact List.rel_append (evalAZ_sound h a ha) (evalAZ_sound h b hb)
+  | .take n a, ws, he => by
+    simp only [evalW] at he
+    cases ha : evalW ρ a <;> simp only [ha, WRes.bind, reduceCtorEq] at he
+    simp only [WRes.ok.injEq] at he; subst he
+    exact List.forall₂_take _ (evalAZ_sound h a ha)
+  | .drop n a, ws, he => by
+    simp only [evalW] at he
+    cases ha : evalW ρ a <;> simp only [ha, WRes.bind, reduceCtorEq] at he
+    simp only [WRes.ok.injEq] at he; subst he
+    exact List.forall₂_drop _ (evalAZ_sound h a ha)
+  | .tag t pad a, ws, he => by
+    simp only [evalW] at he
+    cases ha : evalW ρ a <;> simp only [ha, WRes.bind, reduceCtorEq] at he
+    simp only [WRes.ok.injEq] at he; subst he
+    refine List.rel_append (R := AVZ.Holds p) (.cons (show (AVZ.con t).Holds p t from rfl) (evalAZ_sound h a ha)) ?_
+    induction pad with
+    | zero => exact .nil
+    | succ n ih => exact .cons rfl ih
+
+theorem rng_holdsZ {p : LP} {n b : Bool} {a c : Nat} (h : b = (n ^^ decide (a ≤ p.x.toNat ∧ p.x.toNat ≤ c))) :
+    (AVZ.rng n a c).Holds p (boolW b) :=
+  congrArg boolW h
+
+/-- **mopZ_sound.** An operation's answer is as the abstract one says. -/
+theorem mopZ_sound {p : LP} {xoff : Bool} {q : VIRL2.MOp} {vs : List AVZ} {xs : List W} {cs : List VIRL2.Const}
+    {r : VIRL2.Const} (h : List.Forall₂ (AVZ.Holds p) vs xs) (hd : decWL q.args xs = some cs) (hr : q.apply cs = some r) :
+    (mopZ xoff q vs).Holds p (encW r) := by
+  have two : ∀ {u v : AVZ}, vs = [u, v] → q.args = [.bits .w64, .bits .w64] →
+      ∃ y z : W, u.Holds p y ∧ v.Holds p z ∧ cs = [.bits .w64 y, .bits .w64 z] := by
+    rintro u v rfl hq
+    rw [hq] at hd
+    cases h with
+    | cons h1 h => cases h with
+      | cons h2 h => cases h with
+        | nil =>
+          obtain ⟨y, z, he, rfl⟩ := decWL_bin hd
+          simp only [List.cons.injEq, and_true] at he
+          obtain ⟨rfl, rfl⟩ := he
+          exact ⟨_, _, h1, h2, by
+            show [VIRL2.Const.bits .w64 (BitVec.setWidth 64 _), VIRL2.Const.bits .w64 (BitVec.setWidth 64 _)] = _
+            rw [BitVec.setWidth_eq, BitVec.setWidth_eq]⟩
+  have twoW : ∀ {u v : AVZ} {w : VIRL2.Width}, vs = [u, v] → q.args = [.bits w, .bits w] →
+      ∃ y z : W, u.Holds p y ∧ v.Holds p z ∧ cs = [.bits w (y.setWidth w.n), .bits w (z.setWidth w.n)] := by
+    rintro u v w rfl hq
+    rw [hq] at hd
+    cases h with
+    | cons h1 h => cases h with
+      | cons h2 h => cases h with
+        | nil =>
+          obtain ⟨y, z, he, rfl⟩ := decWL_bin hd
+          simp only [List.cons.injEq, and_true] at he
+          obtain ⟨rfl, rfl⟩ := he
+          exact ⟨_, _, h1, h2, rfl⟩
+  have one : ∀ {u : AVZ} {w : VIRL2.Width}, vs = [u] → q.args = [.bits w] →
+      ∃ y : W, u.Holds p y ∧ cs = [.bits w (y.setWidth w.n)] := by
+    rintro u w rfl hq
+    rw [hq] at hd
+    cases h with
+    | cons h1 h => cases h with
+      | nil =>
+        obtain ⟨y, he, rfl⟩ := decWL_un hd
+        simp only [List.cons.injEq, and_true] at he
+        subst he
+        exact ⟨_, h1, rfl⟩
+  have hc0 : ∀ {c y : W}, c = 0 → (AVZ.lin c).Holds p y → y = p.x := by
+    rintro c y rfl hy; exact (show y = p.x + 0 from hy).trans (BitVec.add_zero _)
+  unfold mopZ
+  split
+  · rename_i c d
+    obtain ⟨y, z, h1, h2, rfl⟩ := two rfl rfl
+    obtain rfl : y = p.x + c := h1
+    obtain rfl : z = d := h2
+    obtain rfl := Option.some.inj ((apply_bin .add .w64 _ _).symm.trans hr)
+    show BitVec.setWidth 64 ((p.x + c : W) + (z : W)) = p.x + (c + z)
+    rw [BitVec.setWidth_eq, BitVec.add_assoc]
+  · rename_i c d
+    obtain ⟨y, z, h1, h2, rfl⟩ := two rfl rfl
+    obtain rfl : y = p.x + c := h1
+    obtain rfl : z = d := h2
+    obtain rfl := Option.some.inj ((apply_bin .sub .w64 _ _).symm.trans hr)
+    show BitVec.setWidth 64 ((p.x + c : W) - (z : W)) = p.x + (c - z)
+    rw [BitVec.setWidth_eq]; bv_omega
+  · rename_i c
+    cases h with
+    | cons h1 h => cases h with
+      | nil =>
+        rename_i y
+        obtain rfl : y = c := h1
+        simp only [VIRL2.MOp.args, decWL, decW, Option.bind_some, Option.map_some, Option.some.injEq] at hd
+        subst hd
+        obtain rfl := Option.some.inj hr
+        show BitVec.setWidth 64 (BitVec.ofInt 64 y.toInt) = y
+        rw [BitVec.setWidth_eq, BitVec.ofInt_toInt]
+  · split
+    · rename_i a c hc
+      obtain ⟨y, z, h1, h2, rfl⟩ := two rfl rfl
+      obtain rfl : y = a := h1
+      obtain rfl := hc0 hc h2
+      obtain rfl := Option.some.inj ((apply_cmp .ule .w64 _ _).symm.trans hr)
+      have hx := p.x.isLt
+      refine rng_holdsZ ?_
+      show BitVec.ule (y : W) (p.x : W) = _
+      rw [BitVec.ule_eq_decide, Bool.false_xor, decide_eq_decide]; omega
+    · trivial
+  · split
+    · rename_i c a hc
+      obtain ⟨y, z, h1, h2, rfl⟩ := two rfl rfl
+      obtain rfl : z = a := h2
+      obtain rfl := hc0 hc h1
+      obtain rfl := Option.some.inj ((apply_cmp .ule .w64 _ _).symm.trans hr)
+      have hx := p.x.isLt
+      refine rng_holdsZ ?_
+      show BitVec.ule (p.x : W) (z : W) = _
+      rw [BitVec.ule_eq_decide, Bool.false_xor, decide_eq_decide]; omega
+    · trivial
+  · split
+    · rename_i a c hc
+      obtain ⟨y, z, h1, h2, rfl⟩ := two rfl rfl
+      obtain rfl : y = a := h1
+      obtain rfl := hc0 hc h2
+      obtain rfl := Option.some.inj ((apply_cmp .ult .w64 _ _).symm.trans hr)
+      have hx := p.x.isLt
+      refine rng_holdsZ ?_
+      show BitVec.ult (y : W) (p.x : W) = _
+      rw [BitVec.ult_eq_decide, Bool.false_xor, decide_eq_decide]; omega
+    · trivial
+  · split
+    · rename_i c a hc
+      obtain ⟨y, z, h1, h2, rfl⟩ := two rfl rfl
+      obtain rfl : z = a := h2
+      obtain rfl := hc0 hc h1
+      obtain rfl := Option.some.inj ((apply_cmp .ult .w64 _ _).symm.trans hr)
+      have hx := p.x.isLt
+      refine rng_holdsZ ?_
+      show BitVec.ult (p.x : W) (z : W) = _
+      rw [BitVec.ult_eq_decide, Bool.true_xor, ← decide_not, decide_eq_decide]; omega
+    · trivial
+  · split
+    · rename_i c a hc
+      obtain ⟨y, z, h1, h2, rfl⟩ := two rfl rfl
+      obtain rfl : z = a := h2
+      obtain rfl : y = p.x + c := h1
+      obtain rfl := Option.some.inj ((apply_cmp .eq .w64 _ _).symm.trans hr)
+      refine rng_holdsZ ?_
+      show decide ((p.x + c : W) = (z : W)) = _
+      rw [Bool.false_xor, decide_eq_decide]
+      exact NSL.eq_off _ _ _
+    · trivial
+  · split
+    · rename_i a c hc
+      obtain ⟨y, z, h1, h2, rfl⟩ := two rfl rfl
+      obtain rfl : y = a := h1
+      obtain rfl : z = p.x + c := h2
+      obtain rfl := Option.some.inj ((apply_cmp .eq .w64 _ _).symm.trans hr)
+      refine rng_holdsZ ?_
+      show decide ((y : W) = (p.x + c : W)) = _
+      rw [Bool.false_xor, decide_eq_decide, eq_comm]
+      exact NSL.eq_off _ _ _
+    · trivial
+  · -- Z-TEST, 1: `ofInt w8` of a cell
+    cases h with
+    | cons h1 h => cases h with
+      | nil =>
+        rename_i y
+        have h1' : p.Z ≤ 1 → Z8 y := h1
+        simp only [VIRL2.MOp.args, decWL, decW, Option.bind_some, Option.map_some, Option.some.injEq] at hd
+        subst hd
+        obtain rfl := Option.some.inj hr
+        show p.Z ≤ 1 → BitVec.setWidth 64 (BitVec.ofInt 8 y.toInt) = 0
+        intro hz
+        rw [show BitVec.ofInt 8 y.toInt = 0 from h1' hz]
+        decide +kernel
+  · -- Z-TEST, 2: `sext p8_32` of such a word
+    obtain ⟨y, h1, rfl⟩ := one rfl rfl
+    have h1' : p.Z ≤ 1 → y = 0 := h1
+    obtain rfl := Option.some.inj ((apply_sext .p8_32 _).symm.trans hr)
+    show p.Z ≤ 1 → BitVec.setWidth 64 (BitVec.signExtend 32 (BitVec.setWidth 8 y)) = 0
+    intro hz
+    rw [h1' hz]
+    decide +kernel
+  · -- Z-TEST, 3: its equality with 0, at any width
+    split
+    next hc =>
+      obtain ⟨y, z, h1, h2, rfl⟩ := twoW rfl rfl
+      have h1' : p.Z ≤ 1 → y = 0 := h1
+      have hz0 : z = 0 := (show z = _ from h2).trans hc
+      subst hz0
+      obtain rfl := Option.some.inj ((apply_cmp .eq _ _ _).symm.trans hr)
+      show p.Z ≤ 1 → boolW (VIRL2.Cmp.ap .eq _ _) = boolW (!false)
+      intro hz
+      rw [h1' hz]
+      all_goals simp [VIRL2.Cmp.ap]
+    next => trivial
+  · trivial
+
+theorem InZ.setx {B : Box} {p : LP} {l h : Nat} (hB : InZ B p) (h1 : l ≤ p.x.toNat) (h2 : p.x.toNat ≤ h) :
+    InZ (B.set false l h) p :=
+  ⟨h1, h2, hB.2.2.1, hB.2.2.2⟩
+
+theorem InZ.setz {B : Box} {p : LP} {l h : Nat} (hB : InZ B p) (h1 : l ≤ p.Z) (h2 : p.Z ≤ h) : InZ (B.set true l h) p :=
+  ⟨hB.1, hB.2.1, h1, h2⟩
+
+theorem InZ.not_empty {B : Box} {p : LP} (h : InZ B p) : B.empty = false := by
+  obtain ⟨h1, h2, h3, h4⟩ := h
+  have a1 : ¬ B.xh < B.xl := by omega
+  have a2 : ¬ B.yh < B.yl := by omega
+  simp only [Box.empty, a1, a2, decide_false, Bool.or_false]
+
+theorem low_leZ {a rx rz : Nat} {B : Box} {p : LP} (h : InZ B p) : low a rx rz B ≤ a + rx * p.x.toNat + rz * p.Z := by
+  obtain ⟨h1, -, h3, -⟩ := h
+  have := Nat.mul_le_mul_left rx h1
+  have := Nat.mul_le_mul_left rz h3
+  unfold low; omega
+
+/-- Where a test came out as t, (x, Z) is in the smaller box. -/
+theorem refineZ_sound {p : LP} {ztest t : Bool} {v : AVZ} {B : Box} (h : v.Holds p (boolW t)) (hB : InZ B p) :
+    InZ (refineZ ztest t v B) p := by
+  cases v with
+  | con c =>
+    have hc : c = boolW t := (show boolW t = c from h).symm
+    simp only [refineZ, if_pos hc]; exact hB
+  | rng n a b =>
+    have hp : (t ^^ n) = decide (a ≤ p.x.toNat ∧ p.x.toNat ≤ b) := by
+      have := boolW_inj (show boolW t = boolW (n ^^ decide (a ≤ p.x.toNat ∧ p.x.toNat ≤ b)) from h)
+      rw [this]; cases n <;> simp
+    have g1 := hB.1
+    have g2 := hB.2.1
+    simp only [refineZ]
+    split
+    · rename_i ht
+      rw [hp, decide_eq_true_eq] at ht
+      exact hB.setx (by omega) (by omega)
+    · rename_i ht
+      rw [hp, decide_eq_true_eq] at ht
+      split
+      · exact hB.setx (by omega) (by omega)
+      · split
+        · exact hB.setx (by omega) (by omega)
+        · exact hB
+  | zt n =>
+    have h1 : p.Z ≤ 1 → boolW t = boolW (!n) := h
+    simp only [refineZ]
+    split
+    · rename_i hc
+      simp only [Bool.and_eq_true, beq_iff_eq] at hc
+      have h2 : ¬ p.Z ≤ 1 := fun hz => by
+        have h3 := boolW_inj (h1 hz)
+        rw [hc.2] at h3
+        cases n <;> simp at h3
+      exact hB.setz (by have := hB.2.2.1; omega) hB.2.2.2
+    · exact hB
+  | _ => exact hB
+
+theorem ZP.one {m : WMem} {p : LP} (h : ZP m p) : 1 ≤ p.Z := by
+  unfold ZP at h; exact h.1
+
+/-- Z-KNOWN is right: where x ≤ zx on the whole box, ZP gives Z ≥ 1. -/
+theorem zkB_sound {zknown : Bool} {zx : Int} {B : Box} {p : LP} {m : WMem} (hB : InZ B p)
+    (hZ : (p.x.toNat : Int) ≤ zx → ZP m p) : InZ (zkB zknown zx B) p := by
+  unfold zkB
+  split
+  · rename_i hc
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
+    have g2 := hB.2.1
+    have g3 := hB.2.2.1
+    have h1 := ZP.one (hZ (by omega))
+    exact hB.setz (by omega) hB.2.2.2
+  · exact hB
+
+theorem ioff_sound {p : LP} {zi : Bool} {v : AVZ} {w : W} {c : Int} (h : ioff zi v = some c) (hv : v.Holds p w)
+    (hz : zi = true → p.i = 0) : w.toInt = p.i.toInt + c := by
+  cases v with
+  | idx c' => simp only [ioff, Option.some.injEq] at h; subst h; exact hv
+  | con k =>
+    simp only [ioff] at h
+    split at h
+    · rename_i hzi
+      simp only [Option.some.injEq] at h; subst h
+      obtain rfl : w = k := hv
+      rw [hz hzi]; simp
+    · cases h
+  | _ => simp [ioff] at h
+
+/-- Z-LOAD is right: the loaded word, at the src base and the index itself, is the zero cell when Z ≤ 1. -/
+theorem ldZ_sound {p : LP} {m : WMem} {zi : Bool} {zx : Int} {vb vl vi : AVZ} {B : Box} {bw iw : W}
+    (hb : vb.Holds p bw) (hi : vi.Holds p iw) (hz : zi = true → p.i = 0) (hB : InZ B p)
+    (hZ : (p.x.toNat : Int) ≤ zx → ZP m p) : (ldZ zi zx vb vl vi B).Holds p (m (cellAddr bw iw)) := by
+  unfold ldZ
+  split
+  · rename_i c hc
+    split
+    · rename_i h0
+      obtain ⟨rfl, hxz⟩ := h0
+      have hbw : bw = p.b := hb
+      subst hbw
+      have hi' := ioff_sound hc hi hz
+      have g2 := hB.2.1
+      have hzp := hZ (by omega)
+      unfold ZP at hzp
+      obtain ⟨hz1, -, -, h8, -⟩ := hzp
+      show p.Z ≤ 1 → Z8 (m (cellAddr p.b iw))
+      intro hz2
+      have hcell : BitVec.ofInt 64 p.zi = iw := by
+        have : p.zi = iw.toInt := by
+          show p.i.toInt + ((p.Z : Int) - 1) = iw.toInt
+          omega
+        rw [this, BitVec.ofInt_toInt]
+      rw [← hcell]; exact h8
+    · trivial
+  · trivial
+
+/-- Z-STORE is right: a store into the dst capability leaves ZP. -/
+theorem ZP_store {m : WMem} {p : LP} {j x : W} (h : ZP m p) (h1 : 0 ≤ j.toInt) (h2 : j.toInt < p.dl.toInt) :
+    ZP (Function.update m (cellAddr p.db j) x) p := by
+  unfold ZP at h ⊢
+  obtain ⟨a1, a2, a3, a4, a5⟩ := h
+  refine ⟨a1, a2, a3, ?_, a5⟩
+  rw [Function.update_of_ne (Ne.symm (a5 j h1 h2))]
+  exact a4
+
+/-- ZP for other words with the same zero cell and capabilities. -/
+theorem ZP_of {m : WMem} {p q : LP} (h : ZP m p) (hb : q.b = p.b) (hl : q.l = p.l) (hdb : q.db = p.db)
+    (hdl : q.dl = p.dl) (hz : q.zi = p.zi) (h1 : 1 ≤ q.Z) : ZP m q := by
+  unfold ZP at h ⊢
+  obtain ⟨-, a2, a3, a4, a5⟩ := h
+  rw [hz, hb, hl, hdb, hdl]
+  exact ⟨h1, a2, a3, a4, a5⟩
+
+/-! ## Calls: the four corners decide -/
+
+/-- A callee's x: the word in the call at its place (if any) is x', x' is in the callee's interval, and its price is xval's. -/
+theorem x_val {e : EntZ} {v : AVZ} {B : Box} {p : LP} {ws : List W} {pos : Nat}
+    (hok : xOk v B e.B.xl e.B.xh = true) (hB : InZ B p) (hv : ∀ w, ws[pos]? = some w → v.Holds p w) :
+    ∃ x' : W, (∀ w, ws[pos]? = some w → w = x') ∧ e.B.xl ≤ x'.toNat ∧ x'.toNat ≤ e.B.xh ∧ x'.toNat = xval v p.x.toNat := by
+  cases v with
+  | lin c =>
+    simp only [xOk, Bool.and_eq_true, decide_eq_true_eq] at hok
+    obtain ⟨⟨hd, h1⟩, h2⟩ := hok
+    have g1 := hB.1
+    have g2 := hB.2.1
+    have hx' : (p.x + c).toNat = p.x.toNat - (0 - c).toNat := by
+      have : (0 - c).toNat ≤ p.x.toNat := by omega
+      revert this; bv_omega
+    exact ⟨p.x + c, fun w hw => hv w hw, by omega, by omega, by rw [hx', xval]⟩
+  | con w0 =>
+    simp only [xOk, Bool.and_eq_true, decide_eq_true_eq] at hok
+    exact ⟨w0, fun w hw => hv w hw, hok.1, hok.2, rfl⟩
+  | _ => simp [xOk] at hok
+
+/-- On the box, a callee's x times its rate is linear in x, once a constant δ is added. -/
+theorem x_lin {e : EntZ} {vx : AVZ} {B : Box} (hx : xOk vx B e.B.xl e.B.xh = true) :
+    ∃ κ μ δ : Nat, ∀ X, B.xl ≤ X → e.rx * xval vx X + δ = κ + μ * X := by
+  cases vx with
+  | lin c =>
+    simp only [xOk, Bool.and_eq_true, decide_eq_true_eq] at hx
+    refine ⟨0, e.rx, e.rx * (0 - c).toNat, fun X hX => ?_⟩
+    have : (0 - c).toNat ≤ X := by omega
+    simp only [xval]
+    rw [← Nat.mul_add, Nat.sub_add_cancel this]; omega
+  | con w => exact ⟨e.rx * w.toNat, 0, 0, fun X _ => by simp [xval]⟩
+  | _ => simp [xOk] at hx
+
+theorem fits_insideI {e : EntZ} {vx : AVZ} {dc a rx rz s : Nat} {B : Box}
+    (hx : xOk vx B e.B.xl e.B.xh = true) (hdc : dc ≤ B.yl)
+    (c1 : fitsZ e vx dc a rx rz s B.xl B.yl = true) (c2 : fitsZ e vx dc a rx rz s B.xl B.yh = true)
+    (c3 : fitsZ e vx dc a rx rz s B.xh B.yl = true) (c4 : fitsZ e vx dc a rx rz s B.xh B.yh = true)
+    {X D : Nat} (hX1 : B.xl ≤ X) (hX2 : X ≤ B.xh) (hD1 : B.yl ≤ D) (hD2 : D ≤ B.yh) :
+    s + e.a + e.rx * xval vx X + e.rz * (D - dc) ≤ a + rx * X + rz * D := by
+  obtain ⟨κ, μ, δ, f1⟩ := x_lin hx
+  have td : ∀ D, B.yl ≤ D → e.rz * (D - dc) + e.rz * dc = e.rz * D := by
+    intro D hD; rw [← Nat.mul_add, Nat.sub_add_cancel (by omega)]
+  simp only [fitsZ, decide_eq_true_eq] at c1 c2 c3 c4
+  have k1 := f1 B.xl (Nat.le_refl _)
+  have k3 := f1 B.xh (by omega)
+  have k0 := f1 X hX1
+  have d1 := td B.yl (Nat.le_refl _)
+  have d2 := td B.yh (by omega)
+  have d0 := td D hD1
+  have := nbox (g := s + e.a + κ) (u := μ) (v := e.rz) (f := a + δ + e.rz * dc) (r := rx) (q := rz)
+    (by omega) (by omega) (by omega) (by omega) hX1 hX2 hD1 hD2
+  omega
+
+theorem fits_insideII {e : EntZ} {vx : AVZ} {a rx rz s : Nat} {B : Box}
+    (hx : xOk vx B e.B.xl e.B.xh = true)
+    (c1 : fitsN e vx a rx rz s B.xl B.yl = true) (c2 : fitsN e vx a rx rz s B.xl B.yh = true)
+    (c3 : fitsN e vx a rx rz s B.xh B.yl = true) (c4 : fitsN e vx a rx rz s B.xh B.yh = true)
+    {X D : Nat} (hX1 : B.xl ≤ X) (hX2 : X ≤ B.xh) (hD1 : B.yl ≤ D) (hD2 : D ≤ B.yh) :
+    s + e.a + e.rx * xval vx X + e.rz * e.B.yl ≤ a + rx * X + rz * D := by
+  obtain ⟨κ, μ, δ, f1⟩ := x_lin hx
+  simp only [fitsN, decide_eq_true_eq] at c1 c2 c3 c4
+  have k1 := f1 B.xl (Nat.le_refl _)
+  have k3 := f1 B.xh (by omega)
+  have k0 := f1 X hX1
+  have := nbox (g := s + e.a + κ + e.rz * e.B.yl) (u := μ) (v := 0) (f := a + δ) (r := rx) (q := rz)
+    (by omega) (by omega) (by omega) (by omega) hX1 hX2 hD1 hD2
+  omega
+
+/-- Z-CALL (i)'s REGION: where the callee's x is at most its threshold, the caller's is at most its own. -/
+theorem regionOk_sound {v : AVZ} {B : Box} {zx ezx : Int} (hok : regionOk v B zx ezx = true) {X : Nat} (hX : X ≤ B.xh)
+    (h : (xval v X : Int) ≤ ezx) : (X : Int) ≤ zx := by
+  cases v with
+  | lin c =>
+    simp only [regionOk, decide_eq_true_eq] at hok
+    simp only [xval] at h
+    omega
+  | con w =>
+    simp only [regionOk, Bool.or_eq_true, decide_eq_true_eq] at hok
+    simp only [xval] at h
+    omega
+  | _ => simp [regionOk] at hok
+
+/-- Z-CALL (ii)'s NEVER: the callee's x is above its threshold. -/
+theorem neverZ_sound {v : AVZ} {B : Box} {ezx : Int} (hok : neverZ v B ezx = true) {X : Nat} (hX : B.xl ≤ X) :
+    ezx < (xval v X : Int) := by
+  cases v with
+  | lin c =>
+    simp only [neverZ, decide_eq_true_eq] at hok
+    simp only [xval]
+    omega
+  | con w =>
+    simp only [neverZ, decide_eq_true_eq] at hok
+    simp only [xval]
+    exact hok
+  | _ => simp [neverZ] at hok
+
+theorem chkZ_cost {P : ParZ} {a rx rz : Nat} {zi : Bool} {zx : Int} {c : WCode} {ρA : List AVZ} {B : Box} {s : Nat}
+    {p : LP} (h : chkZ P a rx rz zi zx c ρA B s = true) (hB : InZ B p) : s + cost P.nt c ≤ a + rx * p.x.toNat + rz * p.Z := by
+  have hx := low_leZ (a := a) (rx := rx) (rz := rz) hB
+  have hn := InZ.not_empty hB
+  cases c with
+  | case _ _ _ _ _ => simp [chkZ] at h
+  | letE c₁ c₂ =>
+    cases c₁ <;> simp only [chkZ, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq, Bool.false_eq_true] at h
+    have h7 : cost P.nt (.letE (.ret ‹_›) c₂) = 7 := rfl
+    omega
+  | _ =>
+    simp only [chkZ, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at h
+    omega
+
+theorem callOkZ_spec {P : ParZ} {a rx rz : Nat} {zi : Bool} {zx : Int} {ws : List AVZ} {B : Box} {s : Nat}
+    (h : callOkZ P a rx rz zi zx ws B s = true) :
+    ∃ k e, avZ ws 0 = .con k ∧ P.T[k.toNat]? = some e ∧ ws.length = P.n ∧ e.zi = false ∧
+      xOk (avZ ws e.px) B e.B.xl e.B.xh = true ∧
+      (modeI e zi zx ws B a rx rz s = true ∨ modeII e ws B a rx rz s = true) := by
+  unfold callOkZ at h
+  split at h
+  · rename_i k h0
+    split at h
+    · rename_i e he
+      simp only [Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', Bool.or_eq_true, and_assoc] at h
+      obtain ⟨g1, g2, g3, g4⟩ := h
+      exact ⟨k, e, h0, he, g1, g2, g3, g4⟩
+    · cases h
+  · cases h
+
+theorem modeI_spec {e : EntZ} {zi : Bool} {zx : Int} {ws : List AVZ} {B : Box} {a rx rz s : Nat}
+    (h : modeI e zi zx ws B a rx rz s = true) :
+    ∃ c, ioff zi (avZ ws e.pi) = some c ∧ 0 ≤ c ∧ c.toNat + 1 ≤ max 1 B.yl ∧ avZ ws e.pl = .len ∧ avZ ws e.pb = .base ∧
+      avZ ws e.pdb = .dbase ∧ avZ ws e.pdl = .dlen ∧ e.B.yl + c.toNat ≤ B.yl ∧ B.yh ≤ e.B.yh + c.toNat ∧
+      regionOk (avZ ws e.px) B zx e.zx = true ∧
+      fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xl B.yl = true ∧ fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xl B.yh = true ∧
+      fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xh B.yl = true ∧ fitsZ e (avZ ws e.px) c.toNat a rx rz s B.xh B.yh = true := by
+  unfold modeI at h
+  split at h
+  · rename_i c hc
+    simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc] at h
+    obtain ⟨g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13⟩ := h
+    exact ⟨c, hc, g1, g2, AVZ.isLen_eq g3, AVZ.isBase_eq g4, AVZ.isDbase_eq g5, AVZ.isDlen_eq g6, g7, g8, g9, g10, g11,
+      g12, g13⟩
+  · cases h
+
+theorem modeII_spec {e : EntZ} {ws : List AVZ} {B : Box} {a rx rz s : Nat} (h : modeII e ws B a rx rz s = true) :
+    neverZ (avZ ws e.px) B e.zx = true ∧ e.B.yl ≤ e.B.yh ∧ fitsN e (avZ ws e.px) a rx rz s B.xl B.yl = true ∧
+      fitsN e (avZ ws e.px) a rx rz s B.xl B.yh = true ∧ fitsN e (avZ ws e.px) a rx rz s B.xh B.yl = true ∧
+      fitsN e (avZ ws e.px) a rx rz s B.xh B.yh = true := by
+  simp only [modeII, Bool.and_eq_true, decide_eq_true_eq, and_assoc] at h
+  obtain ⟨g1, g2, g3, g4, g5, g6⟩ := h
+  exact ⟨g1, g2, g3, g4, g5, g6⟩
+
+/-- The words of a call of the dispatcher are as `entryZ` says, for the tracked words of that call. -/
+theorem entryZ_holds {P : ParZ} {e : EntZ} {p : LP} {k l : W} {ws : List W} (hn : ws.length = P.n)
+    (h0 : ∀ w, ws[0]? = some w → w = k) (hx : ∀ w, ws[e.px]? = some w → w = p.x)
+    (hi : e.zi = false → ∀ w, ws[e.pi]? = some w → w.toInt = p.i.toInt)
+    (hl : ∀ w, ws[e.pl]? = some w → w = p.l) (hb : ∀ w, ws[e.pb]? = some w → w = p.b)
+    (hdb : ∀ w, ws[e.pdb]? = some w → w = p.db) (hdl : ∀ w, ws[e.pdl]? = some w → w = p.dl)
+    (hidx : l.toNat = P.idx) :
+    List.Forall₂ (AVZ.Holds p) (entryZ P k.toNat e) (ws ++ [l]) := by
+  refine List.rel_append ?_ (.cons ?_ .nil)
+  · rw [List.forall₂_iff_get]
+    refine ⟨by simp [hn], fun i hi1 hi' => ?_⟩
+    simp only [List.get_eq_getElem, List.getElem_map, List.getElem_range]
+    split
+    · rename_i h; subst h
+      show _ = BitVec.ofNat 64 k.toNat
+      rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]
+      exact h0 _ (List.getElem?_eq_getElem hi')
+    · split
+      · rename_i h; subst h
+        show _ = p.x + 0
+        rw [hx _ (List.getElem?_eq_getElem hi')]; exact (BitVec.add_zero _).symm
+      · split
+        · rename_i h
+          obtain ⟨hz, rfl⟩ := h
+          show _ = p.i.toInt + 0
+          rw [hi hz _ (List.getElem?_eq_getElem hi'), Int.add_zero]
+        · split
+          · rename_i h; subst h
+            exact hl _ (List.getElem?_eq_getElem hi')
+          · split
+            · rename_i h; subst h
+              exact hb _ (List.getElem?_eq_getElem hi')
+            · split
+              · rename_i h; subst h
+                exact hdb _ (List.getElem?_eq_getElem hi')
+              · split
+                · rename_i h; subst h
+                  exact hdl _ (List.getElem?_eq_getElem hi')
+                · trivial
+  · show l = BitVec.ofNat 64 P.idx
+    rw [← hidx, BitVec.ofNat_toNat, BitVec.setWidth_eq]
+
+/-- **callZ_sound.** Z-CALL is right: the callee's tracked words p' (its x from X-CALL, its words from the call, its Z the
+    caller's less c in mode (i), its box's z low end in mode (ii)) make its entry words, its box and its ZP hold, and its claim
+    with the price so far fits in the caller's. -/
+theorem callZ_sound {P : ParZ} {a rx rz : Nat} {zi : Bool} {zx : Int} {wsA : List AVZ} {B : Box} {s : Nat} {p : LP}
+    {m : WMem} {ws : List W} {l : W} (hcall : callOkZ P a rx rz zi zx wsA B s = true)
+    (hws : List.Forall₂ (AVZ.Holds p) wsA ws) (hB : InZ B p) (hz : zi = true → p.i = 0)
+    (hZ : (p.x.toNat : Int) ≤ zx → ZP m p) (hidx : l.toNat = P.idx) :
+    ∃ (k : Nat) (e : EntZ) (p' : LP), P.T[k]? = some e ∧ List.Forall₂ (AVZ.Holds p') (entryZ P k e) (ws ++ [l]) ∧
+      InZ (zkB P.zknown e.zx e.B) p' ∧ (e.zi = true → p'.i = 0) ∧ ((p'.x.toNat : Int) ≤ e.zx → ZP m p') ∧
+      s + (e.a + e.rx * p'.x.toNat + e.rz * p'.Z) ≤ a + rx * p.x.toNat + rz * p.Z := by
+  obtain ⟨k, e, g0, ge, gn, gz, gx, gm⟩ := callOkZ_spec hcall
+  obtain ⟨x', hx1, hx2, hx3, hx4⟩ := x_val (pos := e.px) gx hB (fun w hw => holds_avZ hws e.px hw)
+  have hent : ∀ Z' : Nat, List.Forall₂ (AVZ.Holds ⟨x', ws[e.pi]?.getD 0, ws[e.pl]?.getD 0, ws[e.pb]?.getD 0,
+      ws[e.pdb]?.getD 0, ws[e.pdl]?.getD 0, Z'⟩) (entryZ P k.toNat e) (ws ++ [l]) := fun Z' =>
+    entryZ_holds (by rw [← hws.length_eq]; exact gn)
+      (fun w hw => by have := holds_avZ hws 0 hw; rw [g0] at this; exact this)
+      hx1 (fun _ w hw => by simp only [hw, Option.getD_some]) (fun w hw => by simp only [hw, Option.getD_some])
+      (fun w hw => by simp only [hw, Option.getD_some]) (fun w hw => by simp only [hw, Option.getD_some])
+      (fun w hw => by simp only [hw, Option.getD_some]) hidx
+  have g1 := hB.1
+  have g2 := hB.2.1
+  have g3 := hB.2.2.1
+  have g4 := hB.2.2.2
+  rcases gm with gm | gm
+  · obtain ⟨c, hc1, hc0, hc2, hpl, hpb, hpdb, hpdl, hy1, hy2, hreg, c1, c2, c3, c4⟩ := modeI_spec gm
+    have hi' := ioff_sound hc1 (holds_getDZ hws e.pi fun h => by rw [h] at hc1; simp [ioff] at hc1) hz
+    have hl' : ws[e.pl]?.getD 0 = p.l := by
+      have := holds_word hws hpl (fun h => AVZ.noConfusion h); exact this
+    have hb' : ws[e.pb]?.getD 0 = p.b := by
+      have := holds_word hws hpb (fun h => AVZ.noConfusion h); exact this
+    have hdb' : ws[e.pdb]?.getD 0 = p.db := by
+      have := holds_word hws hpdb (fun h => AVZ.noConfusion h); exact this
+    have hdl' : ws[e.pdl]?.getD 0 = p.dl := by
+      have := holds_word hws hpdl (fun h => AVZ.noConfusion h); exact this
+    have hB2 : InZ e.B ⟨x', ws[e.pi]?.getD 0, ws[e.pl]?.getD 0, ws[e.pb]?.getD 0, ws[e.pdb]?.getD 0, ws[e.pdl]?.getD 0,
+        p.Z - c.toNat⟩ :=
+      ⟨hx2, hx3, (show e.B.yl ≤ p.Z - c.toNat by omega), (show p.Z - c.toNat ≤ e.B.yh by omega)⟩
+    have hZ2 : ((x'.toNat : Nat) : Int) ≤ e.zx → ZP m ⟨x', ws[e.pi]?.getD 0, ws[e.pl]?.getD 0, ws[e.pb]?.getD 0,
+        ws[e.pdb]?.getD 0, ws[e.pdl]?.getD 0, p.Z - c.toNat⟩ := fun hx' => by
+      have hzp := hZ (regionOk_sound hreg g2 (by omega))
+      have h1 : c.toNat + 1 ≤ p.Z := by have := ZP.one hzp; omega
+      refine ZP_of hzp hb' hl' hdb' hdl' ?_ (show 1 ≤ p.Z - c.toNat by omega)
+      show (ws[e.pi]?.getD 0).toInt + (((p.Z - c.toNat : Nat) : Int) - 1) = p.i.toInt + ((p.Z : Int) - 1)
+      omega
+    refine ⟨k.toNat, e, ⟨x', ws[e.pi]?.getD 0, ws[e.pl]?.getD 0, ws[e.pb]?.getD 0, ws[e.pdb]?.getD 0, ws[e.pdl]?.getD 0,
+      p.Z - c.toNat⟩, ge, hent _, zkB_sound hB2 hZ2, (fun h => by rw [gz] at h; cases h), hZ2, ?_⟩
+    have hin := fits_insideI gx (show c.toNat ≤ B.yl by omega) c1 c2 c3 c4 g1 g2 g3 g4
+    show s + (e.a + e.rx * x'.toNat + e.rz * (p.Z - c.toNat)) ≤ a + rx * p.x.toNat + rz * p.Z
+    rw [hx4]; omega
+  · obtain ⟨hnv, hyy, c1, c2, c3, c4⟩ := modeII_spec gm
+    have hB2 : InZ e.B ⟨x', ws[e.pi]?.getD 0, ws[e.pl]?.getD 0, ws[e.pb]?.getD 0, ws[e.pdb]?.getD 0, ws[e.pdl]?.getD 0,
+        e.B.yl⟩ := ⟨hx2, hx3, Nat.le_refl _, hyy⟩
+    have hZ2 : ((x'.toNat : Nat) : Int) ≤ e.zx → ZP m ⟨x', ws[e.pi]?.getD 0, ws[e.pl]?.getD 0, ws[e.pb]?.getD 0,
+        ws[e.pdb]?.getD 0, ws[e.pdl]?.getD 0, e.B.yl⟩ := fun hx' => by
+      have := neverZ_sound hnv g1
+      exfalso; omega
+    refine ⟨k.toNat, e, ⟨x', ws[e.pi]?.getD 0, ws[e.pl]?.getD 0, ws[e.pb]?.getD 0, ws[e.pdb]?.getD 0, ws[e.pdl]?.getD 0,
+      e.B.yl⟩, ge, hent _, zkB_sound hB2 hZ2, (fun h => by rw [gz] at h; cases h), hZ2, ?_⟩
+    have hin := fits_insideII gx c1 c2 c3 c4 g1 g2 g3 g4
+    show s + (e.a + e.rx * x'.toNat + e.rz * e.B.yl) ≤ a + rx * p.x.toNat + rz * p.Z
+    rw [hx4]; omega
+
+/-! ## Runs -/
+
+section
+variable {tbl : Table}
+
+/-- **chkZ_sound.** An accepted code's runs cost what the claim allows, if every label's code is accepted. -/
+theorem chkZ_sound {P : ParZ} (hnt : tbl.length = P.nt) {body : WCode} (hbody : tbl[P.idx]? = some (true, body))
+    (hT : ∀ (k : Nat) (e : EntZ), P.T[k]? = some e →
+      chkZ P e.a e.rx e.rz e.zi e.zx body (entryZ P k e) (zkB P.zknown e.zx e.B) 0 = true) :
+    ∀ (N : Nat) {c : WCode} {ρA : List AVZ} {ρ : List W} {p : LP} {B : Box} {s a rx rz : Nat} {zi : Bool} {zx : Int}
+      {m : WMem} {W₁ : WSt × WMem},
+      chkZ P a rx rz zi zx c ρA B s = true → List.Forall₂ (AVZ.Holds p) ρA ρ → InZ B p → (zi = true → p.i = 0) →
+      ((p.x.toNat : Int) ≤ zx → ZP m p) →
+      WN tbl N (.run c ρ [], m) W₁ → ∃ t, s + t ≤ a + rx * p.x.toNat + rz * p.Z ∧ WC tbl t (.run c ρ [], m) W₁ := by
+  intro N
+  induction N using Nat.strong_induction_on with
+  | _ N ih =>
+  intro c ρA ρ p B s a rx rz zi zx m W₁ hc hρ hB hz hZ hr
+  have hcost := chkZ_cost hc hB
+  have hn := InZ.not_empty hB
+  have hlow := low_leZ (a := a) (rx := rx) (rz := rz) hB
+  cases hr with
+  | refl => exact ⟨0, by omega, .refl _⟩
+  | step hs hr =>
+    rename_i n W'
+    have hs0 := hs
+    cases c with
+    | ret o =>
+      simp only [stepW] at hs
+      cases he : evalW ρ o <;> simp only [he, Option.some.injEq, reduceCtorEq] at hs <;> subst hs <;>
+        exact glue hnt hs0 (ended rfl hr hcost)
+    | letE c₁ c₂ =>
+      cases c₁ <;> simp only [chkZ, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq, Bool.false_eq_true] at hc
+      rename_i o
+      simp only [stepW, Option.some.injEq] at hs; subst hs
+      have h7 : cost P.nt (.letE (.ret o) c₂) = 7 := rfl
+      refine glue hnt hs0 ?_
+      cases hr with
+      | refl => exact ⟨0, by omega, .refl _⟩
+      | step hs hr =>
+        rename_i n W'
+        have hs1 := hs
+        simp only [stepW] at hs
+        cases he : evalW ρ o <;> simp only [he, Option.some.injEq, reduceCtorEq] at hs <;> subst hs
+        · refine glue hnt hs1 ?_
+          have := ih n (by omega) hc.2 (List.rel_append (evalAZ_sound hρ o he) hρ) hB hz hZ hr
+          rw [h7, Nat.add_assoc s 7]; exact this
+        · exact glue hnt hs1 (ended rfl hr (by omega))
+    | load off i c =>
+      simp only [chkZ, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hc
+      simp only [stepW] at hs
+      split at hs
+      · rename_i base len iw hb hl he
+        split at hs
+        · rename_i hin
+          simp only [Option.some.injEq] at hs; subst hs
+          have hv := ldZ_sound (vl := avZ ρA (off + 1)) (holds_avZ hρ off hb) (holds_headZ (evalAZ_sound hρ i he)) hz hB hZ
+          exact glue hnt hs0 (ih n (by omega) hc.2 (.cons hv hρ) hB hz hZ hr)
+        · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · cases hs
+    | store off i v c =>
+      simp only [chkZ, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hc
+      obtain ⟨⟨⟨-, hdb⟩, hdl⟩, hc2⟩ := hc
+      simp only [stepW] at hs
+      split at hs
+      · rename_i base len iw x hb hl hi hv
+        split at hs
+        · rename_i hin
+          simp only [Option.some.injEq] at hs; subst hs
+          have hb' : base = p.db := by
+            have := holds_avZ hρ off hb; rw [AVZ.isDbase_eq hdb] at this; exact this
+          have hl' : len = p.dl := by
+            have := holds_avZ hρ (off + 1) hl; rw [AVZ.isDlen_eq hdl] at this; exact this
+          subst hb' hl'
+          exact glue hnt hs0 (ih n (by omega) hc2 (.cons trivial (.cons trivial hρ)) hB hz
+            (fun hx => ZP_store (hZ hx) hin.1 hin.2) hr)
+        · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · cases hs
+    | mop q os c =>
+      simp only [chkZ, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hc
+      simp only [stepW, evalWL_catOf] at hs
+      cases he : evalW ρ (catOf os) with
+      | bad => simp [he] at hs
+      | ovf => simp only [he, Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      | ok xs =>
+        simp only [he] at hs
+        cases hd : decWL q.args xs with
+        | none => simp [hd] at hs
+        | some cs =>
+          simp only [hd] at hs
+          cases ha : q.apply cs with
+          | none => simp only [ha, Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+          | some r =>
+            simp only [ha, Option.some.injEq] at hs; subst hs
+            exact glue hnt hs0 (ih n (by omega) hc.2 (.cons (mopZ_sound (evalAZ_sound hρ _ he) hd ha) hρ) hB hz hZ hr)
+    | case _ _ _ _ _ => simp [chkZ] at hc
+    | ite o c₁ c₂ =>
+      simp only [chkZ, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hc
+      simp only [stepW] at hs
+      split at hs
+      · rename_i w he
+        have hw := holds_headZ (evalAZ_sound hρ o he)
+        split at hs
+        · rename_i hw1; subst hw1
+          simp only [Option.some.injEq] at hs; subst hs
+          exact glue hnt hs0 (ih n (by omega) hc.1.2 hρ (zkB_sound (refineZ_sound (t := true) hw hB) hZ) hz hZ hr)
+        · split at hs
+          · rename_i hw0; subst hw0
+            simp only [Option.some.injEq] at hs; subst hs
+            exact glue hnt hs0 (ih n (by omega) hc.2 hρ (zkB_sound (refineZ_sound (t := false) hw hB) hZ) hz hZ hr)
+          · cases hs
+      · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · cases hs
+    | app f y =>
+      simp only [chkZ, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hc
+      obtain ⟨⟨-, hl⟩, hcall⟩ := hc
+      simp only [stepW] at hs
+      split at hs
+      · rename_i l ws hf hy
+        have hlv := holds_headZ (evalAZ_sound hρ f hf)
+        have hidx : l.toNat = P.idx := by
+          split at hl
+          · rename_i l' hl'
+            rw [hl'] at hlv
+            rw [show l = l' from hlv]; exact of_decide_eq_true hl
+          · cases hl
+        rw [hidx, hbody] at hs
+        simp only [Option.some.injEq] at hs; subst hs
+        refine glue hnt hs0 ?_
+        obtain ⟨k, e, p', ge, hent, hB2, hz2, hZ2, hfit⟩ := callZ_sound hcall (evalAZ_sound hρ y hy) hB hz hZ hidx
+        obtain ⟨t, t1, t2⟩ := ih n (by omega) (hT _ e ge) hent hB2 hz2 hZ2 hr
+        exact ⟨t, by omega, t2⟩
+      · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · cases hs
+
+theorem labelsZ_spec {P : ParZ} {body : WCode} : ∀ {es : List EntZ} {k : Nat}, labelsZ P body es k = true →
+    ∀ (i : Nat) (e : EntZ), es[i]? = some e →
+      chkZ P e.a e.rx e.rz e.zi e.zx body (entryZ P (k + i) e) (zkB P.zknown e.zx e.B) 0 = true
+  | [], _, _, i, e, he => by simp at he
+  | e₀ :: es, k, h, i, e, he => by
+    simp only [labelsZ, Bool.and_eq_true] at h
+    cases i with
+    | zero => simp only [List.getElem?_cons_zero, Option.some.injEq] at he; subst he; exact h.1
+    | succ i =>
+      have := labelsZ_spec h.2 i e (by simpa using he)
+      rw [show k + (i + 1) = k + 1 + i by omega]; exact this
+
+/-- **cheap_labelZ.** If the checker accepts every label, then from label k, with (x, Z) in its box and ZP where x ≤ zx, every
+    run costs at most a + rx * x + rz * Z. -/
+theorem cheap_labelZ {P : ParZ} (hnt : tbl.length = P.nt) {body : WCode} (hbody : tbl[P.idx]? = some (true, body))
+    (hT : labelsZ P body P.T 0 = true) {k : Nat} {e : EntZ} (he : P.T[k]? = some e) {p : LP} {ρ : List W}
+    (hρ : List.Forall₂ (AVZ.Holds p) (entryZ P k e) ρ) (hB : InZ e.B p) (hz : e.zi = true → p.i = 0) (m : WMem)
+    (hZ : (p.x.toNat : Int) ≤ e.zx → ZP m p) :
+    Cheap tbl (e.a + e.rx * p.x.toNat + e.rz * p.Z) (.run body ρ [], m) := by
+  have hT' : ∀ (k : Nat) (e : EntZ), P.T[k]? = some e →
+      chkZ P e.a e.rx e.rz e.zi e.zx body (entryZ P k e) (zkB P.zknown e.zx e.B) 0 = true :=
+    fun k e he => by have := labelsZ_spec hT k e he; rwa [Nat.zero_add] at this
+  intro N W₁ hr
+  obtain ⟨t, t1, t2⟩ := chkZ_sound hnt hbody hT' N (hT' k e he) hρ (zkB_sound hB hZ) hz hZ hr
+  exact ⟨t, by omega, t2⟩
+
+/-! ## The code before the first call: it is right -/
+
+theorem leadZ_mono {P : ParZ} {fA wsA : List AVZ} {s' : Nat} : ∀ (c : WCode) {ρA : List AVZ} {s : Nat},
+    leadZ P c ρA s = some (s', fA, wsA) → s + cost P.nt c ≤ s'
+  | .letE c₁ c₂, ρA, s, h => by
+    cases c₁ <;> simp only [leadZ, reduceCtorEq] at h
+    have := leadZ_mono c₂ h
+    have h7 : cost P.nt (.letE (.ret ‹_›) c₂) = 7 := rfl
+    omega
+  | .load off i c, ρA, s, h => by simp only [leadZ] at h; have := leadZ_mono c h; omega
+  | .mop q os c, ρA, s, h => by simp only [leadZ] at h; have := leadZ_mono c h; omega
+  | .app f x, ρA, s, h => by simp only [leadZ, Option.some.injEq, Prod.mk.injEq] at h; omega
+  | .ret _, _, _, h => by simp [leadZ] at h
+  | .store _ _ _ _, _, _, h => by simp [leadZ] at h
+  | .ite _ _ _, _, _, h => by simp [leadZ] at h
+  | .case _ _ _ _ _, _, _, h => by simp [leadZ] at h
+
+/-- The main code has no store, so its memory at the call is its memory at the start. -/
+theorem leadZ_sound {P : ParZ} (hnt : tbl.length = P.nt) {body : WCode} (hbody : tbl[P.idx]? = some (true, body)) {p : LP}
+    {B s' : Nat} {fA wsA : List AVZ} {m : WMem} (hf : ∀ l, List.Forall₂ (AVZ.Holds p) fA [l] → l.toNat = P.idx)
+    (hB : ∀ ws l, l.toNat = P.idx → List.Forall₂ (AVZ.Holds p) wsA ws → Cheap tbl B (.run body (ws ++ [l]) [], m)) :
+    ∀ (c : WCode) {ρA : List AVZ} {ρ : List W} {s n : Nat} {W₁ : WSt × WMem}, leadZ P c ρA s = some (s', fA, wsA) →
+      List.Forall₂ (AVZ.Holds p) ρA ρ → WN tbl n (.run c ρ [], m) W₁ → ∃ t, s + t ≤ s' + B ∧ WC tbl t (.run c ρ [], m) W₁ := by
+  intro c
+  induction c with
+  | ret _ => intro _ _ _ _ _ h; simp [leadZ] at h
+  | store _ _ _ _ _ => intro _ _ _ _ _ h; simp [leadZ] at h
+  | ite _ _ _ _ _ => intro _ _ _ _ _ h; simp [leadZ] at h
+  | case _ _ _ _ _ _ _ => intro _ _ _ _ _ h; simp [leadZ] at h
+  | letE c₁ c₂ _ ih =>
+    intro ρA ρ s n W₁ h hρ hr
+    have hcost := leadZ_mono _ h
+    cases c₁ <;> simp only [leadZ, reduceCtorEq] at h
+    rename_i o _
+    have hc2 := leadZ_mono _ h
+    have h7 : cost P.nt (.letE (.ret o) c₂) = 7 := rfl
+    cases hr with
+    | refl => exact ⟨0, by omega, .refl _⟩
+    | step hs hr =>
+      have hs0 := hs
+      simp only [stepW, Option.some.injEq] at hs; subst hs
+      refine glue hnt hs0 ?_
+      cases hr with
+      | refl => exact ⟨0, by omega, .refl _⟩
+      | step hs hr =>
+        have hs1 := hs
+        simp only [stepW] at hs
+        cases he : evalW ρ o <;> simp only [he, Option.some.injEq, reduceCtorEq] at hs <;> subst hs
+        · refine glue hnt hs1 ?_
+          have := ih h (List.rel_append (evalAZ_sound hρ o he) hρ) hr
+          rw [h7, Nat.add_assoc s 7]; exact this
+        · exact glue hnt hs1 (ended rfl hr (by omega))
+  | load off i c ih =>
+    intro ρA ρ s n W₁ h hρ hr
+    have hcost := leadZ_mono _ h
+    simp only [leadZ] at h
+    cases hr with
+    | refl => exact ⟨0, by omega, .refl _⟩
+    | step hs hr =>
+      have hs0 := hs
+      simp only [stepW] at hs
+      (repeat' split at hs) <;> simp only [Option.some.injEq, reduceCtorEq] at hs <;> subst hs <;>
+        first
+        | exact glue hnt hs0 (ended rfl hr (by omega))
+        | exact glue hnt hs0 (ih h (.cons trivial hρ) hr)
+  | mop q os c ih =>
+    intro ρA ρ s n W₁ h hρ hr
+    have hcost := leadZ_mono _ h
+    simp only [leadZ] at h
+    cases hr with
+    | refl => exact ⟨0, by omega, .refl _⟩
+    | step hs hr =>
+      have hs0 := hs
+      simp only [stepW, evalWL_catOf] at hs
+      cases he : evalW ρ (catOf os) with
+      | bad => simp [he] at hs
+      | ovf => simp only [he, Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr (by omega))
+      | ok xs =>
+        simp only [he] at hs
+        cases hd : decWL q.args xs with
+        | none => simp [hd] at hs
+        | some cs =>
+          simp only [hd] at hs
+          cases ha : q.apply cs with
+          | none => simp only [ha, Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr (by omega))
+          | some r =>
+            simp only [ha, Option.some.injEq] at hs; subst hs
+            exact glue hnt hs0 (ih h (.cons (mopZ_sound (evalAZ_sound hρ _ he) hd ha) hρ) hr)
+  | app f y =>
+    intro ρA ρ s n W₁ h hρ hr
+    have hcost := leadZ_mono _ h
+    simp only [leadZ, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    cases hr with
+    | refl => exact ⟨0, by omega, .refl _⟩
+    | step hs hr =>
+      have hs0 := hs
+      simp only [stepW] at hs
+      split at hs
+      · rename_i l ws he hy
+        have hidx := hf l (evalAZ_sound hρ f he)
+        rw [hidx, hbody] at hs
+        simp only [Option.some.injEq] at hs; subst hs
+        obtain ⟨t, t1, t2⟩ := hB ws l hidx (evalAZ_sound hρ y hy) _ _ hr
+        exact glue hnt hs0 ⟨t, by omega, t2⟩
+      · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr (by omega))
+      · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr (by omega))
+      · cases hs
+
+/-- The main code's words are as `mainZ` says, with the src length, src base, dst base and dst length its words lj, lb, ldb,
+    ldl, for any x and Z. -/
+theorem mainZ_holds {n₀ lb lj ldb ldl : Nat} {ρ₀ : List W} (hn : ρ₀.length = n₀) (x : W) (Z : Nat) :
+    List.Forall₂ (AVZ.Holds ⟨x, 0, ρ₀[lj]?.getD 0, ρ₀[lb]?.getD 0, ρ₀[ldb]?.getD 0, ρ₀[ldl]?.getD 0, Z⟩)
+      (mainZ n₀ lb lj ldb ldl) ρ₀ := by
+  rw [List.forall₂_iff_get]
+  refine ⟨by simp [mainZ, hn], fun i hi hi' => ?_⟩
+  simp only [mainZ, List.get_eq_getElem, List.getElem_map, List.getElem_range]
+  split
+  · rename_i h
+    show ρ₀[i] = ρ₀[lb]?.getD 0
+    rw [← h, List.getElem?_eq_getElem hi', Option.getD_some]
+  · split
+    · rename_i h
+      show ρ₀[i] = ρ₀[lj]?.getD 0
+      rw [← h, List.getElem?_eq_getElem hi', Option.getD_some]
+    · split
+      · rename_i h
+        show ρ₀[i] = ρ₀[ldb]?.getD 0
+        rw [← h, List.getElem?_eq_getElem hi', Option.getD_some]
+      · split
+        · rename_i h
+          show ρ₀[i] = ρ₀[ldl]?.getD 0
+          rw [← h, List.getElem?_eq_getElem hi', Option.getD_some]
+        · trivial
+
+/-- **cheap_mainZ.** The bound for a whole program: the main code's price, and the claim of its first label at its first x,
+    for any Z with (x, Z) in that label's box and ZP (index 0) where x is at most its threshold. -/
+theorem cheap_mainZ {P : ParZ} (hnt : tbl.length = P.nt) {body main : WCode} (hbody : tbl[P.idx]? = some (true, body))
+    (hT : labelsZ P body P.T 0 = true) {n₀ lb lj ldb ldl s k : Nat} {w1 : W}
+    (hstart : startZ P main n₀ lb lj ldb ldl = some (s, k, w1)) {e : EntZ} (he : P.T[k]? = some e) {ρ₀ : List W}
+    (hn : ρ₀.length = n₀) (Z : Nat) (m : WMem)
+    (hB : InZ e.B ⟨w1, 0, ρ₀[lj]?.getD 0, ρ₀[lb]?.getD 0, ρ₀[ldb]?.getD 0, ρ₀[ldl]?.getD 0, Z⟩)
+    (hZ : (w1.toNat : Int) ≤ e.zx → ZP m ⟨w1, 0, ρ₀[lj]?.getD 0, ρ₀[lb]?.getD 0, ρ₀[ldb]?.getD 0, ρ₀[ldl]?.getD 0, Z⟩) :
+    Cheap tbl (s + (e.a + e.rx * w1.toNat + e.rz * Z)) (.run main ρ₀ [], m) := by
+  unfold startZ at hstart
+  split at hstart
+  · rename_i s' fA wsA hl
+    split at hstart
+    · rename_i l k' hf h0
+      split at hstart
+      · rename_i e' he'
+        split at hstart
+        · rename_i w1' hp1
+          split at hstart
+          · rename_i hcond
+            simp only [Option.some.injEq, Prod.mk.injEq] at hstart
+            obtain ⟨rfl, rfl, rfl⟩ := hstart
+            have hee : e = e' := by rw [he] at he'; exact Option.some.inj he'
+            subst hee
+            obtain ⟨hc1, hc2, hc3, hc4, hc5, hc6, hc7⟩ := hcond
+            intro N W₁ hr
+            have hρ := mainZ_holds (lb := lb) (lj := lj) (ldb := ldb) (ldl := ldl) hn w1' Z
+            obtain ⟨t, t1, t2⟩ := leadZ_sound hnt hbody
+              (p := ⟨w1', 0, ρ₀[lj]?.getD 0, ρ₀[lb]?.getD 0, ρ₀[ldb]?.getD 0, ρ₀[ldl]?.getD 0, Z⟩)
+              (B := e.a + e.rx * w1'.toNat + e.rz * Z) (m := m)
+              (fun l₁ h => by have := holds_avZ h 0 rfl; rw [hf] at this; rw [show l₁ = l from this]; exact hc1)
+              (fun ws l₁ hidx hws => cheap_labelZ hnt hbody hT he
+                (entryZ_holds (by rw [← hws.length_eq]; exact hc2)
+                  (fun w hw => by have := holds_avZ hws 0 hw; rw [h0] at this; exact this)
+                  (fun w hw => by have := holds_avZ hws e.px hw; rw [hp1] at this; exact this)
+                  (fun hz => by rw [hc3] at hz; cases hz)
+                  (fun w hw => by have := holds_avZ hws e.pl hw; rw [AVZ.isLen_eq hc4] at this; exact this)
+                  (fun w hw => by have := holds_avZ hws e.pb hw; rw [AVZ.isBase_eq hc5] at this; exact this)
+                  (fun w hw => by have := holds_avZ hws e.pdb hw; rw [AVZ.isDbase_eq hc6] at this; exact this)
+                  (fun w hw => by have := holds_avZ hws e.pdl hw; rw [AVZ.isDlen_eq hc7] at this; exact this) hidx)
+                hB (fun _ => rfl) m hZ)
+              main hl hρ hr
+            exact ⟨t, by omega, t2⟩
+          · cases hstart
+        · cases hstart
+      · cases hstart
+    · cases hstart
+  · cases hstart
+
+end
+
+end Brownfield.NSZ
+
+#print axioms Brownfield.NSZ.chkZ_sound
+#print axioms Brownfield.NSZ.cheap_labelZ
+#print axioms Brownfield.NSZ.cheap_mainZ
