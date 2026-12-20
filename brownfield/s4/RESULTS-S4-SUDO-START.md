@@ -36,10 +36,23 @@ passed beside it; the test does not do that.
 ## Limits
 - **`DriverCall` is all that is compared.** It says nothing of the other registers and the flags, nor of the cells outside the two regions (the test's
   model of the original program reads the cells behind the arguments as 0; that is the test's, not a theorem's).
-- **The theorems' other premises are not checked here:** where the code is and its bytes, canonical code addresses, `Ly.Ok` at these addresses, the
-  stub's return point. They are the next step of row 990.
+- **The theorems' code premises are not checked here:** where the code is and its bytes, canonical code addresses, the result buffer's need, the
+  stub's return point; the program changes with size and k. `Ly.Ok` is proved since addendum 1, below.
 - The probe is not the program: that each program is then called in the same state rests on the C file being the same but for the image.
 - The word at rsp0 is only asked to be a canonical address, which is what the theorems ask.
 - The premises on the input (SST3) are decided by the script, not by Lean.
 - The runs are under Rosetta 2, not on an x86-64 processor.
 - No non-author read yet.
+
+## Addendum 1: the layout premise at these addresses
+Predictions: addendum 1 of `PREDICTIONS-S4-SUDO-START.md`, pinned at d97710dd before any line of it was written.
+
+| id | prediction (short) | verdict | measured |
+|---|---|---|---|
+| SSL1 | `layU_ok` green on the three standard axioms, in at most three builds; nothing already in the file changes | **HOLDS** | bf-1208 `saltbuild EXIT=0` at the first build, `[propext, Classical.choice, Quot.sound]`; lines added only, and the layout line is bf-1206's byte for byte |
+| SSL2 | a copy whose regions need start only at cb's cell is red at exactly `cb_live` | **HOLDS** | bf-1209 `saltbuild EXIT=1`, 1 error, attempts/SudoStartLayRed.lean:139, the `cb_live` field |
+
+`layU_ok`: for every store whose regions are placed, well formed, hold in-range cells and start at or after fr, run_sudo.c's layout with the
+theorems' live set meets `Lay3.Ok`: ENV, STACK, the result buffer, the control block and the live cells are pairwise apart, and the live cells are
+separate (`sep_of_layout`). The bound is not tight: a live region may start anywhere above the control block's last byte. **Limit:** that the test's
+two-region store is well formed and placed is SST3's script, not a Lean proof; the code premises stay open.

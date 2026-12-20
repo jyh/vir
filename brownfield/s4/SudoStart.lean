@@ -70,6 +70,75 @@ def layU (stubRet ret0 : W) (live : W → Prop) : S3.Lay3 where
   stubRet := stubRet
   live := live
 
+/-! ## The layout premise (addendum 1 of the predictions) -/
+
+theorem region_bd {b a : W} {n : Nat} (hn : b.toNat + n ≤ 2 ^ 64) (h : X86.Region b n a) :
+    b.toNat ≤ a.toNat ∧ a.toNat < b.toNat + n := by
+  obtain ⟨i, hi, rfl⟩ := h
+  simp only [BitVec.toNat_add, BitVec.toNat_ofNat]
+  have := b.isLt
+  omega
+
+/-- A live byte lies at or above the first region's first byte, and below 2 ^ 63. -/
+theorem live_bd {σ : Store} (hpl : Placed σ) (hlo : ∀ p n, σ.R.lookup p = some n → fr ≤ p) {stubRet ret0 : W} {a : W}
+    (h : S3.inLive (layU stubRet ret0 (VIRBridge.Live σ scaleLay)) a) : 8 * 0x40040000200 ≤ a.toNat ∧ a.toNat < 2 ^ 63 := by
+  obtain ⟨c, ⟨q, n, i, hq, hi, rfl⟩, hc⟩ := h
+  obtain ⟨h0, h1⟩ := hpl q n hq
+  have h2 := hlo q n hq
+  have hfr : fr = 0x40040000200 := rfl
+  have hs : (scaleLay q).toNat = (8 * q).toNat := scaleLay_toNat h0 (by omega)
+  have h8 : (((8 * q).toNat : Nat) : Int) = 8 * q := Int.toNat_of_nonneg (by omega)
+  have hca : (cellAddr (scaleLay q) (BitVec.ofNat 64 i)).toNat = (8 * q).toNat + 8 * i := by
+    rw [cellAddr_toNat _ _ (by rw [hs]; omega), hs]
+  have := region_bd (by rw [hca]; omega) hc
+  omega
+
+/-- **The layout premise holds at run_sudo.c's addresses**, for every store whose regions are placed, well formed, hold in-range cells and
+    start at or after the arguments' capability. -/
+theorem layU_ok {σ : Store} (hw : σ.WF) (hpl : Placed σ) (hc : CellsInR σ) (hlo : ∀ p n, σ.R.lookup p = some n → fr ≤ p)
+    {stubRet ret0 : W} : (layU stubRet ret0 (VIRBridge.Live σ scaleLay)).Ok := by
+  have e1 : (layU stubRet ret0 (VIRBridge.Live σ scaleLay)).envLo.toNat = 0x200100000000 := by show envLo.toNat = _; decide
+  have e2 : (layU stubRet ret0 (VIRBridge.Live σ scaleLay)).envTop.toNat = 0x200100100000 := by show envTop.toNat = _; decide
+  have e3 : (layU stubRet ret0 (VIRBridge.Live σ scaleLay)).env0.toNat = 0x2001000FFFE0 := by show env0.toNat = _; decide
+  have e4 : (layU stubRet ret0 (VIRBridge.Live σ scaleLay)).stkLo.toNat = 0x200110000000 := by show stkLo.toNat = _; decide
+  have e5 : (layU stubRet ret0 (VIRBridge.Live σ scaleLay)).rsp0.toNat = 0x2001100FFFF8 := by show rsp0.toNat = _; decide
+  have e6 : (layU stubRet ret0 (VIRBridge.Live σ scaleLay)).buf.toNat = 0x200120000000 := by show buf.toNat = _; decide
+  have e7 : (layU stubRet ret0 (VIRBridge.Live σ scaleLay)).bufN = 2048 := rfl
+  have e8 : (layU stubRet ret0 (VIRBridge.Live σ scaleLay)).cb.toNat = 0x200130000000 := by show cb.toNat = _; decide
+  have bB : ∀ a, S3.inBuf (layU stubRet ret0 (VIRBridge.Live σ scaleLay)) a →
+      0x200120000000 ≤ a.toNat ∧ a.toNat < 0x200120000000 + 8 * 2048 := fun a h => by
+    have := region_bd (by omega) h; omega
+  have bC : ∀ a, S3.inCb (layU stubRet ret0 (VIRBridge.Live σ scaleLay)) a →
+      0x200130000000 ≤ a.toNat ∧ a.toNat < 0x200130000000 + 32 := fun a h => by
+    have := region_bd (by omega) h; omega
+  have bL : ∀ a, S3.inLive (layU stubRet ret0 (VIRBridge.Live σ scaleLay)) a → 8 * 0x40040000200 ≤ a.toNat ∧ a.toNat < 2 ^ 63 :=
+    fun a h => live_bd hpl hlo h
+  have bE : ∀ a, S3.inEnv (layU stubRet ret0 (VIRBridge.Live σ scaleLay)) a →
+      0x200100000000 ≤ a.toNat ∧ a.toNat < 0x200100100000 := fun a h => by
+    obtain ⟨h1, h2⟩ := h; omega
+  have bS : ∀ a, S3.inStk (layU stubRet ret0 (VIRBridge.Live σ scaleLay)) a →
+      0x200110000000 ≤ a.toNat ∧ a.toNat < 0x2001100FFFF8 + 8 := fun a h => by
+    obtain ⟨h1, h2⟩ := h; omega
+  exact {
+    env_nowrap := by omega
+    stk_nowrap := by omega
+    stk_lo_le := by omega
+    env0_le_top := by omega
+    envlo_le_env0 := by omega
+    buf_nowrap := by omega
+    cb_nowrap := by omega
+    env_stk := fun a h h' => by have := bE a h; have := bS a h'; omega
+    env_buf := fun a h h' => by have := bE a h; have := bB a h'; omega
+    env_cb := fun a h h' => by have := bE a h; have := bC a h'; omega
+    env_live := fun a h h' => by have := bE a h; have := bL a h'; omega
+    stk_buf := fun a h h' => by have := bS a h; have := bB a h'; omega
+    stk_cb := fun a h h' => by have := bS a h; have := bC a h'; omega
+    stk_live := fun a h h' => by have := bS a h; have := bL a h'; omega
+    buf_cb := fun a h h' => by have := bB a h; have := bC a h'; omega
+    buf_live := fun a h h' => by have := bB a h; have := bL a h'; omega
+    cb_live := fun a h h' => by have := bC a h; have := bL a h'; omega
+    live_sep := VIRBridge.sep_of_layout (loader_ok hw hpl hc).1 }
+
 def report : IO Unit := do
   let L := layU 0 0 (fun _ => False)
   IO.println s!"S4-SUDO-START-LAYOUT base={base.toNat} envLo={L.envLo.toNat} envTop={L.envTop.toNat} env0={L.env0.toNat} stkLo={L.stkLo.toNat} rsp0={L.rsp0.toNat} buf={L.buf.toNat} bufN={L.bufN} cb={L.cb.toNat} args={(scaleLay fr).toNat} args1={(cellAddr (scaleLay fr) 1).toNat} user={(scaleLay ua).toNat} user1={(cellAddr (scaleLay ua) 1).toNat}"
@@ -79,3 +148,4 @@ end S4SS
 #eval S4SS.report
 
 #print axioms S4SS.start_cells
+#print axioms S4SS.layU_ok
