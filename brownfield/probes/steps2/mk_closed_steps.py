@@ -26,6 +26,10 @@ MODES = {
     'a1': dict(prog='cares_a1', reaches='cares_count_a1_x86j_value_reaches', steps='cares_count_a1_x86j_steps',
                fast='cares_count_a1_x86j_value_fast', row='1022', pin='PREDICTIONS-STEPS-CARES-A1', closed='ClosedKA1j.lean',
                twin='TransferKA1j.lean', wit='X86WitKA1j', inst='X86KA1jSteps'),
+    # STATUS-vir row 1025: adler32_z's hardened term (ClosedAvj.lean, namespace Brownfield.S2BXJ).
+    'adler-j': dict(prog='adler', reaches='adler_x86j_reaches', steps='adler32_x86j_steps', fast='adler_x86j_fast', row='1025',
+                    pin='PREDICTIONS-STEPS-ADLER-J', closed='ClosedAvj.lean', twin='TransferAvj.lean', wit='X86WitAdj',
+                    inst='X86AvjSteps', ns='S2BXJ'),
 }
 args = sys.argv[1:]
 M = MODES[args.pop(0)] if args and args[0] in MODES else MODES['adler']
