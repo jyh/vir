@@ -5,7 +5,10 @@ tools/footprint_guard.sh follows one process, the first whose command line holds
 first build an import again that its needle does not name: on 2026-12-19 (bf-1115) such an import reached 53 GB on a 64 GB box with that guard on.
 - A process is watched when the first word of its command line is a path that ends in /lean, or `lean`, and its working directory is ROOT or below it (default: this file's project).
 - It ends when LOG has a line with `saltbuild EXIT=`, never because no lean runs at the moment. A process whose footprint cannot be read three times in a row is named UNREADABLE.
-Output: the largest footprint of each process at the end, a STOPPED line for each one stopped. Exit 0, or 5 if one was stopped, or 4 if ROOT is no directory."""
+Output: the largest footprint of each process at the end, a STOPPED line for each one stopped. Exit 0, or 5 if one was stopped, or 4 if ROOT is no directory.
+Row 1008 (bf-1225, tools/footprint_guard_all_test.sh): every call of ps, lsof and footprint is bounded (FOOTPRINT_GUARD_CALL_TIMEOUT seconds, default 10). A call
+that does not return in time reads as nothing: a footprint so read counts toward UNREADABLE, and a cwd so read is asked again on the next round. Without the
+bound, one `footprint -p` on a lean that had just ended did not return for 10 minutes, and the guard read nothing and never reached the EXIT line."""
 import os
 import re
 import signal
@@ -22,8 +25,14 @@ GB = {'KB': 1 / 1048576, 'MB': 1 / 1024, 'GB': 1.0}
 inside, most, name, bad, stopped = {}, {}, {}, {}, 0
 
 
+call_timeout = float(os.environ.get('FOOTPRINT_GUARD_CALL_TIMEOUT', '10'))
+
+
 def out(*a):
-    return subprocess.run(a, capture_output=True, text=True).stdout
+    try:
+        return subprocess.run(a, capture_output=True, text=True, timeout=call_timeout).stdout
+    except subprocess.TimeoutExpired:
+        return ''
 
 
 while True:
@@ -37,7 +46,9 @@ while True:
             continue
         if pid not in inside:
             d = re.search(r'^n(.*)$', out('lsof', '-a', '-p', pid, '-d', 'cwd', '-Fn'), re.M)
-            inside[pid] = bool(d) and (os.path.realpath(d.group(1)) + '/').startswith(root + '/')
+            if not d:
+                continue
+            inside[pid] = (os.path.realpath(d.group(1)) + '/').startswith(root + '/')
             name[pid] = next((os.path.basename(x) for x in w[1:] if x.endswith('.lean')), '?')
         if not inside[pid]:
             continue
