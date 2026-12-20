@@ -19,3 +19,10 @@ projection of `stepP_callA`'s structure update to `(execL C tailL s2).stopped`, 
 What changes elsewhere: tools/mk_wrap_reds.py's WX0s/WX1 copy WrapRun's whole body, so WrapReds3.lean (addendum 4's file) no longer regenerates
 byte for byte from the new library; it stays committed as the snapshot it was. WrapReds4.lean (wrap_run alone) regenerates unchanged.
 What would show this wrong: a red at line 44 (dsimp leaves another form); any other error; an axiom line that moves; a reading at or above 100,000.
+
+## Addendum 1 (301st head, 17:5x PST): TC1 FALSIFIED at bf-1202; the line again, pinned before its build
+bf-1202 (one build of Brownfield.WrapWit): EXIT=1, one error, WrapRun.lean:44:13 "`dsimp` made no progress", the red this page named as what would
+show it wrong. The cause: `Cpu.stopped` is not a field but a definition, `s.ms.isSome` (x86lean X86/State.lean:121), so `dsimp only` has no
+projection to reduce. The new line: `refine ⟨by dsimp only [Cpu.stopped]; exact st3, rfl, ?_, ?_, fun r a b => ?_⟩`: the unfolding exposes
+`.ms` of the structure update, which reduces to `(execL C tailL s2).ms`, and `st3` then needs only `Cpu.stopped` unfolded on its own side.
+TC1 to TC4 as above, for a build bf-1203 at this line.
