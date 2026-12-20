@@ -53,3 +53,20 @@ first build, and that is the finding.
 
 ## What would show it wrong
 A list other than the predicted, a first build that is not EXIT=0, a change count other than 1, an axiom beyond the three.
+
+## Addendum 1 (2026-12-20, the 311th head, STATUS-vir row 1028, before any line of the generator or the Lean file): MZ
+Row 1027's read, F2: MN made the checker stricter only, so no control showed the short-circuit's TEST deciding a verdict in the
+direction that matters, accepting too much. **MZ**: the real checker with `negIdx2`'s `c.toInt < 0` read as `c.toInt ≤ 0`, so a load
+at the constant 0, which runs on, is taken for a FAULT leaf and the rest of its path is not checked. Every number below is read from
+`probes/steps2/k2fault_mz.out` (k2fault_mz.py, which imports k2fault_model.py unchanged and swaps its `neg` for the MZ runs only;
+re-run byte-equal, sha256/16 8d9e1ce8d3a35091; k2fault_model.out is unchanged, 79d74bb99743b33a).
+- **MZ1 (kR).** Over [76, 77, 118, 119]: the real checker [F, F, F, T], MZ [F, T, T, T]. MZ accepts at 77 a term that needs 119:
+  kR's load at index 0 ends its check (77 is the price up to and including that load).
+- **MZ2 (kF).** Over [75, 76]: [F, T] under both (a load at -1 is a FAULT under either test).
+- **MZ3 (one build).** probes/steps2/K2FaultMZ.lean, written by probes/steps2/mk_k2_mz.py (it refuses an existing output and takes
+  every list from k2fault_mz.py, and kF, kR and kP as text from K2Fault.lean), builds EXIT=0 at the FIRST build, 0 errors in both
+  orders: `k2f_real2`, `k2f_mz`, `k2r_real2`, `k2r_mz`, each `by decide +kernel`. The copy is StepsCheck2K.lean's definitions
+  (negIdx2 to refusedK2) under `Brownfield.P1028MZ` with ONE counted change, in negIdx2, and `negIdx2_sound` removed (counted): it
+  is false under MZ, and no definition uses it.
+- **MZ4 (axioms).** At most propext, Classical.choice and Quot.sound for `k2r_real2` and `k2r_mz`.
+What would show it wrong: another list, a first build that is not EXIT=0, a change count other than 1.
