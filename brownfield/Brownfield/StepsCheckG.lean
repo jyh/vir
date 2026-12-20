@@ -8,6 +8,12 @@
   (g, d). G-MOP: `chk.addNsw.w32 [gi c, con k]` is `gi (c + I32 k)`, `sext.p32_64 [gi c]` is `gs c`, `ofInt.w64 [gl]` is `gl`;
   G-TEST: `cmp.slt.w64 [gs c, gl]` (0 ≤ c) is the truth of g ≥ c + 1; G-CALL mirrors D-CALL (`goff`/`gOk`/`gcut`). `zi` means
   that BOTH indexes are 0 at entry; a `zi` label may be called by a `zi` caller that passes `con 0` at both index places.
+  STEP 3 (PRICE-STEPS-DN ADDENDUM 3, the fix): (F1) the measure is g = toNat (⌈(L.toInt - I32 I) / k⌉), k ≥ 1 a field of
+  ParG (`cdiv`: Int's `/`, which is `Int.ediv`, floor for k > 0, of x + k - 1); k = 1 gives the old g back (`LPG.g_one`).
+  G-MOP unchanged (`gi` keeps the raw 32-bit offset). G-TEST: `cmp.slt.w64 [gs c, gl]` with 0 ≤ c and k ∣ c is the truth of
+  g ≥ c / k + 1 (= ⌈(c + 1) / k⌉; k ∣ c makes it a truth value, not only a one-sided bound). G-CALL: `gOk` asks 0 ≤ c, k ∣ c,
+  c / k ≤ the caller's low end, l + c / k ≤ it, the caller's high end ≤ h + c / k; `gcut` is c / k. (F2) `startG` accepts a
+  constant `con w` at the first label's bound place and reads L as w (`boundG`); `cheap_mainG` states the bound at that L.
 -/
 import Brownfield.StepsCheck2
 
@@ -21,15 +27,38 @@ def I32 (w : W) : Int := (w.setWidth 32 : BitVec 32).toInt
 
 theorem I32_zero : I32 0 = 0 := by decide
 
-/-- The tracked words: g's index I (read at 32 bits) and its bound L; d's index i and length l. -/
+/-- ⌈x / k⌉ for k > 0: Int's `/` (`Int.ediv`, the floor for a positive divisor) of x + k - 1. -/
+def cdiv (x : Int) (k : Nat) : Int := (x + k - 1) / k
+
+theorem cdiv_one (x : Int) : cdiv x 1 = x := by simp [cdiv]
+
+/-- G-TEST's arithmetic: where k divides c, x ≥ c + 1 iff ⌈x / k⌉ ≥ c / k + 1. -/
+theorem cdiv_test {x c : Int} {k : Nat} (hk : 0 < k) (hc : c % k = 0) : c + 1 ≤ x ↔ c / k + 1 ≤ cdiv x k := by
+  have e := Int.emod_add_ediv_mul c k
+  rw [hc, Int.zero_add] at e
+  unfold cdiv
+  rw [Int.le_ediv_iff_mul_le (c := (k : Int)) (by omega), Int.add_mul, Int.one_mul, e]
+  omega
+
+/-- G-CALL's arithmetic: where k divides c, ⌈(x - c) / k⌉ = ⌈x / k⌉ - c / k. -/
+theorem cdiv_sub {x c : Int} {k : Nat} (hk : 0 < k) (hc : c % k = 0) : cdiv (x - c) k = cdiv x k - c / k := by
+  have e := Int.emod_add_ediv_mul c k
+  rw [hc, Int.zero_add] at e
+  unfold cdiv
+  rw [show x - c + (k : Int) - 1 = (x + k - 1) + (-(c / k)) * k by rw [Int.neg_mul, e]; omega,
+    Int.add_mul_ediv_right _ _ (c := (k : Int)) (by omega)]
+  omega
+
+/-- The tracked words: g's index I (read at 32 bits) and its bound L; d's index i and length l; g's unit k (ParG's). -/
 structure LPG where
   I : W
   L : W
   i : W
   l : W
+  k : Nat
 
-/-- g: the gap from the 32-bit index I up to the bound L. -/
-def LPG.g (p : LPG) : Nat := (p.L.toInt - I32 p.I).toNat
+/-- g: the gap from the 32-bit index I up to the bound L, in units of k, rounded up. -/
+def LPG.g (p : LPG) : Nat := (cdiv (p.L.toInt - I32 p.I) p.k).toNat
 
 /-- d: the cells left from the index to the length. -/
 def LPG.d (p : LPG) : Nat := (p.l.toInt - p.i.toInt).toNat
@@ -37,8 +66,18 @@ def LPG.d (p : LPG) : Nat := (p.l.toInt - p.i.toInt).toNat
 theorem LPG.g_le (p : LPG) : p.g ≤ 2 ^ 64 := by
   have h1 : p.L.toInt < 2 ^ 63 := BitVec.toInt_lt
   have h2 : -2 ^ 31 ≤ I32 p.I := by unfold I32; exact BitVec.le_toInt _
+  have h3 : cdiv (p.L.toInt - I32 p.I) p.k < 18446744073709551617 := by
+    unfold cdiv
+    rcases Nat.eq_zero_or_pos p.k with hk | hk
+    · rw [hk]; simp
+    · rw [Int.ediv_lt_iff_lt_mul (c := (p.k : Int)) (by omega)]; omega
   unfold LPG.g
   omega
+
+/-- k = 1 gives the old g back. -/
+theorem LPG.g_one (I L i l : W) : (LPG.mk I L i l 1).g = (L.toInt - I32 I).toNat := by
+  show (cdiv (L.toInt - I32 I) 1).toNat = _
+  rw [cdiv_one]
 
 theorem LPG.d_le (p : LPG) : p.d ≤ 2 ^ 64 := by
   have h1 : p.l.toInt < 2 ^ 63 := BitVec.toInt_lt
@@ -47,12 +86,12 @@ theorem LPG.d_le (p : LPG) : p.d ≤ 2 ^ 64 := by
   omega
 
 /-- With the index 0, d is the length's toNat (as an Int). -/
-theorem LPG.d_zero (I L l : W) : (LPG.mk I L 0 l).d = l.toInt.toNat := by
+theorem LPG.d_zero (I L l : W) (k : Nat) : (LPG.mk I L 0 l k).d = l.toInt.toNat := by
   simp [LPG.d]
 
-/-- With the index 0, g is the bound's toNat (as an Int). -/
-theorem LPG.g_zero (L i l : W) : (LPG.mk 0 L i l).g = L.toInt.toNat := by
-  show (L.toInt - I32 0).toNat = L.toInt.toNat
+/-- With the index 0, g is ⌈the bound's toInt / k⌉'s toNat. -/
+theorem LPG.g_zero (L i l : W) (k : Nat) : (LPG.mk 0 L i l k).g = (cdiv L.toInt k).toNat := by
+  show (cdiv (L.toInt - I32 0) k).toNat = (cdiv L.toInt k).toNat
   rw [I32_zero, Int.sub_zero]
 
 /-- (g, d) is in the box. -/
@@ -109,14 +148,15 @@ def evalAG (ρ : List AVG) : WOpd → List AVG
   | .tag t pad a => .con t :: evalAG ρ a ++ List.replicate pad (.con 0)
 
 /-- G-MOP and G-TEST: a checked 32-bit add of a constant to g's index (G1); its sign extension (G2); `ofInt.w64` of the bound
-    (G3) or of a constant; the slt test of the extended index (plus c ≥ 0) against the bound, which is the truth of g ≥ c + 1
-    (G4). Everything else is unknown. -/
-def mopG : VIRL2.MOp → List AVG → AVG
-  | .chk .addNsw .w32, [.gi c, .con k] => .gi (c + I32 k)
+    (G3) or of a constant; the slt test of the extended index (plus c ≥ 0, k ∣ c) against the bound, which is the truth of
+    g ≥ c / k + 1 (G4, `cdiv_test`). Everything else is unknown. -/
+def mopG (k : Nat) : VIRL2.MOp → List AVG → AVG
+  | .chk .addNsw .w32, [.gi c, .con d] => .gi (c + I32 d)
   | .sext .p32_64, [.gi c] => .gs c
   | .ofInt .w64, [.gl] => .gl
   | .ofInt .w64, [.con c] => .con c
-  | .cmp .slt .w64, [.gs c, .gl] => if 0 ≤ c then .rng false (c.toNat + 1) (2 ^ 64) else .top
+  | .cmp .slt .w64, [.gs c, .gl] =>
+    if 0 ≤ c ∧ 0 < k ∧ c % (k : Int) = 0 then .rng false ((c / k).toNat + 1) (2 ^ 64) else .top
   | _, _ => .top
 
 /-- The box where a test came out as t. -/
@@ -168,23 +208,26 @@ structure EntG where
   rd : Nat
   B : Box
 
-/-- What does not change during a check: StepsCheck's four, and an arm that can be turned off (a control). -/
+/-- What does not change during a check: StepsCheck's four, an arm that can be turned off (a control), and g's unit k (k ≥ 1;
+    G-TEST and G-CALL refuse k = 0). -/
 structure ParG where
   nt : Nat
   idx : Nat
   n : Nat
   T : List EntG
   dload : Bool
+  k : Nat
 
-/-- G-CALL: the callee's index is the caller's plus c (0 ≤ c ≤ g's low end), its bound word is the caller's, and its g, the
-    caller's less c, lands in [l, h]. -/
-def gOk (zi : Bool) (vI vL : AVG) (B : Box) (l h : Nat) : Bool :=
+/-- G-CALL: the callee's index is the caller's plus c (0 ≤ c, k ∣ c, c / k ≤ g's low end), its bound word is the caller's, and
+    its g, the caller's less c / k (`cdiv_sub`), lands in [l, h]. -/
+def gOk (k : Nat) (zi : Bool) (vI vL : AVG) (B : Box) (l h : Nat) : Bool :=
   match goff zi vI, vL with
-  | some c, .gl => decide (0 ≤ c) && decide (c.toNat ≤ B.xl) && decide (l + c.toNat ≤ B.xl) && decide (B.xh ≤ h + c.toNat)
+  | some c, .gl => decide (0 ≤ c) && decide (0 < k) && decide (c % (k : Int) = 0) && decide ((c / k).toNat ≤ B.xl) &&
+      decide (l + (c / k).toNat ≤ B.xl) && decide (B.xh ≤ h + (c / k).toNat)
   | _, _ => false
 
-/-- How much g goes down in a call. -/
-def gcut (zi : Bool) (vI : AVG) : Nat := ((goff zi vI).getD 0).toNat
+/-- How much g goes down in a call: c / k. -/
+def gcut (k : Nat) (zi : Bool) (vI : AVG) : Nat := ((goff zi vI).getD 0 / (k : Int)).toNat
 
 /-- A `zi` callee: only from a `zi` caller that passes 0 at both index places. -/
 def ziOk (zi : Bool) (e : EntG) (ws : List AVG) : Bool :=
@@ -211,12 +254,12 @@ def callOkG (P : ParG) (a rx rd : Nat) (zi : Bool) (ws : List AVG) (B : Box) (s 
   | .con k =>
     match P.T[k.toNat]? with
     | some e =>
-      decide (ws.length = P.n) && ziOk zi e ws && gOk zi (avG ws e.pI) (avG ws e.pL) B e.B.xl e.B.xh &&
+      decide (ws.length = P.n) && ziOk zi e ws && gOk P.k zi (avG ws e.pI) (avG ws e.pL) B e.B.xl e.B.xh &&
         dOk zi (avG ws e.pi) (avG ws e.pl) B e.B.yl e.B.yh &&
-        fitsG e (gcut zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xl B.yl &&
-        fitsG e (gcut zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xl B.yh &&
-        fitsG e (gcut zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xh B.yl &&
-        fitsG e (gcut zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xh B.yh
+        fitsG e (gcut P.k zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xl B.yl &&
+        fitsG e (gcut P.k zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xl B.yh &&
+        fitsG e (gcut P.k zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xh B.yl &&
+        fitsG e (gcut P.k zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xh B.yh
     | none => false
   | _ => false
 
@@ -257,7 +300,7 @@ def chkLet (P : ParG) (a rx rd : Nat) (zi : Bool) (kont : List AVG → Box → N
   | .case _ _ _ _ _ => false
   | .mop q os c => B.empty ||
     (decide (s + cost P.nt (.mop q os c) ≤ low a rx rd B) &&
-      chkLet P a rx rd zi kont c (mopG q (evalAG ρ (catOf os)) :: ρ) B (s + cost P.nt (.mop q os c)))
+      chkLet P a rx rd zi kont c (mopG P.k q (evalAG ρ (catOf os)) :: ρ) B (s + cost P.nt (.mop q os c)))
 termination_by structural c
 
 /-- `chkG`, with let-blocks. -/
@@ -289,7 +332,7 @@ def chkG (P : ParG) (a rx rd : Nat) (zi : Bool) (c : WCode) (ρ : List AVG) (B :
   | .case _ _ _ _ _ => false
   | .mop q os c => B.empty ||
     (decide (s + cost P.nt (.mop q os c) ≤ low a rx rd B) &&
-      chkG P a rx rd zi c (mopG q (evalAG ρ (catOf os)) :: ρ) B (s + cost P.nt (.mop q os c)))
+      chkG P a rx rd zi c (mopG P.k q (evalAG ρ (catOf os)) :: ρ) B (s + cost P.nt (.mop q os c)))
 termination_by structural c
 
 /-- The dispatcher's words at label k: the label, g's index (0 if zi) and bound, d's index (0 if zi) and length at their places,
@@ -529,9 +572,11 @@ theorem g4_slt {s l : W} {cs : List VIRL2.Const} {r : VIRL2.Const}
   simp only [encW, VIRL2.Cmp.ap, VIRL2.Width.n, BitVec.setWidth_eq, BitVec.slt]
 
 /-- **mopG_sound.** An operation's answer is as the abstract one says. -/
-theorem mopG_sound {p : LPG} {q : VIRL2.MOp} {vs : List AVG} {xs : List W} {cs : List VIRL2.Const}
-    {r : VIRL2.Const} (h : List.Forall₂ (AVG.Holds p) vs xs) (hd : decWL q.args xs = some cs) (hr : q.apply cs = some r) :
-    (mopG q vs).Holds p (encW r) := by
+theorem mopG_sound {p : LPG} {k : Nat} {q : VIRL2.MOp} {vs : List AVG} {xs : List W} {cs : List VIRL2.Const}
+    {r : VIRL2.Const} (hk : p.k = k) (h : List.Forall₂ (AVG.Holds p) vs xs) (hd : decWL q.args xs = some cs)
+    (hr : q.apply cs = some r) :
+    (mopG k q vs).Holds p (encW r) := by
+  subst hk
   have two : ∀ {u v : AVG}, vs = [u, v] → ∃ y z : W, xs = [y, z] ∧ u.Holds p y ∧ v.Holds p z := by
     rintro u v rfl
     cases h with
@@ -545,13 +590,13 @@ theorem mopG_sound {p : LPG} {q : VIRL2.MOp} {vs : List AVG} {xs : List W} {cs :
       | nil => exact ⟨_, rfl, h1⟩
   unfold mopG
   split
-  · rename_i c k
+  · rename_i c d
     obtain ⟨y, z, rfl, h1, h2⟩ := two rfl
     have e1 : I32 (encW r) = I32 y + I32 z := g1_addNsw hd hr
     have h1' : I32 y = I32 p.I + c := h1
-    have h2' : z = k := h2
+    have h2' : z = d := h2
     rw [h2'] at e1
-    show I32 (encW r) = I32 p.I + (c + I32 k)
+    show I32 (encW r) = I32 p.I + (c + I32 d)
     omega
   · rename_i c
     obtain ⟨y, rfl, h1⟩ := one rfl
@@ -580,8 +625,16 @@ theorem mopG_sound {p : LPG} {q : VIRL2.MOp} {vs : List AVG} {xs : List W} {cs :
       refine rng_holdsG ?_
       rw [Bool.false_xor, decide_eq_decide]
       have hg := p.g_le
+      have key := cdiv_test (x := p.L.toInt - I32 p.I) hc.2.1 hc.2.2
+      have hm : 0 ≤ c / (p.k : Int) := Int.ediv_nonneg hc.1 (by omega)
       unfold LPG.g at hg ⊢
-      omega
+      constructor
+      · intro hlt
+        have := key.mp (by omega)
+        omega
+      · intro hge
+        have := key.mpr (by omega)
+        omega
     · trivial
   · trivial
 
@@ -697,7 +750,7 @@ theorem dOk_ne {zi : Bool} {vi vl : AVG} {B : Box} {l h : Nat} (hok : dOk zi vi 
     subst h; simp [ioff] at hc
   · cases hok
 
-theorem gOk_ne {zi : Bool} {vI vL : AVG} {B : Box} {l h : Nat} (hok : gOk zi vI vL B l h = true) :
+theorem gOk_ne {k : Nat} {zi : Bool} {vI vL : AVG} {B : Box} {l h : Nat} (hok : gOk k zi vI vL B l h = true) :
     vI ≠ .top ∧ vL ≠ .top := by
   unfold gOk at hok
   split at hok
@@ -710,7 +763,7 @@ theorem gOk_ne {zi : Bool} {vI vL : AVG} {B : Box} {l h : Nat} (hok : gOk zi vI 
 theorem d_val {zi : Bool} {vi vl : AVG} {B : Box} {p : LPG} {l h : Nat} {I' L' i' l' : W}
     (hok : dOk zi vi vl B l h = true) (hB : InG B p) (hz : zi = true → p.i = 0)
     (hi : vi.Holds p i') (hl : vl.Holds p l') :
-    l ≤ (LPG.mk I' L' i' l').d ∧ (LPG.mk I' L' i' l').d ≤ h ∧ (LPG.mk I' L' i' l').d = p.d - dcut zi vi ∧
+    l ≤ (LPG.mk I' L' i' l' p.k).d ∧ (LPG.mk I' L' i' l' p.k).d ≤ h ∧ (LPG.mk I' L' i' l' p.k).d = p.d - dcut zi vi ∧
       dcut zi vi ≤ B.yl := by
   unfold dOk at hok
   split at hok
@@ -725,22 +778,26 @@ theorem d_val {zi : Bool} {vi vl : AVG} {B : Box} {p : LPG} {l h : Nat} {I' L' i
     omega
   · cases hok
 
-/-- A callee's g: the caller's less c, in the callee's interval, and c is at most the box's low end. -/
-theorem g_val {zi : Bool} {vI vL : AVG} {B : Box} {p : LPG} {l h : Nat} {I' L' i' l' : W}
-    (hok : gOk zi vI vL B l h = true) (hB : InG B p) (hz : zi = true → p.I = 0)
+/-- A callee's g: the caller's less c / k, in the callee's interval, and c / k is at most the box's low end. -/
+theorem g_val {k : Nat} {zi : Bool} {vI vL : AVG} {B : Box} {p : LPG} {l h : Nat} {I' L' i' l' : W}
+    (hk : p.k = k) (hok : gOk k zi vI vL B l h = true) (hB : InG B p) (hz : zi = true → p.I = 0)
     (hI : vI.Holds p I') (hL : vL.Holds p L') :
-    l ≤ (LPG.mk I' L' i' l').g ∧ (LPG.mk I' L' i' l').g ≤ h ∧ (LPG.mk I' L' i' l').g = p.g - gcut zi vI ∧
-      gcut zi vI ≤ B.xl := by
+    l ≤ (LPG.mk I' L' i' l' p.k).g ∧ (LPG.mk I' L' i' l' p.k).g ≤ h ∧
+      (LPG.mk I' L' i' l' p.k).g = p.g - gcut k zi vI ∧ gcut k zi vI ≤ B.xl := by
+  subst hk
   unfold gOk at hok
   split at hok
   · rename_i c hc
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hok
-    obtain ⟨⟨⟨h0, h1⟩, h2⟩, h3⟩ := hok
+    obtain ⟨⟨⟨⟨⟨h0, hk0⟩, hdv⟩, h1⟩, h2⟩, h3⟩ := hok
     obtain rfl : L' = p.L := hL
     have hI' := goff_sound hc hI hz
+    have key := cdiv_sub (x := p.L.toInt - I32 p.I) hk0 hdv
+    have hm : 0 ≤ c / (p.k : Int) := Int.ediv_nonneg h0 (by omega)
     have g1 := hB.1
     have g2 := hB.2.1
     simp only [gcut, hc, Option.getD_some, LPG.g] at g1 g2 ⊢
+    rw [show p.L.toInt - I32 I' = p.L.toInt - I32 p.I - c by omega, key]
     omega
   · cases hok
 
@@ -797,11 +854,11 @@ theorem chkG_cost {P : ParG} {a rx rd : Nat} {zi : Bool} {c : WCode} {ρA : List
 theorem callOkG_spec {P : ParG} {a rx rd : Nat} {zi : Bool} {ws : List AVG} {B : Box} {s : Nat}
     (h : callOkG P a rx rd zi ws B s = true) :
     ∃ k e, avG ws 0 = .con k ∧ P.T[k.toNat]? = some e ∧ ws.length = P.n ∧ ziOk zi e ws = true ∧
-      gOk zi (avG ws e.pI) (avG ws e.pL) B e.B.xl e.B.xh = true ∧ dOk zi (avG ws e.pi) (avG ws e.pl) B e.B.yl e.B.yh = true ∧
-      fitsG e (gcut zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xl B.yl = true ∧
-      fitsG e (gcut zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xl B.yh = true ∧
-      fitsG e (gcut zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xh B.yl = true ∧
-      fitsG e (gcut zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xh B.yh = true := by
+      gOk P.k zi (avG ws e.pI) (avG ws e.pL) B e.B.xl e.B.xh = true ∧ dOk zi (avG ws e.pi) (avG ws e.pl) B e.B.yl e.B.yh = true ∧
+      fitsG e (gcut P.k zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xl B.yl = true ∧
+      fitsG e (gcut P.k zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xl B.yh = true ∧
+      fitsG e (gcut P.k zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xh B.yl = true ∧
+      fitsG e (gcut P.k zi (avG ws e.pI)) (dcut zi (avG ws e.pi)) a rx rd s B.xh B.yh = true := by
   unfold callOkG at h
   split at h
   · rename_i k h0
@@ -876,7 +933,7 @@ variable {tbl : Table}
 /-- **chkLet_sound.** Inside a let-block whose continuation is right for runs of fewer than N steps, an accepted first part's
     runs of N steps cost what the claim allows. -/
 theorem chkLet_sound {P : ParG} (hnt : tbl.length = P.nt) {a rx rd : Nat} {zi : Bool} {kont : List AVG → Box → Nat → Bool}
-    {c₂ : WCode} {ρo : List W} {p : LPG} :
+    {c₂ : WCode} {ρo : List W} {p : LPG} (hpk : p.k = P.k) :
     ∀ (N : Nat), (∀ n, n < N → ∀ (wsA : List AVG) (ws : List W) (B : Box) (s : Nat) (m : WMem) (W₁ : WSt × WMem),
         kont wsA B s = true → List.Forall₂ (AVG.Holds p) wsA ws → InG B p → WN tbl n (.run c₂ (ws ++ ρo) [], m) W₁ →
         ∃ t, s + t ≤ a + rx * p.g + rd * p.d ∧ WC tbl t (.run c₂ (ws ++ ρo) [], m) W₁) →
@@ -969,7 +1026,7 @@ theorem chkLet_sound {P : ParG} (hnt : tbl.length = P.nt) {a rx rd : Nat} {zi : 
           | some r =>
             simp only [ha, Option.some.injEq] at hs; subst hs
             exact glue hnt hs0 (ih n (by omega) (fun n' hn' => hk n' (by omega)) hc.2
-              (.cons (mopG_sound (evalAG_sound hρ _ he) hd ha) hρ) hB hz hr)
+              (.cons (mopG_sound hpk (evalAG_sound hρ _ he) hd ha) hρ) hB hz hr)
     | case _ _ _ _ _ => simp [chkLet] at hc
     | ite o c₁ c₃ =>
       simp only [chkLet, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hc
@@ -995,12 +1052,12 @@ theorem chkG_sound {P : ParG} (hnt : tbl.length = P.nt) {body : WCode} (hbody : 
     (hT : ∀ (k : Nat) (e : EntG), P.T[k]? = some e → chkG P e.a e.rx e.rd e.zi body (entryG P k e) e.B 0 = true) :
     ∀ (N : Nat) {c : WCode} {ρA : List AVG} {ρ : List W} {p : LPG} {B : Box} {s a rx rd : Nat} {zi : Bool} {m : WMem}
       {W₁ : WSt × WMem},
-      chkG P a rx rd zi c ρA B s = true → List.Forall₂ (AVG.Holds p) ρA ρ → InG B p → (zi = true → p.i = 0 ∧ p.I = 0) →
+      chkG P a rx rd zi c ρA B s = true → List.Forall₂ (AVG.Holds p) ρA ρ → InG B p → (zi = true → p.i = 0 ∧ p.I = 0) → p.k = P.k →
       WN tbl N (.run c ρ [], m) W₁ → ∃ t, s + t ≤ a + rx * p.g + rd * p.d ∧ WC tbl t (.run c ρ [], m) W₁ := by
   intro N
   induction N using Nat.strong_induction_on with
   | _ N ih =>
-  intro c ρA ρ p B s a rx rd zi m W₁ hc hρ hB hz hr
+  intro c ρA ρ p B s a rx rd zi m W₁ hc hρ hB hz hpk hr
   have hcost := chkG_cost hc hB
   have hn := InG.not_empty hB
   have hlow := low_leG (a := a) (rx := rx) (rd := rd) hB
@@ -1030,15 +1087,15 @@ theorem chkG_sound {P : ParG} (hnt : tbl.length = P.nt) {body : WCode} (hbody : 
           simp only [stepW] at hs
           cases he : evalW ρ o <;> simp only [he, Option.some.injEq, reduceCtorEq] at hs <;> subst hs
           · refine glue hnt hs1 ?_
-            have := ih n (by omega) hc.2 (List.rel_append (evalAG_sound hρ o he) hρ) hB hz hr
+            have := ih n (by omega) hc.2 (List.rel_append (evalAG_sound hρ o he) hρ) hB hz hpk hr
             rw [h7, Nat.add_assoc s 7]; exact this
           · exact glue hnt hs1 (ended rfl hr (by omega))
       · simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
         simp only [stepW, Option.some.injEq] at hs; subst hs
         refine glue hnt hs0 ?_
         rw [h7]
-        exact chkLet_sound (c₂ := c₂) (ρo := ρ) hnt n
-          (fun n' hn' wsA ws B' s' m' W' hkt hws hB' hr' => ih n' (by omega) hkt (List.rel_append hws hρ) hB' hz hr')
+        exact chkLet_sound (c₂ := c₂) (ρo := ρ) hnt hpk n
+          (fun n' hn' wsA ws B' s' m' W' hkt hws hB' hr' => ih n' (by omega) hkt (List.rel_append hws hρ) hB' hz hpk hr')
           hc.2 hρ hB hz hr
     | load off i c =>
       simp only [chkG, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hc
@@ -1049,7 +1106,7 @@ theorem chkG_sound {P : ParG} (hnt : tbl.length = P.nt) {body : WCode} (hbody : 
         · rename_i hin
           simp only [Option.some.injEq] at hs; subst hs
           have hB' := ldRef_sound (dl := P.dload) (holds_avG hρ (off + 1) hl) (holds_headG (evalAG_sound hρ i he)) (fun h => (hz h).1) hin hB
-          exact glue hnt hs0 (ih n (by omega) hc.2 (.cons trivial hρ) hB' hz hr)
+          exact glue hnt hs0 (ih n (by omega) hc.2 (.cons trivial hρ) hB' hz hpk hr)
         · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
       · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
       · cases hs
@@ -1062,7 +1119,7 @@ theorem chkG_sound {P : ParG} (hnt : tbl.length = P.nt) {body : WCode} (hbody : 
         · rename_i hin
           simp only [Option.some.injEq] at hs; subst hs
           have hB' := ldRef_sound (dl := P.dload) (holds_avG hρ (off + 1) hl) (holds_headG (evalAG_sound hρ i he)) (fun h => (hz h).1) hin hB
-          exact glue hnt hs0 (ih n (by omega) hc.2 (.cons trivial (.cons trivial hρ)) hB' hz hr)
+          exact glue hnt hs0 (ih n (by omega) hc.2 (.cons trivial (.cons trivial hρ)) hB' hz hpk hr)
         · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
       · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
       · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
@@ -1083,7 +1140,7 @@ theorem chkG_sound {P : ParG} (hnt : tbl.length = P.nt) {body : WCode} (hbody : 
           | none => simp only [ha, Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
           | some r =>
             simp only [ha, Option.some.injEq] at hs; subst hs
-            exact glue hnt hs0 (ih n (by omega) hc.2 (.cons (mopG_sound (evalAG_sound hρ _ he) hd ha) hρ) hB hz hr)
+            exact glue hnt hs0 (ih n (by omega) hc.2 (.cons (mopG_sound hpk (evalAG_sound hρ _ he) hd ha) hρ) hB hz hpk hr)
     | case _ _ _ _ _ => simp [chkG] at hc
     | ite o c₁ c₂ =>
       simp only [chkG, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hc
@@ -1094,11 +1151,11 @@ theorem chkG_sound {P : ParG} (hnt : tbl.length = P.nt) {body : WCode} (hbody : 
         split at hs
         · rename_i hw1; subst hw1
           simp only [Option.some.injEq] at hs; subst hs
-          exact glue hnt hs0 (ih n (by omega) hc.1.2 hρ (refineG_sound (t := true) hw hB) hz hr)
+          exact glue hnt hs0 (ih n (by omega) hc.1.2 hρ (refineG_sound (t := true) hw hB) hz hpk hr)
         · split at hs
           · rename_i hw0; subst hw0
             simp only [Option.some.injEq] at hs; subst hs
-            exact glue hnt hs0 (ih n (by omega) hc.2 hρ (refineG_sound (t := false) hw hB) hz hr)
+            exact glue hnt hs0 (ih n (by omega) hc.2 hρ (refineG_sound (t := false) hw hB) hz hpk hr)
           · cases hs
       · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
       · cases hs
@@ -1127,19 +1184,19 @@ theorem chkG_sound {P : ParG} (hnt : tbl.length = P.nt) {body : WCode} (hbody : 
         have hpI := holds_getD hws e.pI ne3
         have hpL := holds_getD hws e.pL ne4
         obtain ⟨d1, d2, d3, d4⟩ := d_val (I' := ws[e.pI]?.getD 0) (L' := ws[e.pL]?.getD 0) gd hB (fun h => (hz h).1) hpi hpl
-        obtain ⟨g1, g2, g3, g4⟩ := g_val (i' := ws[e.pi]?.getD 0) (l' := ws[e.pl]?.getD 0) gg hB (fun h => (hz h).2) hpI hpL
+        obtain ⟨g1, g2, g3, g4⟩ := g_val (i' := ws[e.pi]?.getD 0) (l' := ws[e.pl]?.getD 0) hpk gg hB (fun h => (hz h).2) hpI hpL
         have hz' : e.zi = true → ws[e.pi]?.getD 0 = 0 ∧ ws[e.pI]?.getD 0 = 0 := fun h1 => by
           obtain ⟨z1, z2⟩ := ziOk_spec gzz h1
           exact ⟨isCon0_sound z1 hpi, isCon0_sound z2 hpI⟩
-        have hent : List.Forall₂ (AVG.Holds ⟨ws[e.pI]?.getD 0, ws[e.pL]?.getD 0, ws[e.pi]?.getD 0, ws[e.pl]?.getD 0⟩)
+        have hent : List.Forall₂ (AVG.Holds ⟨ws[e.pI]?.getD 0, ws[e.pL]?.getD 0, ws[e.pi]?.getD 0, ws[e.pl]?.getD 0, p.k⟩)
             (entryG P k.toNat e) (ws ++ [l]) :=
           entryG_holds (by rw [← hws.length_eq]; exact gn)
             (fun w hw => by have := holds_avG hws 0 hw; rw [g0] at this; exact this)
             (fun w hw => by simp only [hw, Option.getD_some]) (fun w hw => by simp only [hw, Option.getD_some])
             (fun w hw => by simp only [hw, Option.getD_some]) (fun w hw => by simp only [hw, Option.getD_some])
             hz' hidx
-        have hB2 : InG e.B ⟨ws[e.pI]?.getD 0, ws[e.pL]?.getD 0, ws[e.pi]?.getD 0, ws[e.pl]?.getD 0⟩ := ⟨g1, g2, d1, d2⟩
-        obtain ⟨t, t1, t2⟩ := ih n (by omega) (hT _ e ge) hent hB2 hz' hr
+        have hB2 : InG e.B ⟨ws[e.pI]?.getD 0, ws[e.pL]?.getD 0, ws[e.pi]?.getD 0, ws[e.pl]?.getD 0, p.k⟩ := ⟨g1, g2, d1, d2⟩
+        obtain ⟨t, t1, t2⟩ := ih n (by omega) (hT _ e ge) hent hB2 hz' hpk hr
         have hin := fits_insideG g4 d4 c1 c2 c3 c4 hB.1 hB.2.1 hB.2.2.1 hB.2.2.2
         rw [g3, d3] at t1
         exact ⟨t, by omega, t2⟩
@@ -1163,12 +1220,12 @@ theorem labelsG_spec {P : ParG} {body : WCode} : ∀ {es : List EntG} {k : Nat},
 theorem cheap_labelG {P : ParG} (hnt : tbl.length = P.nt) {body : WCode} (hbody : tbl[P.idx]? = some (true, body))
     (hT : labelsG P body P.T 0 = true) {k : Nat} {e : EntG} (he : P.T[k]? = some e) {p : LPG} {ρ : List W}
     (hρ : List.Forall₂ (AVG.Holds p) (entryG P k e) ρ) (hB : InG e.B p) (hz : e.zi = true → p.i = 0 ∧ p.I = 0)
-    (m : WMem) :
+    (hpk : p.k = P.k) (m : WMem) :
     Cheap tbl (e.a + e.rx * p.g + e.rd * p.d) (.run body ρ [], m) := by
   have hT' : ∀ (k : Nat) (e : EntG), P.T[k]? = some e → chkG P e.a e.rx e.rd e.zi body (entryG P k e) e.B 0 = true :=
     fun k e he => by have := labelsG_spec hT k e he; rwa [Nat.zero_add] at this
   intro N W₁ hr
-  obtain ⟨t, t1, t2⟩ := chkG_sound hnt hbody hT' N (hT' k e he) hρ hB hz hr
+  obtain ⟨t, t1, t2⟩ := chkG_sound hnt hbody hT' N (hT' k e he) hρ hB hz hpk hr
   exact ⟨t, by omega, t2⟩
 
 /-! ## The code before the first call -/
@@ -1181,7 +1238,7 @@ def leadG (P : ParG) : WCode → List AVG → Nat → Option (Nat × List AVG ×
     | .ret o => leadG P c₂ (evalAG ρ o ++ ρ) (s + (7 + cost P.nt (.ret o)))
     | _ => none
   | .load off i c, ρ, s => leadG P c (.top :: ρ) (s + cost P.nt (.load off i c))
-  | .mop q os c, ρ, s => leadG P c (mopG q (evalAG ρ (catOf os)) :: ρ) (s + cost P.nt (.mop q os c))
+  | .mop q os c, ρ, s => leadG P c (mopG P.k q (evalAG ρ (catOf os)) :: ρ) (s + cost P.nt (.mop q os c))
   | .app f x, ρ, s => some (s + cost P.nt (.app f x), evalAG ρ f, evalAG ρ x)
   | _, _, _ => none
 
@@ -1189,19 +1246,33 @@ def leadG (P : ParG) : WCode → List AVG → Nat → Option (Nat × List AVG ×
 def mainG (n₀ lj lL : Nat) : List AVG :=
   (List.range n₀).map fun i => if i = lj then .len else if i = lL then .gl else .top
 
-/-- The price of the main code and its first label. The main code passes 0 at both of the first label's index places (G-ZERO,
-    D-ZERO), its word lL at the bound's place and its word lj at the length's. -/
-def startG (P : ParG) (main : WCode) (n₀ lj lL : Nat) : Option (Nat × Nat) :=
+/-- The first label's bound word, as the main code passes it (F2): `gl` is the main code's word lL (`none`: read L there), a
+    constant `con w` is w (`some w`: L is w); anything else is refused. -/
+def boundG : AVG → Option (Option W)
+  | .gl => some none
+  | .con w => some (some w)
+  | _ => none
+
+theorem boundG_sound {p : LPG} {v : AVG} {Lw : Option W} {w : W} (h : boundG v = some Lw) (hv : v.Holds p w) :
+    w = Lw.getD p.L := by
+  cases v <;> simp only [boundG, reduceCtorEq, Option.some.injEq] at h
+  · subst h; exact hv
+  · subst h; exact hv
+
+/-- The price of the main code, its first label and that label's bound word (`boundG`). The main code passes 0 at both of the
+    first label's index places (G-ZERO, D-ZERO), its word lL or a constant at the bound's place, and its word lj at the
+    length's. -/
+def startG (P : ParG) (main : WCode) (n₀ lj lL : Nat) : Option (Nat × Nat × Option W) :=
   match leadG P main (mainG n₀ lj lL) 0 with
   | some (s, f, ws) =>
     match avG f 0, avG ws 0 with
     | .con l, .con k =>
       match P.T[k.toNat]? with
       | some e =>
-        match avG ws e.pL, avG ws e.pl with
-        | .gl, .len =>
+        match boundG (avG ws e.pL), avG ws e.pl with
+        | some Lw, .len =>
           if l.toNat = P.idx ∧ ws.length = P.n ∧ isCon0 (avG ws e.pI) = true ∧ isCon0 (avG ws e.pi) = true then
-            some (s, k.toNat) else none
+            some (s, k.toNat, Lw) else none
         | _, _ => none
       | none => none
     | _, _ => none
@@ -1224,7 +1295,8 @@ theorem leadG_mono {P : ParG} {fA wsA : List AVG} {s' : Nat} : ∀ (c : WCode) {
 
 theorem leadG_sound {P : ParG} (hnt : tbl.length = P.nt) {body : WCode} (hbody : tbl[P.idx]? = some (true, body)) {p : LPG}
     {B s' : Nat} {fA wsA : List AVG} (hf : ∀ l, List.Forall₂ (AVG.Holds p) fA [l] → l.toNat = P.idx)
-    (hB : ∀ ws l m, l.toNat = P.idx → List.Forall₂ (AVG.Holds p) wsA ws → Cheap tbl B (.run body (ws ++ [l]) [], m)) :
+    (hB : ∀ ws l m, l.toNat = P.idx → List.Forall₂ (AVG.Holds p) wsA ws → Cheap tbl B (.run body (ws ++ [l]) [], m))
+    (hpk : p.k = P.k) :
     ∀ (c : WCode) {ρA : List AVG} {ρ : List W} {s n : Nat} {m : WMem} {W₁ : WSt × WMem}, leadG P c ρA s = some (s', fA, wsA) →
       List.Forall₂ (AVG.Holds p) ρA ρ → WN tbl n (.run c ρ [], m) W₁ → ∃ t, s + t ≤ s' + B ∧ WC tbl t (.run c ρ [], m) W₁ := by
   intro c
@@ -1291,7 +1363,7 @@ theorem leadG_sound {P : ParG} (hnt : tbl.length = P.nt) {body : WCode} (hbody :
           | none => simp only [ha, Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr (by omega))
           | some r =>
             simp only [ha, Option.some.injEq] at hs; subst hs
-            exact glue hnt hs0 (ih h (.cons (mopG_sound (evalAG_sound hρ _ he) hd ha) hρ) hr)
+            exact glue hnt hs0 (ih h (.cons (mopG_sound hpk (evalAG_sound hρ _ he) hd ha) hρ) hr)
   | app f y =>
     intro ρA ρ s n m W₁ h hρ hr
     have hcost := leadG_mono _ h
@@ -1313,9 +1385,9 @@ theorem leadG_sound {P : ParG} (hnt : tbl.length = P.nt) {body : WCode} (hbody :
       · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr (by omega))
       · cases hs
 
-/-- The main code's words are as `mainG` says, with the length its word lj, the bound its word lL and both indexes 0. -/
-theorem mainG_holds {n₀ lj lL : Nat} {ρ₀ : List W} (hn : ρ₀.length = n₀) :
-    List.Forall₂ (AVG.Holds ⟨0, ρ₀[lL]?.getD 0, 0, ρ₀[lj]?.getD 0⟩) (mainG n₀ lj lL) ρ₀ := by
+/-- The main code's words are as `mainG` says, with the length its word lj, the bound its word lL and both indexes 0 (any k). -/
+theorem mainG_holds {n₀ lj lL : Nat} {ρ₀ : List W} (hn : ρ₀.length = n₀) (k : Nat) :
+    List.Forall₂ (AVG.Holds ⟨0, ρ₀[lL]?.getD 0, 0, ρ₀[lj]?.getD 0, k⟩) (mainG n₀ lj lL) ρ₀ := by
   rw [List.forall₂_iff_get]
   refine ⟨by simp [mainG, hn], fun i hi hi' => ?_⟩
   simp only [mainG, List.get_eq_getElem, List.getElem_map, List.getElem_range]
@@ -1330,14 +1402,16 @@ theorem mainG_holds {n₀ lj lL : Nat} {ρ₀ : List W} (hn : ρ₀.length = n�
       rw [← h, List.getElem?_eq_getElem hi', Option.getD_some]
     next => trivial
 
-/-- **cheap_mainG.** The bound for a whole program: the main code's price, and the claim of its first label at g = the bound
-    word's toInt and d = the length word's toInt (both indexes 0). -/
+/-- **cheap_mainG.** The bound for a whole program: the main code's price, and the claim of its first label at g = ⌈L.toInt / k⌉
+    and d = the length word's toInt (both indexes 0), where L is the constant the main code passes at the bound's place
+    (`Lw = some w`, F2) or else its word lL (`Lw = none`). -/
 theorem cheap_mainG {P : ParG} (hnt : tbl.length = P.nt) {body main : WCode} (hbody : tbl[P.idx]? = some (true, body))
-    (hT : labelsG P body P.T 0 = true) {n₀ lj lL s k : Nat} (hstart : startG P main n₀ lj lL = some (s, k)) {e : EntG}
+    (hT : labelsG P body P.T 0 = true) {n₀ lj lL s k : Nat} {Lw : Option W}
+    (hstart : startG P main n₀ lj lL = some (s, k, Lw)) {e : EntG}
     (he : P.T[k]? = some e) {ρ₀ : List W} (hn : ρ₀.length = n₀)
-    (hB : InG e.B ⟨0, ρ₀[lL]?.getD 0, 0, ρ₀[lj]?.getD 0⟩) (m : WMem) :
-    Cheap tbl (s + (e.a + e.rx * (LPG.mk 0 (ρ₀[lL]?.getD 0) 0 (ρ₀[lj]?.getD 0)).g +
-      e.rd * (LPG.mk 0 (ρ₀[lL]?.getD 0) 0 (ρ₀[lj]?.getD 0)).d)) (.run main ρ₀ [], m) := by
+    (hB : InG e.B ⟨0, Lw.getD (ρ₀[lL]?.getD 0), 0, ρ₀[lj]?.getD 0, P.k⟩) (m : WMem) :
+    Cheap tbl (s + (e.a + e.rx * (LPG.mk 0 (Lw.getD (ρ₀[lL]?.getD 0)) 0 (ρ₀[lj]?.getD 0) P.k).g +
+      e.rd * (LPG.mk 0 (Lw.getD (ρ₀[lL]?.getD 0)) 0 (ρ₀[lj]?.getD 0) P.k).d)) (.run main ρ₀ [], m) := by
   unfold startG at hstart
   split at hstart
   · rename_i s' fA wsA hl
@@ -1346,28 +1420,29 @@ theorem cheap_mainG {P : ParG} (hnt : tbl.length = P.nt) {body main : WCode} (hb
       split at hstart
       · rename_i e' he'
         split at hstart
-        · rename_i hp1 hp2
+        · rename_i Lw' hp1 hp2
           split at hstart
           · rename_i hcond
             simp only [Option.some.injEq, Prod.mk.injEq] at hstart
-            obtain ⟨rfl, rfl⟩ := hstart
+            obtain ⟨rfl, rfl, rfl⟩ := hstart
             have hee : e = e' := by rw [he] at he'; exact Option.some.inj he'
             subst hee
             intro N W₁ hr
-            have hρ := mainG_holds (lj := lj) (lL := lL) hn
-            obtain ⟨t, t1, t2⟩ := leadG_sound hnt hbody (p := ⟨0, ρ₀[lL]?.getD 0, 0, ρ₀[lj]?.getD 0⟩)
-              (B := e.a + e.rx * (LPG.mk 0 (ρ₀[lL]?.getD 0) 0 (ρ₀[lj]?.getD 0)).g +
-                e.rd * (LPG.mk 0 (ρ₀[lL]?.getD 0) 0 (ρ₀[lj]?.getD 0)).d)
+            have hρ := mainG_holds (lj := lj) (lL := lL) hn P.k
+            obtain ⟨t, t1, t2⟩ := leadG_sound hnt hbody (p := ⟨0, ρ₀[lL]?.getD 0, 0, ρ₀[lj]?.getD 0, P.k⟩)
+              (B := e.a + e.rx * (LPG.mk 0 (Lw'.getD (ρ₀[lL]?.getD 0)) 0 (ρ₀[lj]?.getD 0) P.k).g +
+                e.rd * (LPG.mk 0 (Lw'.getD (ρ₀[lL]?.getD 0)) 0 (ρ₀[lj]?.getD 0) P.k).d)
               (fun l₁ h => by have := holds_avG h 0 rfl; rw [hf] at this; rw [show l₁ = l from this]; exact hcond.1)
-              (fun ws l₁ m hidx hws => cheap_labelG hnt hbody hT he
+              (fun ws l₁ m hidx hws => cheap_labelG (p := ⟨0, Lw'.getD (ρ₀[lL]?.getD 0), 0, ρ₀[lj]?.getD 0, P.k⟩)
+                hnt hbody hT he
                 (entryG_holds (by rw [← hws.length_eq]; exact hcond.2.1)
                   (fun w hw => by have := holds_avG hws 0 hw; rw [h0] at this; exact this)
                   (fun w hw => by exact isCon0_sound hcond.2.2.1 (holds_avG hws e.pI hw))
-                  (fun w hw => by have := holds_avG hws e.pL hw; rw [hp1] at this; exact this)
+                  (fun w hw => boundG_sound hp1 (holds_avG hws e.pL hw))
                   (fun w hw => by exact isCon0_sound hcond.2.2.2 (holds_avG hws e.pi hw))
                   (fun w hw => by have := holds_avG hws e.pl hw; rw [hp2] at this; exact this)
-                  (fun _ => by exact ⟨rfl, rfl⟩) hidx) hB (fun _ => by exact ⟨rfl, rfl⟩) m)
-              main hl hρ hr
+                  (fun _ => by exact ⟨rfl, rfl⟩) hidx) hB (fun _ => by exact ⟨rfl, rfl⟩) rfl m)
+              rfl main hl hρ hr
             exact ⟨t, by omega, t2⟩
           · cases hstart
         · cases hstart
