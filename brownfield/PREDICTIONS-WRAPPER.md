@@ -118,3 +118,31 @@ the same two replacements. The generator still writes the files of addenda 2, 3 
 | WX1w | `proSet` (line 106): `lea rdx, [rdx + 2^64 - 1]` after ENV's length word; `pro_set` (115) says so | `wrap_run` only: one error, line 163, `have s1rdx`: "unsolved goals", `⊢ BitVec.ofNat 64 n + 18446744073709551615#64 = BitVec.ofNat 64 n` (len - 1 = len), the bound that `copy_loop` is given at 181 |
 So the build: EXIT=1, exactly 1 error, at line 163, none a limit. Both `pro_set` copies held in bf-1195 already (no error at 19 or 155 there).
 What would show this wrong: any error in WX0w; an error at 115 or at 181 and after; a second error; a limit.
+
+## Addendum 6 (301st head, 2026-12-19 17:1x PST): WR6, the wrapper as bytes, and WX1 to WX4 as bytes; pinned before any byte of the wrapper exists
+**The pieces.** `s4/EmitWrap.lean` prints the wrapper's four parts (`proL`, `copyLoop H E`, `tailL` and `callA base`, `epiL` and `ret`: the list of
+WrapWit's `wxL`) placed by `S3.asm C A` with C = `ctxOfU ilen cvFnT cvFnP base`, the context of `crc32_wrapped`: base = 0x200000000000 (the committed
+program image's address, row 997), A = base - 0x10000, below it as in the witness, H and E from the sizes, `ilen` from the assembler's lengths (the
+committed table and the wrapper's texts, two passes). `asm.py` makes the bytes; `decode.c` (XED) reads them back. `s4/run_wrap.c` maps the
+committed image at base and the wrapper at A, and calls the wrapper on each of crc_test.py's 693 inputs, each call in a child: (a) through a C
+prototype, `uint64_t (*)(uint64_t crc, const unsigned char *buf, size_t len, uint64_t *work)` at A, so that clang makes the call; (b) through an
+assembler trampoline that puts six values into rbx, rbp, r12 to r15, calls, and records them and rsp after the return. The work area and the buffer
+are mapped per call with a page of no access after each; the table is in the work area's first 2048 bytes.
+| id | prediction |
+|---|---|
+| WB1 | The wrapper is 49 instructions (proL 28, the loop 6, the tail 3, the call 1, the epilogue 10, ret 1); XED decodes its bytes to Lean's instructions, 49 of 49, compared with Lean's `repr` |
+| WB2 | Under the extended table, `S3.bytes C (S3.allCode C cvFnT cvFnP)` is the committed image's size: the program is laid out as before, so image/crc32_z_fn.P.bin is the program of C |
+| WB3 | (a) zlib's value on 693 of 693 |
+| WB4 | (b) rbx, rbp, r12 to r15 the caller's and rsp as before the call, on 693 of 693, with (a)'s value |
+| WB5 | The caller's buffer and the table unchanged on 693 of 693 (measured: WR4, nothing proves it) |
+| WB6 | No run ends by a signal or without returning: a work area of 4504 + 8 (len + 1) bytes is room enough (CB4: 1,104 bytes of ENV and 40 of STACK; the work area has 2,064 and 120) |
+The controls as bytes, from the same printer with one change each (`S4_MUT`), and WX4 from the caller; every count derived by `s4/wrap_predict.py`
+from the inputs, before any run:
+| id | the change | predicted |
+|---|---|---|
+| WBX1 | WX1's: `lea rdx, [rdx - 1]` after ENV's length word | the 12 runs of length 0 end by a signal (the loop never meets its bound); the 681 others give crc32(buf[:-1] + b'\0'), not zlib's on 558, zlib's on 123 |
+| WBX2 | WX2's: `movsx` in the loop | **zlib's value on 693 of 693**, the 438 runs with a byte above 127 included, registers and buffer kept: every use of a loaded byte in the term is an `xor` then an `and 255` (TL_crc32_cv.lean: 9 `.zext .p8_64`, 10 `.bin .and .w64`), so the high bits of a sign-extended cell never reach the answer. **The row's "as bytes, the random buffers" is predicted FALSE:** this control is caught by the proof (bf-1194) and not by the bytes |
+| WBX3 | WX3's: r12 from [r14 + 8] | zlib's value on 693 of 693; r12 not the caller's on 693 of 693 by (b); the other five and rsp kept |
+| WBX4 | WX4: the caller puts buf at w + 4504, the cells' first byte (the wrapper unchanged) | crc32(buf[:1] + zeros) on 693 of 693 (cell k is written over bytes 8k to 8k + 7 of buf before byte k is read), not zlib's on 552; the caller's buffer changed on 552 |
+Each control's image decodes by XED to its own Lean listing (WX1's: 50 instructions). What would show this wrong: a run of the wrapper that is not
+zlib's, a register not kept, a signal; a control count other than the derived one; WB2 false (then the program image is not C's).
