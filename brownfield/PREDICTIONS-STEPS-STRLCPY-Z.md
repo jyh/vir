@@ -74,3 +74,23 @@ memory besides the answer.
 
 ## Order
 This file, the printer bf-1257 and the script are committed before any line of StepsCheckZ.lean is written.
+
+## ADDENDUM 1 (2026-12-20, after bf-1264 and bf-1265; written before ZX2b and ZX3b exist)
+bf-1264 ran the nine controls: seven as pinned; ZX2 and ZX3 red. bf-1265 (`probes/steps2/ZXProbe.lean`) printed the checker's lists:
+both [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13], and label 3's entry words. The cause: StepsCheckZ's entry gives each word ONE
+role, by an if-chain (x, the index, the src length, the src base, the dst base, the dst length), and both controls put two roles on
+one word (ZX2: the src base is word 7, the dst base's word; ZX3: the dst words are the src words), so the later role is lost and
+every mode-(i) call fails. The script compared word names and saw both roles. ZN4 is FALSE as worded for ZX2 and ZX3 (scored in the
+results); the checker is the stricter of the two, so the direction is fail-closed.
+`probes/steps2/strlcpy_z_claims_add1.py` (the pinned script is not edited; this one imports it) models roles. Its output
+(`strlcpy_z_claims_add1.out`) gives the pinned table again and the pinned lists for the table and the other seven controls, and
+bf-1265's lists for ZX2 and ZX3: written after those lists were seen, so for ZX2 and ZX3 it is an agreement, not a test. Two
+controls that alias nothing, predicted here, are the test:
+| id | the change | predicted | falsified by |
+|---|---|---|---|
+| ZX2b | the src base word 9 -> 4 at every label (word 4 plays no other role; every call after label 0 passes it on, label 0 passes a constant) | refused [0, 3, 12]: 3 and 12 by Z-LOAD's base check (no cell, so no Z >= 2), 0 by its call | any other list |
+| ZX3b | a unit control of Z-STORE in StepsCheckZ alone: `chkZ` on one store of 0 at index 0 to the cap at words 0 and 1, then a return, with a claim of a = 10,000 on a point box; the words [dbase, dlen] | accepted (`true`) | `false` |
+| ZX3b' | the same, the words [base, len] (the src cap) | refused (`false`) | `true` |
+ZX3b is a unit control because every mode-(i) call checks the dst words' roles too (Z-CALL (i)), so a change of a table's dst
+words fails calls as well as stores, and its list would not name Z-STORE alone. Both run in a new file, `Brownfield/S2B/X86SvStepsZCtl1.lean`, at a build after
+this addendum is committed.

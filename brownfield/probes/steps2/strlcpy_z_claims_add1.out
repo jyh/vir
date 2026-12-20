@@ -1,0 +1,13 @@
+the role model's least table equals the pinned one: True
+table (role model) fails at []
+ZX0 (role model) fails at [3, 12]
+ZX1 (role model) fails at [3, 12]
+ZX2 (role model) fails at [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+ZX3 (role model) fails at [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+ZX4 (role model) fails at [7]
+ZX5 (role model) fails at [4]
+ZX6 (role model) fails at [12]
+ZX7 (role model) fails at [3, 12]
+ZX8 (role model) fails at [3, 12]
+ZX2b (role model) fails at [0, 3, 12]
+ZX2b: the src base word moved from 9 to 4 at every label (pb 9 -> 4); word 4 plays no other role
