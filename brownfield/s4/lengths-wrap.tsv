@@ -1,0 +1,48 @@
+add rax, 1	4
+cmp rax, rdx	3
+lea r10, [rcx + 2064]	7
+lea r12, [rcx + 4328]	7
+lea r14, [rcx + 2144]	7
+lea r8, [rcx + 2080]	7
+lea r8, [rcx + 2264]	7
+lea r8, [rcx + 4376]	7
+lea r8, [rdx + 1]	4
+lea r9, [rcx + 4504]	7
+lea rbx, [rcx + 2048]	7
+lea rdx, [rdx - 1]	4
+lea rsp, [rcx + 4504]	7
+mov qword ptr [r10 + 0], r8	3
+mov qword ptr [r10 + 8], r8	4
+mov qword ptr [r12 + 0], rcx	4
+mov qword ptr [r12 + 16], r9	5
+mov qword ptr [r12 + 24], r8	5
+mov qword ptr [r12 + 32], rdi	5
+mov qword ptr [r12 + 40], rdx	5
+mov qword ptr [r12 + 8], r8	5
+mov qword ptr [r8 + 0], rbx	3
+mov qword ptr [r8 + 16], r12	4
+mov qword ptr [r8 + 24], r13	4
+mov qword ptr [r8 + 32], r14	4
+mov qword ptr [r8 + 40], r15	4
+mov qword ptr [r8 + 48], rsp	4
+mov qword ptr [r8 + 56], r9	4
+mov qword ptr [r8 + 8], rbp	4
+mov qword ptr [r9 + rax*8 + 0], r8	4
+mov qword ptr [rsp + 0], r8	4
+mov r12, qword ptr [r14 + 8]	4
+mov r12, qword ptr [rbx + 48]	4
+mov r13, qword ptr [rbx + 56]	4
+mov r14, qword ptr [rbx + 64]	4
+mov r15, qword ptr [rbx + 72]	4
+mov r8, 0	7
+mov r8, 256	7
+mov r8, qword ptr [rbx + 88]	4
+mov r9, qword ptr [rsp + 0]	4
+mov rax, qword ptr [r14 + 0]	3
+mov rbp, qword ptr [rbx + 40]	4
+mov rbx, qword ptr [rbx + 32]	4
+mov rsp, qword ptr [rbx + 80]	4
+movabs rax, 0	10
+movsx r8, byte ptr [rsi + rax*1 + 0]	5
+movzx r8, byte ptr [rsi + rax*1 + 0]	5
+ret	1

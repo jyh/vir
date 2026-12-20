@@ -97,6 +97,9 @@ def want(r):
     if h == 'shift':                                               # the one form that master's s4/compare.py does not have
         assert o[2] == 'q' and (o[4] == 'cl' or o[4][0] == 'imm8')
         return o[1].upper(), [operand(o[3]), 'r:RCX/8' if o[4] == 'cl' else f'i:{o[4][1]}']
+    if h == 'movx':                                                # row 1000's wrapper: its byte load (movzx), and WX2's movsx
+        assert o[2] == 'q' and o[3] == 'b' and o[5][0] == 'mem', ('movx form', o)
+        return {'zero': 'MOVZX', 'sign': 'MOVSX'}[o[1]], ['r:' + reg(o[4]), mem(o[5][1], 1)]
     assert o[1] == 'q', ('size', o)
     if h == 'lea':
         return 'LEA', ['r:' + reg(o[2]), mem(o[3], 0)]
