@@ -20,7 +20,11 @@ Each theorem is `by decide +kernel`: one checker's verdicts on one term over the
   pieces of the arm decides a verdict on this input, and each mutant moves it in the predicted direction at the predicted claims.
 - On kR, which walks the arm's nested `letE (ret …)`, store, non-FAULT load and return arms, every checker accepts from 119 and no
   mutant moves a verdict: the load is at index 0, so `negIdx2` is false there; kR has no test; its prices are summed through each arm.
-- The four kF lists are pairwise different, so no theorem here could hold for every checker at once.
+- The four kF lists are pairwise different, so on kF no two of the four checkers agree. (*Corrected after the read's F1. This
+  said "no theorem here could hold for every checker at once", which is false for kR, whose four lists are equal. The pin's
+  "a kernel that accepted every list … would show as a failed theorem" is false too. A kernel that accepted every list would
+  pass every theorem here, and nothing in this file would show it. Taking the kernel as sound, the different lists show only
+  that the four checkers compute different values on kF. A copy that did not carry its change would fail, as the pin says.*)
 
 ## Predictions scored
 | id | prediction | outcome |
@@ -47,7 +51,27 @@ The generator counts each change (1, or it refuses) and refuses a copy that is n
   the gap in reach that row 1025's read (F5) named stands as a statement about those terms (RESULTS-STEPS-ADLER-J, -CRC32-J).
 - Not reached: a call inside a let-block, a nested let-block whose first part is not a return, `case` (each refused), a load at a
   word that is not a constant, a `mop` inside a let-block (adler32_z's terms reach it), a box made empty by a test of a known word.
-- kR shows its arms' prices are summed; no mutant here removes one of those arms' own price checks, and a removed check before the
-  last one would be caught by the later checks on the same running price.
-- The model (k2fault_model.py) is a transcription of the checker over five forms; it is checked by these eight theorems and by
-  nothing else.
+- kR shows that its arms' prices are summed. No mutant here removes one of those arms' own price checks. A removed check before
+  the last one is caught by the later checks on the same running price, except where a later step can only get cheaper.
+  (*Reworded after the read's F4. The reader's random test of 30,000 terms, not a proof, found only two let-block price checks
+  that ever decide a verdict: the FAULT leaf's, and a test's on a known word that is neither 0 nor 1.*)
+- `negIdx2` is tested in ONE direction only (the read's F2). MN makes the checker stricter. No mutant makes `negIdx2` true where
+  it must be false, i.e. accepting too much. In the reader's transcription a mutant `c.toInt ≤ 0` would move kR's least claim
+  from 119 to 77, at kR's load at index 0. It is not built.
+- The controls see prices only (the read's F3). With rx = ry = 0 and the only test on an unknown word, no box effect and no
+  pushed or returned word can move a verdict, and a let-block test's true side never decides one.
+- The model (k2fault_model.py) is a transcription of the checker over five forms. These eight theorems check it, and nothing else
+  does. The file holds 11 theorems: the eight by `decide +kernel`, and three copies of `negIdx2_sound` in the mutant namespaces.
+  "Accepts from N" rests on each checker being monotone in the claim. That holds by reading the code, not by the kernel (the
+  read's F5).
+
+## The non-author read
+A fresh subagent, briefed cold, read cab1922b..2969013c and ran no Lean. **HOLDS WITH CORRECTIONS**: six findings, F1 to F3
+LOW and F4 to F6 NOTE, none on a theorem or a list.
+- It derived the thresholds by hand and by its own transcription of the Lean (76 / 118 / 56 / 58; 119), and all ten lists match.
+- It diffed the three mutants against the definitions: each is one change, the one the pin names.
+- It re-ran the model and the generator byte-equal, and the generator's count guard refused all three planted inputs.
+- It read the log: EXIT=0, 0 errors both ways, and the header sha equals the file's.
+Taken: F1, F2, F3, F4 and F5 above. F6: the colon-order error count has no positive control in this log, but a case-insensitive
+"error" count is also 0. Left for Lean, and not done: where propext enters, the `c.toInt ≤ 0` mutant on kR, and a false list
+to show the kernel refuses one. The read itself is in the seat's private record.

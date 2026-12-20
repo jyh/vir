@@ -57,3 +57,22 @@ The z boxes' low ends come from the calls' index offsets: 2 at labels 2, 3, 5 an
   ⚠️ These runs are BLIND to a bound one step too low: a rate of 2,010 or a constant of 3,676 is also never exceeded. The rate's
   control is the fixpoint (rz - 1 has none); no run here tests the constant.
 Next on this route: step 1, `mk_zk0.py` and the baseline build.
+
+## Addendum 2 (2026-12-20, the 310th head): route step 1 done. StepsCheckZK, the baseline, is green at its FIRST build
+- `probes/steps2/mk_zk0.py` writes Brownfield/StepsCheckZK.lean (1,602 lines, sha256/16 06fe9c4c2ee045e5) from StepsCheckZ.lean and
+  StepsCheck2K.lean. Every marker and every replacement is counted, and all held at the first run. Every name of StepsCheckZ is
+  kept, in namespace Brownfield.NSZK. `chkLetZ` is made from chkZ's OWN arms: inside a let-block, Z-LOAD, Z-STORE, Z-TEST and
+  Z-KNOWN act as outside it. A return hands its words, box and price to the continuation, a load at a negative constant is a FAULT
+  leaf, and a call is refused. chkLetZ_sound is likewise made from chkZ_sound's own arms. chkZ's letE arm, and that arm of
+  chkZ_cost and chkZ_sound, are StepsCheck2K's. **bf-1312: EXIT=0 at the first build, 0 errors both ways.** `chkZ_sound`,
+  `cheap_labelZ`, `cheap_mainZ` and `chkLetZ_sound` (NSZK) are on propext, Classical.choice and Quot.sound.
+- The control, strlcpy re-run (`mk_zk_base.py` → probes/steps2/ZKBaseline.lean). It takes every GREEN Z result of row 1012 (the
+  claims, the start, the controls ZX0, ZX1, ZX4 to ZX8, ZX2b, ZX3b, ZX3b', and ZX2/ZX3 as measured), and reads them with NSZK in
+  place of NSZ. **bf-1315: EXIT=0, 0 errors**, 16 theorems: all of strlcpy's results are the same on the baseline.
+- A first cut of the control (bf-1313, EXIT=1) copied X86SvStepsZCtl.lean whole, including its ZX2 and ZX3 at their PINNED
+  lists, and those two went red. That file keeps row 1012's missed predictions as a record; it was red at bf-1264 too, and its
+  green successors are Ctl1 and Ctl2. That was the wrong subject, not a difference between the checkers. bf-1314 was a probe that
+  printed both checkers' lists. It went red at its own import of that same file (EXIT=1), was taken out of the tree, and its log
+  is kept.
+Next: items 2 and 3 in this copy, each red first on a synthetic term that isolates it. Item 2 is a double advance with dst words
+present; item 3 is a call in a program with no dst capability.
