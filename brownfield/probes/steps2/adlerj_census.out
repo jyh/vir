@@ -1,0 +1,15 @@
+reports: ['plain', 'hardened']
+C1 plain report (this printer, normalised) vs logs/bf-1219.log (the first printer): 40 labels, 51 paths: EQUAL
+plain: MAIN price 82; labels 0..30 real (9 default-arm repeats dropped); paths 42: {'call': 41, 'ret': 1}; on the call and return paths: let-blocks 0, loads 36, stores 0; non-tail calls 0
+hardened: MAIN price 82; labels 0..30 real (9 default-arm repeats dropped); paths 77: {'call': 41, 'fault': 35, 'ret': 1}; on the call and return paths: let-blocks 36, loads 36, stores 0; non-tail calls 0
+MAIN: plain 82 hardened 82; words equal: True
+  label 1: paths 2 (+1 FAULT); price +[57]; loads 2 -> 2; let-blocks on its paths 2; words equal True; other tests equal True, byte tests added 2; FAULT prices [659]; plain price 1490
+  label 11: paths 1 (+1 FAULT); price +[57]; loads 1 -> 1; let-blocks on its paths 1; words equal True; other tests equal True, byte tests added 1; FAULT prices [1022]; plain price 1851
+  label 18: paths 1 (+16 FAULT); price +[912]; loads 16 -> 16; let-blocks on its paths 16; words equal True; other tests equal True, byte tests added 16; FAULT prices [8350, 7894, 7438, 6982, 6526, 6070, 5614, 5158, 4702, 4246, 3790, 3334, 2878, 2422, 1966, 1288]; plain price 8102
+  label 24: paths 1 (+16 FAULT); price +[912]; loads 16 -> 16; let-blocks on its paths 16; words equal True; other tests equal True, byte tests added 16; FAULT prices [8698, 8242, 7786, 7330, 6874, 6418, 5962, 5506, 5050, 4594, 4138, 3682, 3226, 2770, 2314, 1636]; plain price 8338
+  label 27: paths 1 (+1 FAULT); price +[57]; loads 1 -> 1; let-blocks on its paths 1; words equal True; other tests equal True, byte tests added 1; FAULT prices [1614]; plain price 2443
+labels compared 40, unchanged 35, shapes differ 0, other tests differ 0
+plain back edges (from, to, price, word 5, word 7): [(11, 10, 1851, 'w5', 'w7'), (19, 18, 1791, 'w5', 'w7+4294967295~32'), (20, 16, 1819, 'w5', 'w7'), (24, 23, 8338, 'w5-16', 'w7'), (27, 26, 2443, 'w5', 'w7')]
+hardened back edges (from, to, price, word 5, word 7): [(11, 10, 1908, 'w5', 'w7'), (19, 18, 1791, 'w5', 'w7+4294967295~32'), (20, 16, 1819, 'w5', 'w7'), (24, 23, 9250, 'w5-16', 'w7'), (27, 26, 2500, 'w5', 'w7')]
+plain elementary cycles (5): 10->11->10 price 3419 word5 -1 · 16->17->18->19->20->16 price 15038 word5 -5552 · 18->19->18 price 9893 word5 0 · 23->24->23 price 10369 word5 -16 · 26->27->26 price 4603 word5 -1
+hardened elementary cycles (5): 10->11->10 price 3476 word5 -1 · 16->17->18->19->20->16 price 15950 word5 -5552 · 18->19->18 price 10805 word5 0 · 23->24->23 price 11281 word5 -16 · 26->27->26 price 4660 word5 -1
