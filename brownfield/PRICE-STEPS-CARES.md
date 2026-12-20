@@ -8,7 +8,7 @@ HARDENED `--poison-join` term). The term has no parameters, so one run prints it
 ## What the printer shows (probes/steps2/CaresPaths.lean, log bf-1280; census probes/steps2/cares_census.py, its .out)
 
 - CaresPaths.lean is UnescPaths.lean (row 1016's printer) with the import, the namespace and the printed term changed by a script
-  (in the seat kit); nothing the printer follows is changed. `report`'s four entry words are
+  (kept in the seat's kit of row 1018); nothing the printer follows is changed. `report`'s four entry words are
   kept; the term reads two (name's capability).
 - cares_census.py is unesc_census.py with the index word an argument and the test forms generic (a script in the same
   kit). One defect of the copy, found on this log: a word the printer names (`<VIRL2.MOp.chk … w1, 1>`) holds spaces, which the old

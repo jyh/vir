@@ -6,8 +6,8 @@ six named changes) and its output; mk_kv_steps.py came after it: its docstring n
 the file's birth time", which is the last write's*). Every build below is
 judged by its `saltbuild EXIT` line.
 
-**In one line.** On exactly the premises of `cares_count_x86_value_reaches` (TotalKv.lean; compared as text by mk_kv_steps.py, the
-control unesc_x86j_reaches differing), c-ares 1.11.0's count, compiled from T's PLAIN `--cap-var` term, reaches within
+**In one line.** On exactly the premises of `cares_count_x86_value_reaches` (TotalKv.lean; compared in the two FILES by
+premises_same.py's pair (`cares-plain`: EQUAL; its near-miss control, the value theorem, DIFFERS)), c-ares 1.11.0's count, compiled from T's PLAIN `--cap-var` term, reaches within
 **2,115 + 1,840 · Ln** steps of the x86 model a state that holds the value it returns (`cares_count_x86_steps`,
 Brownfield/S2B/X86KvSteps.lean:70, bf-1285; rebuilt at bf-1296 after the read's F7). With row 1020's `cares_count_x86j_steps` (2,286 + 2,011 · Ln, the `--poison-join` term
 of the same function), the two proved bounds differ by exactly **171 + 171 · Ln** steps: 57 per byte the loop tests, three tested
@@ -28,7 +28,7 @@ reading of clang -O0's output, and T and clang are trusted.
 |---|---|---|---|
 | KP1 | the 11 claims accepted at the first build; no checker line edited | **HOLDS** | bf-1285 EXIT=0, err 0; `git diff ceb71718` of the four StepsCheck files: empty |
 | KP2 | `startL` = `some (38, 0, 0)` | **HOLDS** | `kv_start`, bf-1285 |
-| KP3 | within 2,115 + 1,840 · Ln, on exactly the reaches theorem's premises | **HOLDS** | `cares_count_x86_steps`, bf-1285; premises EQUAL (1,310 characters), the control DIFFERS (1,639) |
+| KP3 | within 2,115 + 1,840 · Ln, on exactly the reaches theorem's premises | **HOLDS** | `cares_count_x86_steps`, bf-1285; premises_same.py `cares-plain` (c459027f): EQUAL (1,310 characters), the near miss DIFFERS (1,198) |
 | KP4 | the three axioms for the top theorem and the closed call | **HOLDS** | bf-1285, bf-1287 |
 | KP5 | the closed call green | **HOLDS** | bf-1287 EXIT=0 |
 | KP6 | at most 4 builds from the pin to the closed call | **HOLDS** | 3: bf-1285, bf-1286, bf-1287 |
@@ -52,3 +52,10 @@ names; Y6: C4 has no FAULT leaf to walk on); both runs were before the pin, and 
 
 ## The non-author read
 The read of rows 1018 to 1020 (the seat's reader brief of row 1020) was briefed before this row; this row is read at its own.
+
+## A note (the follow-up read's F13)
+KP8's 171 + 171 · Ln is exact arithmetic on the two statements, but the two theorems are not over the same premises: only the
+hardened one takes `hbyte` (every cell of name a byte), and their room differs (the hardened code needs 12 more ENV words and one
+more frame, kj_roomy against kv_roomy). And 171 per advance is the worst cycle's (a backslash before the zero), which no run can
+repeat; the worst cycle that CAN repeat (1 -> 2 -> 5 -> 6 -> 1) differs by 114 per advance (1,562 against 1,448), 7.9 %, not the
+9.3 % that PRICE-STEPS-CARES-PLAIN and commit 0d43092d's subject state.

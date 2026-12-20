@@ -4,8 +4,8 @@ Scored 2026-12-20 by the 308th vir head against PREDICTIONS-STEPS-CARES-A1.md, p
 claims model, before any line of the generator (made after it by a script in the seat kit). Every build is
 judged by its `saltbuild EXIT` line.
 
-**In one line.** On exactly the premises of `cares_count_a1_x86j_value_reaches` (TotalKA1j.lean; compared as text by
-mk_ka1j_steps.py, the control differing), agent A1's text of the count (object-CARES/cares_count_a1.c), compiled from T's hardened
+**In one line.** On exactly the premises of `cares_count_a1_x86j_value_reaches` (TotalKA1j.lean; compared in the two FILES by
+premises_same.py's pair (`a1`: EQUAL; its near-miss control, the value theorem, DIFFERS)), agent A1's text of the count (object-CARES/cares_count_a1.c), compiled from T's hardened
 term, reaches within **1,669 + 2,011 · Ln** steps of the x86 model a state that holds the value it returns
 (`cares_count_a1_x86j_steps`, Brownfield/S2B/X86KA1jSteps.lean:69, bf-1292; rebuilt at bf-1297 after the read of rows 1018-1020, F7). The same rate as c-ares 1.11.0's own count (row 1020's
 2,011: the loop is the same code), and a start 617 steps lower (its tail reads no `*(p - 1)`). Axioms: propext, Classical.choice,
@@ -24,7 +24,7 @@ Quot.sound. The code is T's reading of clang -O0's output, and T and clang are t
 |---|---|---|---|
 | KA1 | the 10 claims accepted at the first build that checks them; no checker line edited | **HOLDS** | bf-1289 (the first build) printed `ka1j_labels` on [propext]: accepted there; its 3 errors were elsewhere (KA6); bf-1292 EXIT=0; the four StepsCheck files unchanged since 035f14f7 |
 | KA2 | `startL` = `some (38, 0, 0)` | **HOLDS** | `ka1j_start`, bf-1292 |
-| KA3 | within 1,669 + 2,011 · Ln, on exactly the reaches theorem's premises | **HOLDS** | bf-1292; premises EQUAL (1,439 characters), the control DIFFERS (1,639) |
+| KA3 | within 1,669 + 2,011 · Ln, on exactly the reaches theorem's premises | **HOLDS** | bf-1292; premises_same.py `a1` (c459027f): EQUAL (1,439 characters), the near miss DIFFERS (1,327) |
 | KA4 | the three axioms for the top theorem and the closed call | **HOLDS** | bf-1292, bf-1294 |
 | KA5 | the closed call green | **HOLDS** | bf-1294 EXIT=0 |
 | KA6 | at most 4 builds from the pin to the closed call | **HOLDS, at the limit** | 4: bf-1289 (EXIT=1, below), bf-1292, bf-1293, bf-1294 |
@@ -43,3 +43,8 @@ open). The fix is a named replacement in the kit's generator script; bf-1289's l
 ## Limits
 As rows 1020 and 1021: bounds in Ln, upper bounds at the worst cycle, nothing measured on the machine; C5's 88 runs used at most
 0.762 of this bound, and on the CVE's case A1's text counts one more than 1.11.0's, in the run and in its C model alike.
+
+## Erratum (the follow-up read's F12)
+KA8's numbers stand; its cause was half right. The tail after the loop costs 638 less (1,512 against 2,150), but the start is only
+617 lower: label 1's claim is set, in A1's table, by the loop's own path (1,533, before its first advance), not by the exit. That is
+also why the price page's estimate (1,607 at label 0, from the exit path) was 21 low.

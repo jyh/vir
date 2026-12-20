@@ -6,8 +6,8 @@ A1's text of the count, hardened (`--poison-join`). It differs from row 1018's C
 not empty (`if (*name)`), where c-ares 1.11.0 also asked `*(p - 1) != '.'`, the test behind CVE-2016-5180's under-count.
 
 ## What the printer shows (probes/steps2/CaresA1Paths.lean, log bf-1288; census cares_census.py, index word 2: cares_a1_census.out)
-- CaresA1Paths.lean is CaresPaths.lean with the import, the namespace and the term changed by a script (in the seat
-  kit).
+- CaresA1Paths.lean is CaresPaths.lean with the import, the namespace and the term changed by a script (it is
+  kept in the seat's kit of row 1022).
 - The loop is the hardened count's, label for label: labels 1 to 6 at the same prices, the same 8 cycles, every one advancing word 2,
   the worst 2,011 per advance (1 -> 2 -> 3 -> 5 -> 6 -> 1).
 - The tail is shorter: 10 labels, not 11 (no load of `*(p - 1)`): 20 paths (15 calls, 1 return, 4 FAULT leaves), 12 let-blocks,

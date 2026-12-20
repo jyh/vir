@@ -7,8 +7,8 @@ hardened one; the two differ only in that flag.
 
 ## What the printer shows (probes/steps2/CaresPlainPaths.lean, log bf-1284; census by cares_census.py, index word 2)
 
-- CaresPlainPaths.lean is CaresPaths.lean with the import, the namespace and the printed term changed by a script (in the seat
-  kit).
+- CaresPlainPaths.lean is CaresPaths.lean with the import, the namespace and the printed term changed by a script (it is
+  kept in the seat's kit of row 1021).
 - The same 11 labels, the same calls between them, the same words on every edge (word 2 p's index, advanced by a checked add on
   4 -> 5 and 6 -> 1; words 3 and 4 name's capability; word 1 len), the same 14 tests (10 on a loaded cell, 4 index equalities), the
   same one loop class (labels 1 to 6), and the same 8 elementary cycles, every one advancing word 2.

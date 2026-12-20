@@ -7,8 +7,8 @@ controls file; mk_kj_steps.py came after it: its docstring names the pin's sha, 
 (*corrected after the read, F3: this line said "by the file's birth time", which on this machine is the last write's time*). Every build below is judged by its
 `saltbuild EXIT` line.
 
-**In one line.** On exactly the premises of `cares_count_x86j_value_reaches` (TotalKj.lean; compared as text by mk_kj_steps.py,
-with `unesc_x86j_reaches` as the control that must differ), c-ares 1.11.0's count function (the vulnerable count of
+**In one line.** On exactly the premises of `cares_count_x86j_value_reaches` (TotalKj.lean; compared in the two FILES by premises_same.py's pair (`cares`: EQUAL; its near-miss control, the value theorem, DIFFERS); *the generator's own comparison, cited here
+until the follow-up read's F10, reads one string twice*), c-ares 1.11.0's count function (the vulnerable count of
 CVE-2016-5180), compiled, reaches within **2,286 + 2,011 · Ln** steps of the x86 model a state that holds the value it returns, Ln
 name's capability length (`cares_count_x86j_steps`, Brownfield/S2B/X86KjSteps.lean:70, bf-1281; rebuilt at bf-1295 after the read's F7, its header only). The function writes no memory, so
 the value is its whole answer; the theorem says nothing of the machine's memory besides. Its axioms: propext, Classical.choice,
@@ -30,7 +30,7 @@ are trusted.
 |---|---|---|---|
 | KS1 | StepsCheckK accepts the 11 claims as they stand, at the first build that checks them; no checker line edited, no rule added | **HOLDS** | bf-1281 EXIT=0, err 0; `git diff b8683820` of StepsCheck.lean, StepsCheck2.lean, StepsCheckL.lean, StepsCheckK.lean: empty |
 | KS2 | `startL` = `some (38, 0, w)`, the length word at position 1 | **HOLDS** | `kj_start`, bf-1281 (w = 0) |
-| KS3 | within 2,286 + 2,011 · Ln, on exactly cares_count_x86j_value_reaches's premises, none added | **HOLDS** | `cares_count_x86j_steps`, bf-1281; mk_kj_steps.py printed: premises EQUAL (1,406 characters), the control DIFFERS (1,639) |
+| KS3 | within 2,286 + 2,011 · Ln, on exactly cares_count_x86j_value_reaches's premises, none added | **HOLDS** | `cares_count_x86j_steps`, bf-1281; premises_same.py `cares` (c459027f): EQUAL (1,406 characters), the near miss DIFFERS (1,294) |
 | KS4 | the three standard axioms, nothing else, for the top theorem and the closed call | **HOLDS** | bf-1281, bf-1283 |
 | KS5 | the closed call green | **HOLDS** | bf-1283 EXIT=0 |
 | KS6 | at most 6 builds from the pin to the closed call, controls included | **HOLDS** | 3: bf-1281, bf-1282, bf-1283 |
@@ -80,3 +80,18 @@ added; every script re-run byte-equal; logs EXIT=0, both error counts 0, hashes 
 - **F8 (NOTE).** PRICE-STEPS-CARES and 78404def's message call the census's control on unesc's log "unchanged": its tests-by-form
   line is regrouped (the old script named unesc's words), with the same total of 36.
 - **F9 (NOTE).** bf-1279's footprint line is an import's (X86SvSteps.lean), not its target's (row 1019); no page relies on it.
+
+## The follow-up read (READ2: rows 1021 to 1023 and the corrections above): HOLDS WITH CORRECTIONS, F10 to F16, all taken
+- **F10 (LOW), taken.** The pages still cited the generator's self-comparison for KS3, KP3, KA3 and their "In one line": each now
+  cites its premises_same.py pair.
+- **F11 (LOW), taken.** A build of record by file runs the target with autoImplicit ON (the wrapper's file mode), though the
+  library turns it off (lakefile.toml:27); bf-1289's red was such a name. bf-1298 built the nine c-ares step modules (the three step
+  files, their controls and closed calls) as LIBRARY modules, autoImplicit off: EXIT=0, err 0, at c459027f's text.
+- **F12 (LOW)**, on RESULTS-STEPS-CARES-A1 (its erratum there). **F13 (NOTE)**, on RESULTS-STEPS-CARES-PLAIN (its note there).
+- **F14 (LOW), taken.** READ's F4 (the 3 of the x86 bound is `s3_refines_n`'s `t + 3`) and F5 (C5's ratios are against the word
+  bound: rows 1021 and 1022's 0.774 and 0.762 too) hold for rows 1021 and 1022 as for this row; F6 (no Lean control reaches the
+  FAULT-leaf arm) holds for row 1022 (the plain term has no FAULT leaf).
+- **F15 (LOW), taken before any push.** Three price pages (this row's, -PLAIN, -A1) named the seat kit's dated folder; reworded to
+  a role. The words stay in their first commits; the landing's rewrite (row 1015) must carry a rule for the kit-folder form.
+- **F16 (NOTE).** cares_plain_claims.py's docstring (pinned at ceb71718, not edited) says "those five" for its six changes; two of
+  C5's report counters read raw cells (the plain term reads the low 8 bits); no figure moves.
