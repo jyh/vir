@@ -1,5 +1,7 @@
 /-
-  STATUS-vir row 1010 (PRICE-STEPS-DN.md, arm A): StepsCheckL's checker with LET-BLOCKS.
+  STATUS-vir row 1010 (PRICE-STEPS-DN.md, arms A and B): StepsCheckL's checker with LET-BLOCKS and D-STORE.
+  D-STORE (arm B): a store refines the box as a load does (`ldRef`, under the same flag `dload`): `stepW` faults a store
+  outside [0, len) as it faults a load.
   GENERIC: names no program. StepsCheckL.lean is used as it is (its words, boxes, abstract values and their lemmas); nothing is edited.
   A let-block is `letE c₁ c₂` whose first part c₁ is more than a return: it branches, loads, and returns, and c₂ runs on the words it
   returns put before the env of the letE (`stepW`: letE pushes (c₂, ρ), a ret with a frame pops it). StepsCheckL refuses it.
@@ -41,7 +43,8 @@ def chkLet (P : ParL) (a rx rd : Nat) (zi : Bool) (kont : List AVL → Box → N
           (s + cost P.nt (.load off i c))))
   | .store off i v c => B.empty ||
     (decide (s + cost P.nt (.store off i v c) ≤ low a rx rd B) &&
-      chkLet P a rx rd zi kont c (.top :: .top :: ρ) B (s + cost P.nt (.store off i v c)))
+      chkLet P a rx rd zi kont c (.top :: .top :: ρ) (ldRef P.dload zi (avL ρ (off + 1)) (avL (evalAL ρ i) 0) B)
+        (s + cost P.nt (.store off i v c)))
   | .app _ _ => B.empty
   | .ite o c₁ c₂ => B.empty ||
     (decide (s + cost P.nt (.ite o c₁ c₂) ≤ low a rx rd B) &&
@@ -68,7 +71,8 @@ def chkK (P : ParL) (a rx rd : Nat) (zi : Bool) (c : WCode) (ρ : List AVL) (B :
       chkK P a rx rd zi c (.top :: ρ) (ldRef P.dload zi (avL ρ (off + 1)) (avL (evalAL ρ i) 0) B) (s + cost P.nt (.load off i c)))
   | .store off i v c => B.empty ||
     (decide (s + cost P.nt (.store off i v c) ≤ low a rx rd B) &&
-      chkK P a rx rd zi c (.top :: .top :: ρ) B (s + cost P.nt (.store off i v c)))
+      chkK P a rx rd zi c (.top :: .top :: ρ) (ldRef P.dload zi (avL ρ (off + 1)) (avL (evalAL ρ i) 0) B)
+        (s + cost P.nt (.store off i v c)))
   | .app f x => B.empty ||
     (decide (s + cost P.nt (.app f x) ≤ low a rx rd B) &&
       (match avL (evalAL ρ f) 0 with
@@ -197,10 +201,17 @@ theorem chkLet_sound {P : ParL} (hnt : tbl.length = P.nt) {a rx rd : Nat} {zi : 
     | store off i v c =>
       simp only [chkLet, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hc
       simp only [stepW] at hs
-      (repeat' split at hs) <;> simp only [Option.some.injEq, reduceCtorEq] at hs <;> subst hs <;>
-        first
-        | exact glue hnt hs0 (ended rfl hr hcost)
-        | exact glue hnt hs0 (ih n (by omega) (fun n' hn' => hk n' (by omega)) hc.2 (.cons trivial (.cons trivial hρ)) hB hz hr)
+      split at hs
+      · rename_i base len iw x hb hl he hv
+        split at hs
+        · rename_i hin
+          simp only [Option.some.injEq] at hs; subst hs
+          have hB' := ldRef_sound (dl := P.dload) (holds_avL hρ (off + 1) hl) (holds_headL (evalAL_sound hρ i he)) hz hin hB
+          exact glue hnt hs0 (ih n (by omega) (fun n' hn' => hk n' (by omega)) hc.2 (.cons trivial (.cons trivial hρ)) hB' hz hr)
+        · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · cases hs
     | mop q os c =>
       simp only [chkLet, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hc
       simp only [stepW, evalWL_catOf] at hs
@@ -305,10 +316,17 @@ theorem chkK_sound {P : ParL} (hnt : tbl.length = P.nt) {body : WCode} (hbody : 
     | store off i v c =>
       simp only [chkK, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hc
       simp only [stepW] at hs
-      (repeat' split at hs) <;> simp only [Option.some.injEq, reduceCtorEq] at hs <;> subst hs <;>
-        first
-        | exact glue hnt hs0 (ended rfl hr hcost)
-        | exact glue hnt hs0 (ih n (by omega) hc.2 (.cons trivial (.cons trivial hρ)) hB hz hr)
+      split at hs
+      · rename_i base len iw x hb hl he hv
+        split at hs
+        · rename_i hin
+          simp only [Option.some.injEq] at hs; subst hs
+          have hB' := ldRef_sound (dl := P.dload) (holds_avL hρ (off + 1) hl) (holds_headL (evalAL_sound hρ i he)) hz hin hB
+          exact glue hnt hs0 (ih n (by omega) hc.2 (.cons trivial (.cons trivial hρ)) hB' hz hr)
+        · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · simp only [Option.some.injEq] at hs; subst hs; exact glue hnt hs0 (ended rfl hr hcost)
+      · cases hs
     | mop q os c =>
       simp only [chkK, hn, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq] at hc
       simp only [stepW, evalWL_catOf] at hs
