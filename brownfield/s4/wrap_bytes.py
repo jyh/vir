@@ -180,7 +180,41 @@ def run(work, imgdir):
     return 0 if ok else 1
 
 
+def detail(work, imgdir, lst):
+    """The three measurements of RESULTS-S4-WRAP.md that `run` does not print (a non-author read of row 1000, finding 3): WX3's deaths after (a) had
+    returned, and the r12 that came back; the caller's code around the call through the prototype (otool); WB1's two cross-compares."""
+    import subprocess, zlib
+    os.makedirs(work, exist_ok=True)
+    arch = ['-arch', 'x86_64'] if sys.platform == 'darwin' else []
+    subprocess.run(['cc', *arch, '-O1', '-Wall', f'{here}/run_wrap.c', f'{here}/wrap_call.s', '-o', f'{work}/run_wrap'], check=True)
+    open(f'{work}/table.txt', 'w').write(' '.join(map(str, C.TABLE)) + '\n')
+    J = C.jobs()
+    z = [zlib.crc32(b, c) for _, c, b in J]
+    X3 = call(work, f'{here}/image/crc32_z_fn.P.bin', f'{imgdir}/wx3.P.bin', 'apart', J)
+    died = [(r, v, b) for r, v, (_, _, b) in zip(X3, z, J) if r[0].startswith('DIED')]
+    print(f'WX3: {len(died)} runs ended by a signal {sorted({r[0] for r, _, _ in died})}; (a) had returned zlib\'s value on {sum(int(r[1]) == v for r, v, _ in died)}'
+          f' of them; their lengths are all at least 1: {all(len(b) > 0 for _, _, b in died)}')
+    back = [r for r in X3 if r[0] == 'RETURNED']
+    print(f'WX3: {len(back)} runs returned (lengths {sorted({len(b) for r, (_, _, b) in zip(X3, J) if r[0] == "RETURNED"})}); r12 after (b): '
+          f'{sorted({r[5] for r in back})}; kept bits {sorted({r[3] for r in back})}')
+    dis = subprocess.run(['otool', '-tV', *arch, f'{work}/run_wrap'], capture_output=True, text=True, check=True).stdout.split('\n')
+    k = next(i for i in range(len(dis) - 1) if '$0x1fffffff0000, %rax' in dis[i] and 'callq\t*%rax' in dis[i + 1])
+    print('the call through the prototype in run_wrap (otool -tV), and what follows it:')
+    for l in dis[k - 4:k + 9]:
+        print('   ', l.split('\t', 1)[-1])
+    for v in ('wx2', 'wx3'):
+        r = subprocess.run([sys.executable, '-I', f'{here}/compare.py', f'{lst}/p2.{v}.tsv', 'P', f'{lst}/dec.wrap'], capture_output=True, text=True)
+        print(f'cross-compare: {v}\'s listing against the wrapper\'s bytes, rc {r.returncode}:', ' | '.join(r.stdout.strip().split('\n')[:2]))
+    print('WRAP-DETAIL-END')
+
+
 if __name__ == '__main__':
+    if len(sys.argv) == 5 and sys.argv[1] == 'detail':
+        sys.path.insert(0, here)
+        sys.dont_write_bytecode = True
+        import crc_test as C
+        detail(sys.argv[2], sys.argv[3], sys.argv[4])
+        sys.exit(0)
     if len(sys.argv) == 4 and sys.argv[1] == 'printer':
         printer(sys.argv[2], sys.argv[3])
     elif len(sys.argv) >= 4 and sys.argv[1] == 'combine':

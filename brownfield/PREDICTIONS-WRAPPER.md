@@ -146,3 +146,8 @@ from the inputs, before any run:
 | WBX4 | WX4: the caller puts buf at w + 4504, the cells' first byte (the wrapper unchanged) | crc32(buf[:1] + zeros) on 693 of 693 (cell k is written over bytes 8k to 8k + 7 of buf before byte k is read), not zlib's on 552; the caller's buffer changed on 552 |
 Each control's image decodes by XED to its own Lean listing (WX1's: 50 instructions). What would show this wrong: a run of the wrapper that is not
 zlib's, a register not kept, a signal; a control count other than the derived one; WB2 false (then the program image is not C's).
+
+## Erratum to addendum 5's account of bf-1195 (301st head, after a non-author read of row 1000, finding 5; the pins above are not edited)
+bf-1195 has six errors, not the five that addendum 5 names: also `WrapReds3.lean:175:0`, WX1's copy of `tail_call` timing out at its declaration.
+The verdicts do not change: addendum 4 FALSIFIED, addendum 5 held (bf-1197). And WBX2's mechanism (addendum 6) is cut at the first mask, not the
+second: each load is followed at once by `.ofInt .w8`, which S3 compiles as `and rdx, rcx` with rcx = 255 (s4/RESULTS-S4-WRAP.md).

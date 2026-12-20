@@ -1,0 +1,20 @@
+wrap_bytes.py detail (row 1000, a non-author read's finding 3), on s4-wrap.sh wrap-001's images and listings; wrapper image sha256 13109df754770793, wx3 image sha256 c2e357a99f537ed2
+WX3: 681 runs ended by a signal ['DIED11']; (a) had returned zlib's value on 681 of them; their lengths are all at least 1: True
+WX3: 12 runs returned (lengths [0]); r12 after (b): ['8']; kept bits ['59']
+the call through the prototype in run_wrap (otool -tV), and what follows it:
+    movq	-0x898(%rbp), %rdi
+    movq	%r12, %rsi
+    movq	%r15, %rdx
+    movq	%r14, %rcx
+    movabsq	$0x1fffffff0000, %rax           ## imm = 0x1FFFFFFF0000
+    callq	*%rax
+    movabsq	$0x200140000000, %rbx           ## imm = 0x200140000000
+    movq	%rax, (%rbx)
+    movq	$0x1, 0x8(%rbx)
+    movq	%r12, %rdi
+    movq	%r13, %rsi
+    movq	%r15, %rdx
+    callq	0x100000e30                     ## symbol stub for: _memcmp
+cross-compare: wx2's listing against the wrapper's bytes, rc 1: COMPARE P: agree 48 of 49, decoded 49, differ 1, ends together True |   first differences: (30, (35184372023453, 5, 'MOVSX', ['r:R8', 'm:1:RSI:RAX:1:0']), (35184372023453, 5, 'MOVZX', ['r:R8', 'm:1:RSI:RAX:1:0']))
+cross-compare: wx3's listing against the wrapper's bytes, rc 1: COMPARE P: agree 48 of 49, decoded 49, differ 1, ends together True |   first differences: (41, (35184372023505, 4, 'MOV', ['r:R12', 'm:8:R14:INVALID:0:8']), (35184372023505, 4, 'MOV', ['r:R12', 'm:8:RBX:INVALID:0:48']))
+WRAP-DETAIL-END

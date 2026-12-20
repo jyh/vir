@@ -34,7 +34,7 @@ WrapExec.lean (execL, run_execL), WrapPro.lean (the prologue), WrapMem.lean and 
 ## Step 5: what the table above cannot do, and the change (298th head)
 **The `ret` of the epilogue reads the caller's return address at [rsp_entry], a cell in no store.** After the compiled run, what is known of memory is `Rep m' mem live` (R3's `Common`) and, through `MemRel`, the cells of the final store σq ⊎ σf. Nothing proves that the compiled program leaves any other cell as it was: there is no statement of what a run writes (the same gap as WR4 for the bytes of buf). So `ret` would jump to a value that nothing ties to the caller's. The seven saved registers are safe because the save area is σf, a region of the store.
 **The change: save the return address too, and write it back before `ret`.** The prologue starts with `ld r9 rsp 0` and stores eight registers (savReg 7 = r9); the save area is 8 cells, [w + 2080, w + 2144); the buffer moves to w + 2144 with `bufN` 15 (crc32_z's program needs 13 words of it, main and table: a probe, `#eval S3.needW`, 298th head). The epilogue: `ld rax r14 0`; the six registers and rsp from [rbx + 32 + 8 k]; `ld r8 rbx (32 + 56)` (the return address); `st rsp 0 r8`; rbx last; `ret`, which reads the cell just written. Every constant else stays: env, stack, bB.
-**What it costs:** WrapPro (one `ld` and one `st` more, `fsW` over the registers after the `ld`), WrapLay (`fB` 8 cells, buf 2144, bufN 15), and the constant 2136 in WrapDriver and WrapRun. The theorem then also says that the cell at rsp_entry holds the return address at the end (the same value as at entry).
+**What it costs:** WrapPro (one `ld` and one `st` more, `fsW` over the registers after the `ld`), WrapLay (`fB` 8 cells, buf 2144, bufN 15), and the constant 2136 in WrapDriver and WrapRun. ~~The theorem then also says that the cell at rsp_entry holds the return address at the end (the same value as at entry).~~ CORRECTED (301st head, a non-author read of row 1000, finding 2): it does not. `crc32_wrapped` has no conjunct about memory after the run; the epilogue writes the saved return address back to [rsp_entry] so that `ret` reads it, and the theorem gives rip = that address, nothing about the cell.
 Rejected: a premise that the compiled run leaves [rsp_entry] alone (not checkable by a caller); a theorem whose rip is "what [rsp_entry] holds at the end" (true and empty); a statement of what a run writes (a campaign of its own, the one WR4 names).
 **Done (298th head):** the change, 8e14ff93 (bf-1174, green at the first build: `proLd`, `rS`, `pro_save` over eight cells; WrapLay, WrapRep, WrapRun, WrapDriver), and the epilogue, 13866c58 (WrapEpi.lean, bf-1184: `epiL`, `epi_run`: from any state at X with rbx = cb and the eight saved words at cb + 32 + 8 k, after `epiL` and `ret` the machine runs at the saved return address, rsp = saved rsp + 8, rax = [r14], rbx, rbp, r12 to r15 the saved ones). Its proof reads the state after `ret` field by field (`ret_stopped`, `ret_rip`, `ret_rsp`, `ret_get`); matching a projection of that state against `execL C epiL s` timed out in the elaborator and then in the kernel (bf-1175 to -1183).
 **Left of step 5: the composition.** From `crc32_x86_in`'s final state (R3 `(.done ws, m')`: rip = ret0 = X, rbx = cb, r14 = buf, `WordsAt buf ws`, `Rep m' mem live`; `MemRel scaleLay σ' m'` with σ' = σq ⊎ σf, σf the save region of `wst` holding `fsW (rS s0) w`), give `epi_run` its premises: the eight words at cb + 32 + 8 k are `fsW`'s, through `Rep` (each is a live cell) and `MemRel` (σf's cells); rax = the CRC from `WordsAt` and `VRel`. Then step 6.
@@ -98,7 +98,9 @@ is claimed to be the cell. Footprint UNMEASURED (a foreground build of seconds; 
 The form: after ENV's length word, the prologue sets `rdx := rdx - 1` (`lea rdx, [rdx + 2^64 - 1]`; x86 has no compare one lower), so the
 unchanged loop copies len - 1 bytes and the tail's zero cell lands on the last byte's place. `copy_loop` is generic in its bound, so the red is
 where `wrap_run` gives it n = len. Addendum 4 (bf-1195): the pinned error fired (line 243), but both copies of `tail_call`, unchanged, timed out
-at `whnf`: FALSIFIED. Addendum 5 copies `proSet`, `proL`, `pro_set` and `wrap_run` only (`tools/mk_wrap_reds.py Brownfield/WrapReds4.lean WX0w
+at `whnf`: FALSIFIED. (Six errors: 243 as pinned; `whnf` timeouts at 39 and 175, each copy's `tail_call` at its declaration, and at 203, WX1's
+`rfl` in `have split`; and "(kernel) unknown constant" for each `tail_call` at 76 and 212. Addendum 5 and this page named five until a non-author
+read, finding 5, found 175.) Addendum 5 copies `proSet`, `proL`, `pro_set` and `wrap_run` only (`tools/mk_wrap_reds.py Brownfield/WrapReds4.lean WX0w
 WX1w`): bf-1197 EXIT=1 with exactly the 1 error pinned, line 163, `have s1rdx`, "unsolved goals" `⊢ BitVec.ofNat 64 n +
 18446744073709551615#64 = BitVec.ofNat 64 n`, none a limit; WX0w green (the `<;>` linter only). So the four Lean controls WX1 to WX4 have each
 failed where their pins say, and each unchanged copy is green.
@@ -108,3 +110,20 @@ change of 0.1 % would break the library itself. The heavy step is not located ye
 the `rfl` that ends `have split`). Not changed here: a change to a proved file is its own row.
 **Left of row 1000: WR6**, the bytes: the wrapper as machine code, called from C through its own symbol on the 693 inputs of row 986, zlib's
 value on each and the callee-saved registers kept; and WX1 to WX4 as bytes (WX2: the random buffers; WX1: the runs).
+
+## WR6 done, and the table WR1 to WR6 scored (301st head; a non-author read of row 1000 at f37bdf95: HOLDS WITH CORRECTIONS)
+WR6 (addendum 6, pinned at 5d423444): s4/RESULTS-S4-WRAP.md. "Through its own symbol" above is met only as a function pointer at a fixed address
+(no linker symbol; finding 8). The read (a seat brief) found no false theorem and nine corrections, all taken here
+or on RESULTS-S4-WRAP.md: the NULL buffer (1), line 37's memory claim (2), three measurements without an artifact, now s4/logs/wrap-002-detail.log (3),
+this table (4), bf-1195's sixth error (5), "proved" for the first link of the bytes (6), WBX2's first mask (7), the symbol (8), signals (9).
+**The wrapper is crc32_z's path for a buffer that is not NULL.** T's term drops zlib's `if (buf == Z_NULL) return 0;` (TL_crc32_cv.lean: "ASSUMED
+NON-NULL"), and `BufApart 0 w 0` holds, so `crc32_wrapped` covers buf = 0 at len 0 with rax = crc & 0xffffffff, where zlib returns 0 (the reader
+measured 0x1 against 0x0 at crc 1). At len > 0 its memory has no unmapped page, so it claims a CRC of what lies at address 0; the machine faults.
+| id | verdict | by what |
+|---|---|---|
+| WR1 | **HOLDS IN PART** | the seven callee-saved registers came back through `MemRel` of the frame store, as predicted; but the return address, a cell in no store, needed an eighth save and its write-back (step 5), a case the row's "what would show it wrong" did not name |
+| WR2 | **FALSE** | two step lemmas were missing, not one: the byte load (`stepP_ldbI`) and `lea r, [b + d]` (`stepP_leaD`, WrapExec.lean:16) |
+| WR3 | **HOLDS** | `crc32_wrapped`, within 3503 + 302 len steps (b = 302, at most 310), standard axioms; met at a closed call (`crc32_wrapped_at`) |
+| WR4 | **HOLDS, a limit as predicted** | nothing proves the buffer unchanged; the 693 runs found it unchanged (WB5) |
+| WR5 | **FALSE** | 44 builds of the Wrap files before `crc32_wrapped` was green (bf-1144 to bf-1187), and 1,475 lines in the 13 library files by `wc -l`; predicted 6 to 12 and under 900 |
+| WR6 | **HOLDS, but for the symbol** | 693 of 693 from C (WB3 to WB6), called through a C prototype at a fixed address |
