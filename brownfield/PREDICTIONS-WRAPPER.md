@@ -64,3 +64,20 @@ What would show this wrong: a premise that no closed call can meet (the theorem 
 | WX3 | WrapEpi.lean: the epilogue loads r12 from [r14 + 8], a cell of the function's own operand buffer, in place of its save slot [rbx + 48]; `epiLd_regs` says the same, so that it still holds | `epi_run` only: one error, line 354 (`have g12`, r12 is the saved one) |
 | WX4 | WrapRep.lean: `BufApart` without its second half (the bytes of buf below w or above the copy), `∧ True` in its place | `read_mem3` only: one error on each of its three `read_putN_far` lines, 396, 397 and 398 (a byte of buf apart from each block below the copy); `rep_final` does not fail (it needs the apartness only through `read_mem3`) |
 So the build: EXIT=1, exactly 4 errors, at lines 354, 396, 397 and 398, none a limit. WX1 and WX2 are not in this file: each needs a step lemma that the wrapper does not have yet (DESIGN-WRAPPER-CODE.md's notes).
+
+## Addendum 3 (301st head, 2026-12-19 16:5x PST): the Lean form of WX2, pinned before its run
+Before this pin, a library lemma, not a control: `Brownfield/WrapLdS.lean`, `stepP_ldbS` (`movsx r, byte [b + i]`: x86lean's `step_movx_memsrc .sign`,
+the register gets `Value.sext .b` of the byte) and `sext_cell_iff` (for n < 256, the sign-extended byte n equals its zero extension, `cellOf`'s form,
+exactly when n < 128; `decide +kernel`): bf-1193 EXIT=0, 0 errors, standard axioms (bf-1192: a parse error, a structure instance on two lines).
+`tools/mk_wrap_reds.py Brownfield/WrapReds2.lean WX0l WX2` writes 291 lines: two copies of the body of WrapLoop.lean, in namespaces nested in
+Brownfield.WR, in a file that imports WrapLdS. The generator with no names still writes addendum 2's file byte for byte (cmp against WrapReds.lean).
+One elaboration. The line numbers are the generator's own output.
+| id | the copy and its change | must fail in |
+|---|---|---|
+| WX0l | WrapLoop.lean unchanged | nothing |
+| WX2 | WrapLoop.lean: the loop's byte load `ldbI` is `movsx` (`.movx .sign`); `stepP_ldbI` (line 163) says that the register gets `Value.sext .b` of the byte and is proved as `stepP_ldbS` is, so it holds | `copy_loop` only: one error, line 269, the `exact putN_read_byte …` that ends `have r8v` (line 265: the register after the load is the cell `cellOf m0 src j`, the zero extension). The rewrites above it (lines 266 and 267) go through; the goal left is `Value.sext .b (((putN …) j).read (src + j)).setWidth 64) = (m0.read (src + j)).setWidth 64`; `congr 1` (268) cannot split a sign extension from a zero extension and leaves it as it is, so `exact` meets a type mismatch: an equation of bytes offered for an equation of words. By `sext_cell_iff` that equation holds exactly for the bytes below 128: the copying lemma fails for a byte above 127 |
+So the build: EXIT=1, exactly 1 error, at line 269, a type mismatch, none a limit. `have mem6` and the rest of `copy_loop` do not fail (they use
+`r8v` as it is stated).
+What would show this wrong: an error at 163 (the sign-extending step lemma does not hold in the copy); an error at 266 or 267 (a rewrite that no
+longer matches: a red by shape, not by meaning); an error at 268; a second error; a limit (a timeout or a recursion depth). As machine code (WR6),
+WX2 has no form yet.
