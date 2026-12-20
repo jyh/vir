@@ -2,13 +2,14 @@
 
 Scored 2026-12-20 by the 308th vir head against PREDICTIONS-STEPS-CARES-PLAIN.md, pinned at ceb71718 (06:36:19 -0800) before any
 line of the generator or the instance: the pin holds the claims model (cares_plain_claims.py, made by a script from row 1020's with
-six named changes) and its output; mk_kv_steps.py was created after it (06:37:16, by the file's birth time). Every build below is
+six named changes) and its output; mk_kv_steps.py came after it: its docstring names the pin's sha (*corrected after the read of rows 1018-1020, F3: this said "by
+the file's birth time", which is the last write's*). Every build below is
 judged by its `saltbuild EXIT` line.
 
 **In one line.** On exactly the premises of `cares_count_x86_value_reaches` (TotalKv.lean; compared as text by mk_kv_steps.py, the
 control unesc_x86j_reaches differing), c-ares 1.11.0's count, compiled from T's PLAIN `--cap-var` term, reaches within
 **2,115 + 1,840 · Ln** steps of the x86 model a state that holds the value it returns (`cares_count_x86_steps`,
-Brownfield/S2B/X86KvSteps.lean:69, bf-1285). With row 1020's `cares_count_x86j_steps` (2,286 + 2,011 · Ln, the `--poison-join` term
+Brownfield/S2B/X86KvSteps.lean:70, bf-1285; rebuilt at bf-1296 after the read's F7). With row 1020's `cares_count_x86j_steps` (2,286 + 2,011 · Ln, the `--poison-join` term
 of the same function), the two proved bounds differ by exactly **171 + 171 · Ln** steps: 57 per byte the loop tests, three tested
 loads per advance on the worst cycle and three on the way out. Axioms: propext, Classical.choice, Quot.sound. The code is T's
 reading of clang -O0's output, and T and clang are trusted.
@@ -32,7 +33,7 @@ reading of clang -O0's output, and T and clang are trusted.
 | KP5 | the closed call green | **HOLDS** | bf-1287 EXIT=0 |
 | KP6 | at most 4 builds from the pin to the closed call | **HOLDS** | 3: bf-1285, bf-1286, bf-1287 |
 | KP7 | KX1 [6], KX2 [0], KX3 [2, 3] | **HOLDS** | bf-1286 EXIT=0, each by the kernel |
-| KP8 | the hardened bound exceeds this one by exactly 171 + 171 · Ln | **HOLDS** | 2,286 - 2,115 = 171 and 2,011 - 1,840 = 171, the constants of the two proved statements (X86KjSteps.lean:69, X86KvSteps.lean:69) |
+| KP8 | the hardened bound exceeds this one by exactly 171 + 171 · Ln | **HOLDS** | 2,286 - 2,115 = 171 and 2,011 - 1,840 = 171, the constants of the two proved statements (X86KjSteps.lean:70, X86KvSteps.lean:70) |
 
 8 of 8 hold.
 

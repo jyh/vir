@@ -24,6 +24,14 @@ PAIRS = {
     # STATUS-vir row 1017 (F2 of its non-author read: mk_uj_steps.py's own comparison reads one string twice): the FILES compared.
     'unesc': (('Brownfield/S2B/TotalUj.lean', 'unesc_x86j_reaches'), ('Brownfield/S2B/X86UjSteps.lean', 'unesc_x86j_steps'),
               ('Brownfield/S2B/X86DnSteps.lean', 'dn_x86j_steps')),
+    # STATUS-vir rows 1020-1022 (F1 of their non-author read: mk_kj_steps.py's comparison reads one string twice, as row 1017's
+    # F2): the FILES compared; each control is a NEAR MISS, the program's own value theorem (the same binders but the room's two).
+    'cares': (('Brownfield/S2B/TotalKj.lean', 'cares_count_x86j_value_reaches'), ('Brownfield/S2B/X86KjSteps.lean', 'cares_count_x86j_steps'),
+              ('Brownfield/S2B/X86Kj.lean', 'cares_count_x86j_value')),
+    'cares-plain': (('Brownfield/S2B/TotalKv.lean', 'cares_count_x86_value_reaches'), ('Brownfield/S2B/X86KvSteps.lean', 'cares_count_x86_steps'),
+                    ('Brownfield/S2B/X86Kv.lean', 'cares_count_x86_value')),
+    'a1': (('Brownfield/S2B/TotalKA1j.lean', 'cares_count_a1_x86j_value_reaches'), ('Brownfield/S2B/X86KA1jSteps.lean', 'cares_count_a1_x86j_steps'),
+           ('Brownfield/S2B/X86KA1j.lean', 'cares_count_a1_x86j_value')),
 }
 (fa, na), (fb, nb), (fc, nc) = PAIRS[sys.argv[1] if len(sys.argv) > 1 else 'adler']
 a = binders(fa, na)

@@ -7,7 +7,7 @@ judged by its `saltbuild EXIT` line.
 **In one line.** On exactly the premises of `cares_count_a1_x86j_value_reaches` (TotalKA1j.lean; compared as text by
 mk_ka1j_steps.py, the control differing), agent A1's text of the count (object-CARES/cares_count_a1.c), compiled from T's hardened
 term, reaches within **1,669 + 2,011 · Ln** steps of the x86 model a state that holds the value it returns
-(`cares_count_a1_x86j_steps`, Brownfield/S2B/X86KA1jSteps.lean:68, bf-1292). The same rate as c-ares 1.11.0's own count (row 1020's
+(`cares_count_a1_x86j_steps`, Brownfield/S2B/X86KA1jSteps.lean:69, bf-1292; rebuilt at bf-1297 after the read of rows 1018-1020, F7). The same rate as c-ares 1.11.0's own count (row 1020's
 2,011: the loop is the same code), and a start 617 steps lower (its tail reads no `*(p - 1)`). Axioms: propext, Classical.choice,
 Quot.sound. The code is T's reading of clang -O0's output, and T and clang are trusted.
 
@@ -29,7 +29,7 @@ Quot.sound. The code is T's reading of clang -O0's output, and T and clang are t
 | KA5 | the closed call green | **HOLDS** | bf-1294 EXIT=0 |
 | KA6 | at most 4 builds from the pin to the closed call | **HOLDS, at the limit** | 4: bf-1289 (EXIT=1, below), bf-1292, bf-1293, bf-1294 |
 | KA7 | KX1 [6], KX2 [0], KX3 [2, 3] | **HOLDS** | bf-1293, each by the kernel |
-| KA8 | the same rate as row 1020's count, a start 617 lower | **HOLDS** | 2,011 in both statements; 2,286 - 1,669 = 617 (X86KjSteps.lean:69, X86KA1jSteps.lean:68) |
+| KA8 | the same rate as row 1020's count, a start 617 lower | **HOLDS** | 2,011 in both statements; 2,286 - 1,669 = 617 (X86KjSteps.lean:70, X86KA1jSteps.lean:69) |
 
 8 of 8 hold.
 

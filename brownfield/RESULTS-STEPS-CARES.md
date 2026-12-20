@@ -3,13 +3,14 @@
 Scored 2026-12-20 by the 308th vir head against PREDICTIONS-STEPS-CARES.md, pinned at b8683820 (06:27:10 -0800) before any line of
 the generator or the instance. The order: the pin commit holds the claims model (probes/steps2/cares_claims.py, written by an
 executor from the row's brief as a copy of unesc_claims.py with 13 listed changes) and its output, and no generator, instance or
-controls file; mk_kj_steps.py was created after it (06:28:56, by the file's birth time). Every build below is judged by its
+controls file; mk_kj_steps.py came after it: its docstring names the pin's sha, and no build is logged between bf-1280 and bf-1281
+(*corrected after the read, F3: this line said "by the file's birth time", which on this machine is the last write's time*). Every build below is judged by its
 `saltbuild EXIT` line.
 
 **In one line.** On exactly the premises of `cares_count_x86j_value_reaches` (TotalKj.lean; compared as text by mk_kj_steps.py,
 with `unesc_x86j_reaches` as the control that must differ), c-ares 1.11.0's count function (the vulnerable count of
 CVE-2016-5180), compiled, reaches within **2,286 + 2,011 · Ln** steps of the x86 model a state that holds the value it returns, Ln
-name's capability length (`cares_count_x86j_steps`, Brownfield/S2B/X86KjSteps.lean:69, bf-1281). The function writes no memory, so
+name's capability length (`cares_count_x86j_steps`, Brownfield/S2B/X86KjSteps.lean:70, bf-1281; rebuilt at bf-1295 after the read's F7, its header only). The function writes no memory, so
 the value is its whole answer; the theorem says nothing of the machine's memory besides. Its axioms: propext, Classical.choice,
 Quot.sound. As for every result of this layer, the code is T's reading (tools/llvm2s1.py) of clang -O0's output, and T and clang
 are trusted.
@@ -55,5 +56,27 @@ After it: the instance green at its first build (bf-1281, peak footprint 0.38 GB
   `kj_roomy`), the route `cares_count_x86j_value` itself takes. The kernel checked it; what it states is compared with the reaches
   theorem by the generator, as text.
 
-## The non-author read
-Pending (the next act of row 1020).
+## The non-author read (a fresh session, no Lean run; rows 1018 to 1020 and 1019): HOLDS WITH CORRECTIONS, F1 to F9, all taken
+The theorem's premises are exactly the reaches theorem's (binder by binder) and its conclusion is that theorem's with the bound
+added; every script re-run byte-equal; logs EXIT=0, both error counts 0, hashes match. Nothing proved is touched.
+- **F1 (LOW), taken.** KS3's evidence, mk_kj_steps.py's comparison, reads one string twice (as row 1017's F2). premises_same.py now
+  has the pair (`cares`, and `cares-plain` and `a1` for rows 1021 and 1022), each against a NEAR MISS, the program's own value
+  theorem (the same binders but the room's two): EQUAL, the control DIFFERS (1,294 against 1,406 characters).
+- **F2 (LOW), an erratum of pinned text.** PREDICTIONS-STEPS-CARES's "each reaches a call that advances the index with no load on
+  its path": label 5's call does not advance the index; its box is raised because its callee's is (label 6's d ≥ 1).
+- **F3 (LOW), taken.** The order of pin and generator is shown by the generator's docstring (the pin's sha) and the build logs,
+  not by a birth time (corrected above; the same in RESULTS-STEPS-CARES-PLAIN).
+- **F4 (NOTE).** The 3 in 2,286 is `s3_refines_n`'s `t + 3` (the x86 run's three steps beyond the word run's); the page took it
+  from earlier instances, so "none is worked out by hand" did not cover it.
+- **F5 (NOTE).** C5's 0.764 is against the word-level bound (84,734), not KS3's x86 bound (84,737); and no run CAN repeat the worst
+  cycle (a backslash before the zero ends the loop), not only none of the 88.
+- **F6 (NOTE).** No Lean control reaches the FAULT-leaf arm, X-CALL, the return at label 10, the start's length word or D-STORE
+  (as row 1017's F7, F8); `refusedK` of the real table is empty by `kj_labels`'s definition, stated by no theorem.
+- **F7 (NOTE), taken.** The generated header said "the function writes no memory, so the value is its whole answer": true of the C
+  source and the term, not a theorem about the x86 run. mk_kj_steps.py's header now says the bound "says nothing of the machine's
+  memory besides", as the theorem's docstring does; mk_kv_steps.py and mk_ka1j_steps.py made from it again by their kit scripts;
+  the three step files regenerated (the controls files byte-identical) and rebuilt: bf-1295, bf-1296, bf-1297 (EXIT=0, hashes
+  match; each theorem one line lower).
+- **F8 (NOTE).** PRICE-STEPS-CARES and 78404def's message call the census's control on unesc's log "unchanged": its tests-by-form
+  line is regrouped (the old script named unesc's words), with the same total of 36.
+- **F9 (NOTE).** bf-1279's footprint line is an import's (X86SvSteps.lean), not its target's (row 1019); no page relies on it.
