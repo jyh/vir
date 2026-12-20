@@ -70,3 +70,15 @@ cells, and all start at or after the arguments' capability fr. The test's store,
 
 **Not claimed.** The theorems' code premises (where the code is, its bytes below 2^64, canonical addresses, the result buffer's need): the program
 changes with size and k. That the test's two-region store is well formed and placed is the script's (SST3), not a Lean proof.
+
+## Addendum 2: the non-author read's lemmas, homed
+Pinned 2026-12-19, off d316f2b4, after the non-author read of this row (its verdict: HOLDS WITH CORRECTIONS,
+F1 to F7) and before any line below is copied into the tree.
+
+**Why.** The read proved SST3's finding for every store, every Lu and every layout (`sudo_size0`, from `no_zero_word`: `Placed` and
+`Store.WF.pos` together), and checked that `layU_ok` fits the three theorems' `hLy` (an `example` applying each). F5: `DriverCall`'s
+`hi` and `stk` are arithmetic on the layout's numbers, on no page. These go into `SudoStart.lean`, the read's text copied by script.
+
+- **SSR1.** `no_zero_word`, `sudo_size0`, the `example` that applies `unesc_x86`, `unesc_x86j_out` and `unesc_p1_x86_value` with
+  `layU_ok`, and `layU_hi_stk` (by `decide`) elaborate at the first build, on the three standard axioms; lines are added only, and the
+  layout line is bf-1206's byte for byte.

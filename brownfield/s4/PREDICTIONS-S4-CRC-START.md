@@ -50,3 +50,11 @@ The C file, the statement of `crc32_x86`, the sudo check and its results. A scri
 
 **Not claimed.** The code premises (the program changes with crc and len). The other registers, the flags, the cells outside the two regions. The
 probe is not the program. Rosetta 2.
+
+## Addendum 1: the non-author read's lemmas, homed
+Pinned 2026-12-19, off d316f2b4, after the non-author read of row 990 and before any line below
+is copied into the tree.
+
+- **SCR1.** `no_zero_word`, `crc_len0` (the fourteenth control's "the premises then fail", for every store and layout), the `example`
+  that applies `crc32_x86` with `layC_ok`, and `layC_hi_stk` (by `decide`) elaborate at the first build, on the three standard axioms;
+  lines are added only, and the layout and table lines are bf-1211's byte for byte.
