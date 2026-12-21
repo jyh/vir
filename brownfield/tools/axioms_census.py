@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""axioms_census.py [REV]: the axioms of every theorem that the HEADLINES-BROWNFIELD-*.tsv lists name, read from the build logs at REV (default HEAD).
-For each name: every log line `'NAMESPACE.name' depends on axioms: [...]` (or `does not depend on any axioms`) in brownfield/logs/bf-N.log; the log with
-the largest N wins. Exit 0 iff every name is printed by some log and none has an axiom outside propext, Classical.choice and Quot.sound.
-Limits: a name is matched by its last component, so two theorems of one name in two namespaces are read as one; the newest log answers for the theorem
+"""axioms_census.py [-v] [REV]: the axioms of every theorem that the HEADLINES-BROWNFIELD-*.tsv lists name, read from the build logs at REV (default HEAD).
+For each name: every log line `'NAMESPACE.name' depends on axioms: [...]` (or `does not depend on any axioms`) in brownfield/logs/bf-N.log, in GREEN logs only:
+those whose last `saltbuild EXIT=` is 0. (A theorem whose proof FAILED can print "does not depend on any axioms".) The green log with the largest N wins. Exit 0
+iff every name is printed by some green log and none has an axiom outside propext, Classical.choice and Quot.sound. -v prints each name with its log.
+Limits: a name is matched by its last component, so two theorems of one name in two namespaces are read as one; the newest green log answers for the theorem
 as it was at that build (no source hash is compared); logs are read, nothing is built.
---selftest: a list with one name that no log prints, and one that a log prints with sorryAx, must both be refused."""
+--selftest: made-up logs. A name no log prints, one that a green log prints with sorryAx, and one that only a red log prints are refused; a name that a
+newer red log prints with no axioms is answered by the older green one."""
 import re, subprocess, sys
 from collections import Counter
 
@@ -26,25 +28,31 @@ def names_at(rev):
     return out
 
 
-def answers(rev):
-    """last component of a name -> (build number, axioms) from the newest log that prints it; and every name printed with sorryAx"""
+def logs_at(rev):
     logs = [f for f in git('ls-tree', '-r', '--name-only', '--full-tree', rev, 'brownfield/logs/').decode().split('\n') if re.search(r'/bf-\d+\.log$', f)]
     raw = git('cat-file', '--batch', inp=''.join(f'{rev}:{f}\n' for f in logs).encode())
-    pos, seen, bad = 0, {}, set()
+    pos = 0
     for f in logs:
-        n = int(re.search(r'bf-(\d+)', f)[1])
         q = raw.index(b'\n', pos)
         size = int(raw[pos:q].split()[-1])
-        text = raw[q + 1:q + 1 + size].decode('utf-8', 'replace')
+        yield int(re.search(r'bf-(\d+)', f)[1]), raw[q + 1:q + 1 + size].decode('utf-8', 'replace')
         pos = q + 1 + size + 1
+
+
+def answers(logs):
+    """last component of a name -> (build number, axioms), from the newest green log that prints it; and the numbers of logs and of green ones"""
+    seen, n, green = {}, 0, 0
+    for b, text in logs:
+        n += 1
+        ends = re.findall(r'^saltbuild EXIT=(\d+)', text, re.M)
+        if not ends or ends[-1] != '0':
+            continue
+        green += 1
         for m in LINE.finditer(text):
             short = m[1].rsplit('.', 1)[-1]
-            ax = frozenset(a.strip() for a in (m[2] or '').split(',') if a.strip())
-            if 'sorryAx' in ax:
-                bad.add(short)
-            if short not in seen or n > seen[short][0]:
-                seen[short] = (n, ax)
-    return seen, bad, len(logs)
+            if short not in seen or b > seen[short][0]:
+                seen[short] = (b, frozenset(a.strip() for a in (m[2] or '').split(',') if a.strip()))
+    return seen, n, green
 
 
 def census(names, seen):
@@ -53,29 +61,38 @@ def census(names, seen):
     return unread, odd
 
 
+def selftest():
+    G, R = 'saltbuild EXIT=0\n', 'saltbuild EXIT=1\n'
+    seen, n, green = answers([(1, "'N.a' depends on axioms: [propext,\n Quot.sound]\n" + G), (2, "'N.a' does not depend on any axioms\n" + R),
+                              (3, "'N.b' depends on axioms: [propext, sorryAx]\n" + G), (4, "'N.c' does not depend on any axioms\n" + R),
+                              (5, "'N.c' does not depend on any axioms\n")])
+    unread, odd = census([('l', x) for x in ('a', 'b', 'c', 'd')], seen)
+    ok = (n, green) == (5, 2) and seen['a'] == (1, {'propext', 'Quot.sound'}) and [x for _, x in unread] == ['c', 'd'] and [(x[1], x[2]) for x in odd] == [('b', ['sorryAx'])]
+    print('axioms_census --selftest:', 'ok' if ok else f'NOT ok: {seen} {unread} {odd}')
+    return 0 if ok else 1
+
+
 def main():
-    self_test = '--selftest' in sys.argv
-    rev = next((a for a in sys.argv[1:] if not a.startswith('--')), 'HEAD')
-    seen, bad, nlogs = answers(rev)
-    if self_test:
-        b = next((x for x in sorted(bad) if 'sorryAx' in seen[x][1]), None)
-        unread, odd = census([('plant', 'no_such_theorem_xyz'), ('plant', b)], seen)
-        ok = b is not None and len(unread) == 1 and len(odd) == 1 and odd[0][2] == ['sorryAx']
-        print(f'axioms_census --selftest: an unprinted name {"refused" if unread else "PASSED"}; {b} (sorryAx at bf-{seen[b][0] if b else "?"}) '
-              f'{"refused" if odd else "PASSED"}:', 'ok' if ok else 'NOT ok')
-        sys.exit(0 if ok else 1)
+    if '--selftest' in sys.argv:
+        return selftest()
+    rev = next((a for a in sys.argv[1:] if not a.startswith('-')), 'HEAD')
+    seen, n, green = answers(logs_at(rev))
     names = names_at(rev)
     unread, odd = census(names, seen)
-    for f, n in sorted(Counter(f for f, _ in names).items()):
-        print(f'{f}: {n} theorems')
-    for f, n in unread:
-        print('NO LOG PRINTS', f, n)
-    for f, n, ax, b in odd:
-        print('BEYOND THE THREE', f, n, ax, f'bf-{b}')
-    print(f'axioms_census at {git("rev-parse", "--short", rev).decode().strip()}: {len(names)} theorems, {nlogs} logs; '
+    for f, k in sorted(Counter(f for f, _ in names).items()):
+        print(f'{f}: {k} theorems')
+    if '-v' in sys.argv:
+        for f, x in names:
+            if x in seen:
+                print(f'  {x} bf-{seen[x][0]} [{", ".join(sorted(seen[x][1]))}]')
+    for f, x in unread:
+        print('NO GREEN LOG PRINTS', f, x)
+    for f, x, ax, b in odd:
+        print('BEYOND THE THREE', f, x, ax, f'bf-{b}')
+    print(f'axioms_census at {git("rev-parse", "--short", rev).decode().strip()}: {len(names)} theorems, {n} logs, {green} of them green; '
           f'{len(names) - len(unread) - len(odd)} on propext, Classical.choice and Quot.sound at most; {len(unread)} unread, {len(odd)} beyond')
-    sys.exit(0 if names and not unread and not odd else 1)
+    return 0 if names and not unread and not odd else 1
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

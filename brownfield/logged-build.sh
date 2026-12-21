@@ -23,7 +23,7 @@ if [ -e "$log" ]; then
   echo "logged-build: REFUSED — $log exists; every saltbuild run gets its own log (C6 counts logged runs)" >&2
   exit 3
 fi
-sb=${SALTBUILD:-~/projects/claude/saltbuild.sh}
+sb=${SALTBUILD:-$here/../../saltbuild.sh}
 [ -x "$sb" ] || { echo "logged-build: saltbuild not found at $sb" >&2; exit 4; }
 set -o noclobber
 : > "$log" || { echo "logged-build: REFUSED — could not create $log without clobbering" >&2; exit 3; }

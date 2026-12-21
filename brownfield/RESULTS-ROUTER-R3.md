@@ -1,5 +1,8 @@
 # STATUS-vir row 528, piece R3: the router RUN at the witness — results against PREDICTIONS-ROUTER-R3 (dda9910)
 
+*[2026-12-21: the branch `router-concrete`, which holds the Lean file and the logs of this page, is not published. The shas of it that this page cites
+are not in the sha map.]*
+
 Written 2026-12-01 by the 122nd vir head. The objects are on the main tree's LOCAL `router-concrete`. Every build ran on box-2
 through `vir-jq-run.sh`, which refuses unless the clone's HEAD is the pushed sha. The order:
 - the probe (5f9a5a3, k7-046);

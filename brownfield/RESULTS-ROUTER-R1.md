@@ -1,5 +1,8 @@
 # STATUS-vir row 528, piece R1: the router's concrete LAYOUT — results against PREDICTIONS-ROUTER-R1 (2935ac8)
 
+*[2026-12-21: the branch `router-concrete`, which holds the Lean file and the logs of this page, is not published. The shas of it that this page cites
+are not in the sha map.]*
+
 Written 2026-12-01 by the 122nd vir head. The objects are on the main tree's LOCAL branch `router-concrete` (362b4c2, committed
 by the 115th head before either build). The builds ran on box-2, the second heavy slot (helm XF @118,734,133), in a jyh/vir
 clone with that branch pushed to it over ssh. The logs are at router-concrete 7b5065c, and the transport sha256 is EQUAL 3/3.

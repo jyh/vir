@@ -1,33 +1,79 @@
 #!/usr/bin/env python3
-"""mk_headlines_steps.py [--check]: write HEADLINES-BROWNFIELD-STEPS.tsv, the list of step-count theorems (rows 992 to 1030): every column-0 theorem
-in Brownfield/S2B/X86*Steps*.lean, control files (*Ctl*) apart, whose statement bounds the number of machine steps, `∃ … mm, mm ≤ BOUND ∧ …`. The
-bound is read from the statement, whitespace flattened; nothing is typed. A theorem named `*_steps*` in such a file with no such bound is REFUSED, so
-that a statement in another form is met and not skipped. With --check: exit 1 if the file on disk is not what this would write.
+"""mk_headlines_steps.py [--check | --selftest]: write HEADLINES-BROWNFIELD-STEPS.tsv, the list of step-count theorems (rows 992 to 1030): every column-0
+theorem in Brownfield/S2B/*.lean, control files (*Ctl*) apart, whose statement bounds the number of machine steps, `∃ … mm, mm ≤ BOUND ∧ …`. A statement
+runs from the name to the first `:=` outside brackets. The bound is read from it, whitespace flattened; nothing is typed. REFUSED, with no file written: a theorem
+named `*_x86*_steps` or `*_steps_z` with no such bound; and a count of rows that differs from the count of `∃ … mm, mm ≤` in the files, taken
+separately (a bound that belongs to no theorem's own statement). With --check: exit 1 if the file on disk is not what this would write.
 Run from brownfield/."""
 import glob, re, sys
 
-rows, odd = [], []
-for f in sorted(glob.glob('Brownfield/S2B/X86*Steps*.lean')):
-    if 'Ctl' in f:
-        continue
-    t = open(f, encoding='utf-8').read()
-    for m in re.finditer(r'^theorem (\w+)(.*?):= by', t, re.M | re.S):
-        name, stmt = m[1], ' '.join(m[2].split())
-        b = re.search(r'∃ [^,]*\bmm, mm ≤ (.*?) ∧ ', stmt)
-        line = t[:m.start()].count('\n') + 1
-        if b:
-            rows.append((name, f'brownfield/{f}:{line}', b[1]))
-        elif re.search(r'_steps(_z)?$', name):
-            odd.append(f'{f}:{line} {name}')
-if odd or not rows:
-    sys.exit(f'REFUSED: {len(rows)} rows; a step theorem in another form: {odd}')
-out = ('# the step-count theorems of the x86 programs (rows 992 to 1030): how many machine steps a compiled call takes, at most '
-       '(tools/mk_headlines_steps.py)\nlayer\tname\tdecl\tsearch\tbound\n'
-       + ''.join(f'brownfield\t{n}\t{d}\tbrownfield\t{b}\n' for n, d, b in rows))
-P = 'HEADLINES-BROWNFIELD-STEPS.tsv'
-if sys.argv[1:] == ['--check']:
-    same = open(P, encoding='utf-8').read() == out
-    print(f'{P}: {len(rows)} rows,', 'as written' if same else 'DIFFERS from what the sources give')
-    sys.exit(0 if same else 1)
-open(P, 'w', encoding='utf-8').write(out)
-print(f'{P}: {len(rows)} rows')
+BOUND = r'∃ [^,]*\bmm, mm ≤ (.*?) ∧ '
+
+
+def statement(t, i):
+    """t[i:] up to the first `:=` at bracket depth 0, or to the next column-0 theorem"""
+    depth = 0
+    for j in range(i, len(t)):
+        c = t[j]
+        if c in '([{⟨':
+            depth += 1
+        elif c in ')]}⟩':
+            depth -= 1
+        elif depth == 0 and t.startswith(':=', j) or t.startswith('\ntheorem ', j):
+            return t[i:j]
+    return t[i:]
+
+
+def read(files):
+    rows, odd, seen = [], [], 0
+    for f, t in files:
+        seen += len(re.findall(r'∃ [^,∃]*\bmm, mm ≤ ', ' '.join(t.split())))
+        for m in re.finditer(r'^theorem (\w+)', t, re.M):
+            s = ' '.join(statement(t, m.end()).split())
+            b = re.search(BOUND, s)
+            where = f'{f}:{t[:m.start()].count(chr(10)) + 1}'
+            if b:
+                rows.append((m[1], f'brownfield/{where}', b[1]))
+            elif re.search(r'_x86\w*_steps(_z)?$', m[1]):
+                odd.append(f'{where} {m[1]}')
+    if odd:
+        return rows, f'a step theorem in another form: {odd}'
+    if seen != len(rows):
+        return rows, f'{seen} bounds in the files, {len(rows)} in theorems\' statements'
+    return rows, '' if rows else 'no step theorem'
+
+
+def selftest():
+    good = 'theorem a_x86_steps (n : Nat) (c : C := d) : ∃ s mm, mm ≤ 3 + 2 * n ∧ P := by\n  x\n'
+    term = 'theorem a_x86_steps (n : Nat) : Q n := f n\n\ntheorem b_x86_steps : ∃ s mm, mm ≤ 9 ∧ P := by\n  x\n'
+    inner = good + 'theorem c : R := by\n  have : ∃ s mm, mm ≤ 7 ∧ P := z\n'
+    r1, e1 = read([('g.lean', good)])
+    _, e2 = read([('t.lean', term)])
+    _, e3 = read([('i.lean', inner)])
+    ok = e1 == '' and r1 == [('a_x86_steps', 'brownfield/g.lean:1', '3 + 2 * n')] and 'another form' in e2 and '2 bounds' in e3
+    print('mk_headlines_steps --selftest: a good theorem read; one with no bound before one with, and a bound inside a proof, refused:', 'ok' if ok else 'NOT ok')
+    return 0 if ok else 1
+
+
+def main():
+    if sys.argv[1:] == ['--selftest']:
+        return selftest()
+    files = [(f, open(f, encoding='utf-8').read()) for f in sorted(glob.glob('Brownfield/S2B/*.lean')) if 'Ctl' not in f]
+    rows, why = read(files)
+    if why:
+        print('REFUSED:', why)
+        return 1
+    out = ('# the step-count theorems of the x86 programs (rows 992 to 1030): how many machine steps a compiled call takes, at most '
+           '(tools/mk_headlines_steps.py)\nlayer\tname\tdecl\tsearch\tbound\n'
+           + ''.join(f'brownfield\t{n}\t{d}\tbrownfield\t{b}\n' for n, d, b in rows))
+    P = 'HEADLINES-BROWNFIELD-STEPS.tsv'
+    if sys.argv[1:] == ['--check']:
+        same = open(P, encoding='utf-8').read() == out
+        print(f'{P}: {len(rows)} rows,', 'as written' if same else 'DIFFERS from what the sources give')
+        return 0 if same else 1
+    open(P, 'w', encoding='utf-8').write(out)
+    print(f'{P}: {len(rows)} rows, from {len(files)} files')
+    return 0
+
+
+sys.exit(main())

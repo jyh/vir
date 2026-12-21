@@ -52,6 +52,9 @@ The page's FIRST price was right: PRICE-STEPS-Z-K item 3 (lines 19-22) said a no
 proofs that read them"; addendum 4 overrode it (the read's F8).
 
 ## The non-author read (seat brief of read 1024-Z): HOLDS WITH CORRECTIONS, F1-F2 LOW, F3-F8 NOTE
+*[2026-12-21: the commit messages that this section quotes were reworded when the history was rewritten for publication, and each says so. The message of the commit
+that holds the scored page now gives NZ2 as refuted, while the page AT that commit still scores it as holding: a later commit corrected the page. The
+section's F2 puts "NZ2 to NZ7 hold" in two subjects; one of the two said "NZ1 to NZ7 as pinned", in its body.]*
 A fresh subagent read 2d70fba1..0be11c4a cold and ran no Lean. It matched each build to its commit by recomputing the build
 header's source hash from git objects. It regenerated every generator's output byte-equal. It diffed the 87 declarations of
 StepsCheckZK across 028b546c: only startZ's body and cheap_mainZ's proof differ, and cheap_mainZ's STATEMENT is the same. It

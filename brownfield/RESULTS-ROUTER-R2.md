@@ -1,5 +1,8 @@
 # STATUS-vir row 528, piece R2: the router's WITNESS machine — results against PREDICTIONS-ROUTER-R2 (ea830a5)
 
+*[2026-12-21: the branch `router-concrete`, which holds the Lean file and the logs of this page, is not published. The shas of it that this page cites
+are not in the sha map.]*
+
 Written 2026-12-01 by the 122nd vir head. The objects are on the main tree's LOCAL `router-concrete`. Every build ran on box-2
 at a sha pushed there over ssh and matched by `rev-parse` first. The order:
 - the probe (de7562d). k7-042 was a NON-VERDICT: the push was refused because the branch was checked out there, so the audit
