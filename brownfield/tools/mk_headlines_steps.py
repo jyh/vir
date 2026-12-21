@@ -3,7 +3,8 @@
 theorem in Brownfield/S2B/*.lean, control files (*Ctl*) apart, whose statement bounds the number of machine steps, `∃ … mm, mm ≤ BOUND ∧ …`. A statement
 runs from the name to the first `:=` outside brackets. The bound is read from it, whitespace flattened; nothing is typed. REFUSED, with no file written: a theorem
 named `*_x86*_steps` or `*_steps_z` with no such bound; and a count of rows that differs from the count of `∃ … mm, mm ≤` in the files, taken
-separately (a bound that belongs to no theorem's own statement). With --check: exit 1 if the file on disk is not what this would write.
+separately (a bound that belongs to no theorem's own statement). Limits: a bound in another shape in a theorem with another
+name is not seen, and files outside S2B are not read (crc32_x86_in, Brownfield/WrapIn.lean, has one). With --check: exit 1 if the file on disk is not what this would write.
 Run from brownfield/."""
 import glob, re, sys
 
