@@ -43,6 +43,49 @@ theorem call_16_1_free :
     modeI { e3 with zx := -1 } false 0 ws4 { xl := 1, xh := 2 ^ 32, yl := 2, yh := 2 ^ 32 } 0 0 1 0 = true := by
   decide
 
+/-- UR4. Whichever word a claim names as x: if the caller's claim does not assume ZP at the run's x (X, in the box) and the call is
+    accepted (X-CALL, and Z-CALL (i) or (ii)), the callee's claim does not assume ZP at the x it is passed. -/
+theorem nowhere_step (e : EntZ) (zi : Bool) (zx : Int) (ws : List AVZ) (B : Box) (a rx rz s l u X : Nat)
+    (hl : B.xl ≤ X) (hh : X ≤ B.xh) (hz : zx < (X : Int)) (hx : xOk (avZ ws e.px) B l u = true)
+    (h : (modeI e zi zx ws B a rx rz s || modeII e ws B a rx rz s) = true) : e.zx < (xval (avZ ws e.px) X : Int) := by
+  have hr : regionOk (avZ ws e.px) B zx e.zx = true ∨ neverZ (avZ ws e.px) B e.zx = true := by
+    rw [Bool.or_eq_true] at h
+    rcases h with h | h
+    · unfold modeI at h
+      split at h
+      · simp only [Bool.and_eq_true] at h
+        exact Or.inl h.1.1.1.1.2
+      · exact absurd h (by decide)
+    · unfold modeII at h
+      simp only [Bool.and_eq_true] at h
+      exact Or.inr h.1.1.1.1.1
+  revert hx hr
+  generalize avZ ws e.px = v
+  intro hx hr
+  cases v with
+  | lin c =>
+    simp only [xOk, regionOk, neverZ, xval, Bool.and_eq_true, decide_eq_true_eq] at hx hr ⊢
+    generalize ((0 : W) - c).toNat = d at hx hr ⊢
+    omega
+  | con w =>
+    simp only [regionOk, neverZ, xval, Bool.or_eq_true, decide_eq_true_eq] at hr ⊢
+    omega
+  | _ => simp [xOk] at hx
+
+/-- UR5. The same for a call that passes the index plus 1, as 16 -> 1 does, where the caller's claim may assume ZP at X, but then its
+    box holds Z = 1 (its z low is at most 1). -/
+theorem nowhere_start (e : EntZ) (zx : Int) (ws : List AVZ) (B : Box) (a rx rz s l u X : Nat)
+    (hl : B.xl ≤ X) (hh : X ≤ B.xh) (hi : ioff false (avZ ws e.pi) = some 1) (hy : (X : Int) ≤ zx → B.yl ≤ 1)
+    (hx : xOk (avZ ws e.px) B l u = true)
+    (h : (modeI e false zx ws B a rx rz s || modeII e ws B a rx rz s) = true) : e.zx < (xval (avZ ws e.px) X : Int) := by
+  by_cases hz : zx < (X : Int)
+  · exact nowhere_step e false zx ws B a rx rz s l u X hl hh hz hx h
+  · rw [zcall_i_refuses e zx ws B a rx rz s hi (hy (by omega)), Bool.false_or] at h
+    refine nowhere_step e false ((X : Int) - 1) ws B a rx rz s l u X hl hh (by omega) hx ?_
+    rw [h, Bool.or_true]
+
+#print axioms nowhere_step
+#print axioms nowhere_start
 #print axioms call_16_1
 #print axioms call_16_1_free
 

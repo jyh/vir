@@ -22,6 +22,8 @@ empty range (GreenUnescD6V2.lean:22-24). Take size ≥ 1, so label 13's room tes
 start needs the zero cell's index i + Z - 1 = Z - 1 to be below Lf = 1, so Z = 1. Z-CALL (i) carries Z exactly: the callee's Z is
 the caller's less the offset. The run is 0 -> 1 (x = 1) -> 2 -> 3 (byte 0) -> 13 -> 15 -> 16, and nothing on it moves the index,
 so it reaches label 16 with (x, Z) = (1, 1). Every table's box at label 16 must hold that state: z low ≤ 1 and x low ≤ 1.
+*[12-21, the read's F1: the z half is so only where label 16's claim assumes ZP at x = 1. For the other claims see the read below; the
+conclusion is the same.]*
 
 ## The rules that refuse (StepsCheckZK.lean)
 - Z-CALL (i), `modeI` (:230-238), asks `c.toNat + 1 ≤ max 1 B.yl`. Here c = 1 and B.yl ≤ 1, so it is false.
@@ -72,6 +74,34 @@ above, not proved in Lean.
 
 5 of 5 hold. The proof of UZ1 carries a fallback (`first | … | simp [h2]`) that Lean reports as never run. It was left in place
 so that the proofs stay the ones bf-2001 checked. The committed file is bf-2002's (file_sha256 0058e937de2b090b in its log's line 1).
+
+## The non-author read (2026-12-21, the vir seat): HOLDS WITH ONE CORRECTION, taken
+**What was checked.** The model run again from its committed inputs: byte-equal, 99 lines. The cited lines of bf-1270.log. The file hash in
+bf-2002's first line against the committed file. The premises of `unesc_x86j_steps` (X86UjSteps.lean:72-90): they admit k = 1, zs = [0],
+Lf = 1. The two theorems against the checker's text.
+
+**F1 (LOW, missing cases).** A box's z low binds only where the claim assumes ZP. A table whose claim at label 16 assumes ZP at x = 0 only
+may take z low 2 there, and Z-CALL (i) then accepts the call 16 -> 1 (`call_16_1_free`). A claim may also name a word other than word 4 as
+x. `zcall_i_refuses` and `zcall_ii_refuses` say nothing about those tables. The conclusion holds all the same:
+
+| theorem (Brownfield/UnescZRead.lean) | what it says | axioms (bf-1339, EXIT=0) |
+|---|---|---|
+| `nowhere_start` | a call that passes the index plus 1, from a box that holds the run's x and, if the claim assumes ZP at that x, has z low ≤ 1: if X-CALL and Z-CALL accept it, the callee's claim does not assume ZP at the x it is passed | [propext, Quot.sound] |
+| `nowhere_step` | any call: if the caller's claim does not assume ZP at the run's x and the call is accepted, neither does the callee's | [propext, Quot.sound] |
+| `call_16_1` | the case x = word 4: the callee's threshold is below 0 | [propext, Quot.sound] |
+| `call_16_1_free` | the missing case is not empty: caller threshold 0, callee threshold -1, z low 2, accepted | [propext] |
+
+UR1 to UR6 (addenda 1 and 2 of the predictions, each pinned before its build) HOLD: two builds, bf-1338 and bf-1339, both green, 0 errors.
+
+**The whole argument, on one run.** Take k = 2 and from = NUL, 'a', NUL (zs = [0, 2], Lf = 3), with room for the output. After the first NUL
+the run is at label 16 with Z = 1. By `nowhere_start`, label 1's claim does not assume ZP at the x it is passed. By `nowhere_step`, neither
+does any claim on the way on: 1 -> 2 -> 3, then one turn 3 -> 4 -> 10 -> 12 -> 3 for the 'a'. Z-LOAD and Z-KNOWN need the whole box under
+the threshold, and these boxes hold the run's x above it, so no test raises a z low on that turn.
+**What is left is NOT proved in Lean.** An accepted call, by either way of Z-CALL, says: the price so far, plus the callee's claim at the x it
+is passed and at its own box's z low, is at most the caller's claim at its x and its z low (in way (i), because the callee's z low is at
+most the caller's less the step, and r_z ≥ 0). The words that change on the inner loop are 5 and 6, and both only grow (read off every edge
+in bf-1270.log); X-CALL refuses an x that grows, so x is the same at both ends of the turn. Added up round the turn, its price would be at
+most 0. It is not. The model's part (C) sees the same: no refused path, and no least a.
 
 ## What it would take (next step, not done here)
 The edge needs a Z-CALL that is allowed to let Z reach 0 when the callee's x is outside its ZP region, with ZP assumed where
