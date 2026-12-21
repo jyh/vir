@@ -57,3 +57,13 @@ hold: Z-CALL (i)'s REGION test then makes label 1 assume ZP nowhere, which is th
 
 Seen before the pin: vir-agy's file and logs, StepsCheckZK.lean, and the model run again (byte-equal to the committed output). A first draft
 of UR2 had both thresholds at -1; REGION refuses that by arithmetic (-1 + 1 ≤ -1 is false), found by reading, not by a build.
+
+## Addendum 2 (2026-12-21, the same reader), pinned before the build that holds these two
+`call_16_1` (UR1) fixes the measured word: x is passed as x less 1, so it is word 4. A claim may name another word as x (one the edge does
+not change, or a constant), and UR1 says nothing about that table. Two theorems in UnescZRead.lean, for any claim, words and box:
+
+| | prediction | wrong if |
+|---|---|---|
+| UR4 | `nowhere_step`: if the caller's claim does not assume ZP at the run's x (X in the box, threshold below X) and the call is accepted (X-CALL, and Z-CALL (i) or (ii)), then the callee's does not assume it at the x it is passed | the build refuses it for a reason other than the proof script |
+| UR5 | `nowhere_start`: the same conclusion for a call that passes the index plus 1, where the caller may assume ZP at X but then its box's z low is at most 1 | as UR4 |
+| UR6 | the file is green at this one build, 0 errors in both orders, axioms at most propext, Classical.choice, Quot.sound | EXIT ≠ 0 |
