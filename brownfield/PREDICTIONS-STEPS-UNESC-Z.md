@@ -42,3 +42,18 @@ checker as it stands.
 
 A failure of UZ1 to UZ3 by a proof that does not go through is NOT evidence against the argument: it is a proof-script miss, and
 the result page says which.
+
+## Addendum 1 (2026-12-21, the row's non-author reader), pinned before any build of Brownfield/UnescZRead.lean
+**What the read found.** WHYNOT-STEPS-UNESC-Z says "Every table's box at label 16 must hold that state: z low ≤ 1 and x low ≤ 1".
+The z half holds only for a claim that assumes ZP at x = 1. A claim that does not (threshold below 1) may give label 16 any z low, and
+then Z-CALL (i) is not refused by `c + 1 ≤ max 1 B.yl`. The page's two theorems do not cover that table. The conclusion should still
+hold: Z-CALL (i)'s REGION test then makes label 1 assume ZP nowhere, which is the page's second case.
+
+| | prediction | wrong if |
+|---|---|---|
+| UR1 | `call_16_1`: for every claim and threshold, words that pass x less 1 and the index plus 1, and a box with x low ≤ 1 ≤ x high, and z low ≤ 1 if the caller assumes ZP at x = 1: if Z-CALL (i) or (ii) accepts, the callee's threshold is below 0 | the build refuses it for a reason other than the proof script |
+| UR2 | `call_16_1_free`: Z-CALL (i) accepts such a call at caller threshold 0, callee threshold -1, z low 2 (so the missing case is not empty) | `decide` refuses it |
+| UR3 | both are green at the first build, 0 errors in both orders, axioms at most propext, Classical.choice, Quot.sound | EXIT ≠ 0 at the first build |
+
+Seen before the pin: vir-agy's file and logs, StepsCheckZK.lean, and the model run again (byte-equal to the committed output). A first draft
+of UR2 had both thresholds at -1; REGION refuses that by arithmetic (-1 + 1 ≤ -1 is false), found by reading, not by a build.
