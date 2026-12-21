@@ -120,7 +120,8 @@ a stored-move-independent `--movechk` (probe every formed pointer, not only stor
 way row 730 was (measure acceptance, then the chain): an estimate of 2–6 logs, unmeasured.
 
 ## ADDENDUM 4 — F1 CLOSED for hardened intakes; ADDENDUM 3's F1 sentence corrected (2026-12-05 12:11 PST, the 174th head; row 737)
-ADDENDUM 3 (blob 460952e017ea, the version the helm holds to 12-12) says adler's F1 shape "(a pointer moved out and back, never
+ADDENDUM 3 (blob 460952e017ea, the version the helm holds to 12-12; *[2026-12-21: the history is rewritten once for publication, and that
+version of this page is then blob 652080e3e7d4]*) says adler's F1 shape "(a pointer moved out and back, never
 stored) is NOT" closed. **That overstated the gap, and the gap is now closed.** Measured (RESULTS-T-MOVEFORM, 7/7): T already
 REFUSES a pointer moved out and back in registers (`*(p + 20 - 19)`: "a GEP of a GEP", in every mode) and a compare between two
 pointers; a formed pointer stored into a slot is probed by `--movechk`. What T accepted unchecked were three ESCAPES of a pointer
