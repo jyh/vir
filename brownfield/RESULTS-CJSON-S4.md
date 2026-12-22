@@ -32,7 +32,7 @@ statement had been run on 13,124 inputs before any proof (its first version was 
 ## What it is not
 - T's term, not the C: no theorem covers T. What ties them is the comparison of runs (RESULTS-CJSON-DIFF.md).
 - The source's term, not the machine's: nothing here is about x86. That half has not been started.
-- Not every text that is not closed is refuted, but two.
+- Not every text that is not closed is refuted, but two *[row 1052, the same day: every one, RESULTS-CJSON-DOMAIN.md]*.
 - The buffer is exactly |s| + 1 cells, and json is not NULL.
 - v1.7.10 only. v1.7.11, which closed the two CVEs, loops for ever on `/a`, and T does not take it.
 - "Closed" is the SPEC's word: `minify s` is not `none`. `/*/` is closed for this function.

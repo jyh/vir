@@ -42,7 +42,7 @@ cells from w + 1 on alone, and every read is at j or j + 1, where the cells are 
 
 ## What it is not
 - **Not a theorem about the strings that are closed.** That the term gives `buffer s` for every closed s is stages S1 to S4; here it is two strings in Lean and 13,124 in T's own interpreter.
-- **Not "refuted wherever the text is not closed":** two strings. That each of the 3,807 others gets stuck is T's interpreter's word.
+- **Not "refuted wherever the text is not closed":** two strings. That each of the 3,807 others gets stuck is T's interpreter's word *[row 1052: every text that is not closed faults, RESULTS-CJSON-DOMAIN.md]*.
 - `none` is the C's fault for a buffer of exactly |s| + 1 bytes. In a longer one the C goes on into what lies behind the string.
 - T's term, not the C: no theorem covers T. The C is Apple clang's -O0 build on an Apple-silicon Mac, with ASan.
 - The invariants are tested, not proved, on strings of at most 40 bytes.
