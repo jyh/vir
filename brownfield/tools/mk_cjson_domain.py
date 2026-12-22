@@ -157,7 +157,8 @@ theorem f_block_star_nil : AtF p s 23 .block [42] := by
   have hg1 : bufAt p (cur s K) (p + ((pre.length : Int) + 1)) = 0 := by have := cell p hs hK 1; simpa using this
   refine blockStarB.flt p _ _ _ _ _ _ _ _ _ (by omega) (by omega) (by rw [hg]; omega) (by rw [hg1]; omega) (by rw [hg]; rfl) (by rw [hg1]; omega) fun b1 b2 b3 b4 => ?_
   have h2 := f_block_nil (p := p) (s := s) Q (pre ++ [42]) K b1 b2 b3 b4 (by rw [hs]; simp) (by simp; omega) rfl
-  rwa [show (((pre ++ [42]).length : Nat) : Int) = (pre.length : Int) + 1 by simp] at h2
+  have e1 : (((pre ++ [42]).length : Nat) : Int) = (pre.length : Int) + 1 := by simp
+  rwa [e1] at h2
 
 /-- Open string whose last byte is a backslash (CVE-2019-11834): the NUL is copied as the byte behind it, and the string goes on outside of the buffer. -/
 theorem f_str_esc_nil : AtF p s 32 .str [92] := by
