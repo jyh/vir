@@ -14,8 +14,8 @@ outside every copy: before the first, in another file, or with no position (the 
 any path that, read from the build's directory, is not the file of copies this script wrote (a read of #175, F6: a file of the same name elsewhere, or a
 longer name ending in it, was read as the copies'). An error's text is its lines up to the next message (a line `FILE:L:C: kind: ...`, or one that starts
 `error:`, `warning:` or `info:`, with the colon AND a space: a line that is `info:` alone, or `info:` and a tab, goes on, so a limit after it is refused;
-the same read, F2), an axiom answer in its exact form (a line `'NAME' depends on axioms: [` that has no `]` but its last character, or ends at a comma
-where the answer wraps, or `'NAME' does not depend on any axioms` and nothing after; a read of #175, F1: an answer's first words were enough; a read of
+the same read, F2), an axiom answer in its exact form (a line `'NAME' depends on axioms: [` that ends at its first `]`, or, where the answer wraps, at a
+comma with no `]` before it, or `'NAME' does not depend on any axioms` and nothing after; a read of #175, F1: an answer's first words were enough; a read of
 #176: text after the `]` ended the error unread), or the next `saltbuild`, S4-KM or `Build completed` line (a round-2 read of #174: a line of text that merely started with
 a quote or with the word `info` or `warning` ended it, and a limit after it passed). It does not read what an error says otherwise: a wrong
 error at the recorded declaration passes. An error is charged to the nearest line above it that starts `theorem`, `def`, `abbrev` or `elab`, so a
