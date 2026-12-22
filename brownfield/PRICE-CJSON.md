@@ -1,4 +1,4 @@
-# PRICE-CJSON — cJSON_Minify v1.7.10 through the chain its predecessors took (STATUS-vir row 916), priced before any Lean
+# PRICE-CJSON — cJSON_Minify v1.7.10 through the chain its predecessors took (row 916), priced before any Lean
 
 Written 2026-12-08 by the 246th vir head on local branch `brownfield-layer`. **No Lean was run.** The predictions were pinned at
 e8a2b4bd (PREDICTIONS-PRICE-CJSON) before any tool read the term; they are scored in §6. Every figure marked MEASURED is
@@ -144,3 +144,25 @@ are analogies on one axis each.
   ≈ 119 by WALKED). §3's other widening (R, +2, two fault classes) is untouched. The "what would show this page wrong" line on
   the `or` at S12 no longer applies.
 - PC2 ("`--bool-not` reads no line in a layer term") was true of T at f9dc064b and is annotated where it is scored.
+
+## ADDENDUM 2 (2026-12-21, row 919): after SPEC, 0A and R; the new price before L2 S1
+**Spent: 5 builds** (SPEC 2, 0A 1, R 2) against 6 to 8. RESULTS-CJSON-SPEC-0A-R.md has the scores.
+
+**What is left, by the same rule** (ADDENDUM 1's total less the three stages, 6 to 8): **43 to 143** builds. L2 S1 to S4 14 to 61; x86 29 to 82.
+
+| step | range | what row 919 changes |
+|---|---|---|
+| L2 S1, the statement layer | 3–4 | the spec half of the template's S1 is done, so 2 to 3 is what the musl chain's S1b shows (an estimate) |
+| L2 S2, the three inner loops | 3–6 | each has its invariant, tested by running |
+| L2 S3, the outer loop | 5–35 | the same; the ceiling is the c-ares whole's, with four regions and a heap, and cJSON has one region |
+| L2 S4, the whole claim | 3–16 | nothing |
+| x86, all stages | 29–82 | nothing |
+
+**The risk that this page named is smaller.** "An L2 stage that needs the trailing writer's invariant as a new lemma family (the in-place shape)": the invariant is now written, true at 89,713 arrivals on
+13,124 inputs, and the in-place part of it is one clause, that the cells from w on are the old ones. The first statement of it was false in three places; without the run a proof would have met them.
+The rule's range does not move for that: a tested statement is not a build. The two readings beyond the rule, less the 5 spent, read ≈ 78 by blocks and ≈ 114 by weight.
+
+**Recommendation: go on to L2 S1 and S2 only, 6 to 10 builds, and stop again before S3.** S2 is the first stage that can show whether the invariants carry a proof as easily as they pass a test, and S3 is where the
+range is widest (5 to 35), so the next price would rest on a measurement of this program and not of its templates.
+**What the whole of L2 would buy:** for every closed string the term leaves `buffer s`, for a program whose two CVEs are refuted in the same model; one more program with a full value theorem, and the first of the layer that
+works in place. The x86 half is the dearer one and needs a decision of its own.
