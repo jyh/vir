@@ -17,3 +17,8 @@ the k arguments and their NULs occupy. No run was ever compared with it: row 101
 - **SZ2.** No run with size at least 1 takes more than 19,271 + 19,187 Z instructions.
 - **SZ3.** The largest share of the bound is between 0.5 and 0.9, and it is reached by an input with backslash pairs. The bound in the buffer's length (row 1017) is never the smaller one.
 - **SZ4 (it can fail).** With the rate 19,187 halved, some run is above. With one byte of the code changed, the interpreter stops or leaves other records.
+
+## Addendum 1 (2026-12-21, after a first run that gave no count)
+The first run stopped at the first `shl` by a constant ("an unknown instruction at 20000000a7f8"): the byte casts of the hardened loop use `shl` and `sar` by a constant, six of each in the
+image, and crc32_z has neither. Two rules are added to the interpreter, on four marked lines; without those lines its decoder and its rules are `steps_crc.c`'s text. After either one the flags are
+taken as unknown, and a read of an unknown flag ends the run. SZ1 to SZ4 stand as written; no count had been seen.
