@@ -2,7 +2,8 @@
 """tools/cares_own_check.py: row 1115 (PREDICTIONS-CARES-OWN, OW1), asked before the pin, no Lean.
 usage: python3 -I tools/cares_own_check.py <this tools dir>          a few seconds
 
-The other half of cares_rel_check.py's relation, for a name ON the bug of CVE-2016-5180 (its last label ends on an escaped '.'):
+The other half of cares_rel_check.py's relation, for a name ON the bug of CVE-2016-5180 (`endsEscL`: the writer accepts it AND its last label ends on an escaped '.'; so A below
+restates the definition and is no result, as the non-author read of row 1115 found):
   A  the writer's specification accepts it:           (enc s).2
   B  its bytes are ONE more than c-ares 1.11.0's count: |(enc s).1| = cntL s + 1
   C  and the byte that does not fit is the last, a 0:   (enc s).1 ends in 0

@@ -4,11 +4,16 @@
 usage: python3 -I -B s4/cares_own.py WORK      (any cwd; WORK must not exist: the runner, the jobs)      a few seconds
 
 The names, the runner, the specification and the reading of a line are cares_short.py's; the room of each call is `cntL` of its name (tools/cares_rel_check.py: 1, then one for each byte, an escape pair as one, then one more unless the name is empty or its last byte is '.'). The code is image/cares-plain.P.bin, and image/cares-chk.P.bin beside it.
-  a name ON the bug (its last label ends on an escaped '.'):
+  a name ON the bug (`endsEscL`: the writer accepts it, no empty label and no label over 63 bytes, and its last label ends on an escaped '.'; a refused name that ends so, as `.\\.`, is OFF the bug):
     without checks: a normal return, the answer is the room and one, all of the bytes stand from the buffer's start on, so ONE cell behind the buffer is written, with a 0, and no other cell is changed;
     with checks: FAULT, and no cell at or behind the buffer's end is changed.
   a name OFF the bug: both programs end alike, as `wvu_ran` says, and no cell at or behind the buffer's end is changed.
 Controls, on the names on the bug: the judgement of the unchecked runs with the bytes cut at the room, and with a '.' in place of the last 0, has to fail on every call; on the names off the bug: with one byte more said to be written, on every call.
+Controls of row 1122 (the non-author read of row 1115, M2: the three above reach the unchecked judgement only, and "cut" fails on the answer before it looks at a cell). Each has to fail on every call:
+  K1  on the bug, the unchecked runs with the bytes cut at the room and the ANSWER NOT LOOKED AT: fails by the cell behind the buffer alone;
+  K2  on the bug, the unchecked runs said to change no cell at or behind the buffer's end (the clause of the checked judgement, held against the program that does write there);
+  K3  on the bug, the checked runs said to end with a normal return;
+  K4  off the bug, the checked runs with one byte more said to be written.
 LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones; the cells around are the 512 in front of the buffer and those up to the end of its page; the room is the count of the Lean specification, transcribed, and not a run of the library's counting loop. A test of what the theorem SAYS, against the bytes of the image.
 Exit 0 iff every line's claim holds.
 """
@@ -58,7 +63,12 @@ def main(work):
     dot = sum(says(U[i], i, E[i][0][:-1] + [46]) for i in on)
     more = sum(says(U[i], i, E[i][0] + [0]) for i in off)
     print('     controls: on the bug, with the bytes cut at the room %d of %d pass, with a dot for the last 0 %d; off the bug, with one byte more %d of %d' % (cut, len(on), dot, more, len(off)))
-    ok = len(P) == 5471 and u_on == c_on == len(on) == 191 and u_off == c_off == len(off) == 5280 and cut == dot == more == 0
+    k1 = sum(U[i][0] == 'DONE' and U[i][2] == dict(enumerate(E[i][0][:room[i]])) and not U[i][3] for i in on)
+    k2 = sum(inside(U[i], i) for i in on)
+    k3 = sum(C[i][0] == 'DONE' and inside(C[i], i) and not C[i][3] for i in on)
+    k4 = sum(says(C[i], i, E[i][0] + [0]) for i in off)
+    print('     controls of row 1122: on the bug, cut at the room with the answer not looked at %d of %d pass, the unchecked runs said to change no cell at or behind the end %d, the checked runs said to return normally %d; off the bug, the checked runs with one byte more %d of %d' % (k1, len(on), k2, k3, k4, len(off)))
+    ok = len(P) == 5471 and u_on == c_on == len(on) == 191 and u_off == c_off == len(off) == 5280 and cut == dot == more == 0 and k1 == k2 == k3 == k4 == 0
     print('CARES-OWN-END', 'ok' if ok else 'NOT AS PREDICTED')
     return 0 if ok else 1
 
