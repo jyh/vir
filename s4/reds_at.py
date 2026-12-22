@@ -10,10 +10,13 @@ It also exits 1 (a second read of #173) if the build's one exit line is not `sal
 must; if any declaration in the output uses `sorry` (in either quotes: a read of #174 found that the warning Lean prints, in backquotes, was not seen);
 if an error is a limit of the elaborator or the kernel (a timeout, a recursion depth, memory, simp's steps), which a change does not refute, wherever in
 the error's text it is (the read of #174: only the first line was read, and the kernel's timeout, memory and simp's steps passed); or if an error falls
-outside every copy: before the first, in another file, or with no position (the read of #174: only the copies' own file was read). An error's text is
-its lines up to the next message (a line `FILE:L:C: kind: ...`, or one that starts `error:`, `warning:` or `info:`, with the colon), an axiom
-answer in its exact form (a line that begins `'NAME' depends on axioms: [`, or is `'NAME' does not depend on any axioms` and ends there;
-a non-author read of #175, F1: an answer's first words were enough), or the next `saltbuild`, S4-KM or `Build completed` line (a round-2 read of #174: a line of text that merely started with
+outside every copy: before the first, in another file, or with no position (the read of #174: only the copies' own file was read). Another file is
+any path that, read from the build's directory, is not the file of copies this script wrote (a read of #175, F6: a file of the same name elsewhere, or a
+longer name ending in it, was read as the copies'). An error's text is its lines up to the next message (a line `FILE:L:C: kind: ...`, or one that starts
+`error:`, `warning:` or `info:`, with the colon AND a space: a line that is `info:` alone, or `info:` and a tab, goes on, so a limit after it is refused;
+the same read, F2), an axiom answer in its exact form (a line `'NAME' depends on axioms: [` that has no `]` but its last character, or ends at a comma
+where the answer wraps, or `'NAME' does not depend on any axioms` and nothing after; a read of #175, F1: an answer's first words were enough; a read of
+#176: text after the `]` ended the error unread), or the next `saltbuild`, S4-KM or `Build completed` line (a round-2 read of #174: a line of text that merely started with
 a quote or with the word `info` or `warning` ended it, and a limit after it passed). It does not read what an error says otherwise: a wrong
 error at the recorded declaration passes. An error is charged to the nearest line above it that starts `theorem`, `def`, `abbrev` or `elab`, so a
 declaration with a modifier would have its errors charged to the one above (neither file has one).
@@ -68,7 +71,7 @@ def messages(out):
         elif k:
             cur = [k[1], None, None, l]
             msgs.append(cur)
-        elif re.match(r"saltbuild |S4-KM |Build completed|'\S+' depends on axioms: \[|'\S+' does not depend on any axioms$", l):
+        elif re.match(r"saltbuild |S4-KM |Build completed|'\S+' depends on axioms: \[[^\]]*(?:\]|,)$|'\S+' does not depend on any axioms$", l):
             cur = None
         elif cur is not None:
             cur[3] += '\n' + l
@@ -108,7 +111,7 @@ def main():
         if kind != 'error':
             continue
         what = text.split('\n')[0]
-        if f is None or not f.endswith(f'{FILE}Reds.lean') or n < owner[0][0]:
+        if f is None or os.path.normpath(os.path.join(K7, f)) != os.path.normpath(path) or n < owner[0][0]:
             outside.append(f'{f or "no position"}{f" line {n}" if f else ""}: {what[:110]}')
             continue
         k = n

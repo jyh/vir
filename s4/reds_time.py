@@ -11,7 +11,8 @@ It also exits 1 (a second read of #173) if the last theorem of a copy that must 
 Classical.choice and Quot.sound; if any declaration in the output uses `sorry` (in either quotes: a read of #174 found that the warning Lean prints,
 in backquotes, was not seen); or if the build's one exit line is not `saltbuild EXIT=1` when a copy must fail, or `saltbuild EXIT=0` when none must.
 And (the read of #174) if an error is a limit of the elaborator or the kernel (a timeout, a recursion depth, memory, simp's steps), wherever in the
-error's text it is, or falls outside every copy: before the first, in another file, or with no position. An error's text is read as reds_at.py reads it.
+error's text it is, or falls outside every copy: before the first, in another file (any path that is not this file of copies, read from the build's
+directory), or with no position. An error's text is read as reds_at.py reads it.
 It does not read what an error says otherwise. An ID that is not a control is refused, exit 2.
 s4/reds_checks.py tries these refusals with a stand-in for the build."""
 import os, re, subprocess, sys
@@ -35,7 +36,7 @@ def messages(out):
         elif k:
             cur = [k[1], None, None, l]
             msgs.append(cur)
-        elif re.match(r"saltbuild |S4-KM |Build completed|'\S+' depends on axioms: \[|'\S+' does not depend on any axioms$", l):
+        elif re.match(r"saltbuild |S4-KM |Build completed|'\S+' depends on axioms: \[[^\]]*(?:\]|,)$|'\S+' does not depend on any axioms$", l):
             cur = None
         elif cur is not None:
             cur[3] += '\n' + l
@@ -104,7 +105,7 @@ def main():
         if kind != 'error':
             continue
         what = text.split('\n')[0]
-        if f is None or not f.endswith('TimeReds.lean') or n < owner[0][0]:
+        if f is None or os.path.normpath(os.path.join(K7, f)) != os.path.normpath(path) or n < owner[0][0]:
             outside.append(f'{f or "no position"}{f" line {n}" if f else ""}: {what[:110]}')
             continue
         k = n
