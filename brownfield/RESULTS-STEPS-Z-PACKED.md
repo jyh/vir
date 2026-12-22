@@ -32,3 +32,12 @@ PZ7 waits for part (2).
 **Runs that show nothing.** bf-1348 (the file before the four lines went, a repeat of bf-1347), and bf-1349 to bf-1351 (`no such file`: run before the copies were written).
 
 **What it is not.** No program has been given to this checker. The claims for the unescape loop, the start, and `unesc_x86j_steps_z` are parts (3) and (4) of the price page.
+
+## Part (3): the unescape loop's claims (`Brownfield/S2B/X86UjStepsZ.lean`, Addendum 3 pinned at 14b558d0), 2026-12-21
+PZ10, PZ11, PZ12 and PZ13 **HOLD**, at the first build (bf-1356, 51 s): the kernel accepts the 19 claims (`ujn_labels`), the main code reaches label 0 at a price of
+90 with k as x (`ujn_start`), and the controls are as pinned: at rate 19,186 the checker says no, with label 0's a less 1 it refuses label 0 alone, and
+with Z-TEST off it says no. `ujn_cheap`, at the word level: a run of the program costs at most 90 + 19,178 + 19,187 Z, where ZP holds of k strings in the Z cells
+from the start of `from`. The three standard axioms at most.
+
+**What it is not.** Not yet a theorem about the x86 program, and ZP is still a premise: part (4) must get it from the theorem's own premise, that k strings are packed
+in `from`, and say what Z is in their lengths.
