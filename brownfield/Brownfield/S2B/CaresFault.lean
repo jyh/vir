@@ -19,7 +19,7 @@ open Brownfield.STU (Apart lookupU lookupR_left wf_union disj_of_apart sep_union
 open Brownfield.WS (regSt regSt_at)
 open Brownfield.SL (NoZ)
 open Brownfield.SU (bsR put)
-open Brownfield.CS (enc encW lab)
+open Brownfield.CS (enc lab)
 open Brownfield.CP (labsLt labsC)
 open Brownfield.SR (byteF)
 open Brownfield.CR (bC zC)
@@ -158,7 +158,7 @@ theorem wv_safe_iff (q0 name z : Int) (Lq Ln : Nat) (fq fn : Int → Int)
 /-- The writer writes three bytes for `\.`: 1, the dot, 0. -/
 theorem outC : (enc (bsR 0 (byteF bC) zC 0)).1.length = 3 := by
   have h : bsR 0 (byteF bC) zC 0 = [92, 46] := by decide
-  have he : enc [92, 46] = ([1, 46, 0], true) := by simp [enc, encW, lab]
+  have he : enc [92, 46] = ([1, 46, 0], true) := by simp [enc, Brownfield.CS.encW, lab]
   exact (congrArg (fun l => (enc l).1.length) h).trans (congrArg (fun q : List Nat × Bool => q.1.length) he)
 
 /-- `\.` with its NUL at 0, and a buffer of r cells at 16. -/
