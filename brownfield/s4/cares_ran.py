@@ -7,7 +7,7 @@ The names and the rooms are cares_test.py's, the runner is run_cares.c and the c
   the bytes fit: status 0, the answer is their number, or 4294967295 where the name is refused, the buffer holds them from its start and is otherwise as it was, and so are the name and the cells around;
   they do not: status FAULT, the buffer is full with the first of the bytes, and the name and the cells around the buffer are as they were. (`wvc_ran`, row 1087, is silent on the name and the buffer there, `wvc_ran_name`, row 1085, on the buffer.)
 A room of no cell is outside of the theorem and is only counted.
-Controls: the same judgement with the case split moved by one cell has to fail on every case at the border.
+Controls: the same judgement with the case split moved by one cell has to fail on every case at the border; and of the buffer at a FAULT (row 1097), said to have been filled up to one cell before its end, or one cell further, no call may pass.
 LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones; the cells around are the 512 in front of the buffer and those up to the end of its page.
 Exit 0 iff every line's claim holds.
 """
@@ -122,7 +122,9 @@ def main(work):
     c1 = sum(says(R[j], *E[at[j]], X[j][1], False) for j in lo)
     c2 = sum(says(R[j], *E[at[j]], X[j][1], True) for j in hi)
     print('control: the split one cell lower: %d of the %d calls with an exact fit pass; one cell higher: %d of the %d that miss one cell' % (c1, len(lo), c2, len(hi)))
-    ok = same == len(P) == 5471 and a == len(fit) and b == len(not_) and (len(X), len(C), len(fit), len(not_)) == (35291, 29820, 9576, 20244) and c1 == c2 == 0 and lo and hi
+    c3 = [sum(R[j][2] == dict(enumerate(E[at[j]][0][:X[j][1] + k])) for j in not_) for k in (-1, 1)]
+    print('control, row 1097: at a FAULT the buffer full but for its last cell: %d of %d; and one cell further: %d' % (c3[0], len(not_), c3[1]))
+    ok = c3 == [0, 0] and same == len(P) == 5471 and a == len(fit) and b == len(not_) and (len(X), len(C), len(fit), len(not_)) == (35291, 29820, 9576, 20244) and c1 == c2 == 0 and lo and hi
     print('CARES-RAN-END', 'ok' if ok else 'NOT AS PREDICTED')
     return 0 if ok else 1
 

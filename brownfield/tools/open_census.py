@@ -33,8 +33,10 @@ its "0 findings" did not cover the two namespaces on the second line. Lean's `op
 so an indented line whose first token is a name (or a `(` list) now continues the open, unless the open ended with `in`; a
 command keyword, a comment or a blank line ends it. LIMIT: an `open` not at column 0 is not read (OPEN is anchored).
 
-Row 1095: the `end` of a `mutual` block was taken for the namespace's, so what stands behind such a block (in 45 files) was
-indexed one namespace too far out: a false SHADOWED, and a COLLIDES that would not have been seen.
+Row 1095: the `end` of a `mutual` block was taken for the namespace's, so what stands behind such a block was
+indexed one namespace too far out: a false SHADOWED, and a COLLIDES that would not have been seen. (Row 1097: 46 of the 1,075
+files that are indexed have such a block, and in 39 of them the index was wrong, 673 names; this said 45 files. All 2,465
+`end`s of the layer's 1,537 files close what was opened last, by a stack written apart from this one.)
 """
 import os
 import re

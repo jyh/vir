@@ -137,13 +137,13 @@ def blank(s, i):
 
 
 def text_imports(path):
-    """the imports in the header of a Lean file, read word by word as Lean does: lines and columns say nothing. An `import` that starts a line behind the header is a refusal: this script has not understood the header, or Lean will not."""
+    """the imports in the header of a Lean file, read word by word as Lean does: lines and columns say nothing. An `import` that starts a line behind the header is a refusal, whatever stands right behind the word (row 1097: `import-- c` and `import«A»` are imports to Lean, and were passed over here without a word): this script has not understood the header, or Lean will not."""
     s, out = open(path, encoding='utf-8').read(), []
     i = blank(s, 0)
     while m := IMPORT.match(s, i):
         out += [m.group(1)] if m.group(1) else []
         i = blank(s, m.end())
-    if re.search(r'^\s*(?:public\s+)?(?:meta\s+)?import\s', re.sub(r'/-.*?-/', ' ', s[i:], flags=re.S), re.M):
+    if re.search(r'^\s*(?:public\s+)?(?:meta\s+)?import\b', re.sub(r'/-.*?-/', ' ', s[i:], flags=re.S), re.M):
         raise Bad('an import stands behind the header of its text')
     return out
 
@@ -279,6 +279,12 @@ def selftest():
             f.write('import %s\n\ndef x := 1\nimport %s\n' % (A, B))
         rc, o = out([os.path.join(d, 'Behind.lean')])
         arms.append(('T10 RED: an import behind the header: a refusal and no pass', rc == 1 and 'UNREAD' in o and 'behind the header' in o))
+        for i, (what, text) in enumerate((('a comment', 'import %s\nimport-- c\n%s\n' % (A, B)), ('a name in guillemets', 'import %s\nimport«%s».%s\n' % (A, *B.split('.', 1))))):
+            p = os.path.join(d, 'Tight%d.lean' % i)
+            with open(p, 'x', encoding='utf-8') as f:
+                f.write(text)
+            rc, o = out([p])
+            arms.append(('T11 RED: an import with %s right behind the word: a refusal and no pass' % what, rc == 1 and 'UNREAD' in o and 'behind the header' in o))
         arms.append(('T3 each of the two alone passes', [out([plant(n, i)])[0] for n, i in (('One.lean', A), ('Two.lean', B))] == [0, 0]))
         rc, o = out([plant('Tot.lean', 'Brownfield.S2B.TotalUp', 'Brownfield.SudoP1ExactUp')])
         arms.append(('T3 two files with the same three theorems `.tot` pass, as with Lean', rc == 0 and ': 0 refused' in o))
