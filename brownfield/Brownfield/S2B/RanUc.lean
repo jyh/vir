@@ -69,6 +69,11 @@ theorem held_union {σ₁ σ₂ : Store} {mem : X86.Mem} (h1 : σ₁.WF) (hap : 
     have e : (σ₁.H ∪ σ₂.H).lookup (q + (i : Int)) = some v := hv
     rwa [Finmap.lookup_union_right (fun hm1 => hap.1 _ hm1 hm)] at e
 
+theorem leftH {σq σf : Store} {a v : Int} (h : σq.H.lookup a = some v) : (σq ⊎ σf).H.lookup a = some v := by
+  show (σq.H ∪ σf.H).lookup a = _
+  rw [Finmap.lookup_union_left (Finmap.mem_iff.2 ⟨v, h⟩)]
+  exact h
+
 theorem held_region {p : Int} {n : Nat} {f : Int → Int} {σ : Store} (h : RegionAt p n f σ) {mem : X86.Mem}
     (H : ∀ i : Nat, i < n → mem.readN (cellAddr (scaleLay p) (BitVec.ofNat 64 i)) 8 = BitVec.ofInt 64 (f (p + (i : Int)))) : Held σ mem := by
   intro q m hq i hi v hv
@@ -139,6 +144,11 @@ theorem rep_of_held {σ : Store} {mem : X86.Mem} (hw : σ.WF) (hpl : Placed σ) 
   obtain ⟨v, hv⟩ := Finmap.mem_iff.1 ((hw.domH (p + (i : Int))).2 ⟨p, n, hp, by unfold Store.InRegion; omega⟩)
   rw [H p n hp i hi v hv, (loader_ok hw hpl hc).2 p n hp i hi v hv]
 
+/-- One call, said with other live bytes and the word memory that goes with them: the layout's other fields do not look at them. -/
+theorem call_live {stub ret0 : W} {L₁ L₂ : W → Prop} {ρ₀ : List W} {w₁ w₂ : WMem} {s : X86.Cpu} (d : S3.DriverCall (S2BRan.layU stub ret0 L₁) ρ₀ w₁ s)
+    (h : VIRBridge.Rep w₂ s.mem L₂) : S3.DriverCall (S2BRan.layU stub ret0 L₂) ρ₀ w₂ s :=
+  ⟨d.stopped, d.r14, d.rbx, d.r12, d.rsp, d.ret, d.cb16, d.cb24, h, d.words, d.hi, d.stk⟩
+
 /-- The address of cell i of the region behind `user_args`, counted from `user_args`. -/
 theorem behind_addr {Lu i : Nat} (hu2 : Lu ≤ 2 ^ 20) (hi : i ≤ 2 ^ 20) : cellAddr (scaleLay (ua + (Lu : Int))) (BitVec.ofNat 64 i) = cellAddr 0x200300001000 (BitVec.ofNat 64 (Lu + i)) := by
   have hua : ua = 0x40060000200 := rfl
@@ -194,7 +204,7 @@ theorem p1c_ran {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o �
   have hD : S3.DriverCall (S2BRan.layU (stubR ilen size k) ret0 (VIRBridge.Live (S2BRan.stR l Lu s ⊎ aroundS Lu M s) scaleLay)) [scaleLay fr, BitVec.ofNat 64 l.length, scaleLay ua, BitVec.ofNat 64 Lu]
       (scaleMem (S2BRan.stR l Lu s ⊎ aroundS Lu M s)) s := by
     have d := callR hl hl2 hu hu2 hb (stubR ilen size k) h
-    exact ⟨d.stopped, d.r14, d.rbx, d.r12, d.rsp, d.ret, d.cb16, d.cb24, rep_of_held hw hpl hcl hH, d.words, d.hi, d.stk⟩
+    exact call_live d (rep_of_held hw hpl hcl hH)
   have hnm := Nat.le_of_ble_eq_true (need_main size k)
   have hnt : ∀ x ∈ (lower2T Γp (eTyUp size k) []).2, S3.needW x.2 ≤ 2048 := fun x hx => Nat.le_of_ble_eq_true (List.all_eq_true.1 (need_tbl size k) x hx)
   have hE : 8 * 50 ≤ env0.toNat - envLo.toNat := by decide
@@ -208,11 +218,7 @@ theorem p1c_ran {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o �
     constructor
     · intro i hi
       have hin : Store.InRegion (ua - 512 + (i : Int)) (ua - 512) 512 := by unfold Store.InRegion; omega
-      have hv : (aroundS Lu M s).H.lookup (ua - 512 + (i : Int)) = some (mc s (ua - 512) (ua - 512 + (i : Int))) := by
-        have h1 : (regF (ua - 512) 512 (mc s (ua - 512))).H.lookup (ua - 512 + (i : Int)) = some (mc s (ua - 512) (ua - 512 + (i : Int))) := by rw [(regF_at _ _ _).2, if_pos hin]
-        show ((regF (ua - 512) 512 (mc s (ua - 512))).H ∪ _).lookup _ = _
-        rw [Finmap.lookup_union_left (Finmap.mem_iff.2 ⟨_, h1⟩)]
-        exact h1
+      have hv := leftH (σq := regF (ua - 512) 512 (mc s (ua - 512))) (σf := regF (ua + (Lu : Int)) M (mc s (ua + (Lu : Int)))) (a := ua - 512 + (i : Int)) (v := mc s (ua - 512) (ua - 512 + (i : Int))) (by rw [(regF_at _ _ _).2, if_pos hin])
       have e := H (ua - 512) 512 (lookupR_left (region_lookup (regF_at _ _ _))) i hi _ hv
       rw [mc_at, front_addr] at e
       exact e

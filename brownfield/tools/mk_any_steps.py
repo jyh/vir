@@ -256,7 +256,10 @@ def main():
             p = os.path.join(S2B, n)
             if not os.path.isfile(p) or read(n) != t:
                 bad.append(n)
-        print('mk_any_steps: %s' % ('DIFFERS: ' + ', '.join(bad) if bad else 'the %d files are what this writes: IDENTICAL' % len(texts)))
+        with open(os.path.join(BF, 'attempts', 'AnyStepsRed.lean'), encoding='utf-8') as f:
+            if f.read() != reds():
+                bad.append('attempts/AnyStepsRed.lean')
+        print('mk_any_steps: %s' % ('DIFFERS: ' + ', '.join(bad) if bad else 'the %d files and the reds are what this writes: IDENTICAL' % len(texts)))
         return 1 if bad else 0
     d = arg[1] if arg else S2B
     for n, t in texts.items():
