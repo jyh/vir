@@ -39,7 +39,7 @@ A FAULT of this loop is a refused access of one of two kinds: at the first cell 
 | SB9 (*row 1099*) | **HOLDS but for the axiom** | bf-1475 `saltbuild EXIT=0`: 1,554 strings, 6,216 calls, 5,340 of them refused at a read behind `from`; `pre_is_the_c` rests on propext, where "no axiom" was pinned |
 
 ## What it is not
-- **The bytes need not be the right text's.** They are what the vulnerable loop writes. Where it has come to a hit of the bug and its write there was done, a NUL stands in the place where the right text has a backslash, in the closed call too. Of the 412 runs that is so on 292; on the other 120 the buffer holds the first bytes of the right text. 27 of these have the bug in their input: on 23 the loop has not come to it, and on 4 the write that is refused is that NUL (*row 1099*, counted; this page had it for every input with the bug; the 4: *row 1101*). A caller that reads `user_args` after a FAULT reads part of a text, and maybe of a wrong one.
+- **The bytes need not be the right text's.** They are what the vulnerable loop writes. Where it has come to a hit of the bug and its write there was done, a NUL stands in the place where the right text has a backslash, in the closed call too. Of the 412 runs that is so on 292; on the other 120 the buffer holds the first bytes of the right text. 27 of these have the bug in their input: on 23 the loop has not come to it, and on 4 the write that is refused is that NUL (*row 1099*, counted; this page had it for every input with the bug; the 4: *row 1101*). A caller that reads `user_args` after a FAULT reads part of a text, and maybe of a wrong one. For packed arguments and the caller's room, *row 1100* says how far it is right (below).
 - **Which access was refused is not said** at the machine; `p1u_fault_pre` has the two places, in the source language.
 - `p1Pre` was held against a walk of the C text (546,840 walks, 0 differ) by the head who wrote both. *Row 1099:* another head held it against the C itself, compiled, with a page behind each buffer that cannot be touched: a Python copy of `p1Pre` on 322,214 calls at -O0 and the same at -O2, 0 differ (the script of that run is not in this folder), and the Lean `p1Pre`, by the kernel, on the 6,216 calls of `attempts/SudoP1PreCheck.lean` (`pre_is_the_c`, bf-1475). These are tests; the theorem ties `p1Pre` to T's term, and T is tested and not proved.
 - The addresses are those of `s4/run_sudo.c`, and a buffer of no cell is outside. The machine is x86lean's model; a cell of 64 bits holds one byte. The loop is the packed form and not sudo.
@@ -47,4 +47,25 @@ A FAULT of this loop is a refused access of one of two kinds: at the first cell 
 ## The price
 3 to 5 Lean runs were pinned, the reds and the probe counted as one each. It took 3.
 
-*Read by another head the same day (row 1099, 5f58af06..ef581971): the theorems say what this page says of them, no score changes; the sentences marked row 1099 are from that read, and two more Lean runs.*
+## Row 1100: how far a caller may trust it
+Scored 2026-12-22 by the 336th vir head against addendum 2 of the predictions (0bd2fdbe). Two Lean runs: bf-1485, green at the first build; bf-1486, the reds.
+
+**In one sentence** (`p1c_ran_args_full`, `Brownfield/S2B/RanArgsFull.lean`): pack any arguments, one at least, into `from`, with anything behind them, give `user_args` the room that sudo's caller computes, or more, and call the checked loop: if an argument ends in an unescaped backslash, then, at a FAULT and at a normal return alike, there is a place in `user_args` that holds a NUL where the right text has a backslash, and in front of it `user_args` holds the right text.
+So the first cell that is wrong is that NUL. The premises are those of `p1c_ran_args` (`RESULTS-SUDO-P1-ARGS.md`), word for word, the bounds of 2^20 cells too, and the case of no such argument is as it was there: the right text.
+
+A closed call (`p1c_args_closed_full`): `b\` and `a` in five cells that hold 0x77. The machine comes back, the first cell holds `b`, and the second a NUL where the backslash should be.
+
+**How:** `p1c_ran_full` has the bytes at a FAULT as `p1Pre`, and at a return the text is `p1Pre` too. So one lemma on lists serves both ends (`pass_pre_hit`): what the loop writes and the right text go together up to the first hit. Nothing new of the machine.
+
+| id | verdict | measured |
+|---|---|---|
+| SB10 | **HOLDS** | bf-1485 `saltbuild EXIT=0`, the first build |
+| SB11 | **HOLDS** | compared by a script, by tokens: the premises are equal, and the end differs in the second arm only |
+| SB12 | **HOLDS** | in the same build |
+| SB13 | **HOLDS** | `s4/sudo_p1_checked.py`, `logs/sudo1100-checked-001.log`: 300 calls with the bug, FAULT on 254; on all 300 the first wrong cell holds a NUL where the right text has a backslash; the control, the cell behind it, on none |
+| SB14 | **HOLDS** | bf-1486 `saltbuild EXIT=1`, three errors, at 72, 79 and 111 as written there: the place itself said to be right too, once at each end; and an argument that is hit read as one that is not |
+
+2 to 5 Lean runs were pinned. It took 2.
+**What it does not say:** where the place is, but by the right text; a caller who does not read the arguments again cannot tell this NUL from one that ends a text. Nor what stands behind it: that is `p1Pre`'s, and it is no part of the right text. *Read by nobody else yet.*
+
+*Row 1098 and its page were read by another head the same day (row 1099, 5f58af06..ef581971): the theorems say what this page says of them, no score changes; the sentences marked row 1099 are from that read, and two more Lean runs.*

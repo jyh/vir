@@ -30,6 +30,7 @@ So with that room no input makes the checked loop change `from` or one of those 
 | PA6 | **HOLDS** | one new Lean file; no limit raised |
 
 ## What it is not
+- It does not say how far `user_args` is right when an argument is hit. *Row 1100:* `p1c_ran_args_full` does, from the same premises: at both ends it is the right text up to the NUL that stands for the backslash (`RESULTS-SUDO-BUFFER.md`).
 - It does not say when a hit ends in FAULT and when in a wrong text. That hangs on the bytes behind the arguments.
 - It is not sudo's own call: sudo hands its loop one pointer for each argument, and here the arguments lie one behind the other in one buffer (`s4/RESULTS-S4-SUDO.md`, Limits).
 - "The room that the caller computes" is a premise, `(packed as).length ≤ Lu`. In a smaller buffer the first case need not hold; `p1c_ran` covers those calls.
