@@ -80,3 +80,13 @@ starts at 1 but for labels 0, 1 and the tail; the box of Z is full, and Z-KNOWN 
 - **PZ11.** `ujn_start`: the main code reaches label 0 at a price of 90, with k as x.
 - **PZ12 (it can refuse).** Rate 19,186 in place of 19,187: false. Label 0's a less 1: refused at label 0 and nowhere else. Z-TEST off: false.
 - **PZ13.** The three standard axioms at most, and green within 3 builds.
+
+## Addendum 4 (2026-12-21, the 313th head, before it is written): part (4), the x86 theorem
+Z := the last NUL's index + 1, `(zs.getLast hne).toNat + 1`, where zs are the argument ends of the theorem's own premise `Seg fr Lf ff 0 zs`: the bytes that
+the k arguments and their NULs occupy. `probes/steps2/mk_ujn_x86.py` writes `Brownfield/S2B/X86UjStepsZT.lean` from X86UjSteps.lean's theorem by counted
+replacements, and the closed call from ClosedUjSteps.lean's.
+- **PZ14.** `ujn_startZP`: ZP at the start, on the premises of `unesc_x86j_steps`, none added.
+- **PZ15.** `unesc_x86j_steps_z`: on exactly the premises of `unesc_x86j_steps`, compared as text, the machine holds the value within **19,271 + 19,187 Z** steps
+  of the x86 model (90 + 19,178 + the 3 steps that every instance adds).
+- **PZ16.** The closed call `unesc_x86j_steps_z_at`, on the closed arguments of `unesc_x86j_steps_at`: from's length 16, one argument that ends at 1, so Z = 2.
+- **PZ17.** The three standard axioms at most; green within 4 builds.
