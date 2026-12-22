@@ -44,7 +44,7 @@ more over the same steps, read by `faultise` as steps of a run that faults, give
 - Behind `user_args` the refused load is T's probe for `to++`. The C has no read there: it writes in that cell.
 - The packed form of the loop (its k arguments in one block of memory), not sudo; and nothing about what an overrun can be used for.
 - k = 0, where the loop writes in front of `user_args`. sudo's caller does not pass it (NewArgc > 1: PREDICTIONS-SUDO-D6-SAFE).
-- The source's term only. No x86 statement is made for this one; row 704's has one for its own domain (RESULTS-SUDO-P1-ITEM5-X86).
+- The source's term only. No x86 statement is made for this one; row 704's has one for its own domain (RESULTS-SUDO-P1-ITEM5-X86). *(The same claims for the two terms that are compiled, and their x86 code: RESULTS-SUDO-P1-EXACT-UP, the plain one, and RESULTS-SUDO-P1-EXACT-J, the hardened one.)*
 - *Read by another head the same day (row 1062). The statements say what this page says of them, and the four refused loads are the only places where the term faults: blocks 3 and 5 are the C's own reads, blocks 9 and 10 are T's probe of the cell that the C writes next.
   What that read added is in `attempts/Read1062Probe.lean` (bf-1411 green, the first build; three reds, bf-1412):* `p1_right_cells_iff`, *the right text by its own cells, whatever is behind them;* `text_cases`, *that a text of the loop always means that `from` holds its k arguments, so
   that the right text is defined;* `p1_safe_iff_frame`, *the exact domain in a store that holds more than the two buffers;* `wf_both`, *no empty buffer; and closed instances of* `p1_exact_iff` *and* `p1_right_cells_iff` *(*`exact_V1`, `exact_V3`, `right_V2`*), of which the first had none.*

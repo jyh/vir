@@ -11,13 +11,13 @@ The loop joins a command's arguments into one buffer, whose size the caller has 
 what lies behind, and behind the buffer's end too. It has been public and fixed since January 2021.
 
 ## What was run, and what is proved of it
-Every theorem here is about runs that finish, in the Lean model of x86, and each allows one other end: out of room. **Nothing here proves that a loop finishes.** *(Later on 2026-12-19: both are proved, that it finishes and that it does not run out of room; for the old loop only away from the bug. `RESULTS-TOTAL-OF.md`. On 2026-12-21 also where an argument has the bug and the text fits, with what the loop then writes, but for the old loop's HARDENED term, whose code is not among the four programs run here: `RESULTS-SUDO-P1-EXACT-J.md`.)*
+Every theorem here is about runs that finish, in the Lean model of x86, and each allows one other end: out of room. **Nothing here proves that a loop finishes.** *(Later on 2026-12-19: both are proved, that it finishes and that it does not run out of room; for the old loop only away from the bug. `RESULTS-TOTAL-OF.md`. On 2026-12-21 also where an argument has the bug and the text fits, with what the loop then writes, for the old loop's hardened term, whose code is not among the four programs run here (`RESULTS-SUDO-P1-EXACT-J.md`), and for the original as it was run: `RESULTS-SUDO-P1-EXACT-UP.md`.)*
 
 | program | from | at the machine, a theorem gives | instructions | checks |
 |---|---|---|---|---|
 | fixed | the C of 1.9.5p2 | the returned pointer (`unesc_x86`). That the bytes are right and nothing outside is touched is proved for the term (`unesc_packed_value`), not for the machine | 58,477 | no |
 | fixedj | the same, hardened | the returned pointer **and every cell of the buffer** (`unesc_x86j_out`) | 60,757 | no |
-| original | the C of 1.9.5p1 | the returned pointer, where no argument has the bug and the result fits in `size` (`unesc_p1_x86_value`). Refuted, for the term, on V1 and V2 | 28,886 | no |
+| original | the C of 1.9.5p1 | the returned pointer, where no argument has the bug and the result fits in `size` (`unesc_p1_x86_value`). Refuted, for the term, on V1 and V2. *(12-21: and every cell of both buffers, wherever the text that the loop writes fits, the right one or not: `p1_x86_any_out`)* | 28,886 | no |
 | original, checked | the same term | nothing here: the compiler's general theorem says that a bad access ends in FAULT, in OVF or out of room, and it was not applied to this term | 28,974 | yes |
 
 On the packet's input V2, the arguments `\` and `x` with `AAAA` behind them, the buffer has 4 cells. The original writes `A A A` and a zero into the four cells after it. The two fixed ones write nothing there. The
@@ -58,7 +58,7 @@ not say that nothing proves that the loops finish, nor that the loop header is n
 - **This is not sudo, and the loop header is not sudo's.** The arguments are packed in one buffer and the outer loop counts them (`object-SUDO/extract_d6.py`). On inputs without the bug that changes nothing. With the bug it does: the
   reader ran the loop with sudo's own header on the first 603 inputs, and it leaves other memory on 129 of the 210 with the bug. Both overflow on 163, on 143 of them together. On V2 sudo's header writes one zero
   behind the buffer, and not four cells. Nothing here runs a command or gains a right.
-- Where the bug fires, no theorem says what the unchecked original does. That it does what the C does is a test.
+- Where the bug fires, no theorem says what the unchecked original does. That it does what the C does is a test. *(Since 2026-12-21 one does on 47 of the 371 inputs with the bug, those on which the loop stays inside of its memory: `RESULTS-SUDO-P1-EXACT-UP.md`. On the other 324 this stands.)*
 - `size` and `k` are constants in each program; a cell of 64 bits holds one byte; the runs are under Rosetta 2 and not on an x86-64 processor (see RESULTS-S4-CRC32.md).
 - The theorems' premises are not proved at the addresses of the runner. The reader compared the start state with them by reading. *(Later on
   2026-12-19, row 990: a script checks the start state against `DriverCall` on all 1,003 inputs, and no theorem applies to the 29 inputs with size 0,

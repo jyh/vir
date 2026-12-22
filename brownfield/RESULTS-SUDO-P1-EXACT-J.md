@@ -47,7 +47,7 @@ The loop has stepped over the argument's end and copied what lies behind. It fit
 | XB2 | **HOLDS** | bf-1410, 2 errors, at 13 and 17: `… = 92` is false, and `hitsBug … = false` is false |
 
 ## What it is not
-- **The model of x86, not a processor;** and the compiler's output as Lean has it. **The code of this term, the hardened one, has not been run as bytes:** the "original" of `s4/` is the plain term's. No theorem here speaks of that one (row 1068).
+- **The model of x86, not a processor;** and the compiler's output as Lean has it. **The code of this term, the hardened one, has not been run as bytes:** the "original" of `s4/` is the plain term's. No theorem here speaks of that one. *(Those of `RESULTS-SUDO-P1-EXACT-UP.md` do, the same day.)*
 - **Nothing is said of the machine's memory outside of `user_args`.** For the term it is (`p1j_runs`: `from` is as it was, and there is no third region); at the machine the statement reads the cells of `user_args` alone. *(The cells of `from` come by the same lemma: `p1_x86j_any_out_from`, `attempts/Read1062Probe.lean`. Of memory that belongs to neither buffer nothing is said.)*
 - T is tested, not proved; the packed form of the loop, not sudo; k is not 0.
 - *Read by another head the same day (row 1062): the statements hold. The room for the frames was missing in the sentence at the top. T's hardened term was also run on every `from` of 1 to 5 cells over NUL, `a`, backslash and space, 19,871 cases with every k and size: 0 differ from `p1Out`,
