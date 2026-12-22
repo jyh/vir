@@ -1861,13 +1861,16 @@ def _self_test_inner() -> int:
         raise ValueError("path is on mount 'D:', start on mount 'C:'")
     os.path.relpath = _cross_drive13
     try:
-        tree_rows()
+        # CONSUMED, never a bare call: a reader that yields runs nothing until its rows are taken, and a bare call would pass
+        #   whatever the reader does.
+        for _ in tree_rows():
+            break
     except ValueError:
         failures.append("tree_rows must survive a cwd on another drive (os.path.relpath raises across Windows drives)")
     finally:
         os.path.relpath = _relpath13
 
-    mem_receipt = _history_memory_arm(failures)
+    mem_receipt = f"{_history_memory_arm(failures)}; {_tree_memory_arm(failures)}"
     for f in failures:
         print(f"SELF-TEST FAIL: {f}")
     if failures:
@@ -1890,6 +1893,42 @@ def _peak_rss_bytes(ru_maxrss: int) -> int:
     return ru_maxrss if sys.platform == "darwin" else ru_maxrss * 1024
 
 
+def _peak_cost(failures: list, arm: str, entry: str, files: int, size: int):
+    """The peak RSS that calling `entry` (a function of this module, by name) costs in a child, beyond a child that only
+    imports the module, over a scratch repo whose one commit adds `files` text files of `size` bytes each.
+    Returns (cost, walk peak, idle peak) in bytes, or None after appending the reason it could not be read."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    probe = ("import resource, sys; sys.path.insert(0, sys.argv[1]); import check_private_paths as c; "
+             "r = getattr(c, sys.argv[2])() if sys.argv[2] != 'idle' else None; "
+             "print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)")
+    with tempfile.TemporaryDirectory() as repo:
+        g = ["git", "-C", repo, "-c", "user.name=memory arm", "-c", "user.email=arm@example.invalid"]
+        if subprocess.run(["git", "init", "-q", "-b", "trunk", repo], capture_output=True).returncode != 0:
+            failures.append(f"{arm}: git init failed (the arm could not run)")
+            return None
+        line = "an ordinary added line of prose, nothing private\n"
+        for i in range(files):
+            with open(os.path.join(repo, f"big{i}.md"), "w", encoding="utf-8", newline="") as fh:
+                fh.write(line * (size // len(line)))
+        for a in (["add", "-A"], ["commit", "-q", "-m", "large added files"]):
+            if subprocess.run(g + a, capture_output=True).returncode != 0:
+                failures.append(f"{arm}: git {a[0]} failed (the arm could not run)")
+                return None
+        peaks = {}
+        for mode in ("idle", entry):
+            r = subprocess.run([sys.executable, "-c", probe, here, mode], cwd=repo, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r.returncode != 0 or not r.stdout.strip().isdigit():
+                failures.append(f"{arm}: the {mode} child exited {r.returncode} with no peak")
+                return None
+            peaks[mode] = _peak_rss_bytes(int(r.stdout.strip()))
+    return peaks[entry] - peaks["idle"], peaks[entry], peaks["idle"]
+
+
+def _shown_cost(cost: int) -> str:
+    return f"{cost // 1024} KiB" if cost > 0 else "0 KiB (below the idle noise)"
+
+
 def _history_memory_arm(failures: list) -> str:
     """THE HISTORY WALK MUST NOT HOLD A DIFF IN MEMORY (STATUS-systems row 159, 2026-11-14).
 
@@ -1901,41 +1940,43 @@ def _history_memory_arm(failures: list) -> str:
     of the diff it read. A walk that holds the diff whole costs several copies.
     """
     size = 32 * 1024 * 1024
-    here = os.path.dirname(os.path.abspath(__file__))
     if sys.platform == "win32":
         # ⛔ A DECLARED LIMIT, NOT A PASS: Windows has no `resource` module, so no peak RSS can be read
         #   here. The arm runs on the Linux and macOS lanes; this lane says it did not measure.
         return "history memory arm NOT MEASURABLE on win32 (no resource module; the Linux lane carries it)"
-    probe = ("import resource, sys; sys.path.insert(0, sys.argv[1]); import check_private_paths as c; "
-             "r = c.history_findings() if sys.argv[2] == 'walk' else None; "
-             "print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)")
-    with tempfile.TemporaryDirectory() as repo:
-        g = ["git", "-C", repo, "-c", "user.name=memory arm", "-c", "user.email=arm@example.invalid"]
-        if subprocess.run(["git", "init", "-q", "-b", "trunk", repo], capture_output=True).returncode != 0:
-            failures.append("history memory arm: git init failed (the arm could not run)")
-            return "history memory arm NOT RUN"
-        line = "an ordinary added line of prose, nothing private\n"
-        with open(os.path.join(repo, "big.md"), "w", encoding="utf-8", newline="") as fh:
-            fh.write(line * (size // len(line)))
-        for a in (["add", "big.md"], ["commit", "-q", "-m", "one large added file"]):
-            if subprocess.run(g + a, capture_output=True).returncode != 0:
-                failures.append(f"history memory arm: git {a[0]} failed (the arm could not run)")
-                return "history memory arm NOT RUN"
-        peaks = {}
-        for mode in ("idle", "walk"):
-            r = subprocess.run([sys.executable, "-c", probe, here, mode], cwd=repo, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
-                               capture_output=True, text=True, encoding="utf-8", errors="replace")
-            if r.returncode != 0 or not r.stdout.strip().isdigit():
-                failures.append(f"history memory arm: the {mode} child exited {r.returncode} with no peak")
-                return "history memory arm NOT RUN"
-            peaks[mode] = _peak_rss_bytes(int(r.stdout.strip()))
-    cost = peaks["walk"] - peaks["idle"]
+    read = _peak_cost(failures, "history memory arm", "history_findings", 1, size)
+    if read is None:
+        return "history memory arm NOT RUN"
+    cost, walk, idle = read
     if cost >= size:
         failures.append(f"history memory arm: the walk over one {size} B added file cost {cost} B of peak RSS "
                         f"beyond an idle import -- it holds the diff whole (the vir hang, row 159)")
-    shown = f"{cost // 1024} KiB" if cost > 0 else "0 KiB (below the idle noise)"
-    return (f"history walk cost {shown} over a {size // (1024 * 1024)} MiB diff (budget: under one copy; "
-            f"walk peak {peaks['walk'] // 1024} KiB, idle peak {peaks['idle'] // 1024} KiB)")
+    return (f"history walk cost {_shown_cost(cost)} over a {size // (1024 * 1024)} MiB diff (budget: under one copy; "
+            f"walk peak {walk // 1024} KiB, idle peak {idle // 1024} KiB)")
+
+
+def _tree_memory_arm(failures: list) -> str:
+    """THE TREE SCAN MUST NOT HOLD THE TREE, NOR ONE WHOLE FILE OF IT (2026-12-22).
+
+    jyh/vir tracks 2.27 GB of logs, and `--tree` listed every line of every file before it scanned the first: 6.9 GB
+    resident by a reader's measure. The arm: a scratch repo of two text files of SIZE bytes, and a budget of less than
+    ONE FILE. A reader that lists the tree costs several copies of both files; one that reads a file whole and yields its
+    lines still costs more than that file; one that streams costs about nothing.
+    LIMIT: a file that is one long line is held whole, because the line is what the rules read.
+    """
+    files, size = 2, 16 * 1024 * 1024
+    if sys.platform == "win32":
+        # the same declared limit as the history arm: no `resource` module, so this lane did not measure
+        return "tree memory arm NOT MEASURABLE on win32 (no resource module; the Linux lane carries it)"
+    read = _peak_cost(failures, "tree memory arm", "tree_findings", files, size)
+    if read is None:
+        return "tree memory arm NOT RUN"
+    cost, walk, idle = read
+    if cost >= size:
+        failures.append(f"tree memory arm: the scan over {files} tracked files of {size} B each cost {cost} B of peak RSS "
+                        f"beyond an idle import -- it holds a file, or the tree, whole")
+    return (f"tree scan cost {_shown_cost(cost)} over {files} files of {size // (1024 * 1024)} MiB (budget: under one file; "
+            f"scan peak {walk // 1024} KiB, idle peak {idle // 1024} KiB)")
 
 
 # ---------------------------------------------------------------------------
