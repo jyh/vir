@@ -4,7 +4,7 @@ Scored 2026-12-22 by the 329th vir head, on local branch `brownfield-p1dom`, aga
 The writer is that of c-ares 1.11.0, public and repaired since 2016 (CVE-2016-5180); nothing here goes beyond the function and its two buffers.
 
 **In one sentence** (`wv_safe_iff`): let `out` be the bytes that the specification `enc` writes for a name that is a C string with labels shorter than 2^31 bytes; if the name does not lie in the first |out| cells from the buffer's start, then, whatever else the store holds, no run of the writer faults if and only if `out` fits the buffer.
-(*Row 1088:* the place of the name was missing from this sentence. It is a premise, `hap`; what it leaves out is under "What it is not".)
+(*Row 1088:* the place of the name was missing from this sentence. It is a premise, `hap`; what it leaves out is under "What it is not". *Row 1094:* for the end in FAULT it is not needed, `wv_fault_any`, `RESULTS-CARES-BEHIND.md`.)
 **And at the machine** (`wvc_done`, `wvc_fault`): the same writer compiled with the compiler's bounds checks returns the length or -1 with those bytes in the buffer where they fit, and ends in FAULT where they do not, for a name in the same place; every cell that the caller holds beside the two buffers is as it was.
 (*Row 1088:* both ask for the premises of the compiler's theorem: the call laid out as `DriverCall` says, addresses from 0 to 2^60, cells that hold a 64-bit number, 368 and 56 bytes for the frames. When this was read, no closed call of either was proved. Now there are two, `wvc_closed_done` and `wvc_closed_fault` (`RESULTS-CARES-RAN.md`, row 1087). `wv_safe_iff` has its closed case, `dot_iff`.)
 

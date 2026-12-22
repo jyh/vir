@@ -1,0 +1,45 @@
+# RESULTS-CARES-BEHIND: the checked c-ares 1.11.0 writer ends in FAULT, its buffer full and the name untouched, wherever the name lies, right behind the buffer too (row 1094)
+
+Scored 2026-12-22 by the 335th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-CARES-BEHIND (ad30d853). Six Lean runs: bf-1476 to bf-1478, red; bf-1479, both files green; bf-1480, the probe, green; bf-1481, the reds.
+The writer is that of c-ares 1.11.0, public and repaired since 2016 (CVE-2016-5180); nothing here goes beyond the function and its two buffers.
+
+**In one sentence** (`wvc_fault_any`): where the bytes that `enc` writes for a name do not fit the buffer, the writer compiled with bounds checks ends in FAULT, the name and every other cell of the caller hold what they held, and each cell of the buffer holds the byte that belongs there, wherever name and buffer lie, as long as they do not overlap.
+
+`wvc_fault_full` (row 1095) had this with one premise more, `hap`: the name does not lie in the first |out| cells from the buffer's start. That left out the one place where the CVE does harm to the name: right behind the buffer, where the unchecked writer puts a 0 on its first byte for 191 of 5,471 names (`RESULTS-CARES-NAME.md`). The other premises are the same, word for word, and so is the end.
+
+An example with no premise left (`behind`, `attempts/CaresBehindProbe.lean`), in the source language: a buffer of two cells at 1000, and `\.` with its NUL in the three cells from 1002. `hap` is false there (`not_hap`). A run faults, the buffer holds 1 and 46, and the name is 92, 46, 0 as before.
+
+## How: a run does not look at where its regions lie
+`hap` was a premise of the proof. The proof runs the writer in a buffer that is long enough and lets the short one follow; that long buffer would lie on the name.
+So the name is moved. `Brownfield/Rename.lean` names no program: take a run, and a second store that has each region at another place, with the same length and the same cells (`Twin`). Then the run with its pointers renamed goes step by step with the first one, and it is refused where the first is refused. No primitive reads a pointer and none gives one, a cell holds a number, and `load` and `store` ask for a region and an index. Asked are: the renaming is injective, no regions overlap, and the code has no `alloc`, no `free` and no pointer in its text.
+A store is finite, so there is a place above everything. The name goes there, `wv_fault_full` speaks, and the exchange of the two places brings the run back.
+
+## The theorems
+| name | file | what it says |
+|---|---|---|
+| `eval_ren`, `step_ren`, `run_ren` | `Brownfield/Rename.lean` | evaluation, a step and a run go with a renaming of the pointers |
+| `fault_renamed` | the same | the source language: a run that faults, faults at the twin store too, and leaves twins; no program is named |
+| `wv_fix` | `Brownfield/S2B/CaresBehind.lean` | no pointer stands in the writer's text (the kernel) |
+| `wv_fault_any` | the same | `wv_fault_full` without `hap`; the store is sound, and the caller's other cells do not lie on the two regions |
+| `wvc_fault_any` | the same | the first sentence, at the machine, in the layout's terms |
+| `old_from_new`, `not_hap`, `behind` | `attempts/CaresBehindProbe.lean` | the old statement from the new one; the example |
+
+## Scores
+| id | verdict | measured |
+|---|---|---|
+| BH1 | **HOLDS** | Rename.lean green at its third build, the last that the pin allowed (bf-1478); the first two had errors of form, seven in all |
+| BH2 | **HOLDS** | on propext alone |
+| BH3 | **HOLDS** | compared by a script, word for word; `hap` is out, `hd` and `hw` are in |
+| BH4 | **HOLDS** | the same script: `hap` is out and nothing is in. Its text was put in by a script; one step of it had `hap` for "the two pointers differ", which the store says |
+| BH5 | **HOLDS** | bf-1480 `saltbuild EXIT=0` |
+| BH6 | **HOLDS, with four errors where the file said three** | bf-1481 `saltbuild EXIT=1`, at 226, 237 and 251 as written there: each cell said to hold the next byte; a renaming that is not injective, two errors at the one line; a primitive that reads a pointer as a number |
+| BH7 | **HOLDS** | two new files and two in `attempts/`; no heartbeat limit raised (`wv_fix` has `maxRecDepth 200000`) |
+
+## What it is not
+- **There is no theorem in raw cells for this place.** `wvc_ran_full` speaks of registers and 64-bit words at the addresses of `s4/run_cares.c`, where the name lies in front of the buffer. `wvc_fault_any` speaks in the layout's terms and holds at any addresses. The runs of `s4/cares_name_behind.py`, 20,244 of 20,244, are at addresses that it covers, but nobody has proved for them that the machine starts as its premise `hD` asks.
+- It is the FAULT's end. Where the bytes fit, the older theorem (`wvc_done`) had no such premise.
+- `fault_renamed` speaks of a run that faults, in the source language. Of one that returns it says nothing.
+- "Wherever" is within the premises that `wvc_fault_full` had: the regions lie where the layout can hold them (`hpl`), the cells hold 64-bit numbers (`hcl`), and a label of the name is shorter than 2^31 bytes. The machine is x86lean's model, and a cell of 64 bits holds one byte. It is one function of c-ares, cut out as `object-CARES/` says.
+
+## The price
+5 to 7 Lean runs were pinned. It took 6.

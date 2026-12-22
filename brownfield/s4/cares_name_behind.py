@@ -3,13 +3,13 @@
 
 usage: python3 -I -B s4/cares_name_behind.py WORK      (any cwd; WORK must not exist: two runners, the jobs)      about half a minute
 
-Why: at the addresses of run_cares.c, which are those of `wvc_ran_name`, the name lies in front of the buffer, so an overflow of the buffer does not come near it. The place where it would is the cell behind the buffer, and `wvc_fault_name` leaves that place out by its premise `hap`.
+Why: at the addresses of run_cares.c, which are those of `wvc_ran_name`, the name lies in front of the buffer, so an overflow of the buffer does not come near it. The place where it would is the cell behind the buffer, and `wvc_fault_name` leaves that place out by its premise `hap` (row 1094: `wvc_fault_any` does not).
   NM8   run_cares.c as it is, the unchecked program: is the name as it was?
   NM9   the name right behind the buffer, the checked program: the end that `wvc_ran_name` states for its own addresses, with the name in it
   NM10  the name right behind the buffer, the unchecked program, in the room that 1.11.0 computes
 The second runner is run_cares.c with two places changed by this script, each found exactly once: the name's address, and what the cells behind the buffer hold before a call. There a changed cell u<i> with i at or above the room, and below room + n, is the name's.
 The control is NM10: the name's cells are looked at in the same way there, and have to be seen changed. A second one (row 1096) is of NM9's own calls: the runner itself changes the name's first cell behind each call, or its NUL, and has to be seen to.
-LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones. A test and no proof: no theorem covers a call of the second kind at the machine. A room of no cell is left out.
+LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones. A test and no proof: no theorem in raw cells covers a call of the second kind (`wvc_fault_any`, row 1094, covers its place in the layout's terms, for the calls that end in FAULT). A room of no cell is left out.
 """
 import os
 import struct
