@@ -78,4 +78,7 @@ texts of chkZ, chkLetZ and their soundness proofs are StepsCheckZK's, ran the ge
 | PZ19 | the three standard axioms at most, within 3 builds | propext, Classical.choice, Quot.sound; the first build, bf-1360 (the file in 214s) | HOLDS |
 | PZ20 | no declaration changed by the corrections | with comments taken out the four generated files are the texts of d950e056, and they are green again in bf-1360. The three red copies are as they were | HOLDS |
 
+`ClosedUjStepsZ2.lean` and the corrections were read by a non-author the same day (row 1044): they hold. The four generated files came out byte-equal again, and with
+comments taken out they are the texts of before the corrections.
+
 **What the new call is not.** Its two arguments are empty. A call with longer arguments packed in a longer from is not among the closed terms.
