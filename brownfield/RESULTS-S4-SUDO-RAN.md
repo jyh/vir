@@ -38,6 +38,6 @@ Until now the theorem for this code (`p1_x86_any_out_reaches`, row 1068) had pre
 - On the other 441 inputs it says nothing: the text is not there or does not fit. On 324 of them the bug is hit.
 - The number of steps is not given.
 - Of memory outside the two buffers nothing is said but the status and the two words of the answer.
-- The old loop only. The two fixed programs of `s4/` have no such theorem yet.
+- The old loop only. The two fixed programs of `s4/` have no such theorem yet. *(Later on 12-22 they have: `RESULTS-S4-SUDO-RAN-FIXED.md`.)*
 - The loop in packed form, not sudo; T is tested, not proved; a cell of 64 bits holds one byte.
 - *Read by another head the same day (row 1073): the statement holds, the numbers in it are the C file's, and the counts are the same by the reader's own code. None of the 1,003 inputs fails a premise on k or on a length: the 441 fail on the text alone.*

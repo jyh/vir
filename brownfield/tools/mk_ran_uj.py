@@ -26,7 +26,7 @@ namespace Brownfield.S2BRanVJ
 open VIRC VIRL1 VIRL2 Brownfield.S2BS Brownfield.S2BE Brownfield.LoaderB Brownfield.STU Brownfield.BB
 open Brownfield.SU (put vT vF)
 open Brownfield.SP2 (p2Out Safe vOut hOut)
-open Brownfield.S2BRan (base envLo envTop env0 stkLo rsp0 fr ua layU layU_ok Called layFr layUa ffL fuS stR bsR_ffL wfR plR clR sepR lookFr lookUa inv callR cpu0 called0)
+open Brownfield.S2BRan (base envLo envTop env0 stkLo rsp0 fr ua Called layFr layUa ffL fuS bsR_ffL wfR plR clR sepR lookFr lookUa inv callR cpu0 called0)
 open Brownfield.S2BRanV (written hOut_written written_le from_ne)
 open Brownfield
 

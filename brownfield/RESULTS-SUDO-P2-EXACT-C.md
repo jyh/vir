@@ -36,7 +36,7 @@ S is the text that one pass over `from` gives for k arguments, and `dn` says whe
 
 ## What it is not
 - **Where the source is not safe no theorem says what the code does.** `p2v_short_fault` and `p2v_lie_fault` are two such calls: `from` ends early and there is still room, or `size` is more than the buffer. The compiled code has no check of either.
-- The theorem is about the model of x86 and not about a processor. At the addresses where `s4/` ran the two programs its premises on the code are row 1075's.
+- The theorem is about the model of x86 and not about a processor. At the addresses where `s4/` ran the two programs its premises on the code are proved too, `p2_ran` and `p2j_ran`: `RESULTS-S4-SUDO-RAN-FIXED.md`.
 - "Safe" is said of the source's term. There a write behind `user_args` is a refused load, because T asks for the cell before `to++` writes to it; the C has only the write.
 - At the machine `size`, k and every cell of the store are in the signed 64-bit range, and the premises on the layout, on the code and on the call are those of the older x86 theorems.
 - Of memory that belongs to neither buffer nothing is said.

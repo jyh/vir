@@ -68,7 +68,7 @@ not say that nothing proves that the loops finish, nor that the loop header is n
   `RESULTS-S4-SUDO-START.md`.)* *(Corrected later the same day, after that row's non-author read, its F2 and F3: the layout premise `Ly.Ok` IS
   proved there (`layU_ok`); only the code premises are open. "No store has a region of 0 cells" needs `Placed` beside `Store.WF`, and is proved
   for every store and layout, `sudo_size0`.)* *(12-22: for the original loop the premises on the code are
-  proved there too, `p1_ran`: `../RESULTS-S4-SUDO-RAN.md`. For the two fixed programs they are open.)*
+  proved there too, `p1_ran`: `../RESULTS-S4-SUDO-RAN.md`. For the two fixed programs they are open.)* *(Later on 12-22: proved for these two as well, `p2_ran` and `p2j_ran`: `../RESULTS-S4-SUDO-RAN-FIXED.md`.)*
 - The refutations on V1 and V2 are for the term with constant addresses, not for the one that was compiled.
 - The corrections, addendum 1 and run s4u-002 are later than the non-author read.
 

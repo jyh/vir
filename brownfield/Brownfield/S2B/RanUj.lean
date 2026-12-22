@@ -10,7 +10,7 @@ namespace Brownfield.S2BRanVJ
 open VIRC VIRL1 VIRL2 Brownfield.S2BS Brownfield.S2BE Brownfield.LoaderB Brownfield.STU Brownfield.BB
 open Brownfield.SU (put vT vF)
 open Brownfield.SP2 (p2Out Safe vOut hOut)
-open Brownfield.S2BRan (base envLo envTop env0 stkLo rsp0 fr ua layU layU_ok Called layFr layUa ffL fuS stR bsR_ffL wfR plR clR sepR lookFr lookUa inv callR cpu0 called0)
+open Brownfield.S2BRan (base envLo envTop env0 stkLo rsp0 fr ua Called layFr layUa ffL fuS bsR_ffL wfR plR clR sepR lookFr lookUa inv callR cpu0 called0)
 open Brownfield.S2BRanV (written hOut_written written_le from_ne)
 open Brownfield
 
@@ -85,17 +85,17 @@ theorem p2j_ran {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o �
   have hw := wfR (s := s) hl hl2 hu hu2
   have hpl := plR (s := s) hl hl2 hu hu2
   have hcl := clR (s := s) hl hl2 hu hu2 hb
-  have hlo : ∀ p n, (stR l Lu s).R.lookup p = some n → fr ≤ p := fun p n hp => by
+  have hlo : ∀ p n, (S2BRan.stR l Lu s).R.lookup p = some n → fr ≤ p := fun p n hp => by
     rcases inv hl hl2 hu hu2 hp with ⟨rfl, -⟩ | ⟨rfl, -⟩
     · exact Int.le_refl _
     · unfold fr ua; omega
   have hbytes := bytesR_le ilen size k fun o => (hlen o).2
   obtain ⟨σ', n, ws, m', hR, hv, hua, hfr⟩ := Brownfield.S2BXVJ.p2_x86j_any_out_reaches ua fr size k Lu l.length (fuS s) (ffL l) S dn hszR hkR hk (by rw [bsR_ffL l hb]; exact hS) hL (fun j _ _ => ffL_byte l hb (fr + j))
-    (stR l Lu s) Store.empty (sepR hl hl2 hu hu2) (disj_empty _) (by rw [union_empty]; exact hw) (by rw [union_empty]; exact hpl) (by rw [union_empty]; exact hcl)
+    (S2BRan.stR l Lu s) Store.empty (sepR hl hl2 hu hu2) (disj_empty _) (by rw [union_empty]; exact hw) (by rw [union_empty]; exact hpl) (by rw [union_empty]; exact hcl)
     (by rw [union_empty]; exact lookFr hl hl2 hu hu2) (by rw [union_empty]; exact lookUa hl hl2 hu hu2)
-    (ilen := ilen) (base := base) (C := CR ilen size k) (p := PR ilen size k) (Ly := layU (stubR ilen size k) ret0 (VIRBridge.Live (stR l Lu s) scaleLay)) rfl rfl (fun o => (hlen o).1)
+    (ilen := ilen) (base := base) (C := CR ilen size k) (p := PR ilen size k) (Ly := S2BRan.layU (stubR ilen size k) ret0 (VIRBridge.Live (S2BRan.stR l Lu s) scaleLay)) rfl rfl (fun o => (hlen o).1)
     (Nat.lt_of_le_of_lt hbytes (by decide)) (Nat.le_of_ble_eq_true (need_main size k)) (fun x hx => Nat.le_of_ble_eq_true (List.all_eq_true.1 (need_tbl size k) x hx))
-    (layU_ok hw hpl hcl hlo) (hcanonR ilen size k fun o => (hlen o).2) hret rfl (cpu := s) (by rw [union_empty]; exact callR hl hl2 hu hu2 hb _ h) h.rip (by rw [union_empty]; exact fun _ h => h)
+    (S2BRan.layU_ok hw hpl hcl hlo) (hcanonR ilen size k fun o => (hlen o).2) hret rfl (cpu := s) (by rw [union_empty]; exact callR hl hl2 hu hu2 hb _ h) h.rip (by rw [union_empty]; exact fun _ h => h)
     (by show 8 * 65 ≤ env0.toNat - envLo.toNat; decide) (by show 16 * (2 + 2) + 8 ≤ rsp0.toNat + 8 - stkLo.toNat; decide)
   simp only [S3.R3] at hR
   obtain ⟨⟨r1, r2, r3, r4⟩, -, -, hW⟩ := hR
@@ -115,8 +115,8 @@ theorem p2j_ran {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o �
   rw [layUa, hOut_written] at hua
   rw [layFr] at hfr
   refine ⟨n, r1, r2, r3, r4, ?_, ?_, fun i hi => ?_, fun i h1 h2 => ?_, fun i hi => ?_⟩
-  · exact hW 0 (by decide)
-  · exact hW 1 (by decide)
+  · exact hW 0 (show 0 < 2 by decide)
+  · exact hW 1 (show 1 < 2 by decide)
   · rw [hua i (by omega)]
     show BitVec.ofInt 64 (if ua ≤ ua + (i : Int) ∧ ua + (i : Int) < ua + ((written S dn (BitVec.ofInt 64 size).toNat).length : Int) then (((written S dn (BitVec.ofInt 64 size).toNat).getD (ua + (i : Int) - ua).toNat 0 : Nat) : Int) else _) = _
     rw [if_pos ⟨by omega, by omega⟩, show (ua + (i : Int) - ua).toNat = i by omega, BitVec.ofInt_natCast]

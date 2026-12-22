@@ -82,7 +82,7 @@ MODES = [  # tool, args, the file a plant goes in, the region it goes in
     ('mk_sudo_p2_exact_c', ['--check-uv'], 'Brownfield/SudoP2ExactUv.lean', W),
     ('mk_sudo_p2_spec_check', ['--check'], 'attempts/SudoP2SpecCheck.lean', W),
     ('mk_ran_uj', ['--check'], 'Brownfield/S2B/RanUj.lean', W),
-    ('mk_total', ['--check'],'Brownfield/S2B/TotalUp.lean', W),
+    ('mk_total', ['--check'], 'Brownfield/S2B/TotalUp.lean', W),
     ('mk_triplef', ['--check'], 'Brownfield/TripleF.lean', W),
     ('mk_x86_u_any', ['--check-uj'], 'Brownfield/S2B/X86UjAny.lean', W),
     ('mk_x86_u_any', ['--check-uv'], 'Brownfield/S2B/X86UvAny.lean', W),

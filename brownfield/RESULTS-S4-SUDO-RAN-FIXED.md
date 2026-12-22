@@ -1,0 +1,63 @@
+# RESULTS-S4-SUDO-RAN-FIXED: the theorems about the two FIXED programs, at the addresses where their code was run (row 1075)
+
+Scored 2026-12-22 by the 325th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-S4-SUDO-RAN-FIXED (a468a468; Addendum 1 before any build). RanUv.lean but for its last part was written by the 324th head. Four builds: bf-1429 and bf-1430 red at `p2_ran`, bf-1431 green, both files, bf-1432 the reds.
+
+**In one sentence** (`p2_ran`, the plain program; `p2j_ran`, the hardened one): put l in the cells of `from`, set the registers and the control block as `s4/run_sudo.c` sets them and call the program at 0x200000000000; wherever the source is safe, the machine comes back to its caller with the status of a normal return, the answer
+is `user_args` with the text in it and its last byte made a NUL, if the k arguments come to their end inside of the room, else NULL with the first `size` bytes of the text; the cells behind what is written hold what they held, and l is still in `from`.
+
+With `p1_ran` (`RESULTS-S4-SUDO-RAN.md`) three of the four sudo programs that `s4/` ran now have a theorem from raw cells to raw cells. The fourth is the old loop with the compiler's checks.
+
+## What is asked
+| premise | |
+|---|---|
+| `Called l Lu ret0 s` | the machine at the call, as in `p1_ran`: the numbers are `run_sudo.c`'s, and nothing is asked of what is in `user_args` |
+| `ilen` gives each instruction 1 to 15 bytes | `s4/EmitSudo.lean`'s table does |
+| `size` and k in the signed 64-bit range, k not 0 as a word; l bytes; l and Lu at most 2^20 | |
+| Lu at least 1 | new against `p1_ran`: a `size` of 0 is a safe run that returns NULL, and the model has no region of no cell |
+| `p2Out l k = (S, dn)` and `Safe` | done and S at most Lu long, or `size` less than the length of S and at most Lu |
+
+The hardened theorem asks for the same and nothing more: its program wants the cells of `from` to be bytes, and l is a list of bytes (`ffL_byte`).
+
+**Closed calls, no premise left,** `from` holding `\` NUL `a` NUL, k = 1, at s4/'s lengths and addresses, each for both programs:
+
+| `size` | answer | `user_args` starts with | |
+|---|---|---|---|
+| 2 | 1, 0 | 92, 0, and the third cell is as it was | `p2_ran_closed`, `p2j_ran_closed`. The old loop's code left 0, 97, 0 here (`p1_ran_closed`) |
+| 1 | 0, 0: NULL | 92, and the second cell is as it was | `p2_ran_null`, `p2j_ran_null` |
+
+**The programs that were printed are these** (`p2v_prog`, `p2j_prog`): what `s4/EmitSudo.lean` prints as `fixed` and as `fixedj` is the theorems' program, at every `size` and k. Its text of `low` is copied, and the generator refuses if the copy is not the text.
+
+## The runs (`s4/sudo_p2_covered.py`, `s4/logs/sudo1075-covered-001.log`, half a minute)
+Of the 1,003 inputs of `s4/`:
+
+| | all | with the bug's input |
+|---|---|---|
+| **covered, `user_args` returned** | 823 | 308 |
+| **covered, NULL returned** | 151 | 58 |
+| not covered: `size` is 0 | 29 | 5 |
+
+- On each of the 974, each program leaves the theorem's answer and cells, and no other change that the runner sees; once with `user_args` full of 0x77 before the call and once with zeros, so that a byte that is the filling shows in the other run.
+- Controls: with the other answer the test passes on none; with the last written byte left out, on none of those where it shows.
+- **On each of the 1,003 the k arguments are there.** So a second set was run, which was not pinned (Addendum 2): one argument more than there is, with a `size` one less than the text, the largest that is safe. The room runs out first and the answer is NULL: 1,003 of 1,003 on each program, with both fillings.
+
+## Scores
+| id | verdict | measured |
+|---|---|---|
+| RF1 | **HOLDS** | both green at the third build of the row; 4 builds of 6. The ten printed names on propext, Classical.choice and Quot.sound at most |
+| RF2 | **HOLDS** | the two statements are the same 308 tokens; what differs is the program behind the name `PR` in each file |
+| RF3 | **HOLDS** | `0 < Lu`. The other premises that differ from `p1_ran`'s are the text and its domain |
+| RF4 | **HOLDS** | the four closed calls above |
+| RF5 | **HOLDS** | 974, 29, 823, 151, 366, 58, as pinned; 974 of 974 on each program |
+| RF6 | **HOLDS** | bf-1432: three errors, at 17, 23 and 28, each of the kind pinned |
+| RF7 | **HOLDS for this row** | its own files are new, and no heartbeat limit is raised. Three Lean files of row 1074 that were there at the pin changed after it, by that row: one import line in each of the two source files (the cure of bf-1426), one comment in its reds |
+
+**The two red builds,** neither about the program. bf-1429: `stR` was taken for another lemma of the same name that stands directly in `Brownfield`, which goes before a name that is opened; `layU` and `layU_ok` would have been next. `tools/open_census.py` finds all three in a second, and it was not run before the build.
+bf-1430: `decide` on the length of a list whose first entry is an `if` over variables.
+
+## What it is not
+- **That the bytes in memory are this program is a test, not a theorem** (SD1 and SD2 of `s4/RESULTS-S4-SUDO.md`: the images decode to the instructions that Lean printed).
+- **The machine is x86lean's model.** The runs were under Rosetta 2, which is not an x86-64 processor.
+- Where the source is not safe it says nothing. None of the 1,003 inputs is such a one.
+- The number of steps is not given. Of memory outside the two buffers nothing is said but the status and the two words of the answer.
+- The loop in packed form, not sudo; T is tested, not proved; a cell of 64 bits holds one byte. The answer is the compiler's two words and not an address in a register.
+- Not yet read by another head (row 1076).
