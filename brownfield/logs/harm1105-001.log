@@ -1,0 +1,7 @@
+HC1  c-ares 1.11.0, the whole function, class 1: a byte behind the allocation on 191 of 5471 names, one byte with the class's value on 191 of these; they are the names whose bytes are more than 1.11.0 counts: True
+HC1  c-ares 1.11.0, the whole function, class 3: a byte behind the allocation on 191 of 5471 names, one byte with the class's value on 191 of these; they are the names whose bytes are more than 1.11.0 counts: True
+     with EDNS, the name `\.`: 29 allocated, behind them {0: 0}
+HC2  1003 inputs, 371 with the bug. An argument before the last is hit on 237: the two loops leave the same cells on 3 of them. Only the last is hit on 134: the same on 134. No bug, 632: the same on 632
+HC3  b'\\\x00a\x00bc\x00' sudo's own header [0, 97, 32, 97, 0, None, None]; packed [0, 97, 32, 98, 99, 0, None]; image/sudo-orig DONE [0, 97, 32, 98, 99, 0, None]; image/sudo-origchk FAULT, behind the buffer nothing
+HC3  b'a\x00\\\x00bc\x00' sudo's own header [97, 32, 0, 98, 99, 0, None]; packed [97, 32, 0, 98, 99, 0, None]; image/sudo-orig DONE [97, 32, 0, 98, 99, 0, None]; image/sudo-origchk FAULT, behind the buffer nothing
+HARM-IN-C-END ok

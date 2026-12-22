@@ -1,4 +1,4 @@
-# RESULTS-CARES-HARM: the overflow of CVE-2016-5180 as a theorem about machine code: on one call, the c-ares 1.11.0 name writer compiled WITHOUT bounds checks returns as if all were well, and the first byte of the name behind its buffer is a 0 (row 1104)
+# RESULTS-CARES-HARM: one byte too many, the bug of CVE-2016-5180, as a theorem about machine code: on one call, the name writer cut out of c-ares 1.11.0 and compiled WITHOUT bounds checks returns as if all were well, and the first byte of the name behind its buffer is a 0 (row 1104)
 
 Scored 2026-12-22 by the 338th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-CARES-HARM (a221b974, with addenda 1 and 2). Begun by the 337th head. Eight Lean runs, bf-1488 to bf-1495.
 The writer is that of c-ares 1.11.0, public and repaired since 2016 (CVE-2016-5180); nothing here goes beyond the function and its two buffers.
@@ -17,6 +17,10 @@ It is ONE closed call, and it has no premise left. The machine is x86lean's mode
 | with checks (`wvc_closed_behind`, row 1102) | | 1, FAULT | 1, 46 | 92, 46, 0 |
 
 On the other 190 it is a test as before.
+
+## In the library the byte is another one (*row 1105*)
+The writer is cut out of `ares_create_query` (`object-CARES/extract_cares.py`, D1 and D2). Here it has a buffer of its own, of the bytes that 1.11.0 counts for the name, and the name behind it. In the library those bytes are the front part of ONE allocation: the header's 12 stand before them, and the 4 of the query's type and class behind them. So there the writer's byte too many falls inside the allocation, type and class go one place further, and the byte behind the allocation is the last one of the class.
+`s4/harm_in_c.py` (`logs/harm1105-001.log`) runs 1.11.0's own function on the 5,471 names: it writes behind its allocation on 191, the names for which the room is too short here too, one byte each time, and that byte is the class's value (1 and 3 were tried; with EDNS asked for, on `\.`, it is a 0 of the block behind the class). The theorem has the bug's cause, a room that is one byte too short, and what the writer does to its neighbour where its buffer ends with the name's bytes. The library's own byte is a test and no theorem.
 
 ## How: the compiler's word machine, with loads and stores that ask for no bound
 The layer's older theorems about a program without checks start from a run of the source that does not fault. Here the source faults, so they are silent. Below the source the compiler has a word machine, and its proof follows each step of that machine in x86. The word machine compares every index with the length; the code without checks does not.
@@ -44,7 +48,8 @@ What was pinned wrong on the way: "one step is out of its buffer, the last store
 
 ## What it is not
 - **One name, one place, one state of the machine.** Nothing is proved here of another name, of a buffer of another length, or of a name that lies elsewhere.
+- **Not the whole of `ares_create_query`,** and not the byte that it writes behind its allocation: the section on the library, above.
 - **Nothing of the caller:** what c-ares does with the name afterwards, or whether an attacker gets anything from the byte, is not said. In the trace the 0 is the only value written behind the buffer on this call.
 - **Not of a store at an address that is not live.** The five cells of the test are live in the layout; `runU` gives nothing where an access leaves them.
-- "Comes back" is: there is a number of steps after which the machine is at its caller's address with these cells. The program's bytes in `s4/image/cares-plain` are tied to it by that folder's runs and by no theorem.
+- "Comes back" is: there is a number of steps after which the machine is at its caller's address with these cells. (*Row 1105:* the status 0 is what the status cell reads there. On this machine nobody has written that cell before the call, and an unwritten cell reads 0, so on this call the 0 alone does not show a write; `lower3u_runs` gives it for any machine, and the runner of `s4/`, which puts a pattern there first, sees the 0 written.) The program's bytes in `s4/image/cares-plain` are tied to it by that folder's runs and by no theorem.
 - The checks stop the overflow and do not mend the bug: with them this call ends in FAULT and gives no answer.
