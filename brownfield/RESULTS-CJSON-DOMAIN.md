@@ -10,7 +10,8 @@ bf-1391 the reds. bf-1395 is green again after the non-author read (row 1055), w
 | name | what it says |
 |---|---|
 | `cj_faults` | for every text s with `minify s = none`, at every address, the run reaches a state that faults |
-| `cj_reads_behind` (row 1057) | and that state is a load of the first cell behind the buffer: index \|s\| + 1 of the region at p, which has \|s\| + 1 cells there |
+| `cj_reads_behind` (row 1057) | and the run reaches a load of the first cell behind the buffer: index \|s\| + 1 of the region at p, which has \|s\| + 1 cells there |
+| `cj_fault_is_behind` (row 1058) | and it is one state: whatever state of that run faults, it is that load |
 | `cj_safe_iff` | no state of the run faults if and only if `minify s` is not `none` |
 | `cj_returns_iff` | the run returns if and only if `minify s` is not `none` |
 | `cj_faults_D1` | the string of CVE-2019-11834, from a store that L2's own operations build: no premise is left |
@@ -49,7 +50,16 @@ else had to change.
 | BH4 | **HOLDS** | one build; the seven printed names on propext, Classical.choice, Quot.sound |
 | BH5 | **HOLDS** | bf-1397 `saltbuild EXIT=1`, 3 errors, at 13, 18 and 22, of the kinds pinned |
 
-Row 1057 has had no non-author read yet.
+Read by a non-author the same day (row 1058): the theorem, its counts and its scores hold. Two things were added, in two builds (bf-1400 green, bf-1401 the red):
+- Two theorems each gave a state, and this page called it one. `cj_fault_is_behind` says so now: the run is deterministic, and a state that faults has no step.
+- `LoadOut` says that the part of the store that Q speaks of is disjoint from the frame. For cJSON the frame is empty and nothing changes; it matters only to a use under a frame, and there is none yet.
+
+| id | verdict | measured |
+|---|---|---|
+| BH6 | **HOLDS** | bf-1400, the first build; two proofs changed in TripleF.lean and one in GreenCjF.lean, one theorem new, no statement changed |
+| BH7 | **HOLDS** | bf-1401 `saltbuild EXIT=1`, 1 error, at 14, a type mismatch |
+
+**A shorter sentence that is false:** "on an open text cJSON_Minify reads the first cell behind its buffer". T's term does. The C does for an open string; for an open comment it reads the second (251 of the 3,440 native reads), and the first is T's probe.
 
 ## What it is not
 - T's term, not the C: no theorem covers T. In the C the same step is undefined behaviour, a read behind the buffer or, in the comment, a pointer behind its end; what a compiled program does there is not said.

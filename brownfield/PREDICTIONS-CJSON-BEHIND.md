@@ -29,7 +29,7 @@ An open text whose run stops at another load than the first behind the buffer. R
 ## Addendum 1 (after bf-1396, which is green at its first build; before the red file is built)
 `attempts/GreenCjFRed2.lean`, bf-1397: `saltbuild EXIT=1` with exactly 3 errors. BK1 (index |s|), line 13, a type mismatch. BK2 (`/*/`), line 18, "`decide` proved that the proposition … is false". BK3 (two behind), line 22, `omega` cannot prove it.
 
-*Scored the same day in RESULTS-CJSON-DOMAIN.md, row 1057: BH1 to BH5 HOLD.*
+*Scored the same day in RESULTS-CJSON-DOMAIN.md, rows 1057 and 1058: BH1 to BH7 HOLD.*
 
 ## Addendum 2 (row 1058, the non-author read, before the two changes below are built)
 The read takes two findings into the files. (1) `LoadOut` did not say that the part of the store Q speaks of is disjoint from the frame; now it does. (2) `cj_faults` and `cj_reads_behind` each give a state, and no theorem said that it is one state:
