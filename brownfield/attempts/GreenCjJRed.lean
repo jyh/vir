@@ -20,7 +20,7 @@ theorem c3_noByte (hj0 : 0 ≤ j) (hjL : j < (L : Int))
 
 -- SR2: block 47 without the bound on the write index: the store cannot be passed.
 theorem c47_noBound (hw0 : 0 ≤ w) (H : TC p L Q 48 w j b1 b2 b3 b4 (Function.update g (p + w) 0)) : TC p L Q 47 w j b1 b2 b3 b4 g := by
-  unfold TC; refine goC 47 rfl rfl rfl ?_; vrunVJ FatC_subst
+  unfold TC; refine goC 47 rfl rfl rfl ?_; vrunC FatC_subst
   exact jC H rfl rfl
 
 end

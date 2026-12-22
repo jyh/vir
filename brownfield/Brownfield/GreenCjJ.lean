@@ -5,6 +5,7 @@
   - The claim `CjClaim`: from a buffer that holds a closed text s and its NUL, the term returns and leaves `CJM.region s out`, out the kept bytes. NOT PROVED HERE.
   - The loop statement `Hdr`: at a header, in the header's mode, with K kept and t still to be read. It is J1 to J3 of PREDICTIONS-CJSON-INV, Addendum 1, which were tested by running.
   - The in-place writer in three lemmas on lists: `cur_read`, `cur_store`, `cur_end`.
+  - `st1`, a store into a lone region, which no program before this one needed, and a stepper with it.
   - Four block lemmas (0 with 2, 3, 47, 48), and `claim_of_top`: the claim follows from the outer loop's statement alone.
   DECLARED (--void-ret): the term returns 0 where the C returns nothing.
 -/
@@ -36,7 +37,7 @@ theorem FatC_subst (k : Nat) (v : Atom₂) : Atom.subst FatC k v = FatC :=
 /-- T's state: the tag, the write index (into), the read index (json), json's capability, and the four phis (the loops' tests). -/
 def sC (n : Nat) (w j p : Int) (b1 b2 b3 b4 : Bool) : Atom₂ :=
   .pair (.const (.int n)) (.pair (.const (.int w)) (.pair (.const (.int j)) (.pair (.const (.cap p))
-    (.pair (.const (.bool b1)) (.pair (.const (.bool b2)) (.pair (.const (.bool b3)) (.pair (.const (.bool b4)) (.const (.int 0))))))))
+    (.pair (.const (.bool b1)) (.pair (.const (.bool b2)) (.pair (.const (.bool b3)) (.pair (.const (.bool b4)) (.const (.int 0)))))))))
 
 /-- The CLOSED instance: json's capability is the region at p. -/
 def eCl (p : Int) : Tm₂ := CJ.e_cj.subst 0 (.const (.cap p) : Atom₂)
@@ -62,6 +63,22 @@ theorem goRC {P : Assn} {Q : Atom₂ → Assn} {a v : Atom₂} (ha : Atom.eval a
 theorem jC {P : Assn} {Q : Atom₂ → Assn} {a a' v : Atom₂} (h : Triple P (.app FatC a') Q)
     (ha : Atom.eval a = some v) (ha' : Atom.eval a' = some v) : Triple P (.app FatC a) Q :=
   jump_congr h ha ha'
+
+/-! ## A store into a lone region: the one rule that the steppers do not have (`ld1` is the load's; `stR` stores into the right one of two) -/
+
+theorem st1 {p : Int} {n : Nat} {f : Int → Int} {as : List Atom₂} {τ : Ty₂} {e : Tm₂} {Q : Atom₂ → Assn} {j v : Int}
+    (hvs : Atom.evalL as = some [.const (.cap p), .const (.int j), .const (.int v)]) (hj : 0 ≤ j ∧ j < n)
+    (hk : Triple (RegionAt p n (Function.update f (p + j) v)) (e.subst 0 (.const (.cap p))) Q) :
+    Triple (RegionAt p n f) (.letOp .store as τ e) Q :=
+  pre_conseq (fun _ h => emp_sep h) (stR hvs hj (pre_conseq (fun _ h => sep_emp_inv h) hk))
+
+macro "vstepC" : tactic => `(tactic| first
+  | vstepVJ
+  | (refine st1 rfl ⟨?_, ?_⟩ ?_; omega; omega))
+
+syntax "vrunC " ident : tactic
+macro_rules
+  | `(tactic| vrunC $h) => `(tactic| ((try vnorm $h); repeat (any_goals (vstepC; try vnorm $h))))
 
 /-! ## The statement -/
 
@@ -144,7 +161,7 @@ theorem c48 (hQ : ∀ σ, RegionAt p L g σ → Q (.const (.bits .w32 (BitVec.of
 
 /-- Block 47 (`while.end102`): the NUL is stored at the write index. -/
 theorem c47 (hw0 : 0 ≤ w) (hwL : w < (L : Int)) (H : TC p L Q 48 w j b1 b2 b3 b4 (Function.update g (p + w) 0)) : TC p L Q 47 w j b1 b2 b3 b4 g := by
-  unfold TC; refine goC 47 rfl rfl rfl ?_; vrunVJ FatC_subst
+  unfold TC; refine goC 47 rfl rfl rfl ?_; vrunC FatC_subst
   exact jC H rfl rfl
 
 /-- Block 3 (the outer loop's test): the byte at the read index, a NUL or not. -/
@@ -195,6 +212,8 @@ theorem pre_D3 : RegionAt 0 (CJW.sD3.length + 1) (bufAt 0 (CJW.sD3 ++ [0])) (CJR
   refine ⟨SR.regionAt_congr (fun a ha => ?_) h, hw⟩
   obtain ⟨h0, h1⟩ := ha
   have hc : ∀ i < CJW.jsonD3.length, SRW.byteAt 0 CJW.jsonD3 (Int.ofNat i) = bufAt 0 (CJW.sD3 ++ [0]) (Int.ofNat i) := by decide
+  have hL : ((CJW.sD3.length + 1 : Nat) : Int) = 10 := rfl
+  have hJ : CJW.jsonD3.length = 10 := rfl
   have h2 := hc a.toNat (by omega)
   rwa [show Int.ofNat a.toNat = a from Int.toNat_of_nonneg h0] at h2
 

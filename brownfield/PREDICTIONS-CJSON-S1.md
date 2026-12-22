@@ -21,3 +21,7 @@ Written 2026-12-21 by the 315th vir head, on local branch `brownfield-cjson`, be
 | SJ2 | No premise is added to any statement on the way to green. A change of a proof is not a change of a statement. |
 | SJ3 (it can fail) | The red file: `saltbuild EXIT=1` with exactly 4 errors, at lines 19 (no byte fact), 24 (no bound on the write index), 29 (no last NUL) and 34 (a cleared cell). |
 | SJ4 | If the green file fails first, it fails in `cur_store` (index arithmetic on lists) or in `c3` (the read-back of the test), not in a `rfl` of the skeleton. |
+
+*bf-1376 (red, 3 errors): a parenthesis missing in `sC` (the parser went on without it), a length that `omega` did not have in `pre_D3`, and one that says something. **The stepper stopped at the store in block 47: the layer has no rule for a
+store into a lone region.** Every program before this one stores into the right one of two. `st1` is added in the file, from `stR` and an empty left part, as `ld1` is for loads; `vrunC` is the stepper with it. SJ4 is false: none of the
+three is where it said. No statement has changed.*
