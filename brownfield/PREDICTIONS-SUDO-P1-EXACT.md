@@ -43,3 +43,8 @@ A block that does something else at a NUL behind a backslash, at `from`'s last c
 - `attempts/SudoP1SpecCheck.lean`, by `tools/mk_sudo_p1_spec_check.py`, bf-1403: `saltbuild EXIT=0`; the comparison also refuses the table with one row changed, at each of four places.
 - `attempts/SudoP1ExactRed.lean`, bf-1404: `saltbuild EXIT=1` with exactly 5 errors. XR1 (|S1| < Lu), line 16, a type mismatch. XR2 (the escaped NUL ends its argument), line 20, a type mismatch. XR3 (the door of block 9 at the last cell), line 25, `omega` cannot prove it.
   XR4 (`p1_exact_iff` at V2), line 31, "`decide` proved that the proposition … is false" (4 = 9). XR5 (a safe run of V1), line 36, the same of `none = some []`.
+
+*bf-1403 green. bf-1404: 5 errors at the 5 lines pinned, but XR2's is not the kind pinned: "Expected type must not contain metavariables", about its `by decide`, and nothing about the claim. So XR2 has not been refused for what it says.*
+
+## Addendum 2 (before the build)
+`attempts/SudoP1ExactRed2.lean`, bf-1405: `saltbuild EXIT=1` with exactly 2 errors. XR2a (the same claim, the byte named), line 11, a type mismatch. XR2b (the same spec at `\` NUL `x` NUL, k = 2), line 15, "`decide` proved that the proposition … is false".
