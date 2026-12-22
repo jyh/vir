@@ -5,7 +5,7 @@ Scored 2026-12-22 by the 325th vir head, on local branch `brownfield-p1dom`, aga
 **In one sentence** (`p2_ran`, the plain program; `p2j_ran`, the hardened one): put l in the cells of `from`, set the registers and the control block as `s4/run_sudo.c` sets them and call the program at 0x200000000000; wherever the source is safe, the machine comes back to its caller with the status of a normal return, the answer
 is `user_args` with the text in it and its last byte made a NUL, if the k arguments come to their end inside of the room, else NULL with the first `size` bytes of the text; the cells behind what is written hold what they held, and l is still in `from`.
 
-With `p1_ran` (`RESULTS-S4-SUDO-RAN.md`) three of the four sudo programs that `s4/` ran now have a theorem from raw cells to raw cells. The fourth is the old loop with the compiler's checks.
+With `p1_ran` (`RESULTS-S4-SUDO-RAN.md`) three of the four programs of `s4/RESULTS-S4-SUDO.md` now have a theorem from raw cells to raw cells. The fourth is the old loop with the compiler's checks.
 
 ## What is asked
 | premise | |
