@@ -48,3 +48,8 @@ Nothing in raw cells at the addresses of `s4/cares_name_behind.py`: `wvc_ran_ful
 
 **What would show it wrong:** a start that no machine has (BH10 is one that has it), or that is not the one of `s4/cares_name_behind.py`: its runner writes `USER + 8 * room` as the name's address and the name's bytes in the cells from `room` on.
 **What it will not say:** anything of the unchecked writer, which on the closed call puts a 0 on the name's first byte (a test), or of a name with a gap in front of it; for that `wvc_fault_any` stands, in the layout's terms.
+
+## Addendum 2 (2026-12-22, row 1103, by the 337th head, who read rows 1102 and 1100; before the run of what it speaks of)
+| id | prediction |
+|---|---|
+| BH13 | bf-1487, `attempts/Read1103Probe.lean`, `saltbuild EXIT=0`: two closed calls of `wvc_ran_behind` where the bytes fit, with the name right behind the buffer: `\.` behind three cells (3; 1, 46, 0), and `a..`, which the specification refuses, behind two (4294967295; 1, 97); the name as before in both. |
