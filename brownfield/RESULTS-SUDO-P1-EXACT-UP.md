@@ -14,7 +14,7 @@ Until now the layer had, for this program, the returned pointer alone, and only 
 | `Brownfield/SudoP1ExactUp.lean` | `p1u_safe_iff`, `p1u_runs`, `p1u_fault_is_behind`, `p1u_exact_iff`, `p1u_right_iff`, `p1u_value` | row 1061's six over the term that is compiled, premise for premise |
 | `Brownfield/S2B/X86UpAny.lean` | `p1_x86_any_value`, `p1_x86_any_out` | at the machine: the returned value; and with it every cell of `user_args` and every cell of `from`. Or a resource exit |
 | | their `_total` and `_reaches` forms | no run is assumed; and with room for its frames there is no resource exit |
-| `Brownfield/S2B/ClosedBugUp.lean` | `p1u_bug_at`, `p1u_bug_returned` | the call of ClosedBug.lean (backslash, NUL, `a`, NUL, `x`…; k = 1) with this loop, no premise left: at one and the same step it has returned and `user_args` holds 0, 97, 0. The right text is 92, 0. *(Not at the bytes that `s4/` ran: in this instance every instruction is 15 bytes long and the code starts elsewhere)* |
+| `Brownfield/S2B/ClosedBugUp.lean` | `p1u_bug_at`, `p1u_bug_returned` | the call of ClosedBug.lean (backslash, NUL, `a`, NUL, `x`…; k = 1) with this loop, no premise left: at one and the same step it has returned and `user_args` holds 0, 97, 0. The right text is 92, 0. (The cells are 0 before the call; `p1_ran_closed` has 0x77 in them, *row 1093*.) *(Not at the bytes that `s4/` ran: in this instance every instruction is 15 bytes long and the code starts elsewhere)* |
 
 **"`user_args` returned"** is said here in the compiler's own form: the answer is two words, 1 (not NULL) and 0 (the offset in `user_args`). It is not an address in a register, as a C caller would have it.
 

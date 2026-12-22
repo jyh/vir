@@ -36,7 +36,7 @@ Where `p1Out` has no text that fits, the source faults (`p1j_safe_iff`), and no 
 | name | says |
 |---|---|
 | `p1_bug_at` | `p1_x86j_any_out_reaches` at closed terms: the compiled loop ends with `user_args` returned and the cells of NUL, `a`, NUL. No premise is left |
-| `p1_bug_cells` | the three cells as numbers: 0, 97, 0, at some step. That the machine has returned at that step is in `p1_bug_at`, and `bug_returned` (`attempts/Read1062Probe.lean`) has the two in one |
+| `p1_bug_cells` | the three cells as numbers: 0, 97, 0, at some step. (The four cells are 0 before the call too, so only the 97 shows a write there; the same call of the program that is not hardened has 0x77 in them: `p1_ran_closed`, *row 1093*.) That the machine has returned at that step is in `p1_bug_at`, and `bug_returned` (`attempts/Read1062Probe.lean`) has the two in one |
 | `bugB` | the argument hits the bug, so the input is outside of row 745's x86 theorems |
 
 The loop has stepped over the argument's end and copied what lies behind. It fits, so nothing is overrun, and the returned pointer is the one that a good run returns. The C compiled by clang leaves the same cells there, and so do T's plain term and its hardened one (one run of each, not proved: `logs/sudo1062-p1-hardened.log`).

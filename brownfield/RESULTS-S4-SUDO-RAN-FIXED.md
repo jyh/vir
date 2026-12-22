@@ -25,8 +25,8 @@ The hardened theorem asks for the same and nothing more: its program wants the c
 
 | `size` | answer | `user_args` starts with | |
 |---|---|---|---|
-| 2 | 1, 0 | 92, 0, and the third cell is as it was | `p2_ran_closed`, `p2j_ran_closed`. The old loop's code left 0, 97, 0 here (`p1_ran_closed`) |
-| 1 | 0, 0: NULL | 92, and the second cell is as it was | `p2_ran_null`, `p2j_ran_null` |
+| 2 | 1, 0 | 92, 0, and the third cell holds the 0x77 that it held | `p2_ran_closed`, `p2j_ran_closed`. The old loop's code left 0, 97, 0 here (`p1_ran_closed`) |
+| 1 | 0, 0: NULL | 92, and the second cell holds the 0x77 that it held | `p2_ran_null`, `p2j_ran_null` |
 
 *(Row 1076, in `attempts/Read1076Probe.lean`: k = 3 and `size` 3, so that an argument is missing and the room runs out first: NULL, with 92, 32, 97, and the fourth cell as it was, `ran_missing` and `ranj_missing`. And in `RanArgs.lean` a call with the `size` and the k that sudo's caller computes, 4 and 2, with the arguments `\` and `a`: 92, 32, 97, 0, `p2j_args_closed`.)*
 
@@ -58,6 +58,14 @@ Of the 1,003 inputs of `s4/`:
 
 **The two red builds,** neither about the program. bf-1429: `stR` was taken for another lemma of the same name that stands directly in `Brownfield`, which goes before a name that is opened; `layU` and `layU_ok` would have been next. `tools/open_census.py` finds all three in a second, and it was not run before the build.
 bf-1430: `decide` on the length of a list whose first entry is an `if` over variables.
+
+**Row 1093 (the 332nd head, the same day): closed calls on a memory that reads as 0.** `cpu0`, the machine of ten closed calls on these loops, had nothing written in the cells of `user_args`, and they read as 0 (`old_zero`). A NUL in the buffer, or a cell "as it was", did not show there whether it was written. The general theorems were not touched by it: they speak of whatever stands in those cells. `cpu0` now has 0x77 in the four cells and in the one behind them. Five calls say the number (`p2_ran_closed`, `p2_ran_null`, their two hardened twins, `p1c_closed_fault`); five keep their text, and their NULs are now written ones (`p1_ran_closed`, `p1c_closed_wrong`, `p1c_args_closed`, `p2j_args_closed`, `p2j_args_closed_steps`). The probes and reds in `attempts/` that name `cpu0` were run on the machine as it was, and are left so.
+
+| id | verdict | measured |
+|---|---|---|
+| RF8 | **HOLDS** | bf-1461 green at its first try |
+| RF9 | **HOLDS** | the same build: RanArgs.lean, RanArgsUc.lean, RanUjSteps.lean, RanEvc.lean and CaresName.lean are green with no change |
+| RF10 | **HOLDS** | bf-1462 `saltbuild EXIT=1`, three errors, at 20, 36 and 54 as pinned; `old_zero` without one |
 
 ## What it is not
 - **That the bytes in memory are this program is a test, not a theorem** (SD1 and SD2 of `s4/RESULTS-S4-SUDO.md`: the images decode to the instructions that Lean printed).

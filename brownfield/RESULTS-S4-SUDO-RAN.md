@@ -24,7 +24,7 @@ Until now the theorem for this code (`p1_x86_any_out_reaches`, row 1068) had pre
 |---|---|---|
 | RN1 | **HOLDS** | green at the second build of the file, the fourth of the row; 5 builds of 7. The six printed names on propext, Classical.choice and Quot.sound at most |
 | RN2 | **HOLDS** | `size_bound`, `need_main` and `need_tbl` go through with `size`, k and the table left as variables; the whole file takes 24 s |
-| RN3 | **HOLDS** | `called0` and `p1_ran_closed` |
+| RN3 | **HOLDS** | `called0` and `p1_ran_closed` *(since row 1093 with 0x77 in the cells of `user_args` before the call, so that the two NULs show as written: `RESULTS-S4-SUDO-RAN-FIXED.md`)* |
 | RN4 | **HOLDS** | `layU_ok`'s text is s4/SudoStart.lean's, 94 lines compared token by token with the definitions in front of it; the table of lengths and its four helpers are EmitSudo.lean's |
 | RN5 | **HOLDS** | bf-1424: three errors, at 12, 16 and 21, each of the kind pinned. One red was rewritten before its first build (Addendum 1) |
 | RN6 | **HOLDS** | no Lean file that was there is edited, no heartbeat limit raised. (`tools/check_generated.py` has one line more since this pin; it is row 1071's) |
