@@ -4,7 +4,7 @@ Scored 2026-12-21 by the 315th vir head, on local branch `brownfield-cjson`, aga
 **DECLARED** (row 910): the term returns 0 where the C returns nothing.
 
 **In one line:** for the `//` comment, the block comment and the string, and for each way the text can go on, the statement at the loop's header follows from the statement at a shorter text or at the outer loop; the outer loop and the
-induction that puts them together are not done, so the claim is not proved.
+induction that puts them together are not done, so the claim is not proved *[row 1049: both are done, RESULTS-CJSON-S3.md and RESULTS-CJSON-S4.md]*.
 
 | `//` (b15) | block comment (b23) | string (b32) |
 |---|---|---|

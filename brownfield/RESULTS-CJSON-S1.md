@@ -3,7 +3,7 @@
 Scored 2026-12-21 by the 315th vir head, on local branch `brownfield-cjson`, against PREDICTIONS-CJSON-S1 (9e9159b4). Three builds: bf-1376 red, bf-1377 green (the file in 5.5 s), bf-1378 the reds.
 **DECLARED** (row 910): the term returns 0 where the C returns nothing.
 
-**In one line:** the claim is stated (`CjClaim`: on every closed text, at every address, no run faults, and one that returns leaves the SPEC's buffer), it follows from one statement about the outer loop (`claim_of_top`), and it is not proved.
+**In one line:** the claim is stated (`CjClaim`: on every closed text, at every address, no run faults, and one that returns leaves the SPEC's buffer), it follows from one statement about the outer loop (`claim_of_top`), and it is not proved *[row 1049: it is now, `cj_claim`, RESULTS-CJSON-S4.md]*.
 
 | id | verdict | measured |
 |---|---|---|
@@ -19,4 +19,4 @@ in-place shape that PRICE-CJSON named as its first risk, and so far it has cost 
 
 **After the non-author read (row 1047, the 316th head, the same day): the statements are what the predictions say, but for one word.** `Triple` is partial, and this page, the predictions, the price page and two comments in the file said that the
 term "returns" or "ends". `CjClaim` does not say that: a term that loops for ever would meet it, and v1.7.11 of this function does loop for ever on `/a` (PRICE-CJSON.md, section 4). The sentences are corrected, no statement is. That the term
-returns is to be proved with S4.
+returns is to be proved with S4 *[row 1049: `cj_total`]*.

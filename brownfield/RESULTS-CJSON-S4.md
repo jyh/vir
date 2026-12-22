@@ -11,7 +11,7 @@ then holds the bytes that the SPEC keeps, a NUL, and behind it what was there be
 |---|---|
 | `cj_claim` | `CjClaim` of S1, unchanged: at every address and for every closed text, no run faults and a run that returns leaves the SPEC's buffer, with any other memory beside it untouched |
 | `cj_total` | the same, and the run reaches its return (there is one run from a state: `step₂_det`, compiler/VIRC/Converse.lean) |
-| `cj_runs` | both as a sentence about runs, from the buffer alone, with no triple in it |
+| `cj_runs` | both as a sentence about runs, from the buffer alone, with no triple in it; the one to quote. Its premises are the text, that it is closed, and the buffer *[row 1050: it also asked that the store be well formed, which follows from the buffer; taken out, bf-1387]* |
 | `cj_D3` | `{"a" : 1}`, from a store that L2's own operations build: no premise is left |
 
 With `refuted_D1` and `refuted_D2` (row 919) the two halves stand in one model: on a closed text the term is safe and right, and at the two texts of CVE-2019-11834 and CVE-2019-11835 nothing at all can be proved of it, because it reads behind the buffer.
@@ -24,6 +24,7 @@ With `refuted_D1` and `refuted_D2` (row 919) the two halves stand in one model: 
 | CF3 | **HOLDS** | `totalise` rewrote 84 declarations, `st1` among them, and the kernel took them; no rule was added |
 | CF4 | **HOLDS** | none of the three names occurs in the five |
 | CF5 | **HOLDS** | bf-1386 `saltbuild EXIT=1`, 5 errors, at 13, 17, 21, 25 and 29, of the kinds pinned |
+| CF6 | **HOLDS** | bf-1387 `saltbuild EXIT=0`, the first build; the six names on the same three axioms; 84 declarations |
 
 **Why it was short.** The price for S3 and S4 had been 8 to 51 builds by the templates, and 3 to 8 after S2; it took 5, two of them the controls that must fail. The SPEC reads one byte for each step in one of six modes, four of them the term's own loops, so the loops' statement was the SPEC with a prefix, and the
 statement had been run on 13,124 inputs before any proof (its first version was false in three places, and the run said so). What is new in this program, writing in place, is three lemmas on lists and one rule.
@@ -35,4 +36,4 @@ statement had been run on 13,124 inputs before any proof (its first version was 
 - The buffer is exactly |s| + 1 cells, and json is not NULL.
 - v1.7.10 only. v1.7.11, which closed the two CVEs, loops for ever on `/a`, and T does not take it.
 - "Closed" is the SPEC's word: `minify s` is not `none`. `/*/` is closed for this function.
-- No non-author has read this page or the two files.
+- Read by a non-author the same day (row 1050, the 317th head): the theorems say what this page says, and every count came out again. One premise of `cj_runs` too many, above. The proofs were not read line by line: the kernel has them.

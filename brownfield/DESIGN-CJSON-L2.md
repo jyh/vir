@@ -1,6 +1,6 @@
 # DESIGN-CJSON-L2: how the claim of GreenCjJ.lean is to be proved (row 1048, S2 and after)
 
-Written 2026-12-21 by the 315th vir head. A proposal, not a result: nothing here is built.
+Written 2026-12-21 by the 315th vir head. A proposal, not a result: nothing here is built. *[Rows 1048 and 1049, the same day: built as it stands, but for one lemma for each block in the outer loop; RESULTS-CJSON-S2.md to S4.md.]*
 
 `mini` reads one byte for each step, and T's term passes one loop header for each step but two. So the loops need no induction of their own. For each mode m and each way the text can begin there is ONE step lemma in CPS: from
 the header of m at (pre, c :: t, K), and the statement at the next header, conclude. One induction on the length of the text, over all modes at once, closes `Hdr` for every header, and `claim_of_top` does the rest.

@@ -3,7 +3,7 @@
 Scored 2026-12-21 by the 316th vir head, on local branch `brownfield-cjson`, against PREDICTIONS-CJSON-S3 (99ee47dd; Addendum 1 at f9ab7f2b). Three builds: bf-1382 red, bf-1383 green (the file in 8.3 s), bf-1385 the reds.
 **DECLARED** (row 910): the term returns 0 where the C returns nothing.
 
-**In one line:** for each of the six ways the text can go on at the outer loop, the statement at its header follows from the statement at a shorter text, or at the header of a comment at the same text.
+**In one line:** for each of the five ways the text can go on at the outer loop, the statement at its header follows from the statement at a shorter text, or at the header of a comment at the same text; at the text's end (`top_end`) it holds with nothing asked.
 
 | id | verdict | measured |
 |---|---|---|
@@ -16,4 +16,6 @@ Scored 2026-12-21 by the 316th vir head, on local branch `brownfield-cjson`, aga
 **A lemma for each block, and the ways by putting them together.** S2 ran the blocks of each way again for each lemma. Here each block is run once: 17 lemmas for the blocks that S1 and S2 had not met and 4 for the way back (43 to 46),
 and the ways are terms with no tactic but `omega`. With them every block of the 49 has been run but block 1, the return at a NULL json, which the term never enters. The longest way, a plain slash, passes 11 blocks before the common way back.
 
-**What it is not.** No theorem about a run: that is S4.
+**What it is not.** No theorem about a run: that is S4 (RESULTS-CJSON-S4.md).
+
+**Read by a non-author the same day (row 1050, the 317th head): it holds.** The 21 blocks, 17 of them new, counted again from the files; between bf-1382 and bf-1383 nine lines of proof changed and no statement. One sentence corrected: the first one said "six ways" and counted the end of the text, which asks for nothing.

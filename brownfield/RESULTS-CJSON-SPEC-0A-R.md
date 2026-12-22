@@ -5,7 +5,7 @@ PREDICTIONS-CJSON-INV (a53e1c5f; Addendum 1 at 5801197c). Five builds, bf-1368 t
 **DECLARED** (row 910): T reads `ret void` as `ret i32 0`; the term returns 0 where the C returns nothing.
 
 **In one line:** what the C leaves in its buffer is a Lean function that the kernel can run; from the buffers of `"\` and of `/*` no postcondition at all is provable for the term, because its run sticks behind the
-buffer; two closed strings end with the SPEC's cells; and nothing is proved yet about any other string.
+buffer; two closed strings end with the SPEC's cells; and nothing is proved yet about any other string *[row 1049: every closed string, RESULTS-CJSON-S4.md]*.
 
 ## What there is
 - **`Brownfield.CJM.minify`** (CjsonSpec.lean): the kept bytes, or `none` where a string or a block comment is not closed; `buffer` is the whole buffer after the call. It was written from a Python mirror that is the C
