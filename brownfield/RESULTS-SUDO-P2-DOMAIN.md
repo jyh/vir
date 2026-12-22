@@ -41,7 +41,7 @@ What it would say: the claim above, over T's term, for any `from`, any `size`, a
 
 ## What it is not
 - A census over four byte values and strings of at most 5 cells. It is a claim about every input only once it is a theorem.
-- The packed form of the loop, not sudo. In sudo itself the caller computes `size` from the arguments, each one's length and one more, and that is enough, since no argument is written longer than it is. (Seen in every run; no theorem here says it: row 1071.)
+- The packed form of the loop, not sudo. In sudo itself the caller computes `size` from the arguments, each one's length and one more, and that is enough, since no argument is written longer than it is. (Seen in every run; no theorem here says it: row 1071.) *(12-22: `p2_callers_size` says it, and the claim of this page is a theorem, `p2_safe_iff`, in three builds: `RESULTS-SUDO-P2-EXACT.md`.)*
 - k = 0 is left out: there both loops write in front of `user_args`.
 - T is tested, not proved. The C at -O0, one compiler.
 - *Read by another head the same night (row 1070): it holds. On 40,000 cases of the reader's own, strings of up to 24 cells over all byte values, 18,065 of them with a `size` larger than the buffer (up to 2^64 - 1), 0 differ in the C, in T's term and in the claim. The order inside one step is told apart: if the room
