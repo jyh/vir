@@ -30,9 +30,24 @@ Where `p1Out` has no text that fits, the source faults (`p1j_safe_iff`), and no 
 
 **The price was right about the reason and high in the number:** 3 to 5 builds, and it took 2. The old domain entered the chain in one theorem; the proof that the numbers are in range never had it.
 
+## Row 1065: called on an input that hits the bug (Addendum 2; two builds: bf-1409 green, the first build; bf-1410 the reds)
+`Brownfield/S2B/ClosedBug.lean`. `from` is 16 cells: backslash, NUL, `a`, NUL, and `x` from there on. k = 1, so its one argument is a lone backslash, and the rest lies behind it. `user_args` is 4 zero cells. The right text is backslash, NUL.
+
+| name | says |
+|---|---|
+| `p1_bug_at` | `p1_x86j_any_out_reaches` at closed terms: the compiled loop ends with `user_args` returned and the cells of NUL, `a`, NUL. No premise is left |
+| `p1_bug_cells` | the three cells as numbers: 0, 97, 0 |
+| `bugB` | the argument hits the bug, so the input is outside of row 745's x86 theorems |
+
+The loop has stepped over the argument's end and copied what lies behind. It fits, so nothing is overrun, and the returned pointer is the one that a good run returns. The C compiled by clang leaves the same cells there, and so does T's plain term (one run of each, not proved).
+
+| id | verdict | measured |
+|---|---|---|
+| XB1 | **HOLDS** | bf-1409, 6.6 s; the five printed names on the three axioms at most |
+| XB2 | **HOLDS** | bf-1410, 2 errors, at 13 and 17: `… = 92` is false, and `hitsBug … = false` is false |
+
 ## What it is not
 - **The model of x86, not a processor;** and the compiler's output as Lean has it. That those are the bytes that run is a comparison (`s4/`).
 - **Nothing is said of the machine's memory outside of `user_args`.** For the term it is (`p1j_runs`: `from` is as it was, and there is no third region); at the machine the statement reads the cells of `user_args` alone.
-- **No closed call on an input that hits the bug.** The premises can be met together where nothing hits it (row 745's closed calls are inside of this domain, by the `example`). A closed one with the bug needs a store of its own: row 1065.
 - T is tested, not proved; the packed form of the loop, not sudo; k is not 0.
 - Its author's own: no other head has read it yet (row 1062).
