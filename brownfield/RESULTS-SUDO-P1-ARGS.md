@@ -1,11 +1,13 @@
 # RESULTS-SUDO-P1-ARGS: the old loop of sudo 1.9.5p1, compiled with bounds checks, in terms of its arguments (row 1084)
 
-Scored 2026-12-22 by the 329th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-SUDO-P1-ARGS (33aef56a). Two Lean runs: bf-1443, the file green at its first build, and bf-1445, the reds. Not yet read by another head.
+Scored 2026-12-22 by the 329th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-SUDO-P1-ARGS (33aef56a). Two Lean runs: bf-1443, the file green at its first build, and bf-1445, the reds. Read on the same day by the 330th head, who wrote none of it (row 1088): the statements hold and no score changes. What that read put in is marked *row 1088*.
 The bug is CVE-2021-3156, public and fixed since January 2021; nothing here goes beyond the function and its two buffers.
 
-**In one sentence** (`p1c_ran_args`): pack any arguments into `from`, put anything behind them, give `user_args` the room that sudo's caller computes, and call the checked code: if no argument ends in an unescaped backslash, the right text comes back; if one does, the status is FAULT, or the return is normal and the text is wrong, with a NUL at a place where the right one has that backslash; and in every case `from`, the 512 cells in front of `user_args` and any number behind it, up to 2^20, hold what they held.
+**In one sentence** (`p1c_ran_args`): pack any arguments, one at least, into `from`, put anything behind them, 2^20 cells in all at most, give `user_args` the room that sudo's caller computes, or more, up to 2^20 cells, and call the checked code: if no argument ends in an unescaped backslash, the right text comes back; if one does, the status is FAULT, or the return is normal and the text is wrong, with a NUL at a place where the right one has that backslash; and in every case `from`, the 512 cells in front of `user_args` and any number behind it, up to 2^20, hold what they held.
 
-So the bounds checks stop the damage on every input, and they give the right answer exactly where the bug is not met.
+The right text is each argument without its escapes, with a space between two and a NUL at the end (`spaced`): what the fixed loop of 1.9.5p2 writes for the same call (`p2j_ran_args`). (*Row 1088:* this line and the two bounds of 2^20 were missing.)
+
+So with that room no input makes the checked loop change `from` or one of those cells around `user_args`, and the right text comes back exactly where the bug is not met.
 
 ## The theorems (`Brownfield/S2B/RanArgsUc.lean`)
 | name | what it says |
@@ -23,7 +25,7 @@ So the bounds checks stop the damage on every input, and they give the right ans
 | PA1 | **HOLDS** | green at the first build; the four names on propext, Classical.choice and Quot.sound at most |
 | PA2 | **HOLDS** | the two cases are `∀ a ∈ as, hitsBug a = false` and `∃ a ∈ as, hitsBug a = true`, and no premise asks for either |
 | PA3 | **HOLDS** | the second case is an "or", and the docstring says so |
-| PA4 | **HOLDS** | `s4/sudo_p1_args.py`, `logs/sudo1084-args-001.log`: of 803 calls 503 have no hit, and the right text came back on those and on no other; 300 have one: FAULT on 254, a normal return on 46, and on each of the 46 a NUL stands where the right text has a backslash. Nothing around the buffer changed on any. The control: no such NUL on the 503, of which 239 have a backslash in the right text |
+| PA4 | **HOLDS** | `s4/sudo_p1_args.py`, `logs/sudo1084-args-001.log`: of 803 calls 503 have no hit, and the right text came back on those and on no other; 300 have one: FAULT on 254, a normal return on 46, and on each of the 46 a NUL stands where the right text has a backslash. Nothing around the buffer changed on any. (The runner starts `user_args` as zeros, so here a NUL is a cell that holds 0, written or not; *row 1088*.) The control: no such NUL on the 503, of which 239 have a backslash in the right text |
 | PA5 | **HOLDS, one of the three is weak** | bf-1445 `saltbuild EXIT=1`, three errors, at 24, 82 and 114 as pinned. The one at 24 is a refusal: `decide` will not judge a variable. That the premise is needed is `pass1_hit`, not this red |
 | PA6 | **HOLDS** | one new Lean file; no limit raised |
 

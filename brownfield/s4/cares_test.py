@@ -5,7 +5,7 @@ usage: python3 -I -B s4/cares_test.py WORK DIR      (any cwd; WORK must not exis
 
 A case is a name and a room, from 0 to |out| + 1. `out` and the answer come from the C function, compiled by clang (native_cares.c), and are compared with `enc` of tools/cares_enc_check.py, the Python copy of the Lean specification.
 Every cell that is not the name's holds a pattern before the call, so the runner shows each cell that was written, a 0 too.
-LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones; room 0 is outside of the theorems, which ask for a buffer with a cell.
+LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones; room 0 is outside of `wv_safe_iff`, `wvc_done` and `wvc_fault`, which ask for a buffer with a cell.
 Exit 0 iff every prediction about the runs holds and every control fires.
 """
 import collections
