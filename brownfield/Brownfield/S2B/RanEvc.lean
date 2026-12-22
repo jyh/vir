@@ -252,7 +252,7 @@ theorem wvc_ran {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o �
     have hc := around_cells hu2 hM hM2 hA
     exact ⟨n, ⟨r1, r2, r3⟩, .inr ⟨by omega, r4⟩, hc.1, hc.2⟩
 
-/-! ## 5. Closed calls on the name of the CVE's example, `\.` -/
+/-! ## 5. Closed calls on `\.`, the shortest name that ends in an escaped dot (the advisory of CVE-2016-5180 has `hello\.`) -/
 
 /-- A machine as run_cares.c has it: `\.` and its NUL in the name's cells, a buffer of Lu cells. The four cells from the buffer's start hold run_cares.c's pattern: an empty memory reads as 0, and 0 is the byte that the unchecked writer leaves behind the two cells, so without a pattern "as it was" would hold of that writer too (row 1089). -/
 def cpuD (Lu : W) : X86.Cpu :=
