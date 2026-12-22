@@ -20,6 +20,8 @@ Every theorem here is about runs that finish, in the Lean model of x86, and each
 | original | the C of 1.9.5p1 | the returned pointer, where no argument has the bug and the result fits in `size` (`unesc_p1_x86_value`). Refuted, for the term, on V1 and V2. *(12-21: and every cell of both buffers, wherever the text that the loop writes fits, the right one or not: `p1_x86_any_out`)* | 28,886 | no |
 | original, checked | the same term | nothing here: the compiler's general theorem says that a bad access ends in FAULT, in OVF or out of room, and it was not applied to this term | 28,974 | yes |
 
+*(Added 12-21, row 1070: "the returned pointer" in this table is the compiler's form of it, two words: 1 for `user_args` and 0 for NULL, then the offset in the buffer, 0 on every run. It is not an address in rax, and no C caller could call these programs as they stand.)*
+
 On the packet's input V2, the arguments `\` and `x` with `AAAA` behind them, the buffer has 4 cells. The original writes `A A A` and a zero into the four cells after it. The two fixed ones write nothing there. The
 checked original stops.
 

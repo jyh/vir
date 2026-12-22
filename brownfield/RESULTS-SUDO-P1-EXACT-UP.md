@@ -14,7 +14,9 @@ Until now the layer had, for this program, the returned pointer alone, and only 
 | `Brownfield/SudoP1ExactUp.lean` | `p1u_safe_iff`, `p1u_runs`, `p1u_fault_is_behind`, `p1u_exact_iff`, `p1u_right_iff`, `p1u_value` | row 1061's six over the term that is compiled, premise for premise |
 | `Brownfield/S2B/X86UpAny.lean` | `p1_x86_any_value`, `p1_x86_any_out` | at the machine: the returned value; and with it every cell of `user_args` and every cell of `from`. Or a resource exit |
 | | their `_total` and `_reaches` forms | no run is assumed; and with room for its frames there is no resource exit |
-| `Brownfield/S2B/ClosedBugUp.lean` | `p1u_bug_at`, `p1u_bug_returned` | the call of ClosedBug.lean (backslash, NUL, `a`, NUL, `x`…; k = 1) with this program, no premise left: at one and the same step it has returned and `user_args` holds 0, 97, 0. The right text is 92, 0 |
+| `Brownfield/S2B/ClosedBugUp.lean` | `p1u_bug_at`, `p1u_bug_returned` | the call of ClosedBug.lean (backslash, NUL, `a`, NUL, `x`…; k = 1) with this loop, no premise left: at one and the same step it has returned and `user_args` holds 0, 97, 0. The right text is 92, 0. *(Not at the bytes that `s4/` ran: in this instance every instruction is 15 bytes long and the code starts elsewhere)* |
+
+**"`user_args` returned"** is said here in the compiler's own form: the answer is two words, 1 (not NULL) and 0 (the offset in `user_args`). It is not an address in a register, as a C caller would have it.
 
 There are three terms of this loop, and not two. Row 1061's has the two capabilities written into it; the compiled one takes them as variables; the hardened one is that with its checks. So the claims were made a third time, by a script (`tools/mk_sudo_p1_exact_up.py`). No premise about bytes is needed here: this term does not ask.
 
@@ -34,7 +36,7 @@ Of the 1,003 inputs of `s4/`, 371 with the bug:
 | id | verdict | measured |
 |---|---|---|
 | XU1 | **HOLDS** | all three at bf-1413, the first build; the 17 printed names on propext, Classical.choice, Quot.sound |
-| XU2 | **HOLDS** | ten statements, 0 differ, token by token (a script that reads the two files and not the generator) |
+| XU2 | **HOLDS** | ten statements, 0 differ, token by token (a script that reads the two files and not the generator; it is not in this tree. What is: the generator's list of renames, `tools/mk_sudo_p1_exact_up.py`) |
 | XU3 | **HOLDS** | the same on nine: `hbyte` gone from each, 50 for 59 and 1 for 2 in the `_reaches` forms, the cells of `from` in the three `_out` forms; nothing else |
 | XU4 | **HOLDS** | 16 of 16 |
 | XU5 | **HOLDS** | `p1u_bug_at`, `p1u_bug_returned` |
@@ -45,9 +47,10 @@ Of the 1,003 inputs of `s4/`, 371 with the bug:
 **A miss, before any build:** four counts of renames in the first generator were estimated and not asked of the file (23, 20, 14 and 13 for 25, 22, 15 and 12). The tool refused itself, as it is made to.
 
 ## What it is not
-- **On 324 of the 371 inputs with the bug no theorem says what the code does.** There the source faults (`p1u_safe_iff`), the compiled code has no check, and it reads or writes behind a buffer. That it then does what the C does is a test (`s4/RESULTS-S4-SUDO.md`).
+- **On 324 of the 371 inputs with the bug no theorem says what the code does,** nor on the 117 without it whose `size` is too small for the text. There the source faults (`p1u_safe_iff`) and the compiled code has no check. On 422 of these 441 it was seen to write behind `user_args`; on the other 19 the C only reads
+  behind `from`, and a read leaves no trace that the runner could see. That the code does there what the C does is a test (`s4/RESULTS-S4-SUDO.md`).
 - **The theorem is about the model of x86, and the runs are runs.** At the runner's addresses the premises on the code are still not proved (`s4/RESULTS-S4-SUDO-START.md`); Rosetta 2 is not an x86-64 processor.
 - Of memory that belongs to neither buffer nothing is said.
-- `user_args` starts as zeros in the runs, so a cell where 0 is written does not show there. In the theorem it does.
+- `user_args` starts as zeros in the runs, so a cell where 0 is written does not show there. In the theorem it does. *(The reader of row 1070 filled it with 0x77 instead: on all 562 every cell is the theorem's, and on the 47 the NUL inside of the text is seen.)*
 - T is tested, not proved; the packed form of the loop, not sudo; k is not 0; a cell of 64 bits holds one byte.
-- Its author's own: no other head has read it yet.
+- *Read by another head the same night (row 1070): the statements hold and no score changes. The closed call had been said to be of the bytes that ran, and it is not; the form of the answer was not said; the 117 inputs were missing in the first point above.*

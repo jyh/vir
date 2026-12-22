@@ -1,5 +1,5 @@
 /-
-  row 1068 (PREDICTIONS-SUDO-P1-EXACT-UP): THE PLAIN X86 CODE OF sudo 1.9.5p1's LOOP, the program whose bytes s4/ ran, CALLED ON AN INPUT THAT HITS THE BUG (CVE-2021-3156), with no premise left.
+  row 1068 (PREDICTIONS-SUDO-P1-EXACT-UP): THE PLAIN X86 CODE OF sudo 1.9.5p1's LOOP, CALLED ON AN INPUT THAT HITS THE BUG (CVE-2021-3156), with no premise left. It is the loop that s4/ ran, but not the bytes: here every instruction is 15 bytes long and the code starts at another address.
   The store, the layout and the machine are ClosedBug.lean's: `from` is 16 cells, backslash, NUL, "a", NUL and "x" from there on; k = 1; `user_args` is 4 zero cells. The program's facts are X86WitUn.lean's. The right text is backslash, NUL; the code writes NUL, "a", NUL.
 -/
 import Brownfield.S2B.ClosedBug

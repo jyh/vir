@@ -49,6 +49,6 @@ The loop has stepped over the argument's end and copied what lies behind. It fit
 ## What it is not
 - **The model of x86, not a processor;** and the compiler's output as Lean has it. **The code of this term, the hardened one, has not been run as bytes:** the "original" of `s4/` is the plain term's. No theorem here speaks of that one. *(Those of `RESULTS-SUDO-P1-EXACT-UP.md` do, the same day.)*
 - **Nothing is said of the machine's memory outside of `user_args`.** For the term it is (`p1j_runs`: `from` is as it was, and there is no third region); at the machine the statement reads the cells of `user_args` alone. *(The cells of `from` come by the same lemma: `p1_x86j_any_out_from`, `attempts/Read1062Probe.lean`. Of memory that belongs to neither buffer nothing is said.)*
-- T is tested, not proved; the packed form of the loop, not sudo; k is not 0.
+- T is tested, not proved; the packed form of the loop, not sudo; k is not 0. The answer "`user_args`" is two words at the machine, 1 (not NULL) and 0 (the offset), and not an address in a register.
 - *Read by another head the same day (row 1062): the statements hold. The room for the frames was missing in the sentence at the top. T's hardened term was also run on every `from` of 1 to 5 cells over NUL, `a`, backslash and space, 19,871 cases with every k and size: 0 differ from `p1Out`,
   in the value or in the place of the fault; 405 of them hit the bug and return, none with the right text (`tools/sudo_p1_hardened.py`).*
