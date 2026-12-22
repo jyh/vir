@@ -12,7 +12,7 @@ Until now the theorem for this code (`p1_x86_any_out_reaches`, row 1068) had pre
 ## What is asked, and where it is met
 | premise of `p1_ran` | |
 |---|---|
-| `Called l Lu ret0 s` | the machine at the call: `rip`, r14, rbx, r12, rsp, the return address, two bounds in the control block, four argument words, and l in the cells of `from`. The numbers are `run_sudo.c`'s. Nothing is asked of what is in `user_args`. That the runs start so is the check of row 990, on 1,003 of 1,003 inputs |
+| `Called l Lu ret0 s` | the machine at the call: `rip`, r14, rbx, r12, rsp, the return address, two bounds in the control block, four argument words, and l in the cells of `from`. The numbers are `run_sudo.c`'s. Nothing is asked of what is in `user_args`. That the runs start so is the check of row 990, on 1,003 of 1,003 inputs *(of the 14 fields it covers 13, with a probe in the program's place; the 14th, `stopped`, is the model's flag)* |
 | `ilen` gives each instruction 1 to 15 bytes | `s4/EmitSudo.lean`'s table does (`ilen_ok`) |
 | `size` and k in the signed 64-bit range, k not 0 as a word; l bytes; l and Lu at most 2^20 | |
 | `p1Out l k = some S`, S at most Lu long | holds on 562 of the 1,003 inputs, 47 of them with the bug (row 1068's count) |
@@ -33,11 +33,11 @@ Until now the theorem for this code (`p1_x86_any_out_reaches`, row 1068) had pre
 (`attempts/IlenProbe1072b.lean`, X1 and X2). `ilen_ok` takes cases on the instruction instead and reads each row by definition. The two probes stay in the tree, red.
 
 ## What it is not
-- **That the bytes in memory are this program is a test, not a theorem:** the images decode to the 28,886 instructions that Lean printed (SD1), and two calls' programs differ in `size` and k only (SD2). The emitter's program and the theorem's are one function (`lower3u` is `lower3B false`), at one base.
+- **That the bytes in memory are this program is a test, not a theorem:** the images decode to the 28,886 instructions that Lean printed (SD1), and two calls' programs differ in `size` and k only (SD2). The emitter's program and the theorem's are one function (`lower3u` is `lower3B false`), at one base. *(12-22, row 1073: a theorem now, `prog_same`, at every `size` and k, with the emitter's text copied by a script)*
 - **The machine is x86lean's model.** The runs were under Rosetta 2, which is not an x86-64 processor.
 - On the other 441 inputs it says nothing: the text is not there or does not fit. On 324 of them the bug is hit.
 - The number of steps is not given.
 - Of memory outside the two buffers nothing is said but the status and the two words of the answer.
 - The old loop only. The two fixed programs of `s4/` have no such theorem yet.
 - The loop in packed form, not sudo; T is tested, not proved; a cell of 64 bits holds one byte.
-- Not read by another head yet (row 1073).
+- *Read by another head the same day (row 1073): the statement holds, the numbers in it are the C file's, and the counts are the same by the reader's own code. None of the 1,003 inputs fails a premise on k or on a length: the 441 fail on the text alone.*

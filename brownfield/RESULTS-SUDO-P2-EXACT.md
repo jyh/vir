@@ -17,9 +17,9 @@ RESULTS-SUDO-P2-DOMAIN found this on 65,535 small cases and priced the theorem a
 | `p2_runs` | on that domain the run returns: `user_args`, with S in it and its last byte made a NUL, if it is done and S fits D; else NULL, with the first D bytes of S in the buffer. `from` and the cells behind what is written are as they were |
 | `p2_fault_is_behind` | every state that faults is a refused load of the first cell behind `from` or behind `user_args` |
 | `p2_value` | row 552's `unesc_packed_value`, the same statement token for token, as an instance |
-| `p2_callers_size` | with a `size` of at least each argument's length and one more, and a buffer that has it, the loop's result is the right text and not NULL |
+| `p2_callers_size` | with a `size` of at least each argument's length and one more, and a buffer that has it, the loop's result is the right text and not NULL. *(12-22, row 1073: a `Triple`, as `p2_value` is: no state faults, and what a run that returns leaves. That it does return is `p2_callers_size_runs`)* |
 | `p1_safe_p2_safe` | with D at most Lu: on every store on which the old loop is safe, the fixed one is |
-| `p1_p2_same_iff` | with D = Lu, the k arguments there and the old loop safe: both return, and with the same answer and the same cells of `user_args` if and only if no argument ends in an unescaped backslash |
+| `p1_p2_same_iff` | with D = Lu, the k arguments there and the old loop safe: both return, and with the same answer and the same cells of `user_args` if and only if no argument ends in an unescaped backslash. *(12-22, row 1073: the answer is never what differs. Wherever the old loop is safe with D = Lu, both return `user_args` (`p1_safe_p2_answers`), so the fixed loop returns NULL only where the old one faults (`null_only_for_faults`))* |
 
 **What the fix buys, in these terms.** For the old loop safety depends on what the arguments say (`p1_safe_iff`). For the fixed one, once the k NULs are there and `size` is true, it does not depend on it at all. And the last row is the bug itself, seen from the other side: where the old loop does no damage to memory, a backslash at the end of an argument is the only thing that makes the two differ.
 
@@ -49,4 +49,4 @@ RESULTS-SUDO-P2-DOMAIN found this on 65,535 small cases and priced the theorem a
 - `p1_p2_same_iff` compares the two where the k arguments are there. It says nothing of stores on which the old loop is not safe: there the old one has no result to compare.
 - k = 0 is left out: both loops then write in front of `user_args`.
 - A cell of 64 bits holds one byte.
-- Not read by another head yet (row 1073).
+- *Read by another head the same day (row 1073): the statements hold and no score changes. The read's theorems are in `attempts/Read1073Probe.lean` (bf-1425): the three named above, the exact domain with any store around the two buffers (`p2_safe_iff_frame`), and a closed call that both loops survive and that tells them apart (`both_k1`: the old one leaves 0, 120, 0 and the fixed one 92, 0).*
