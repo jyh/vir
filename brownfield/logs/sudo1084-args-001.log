@@ -1,0 +1,6 @@
+calls with the `size` that the caller computes: 803; an argument is hit on 300; `hits` as has_bug on 803; the right text as the fixed loop's on 803
+no argument is hit: 503, and the right text came back on 503; the two are the same calls: True
+one is hit: FAULT on 254, a normal return on 46; on these a NUL stands where the right text has a backslash: 46
+nothing around `user_args` changed, and nothing in `from`: 803 of 803
+control: such a NUL on the calls where no argument is hit: 0 of 503 (239 of them have a backslash in the right text)
+SUDO-P1-ARGS-END ok

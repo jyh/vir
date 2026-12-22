@@ -1,0 +1,4 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.SmallRoom src=5325f048388c49fb srcfiles=1216 start=1797938475142
+saltqueue: ticket P1 seat=vir pid=6293
+saltbuild EXIT=75 (LOCK-WAIT ABORT: the build NEVER STARTED - this is NOT a build failure; RETRY the same command)
+logged-build: end=1797943876100
