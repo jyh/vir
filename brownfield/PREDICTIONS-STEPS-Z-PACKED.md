@@ -113,3 +113,4 @@ Every closed call so far that has a buffer longer than its strings has EMPTY str
 - **PZ22.** `packed_values`, by the kernel: sudo's loop answers that the text fits, and all three counts of "a" are 3.
 - **PZ23.** The three standard axioms at most; green within 4 builds. If it fails, it fails first at the store (`HF_lookup`) or at `packed_values` (a function by well-founded recursion does not run in the kernel), not at a call.
 *bf-1373 (red, 4 errors): not where PZ23 said. A `by` block broken over two lines inside `segP`, and `vT` without its namespace. The store, the machine and four of the six calls passed. Two sentences of Lean changed; built again as bf-1374.*
+*bf-1374 (red, 1 error): all six calls pass, each on the three axioms. `packed_values` asked the kernel to decide an equality of two answers, which has no decision procedure; it goes by the length now. Built again as bf-1375.*

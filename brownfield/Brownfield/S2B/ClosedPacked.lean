@@ -356,7 +356,8 @@ theorem kv_packed_z_at :
     S2BXK.needMainKv S2BXK.needTblKv layP_ok (Brownfield.CC.canon_of_bytes S2BXK.bytesKv_lt) retcP S2BXK.stubKv (cpu := cpuP) driver1 rfl live1 (by decide) (by decide)
 
 /-- What the calls return: the two arguments and a blank after each fit in 4; the count of "a" is 3 for all three. -/
-theorem packed_values : vOfP (joinS pF fF 0 [1, 3]) (BitVec.ofInt 64 4).toNat = SU.vT ∧ cntK pF fF 1 = 3 ∧ cntA1 pF fF 1 = 3 := by decide +kernel
+theorem packed_values : vOfP (joinS pF fF 0 [1, 3]) (BitVec.ofInt 64 4).toNat = SU.vT ∧ cntK pF fF 1 = 3 ∧ cntA1 pF fF 1 = 3 :=
+  ⟨if_pos (by decide +kernel), by decide +kernel, by decide +kernel⟩
 
 end Brownfield.S2BPK
 
