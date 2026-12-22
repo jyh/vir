@@ -89,4 +89,4 @@ In the closed calls of the three bounds in z the name fills its buffer (z + 1 = 
 | agent A1's text, hardened | `ka1j_z_short_at`, at most 3,680 | `ka1j_short_at`, at most 33,845 |
 | c-ares, not hardened | `kv_z_short_at`, at most 3,338 | `kv_short_at`, at most 31,555 |
 
-NZ8 and NZ9 **HOLD**: no premise is left; propext, Classical.choice, Quot.sound; the first build (bf-1367). The name is empty; no closed call here has a longer one in a longer buffer.
+NZ8 and NZ9 **HOLD**: no premise is left; propext, Classical.choice, Quot.sound; the first build (bf-1367). The name is empty. *[The same day: "a" in a buffer of 16, all three counts, RESULTS-STEPS-Z-PACKED.md, its last section.]*
