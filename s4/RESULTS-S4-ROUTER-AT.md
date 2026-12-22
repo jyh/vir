@@ -68,4 +68,4 @@ the extra failures are the closed instances, which were given explicit statement
 - *(2026-12-19, later: these theorems say "after some number of steps". `router_time` and `router_time_u`, in the section *A running time* of the same file, say at most 684:
   `RESULTS-S4-ROUTER-TIME.md`. `router_time`'s closed instance `emit_time` fails too under AM2, AM3 and AM5, as `emit_done` and `emit_done_u` do; `router_time_u`
   has none. A second read of #173 found that this sentence had said "their closed instance" and "the other closed instances": `bad_fault` fails under AM3 and AM4.)*
-- No non-author read yet.
+- Read by a non-author at 4fc45a7b (#168); a change to this page after that head is not part of that read. *(Until 2026-12-21 this line said that nobody had.)*

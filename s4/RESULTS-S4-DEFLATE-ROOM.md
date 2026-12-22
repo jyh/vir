@@ -83,4 +83,4 @@ NX5 was predicted one lemma too late: `bit_run` did not exist when the page was 
 - **"The answer" is this repository's Lean specification of DEFLATE**, `VIRDeflate.run`. That it agrees with zlib is a test (X5, 313 streams; 177 more).
 - **It is about the compiler at 859bce8b**, which `k7/` pins; at 2e1bf2ec master's emits the same bytes (`RESULTS-S4-MASTER.md`).
   *(2026-12-19, later: the same theorems are proved over this tree's compiler too: `RESULTS-S4-MASTER-THEOREMS.md`.)*
-- No non-author read yet.
+- Read by a non-author at c062b1f3 (#170); a change to this page after that head is not part of that read. *(Until 2026-12-21 this line said that nobody had.)*

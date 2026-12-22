@@ -12,7 +12,11 @@ axioms: [...]`, the list possibly over several lines, or `'name' does not depend
 `depends on` or `does not depend` anywhere else, or in another form (wrapped, unclosed, after `info: FILE:L:C: `), is refused.
 Limits: the hash of the source file that a log names is not compared with the tree's, so an old log answers for a changed theorem; a cited theorem that is
 deleted or renamed leaves the count silently; a theorem whose name holds `'`, an indented declaration, and a `#print axioms` inside a nested comment
-are misread."""
+are misread. An answer broken inside the two words (`depends` then `on` on the next line, `does not` then `depend`), spelled otherwise (`depends  on`,
+a tab, another case) or a second answer on the same line is neither read nor refused; Lean prints the phrase as one literal (a read of #175, F3). The
+net refuses any log that holds the words on any line, a text line or Lean's own `Aborting evaluation since the expression depends on the 'sorry' axiom`
+included: it fails closed, and at its change (the same read, F4) the logs it newly refused each carried `saltbuild EXIT=1`, or were a controls'
+output rather than a build's, so no log that passes the other checks was newly refused."""
 import collections, os, re, sys
 T = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OWN = ('s4/DeflateAt.lean', 's4/RouterAt.lean')

@@ -40,16 +40,16 @@ beside K7, never inside it.
 
 | result | theorem (file) | what it says | record |
 |---|---|---|---|
-| no index checks for a proved program | ⚠️ [E-C4](errata/ERRATA-COMPILER.md) (OPEN) and the clause form: Addendum 1 · `S3.compile_x86_proved` (s3/S3/Proved.lean) | under NC-P′ (every L2 triple supplies it), the UNCHECKED lowering `lower3u` matches every finishing run and n-step prefix; no FAULT clause | RESULTS-15 (+ Addendum 1, non-author CONCUR) |
-| one eager check for an external caller | ⚠️ [E-C4](errata/ERRATA-COMPILER.md) (OPEN); the decider's premise and the CONCUR: Addendum 1 · `S3.compile_entry`, `S3.compile_entry_run` (s3/S3/Entry.lean); `K7.router_entry` (k7/K7/RouterEntry.lean) | a checked, read-only decider runs first; a rejecting or exiting decider leaves the machine at XF with every live cell unchanged; an accepting one enters the unchecked program, matched as `compile_x86_provedS` states | RESULTS-16 (non-author read owed) |
+| no index checks for a proved program | ⚠️ [E-C4](errata/ERRATA-COMPILER.md): untied as stated; tied, `S3.compile_x86_proved_tied` (s3/S3/TiedProved.lean); the clause form: Addendum 1 · `S3.compile_x86_proved` (s3/S3/Proved.lean) | under NC-P′ (every L2 triple supplies it), the UNCHECKED lowering `lower3u` matches every finishing run and n-step prefix; no FAULT clause | RESULTS-15 (+ Addendum 1, non-author CONCUR) |
+| one eager check for an external caller | ⚠️ [E-C4](errata/ERRATA-COMPILER.md): untied as stated; tied, `S3.compile_entry_run_tied` (s3/S3/TiedProved.lean) and `K7.router_entry_tied` (k7/K7/RouterTiedProved.lean); the decider's premise and the CONCUR: Addendum 1 · `S3.compile_entry`, `S3.compile_entry_run` (s3/S3/Entry.lean); `K7.router_entry` (k7/K7/RouterEntry.lean) | a checked, read-only decider runs first; a rejecting or exiting decider leaves the machine at XF with every live cell unchanged; an accepting one enters the unchecked program, matched as `compile_x86_provedS` states | RESULTS-16 (+ Addendum 1, non-author CONCUR) |
 
-⚠️ *2026-12-07: both rows' clause form is `compile_x86`'s, untied as stated (errata/ERRATA-COMPILER.md E-C4, OPEN); Addendum 1.*
+⚠️ *2026-12-07: both rows' clause form is `compile_x86`'s, untied as stated (errata/ERRATA-COMPILER.md E-C4); Addendum 1. 2026-12-21: E-C4 is closed; the tied forms that the rows name are proved beside them.*
 
 ## Open, and whose
 
 - ~~**K3 and K7 non-author reads:** the helm's to route.~~ DONE 11-15 by paper (RESULTS-12 Add. 6): K3 HOLDS, K7 conjunct (2) was uncovered and is now proved, D7 HOLDS. D7's byte-type reading is retired by `safety_bytes` and
   `correct_bytes` (deflate/VIRDeflate/Bytes.lean, no premise on the input bytes; RESULTS-12 Add. 7; non-author read by paper; merged in #82).
-- **RES for DEFLATE at the machine:** the fork is posted. The default is (B): it stays a stated limit.
+- ~~**RES for DEFLATE at the machine:** the fork is posted. The default is (B): it stays a stated limit.~~ DONE 2026-12-19: `K7.deflate_x86_room` excludes RES when ENV has room for 41 words and STACK for 10 frames (Addendum 5).
 - **Findings of the compiler stage:** DECLARATIONS-S3 Addendum 11 (the declared `app` code miscompiled; fixed before any claim
   covered it) and K4's instruction list (push, pop and cmovcc missing). Both are in RESULTS-12 Addendum 1.
 
@@ -79,14 +79,15 @@ The rows above are not edited. This addendum corrects them, and each corrected r
   the machine is R3-related to some word state W′ (for a finishing run, W′ is DONE with its words related to the value, or OVF;
   for n source steps, the machine has run at least n steps, or W′ is OVF), or the machine is in RES with `ResWhy` at a reached
   word state. There is no FAULT clause. As stated, W′ is not tied to the word run, as `compile_x86`'s is not
-  (errata/ERRATA-COMPILER.md E-C4, OPEN).
+  (errata/ERRATA-COMPILER.md E-C4). *(2026-12-21: `S3.compile_x86_proved_tied` ties it; E-C4 is closed.)*
 - **K7 (§K).** Conjunct (2)'s theorem, `router_triple_x86`, puts R4's post-state on the source run's final store, and its
   machine clause is `compile_x86`'s untied form, so as stated the post-state is not carried to the machine's memory
-  (errata/ERRATA-COMPILER.md E-C4). The verdict is to be re-read; this addendum does not move it.
+  (errata/ERRATA-COMPILER.md E-C4). The verdict is to be re-read; this addendum does not move it. *(2026-12-08: re-read; it HOLDS, and cites
+  `K7.router_triple_x86_tied_p`, which carries the post-state to the machine's memory where the machine ends DONE. RESULTS-12 Addendum 9.)*
 - **One eager check.** RESULTS-16's non-author read landed as CONCUR in its Addendum 1, after this file's last edit, so the row's
   "owed" is stale. The decider must be proved SOUND for its program (`compile_entry`'s premise; the decider and its soundness are
   written per program), and a decider that neither finishes nor faults has no machine statement (RESULTS-16). The accepted run's
-  clauses are `compile_x86_provedS`'s, untied as stated (E-C4).
+  clauses are `compile_x86_provedS`'s, untied as stated (E-C4). *(2026-12-08: `S3.compile_x86_provedS_tied` and `S3.compile_entry_run_tied` tie them.)*
 
 ## Addendum 2 (2026-12-19): stage S4 for DEFLATE, tested and not proved
 The compiler's object lists a last stage, S4: bytes from an assembler, decoded with XED and compared with the S3 `Program`, then run.
