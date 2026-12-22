@@ -81,13 +81,13 @@ theorem callU (ilen : X86.Op → Nat) : S3.DriverCall (LB ilen) ρB wB cpuB := b
   rw [e] at d
   exact d
 
-/-- The live cells that the run may store to, the buffer's two and the name's three, and the one capability that it may load through, the name's. -/
+/-- The live cells that the run may store to, the buffer's two and the name's three, and the two capabilities that it may load through, the name's and the buffer's. (The writer reads its buffer once in this run, at its first cell: bf-1490, a trace.) -/
 def roomH : Room where
   env := 1048544
   stk := 1048576
   buf := 2048
   live a := a == 0x200300001000 || a == 0x200300001008 || a == 0x200300001010 || a == 0x200300001018 || a == 0x200300001020
-  cap b l := b == 0x200300001010 && l == 3
+  cap b l := b == 0x200300001010 && l == 3 || b == 0x200300001000 && l == 2
 
 theorem live_name {i : Nat} (hi : i < 3) : VIRBridge.Live σB scaleLay (cellAddr 0x200300001010 (BitVec.ofNat 64 i)) :=
   ⟨ua + ((2 : Nat) : Int), 3, i, lookName, hi, by rw [show scaleLay (ua + ((2 : Nat) : Int)) = 0x200300001010 by decide]⟩
@@ -109,16 +109,18 @@ theorem roomH_ok (ilen : X86.Op → Nat) : RoomOk roomH (LB ilen) where
     · exact live_name (i := 1) (by decide)
     · exact live_name (i := 2) (by decide)
   cap b l h i h1 h2 := by
-    simp only [roomH, Bool.and_eq_true, beq_iff_eq] at h
-    obtain ⟨rfl, rfl⟩ := h
-    have h3 : (3 : W).toInt = 3 := by decide
-    have h4 : i.toNat < 3 := by
-      have h := BitVec.toInt_eq_toNat_cond i
-      have h5 := i.isLt
-      split at h <;> omega
-    have e := live_name h4
-    rw [BitVec.ofNat_toNat, BitVec.setWidth_eq] at e
-    exact e
+    simp only [roomH, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at h
+    have hi := BitVec.toInt_eq_toNat_cond i
+    have hi' := i.isLt
+    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · have h3 : (3 : W).toInt = 3 := by decide
+      have e := live_name (i := i.toNat) (by split at hi <;> omega)
+      rw [BitVec.ofNat_toNat, BitVec.setWidth_eq] at e
+      exact e
+    · have h3 : (2 : W).toInt = 2 := by decide
+      have e := live_buf (i := i.toNat) (by split at hi <;> omega)
+      rw [BitVec.ofNat_toNat, BitVec.setWidth_eq] at e
+      exact e
 
 /-! ## 3. The run -/
 
@@ -131,6 +133,9 @@ set_option maxRecDepth 200000 in
 /-- **The word machine's run, by the kernel.** -/
 theorem run_end : endB (runU (lower2T Γw eTyW []).2 roomH 4000 (.run (lower2T Γw eTyW []).1 ρB [], wB)) = true := by
   by_kernel
+
+set_option maxRecDepth 200000 in
+theorem tbl_len : Nat.ble ((lower2T Γw eTyW []).2.length + 1) (2 ^ 64) = true := by by_kernel
 
 /-! ## 4. The machine -/
 
@@ -150,7 +155,7 @@ theorem wvu_closed_behind : ∃ n, (X86.runP (PRu S2BRan.S4.ilen) n cpuB).rip = 
     obtain ⟨⟨⟨⟨⟨rfl, c0⟩, c1⟩, n0⟩, n1⟩, n2⟩ := hr
     have hlen := S2BRan.S4.ilen_ok
     obtain ⟨n, hR⟩ := lower3u_runs (C := CRu S2BRan.S4.ilen) (p := PRu S2BRan.S4.ilen) (L := LB S2BRan.S4.ilen) rfl rfl (fun o => (hlen o).1)
-      (Nat.lt_of_le_of_lt (bytesU_le _ fun o => (hlen o).2) (by decide)) (Nat.lt_of_ble_eq_true (by by_kernel)) (okL _) (hcanonU _ fun o => (hlen o).2) (by decide) rfl (callU _) rfl (roomH_ok _) h
+      (Nat.lt_of_le_of_lt (bytesU_le _ fun o => (hlen o).2) (by decide)) (Nat.lt_of_succ_le (Nat.le_of_ble_eq_true tbl_len)) (okL _) (hcanonU _ fun o => (hlen o).2) (by decide) rfl (callU _) rfl (roomH_ok _) h
     simp only [S3.R3] at hR
     obtain ⟨⟨-, r2, -, r4⟩, ⟨-, -, -, hrep⟩, -, hW⟩ := hR
     exact ⟨n, r2, r4, hW 0 (show 0 < 1 by decide), (hrep _ (live_buf (i := 0) (by decide))).trans c0, (hrep _ (live_buf (i := 1) (by decide))).trans c1,
