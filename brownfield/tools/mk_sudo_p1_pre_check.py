@@ -2,6 +2,7 @@
 """mk_sudo_p1_pre_check.py: row 1099 (PREDICTIONS-SUDO-BUFFER, addendum 1): the Lean `p1Pre` (Brownfield/SudoP1Pre.lean) against the C loop itself, object-SUDO/unescape_packed.c, run up to the access that is refused.
 
 usage: python3 -I -B tools/mk_sudo_p1_pre_check.py [--check]      (any cwd; needs cc) writes attempts/SudoP1PreCheck.lean; --check: only says whether the file is what this would write      a few seconds
+Exit of --check: 0 fresh, 1 STALE, 3 NOT CHECKED, for there is no cc on the path (row 1101; tools/check_generated.py counts that as not fresh).
 
 The C is compiled at -O0. Each of its two buffers ends at a page that cannot be touched, so the first access behind one of them is caught, and `user_args` can be read then. It starts as 0xEE, a value that no string here has: so each cell that was written shows, a 0 too.
 Every string over {NUL, backslash, space, tab, a, 200} of length 1 to 4, 1,554 of them, each with k = 1, 2, 3 and 4, in a `user_args` of 16 cells, which is room enough: a call returns, or it is refused at the first cell behind `from`.
@@ -10,6 +11,7 @@ LIMITS: six byte values, four cells of `from`; -O0 and one compiler; a buffer th
 """
 import itertools
 import os
+import shutil
 import struct
 import subprocess
 import sys
@@ -150,6 +152,9 @@ def main(argv):
     if argv[1:] not in ([], ['--check']):
         print(__doc__)
         return 2
+    if shutil.which('cc') is None:
+        print('NOT CHECKED: no C compiler (cc) on the path')
+        return 3
     t = text()
     if argv[1:]:
         same = os.path.exists(OUT) and open(OUT, encoding='utf-8').read() == t

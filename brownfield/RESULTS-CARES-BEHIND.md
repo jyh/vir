@@ -3,7 +3,7 @@
 Scored 2026-12-22 by the 335th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-CARES-BEHIND (ad30d853). Six Lean runs: bf-1476 to bf-1478, red; bf-1479, both files green; bf-1480, the probe, green; bf-1481, the reds.
 The writer is that of c-ares 1.11.0, public and repaired since 2016 (CVE-2016-5180); nothing here goes beyond the function and its two buffers.
 
-**In one sentence** (`wvc_fault_any`): where the bytes that `enc` writes for a name do not fit the buffer, the writer compiled with bounds checks ends in FAULT, the name and every other cell of the caller hold what they held, and each cell of the buffer holds the byte that belongs there, wherever name and buffer lie, as long as they do not overlap.
+**In one sentence** (`wvc_fault_any`): where the bytes that `enc` writes for a name do not fit the buffer, the writer compiled with bounds checks ends in FAULT, the name and every other cell of the caller hold what they held, and each cell of the buffer holds the byte that belongs there, wherever name and buffer lie, as long as they do not overlap (and within the premises that are named at the end of this page).
 
 `wvc_fault_full` (row 1095) had this with one premise more, `hap`: the name does not lie in the first |out| cells from the buffer's start. That left out the one place where the CVE does harm to the name: right behind the buffer, where the unchecked writer puts a 0 on its first byte for 191 of 5,471 names (`RESULTS-CARES-NAME.md`). The other premises are the same, word for word, and so is the end.
 
@@ -37,9 +37,12 @@ A store is finite, so there is a place above everything. The name goes there, `w
 
 ## What it is not
 - **There is no theorem in raw cells for this place.** `wvc_ran_full` speaks of registers and 64-bit words at the addresses of `s4/run_cares.c`, where the name lies in front of the buffer. `wvc_fault_any` speaks in the layout's terms and holds at any addresses. The runs of `s4/cares_name_behind.py`, 20,244 of 20,244, are at addresses that it covers, but nobody has proved for them that the machine starts as its premise `hD` asks.
+- *Row 1101*, a test by another head (its script is not in this folder): the same machine code with the name at six places in the buffer's page, right in front of the buffer and 0, 1, 2, 5 and 900 cells behind its end. At each place 20,244 calls end in FAULT with the buffer full and 9,576 return with the text, and no other cell changes. `hap` is false on all 20,244 at 0 cells, and on 16,141, 12,293 and 2,246 at 1, 2 and 5. The unchecked program changes the name at these four places, on 19,572, 16,007, 12,229 and 2,246 calls (a write of the value that was there does not show).
 - It is the FAULT's end. Where the bytes fit, the older theorem (`wvc_done`) had no such premise.
 - `fault_renamed` speaks of a run that faults, in the source language. Of one that returns it says nothing.
 - "Wherever" is within the premises that `wvc_fault_full` had: the regions lie where the layout can hold them (`hpl`), the cells hold 64-bit numbers (`hcl`), and a label of the name is shorter than 2^31 bytes. The machine is x86lean's model, and a cell of 64 bits holds one byte. It is one function of c-ares, cut out as `object-CARES/` says.
 
 ## The price
 5 to 7 Lean runs were pinned. It took 6.
+
+*Read by another head the same day (row 1101, ef581971..5db845ac): the theorems say what this page says of them, no score changes; the statements compared once more by a script of that head. The sentences marked row 1101 are from that read.*
