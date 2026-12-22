@@ -53,9 +53,14 @@ def texts():
         # the limit after a line that BEGINS as an axiom answer and is not one (a non-author read of #175, F1): made up, as the reader's was
         'limit-after-answerlike': [re.sub(POS, '', nested[0]), "'K7.x' depends on axioms because of the term above", nested[1]],
         'limit-after-noaxiomslike': [re.sub(POS, '', nested[0]), "'K7.x' does not depend on any axioms, nor on the term above", nested[1]],
-        # a whole answer's first words with a limit's text after its `]` on the same line (#176's NOTE): made up; 0 of 18,725 answers
-        # in the tracked logs have text after the `]`
+        # a whole answer's first words with a limit's text after its `]` on the same line (#176's NOTE): made up; at 16781db1 none of the
+        # 18,705 answers that begin a line of the tracked *.log files has text after the `]`
         'limit-after-answertail': [re.sub(POS, '', nested[0]), "'K7.x' depends on axioms: [propext] " + nested[1]],
+        # the same with a second `]` at the end of the line; with a comma in the list and no `]`; with neither (#179's read, LOW 1: three
+        # weaker forms of the stop passed every control; each now misses some of these): made up, as the reader's were
+        'limit-after-answertail2': [re.sub(POS, '', nested[0]), "'K7.x' depends on axioms: [propext] " + nested[1] + ' [x]'],
+        'limit-after-answercomma': [re.sub(POS, '', nested[0]), "'K7.x' depends on axioms: [propext, " + nested[1]],
+        'limit-after-answeropen': [re.sub(POS, '', nested[0]), "'K7.x' depends on axioms: [propext " + nested[1]],
         # a line that is `info:` alone, or `info:` and a tab (#175's read, F2): not a message, so the limit after it is read (fail-closed)
         'limit-after-infocolon': [re.sub(POS, '', nested[0]), 'info:', nested[1]],
         'limit-after-infotab': [re.sub(POS, '', nested[0]), 'info:\tthe goal follows', nested[1]],
@@ -127,7 +132,8 @@ AT, TIME = 'reds_at.py', 'reds_time.py'
 LIMITS = ('limit', 'limit-kernel', 'limit-memory', 'limit-steps', 'limit-2line',     # a non-author read of #174 (F2): all but the first were passed
           'limit-after-quote', 'limit-after-info', 'limit-after-warning',          # its round-2 read (a NOTE): these three were passed
           'limit-after-answerlike', 'limit-after-noaxiomslike',                    # #175's read (F1): both passed at ac36e6e5
-          'limit-after-answertail', 'limit-after-infocolon', 'limit-after-infotab')   # #176's NOTE; #175's read, F2 (refused already)
+          'limit-after-answertail', 'limit-after-infocolon', 'limit-after-infotab',   # #176's NOTE; #175's read, F2 (refused already)
+          'limit-after-answertail2', 'limit-after-answercomma', 'limit-after-answeropen')   # #179's read, LOW 1 (refused already)
 OUTSIDE = ('outside', 'outside-file', 'outside-nopos',                               # the same read (N1): the last two were passed
            'outside-samebase', 'outside-prefixed')                                    # #175's read, F6: both passed at 9436de4f
 ENDS = ('answer-ends', 'noaxioms-ends', 'answer-wrap-ends')                           # #175's read (F1): no control pinned the stop; want 0

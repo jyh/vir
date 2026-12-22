@@ -25,4 +25,4 @@ the word of cell i is the world's cell i.
 - **`DriverCall` is all that is compared.** It says nothing of the other registers and the flags.
 - The probe is not the router: that the router's image is then called in the same state rests on the C file being the same but for the image.
 - The word at rsp0 is only asked to be a canonical address, which is what the theorem asks.
-- No non-author read yet.
+- Read by a non-author at d60e04fb (#169); a change to this page after that head is not part of that read. *(Until 2026-12-21 this line said that nobody had.)*

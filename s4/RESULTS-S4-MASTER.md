@@ -37,4 +37,4 @@ s4m-004 and s4m-005-mr2 are the ones scored. The checkout they name, f22f3bcf, i
 - **Three programs.** Nothing is said of a program that uses the fixed-width integers, which 859bce8b did not have.
 - **The comparison is of the emitted program**, given one table of instruction lengths. It does not compare the two compilers' theorems.
 - **Master moves.** This is a reading at 2e1bf2ec.
-- No non-author read yet.
+- Read by a non-author at 4fc45a7b (#168); a change to this page after that head is not part of that read. *(Until 2026-12-21 this line said that nobody had.)*
