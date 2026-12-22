@@ -5,6 +5,9 @@ Scored 2026-12-22 by the 325th vir head, on local branch `brownfield-p1dom`, aga
 **In one sentence** (`p2_ran`, the plain program; `p2j_ran`, the hardened one): put l in the cells of `from`, set the registers and the control block as `s4/run_sudo.c` sets them and call the program at 0x200000000000; wherever the source is safe, the machine comes back to its caller with the status of a normal return, the answer
 is `user_args` with the text in it and its last byte made a NUL, if the k arguments come to their end inside of the room, else NULL with the first `size` bytes of the text; the cells behind what is written hold what they held, and l is still in `from`.
 
+**The same without a spec in it** (`p2_ran_args`, `p2j_ran_args`, `Brownfield/S2B/RanArgs.lean`, row 1076): let `from` hold any arguments, each a list of bytes without a NUL and with a NUL behind it, and then anything; let k be their number and `size` at least the bytes that they take, as sudo's caller computes it, and at most the cells of `user_args`.
+Then the machine comes back with `user_args`, and in it stand the arguments without their escapes, a space between each two, and a NUL at the end. An argument that ends in a backslash is no exception. 803 of the 1,003 inputs of `s4/` are such calls, 300 of them with the bug's input.
+
 With `p1_ran` (`RESULTS-S4-SUDO-RAN.md`) three of the four programs of `s4/RESULTS-S4-SUDO.md` now have a theorem from raw cells to raw cells. The fourth is the old loop with the compiler's checks.
 
 ## What is asked
@@ -25,7 +28,9 @@ The hardened theorem asks for the same and nothing more: its program wants the c
 | 2 | 1, 0 | 92, 0, and the third cell is as it was | `p2_ran_closed`, `p2j_ran_closed`. The old loop's code left 0, 97, 0 here (`p1_ran_closed`) |
 | 1 | 0, 0: NULL | 92, and the second cell is as it was | `p2_ran_null`, `p2j_ran_null` |
 
-**The programs that were printed are these** (`p2v_prog`, `p2j_prog`): what `s4/EmitSudo.lean` prints as `fixed` and as `fixedj` is the theorems' program, at every `size` and k. Its text of `low` is copied, and the generator refuses if the copy is not the text.
+*(Row 1076, in `attempts/Read1076Probe.lean`: k = 3 and `size` 3, so that an argument is missing and the room runs out first: NULL, with 92, 32, 97, and the fourth cell as it was, `ran_missing` and `ranj_missing`. And in `RanArgs.lean` the call as sudo makes it, `size` 4 and k = 2, with the arguments `\` and `a`: 92, 32, 97, 0, `p2j_args_closed`.)*
+
+**The programs that were printed are these** (`p2v_prog`, `p2j_prog`): what `s4/EmitSudo.lean` prints as `fixed` and as `fixedj` is the theorems' program, at every `size` and k. Its text of `low` is copied, and the generator refuses if the copy is not the text. *(Row 1076: the same text means the same program only if its names mean the same, and the copy stands under other `open` lines. With the text under the emitter's own `open` line the two are equal by definition: `low_same`, `prog_fixed`, `prog_fixedj`.)*
 
 ## The runs (`s4/sudo_p2_covered.py`, `s4/logs/sudo1075-covered-001.log`, half a minute)
 Of the 1,003 inputs of `s4/`:
@@ -34,7 +39,7 @@ Of the 1,003 inputs of `s4/`:
 |---|---|---|
 | **covered, `user_args` returned** | 823 | 308 |
 | **covered, NULL returned** | 151 | 58 |
-| not covered: `size` is 0 | 29 | 5 |
+| not covered: `size` is 0, and with it `user_args` here, which has `size` cells | 29 | 5 |
 
 - On each of the 974, each program leaves the theorem's answer and cells, and no other change that the runner sees; once with `user_args` full of 0x77 before the call and once with zeros, so that a byte that is the filling shows in the other run.
 - Controls: with the other answer the test passes on none; with the last written byte left out, on none of those where it shows.
@@ -60,4 +65,4 @@ bf-1430: `decide` on the length of a list whose first entry is an `if` over vari
 - Where the source is not safe it says nothing. None of the 1,003 inputs is such a one.
 - The number of steps is not given. Of memory outside the two buffers nothing is said but the status and the two words of the answer.
 - The loop in packed form, not sudo; T is tested, not proved; a cell of 64 bits holds one byte. The answer is the compiler's two words and not an address in a register.
-- Not yet read by another head (row 1076).
+- *Read by another head the same day (row 1076): the statements hold, the runs are the same line for line, and no score changes. A `size` of 0 is inside of the theorems where `user_args` has a cell (`ran_size0`). `RanArgs.lean` is the read's own and has not been read by another head.*

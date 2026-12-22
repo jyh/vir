@@ -26,7 +26,9 @@ Three lists name x86 theorems, each with its file and line (`python3 -I tools/ax
   of c-ares and the agent-written fixes are only here.
 - `HEADLINES-BROWNFIELD-STEPS.tsv`: how many x86 steps a compiled call takes, at most, with the bound.
 
-Four to read first:
+Five to read first:
+- [`p2j_ran_args`](Brownfield/S2B/RanArgs.lean): sudo's fixed unescape loop, compiled, at fixed addresses and in terms of registers and 64-bit words alone: for any arguments, packed as sudo's caller sizes them, the machine returns with the
+  arguments unescaped and joined in its buffer (`RESULTS-S4-SUDO-RAN-FIXED.md`; axioms: `logs/bf-1433.log`).
 - [`unesc_x86j_out_reaches`](Brownfield/S2B/TotalUj.lean): sudo's fixed unescape loop, compiled, reaches a state that holds the value it returns and the cells of its
   output buffer (axioms: `logs/bf-1275.log`). The lists have an older form, [`unesc_x86j`](Brownfield/S2B/X86Uj.lean), which gives the value only, assumes a finished run
   of the source, and lets the program stop out of room.
