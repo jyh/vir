@@ -32,3 +32,5 @@ Row 704's proof keeps its two loops inside of two theorems (`d3V`, `d1V`); only 
 
 ## Then the price
 What a theorem "p1 is safe if and only if ..." would take: which blocks need a lemma of their own, which exits no input of row 704's domain takes, how many doors, and what `load_outF` lacks for two regions. A yes or a no.
+
+*Scored the same day in RESULTS-SUDO-P1-DOMAIN.md: SX1 to SX6 HOLD.*
