@@ -41,3 +41,23 @@ from the start of `from`. The three standard axioms at most.
 
 **What it is not.** Not yet a theorem about the x86 program, and ZP is still a premise: part (4) must get it from the theorem's own premise, that k strings are packed
 in `from`, and say what Z is in their lengths.
+
+## Part (4): the x86 theorem (`X86UjStepsZT.lean`, `ClosedUjStepsZ.lean`; Addendum 4 pinned at 3c295f4a), 2026-12-21
+| | predicted | measured | |
+|---|---|---|---|
+| PZ14 | `ujn_startZP` on the premises of `unesc_x86j_steps`, none added | as stated. It uses `Seg`, the capabilities, the placing and k's equation with the number of ends | HOLDS |
+| PZ15 | **19,271 + 19,187 Z** on exactly those premises | `unesc_x86j_steps_z`; the premises compared as text by the script, 1,638 characters, equal | HOLDS |
+| PZ16 | the closed call on `unesc_x86j_steps_at`'s arguments, Z = 2 | `unesc_x86j_steps_z_at` (bf-1359): at most 57,645 steps, where the bound in the buffer's length gives 329,113 | HOLDS |
+| PZ17 | the three standard axioms at most; within 4 builds | propext, Classical.choice, Quot.sound; bf-1357 red (one missing import), bf-1358 and bf-1359 green | HOLDS |
+
+**What it says.** sudo's compiled fixed unescape loop returns within 19,271 + 19,187 Z steps of the x86 model, Z the bytes that its arguments and their NULs occupy.
+Row 1017's bound has the same rate in the length of the buffer that holds them, which may be larger.
+
+**Limits.**
+- A bound, not the count: row 1017's page has the counts of 65 concrete runs, the largest 0.717 of a bound with this rate. This bound was not compared with runs.
+- It says when the value is there, and nothing of the bytes that the loop writes.
+- Z is the last NUL's index and one more from the start of `from`; the arguments lie back to back from there, by the premise `Seg`.
+- The hardened loop only (`uj`), as row 1017. No non-author has read this page or these files.
+
+**The row's cost.** 16 logs, bf-1344 to bf-1359: 7 green builds, 2 red ones on the way (a tactic and an import that these files do not have), 3 controls that must be
+red, 1 repeat, 3 that ran on files not yet written. The price page said 14 to 24.
