@@ -32,3 +32,16 @@ Pinned 2026-12-22 by the 337th vir head, before the first build of what it speak
 | CH8 | `stepU`, `codeB` and `runU_sim` with it: the test asks of a load that its ADDRESS is live, and `Room.cap` goes. The run on `\.` then ends with the answer 3 (CH3 as it is). |
 
 CH1 held at the first build (bf-1488), CH2 at the second (bf-1489), for the machine that asks a bound of loads. Five of the 5 to 9 Lean runs are spent; the stop at 12 stays.
+
+## Addendum 2 (2026-12-22, by the 338th vir head; after bf-1493, before the first build of CaresHarm.lean as it now stands)
+CH7 held at the first build (bf-1493, on propext, Classical.choice and Quot.sound), and `stepU_sim`, `runU_sim` and `lower3u_runs` with loads in them are green in the same run. The trace in that run prints every access through the buffer:
+at step 268 a load of cell 0 and at 272 the store of 1; at 480 and 484 the same of cell 1, with 46; at step 670 a LOAD of cell 2, out of the two cells; at step 673 the STORE of a 0 there; the end at step 710 with the answer 3 and the cells 1, 46, 0, 46, 0.
+So what addendum 1 took from the words at hand is measured: the index is 2, and the name's first byte is read before it is overwritten. That is a print of the compiler's word machine and no theorem.
+
+| id | prediction |
+|---|---|
+| CH9 | `run_end`, `wvu_closed_behind` and `cve_2016_5180_pair` are green at the next build (bf-1494), under 8 GB and ten minutes. |
+| CH10 | A third red beside CH5's two: `stepU_sim` for a word step whose load gives the NEXT cell's word is refused at the load, because `sim_loadU` gives the word of the cell that the program names. The three are in one file, `attempts/CaresHarmReds.lean`, each with its line written there before the run; three errors, none a timeout. |
+
+CH5's second red, made exact: the bound is put back into the store and not into the load. With both the run would stop at the load, three steps earlier.
+Six Lean runs are spent. The stop at 12 stays.
