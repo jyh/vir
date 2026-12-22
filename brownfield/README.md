@@ -46,7 +46,7 @@ Then the pages:
   the length of its buffer. sudo's loop has two: `RESULTS-STEPS-UNESC.md` in the buffer's length, and `RESULTS-STEPS-Z-PACKED.md` in the bytes that its
   arguments occupy, by a checker that counts NULs (`WHYNOT-STEPS-UNESC-Z.md` says why the one before it could not).
 - `s4/RESULTS-S4-*.md`: the machine code itself, run under Rosetta 2 and NOT on an x86-64 processor: crc32_z against zlib on 693 inputs, and sudo's loop, old and fixed,
-  on 1,003 made inputs, 371 of them with the bug.
+  on 1,003 made inputs, 371 of them with the bug. `RESULTS-S4-SUDO-STEPS.md`: the instructions of the fixed loop counted, against the proved bound.
 
 For the premises, read the theorem and not a page's summary of it.
 

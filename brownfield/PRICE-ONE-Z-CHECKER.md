@@ -18,7 +18,8 @@ The claims are the committed tables of X86KA1jStepsZ and X86SvStepsZ, carried ov
 
 ## The probe (bf-1364, bf-1365)
 **Correction to the first paragraph, which was pinned:** the layer has three such checkers. strlcpy's claims are under the first, StepsCheckZ (row 1012); StepsCheckZK is that one with
-let-blocks and an offset, and has the three c-ares counts.
+let-blocks and an offset, and has the three c-ares counts. *(The non-author read, row 1044: "no byte can be learnt" is too strong. The rule asks for
+c = nz and c + 1 ≤ the box's low end of Z, and not for x: a claim whose box has that end above nz learns a byte with x = 0 too.)*
 
 bf-1364 is red at one place of my own proof of `oz2` (`decide` on a statement with free variables); its four lists are bf-1365's. bf-1365 is `saltbuild EXIT=0`.
 
