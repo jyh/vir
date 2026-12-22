@@ -492,7 +492,7 @@ theorem step_up {B : Code} {c₀ : Int} {T : List Int} {L : Int → Sh} (hB : �
       have hf : op ≠ .free := by
         rintro rfl
         exact no_fit hc.1
-      have hnew : ∀ w, Inv B c₀ T L b (.run c' (w :: ρ) []) := fun w => .run hz (cons_sh hρ True.intro) hc.2
+      have hnew : ∀ w, Inv B c₀ T L b (.run c' (w :: ρ) []) := fun w => .run hz (cons_sh (S := .any) hρ True.intro) hc.2
       simp only [stepIR, Option.bind_eq_some_iff, Option.map_eq_some_iff] at h
       obtain ⟨ws, hws, r, hr, rfl⟩ := h
       simp only [opIR, Option.bind_eq_some_iff, Option.map_eq_some_iff] at hr
