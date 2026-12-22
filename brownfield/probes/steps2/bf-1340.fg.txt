@@ -1,0 +1,5 @@
+MAX 1.42 GB X86DnSteps.lean
+MAX 0.70 GB X86UjSteps.lean
+MAX 0.21 GB Audit.lean
+rounds 143, longest round 0.47 s, poll 0.5 s
+watched 3 processes, stopped 0
