@@ -78,7 +78,7 @@ theorem door3 : ∃ (as : List Atom₂) (τ : Ty₂) (e : Tm₂), Atom.evalL as 
   case run => unfold TC; refine goC 3 rfl rfl rfl ?_; vrunC FatC_subst; exact H
   case ev => rfl
 
-/-- Block 29 up to its load, which is the probe behind the byte that it steps to. -/
+/-- Block 29 up to its load. The load is T's probe for the step over two bytes: it asks for the byte before the new place, j + 1. The C has no read there. -/
 theorem door29 (hj0 : 0 ≤ j) : ∃ (as : List Atom₂) (τ : Ty₂) (e : Tm₂), Atom.evalL as = some [.const (.cap p), .const (.int (j + 2 - 1))] ∧
     (Triple (RegionAt p L g) (.letOp .load as τ e) Q → TC p L Q 29 w j b1 b2 b3 b4 g) := by
   apply Exists.intro; apply Exists.intro; apply Exists.intro

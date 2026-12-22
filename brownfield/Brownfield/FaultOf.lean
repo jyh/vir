@@ -1,7 +1,8 @@
 /-
   row 1052 (PREDICTIONS-CJSON-DOMAIN): FROM A PROOF ABOUT `Triple` TO ONE ABOUT `TripleF`, by rewriting the proof term. TotalOf.lean's `totalise`, with the twins of TripleF.lean for those of TripleH.lean.
   A lemma "if the triple holds at the next block, it holds at this one" is made of rules that go one step forward. Read with the other twins the same proof says: if the run from the next block reaches a fault, so does the
-  run from this one. `faultise c` adds `c.flt`, and the twins that it needs; the kernel checks each from nothing. It is refused for a proof that ends in a return, since a return is no fault and its rule has no twin.
+  run from this one. `faultise c` adds `c.flt`, and the twins that it needs; the kernel checks each from nothing. It is refused for a proof that ends in a return, since a return is no fault and its rule has no twin,
+  and for a proof that uses any other rule without one; `#faultise_rules` names them (READ-1055 F2).
   Nothing here is trusted. As in TotalOf.lean, a refused declaration is taken out of the environment again.
 -/
 import Brownfield.TotalOf
@@ -64,10 +65,12 @@ elab "faultise " ids:ident+ : command => do
     if t == c then throwError "faultise: {c} does not speak of Triple"
     logInfo m!"faultise: {t}, with {s.made.size} declarations rewritten: {s.made.toList}"
 
-/-- The derived map, printed. -/
+/-- The derived map, printed, and the rules of `totalise` that have no twin here. -/
 elab "#faultise_rules" : command => do
-  let rs := rules (← getEnv)
-  logInfo m!"{rs.toList.length} constants have a twin of the same type: {rs.toList.map (·.1)}"
+  let env ← getEnv
+  let rs := rules env
+  let (tot, _) := ruleMap env
+  logInfo m!"{rs.toList.length} constants have a twin of the same type: {rs.toList.map (·.1)}; rules of totalise without one: {(tot.toList.map (·.1)).filter (!rs.contains ·)}"
 
 end Brownfield.FaultOf
 

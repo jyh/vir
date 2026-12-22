@@ -205,10 +205,14 @@ three missing instances of the byte's read-back were three lines.
 | main side | 3 | **0** | a walk of the compiled program at one call; the total form says that it arrives |
 
 ### Stage 3 is most of the range, and it has to be done another way here
+*[row 1055, the same day: the figures of this section hold, its reason does not. **The cells need not be known.** Stage 3 says that every state which the run REACHES has its numbers in range; it does not say that the run stops. A proof can
+go by the number of steps, and then a cycle on which nothing moves is no obstacle: `srcR_family`, and beside it a term that goes round for ever and is in range (attempts/Read1055Probe.lean, bf-1394). Nor do the bounds ask for a cell: with
+every load free to return anything, 0 ≤ into ≤ json ≤ L at each state, for buffers of 1 to 12 cells (tools/cjson_cellfree.py; a walk, not a proof). So there is **a second way**: the old rules with a count of steps, each of the 49 blocks
+once, as for musl's fix, and one statement about the two indices for all of them; no rule about cells, no copy of the 38. Its cost is not measured. It is tried first, and the range stands until then.]*
 - **The way of the templates does not close.** It speaks of every store with the same regions and forgets the cells between two blocks. This term has a cycle of 17 blocks on which no index moves: a slash, a slash, into the `//` comment, a
   newline, and back to the outer loop. A run never goes round it, because one cell cannot be a slash and a newline; a proof that forgets the cell cannot say so. Every such cycle passes block 19, the exit at the newline.
 - **With the cells known, it is L2's proof again.** Apart from six rules and definitions, L2's 120 declarations fall into three kinds. 39 look into a block (334 lines). 38 only put those together (364 lines), and never say what the statement at a block
-  is, so their text can stand over another statement. 43 do not speak of blocks at all. So stage 3 is the 39 again with the stage's own stepper, and a copy of the 38 by script.
+  is, so their text can stand over another statement *[row 1055: 35 of them; `TC_congr`, `claim_of_top` and `cj_runs` do look into it]*. 43 do not speak of blocks at all. So stage 3 is the 39 again with the stage's own stepper, and a copy of the 38 by script.
 - **Three small rules are missing:** a load that gives the cell's value, a store that says which cell changed, and a test that hands its fact to each side. L2 has all three; stage 3 has them only without the value, the cell and the fact.
 
 | part of S3 | builds |
@@ -219,7 +223,8 @@ three missing instances of the byte's read-back were three lines.
 | the red file | 1 |
 
 **The first build that can prove this price wrong** is the first line of that table: the three rules, then a copy block (39) and a test with two exits (13), in one file. If a block passes the heartbeat limit there, or the range
-check does not close with a cell's value in the state, then stage 3 goes back to the rule's 6 to 40. It comes first if the answer is yes.
+check does not close with a cell's value in the state, then stage 3 goes back to the rule's 6 to 40. It comes first if the answer is yes. *[row 1055: the same two blocks, but by the second way first; the way with the cells is what is left if
+that one fails.]*
 
 ### What it would add for a reader
 - The one sentence of RESULTS-CJSON-S4 about the compiled program: for every closed text the x86 code reaches its return with the SPEC's bytes in memory. The compiled function could then be run as bytes, as the programs of s4/ are, with a theorem about what it leaves.
@@ -229,10 +234,10 @@ check does not close with a cell's value in the state, then stage 3 goes back to
 ### Scores
 | id | verdict | measured |
 |---|---|---|
-| CX1 | **HOLDS** | 67 edges, 14 of them always move an index; one strongly connected part of 17 blocks is left, and b19 is on every cycle in it |
-| CX2 | **FALSE** | three rules are missing, not one, as soon as the cells are known; and CX1 says that they must be |
+| CX1 | **HOLDS** | 67 edges, 14 of them always move an index; one strongly connected part of 17 blocks is left, and b19 is on every cycle in it *[row 1055: found again in the LLVM text, without T: two such cycles, 17 blocks by the newline and 16 by the NUL. The second sentence of CX1, "the cells have to be known", is FALSE]* |
+| CX2 | **FALSE** | three rules are missing, not one, as soon as the cells are known; and CX1 says that they must be *[row 1055: they need not be]* |
 | CX3 | **FALSE, and a bad question** | the closed calls were made for 27 programs together, and strlcpy, the trial, was in 8 of those builds. More to the point, each took its closed arguments from an old witness, so none of them shows what a new program pays |
-| CX4 | **HOLDS** | none of the 40 takes a program's name; their options are for dry runs and output folders |
+| CX4 | **HOLDS** | none of the 40 takes a program's name; their options are for dry runs and output folders *[row 1055: which 40 is written nowhere, and searches by name give 28 to 79; none of the 30 whose usage line the reader saw takes one]* |
 | CX5 | **HOLDS** | 13 to 28 |
 
 ### Limits
