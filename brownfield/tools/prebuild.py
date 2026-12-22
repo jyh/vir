@@ -2,16 +2,17 @@
 """prebuild.py: row 1078: what can be known about a build before it waits for the lock.
 
 usage: python3 -I -B tools/prebuild.py NAME FILE...      (any cwd) NAME: the log's name, bf-1433; FILE: every Lean file that this build judges for the first time      about 15 s
-       python3 -I -B tools/prebuild.py --selftest        about 10 s
+       python3 -I -B tools/prebuild.py --selftest        about 15 s
 
 bf-1429 waited for the lock and died of three names that were opened from one namespace and stand in another (`stR`, `layU`, `layU_ok`); tools/open_census.py finds them in a second, and nobody had run it.
-Three checks, side by side:
+Four checks, side by side:
   log        logs/NAME.log is not there (logged-build.sh refuses a taken name too, but says so only when it is called)
   names      tools/open_census.py on the files: 0 findings
   generated  tools/check_generated.py: every generated file is what its generator writes, and no compare mode is unlisted
+  twice      tools/olean_twice.py on the files: no two of the modules that a file imports declare one name in a way that Lean refuses (bf-1426)
 Each has ONE good verdict, its rc and its last line together; anything else (a finding, a crash, a tool that says nothing) is printed and refused.
-Exit 0 iff all three are good, 1 if one is not, 2 on a usage error.
-LIMITS: it does not elaborate anything. A name that Lean core or mathlib has, two imported files that make the same twin (bf-1426), a `decide` over a variable (bf-1430), a stale import and a proof that is wrong all pass. It is not wired into logged-build.sh: run it by hand.
+Exit 0 iff all four are good, 1 if one is not, 2 on a usage error.
+LIMITS: it does not elaborate anything. A name that Lean core or mathlib has, a `decide` over a variable (bf-1430), a stale import and a proof that is wrong all pass. It is not wired into logged-build.sh: run it by hand.
 """
 import os
 import re
@@ -26,6 +27,7 @@ LOGS = os.path.join(BF, 'logs')
 PY = [sys.executable, '-I', '-B']
 CENSUS = PY + [os.path.join(TOOLS, 'open_census.py')]
 GENERATED = PY + [os.path.join(TOOLS, 'check_generated.py')]
+TWICE = PY + [os.path.join(TOOLS, 'olean_twice.py')]
 FOUND = re.compile(r'^  (COLLIDES|SHADOWED|REDECLARED)  ')
 
 
@@ -58,8 +60,15 @@ def generated(name, files):
     return good, ['%s compare modes and %s diffs are fresh' % m.groups()] if good else [l for l in out if 'rc=0' not in l][-6:] + ['rc %d %s' % (rc, err[:200])]
 
 
+def twice(name, files):
+    rc, out, err = call(TWICE + files)
+    m = re.fullmatch(r'olean_twice: 0 refused over %d file\(s\); (\d+) modules read, (.*)' % len(files), out[-1])
+    good = rc == 0 and m is not None and int(m.group(1)) > 0
+    return good, ['no name twice in %s modules (%s)' % m.groups()] if good else [l.strip() for l in out if l.startswith('  ')] + ['rc %d: %s' % (rc, (out[-1] or err)[:90])]
+
+
 def run(name, files):
-    checks = (log, names, generated)
+    checks = (log, names, generated, twice)
     with ThreadPoolExecutor(len(checks)) as ex:
         got = list(ex.map(lambda c: c(name, files), checks))
     for c, (good, lines) in zip(checks, got):
@@ -86,19 +95,19 @@ def main(argv):
 def selftest():
     import contextlib
     import io
-    global CENSUS, GENERATED, LOGS
-    real, fresh = (CENSUS, GENERATED, LOGS), PY + ['-c', 'print("modes 1 + diffs 0: 0 not rc 0")']
+    global CENSUS, GENERATED, LOGS, TWICE
+    real, fresh = (CENSUS, GENERATED, LOGS, TWICE), PY + ['-c', 'print("modes 1 + diffs 0: 0 not rc 0")']
     arms = []
 
-    def out(*args, census=None, gen=fresh):
-        global CENSUS, GENERATED
-        CENSUS, GENERATED = census or real[0], gen
+    def out(*args, census=None, gen=fresh, two=None):
+        global CENSUS, GENERATED, TWICE
+        CENSUS, GENERATED, TWICE = census or real[0], gen, two or real[3]
         buf = io.StringIO()
         try:
             with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
                 rc = main(['prebuild.py', *args])
         finally:
-            CENSUS, GENERATED = real[:2]
+            CENSUS, GENERATED, TWICE = real[0], real[1], real[3]
         return rc, buf.getvalue()
     src = os.path.join(BF, 'Brownfield', 'S2B', 'RanUv.lean')
     with tempfile.TemporaryDirectory(prefix='prebuild_selftest_') as d:
@@ -123,13 +132,20 @@ def selftest():
         arms.append(('S3 RED: a taken log, and the next number', rc == 1 and 'the next free one is bf-14' in o and o.endswith('REFUSED: log\n')))
         rc, o = out('bf-14', clean, gen=PY + ['-c', 'print("x STALE rc=1"); print("modes 1 + diffs 0: 1 not rc 0"); raise SystemExit(1)'])
         arms.append(('S4 RED: a stale generated file, named', rc == 1 and 'x STALE' in o and o.endswith('REFUSED: generated\n')))
-        rc, o = out('bf-14', clean, census=PY + ['-c', 'pass'], gen=PY + ['-c', 'pass'])
-        arms.append(('S5 RED: tools that say nothing and return 0', rc == 1 and o.endswith('REFUSED: names generated\n')))
+        rc, o = out('bf-14', clean, census=PY + ['-c', 'pass'], gen=PY + ['-c', 'pass'], two=PY + ['-c', 'pass'])
+        arms.append(('S5 RED: tools that say nothing and return 0', rc == 1 and o.endswith('REFUSED: names generated twice\n')))
         rc, o = out('bf-14', clean, census=PY + ['-c', 'raise ValueError("boom")'])
         arms.append(('S6 RED: a census that crashes', rc == 1 and 'boom' in o and o.endswith('REFUSED: names\n')))
         rc, o = out('bf-14', clean, census=PY + ['-c', 'print("open_census: 0 finding(s) over 2 file(s); ")'])
         arms.append(('S7 RED: a census of another number of files', rc == 1 and o.endswith('REFUSED: names\n')))
         arms.append(('S8 usage: no file, a file that is not there, a path for a name: rc 2', [out(*a)[0] for a in (('bf-13',), ('bf-13', os.path.join(d, 'No.lean')), ('logs/bf-13', clean))] == [2, 2, 2]))
+        pair = os.path.join(d, 'Pair.lean')
+        with open(pair, 'x', encoding='utf-8') as f:
+            f.write('import Brownfield.S2B.TypedEj\nimport Brownfield.S2B.TypedWj\n')
+        rc, o = out('bf-14', pair)
+        arms.append(('S10 RED: two imports that define one name, as in bf-1426: named, and `twice` alone refuses', rc == 1 and 'TWICE  Pair.lean: ' in o and o.endswith('REFUSED: twice\n')))
+        rc, o = out('bf-14', clean, two=PY + ['-c', 'print("olean_twice: 0 refused over 1 file(s); 0 modules read, ")'])
+        arms.append(('S11 RED: a reading of no module', rc == 1 and o.endswith('REFUSED: twice\n')))
     LOGS = real[2]
     good, lines = generated('', [])
     arms.append(('S9 the real check_generated.py is read: %s' % lines[0], good))
