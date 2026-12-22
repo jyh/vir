@@ -89,8 +89,12 @@ theorem mop_ren (q : MOp) (cs : List VIRL2.Const) : q.apply (cs.map (renC f)) = 
   · cases q with
     | ofInt w => cases c₁ <;> rfl
     | _ => first | rfl | simp only [List.map_cons, List.map_nil, MOp.apply, asBits_ren]
-  · cases q <;> first | rfl | simp only [List.map_cons, List.map_nil, MOp.apply, asBits_ren]
-  · cases q <;> rfl
+  · cases q with
+    | ofInt w => cases c₁ <;> rfl
+    | _ => first | rfl | simp only [List.map_cons, List.map_nil, MOp.apply, asBits_ren]
+  · cases q with
+    | ofInt w => cases c₁ <;> rfl
+    | _ => rfl
 
 theorem mop_fix {q : MOp} {cs : List VIRL2.Const} {c : VIRL2.Const} (h : q.apply cs = some c) : renC f c = c := by
   cases c with
@@ -220,7 +224,8 @@ theorem store_twin (hf : Function.Injective f) {υ τ : Store} (hs : Twin f υ �
         · subst hqp
           by_cases hji : j = i
           · subst hji
-            exact (Finmap.lookup_insert _).trans (Finmap.lookup_insert _).symm
+            show (Finmap.insert _ v υ.H).lookup _ = (Finmap.insert _ v τ.H).lookup _
+            rw [Finmap.lookup_insert, Finmap.lookup_insert]
           · exact (Finmap.lookup_insert_of_ne _ (by omega)).trans ((hs.cell q m hq j h0 hj).trans (Finmap.lookup_insert_of_ne _ (by omega)).symm)
         · have hq' : τ.R.lookup q = some m := hq
           have in3 : Store.InRegion (q + j) q m := ⟨by omega, by omega⟩
@@ -230,10 +235,10 @@ theorem store_twin (hf : Function.Injective f) {υ τ : Store} (hs : Twin f υ �
           exact (Finmap.lookup_insert_of_ne _ n2).trans ((hs.cell q m hq' j h0 hj).trans (Finmap.lookup_insert_of_ne _ n1).symm)
       · exact Finmap.lookup_insert_of_ne _ fun e => ha p n h (e ▸ in1)
       · exact Finmap.lookup_insert_of_ne _ fun e => ha (f p) n hυ (e ▸ in2)
-    · simp only [if_neg hi]
+    · rw [if_neg hi, if_neg hi]
       exact .inl ⟨rfl, rfl⟩
 
-theorem constsOf_const (cs : List VIRL2.Const) : VIRL1.constsOf (cs.map fun c => (Atom.const c : Atom₂)) = some cs := by
+theorem constsOf_const (cs : List VIRL2.Const) : VIRL1.constsOf (cs.map Atom.const : List Atom₂) = some cs := by
   induction cs with
   | nil => rfl
   | cons c cs ih => simp only [List.map_cons, VIRL1.constsOf, ih, Option.map_some]
@@ -253,10 +258,11 @@ theorem op_ren (hf : Function.Injective f) {o : VIRL2.Op} (ha : o ≠ .alloc) (h
     | alloc => exact absurd rfl ha
     | free => exact absurd rfl hfr
     | m q =>
-      have e1 : opStep (.m q) (cs.map Atom.const) τ = (q.apply cs).map fun c => (Atom.const c, τ) := by
-        simp only [opStep, constsOf_const, Option.bind_some]
-      have e2 : opStep (.m q) ((cs.map (renC f)).map Atom.const) υ = (q.apply cs).map fun c => (Atom.const c, υ) := by
-        simp only [opStep, constsOf_const, Option.bind_some, mop_ren]
+      have e1 : opStep (.m q) (cs.map Atom.const) τ = (q.apply cs).map fun c => (Atom.const c, τ) :=
+        congrArg (fun o : Option (List VIRL2.Const) => (o.bind q.apply).map fun c => ((Atom.const c : Atom₂), τ)) (constsOf_const cs)
+      have e2 : opStep (.m q) ((cs.map (renC f)).map Atom.const) υ = (q.apply cs).map fun c => (Atom.const c, υ) :=
+        (congrArg (fun o : Option (List VIRL2.Const) => (o.bind q.apply).map fun c => ((Atom.const c : Atom₂), υ)) (constsOf_const (cs.map (renC f)))).trans
+          (congrArg (Option.map fun c => ((Atom.const c : Atom₂), υ)) (mop_ren f q cs))
       rw [e1, e2]
       cases h : q.apply cs with
       | none => exact .inl ⟨rfl, rfl⟩
