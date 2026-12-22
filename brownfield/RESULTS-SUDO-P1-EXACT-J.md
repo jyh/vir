@@ -32,6 +32,7 @@ Where `p1Out` has no text that fits, the source faults (`p1j_safe_iff`), and no 
 
 ## What it is not
 - **The model of x86, not a processor;** and the compiler's output as Lean has it. That those are the bytes that run is a comparison (`s4/`).
+- **Nothing is said of the machine's memory outside of `user_args`.** For the term it is (`p1j_runs`: `from` is as it was, and there is no third region); at the machine the statement reads the cells of `user_args` alone.
 - **No closed call on an input that hits the bug.** The premises can be met together where nothing hits it (row 745's closed calls are inside of this domain, by the `example`). A closed one with the bug needs a store of its own: row 1065.
 - T is tested, not proved; the packed form of the loop, not sudo; k is not 0.
 - Its author's own: no other head has read it yet (row 1062).
