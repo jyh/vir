@@ -254,12 +254,13 @@ theorem wvc_ran {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o �
 
 /-! ## 5. Closed calls on the name of the CVE's example, `\.` -/
 
-/-- A machine as run_cares.c has it: `\.` and its NUL in the name's cells, a buffer of Lu cells. -/
+/-- A machine as run_cares.c has it: `\.` and its NUL in the name's cells, a buffer of Lu cells. The four cells from the buffer's start hold run_cares.c's pattern: an empty memory reads as 0, and 0 is the byte that the unchecked writer leaves behind the two cells, so without a pattern "as it was" would hold of that writer too (row 1089). -/
 def cpuD (Lu : W) : X86.Cpu :=
   { regs := { r14 := 0x200120000000, rbx := 0x200130000000, r12 := 0x2001000FFFE0, rsp := 0x2001100FFFF8 }, rip := 0x200000000000,
     mem := X86.Mem.empty.writeN 0x2001100FFFF8 0x500000 8 |>.writeN 0x200130000010 0x200100000000 8 |>.writeN 0x200130000018 0x200110000000 8
       |>.writeN 0x2001000FFFE0 0x200200001000 8 |>.writeN 0x2001000FFFE8 3 8 |>.writeN 0x2001000FFFF0 0x200300001000 8 |>.writeN 0x2001000FFFF8 Lu 8
-      |>.writeN 0x200200001000 92 8 |>.writeN 0x200200001008 46 8 |>.writeN 0x200200001010 0 8 }
+      |>.writeN 0x200200001000 92 8 |>.writeN 0x200200001008 46 8 |>.writeN 0x200200001010 0 8
+      |>.writeN 0x200300001000 0xA5A5A5A5A5A5A5A5 8 |>.writeN 0x200300001008 0xA5A5A5A5A5A5A5A5 8 |>.writeN 0x200300001010 0xA5A5A5A5A5A5A5A5 8 |>.writeN 0x200300001018 0xA5A5A5A5A5A5A5A5 8 }
 
 theorem calledD2 : Called ([92, 46] ++ 0 :: []) 2 0x500000 (cpuD 2) where
   stopped := by decide
@@ -296,23 +297,24 @@ theorem calledD3 : Called ([92, 46] ++ 0 :: []) 3 0x500000 (cpuD 3) where
 /-- The specification writes three bytes for `\.`: 1, the dot, 0. -/
 theorem encDot : enc [92, 46] = ([1, 46, 0], true) := by simp [enc, Brownfield.CS.encW, Brownfield.CS.lab]
 
-/-- **`\.` in the two cells that 1.11.0 allots:** the machine is back with the status FAULT, and the cell behind the buffer is as it was. -/
+/-- **`\.` in the two cells that 1.11.0 allots:** the machine is back with the status FAULT, and the cell behind the buffer holds the pattern that it held. The unchecked writer leaves a 0 there. -/
 theorem wvc_closed_fault : ∃ n, (X86.runP (PR S2BRan.S4.ilen) n (cpuD 2)).rip = 0x500000 ∧ (X86.runP (PR S2BRan.S4.ilen) n (cpuD 2)).mem.readN 0x200130000000 8 = 1 ∧
-    (X86.runP (PR S2BRan.S4.ilen) n (cpuD 2)).mem.readN (cellAddr 0x200300001000 2) 8 = (cpuD 2).mem.readN (cellAddr 0x200300001000 2) 8 := by
+    (X86.runP (PR S2BRan.S4.ilen) n (cpuD 2)).mem.readN 0x200300001010 8 = 0xA5A5A5A5A5A5A5A5 := by
   obtain ⟨n, ⟨-, h2, -⟩, hor, -, hB⟩ := wvc_ran S2BRan.S4.ilen_ok [92, 46] [] (by decide) (by decide) (by decide) 2 (by decide) (by decide) 1 (by decide) (by decide) (by decide) calledD2
   rw [encDot] at hor
   rcases hor with ⟨hc, -⟩ | ⟨-, h4⟩
   · exact absurd hc (by decide)
-  · exact ⟨n, h2, h4, hB 0 (by decide)⟩
+  · exact ⟨n, h2, h4, (hB 0 (by decide)).trans (by decide +kernel)⟩
 
-/-- **`\.` in three cells:** a normal return, the answer 3, and 1, 46, 0 in the buffer. -/
+/-- **`\.` in three cells:** a normal return, the answer 3, 1, 46, 0 in the buffer, and the pattern in the cell behind it. -/
 theorem wvc_closed_done : ∃ n, (X86.runP (PR S2BRan.S4.ilen) n (cpuD 3)).rip = 0x500000 ∧ (X86.runP (PR S2BRan.S4.ilen) n (cpuD 3)).mem.readN 0x200130000000 8 = 0 ∧
     (X86.runP (PR S2BRan.S4.ilen) n (cpuD 3)).mem.readN 0x200120000000 8 = 3 ∧ (X86.runP (PR S2BRan.S4.ilen) n (cpuD 3)).mem.readN 0x200300001000 8 = 1 ∧
-    (X86.runP (PR S2BRan.S4.ilen) n (cpuD 3)).mem.readN 0x200300001008 8 = 46 ∧ (X86.runP (PR S2BRan.S4.ilen) n (cpuD 3)).mem.readN 0x200300001010 8 = 0 := by
-  obtain ⟨n, ⟨-, h2, -⟩, hor, -, -⟩ := wvc_ran S2BRan.S4.ilen_ok [92, 46] [] (by decide) (by decide) (by decide) 3 (by decide) (by decide) 1 (by decide) (by decide) (by decide) calledD3
+    (X86.runP (PR S2BRan.S4.ilen) n (cpuD 3)).mem.readN 0x200300001008 8 = 46 ∧ (X86.runP (PR S2BRan.S4.ilen) n (cpuD 3)).mem.readN 0x200300001010 8 = 0 ∧
+    (X86.runP (PR S2BRan.S4.ilen) n (cpuD 3)).mem.readN 0x200300001018 8 = 0xA5A5A5A5A5A5A5A5 := by
+  obtain ⟨n, ⟨-, h2, -⟩, hor, -, hB⟩ := wvc_ran S2BRan.S4.ilen_ok [92, 46] [] (by decide) (by decide) (by decide) 3 (by decide) (by decide) 1 (by decide) (by decide) (by decide) calledD3
   rw [encDot] at hor
   rcases hor with ⟨-, h4, h5, hc, -, -⟩ | ⟨hn, -⟩
-  · exact ⟨n, h2, h4, h5, hc 0 (by decide), hc 1 (by decide), hc 2 (by decide)⟩
+  · exact ⟨n, h2, h4, h5, hc 0 (by decide), hc 1 (by decide), hc 2 (by decide), (hB 0 (by decide)).trans (by decide +kernel)⟩
   · exact absurd hn (by decide)
 
 /-! ## 6. The program that was printed -/

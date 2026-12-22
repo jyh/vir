@@ -28,3 +28,12 @@ The writer is that of c-ares 1.11.0, public and repaired since 2016 (CVE-2016-51
 ## What would show it wrong
 - A name behind whose NUL the writer reads: then the bytes behind it would matter, and `wvc_ran` says that they do not.
 - A layout premise that these addresses do not meet for a name or a buffer of 2^20 cells.
+
+## Addendum 1 (row 1089, the 331st head, 2026-12-22, before any build of what it speaks of)
+Found by the non-author read: the machine of the two closed calls has an empty memory around the name, and an empty memory reads as 0. The third byte that `enc` writes for `\.` is 0. So in two cells "the cell behind the buffer is as it was" would hold of the unchecked writer too, and in three cells the last 0 does not show that it was written. `wvc_ran` is not touched by this: it speaks of whatever the machine has in those cells. The machine now has `s4/run_cares.c`'s pattern in the four cells from the buffer's start, and both calls say what the cell behind holds.
+
+| id | prediction |
+|---|---|
+| CR8 | RanEvc.lean is green at its first build with the two closed calls restated: 0xA5A5A5A5A5A5A5A5 behind two cells, and behind three. No other statement or proof changes. |
+| CR9 (it can fail) | `attempts/Read1089Probe.lean` is green: the text of `s4/EmitCares.lean` without its two `#eval` lines, put in by a script, and in it `emit_is_ran`: the program that it prints as `chk` is the one of `wvc_ran`, by the kernel and no longer by a comparison of texts. And `old_zero`: the cell behind held 0 on the machine as it was. |
+| CR10 | `attempts/Read1089Reds.lean`, two errors: the closed call with 0 behind the two cells, which is what the unchecked writer leaves (red at its last `decide`); the emitter's table with the length of `jcc` changed (red at the theorem that the two tables are one). |
