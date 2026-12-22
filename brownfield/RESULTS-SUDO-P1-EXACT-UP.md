@@ -47,7 +47,7 @@ Of the 1,003 inputs of `s4/`, 371 with the bug:
 **A miss, before any build:** four counts of renames in the first generator were estimated and not asked of the file (23, 20, 14 and 13 for 25, 22, 15 and 12). The tool refused itself, as it is made to.
 
 ## What it is not
-- **On 324 of the 371 inputs with the bug no theorem says what the code does,** nor on the 117 without it whose `size` is too small for the text. There the source faults (`p1u_safe_iff`) and the compiled code has no check. On 422 of these 441 it was seen to write behind `user_args`; on the other 19 the C only reads
+- *(Row 1106: of ONE call that overflows there is a theorem now, `cve_2021_3156_pair` in `RESULTS-SUDO-HARM.md`; what follows stands for these inputs.)* **On 324 of the 371 inputs with the bug no theorem says what the code does,** nor on the 117 without it whose `size` is too small for the text. There the source faults (`p1u_safe_iff`) and the compiled code has no check. On 422 of these 441 it was seen to write behind `user_args`; on the other 19 the C only reads
   behind `from`, and a read leaves no trace that the runner could see. That the code does there what the C does is a test (`s4/RESULTS-S4-SUDO.md`).
 - **The theorem is about the model of x86, and the runs are runs.** At the runner's addresses the premises on the code are still not proved (`s4/RESULTS-S4-SUDO-START.md`); Rosetta 2 is not an x86-64 processor. *(12-22: they are proved there now, `p1_ran`, `RESULTS-S4-SUDO-RAN.md`.)*
 - Of memory that belongs to neither buffer nothing is said.
