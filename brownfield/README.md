@@ -20,7 +20,7 @@ spike and grew into a layer.
    build logs: propext, Classical.choice and Quot.sound at most. With `-v` it names the log for each.
 
 ## The theorems, and where to start
-Three lists name 90 of the x86 theorems, each with its file and line:
+Three lists name x86 theorems, each with its file and line (`python3 -I tools/axioms_census.py` prints how many):
 - `HEADLINES-BROWNFIELD-X86.tsv`: the plain translations, three theorems of the compiler, and two small probes (`u32_add`, `land`).
 - `HEADLINES-BROWNFIELD-X86-HARDENED.tsv`: programs translated so that a read of a cell that may not hold a byte stops them. musl, the whole
   of c-ares and the agent-written fixes are only here.
