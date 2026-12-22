@@ -1,6 +1,7 @@
 /-
-  row 1076 (the non-author read of rows 1074 and 1075): THE FIXED LOOP OF sudo 1.9.5p2, COMPILED AND CALLED AS SUDO'S CALLER CALLS IT, at the addresses where s4/ ran it. `p2_ran` speaks of one pass over the bytes of `from` (`p2Out`) and of a domain (`Safe`); here are neither.
+  row 1076 (the non-author read of rows 1074 and 1075): THE FIXED LOOP OF sudo 1.9.5p2, COMPILED AND CALLED ON PACKED ARGUMENTS WITH THE SIZE THAT SUDO'S CALLER COMPUTES, at the addresses where s4/ ran it. `p2_ran` speaks of one pass over the bytes of `from` (`p2Out`) and of a domain (`Safe`); here are neither.
   The arguments are lists of bytes without a NUL. `from` holds each of them with a NUL behind it, and then anything; k is how many there are; `size` is at least the bytes that they take with their NULs, which is what sudo's caller computes, and at most the cells of `user_args`.
+  It is not sudo's own call: sudo hands its loop one pointer for each argument, and here the arguments lie one behind the other in one buffer (s4/RESULTS-S4-SUDO.md, Limits).
   - Part 1: the two texts, `packed` and `spaced`, and what one pass gives for them. Part 2: the premises of `p2_ran`, all at once. Part 3: `p2_ran_args`, the plain program, and `p2j_ran_args`, the hardened one. Part 4: a closed call.
 -/
 import Brownfield.S2B.RanUj
@@ -15,7 +16,7 @@ open Brownfield
 
 /-! ## 1. The arguments in `from`, and the text that they should give -/
 
-/-- Each argument with a NUL behind it: what the caller puts in `from`. -/
+/-- Each argument with a NUL behind it, one behind the other: what lies in `from`. -/
 def packed : List (List Nat) → List Nat
   | [] => []
   | a :: as => a ++ 0 :: packed as
@@ -134,7 +135,7 @@ end
 
 /-! ## 3. The two programs -/
 
-/-- **THE COMPILED FIX, CALLED AS SUDO CALLS IT.** `as` is any list of arguments but the empty one, each a list of bytes without a NUL; `from` holds them packed, with any bytes r behind them; k is their number; `size` is at least the bytes that they take and at most the cells of `user_args`.
+/-- **THE COMPILED FIX ON PACKED ARGUMENTS, WITH THE SIZE THAT SUDO'S CALLER COMPUTES OR A LARGER ONE.** `as` is any list of arguments but the empty one, each a list of bytes without a NUL; `from` holds them packed, with any bytes r behind them; k is their number; `size` is at least the bytes that they take and at most the cells of `user_args`.
 The plain program comes back to its caller with the status of a normal return and the answer 1, 0 (`user_args`, at offset 0). In `user_args` stand the arguments without their escapes, a space between each two, and a NUL at the end; the cells behind that are as they were, and `from` is as it was. An argument that ends in a backslash is no exception. -/
 theorem p2_ran_args {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) (as : List (List Nat)) (hne : as ≠ []) (h0 : ∀ a ∈ as, ∀ b ∈ a, b ≠ 0 ∧ b < 256)
     (r : List Nat) (hr : ∀ b ∈ r, b < 256) (hl : (packed as ++ r).length ≤ 2 ^ 20) (size Lu : Nat) (hs : (packed as).length ≤ size) (hsu : size ≤ Lu) (hu : Lu ≤ 2 ^ 20)

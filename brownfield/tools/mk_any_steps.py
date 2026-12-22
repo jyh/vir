@@ -173,7 +173,7 @@ open Brownfield.SP2 (Safe)
 open Brownfield.S2BRan (Called cpu0 called0)
 open Brownfield
 
-/-- **sudo's own call, counted:** `p2j_ran_args` and its premises, none added. -/
+/-- **On packed arguments, counted:** `p2j_ran_args` and its premises, none added. -/
 ''' + r.rstrip('\n') + '''
 
 /-- **`\\` and `a`, `size` 4:** back within 98,869 steps (`from` has 4 cells) with `\\`, a space, `a` and a NUL in `user_args`. No premise is left. -/

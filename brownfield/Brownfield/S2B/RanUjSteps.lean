@@ -82,7 +82,7 @@ open Brownfield.SP2 (Safe)
 open Brownfield.S2BRan (Called cpu0 called0)
 open Brownfield
 
-/-- **sudo's own call, counted:** `p2j_ran_args` and its premises, none added. -/
+/-- **On packed arguments, counted:** `p2j_ran_args` and its premises, none added. -/
 theorem p2j_ran_args_steps {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) (as : List (List Nat)) (hne : as ≠ []) (h0 : ∀ a ∈ as, ∀ b ∈ a, b ≠ 0 ∧ b < 256)
     (r : List Nat) (hr : ∀ b ∈ r, b < 256) (hl : (packed as ++ r).length ≤ 2 ^ 20) (size Lu : Nat) (hs : (packed as).length ≤ size) (hsu : size ≤ Lu) (hu : Lu ≤ 2 ^ 20)
     {ret0 : W} (hret : X86.canonical ret0 = true) {s : X86.Cpu} (h : Called (packed as ++ r) Lu ret0 s) :
