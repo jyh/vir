@@ -112,3 +112,4 @@ Every closed call so far that has a buffer longer than its strings has EMPTY str
   strlcpy, "a", dsize 4: **21,799** (the buffer's length would give 71,059). The c-ares counts on "a": hardened **5,691** (34,462), agent A1's hardened **5,691** (33,845), not hardened **5,178** (31,555).
 - **PZ22.** `packed_values`, by the kernel: sudo's loop answers that the text fits, and all three counts of "a" are 3.
 - **PZ23.** The three standard axioms at most; green within 4 builds. If it fails, it fails first at the store (`HF_lookup`) or at `packed_values` (a function by well-founded recursion does not run in the kernel), not at a call.
+*bf-1373 (red, 4 errors): not where PZ23 said. A `by` block broken over two lines inside `segP`, and `vT` without its namespace. The store, the machine and four of the six calls passed. Two sentences of Lean changed; built again as bf-1374.*

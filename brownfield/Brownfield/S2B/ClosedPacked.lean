@@ -250,11 +250,16 @@ theorem retcP : X86.canonical layP.ret0 = true := by decide
 
 /-! ### sudo's fixed unescape loop at size 4, k 2 -/
 
+theorem nz01 : SD.NoZr pF fF 0 1 := fun j h0 h1 => by
+  obtain rfl : j = 0 := by omega
+  decide
+
+theorem nz23 : SD.NoZr pF fF (1 + 1) 3 := fun j h0 h1 => by
+  obtain rfl : j = 2 := by omega
+  decide
+
 theorem segP : Seg pF 16 fF 0 [1, 3] :=
-  ⟨by decide, by decide, by decide, fun j h0 h1 => by obtain rfl : j = 0 := by omega
-                                                     decide,
-    by decide, by decide, by decide, fun j h0 h1 => by obtain rfl : j = 2 := by omega
-                                                       decide, trivial⟩
+  ⟨by decide, by decide, by decide, nz01, by decide, by decide, by decide, nz23, trivial⟩
 
 def CJ : S3.Ctx3 := S3.ctxOfU ilen15 (lower2T Γuj (eTyUj 4 2) []).2 (lower2T Γuj (eTyUj 4 2) []).1 base0
 def PJ : X86.Program := S3.lower3u ilen15 (lower2T Γuj (eTyUj 4 2) []).2 (lower2T Γuj (eTyUj 4 2) []).1 base0
@@ -351,7 +356,7 @@ theorem kv_packed_z_at :
     S2BXK.needMainKv S2BXK.needTblKv layP_ok (Brownfield.CC.canon_of_bytes S2BXK.bytesKv_lt) retcP S2BXK.stubKv (cpu := cpuP) driver1 rfl live1 (by decide) (by decide)
 
 /-- What the calls return: the two arguments and a blank after each fit in 4; the count of "a" is 3 for all three. -/
-theorem packed_values : vOfP (joinS pF fF 0 [1, 3]) (BitVec.ofInt 64 4).toNat = vT ∧ cntK pF fF 1 = 3 ∧ cntA1 pF fF 1 = 3 := by decide +kernel
+theorem packed_values : vOfP (joinS pF fF 0 [1, 3]) (BitVec.ofInt 64 4).toNat = SU.vT ∧ cntK pF fF 1 = 3 ∧ cntA1 pF fF 1 = 3 := by decide +kernel
 
 end Brownfield.S2BPK
 
