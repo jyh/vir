@@ -1525,6 +1525,14 @@ def _self_test_inner() -> int:
         if got != [("both.md", "once"), ("both.md", "twice"), ("both.md", "twice"), ("calm.md", "calm")]:
             failures.append("tree_rows must read a conflicted path ONCE and keep a line's own standings "
                             f"(rows read: {got})")
+        # the baseline keys a row on its LINE, so the reader must cut lines where str.splitlines cuts the whole text: a lone
+        #   carriage return, the form feeds and separators, an undecodable byte, an empty line and a last line with no end.
+        seps = b"a\rb\r\nc\x0bd\x0ce\x1cf\xc2\x85g\xe2\x80\xa8h\xffi\n\nj"
+        with open(os.path.join(tmp8, "calm.md"), "wb") as fh:
+            fh.write(seps)
+        got = [l for f, l in tree_rows() if f == "calm.md"]
+        if got != seps.decode("utf-8", "replace").splitlines():
+            failures.append(f"tree_rows must cut lines exactly as str.splitlines cuts the whole text (rows read: {got})")
     finally:
         os.chdir(here8)
         shutil.rmtree(tmp8, ignore_errors=True)
@@ -2008,11 +2016,14 @@ BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                         "private_paths_baseline.tsv")
 
 
-def tree_rows(exclude_self: bool = True) -> list[tuple[str, str]]:
-    """(path, line) for every line of every tracked text file."""
+def tree_rows(exclude_self: bool = True):
+    """Yield (path, line) for every line of every tracked text file, AS IT IS READ.
+
+    ⛔ NEITHER THE TREE NOR A FILE IS HELD WHOLE (2026-12-22): listing every row first cost 6.9 GB on jyh/vir's 2.27 GB of
+    logs. Lines are split exactly as str.splitlines splits the whole text: newline="" leaves a physical line untranslated,
+    and splitlines then takes the other separators inside it. A caller that wants the reader to RUN must take its rows."""
     out = subprocess.run(["git", "ls-files", "-z"], capture_output=True,
                          check=True).stdout.decode("utf-8", "replace")
-    rows: list[tuple[str, str]] = []
     try:
         own = os.path.relpath(os.path.abspath(__file__), os.getcwd())
     except ValueError:
@@ -2024,15 +2035,16 @@ def tree_rows(exclude_self: bool = True) -> list[tuple[str, str]]:
         if not path or (exclude_self and path == own):
             continue
         try:
-            with open(path, "rb") as fh:
-                blob = fh.read()
+            raw = open(path, "rb")
         except (IsADirectoryError, FileNotFoundError):
             continue
-        if b"\0" in blob[:8192]:
-            continue  # binary
-        for line in blob.decode("utf-8", "replace").splitlines():
-            rows.append((path, line))
-    return rows
+        with raw:
+            if b"\0" in raw.read(8192):
+                continue  # binary
+            raw.seek(0)
+            for physical in io.TextIOWrapper(raw, encoding="utf-8", errors="replace", newline=""):
+                for line in physical.splitlines():
+                    yield (path, line)
 
 
 def load_baseline():
