@@ -24,3 +24,5 @@ source of three files of musl's agent-written fix (SrcDnM2, SrcDnM2T, X86DnM2), 
 
 ## What would show it wrong
 A stage that none of the three measurements sees. The first build that could prove the price wrong is named in the addendum, and it comes first if the answer is yes.
+
+*Scored the same day in PRICE-CJSON.md, Addendum 5: CX1, CX4, CX5 HOLD; CX2 and CX3 are FALSE.*

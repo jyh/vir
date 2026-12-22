@@ -188,3 +188,55 @@ what it would add is known from the seventeen programs before it.
 three missing instances of the byte's read-back were three lines.
 
 **x86 is not started.** The range by the rule stands at 29 to 82 until it has a price of its own.
+
+## ADDENDUM 5 (2026-12-21, row 1051): the x86 half, priced on this program
+**No Lean was run.** The predictions were pinned at 11e67121 (PREDICTIONS-PRICE-CJSON-X86); the term's figures are printed by `tools/cjson_x86_price.py`, the builds of other programs by `tools/chain_logs.py` and the logs' own headers.
+
+**The new range is 13 to 28 builds, for 29 to 82 by the rule.**
+
+| stage | by the rule | now | why |
+|---|---|---|---|
+| TOP | 2 | **0** | `CjClaim` begins at the program's first state; only the c-ares whole's claim did not |
+| S12: typing, statics, transfer | 2–4 | **2–4** | nothing moves it. 40 generators in the tree write such files, each for its own program. The nearest program is the c-ares count: hardened, one region, one capability, no Int parameter; its plain form took 3 |
+| S3: every number of the run fits its machine word | 6–40 | **4–9** | below |
+| X1, X2: the value and the buffer | 4–7 | **2–5** | the count took 2, musl's fix 4 with its two reds |
+| the total form, with room | — | **1–2** | new since row 991: "the program reaches its answer", in place of "every run that returns" |
+| witness | 12–26 | **4–8** | musl's fix took 12; 4 of them were for a run of the source (bf-1047 to bf-1050), which the total form does not need. One region here, two there |
+| main side | 3 | **0** | a walk of the compiled program at one call; the total form says that it arrives |
+
+### Stage 3 is most of the range, and it has to be done another way here
+- **The way of the templates does not close.** It speaks of every store with the same regions and forgets the cells between two blocks. This term has a cycle of 17 blocks on which no index moves: a slash, a slash, into the `//` comment, a
+  newline, and back to the outer loop. A run never goes round it, because one cell cannot be a slash and a newline; a proof that forgets the cell cannot say so. Every such cycle passes block 19, the exit at the newline.
+- **With the cells known, it is L2's proof again.** Apart from six rules and definitions, L2's 120 declarations fall into three kinds. 39 look into a block (334 lines). 38 only put those together (364 lines), and never say what the statement at a block
+  is, so their text can stand over another statement. 43 do not speak of blocks at all. So stage 3 is the 39 again with the stage's own stepper, and a copy of the 38 by script.
+- **Three small rules are missing:** a load that gives the cell's value, a store that says which cell changed, and a test that hands its fact to each side. L2 has all three; stage 3 has them only without the value, the cell and the fact.
+
+| part of S3 | builds |
+|---|---|
+| the three rules, and the two heaviest kinds of block with them | 1–3 |
+| the 39 blocks | 1–3 |
+| the 38, copied | 1–2 |
+| the red file | 1 |
+
+**The first build that can prove this price wrong** is the first line of that table: the three rules, then a copy block (39) and a test with two exits (13), in one file. If a block passes the heartbeat limit there, or the range
+check does not close with a cell's value in the state, then stage 3 goes back to the rule's 6 to 40. It comes first if the answer is yes.
+
+### What it would add for a reader
+- The one sentence of RESULTS-CJSON-S4 about the compiled program: for every closed text the x86 code reaches its return with the SPEC's bytes in memory. The compiled function could then be run as bytes, as the programs of s4/ are, with a theorem about what it leaves.
+- The first program of the layer at x86 that reads and writes the same buffer.
+- **Not new:** nothing about the compiler. The theorem is one more application of the general one, as the 28 programs before it are.
+
+### Scores
+| id | verdict | measured |
+|---|---|---|
+| CX1 | **HOLDS** | 67 edges, 14 of them always move an index; one strongly connected part of 17 blocks is left, and b19 is on every cycle in it |
+| CX2 | **FALSE** | three rules are missing, not one, as soon as the cells are known; and CX1 says that they must be |
+| CX3 | **FALSE, and a bad question** | the closed calls were made for 27 programs together, and strlcpy, the trial, was in 8 of those builds. More to the point, each took its closed arguments from an old witness, so none of them shows what a new program pays |
+| CX4 | **HOLDS** | none of the 40 takes a program's name; their options are for dry runs and output folders |
+| CX5 | **HOLDS** | 13 to 28 |
+
+### Limits
+- No program has gone through the whole x86 chain since row 991 changed its form. The witness and the total form are priced from the parts of older chains, not from one that was done this way.
+- Stage 3's figure rests on counts of proofs, not on a proof. "The text can stand" was read from the names in it.
+
+**Recommendation: yes, but after the layer has landed, and with a stop after the first build if it goes against the price. The default is that x86 is not started.**
