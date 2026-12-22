@@ -18,7 +18,7 @@ Every theorem here is about runs that finish, in the Lean model of x86, and each
 | fixed | the C of 1.9.5p2 | the returned pointer (`unesc_x86`). That the bytes are right and nothing outside is touched is proved for the term (`unesc_packed_value`), not for the machine. *(12-22: and every cell of both buffers, wherever the source is safe: `p2_x86_any_out`, `../RESULTS-SUDO-P2-EXACT-C.md`)* | 58,477 | no |
 | fixedj | the same, hardened | the returned pointer **and every cell of the buffer** (`unesc_x86j_out`). *(12-22: the same as above, `p2_x86j_any_out`)* | 60,757 | no |
 | original | the C of 1.9.5p1 | the returned pointer, where no argument has the bug and the result fits in `size` (`unesc_p1_x86_value`). Refuted, for the term, on V1 and V2. *(12-21: and every cell of both buffers, wherever the text that the loop writes fits, the right one or not: `p1_x86_any_out`)* | 28,886 | no |
-| original, checked | the same term | nothing here: the compiler's general theorem says that a bad access ends in FAULT, in OVF or out of room, and it was not applied to this term | 28,974 | yes |
+| original, checked | the same term | nothing here: the compiler's general theorem says that a bad access ends in FAULT, in OVF or out of room, and it was not applied to this term *(since 2026-12-22 it is: `p1c_ran`, on every input, with what is around the buffer: `RESULTS-SUDO-P1-CHECKED.md`)* | 28,974 | yes |
 
 *(Added 12-21, row 1070: "the returned pointer" in this table is the compiler's form of it, two words: 1 for `user_args` and 0 for NULL, then the offset in the buffer, 0 on every run. It is not an address in rax, and no C caller could call these programs as they stand.)*
 

@@ -1,6 +1,6 @@
 # PRICE-CHECKED-NEXT: which other vulnerable program could get the two ends of row 1077, and what it lacks (row 1081)
 
-Written 2026-12-22 by the 327th vir head, on local branch `brownfield-p1dom`. No Lean was run. A price, not a result. It leans on `S2B/CheckedEnd.lean`, which was written and not yet built when this page was written.
+Written 2026-12-22 by the 327th vir head, on local branch `brownfield-p1dom`. No Lean was run. A price, not a result. It leans on `S2B/CheckedEnd.lean`, which was written and not yet built when this page was written *(green the same day, bf-1436)*.
 
 Row 1077 is about one program, sudo's old loop compiled with bounds checks: on every input it returns, or it ends in FAULT with everything around the buffer as it was. The file under it names no program. What a second program needs of its own is a theorem that the compiled term FAULTS on the inputs where it does not return.
 

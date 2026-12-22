@@ -8,7 +8,7 @@ is `user_args` with the text in it and its last byte made a NUL, if the k argume
 **The same without a spec in it** (`p2_ran_args`, `p2j_ran_args`, `Brownfield/S2B/RanArgs.lean`, row 1076): let `from` hold any arguments, each a list of bytes without a NUL and with a NUL behind it, and then anything; let k be their number and `size` at least the bytes that they take, as sudo's caller computes it, and at most the cells of `user_args`.
 Then the machine comes back with `user_args`, and in it stand the arguments without their escapes, a space between each two, and a NUL at the end. An argument that ends in a backslash is no exception. 803 of the 1,003 inputs of `s4/` are such calls, 300 of them with the bug's input.
 
-With `p1_ran` (`RESULTS-S4-SUDO-RAN.md`) three of the four programs of `s4/RESULTS-S4-SUDO.md` now have a theorem from raw cells to raw cells. The fourth is the old loop with the compiler's checks.
+With `p1_ran` (`RESULTS-S4-SUDO-RAN.md`) three of the four programs of `s4/RESULTS-S4-SUDO.md` now have a theorem from raw cells to raw cells. The fourth is the old loop with the compiler's checks. *(It has one since the same day: `p1c_ran`, `RESULTS-SUDO-P1-CHECKED.md`.)*
 
 ## What is asked
 | premise | |
@@ -63,6 +63,6 @@ bf-1430: `decide` on the length of a list whose first entry is an `if` over vari
 - **That the bytes in memory are this program is a test, not a theorem** (SD1 and SD2 of `s4/RESULTS-S4-SUDO.md`: the images decode to the instructions that Lean printed).
 - **The machine is x86lean's model.** The runs were under Rosetta 2, which is not an x86-64 processor.
 - Where the source is not safe it says nothing. None of the 1,003 inputs is such a one.
-- The number of steps is not given. Of memory outside the two buffers nothing is said but the status and the two words of the answer.
+- The number of steps is not given *(given since the same day, for the hardened program: `RESULTS-STEPS-P2-ANY.md`)*. Of memory outside the two buffers nothing is said but the status and the two words of the answer.
 - The loop in packed form, not sudo; T is tested, not proved; a cell of 64 bits holds one byte. The answer is the compiler's two words and not an address in a register.
 - *Read by another head the same day (row 1076): the statements hold, the runs are the same line for line, and no score changes. A `size` of 0 is inside of the theorems where `user_args` has a cell (`ran_size0`). `RanArgs.lean` is the read's own and has not been read by another head.*

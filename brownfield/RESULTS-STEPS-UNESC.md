@@ -42,6 +42,7 @@ to 10 builds; 3 were used, because the claims model was checked against every pr
 rebuilt X86UjSteps.lean after the read's F1 changed its generated header (no declaration changed).
 
 ## Limits
+- *2026-12-22: the same number on the whole safe domain, with the answer and the memory at that moment: `RESULTS-STEPS-P2-ANY.md`.*
 - The bound is in Lf, the from capability's length, not in the bytes the loop reads before its k-th NUL; row 1012's Z measure is
   the route to a bound in those (not done here). *[12-21: done since, by a count of NULs: 19,271 + 19,187 Z, `unesc_x86j_steps_z`,
   RESULTS-STEPS-Z-PACKED.md.]*
