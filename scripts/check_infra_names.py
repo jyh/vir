@@ -202,10 +202,11 @@ def tracked_paths(root=None) -> list[str]:
     return [rel for rel in out.decode("utf-8").split("\0") if rel]
 
 
-def tracked_files(root=None) -> list[tuple[str, str]]:
+def tracked_files(root=None):
+    """Yield (path, contents) for every tracked text file, reading each only when its row is taken (2026-12-22): held
+    together they were 4 GB on jyh/vir. A caller that wants the reader to RUN must take its rows."""
     root = pathlib.Path(root or _root())
     out = _git(["ls-files", "-z"], cwd=root, raw=True)
-    rows = []
     for rel in out.decode("utf-8").split("\0"):
         if not rel:
             continue
@@ -215,8 +216,7 @@ def tracked_files(root=None) -> list[tuple[str, str]]:
         data = p.read_bytes()
         if b"\0" in data:
             continue  # binary
-        rows.append((rel, data.decode("utf-8", errors="replace")))
-    return rows
+        yield (rel, data.decode("utf-8", errors="replace"))
 
 
 def scan(rows: list[tuple[str, str]]) -> list[tuple[str, int, str]]:
@@ -1326,11 +1326,13 @@ def _row_key(line: str) -> tuple:
 
 def tree_mode(write: bool, root=None, baseline=None) -> int:
     baseline = baseline or TREE_BASELINE
-    rows = tracked_files(root)
-    if _is_empty_scan_fatal(rows):
+    names, found = [], []               # the names, and what each file's text gave; the text itself is let go
+    for rel, text in tracked_files(root):
+        names.append(rel)
+        found += scan_with_lines([(rel, text)])
+    if _is_empty_scan_fatal(names):
         print("FAIL: zero tracked text files -- refusing to call an empty scan clean")
         return 1
-    found = scan_with_lines(rows)
     paths = tracked_paths(root)
     path_found = path_hits(paths)
     if write:
@@ -1714,7 +1716,7 @@ def main() -> int:
     if a.range is not None:
         return run_arm(f"--range {a.range}", range_mode, a.range)
     return run_arm("--tree" + wb, tree_mode, a.write_baseline)
-    rows = tracked_files()  # unreachable in salt: the bare run IS the tree ratchet (kept so the source diff vs saltbench stays small)
+    rows = list(tracked_files())  # unreachable in salt: the bare run IS the tree ratchet (kept so the source diff vs saltbench stays small)
     if _is_empty_scan_fatal(rows):
         print("FAIL: zero tracked text files -- refusing to call an empty scan clean")
         return 1

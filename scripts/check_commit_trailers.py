@@ -104,8 +104,10 @@ def commit_messages(rev_range: str) -> list[tuple[str, str]]:
     return rows
 
 
-def tracked_files() -> list[tuple[str, str]]:
-    """Every tracked TEXT file, as (path, contents).
+def tracked_files():
+    """Yield every tracked TEXT file, as (path, contents), reading each only when its row is taken (2026-12-22): held
+    together they were 4 GB on jyh/vir. A caller that wants the reader to RUN must take its rows, and one that ends
+    early never learns of a tracked file that is absent, which is refused after the last row.
 
     WHY THIS EXISTS. The trailer gate scanned commit MESSAGES only, and said so
     proudly — it is a history gate. But on 2026-08-05 the windows seat found a
@@ -127,7 +129,6 @@ def tracked_files() -> list[tuple[str, str]]:
     out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT,
                          capture_output=True, text=True, encoding="utf-8",
                          check=True)
-    rows: list[tuple[str, str]] = []
     missing: list[str] = []
     for rel in out.stdout.split("\0"):
         if not rel:
@@ -142,13 +143,12 @@ def tracked_files() -> list[tuple[str, str]]:
                 continue  # a symlink pointing nowhere is tracked but unreadable
             missing.append(rel)  # a tracked file absent under ROOT: list and tree disagree
             continue
-        rows.append((rel, text))
+        yield (rel, text)
     if missing:
         print(f"FAIL [gate {self_id()}]: {len(missing)} tracked file(s) listed by git but absent under "
               f"{ROOT}: {missing[:3]}{' ...' if len(missing) > 3 else ''}. The file list "
               "and the tree being scanned are not the same repository.")
         raise SystemExit(1)
-    return rows
 
 
 def scan(rows: list[tuple[str, str]]) -> list[tuple[str, str, int]]:
@@ -574,12 +574,14 @@ def main() -> int:
     # commit message, and the message scan above is structurally blind to it.
     # The windows seat found a real session URL in his hook's proof script, as
     # test data, and caught it BY EYE.
-    files = tracked_files()
+    files, bad_files = [], []           # the names, and what each file's text gave; the text itself is let go
+    for rel, text in tracked_files():
+        files.append(rel)
+        bad_files += scan([(rel, text)])
     if not files:
         print(f"FAIL [gate {self_id()}]: scanned ZERO tracked files. An empty scan is a failure, "
               "not a pass — the ls-files call or the decode filter has drifted.")
         return 1
-    bad_files = scan(files)
     if bad_files:
         print(f"FAIL [gate {self_id()}]: {len(bad_files)} tracked file(s) carry a forbidden string.\n")
         print("Unlike a commit message this is trivially fixable — edit the file")
