@@ -25,3 +25,12 @@ The writer is that of c-ares 1.11.0, public and repaired since 2016 (CVE-2016-51
 ## What would show it wrong
 - A value that comes back into the loop's seventh place from anywhere but that place: the reading would refuse the writer, and `any` in a pointer's place would be the reason.
 - A step of the first language that writes a cell and is not `store`.
+
+## Addendum 1 (row 1091, the 332nd head, 2026-12-22, before the run of what it speaks of)
+Found by the non-author read: at the addresses of `wvc_ran_name` the name lies in front of the buffer, 2^29 cells away, and an overflow goes the other way. So there the name's cells do not tell the checked writer from the unchecked one. They would where the name begins right behind the buffer, and that place `wvc_fault_name` leaves out (its premise `hap`). `s4/cares_name_behind.py` runs both. A test and no proof.
+
+| id | prediction |
+|---|---|
+| NM8 | At the addresses of `s4/run_cares.c` the UNCHECKED writer leaves the name as it was too, on 29,820 of 29,820. *Known from the addresses, not run.* |
+| NM9 (it can fail) | With the name right behind the buffer the checked writer ends as `wvc_ran_name` says for its own addresses, on 9,576 and 20,244 calls, and changes the name on none. |
+| NM10 | With the name there, in the room that 1.11.0 computes, the unchecked writer puts a 0 on the name's first byte on 191 names, and is right on the other 5,280. *Half known: CB7 of `s4/`.* This is the control of NM9: the name's cells are looked at in the same way. |
