@@ -338,14 +338,15 @@ def _self_test_inner() -> int:
         subprocess.run(["git", "add", foreign], cwd=tmp, check=True)
         try:
             os.chdir(tmp)
-            from_foreign = tracked_files()
+            # the NAMES, taken here: a reader that yields runs only while its rows are taken, so inside the chdir
+            from_foreign = [rel for rel, _ in tracked_files()]
         finally:
             os.chdir(here)
-    from_root = tracked_files()
+    from_root = [rel for rel, _ in tracked_files()]
     if len(from_foreign) != len(from_root):
         failures.append("tracked_files() must not depend on cwd: "
                         f"{len(from_foreign)} from a foreign repo vs {len(from_root)} from ROOT")
-    if any(rel == foreign for rel, _ in from_foreign):
+    if foreign in from_foreign:
         failures.append("a foreign repo's file list leaked into the scan")
 
     # THE SELF-ID. A verdict that does not name its instrument cannot be tied
@@ -360,8 +361,9 @@ def _self_test_inner() -> int:
     #    restore is ASSERTED, because the pre-push hook imports this module.
     root_before, argv_before = ROOT, list(sys.argv)
     failures.extend(_withholds_arm())
+    failures.extend(_one_file_at_a_time_arm())
     if ROOT != root_before or sys.argv != argv_before:
-        failures.append("arm 6 did not restore ROOT and sys.argv")
+        failures.append("arms 6 and 7 did not restore ROOT and sys.argv")
 
     for f in failures:
         print(f"SELF-TEST FAIL: {f}")
@@ -370,7 +372,7 @@ def _self_test_inner() -> int:
     print(f"check_commit_trailers SELF-TEST [gate {self_id()}]: OK "
           "(empty scan fatal proven FIRST, both forbidden shapes caught, "
           f"{PRESERVED} preserved, self-describing message safe, cwd-independent, "
-          "findings give their site and line and never their text)")
+          "findings give their site and line and never their text, one file's text at a time)")
     return 0
 
 
@@ -443,6 +445,62 @@ def _withholds_arm() -> list[str]:
                     found.append(f"arm 6, {name}: the finding does not give line {lineno}")
     finally:
         ROOT, sys.argv = saved_root, saved_argv
+    return found
+
+
+def _one_file_at_a_time_arm() -> list[str]:
+    """Arm 7 (2026-12-22). THE TREE'S TEXT IS NEVER HELD WHOLE: over jyh/vir's 2.27 GB of logs this scan held 4,028 MiB.
+    Two properties, neither of them a memory reading, so they hold on every platform and cost nothing. The reader reads
+    a file only when its row is taken: the second file is rewritten after the first row, and its new text must be what
+    comes. And main() lets each text go: a text that counts its living copies must never have more than two (the one
+    in hand and the one being fetched) over six files. An empty tree must still be refused."""
+    import contextlib
+    import io
+    import tempfile
+    global ROOT, tracked_files
+
+    class Text(str):
+        live = peak = 0
+
+        def __init__(self, *_):
+            Text.live += 1
+            Text.peak = max(Text.peak, Text.live)
+
+        def __del__(self):
+            Text.live -= 1
+
+    found = []
+    saved_root, saved_argv, reader = ROOT, sys.argv, tracked_files
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = pathlib.Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            for rel in ("a.txt", "b.txt"):
+                (repo / rel).write_text("before\n", encoding="utf-8", newline="\n")
+            subprocess.run(["git", "add", "--", "a.txt", "b.txt"], cwd=repo, check=True)
+            subprocess.run(["git", "-c", "user.email=self@test", "-c", "user.name=self", "-c", "commit.gpgsign=false",
+                            "commit", "-q", "--no-verify", "-m", "clean"], cwd=repo, check=True)
+            ROOT, sys.argv = repo, [saved_argv[0]]
+            rows = iter(tracked_files())
+            first = next(rows)
+            (repo / "b.txt").write_text("after\n", encoding="utf-8", newline="\n")
+            if [first, *rows] != [("a.txt", "before\n"), ("b.txt", "after\n")]:
+                found.append("arm 7: tracked_files read the second file before the first row was taken")
+            for name, n, want in (("six files", 6, 0), ("no file", 0, 1)):
+                tracked_files = lambda: ((f"f{i}.txt", Text("clean\n")) for i in range(n))
+                with contextlib.redirect_stdout(io.StringIO()) as said:
+                    try:
+                        rc = main()
+                    except TypeError as e:
+                        rc = f"none, it needs the whole list ({e})"
+                if rc != want:
+                    found.append(f"arm 7, {name}: exit {rc}, want {want}")
+                if n and f"{n} tracked files scanned" not in said.getvalue():
+                    found.append(f"arm 7, {name}: the verdict does not say how many files it scanned")
+            if Text.peak > 2:
+                found.append(f"arm 7: main() held {Text.peak} of six files' text at once (at most two: in hand and being fetched)")
+    finally:
+        ROOT, sys.argv, tracked_files = saved_root, saved_argv, reader
     return found
 
 

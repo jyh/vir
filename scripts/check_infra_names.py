@@ -502,6 +502,7 @@ def _self_test_inner() -> int:
         if line_sha(base_line) in finding_line("d.md", 1) or nm in finding_line("d.md", 1):
             failures.append("the finding line must carry neither the digest nor the name")
     path_receipt = _self_test_paths(failures)
+    _self_test_one_file_at_a_time(failures)
     mem_receipt = _self_test_history_memory(failures)
     for f in failures:
         print(f"SELF-TEST FAIL: {f}")
@@ -1143,6 +1144,59 @@ def _self_test_git_rc(failures, tmp, contextlib, io) -> None:
         unreadable("(e) the CLI's --tree from a copy outside any repository", *cli(["--tree"], nr, loose))
     finally:
         os.environ.pop("GIT_CEILING_DIRECTORIES", None)
+
+
+def _self_test_one_file_at_a_time(failures: list) -> None:
+    """THE TREE'S TEXT IS NEVER HELD WHOLE (2026-12-22): over jyh/vir's 2.27 GB of logs --tree held 4,148 MiB. Two properties,
+    neither of them a memory reading. The reader reads a file only when its row is taken: the second file is rewritten
+    after the first row, and its new text must be what comes. And --tree lets each text go: a text that counts its living
+    copies must never have more than two (the one in hand and the one being fetched) over six files. An empty tree must
+    still be refused."""
+    import contextlib
+    import io
+    import tempfile
+    global tracked_files
+
+    class Text(str):
+        live = peak = 0
+
+        def __init__(self, *_):
+            Text.live += 1
+            Text.peak = max(Text.peak, Text.live)
+
+        def __del__(self):
+            Text.live -= 1
+
+    reader = tracked_files
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = pathlib.Path(tmp)
+        if subprocess.run(["git", "init", "-q"], cwd=repo, capture_output=True).returncode != 0:
+            failures.append("one file at a time: git init failed (the arm could not run)")
+            return
+        for rel in ("a.md", "b.md"):
+            (repo / rel).write_text("before\n", encoding="utf-8", newline="\n")
+        subprocess.run(["git", "add", "--", "a.md", "b.md"], cwd=repo, check=True, capture_output=True)
+        rows = iter(tracked_files(repo))
+        first = next(rows)
+        (repo / "b.md").write_text("after\n", encoding="utf-8", newline="\n")
+        if [first, *rows] != [("a.md", "before\n"), ("b.md", "after\n")]:
+            failures.append("tracked_files read the second file before the first row was taken")
+        base = repo / "empty_baseline.tsv"
+        base.write_text("", encoding="utf-8")
+        try:
+            for n, want in ((6, 0), (0, 1)):
+                tracked_files = lambda root=None: ((f"f{i}.md", Text("clean\n")) for i in range(n))
+                with contextlib.redirect_stdout(io.StringIO()):
+                    try:
+                        rc = tree_mode(False, root=repo, baseline=str(base))
+                    except TypeError as e:
+                        rc = f"none, it needs the whole list ({e})"
+                if rc != want:
+                    failures.append(f"--tree over {n} files: exit {rc}, want {want}")
+        finally:
+            tracked_files = reader
+        if Text.peak > 2:
+            failures.append(f"--tree held {Text.peak} of six files' text at once (at most two: in hand and being fetched)")
 
 
 def _is_empty_scan_fatal(rows) -> bool:
