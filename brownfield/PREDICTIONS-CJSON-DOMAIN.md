@@ -36,3 +36,7 @@ An open text that does not fault. Then the statement is false and the run says a
 *bf-1388 (red, one place, `f_block_star_nil`): Lean could not tell which text the lemma for the comment's end was meant for; it is named now. No statement has changed. TripleF.lean and FaultOf.lean are green, and `faultise` took all 20 lemmas.*
 
 *bf-1389 (red, one place, the last line of the same lemma): a rewrite by a length with the numeral 42 in it, written without its own name; GreenCjJ2's `block_star` names it, and so does this one now. No statement has changed.*
+
+## Addendum 1 (after bf-1390, which is green; before the red file is built)
+`attempts/GreenCjFRed.lean`, bf-1391: `saltbuild EXIT=1` with exactly 4 errors. KD1 (`/*/`), line 12, "`decide` proved that the proposition … is false". KD2 (the NUL's own cell), line 16, `omega` cannot prove it. KD3 (block 48), line 19,
+`faultise` refused, by the kernel. KD4 (a longer buffer), line 24, a type mismatch.
