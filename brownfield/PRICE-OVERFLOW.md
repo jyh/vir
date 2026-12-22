@@ -1,6 +1,6 @@
 # PRICE-OVERFLOW: what the code WITHOUT bounds checks writes behind a buffer that is too short, for every input and not for one call (row 1107)
 
-Written 2026-12-22 by the 338th vir head. A reading of the files named below; **no Lean was run**, and nothing here is proved.
+Written 2026-12-22 by the 338th vir head. A reading of the files named below; **no Lean was run** for the price, and nothing here is proved. (Part 0 was run later the same day, and its answer is yes: the last section.)
 
 **The question.** `cve_2016_5180_pair` and `cve_2021_3156_pair` (rows 1104 and 1106) are each about one closed call, which the kernel runs. Is there a theorem for every input that does not fit, and what does it cost?
 
@@ -45,3 +45,13 @@ Worth its price after the landing (row 1015) and the read of rows 1104 and 1106 
 
 **Why YES is expected:** the typed language has no operator that takes a pointer apart, so a compiled program has no way to name the second word alone. **What would show it wrong:** a sum whose two sides have a pointer and a number in one place; the reading joins them, so it could refuse a program that is right. Then the reading has to be made finer, once.
 **One Lean run;** two if the file does not elaborate at first.
+
+### The answer (bf-1500 and bf-1502, both `saltbuild EXIT=0`)
+| id | verdict | measured |
+|---|---|---|
+| LN1 | **HOLDS** | the c-ares writer: YES, both ways, after 3 passes; one label, called with a length; its result has none |
+| LN2 | **HOLDS** | sudo's packed loop: YES, both ways, after 2 passes; the same |
+| LN3 | **HOLDS** | NO three times, each for the reason that its name gives |
+| LN4 | **HOLDS** | 78 of 78 and 46 of 46 loads, stores and operators read |
+
+So the way of this page is open, and part 1 can be begun. Two runs, the second for LN4, which had not been thought of before the first. It is a reading by `#eval` and no theorem: part 1 has to prove that `lenOk` means what it is read for. *Read by nobody else yet.*
