@@ -1,4 +1,4 @@
-# PREDICTIONS-STEPS-Z-PACKED — a count of NULs, for a step bound in the bytes that packed strings hold (STATUS-vir row 1034)
+# PREDICTIONS-STEPS-Z-PACKED — a count of NULs, for a step bound in the bytes that packed strings hold (row 1034)
 
 Written 2026-12-21 by the 313th vir head, before any Lean of it exists. It follows PRICE-STEPS-Z-PACKED.md, route B. This page pins part (1), the
 assumption ZN and its lemmas; the later parts are pinned here by addenda, each before its first build.
@@ -104,3 +104,11 @@ facts are those of the program at size 2, k 2, evaluated by the kernel.
 - **PZ19.** The three standard axioms at most; green within 3 builds.
 - **PZ20.** The read's corrections to three headers and two docstrings (F1, F3, F4) change no declaration: with comments taken out, StepsCheckZN.lean, X86UjStepsZ.lean and
   ClosedUjStepsZ.lean are the texts of d950e056; each is written by its script, and all are green again.
+
+## Addendum 6 (2026-12-21, the 315th head, row 1042's rest; before the Lean below is built): closed calls whose strings are not empty
+Every closed call so far that has a buffer longer than its strings has EMPTY strings. `Brownfield/S2B/ClosedPacked.lean`, by hand, has one store and one machine for five programs: 16 cells that hold "a", NUL, "b", NUL and
+12 times "x", and 4 zero cells. The cells behind the strings are not zero, so nothing in the calls can rest on a clear buffer.
+- **PZ21.** No premise is left in any of the six, and the bounds stand in the statements: sudo's loop, "a" and "b" packed, size 4, Z = 4 and Lf = 16: **96,019**, and by row 1017's theorem at the same call **329,113**.
+  strlcpy, "a", dsize 4: **21,799** (the buffer's length would give 71,059). The c-ares counts on "a": hardened **5,691** (34,462), agent A1's hardened **5,691** (33,845), not hardened **5,178** (31,555).
+- **PZ22.** `packed_values`, by the kernel: sudo's loop answers that the text fits, and all three counts of "a" are 3.
+- **PZ23.** The three standard axioms at most; green within 4 builds. If it fails, it fails first at the store (`HF_lookup`) or at `packed_values` (a function by well-founded recursion does not run in the kernel), not at a call.
