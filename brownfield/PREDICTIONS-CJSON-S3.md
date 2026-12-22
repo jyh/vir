@@ -27,3 +27,6 @@ Six conditions on the text, no two together, and one of them always holds: that 
 | CL3 | On the way to green no block lemma's statement changes: the blocks' targets, their constants and which cell they read are read from the term and are right the first time. |
 | CL4 | If a part fails first, it is in part 3 (a cast, a length, or the cell behind the read index at the end of the text), and not in a block. |
 | CL5 (it can fail) | A red file, written when this one is green: a vertical tab taken for white space, a `//` taken for a plain slash, a string entered in the mode top, and block 13 read as the test for a star. |
+
+*bf-1382 (red, 9 errors, one cause): in each of the nine tests the way for "it is not that byte" asked Lean for a `Decidable` instance before the widths of the bit vectors were numbers; S2 writes it the other way round, and so does this file now.
+CL4 is false: it failed in the blocks. No statement has changed, and all of part 3 passed at the first build.*

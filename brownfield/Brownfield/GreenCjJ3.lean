@@ -26,7 +26,7 @@ theorem c4 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p 
   unfold TC; refine goC 4 rfl rfl rfl ?_; vrunC FatC_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
   · exact jC (HY ((e32 hb).1 (of_decide_eq_true hc))) rfl rfl
-  · exact jC (HN fun h => of_decide_eq_false hc ((e32 hb).2 h)) rfl rfl
+  · exact jC (HN fun h => absurd ((e32 hb).2 h) (of_decide_eq_false hc)) rfl rfl
 
 /-- 6: is it a tab? -/
 theorem c6 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p + j) ≤ 255)
@@ -34,7 +34,7 @@ theorem c6 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p 
   unfold TC; refine goC 6 rfl rfl rfl ?_; vrunC FatC_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
   · exact jC (HY ((e9 hb).1 (of_decide_eq_true hc))) rfl rfl
-  · exact jC (HN fun h => of_decide_eq_false hc ((e9 hb).2 h)) rfl rfl
+  · exact jC (HN fun h => absurd ((e9 hb).2 h) (of_decide_eq_false hc)) rfl rfl
 
 /-- 8: is it a carriage return? -/
 theorem c8 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p + j) ≤ 255)
@@ -42,7 +42,7 @@ theorem c8 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p 
   unfold TC; refine goC 8 rfl rfl rfl ?_; vrunC FatC_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
   · exact jC (HY ((e13 hb).1 (of_decide_eq_true hc))) rfl rfl
-  · exact jC (HN fun h => of_decide_eq_false hc ((e13 hb).2 h)) rfl rfl
+  · exact jC (HN fun h => absurd ((e13 hb).2 h) (of_decide_eq_false hc)) rfl rfl
 
 /-- 10: is it a newline? -/
 theorem c10 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p + j) ≤ 255)
@@ -50,7 +50,7 @@ theorem c10 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p
   unfold TC; refine goC 10 rfl rfl rfl ?_; vrunC FatC_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
   · exact jC (HY ((e10 hb).1 (of_decide_eq_true hc))) rfl rfl
-  · exact jC (HN fun h => of_decide_eq_false hc ((e10 hb).2 h)) rfl rfl
+  · exact jC (HN fun h => absurd ((e10 hb).2 h) (of_decide_eq_false hc)) rfl rfl
 
 /-- 12: is it a slash (the test for `//`)? -/
 theorem c12 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p + j) ≤ 255)
@@ -58,7 +58,7 @@ theorem c12 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p
   unfold TC; refine goC 12 rfl rfl rfl ?_; vrunC FatC_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
   · exact jC (HY ((e47 hb).1 (of_decide_eq_true hc))) rfl rfl
-  · exact jC (HN fun h => of_decide_eq_false hc ((e47 hb).2 h)) rfl rfl
+  · exact jC (HN fun h => absurd ((e47 hb).2 h) (of_decide_eq_false hc)) rfl rfl
 
 /-- 13: is the byte behind it a slash? -/
 theorem c13 (hj0 : 0 ≤ j) (hjL : j + 1 < (L : Int)) (hb : 0 ≤ g (p + (j + 1)) ∧ g (p + (j + 1)) ≤ 255)
@@ -66,7 +66,7 @@ theorem c13 (hj0 : 0 ≤ j) (hjL : j + 1 < (L : Int)) (hb : 0 ≤ g (p + (j + 1)
   unfold TC; refine goC 13 rfl rfl rfl ?_; vrunC FatC_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
   · exact jC (HY ((e47 hb).1 (of_decide_eq_true hc))) rfl rfl
-  · exact jC (HN fun h => of_decide_eq_false hc ((e47 hb).2 h)) rfl rfl
+  · exact jC (HN fun h => absurd ((e47 hb).2 h) (of_decide_eq_false hc)) rfl rfl
 
 /-- 20: is it a slash (the test for a block comment)? -/
 theorem c20 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p + j) ≤ 255)
@@ -74,7 +74,7 @@ theorem c20 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p
   unfold TC; refine goC 20 rfl rfl rfl ?_; vrunC FatC_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
   · exact jC (HY ((e47 hb).1 (of_decide_eq_true hc))) rfl rfl
-  · exact jC (HN fun h => of_decide_eq_false hc ((e47 hb).2 h)) rfl rfl
+  · exact jC (HN fun h => absurd ((e47 hb).2 h) (of_decide_eq_false hc)) rfl rfl
 
 /-- 21: is the byte behind it a star? -/
 theorem c21 (hj0 : 0 ≤ j) (hjL : j + 1 < (L : Int)) (hb : 0 ≤ g (p + (j + 1)) ∧ g (p + (j + 1)) ≤ 255)
@@ -82,7 +82,7 @@ theorem c21 (hj0 : 0 ≤ j) (hjL : j + 1 < (L : Int)) (hb : 0 ≤ g (p + (j + 1)
   unfold TC; refine goC 21 rfl rfl rfl ?_; vrunC FatC_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
   · exact jC (HY ((e42 hb).1 (of_decide_eq_true hc))) rfl rfl
-  · exact jC (HN fun h => of_decide_eq_false hc ((e42 hb).2 h)) rfl rfl
+  · exact jC (HN fun h => absurd ((e42 hb).2 h) (of_decide_eq_false hc)) rfl rfl
 
 /-- 30: is it a quote? -/
 theorem c30 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p + j) ≤ 255)
@@ -90,7 +90,7 @@ theorem c30 (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p
   unfold TC; refine goC 30 rfl rfl rfl ?_; vrunC FatC_subst
   refine ite_cases rfl rfl (fun hc => ?_) (fun hc => ?_)
   · exact jC (HY ((e34 hb).1 (of_decide_eq_true hc))) rfl rfl
-  · exact jC (HN fun h => of_decide_eq_false hc ((e34 hb).2 h)) rfl rfl
+  · exact jC (HN fun h => absurd ((e34 hb).2 h) (of_decide_eq_false hc)) rfl rfl
 
 /-! The way back from each test's own exit. -/
 
