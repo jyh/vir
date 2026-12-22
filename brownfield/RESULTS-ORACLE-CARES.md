@@ -1,4 +1,4 @@
-# RESULTS — STATUS-vir row 778: the bottom edge as a TEST ORACLE, the c-ares arm (pinned f4c00dd)
+# RESULTS — row 778: the bottom edge as a TEST ORACLE, the c-ares arm (pinned f4c00dd)
 
 Scored by the 183rd vir head on local branch `brownfield-layer`. The order: the population-derived counts (a scratch script, no
 build) and the pin with its tool (f4c00dd, before any run); the tool's ONE run, logs/oracle-cares-x86.out (b6ff905). No Lean.
@@ -31,7 +31,7 @@ A1's rooms scored against 1.11.0's proved count differ on exactly the 1,369 name
 
 ## What it says, and what it does not
 - The square's bottom corners agree for c-ares on the corpus, both versions and the agent fix, at two optimisation levels, and
-  1.11.0's off-domain behaviour (the CVE: one byte past the room on the 191 names that end in an escaped dot) is the same on
+  1.11.0's off-domain behaviour (the CVE: one byte past the room on the 191 names that end in an escaped dot and that the writer accepts) is the same on
   x86-64 as on arm64, offset for offset.
 - Not the equivalence edge; Rosetta is a translator; the resource-exit disjunct of our theorems is not excluded off the witness
   inputs. With row 777, 10 of the 23 hardened x86 theorems now have an oracle arm (crc32's 2, c-ares's 8); sudo's 9 are row 779.

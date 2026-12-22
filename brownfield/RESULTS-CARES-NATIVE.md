@@ -15,7 +15,7 @@ No Lean in this step. **Score: 5 of 5 HOLD.**
 
 ## What it says about the bug and the fix (narrowed form, D1–D6)
 - **The bug class is exact on this population:** p1 (c-ares 1.11.0's count) under-sizes the name part by ONE byte on exactly the
-  names whose last label ends in an escaped dot (`endsEsc`, defined from the name by the writer's own scan), and on no other
+  names whose last label ends in an escaped dot (`endsEsc`, defined from the name by the writer's own scan; *row 1122:* so it asks also that the writer ACCEPTS the name: a refused name that ends so, as `.\.`, is off the bug, `RESULTS-CARES-OWN.md`, "Which names"), and on no other
   name. That is the advisory's "single-byte buffer overwrite … when the name ends with an escaped dot", measured.
 - **Item 5 for c-ares holds with no domain clause beyond the bug:** off the bug the fix changes nothing a caller sees. This differs
   from sudo CVE-2021-3156, where the fix also changed 1,801 values that p1 returned without faulting (RESULTS-SUDO-ITEM5). The
