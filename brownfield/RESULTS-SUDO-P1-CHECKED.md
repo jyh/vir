@@ -39,7 +39,7 @@ With `p1_ran`, `p2_ran` and `p2j_ran` all four programs of `s4/RESULTS-S4-SUDO.m
 
 ## What it is not
 - The number of steps is not given (*row 1080*).
-- **What `user_args` holds at a FAULT is not said.** The loop has written in it by then (on 412 of 412), and a caller that reads it after a FAULT reads part of a text.
+- **What `user_args` holds at a FAULT is not said here.** The loop has written in it by then (on 412 of 412), and a caller that reads it after a FAULT reads part of a text. It is proved since, from the same premises: the bytes that the loop has written, and behind them what was there (`p1c_ran_full`, `RESULTS-SUDO-BUFFER.md`, row 1098).
 - **"Every other cell" is what the caller names:** cells of 8 bytes, in front of the buffer and behind it, and `from`. The program's own places, the environment, the stack, the result and the control block, are written.
 - That the bytes in memory are this program is a test, not a theorem (SD1 and SD2 of `s4/RESULTS-S4-SUDO.md`). The machine is x86lean's model; the runs were under Rosetta 2, not on an x86-64 processor.
 - FAULT ends the call with a status. What sudo should do then is not a question that is answered here.
