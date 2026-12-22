@@ -48,7 +48,7 @@ The pins of the reds were in the file before their run, and the commit that hold
 The runs of `s4/`, judged again with the name in the second case (`s4/cares_ran.py`, `logs/cares1085-ran-001.log`): 9,576 of 9,576 and 20,244 of 20,244.
 
 ## What it is not
-- **What the buffer holds at a FAULT is not said.** In the runs it was full with the first bytes, on 20,244 of 20,244, and so it was with the name right behind the buffer (*row 1096*).
+- **What the buffer holds at a FAULT is not said here.** It is proved since: `wvc_ran_full`, from the same premises (`RESULTS-CARES-BUFFER.md`, row 1095). In the runs it was full with the first bytes, on 20,244 of 20,244, and so it was with the name right behind the buffer (*row 1096*).
 - `source_ro` is for a program that is one call of one loop, with no `alloc` and no `free`. A reading that says no says nothing about the program.
 - A buffer of no cell is outside of `wvc_ran_name`, and the addresses are those of `s4/run_cares.c`, as in `wvc_ran`. `wvc_fault_name` keeps the premise of `wvc_fault` on where the name lies, and so leaves out the one place where the unchecked writer changes the name (*row 1091*, above).
 - `wv_name_kept` is about the source language's states. For the machine only the end of the call is stated.

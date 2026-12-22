@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""cares_ran.py: rows 1087 and 1085 (PREDICTIONS-CARES-RAN, CR5): the runs of the checked c-ares writer held against the two cases of `wvc_ran_name`.
+"""cares_ran.py: rows 1087, 1085 and 1095 (PREDICTIONS-CARES-RAN, CR5): the runs of the checked c-ares writer held against the two cases of `wvc_ran_full`.
 
 usage: python3 -I -B s4/cares_ran.py WORK      (any cwd; WORK must not exist: the runner, the jobs)      a few seconds
 
 The names and the rooms are cares_test.py's, the runner is run_cares.c and the code image/cares-chk.P.bin. Written here and not taken from cares_test.py: the specification (`lab`, `encW`, `enc`, after the Lean text; compared with the Python copy in tools/), and what the theorem says of a call:
   the bytes fit: status 0, the answer is their number, or 4294967295 where the name is refused, the buffer holds them from its start and is otherwise as it was, and so are the name and the cells around;
-  they do not: status FAULT, and the name and the cells around the buffer are as they were. (`wvc_ran`, row 1087, is silent on the name there. Of the buffer neither says anything; what happened there is counted beside it.)
+  they do not: status FAULT, the buffer is full with the first of the bytes, and the name and the cells around the buffer are as they were. (`wvc_ran`, row 1087, is silent on the name and the buffer there, `wvc_ran_name`, row 1085, on the buffer.)
 A room of no cell is outside of the theorem and is only counted.
 Controls: the same judgement with the case split moved by one cell has to fail on every case at the border.
 LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones; the cells around are the 512 in front of the buffer and those up to the end of its page.
@@ -86,7 +86,7 @@ def says(r, o, ok, room, fits):
     around = all(0 <= i < room for i in U)
     if fits:
         return v == 'DONE' and a == (len(o) if ok else 4294967295) and U == dict(enumerate(o)) and not name and around
-    return v == 'FAULT' and around and not name
+    return v == 'FAULT' and U == dict(enumerate(o[:room])) and not name
 
 
 def main(work):
@@ -116,7 +116,7 @@ def main(work):
     b = sum(says(R[j], *E[at[j]], X[j][1], False) for j in not_)
     print('cases %d, %d with no cell; the theorem covers %d: the bytes fit in %d, they do not in %d' % (len(X), zero, len(C), len(fit), len(not_)))
     print('the first end is as the theorem says on %d of %d, the second on %d of %d' % (a, len(fit), b, len(not_)))
-    print('beside it: at a FAULT the name was untouched on %d, and the buffer full with the first bytes on %d' % (sum(not R[j][3] for j in not_), sum(R[j][2] == dict(enumerate(E[at[j]][0][:X[j][1]])) for j in not_)))
+    print('in the second end: at a FAULT the name was untouched on %d, and the buffer full with the first bytes on %d' % (sum(not R[j][3] for j in not_), sum(R[j][2] == dict(enumerate(E[at[j]][0][:X[j][1]])) for j in not_)))
     lo = [j for j in fit if len(E[at[j]][0]) == X[j][1]]
     hi = [j for j in not_ if len(E[at[j]][0]) == X[j][1] + 1]
     c1 = sum(says(R[j], *E[at[j]], X[j][1], False) for j in lo)

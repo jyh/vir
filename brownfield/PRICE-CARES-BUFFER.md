@@ -28,3 +28,5 @@ Stop at 7, and after the third build of step 1. The new idea is the number b, wh
 ## What would make it wrong
 - A primitive that the reading has to compute. The index is written `(b + 1) - 1` at the loads: `add` and `sub` of a known number have to be understood, and nothing else.
 - A frame that holds a shape which speaks of b when b changes. No call stands under a frame, so none is there; the reading has to refuse one.
+
+*Dated 2026-12-22, the 333rd head: done (`RESULTS-CARES-BUFFER.md`): five Lean runs, the audit and the reds among them. The design held with the start put in. The third red of step 4 fell away: the reading allows an index that stays as it is behind a store.*

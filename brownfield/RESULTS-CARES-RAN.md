@@ -33,7 +33,7 @@ So in this model the overflow of the CVE does not happen on any such call. **On 
 | CR10 (*row 1089*) | **HOLDS** | bf-1453 `saltbuild EXIT=1`, two errors, at 24 and 60 as pinned: 0 behind the two cells is refuted, and a table with another length for `jcc` is not the theorem's |
 
 ## What it is not
-- **At a FAULT `wvc_ran` says nothing of the name, nor of what the buffer holds.** In the runs the name was untouched and the buffer full with the first bytes, on 20,244 of 20,244. That the name is as it was is proved since: `wvc_ran_name`, from the same premises (`RESULTS-CARES-NAME.md`, row 1085). What the buffer holds is not.
+- **At a FAULT `wvc_ran` says nothing of the name, nor of what the buffer holds.** In the runs the name was untouched and the buffer full with the first bytes, on 20,244 of 20,244. That the name is as it was is proved since: `wvc_ran_name`, from the same premises (`RESULTS-CARES-NAME.md`, row 1085). So is what the buffer holds: `wvc_ran_full` (`RESULTS-CARES-BUFFER.md`, row 1095).
 - A buffer of no cell is outside of it. In `s4/` those are 5,471 of the 35,291 cases.
 - The addresses are fixed: those of `s4/run_cares.c`. For any others there are `wvc_done` and `wvc_fault`, with their premises.
 - The machine is x86lean's model, and a cell of 64 bits holds one byte. The runs were under Rosetta 2, not on an x86-64 processor. It is one function of c-ares, cut out as `object-CARES/` says.
