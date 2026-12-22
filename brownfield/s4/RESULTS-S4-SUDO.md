@@ -1,4 +1,4 @@
-# RESULTS — sudo's CVE-2021-3156, the original and the fix, as bytes, run (STATUS-vir row 987)
+# RESULTS — sudo's CVE-2021-3156, the original and the fix, as bytes, run (row 987)
 
 The predictions are `PREDICTIONS-S4-SUDO.md`, pinned at c592d6f4 before either program was printed; its addendum is pinned at 69b8ef4a, after a non-author read and before what it adds was run.
 This page scores them. Nothing proved is edited.
@@ -11,7 +11,7 @@ The loop joins a command's arguments into one buffer, whose size the caller has 
 what lies behind, and behind the buffer's end too. It has been public and fixed since January 2021.
 
 ## What was run, and what is proved of it
-Every theorem here is about runs that finish, in the Lean model of x86, and each allows one other end: out of room. **Nothing here proves that a loop finishes.** *(Later on 2026-12-19: both are proved, that it finishes and that it does not run out of room; for the old loop only away from the bug. `RESULTS-TOTAL-OF.md`.)*
+Every theorem here is about runs that finish, in the Lean model of x86, and each allows one other end: out of room. **Nothing here proves that a loop finishes.** *(Later on 2026-12-19: both are proved, that it finishes and that it does not run out of room; for the old loop only away from the bug. `RESULTS-TOTAL-OF.md`. On 2026-12-21 also where an argument has the bug and the text fits, with what the loop then writes, but for the old loop's HARDENED term, whose code is not among the four programs run here: `RESULTS-SUDO-P1-EXACT-J.md`.)*
 
 | program | from | at the machine, a theorem gives | instructions | checks |
 |---|---|---|---|---|

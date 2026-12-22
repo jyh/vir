@@ -15,7 +15,7 @@ Until now that was a theorem only where no argument hits the bug, and there S is
 | `Brownfield/S2B/X86UpjAny.lean` | `p1_x86j_any_value`, `p1_x86j_any_out` | at the machine: the returned value; and with it every cell of `user_args`. Or a resource exit |
 | | their `_total` and `_reaches` forms | no run is assumed; and with room for its frames there is no resource exit |
 
-Where `p1Out` has no text that fits, the source faults (`p1j_safe_iff`), and no theorem says anything of the code there. What the code does then was run and not proved: `s4/RESULTS-S4-SUDO.md`.
+Where `p1Out` has no text that fits, the source faults (`p1j_safe_iff`), and no theorem says anything of the code there. What the code of the PLAIN old loop does then was run and not proved: `s4/RESULTS-S4-SUDO.md`.
 
 ## Scores
 | id | verdict | measured |
@@ -47,7 +47,7 @@ The loop has stepped over the argument's end and copied what lies behind. It fit
 | XB2 | **HOLDS** | bf-1410, 2 errors, at 13 and 17: `… = 92` is false, and `hitsBug … = false` is false |
 
 ## What it is not
-- **The model of x86, not a processor;** and the compiler's output as Lean has it. That those are the bytes that run is a comparison (`s4/`).
+- **The model of x86, not a processor;** and the compiler's output as Lean has it. **The code of this term, the hardened one, has not been run as bytes:** the "original" of `s4/` is the plain term's. No theorem here speaks of that one (row 1068).
 - **Nothing is said of the machine's memory outside of `user_args`.** For the term it is (`p1j_runs`: `from` is as it was, and there is no third region); at the machine the statement reads the cells of `user_args` alone.
 - T is tested, not proved; the packed form of the loop, not sudo; k is not 0.
 - Its author's own: no other head has read it yet (row 1062).
