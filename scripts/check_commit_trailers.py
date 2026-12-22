@@ -451,8 +451,8 @@ def _withholds_arm() -> list[str]:
 def _one_file_at_a_time_arm() -> list[str]:
     """Arm 7 (2026-12-22). THE TREE'S TEXT IS NEVER HELD WHOLE: over jyh/vir's 2.27 GB of logs this scan held 4,028 MiB.
     Two properties, neither of them a memory reading, so they hold on every platform and cost nothing. The reader reads
-    a file only when its row is taken: the second file is rewritten after the first row, and its new text must be what
-    comes. And main() lets each text go: a text that counts its living copies must never have more than two (the one
+    a file only when its row is taken: the other five of six files are rewritten after the first row, and their new text
+    must be what comes, all five. And main() lets each text go: a text that counts its living copies must never have more than two (the one
     in hand and the one being fetched) over six files. An empty tree must still be refused.
     And what each text gave is KEPT: with a finding in the first, the fourth and the last of six files, main() names all
     three (a main() that kept the last file's findings alone passed every other arm)."""
@@ -478,17 +478,19 @@ def _one_file_at_a_time_arm() -> list[str]:
         with tempfile.TemporaryDirectory() as tmp:
             repo = pathlib.Path(tmp)
             subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
-            for rel in ("a.txt", "b.txt"):
+            rels = [f"{c}.txt" for c in "abcdef"]
+            for rel in rels:
                 (repo / rel).write_text("before\n", encoding="utf-8", newline="\n")
-            subprocess.run(["git", "add", "--", "a.txt", "b.txt"], cwd=repo, check=True)
+            subprocess.run(["git", "add", "--", *rels], cwd=repo, check=True)
             subprocess.run(["git", "-c", "user.email=self@test", "-c", "user.name=self", "-c", "commit.gpgsign=false",
                             "commit", "-q", "--no-verify", "-m", "clean"], cwd=repo, check=True)
             ROOT, sys.argv = repo, [saved_argv[0]]
             rows = iter(tracked_files())
             first = next(rows)
-            (repo / "b.txt").write_text("after\n", encoding="utf-8", newline="\n")
-            if [first, *rows] != [("a.txt", "before\n"), ("b.txt", "after\n")]:
-                found.append("arm 7: tracked_files read the second file before the first row was taken")
+            for rel in rels[1:]:
+                (repo / rel).write_text("after\n", encoding="utf-8", newline="\n")
+            if [first, *rows] != [("a.txt", "before\n")] + [(rel, "after\n") for rel in rels[1:]]:
+                found.append("arm 7: tracked_files read a later file before the first row was taken, or did not give all six")
             for name, n, planted, want in (("six files", 6, (), 0), ("three findings in six files", 6, (0, 3, 5), 1),
                                            ("no file", 0, (), 1)):
                 tracked_files = lambda: ((f"f{i}.txt", Text(url if i in planted else "clean\n")) for i in range(n))

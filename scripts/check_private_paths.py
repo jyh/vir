@@ -1878,6 +1878,7 @@ def _self_test_inner() -> int:
     finally:
         os.path.relpath = _relpath13
 
+    _tree_reader_arm(failures)
     _tree_findings_arm(failures)
     mem_receipt = f"{_history_memory_arm(failures)}; {_tree_memory_arm(failures)}"
     for f in failures:
@@ -1962,6 +1963,40 @@ def _history_memory_arm(failures: list) -> str:
                         f"beyond an idle import -- it holds the diff whole (the vir hang, row 159)")
     return (f"history walk cost {_shown_cost(cost)} over a {size // (1024 * 1024)} MiB diff (budget: under one copy; "
             f"walk peak {walk // 1024} KiB, idle peak {idle // 1024} KiB)")
+
+
+def _tree_reader_arm(failures: list) -> None:
+    """THE REAL READER GIVES EVERY ROW OF REAL FILES (2026-12-22, a reader's MEDIUM). The arm below feeds the scan rows of
+    its own making, so a tree_rows that stopped after a file's first hundred lines, or after the third file, passed. Seven
+    files are tracked here: rows with leading blanks, mixed line ends, 5,000 lines, no text at all, a binary, a byte that is
+    not UTF-8, and a last file whose last line, with no line end, carries a private path. The wanted rows are derived from
+    the bytes written: every line of every file that is not binary, in git's order."""
+    path = "see projects/claude/" + "saltbench-sys" + "tems" + "/tasks/a.md"
+    files = {"a blanks.md": b"one\n  two\n\n\tthree \n", "b ends.md": "a\r\nb\rc\x0bd\u2028e\n".encode("utf-8"),
+             "c long.md": b"".join(b"  row %d of a long file\n" % i for i in range(5_000)), "d empty.md": b"",
+             "e binary.bin": b"x\0y\n", "f latin.md": b"caf\xe9\nnext\n",
+             "g last.md": b"".join(b"line %d\n" % i for i in range(200)) + path.encode("utf-8")}
+    want = [(name, line) for name, data in sorted(files.items()) if b"\0" not in data
+            for line in data.decode("utf-8", "replace").splitlines()]
+    here = os.getcwd()
+    with tempfile.TemporaryDirectory() as repo:
+        for name, data in files.items():
+            with open(os.path.join(repo, name), "wb") as fh:
+                fh.write(data)
+        for a in (["init", "-q"], ["-c", "core.autocrlf=false", "add", "-A"]):
+            if subprocess.run(["git", "-C", repo, *a], capture_output=True).returncode != 0:
+                failures.append(f"tree reader arm: git {a[0]} failed (the arm could not run)")
+                return
+        os.chdir(repo)
+        try:
+            got, found = list(tree_rows()), [(f, line) for f, _, line in tree_findings()]
+        finally:
+            os.chdir(here)              # before the folder goes: Windows removes no folder that is somebody's cwd
+    if got != want:
+        at = next((i for i, (g, w) in enumerate(zip(got, want)) if g != w), min(len(got), len(want)))
+        failures.append(f"tree_rows gave {len(got)} rows of {len(want)} over {len(files)} real files, and row {at} is the first that differs")
+    if set(found) != {("g last.md", path)}:
+        failures.append(f"tree_findings over {len(files)} real files must name the last line of the last one; it named {len(found)} line(s)")
 
 
 def _tree_findings_arm(failures: list) -> None:
