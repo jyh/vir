@@ -235,8 +235,7 @@ theorem store_twin (hf : Function.Injective f) {υ τ : Store} (hs : Twin f υ �
           exact (Finmap.lookup_insert_of_ne _ n2).trans ((hs.cell q m hq' j h0 hj).trans (Finmap.lookup_insert_of_ne _ n1).symm)
       · exact Finmap.lookup_insert_of_ne _ fun e => ha p n h (e ▸ in1)
       · exact Finmap.lookup_insert_of_ne _ fun e => ha (f p) n hυ (e ▸ in2)
-    · rw [if_neg hi, if_neg hi]
-      exact .inl ⟨rfl, rfl⟩
+    · refine .inl ⟨?_, ?_⟩ <;> simp only [if_neg hi]
 
 theorem constsOf_const (cs : List VIRL2.Const) : VIRL1.constsOf (cs.map Atom.const : List Atom₂) = some cs := by
   induction cs with
