@@ -32,3 +32,5 @@ Where the C reads behind its buffer: in an open block comment it stops at the NU
 
 ## What would show it wrong
 An open text that does not fault. Then the statement is false and the run says at which text: T's interpreter has 3,807 of them on record as stuck (RESULTS-CJSON-SPEC-0A-R), and none that is not.
+
+*bf-1388 (red, one place, `f_block_star_nil`): Lean could not tell which text the lemma for the comment's end was meant for; it is named now. No statement has changed. TripleF.lean and FaultOf.lean are green, and `faultise` took all 20 lemmas.*
