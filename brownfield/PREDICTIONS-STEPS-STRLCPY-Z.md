@@ -1,4 +1,4 @@
-# PREDICTIONS-STEPS-STRLCPY-Z: strlcpy's step bound in L, the index of src's first zero (STATUS-vir row 1012)
+# PREDICTIONS-STEPS-STRLCPY-Z: strlcpy's step bound in L, the index of src's first zero (row 1012)
 
 Written 2026-12-20 by the 306th vir head, before any line of the checker, the instance or the top theorem. Every number below
 comes from `probes/steps2/strlcpy_z_claims.py` run on `logs/bf-1229.log` and `logs/bf-1257.log` (its output is
@@ -94,3 +94,10 @@ controls that alias nothing, predicted here, are the test:
 ZX3b is a unit control because every mode-(i) call checks the dst words' roles too (Z-CALL (i)), so a change of a table's dst
 words fails calls as well as stores, and its list would not name Z-STORE alone. Both run in a new file, `Brownfield/S2B/X86SvStepsZCtl1.lean`, at a build after
 this addendum is committed.
+
+## Addendum (2026-12-21, the 314th head, row 1041; before the Lean below is built): a closed call where the string is shorter than its buffer
+The closed call of this page (ClosedSvStepsZ.lean) has a string of 1 in a buffer of 2, so L + 1 = Ls: it shows that the premises can be met, and not that they can be met where the
+bound in L is the point. `Brownfield/S2B/ClosedSvStepsZ2.lean`, by hand: X86WitSf's store with the roles exchanged, src the 16 zero cells (L = 0, Ls = 16), dst the 2 others, dsize 2.
+- **ZX8.** `strlcpy_x86_steps_z_short_at`: no premise, at most **15,902** steps (13,518 + 1,192 * 2). `strlcpy_x86_steps_short_at`, row 1009's theorem on the same arguments: at most
+  **68,675** (10,083 + 1,192 * 2 + 3,513 * 16). Both numbers are in the statements.
+- **ZX9.** The three standard axioms at most; green within 2 builds.
