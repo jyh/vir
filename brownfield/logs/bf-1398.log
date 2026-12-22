@@ -1,0 +1,6 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/Read1058Probe.lean file_sha256=e5aee55497f348fe imports=Brownfield.GreenCjF,Brownfield.S2B.StepJ extimports=- prints=6 src=875f311dab6825f6 srcfiles=1191 start=1797918952013
+saltqueue: ticket P1 seat=root pid=64251
+error: unknown target `audit`
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 1) warn=0 (lake 0 + lean 0; plain 0)
+saltbuild EXIT=1
+logged-build: end=1797919173596
