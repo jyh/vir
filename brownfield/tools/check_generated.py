@@ -86,6 +86,7 @@ MODES = [  # tool, args, the file a plant goes in, the region it goes in
     ('mk_any_steps', ['--check'], 'Brownfield/S2B/RanUjSteps.lean', W),
     ('mk_total', ['--check'], 'Brownfield/S2B/TotalUp.lean', W),
     ('mk_triplef', ['--check'], 'Brownfield/TripleF.lean', W),
+    ('mk_unchecked_store', ['--check'], 'Brownfield/UncheckedStore.lean', W),
     ('mk_x86_u_any', ['--check-uj'], 'Brownfield/S2B/X86UjAny.lean', W),
     ('mk_x86_u_any', ['--check-uv'], 'Brownfield/S2B/X86UvAny.lean', W),
     ('mk_x86_up_any', ['--check'], 'Brownfield/S2B/X86UpAny.lean', W),
