@@ -22,3 +22,13 @@ Pinned 2026-12-22 by the 337th vir head, before the first build of what it speak
 
 **What would show it wrong:** a live address that `stepU` calls live and the machine's layout does not (the check is proved against the layout, not assumed); a program that is not the one of `s4/image/cares-plain`.
 **What it will not say:** anything of other names (one closed call), of a store at an address that is not live, or of what the caller does with the damaged name.
+
+## Addendum 1 (2026-12-22, by the 337th head; after bf-1488 to bf-1492, before the lemma that it speaks of)
+**What was wrong above:** "in the run on `\.` one step is out of its buffer, the last store". Two traces of the word machine (bf-1490, bf-1492: `attempts/HarmTrace.lean`) say: the writer loads its buffer's first cell at step 268, in bounds; and at step 670 a load through the buffer is refused. The trace does not print that load's index; from the words at hand it is taken to be 2, the cell where the third byte goes, read in front of the store. So the code without checks READS the name's first byte before it overwrites it, and the word machine needs a load without a bound as well.
+
+| id | prediction |
+|---|---|
+| CH7 | `sim_loadU`, from `sim_load` by the same generator: a load at a LIVE address, no bound asked. Green in at most three builds. |
+| CH8 | `stepU`, `codeB` and `runU_sim` with it: the test asks of a load that its ADDRESS is live, and `Room.cap` goes. The run on `\.` then ends with the answer 3 (CH3 as it is). |
+
+CH1 held at the first build (bf-1488), CH2 at the second (bf-1489), for the machine that asks a bound of loads. Five of the 5 to 9 Lean runs are spent; the stop at 12 stays.
