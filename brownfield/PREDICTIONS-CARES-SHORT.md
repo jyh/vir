@@ -18,3 +18,16 @@ Pinned 2026-12-22 by the 340th vir head, before the first build and the first ru
 **Price:** 3 to 5 Lean runs, the reds counted as one; a stop at 7.
 **What would show it wrong:** a premise of the longer run that the older theorems do not give for the unchecked program; a name for which the number of bytes passes 2^20 (the bytes are at most two more than the name's; that is a lemma, `enc_le2`); a call of the image that ends otherwise.
 **What it will not say:** anything of a name that lies right behind the buffer, where the bytes would fall on it (one closed call of that is `wvu_closed_behind`); of the whole of `ares_create_query`, in which the name's bytes are the front of a longer allocation (`RESULTS-CARES-HARM.md`); or of an overflow that reaches the program's own stack: the cells behind the buffer are the caller's, apart from it.
+
+## Addendum 1 (2026-12-22, the 341st vir head, row 1114: the non-author read of row 1112): three more, pinned before their first build
+
+The read found no false theorem. It found that `wv_overflow_pair` says less of the return than `wvu_ran` does, and that it has no closed call of its own. `Brownfield/S2B/CaresShort.lean` is edited for that (SY8 was a prediction for row 1112's own work, and held there).
+
+| id | prediction |
+|---|---|
+| SY9 | `wv_overflow_pair` with "comes back" said in both halves as `wvu_ran` says it (not stopped, at the caller's address, the stack pointer above the return address), and a new closed call of it, `wv_closed_pair`, on the machine `cpuE`: without checks the status 0 and the two cells behind the buffer 46 and 0; with checks the status 1 and the two cells their pattern. Green in at most two builds, on propext, Classical.choice and Quot.sound at most, no heartbeat limit named. |
+| SY10 | `attempts/CaresShortReds.lean` with a fourth mutant, R4: the unchecked run of the pair said to be back with the stack pointer of the START. `saltbuild EXIT=1`, four errors, at the lines 15, 33, 46 and 59; the new one a type mismatch; none a timeout. |
+| SY11 | The statement of `wvu_ran` does not change: its lines 130 to 139 are byte for byte those of ea59a1e4 (sha256 begins 9239d2e39e40a277, both sides, before the build). Its docstring does. |
+
+**Price:** two Lean runs, a stop at four.
+**What would show it wrong:** `wvc_ran` or `wvu_ran` not giving the stack pointer where the pair now asks for it; a `decide` on the pattern cells of the checked run that does not end.

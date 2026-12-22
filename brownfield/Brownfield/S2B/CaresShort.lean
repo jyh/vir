@@ -126,7 +126,7 @@ theorem heldS {l : List Nat} {B : Nat} {s : X86.Cpu} (hl : 0 < l.length) (hl2 : 
       rw [show (ua + (i : Int) - ua).toNat = i by omega, BitVec.ofInt_toInt])
 
 /-- **`wvu_ran`: THE NAME WRITER OF c-ares 1.11.0, COMPILED WITHOUT BOUNDS CHECKS AND CALLED AS s4/ CALLED IT, ON EVERY NAME, WITH A BUFFER OF ANY SIZE.** nm is any list of bytes without a NUL, r any bytes behind its NUL; the call says that the buffer has Lu cells. The machine comes back to its caller with the status of a normal return, always, and the answer is the number of the bytes, or 4294967295 where the name is refused.
-All of the bytes that the specification `enc` gives stand in the cells from the buffer's start on: where they are more than Lu, those from the byte number Lu on stand BEHIND the buffer. Every other cell, M of them behind the end of both, the 512 in front of the buffer and the name, is as it was. -/
+All of the bytes that the specification `enc` gives stand in the cells from the buffer's start on: where they are more than Lu, those from the byte number Lu on stand BEHIND the buffer. These cells are as they were: M of them behind the end of both, the 512 in front of the buffer, and the name. Of a cell that is none of these, nor the status, nor the answer, nothing is said: the program's own stack, environment and work cells are written, and the rest of the memory is not spoken of (row 1114). -/
 theorem wvu_ran {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) (nm r : List Nat) (h0 : ∀ b ∈ nm, b ≠ 0 ∧ b < 256) (hr : ∀ b ∈ r, b < 256)
     (hl2 : (nm ++ 0 :: r).length < 2 ^ 20) (Lu : Nat) (hu : 0 < Lu) (hu2 : Lu ≤ 2 ^ 20) (M : Nat) (hM : 0 < M) (hM2 : M ≤ 2 ^ 20)
     {ret0 : W} (hret : X86.canonical ret0 = true) {s : X86.Cpu} (h : Called (nm ++ 0 :: r) Lu ret0 s) :
@@ -220,20 +220,20 @@ theorem wvu_ran {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o �
 /-! ## 4. With and without checks, on one machine -/
 
 /-- **`wv_overflow_pair`: THE OVERFLOW FOR EVERY NAME WHOSE BYTES DO NOT FIT, AND ITS CONTAINMENT BY CHECKS.** One machine s calls the name writer of c-ares 1.11.0 with a buffer of Lu cells, and the specification gives more than Lu bytes for the name. Compiled without checks the program comes back with the status of a normal return, and the bytes from the number Lu on stand in the cells behind the buffer.
-Compiled with checks it comes back with the status FAULT, and these cells are as they were. -/
+Compiled with checks it comes back with the status FAULT, and these cells are as they were. "Comes back" is in both halves what it is in `wvu_ran`: not stopped, at the caller's address, and the stack pointer above the return address, which the start does not have (row 1114: `rip = ret0` alone holds at the start too where ret0 is the program's own entry). -/
 theorem wv_overflow_pair {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) (nm r : List Nat) (h0 : ∀ b ∈ nm, b ≠ 0 ∧ b < 256) (hr : ∀ b ∈ r, b < 256)
     (hl2 : (nm ++ 0 :: r).length < 2 ^ 20) (Lu : Nat) (hu : 0 < Lu) (hlong : Lu < (enc nm).1.length)
     {ret0 : W} (hret : X86.canonical ret0 = true) {s : X86.Cpu} (h : Called (nm ++ 0 :: r) Lu ret0 s) :
-    (∃ n, (X86.runP (PRu ilen) n s).rip = ret0 ∧ (X86.runP (PRu ilen) n s).mem.readN 0x200130000000 8 = 0 ∧
+    (∃ n, ((X86.runP (PRu ilen) n s).stopped = false ∧ (X86.runP (PRu ilen) n s).rip = ret0 ∧ (X86.runP (PRu ilen) n s).regs.get .rsp = 0x200110100000) ∧ (X86.runP (PRu ilen) n s).mem.readN 0x200130000000 8 = 0 ∧
       ∀ i : Nat, Lu ≤ i → i < (enc nm).1.length → (X86.runP (PRu ilen) n s).mem.readN (cellAddr 0x200300001000 (BitVec.ofNat 64 i)) 8 = BitVec.ofNat 64 ((enc nm).1.getD i 0)) ∧
-    ∃ n, (X86.runP (S2BRanE.PR ilen) n s).rip = ret0 ∧ (X86.runP (S2BRanE.PR ilen) n s).mem.readN 0x200130000000 8 = 1 ∧
+    ∃ n, ((X86.runP (S2BRanE.PR ilen) n s).stopped = false ∧ (X86.runP (S2BRanE.PR ilen) n s).rip = ret0 ∧ (X86.runP (S2BRanE.PR ilen) n s).regs.get .rsp = 0x200110100000) ∧ (X86.runP (S2BRanE.PR ilen) n s).mem.readN 0x200130000000 8 = 1 ∧
       ∀ i : Nat, Lu ≤ i → i < (enc nm).1.length → (X86.runP (S2BRanE.PR ilen) n s).mem.readN (cellAddr 0x200300001000 (BitVec.ofNat 64 i)) 8 = s.mem.readN (cellAddr 0x200300001000 (BitVec.ofNat 64 i)) 8 := by
   have hll : (nm ++ 0 :: r).length = nm.length + (r.length + 1) := by rw [List.length_append, List.length_cons]
   have hN : (enc nm).1.length ≤ 2 ^ 20 := by have := enc_le2 nm; omega
   constructor
-  · obtain ⟨n, ⟨-, a1, -⟩, a2, -, a3, -⟩ := wvu_ran hlen nm r h0 hr hl2 Lu hu (by omega) 1 (by decide) (by decide) hret h
+  · obtain ⟨n, a1, a2, -, a3, -⟩ := wvu_ran hlen nm r h0 hr hl2 Lu hu (by omega) 1 (by decide) (by decide) hret h
     exact ⟨n, a1, a2, fun i _ hi => a3 i hi⟩
-  · obtain ⟨n, ⟨-, b1, -⟩, hor, -, hB⟩ := wvc_ran hlen nm r h0 hr (Nat.le_of_lt hl2) Lu hu (by omega) (enc nm).1.length (by omega) hN hret h
+  · obtain ⟨n, b1, hor, -, hB⟩ := wvc_ran hlen nm r h0 hr (Nat.le_of_lt hl2) Lu hu (by omega) (enc nm).1.length (by omega) hN hret h
     rcases hor with ⟨hc, -⟩ | ⟨-, b2⟩
     · exact absurd hc (by omega)
     · refine ⟨n, b1, b2, fun i h1 h2 => ?_⟩
@@ -272,6 +272,18 @@ theorem wvu_closed_short : (cpuE.mem.readN 0x200130000000 8 = 0xA5A5A5A5A5A5A5A5
   rw [encDot] at h5 hc hB
   exact ⟨n, h2, h4, h5, hc 0 (by decide), hc 1 (by decide), hc 2 (by decide), (hB 3 (by decide) (by decide)).trans (by decide +kernel)⟩
 
+/-- **`\.` in one cell, with and without checks, on the one machine `cpuE`** (row 1114: a closed call of `wv_overflow_pair`, which had none). Without checks the machine is back with the status of a normal return and the two cells behind the buffer hold 46 and 0; with checks it is back with the status FAULT and the two cells hold their pattern. -/
+theorem wv_closed_pair :
+    (∃ n, ((X86.runP (PRu S2BRan.S4.ilen) n cpuE).stopped = false ∧ (X86.runP (PRu S2BRan.S4.ilen) n cpuE).rip = 0x500000 ∧ (X86.runP (PRu S2BRan.S4.ilen) n cpuE).regs.get .rsp = 0x200110100000) ∧
+      (X86.runP (PRu S2BRan.S4.ilen) n cpuE).mem.readN 0x200130000000 8 = 0 ∧ (X86.runP (PRu S2BRan.S4.ilen) n cpuE).mem.readN 0x200300001008 8 = 46 ∧ (X86.runP (PRu S2BRan.S4.ilen) n cpuE).mem.readN 0x200300001010 8 = 0) ∧
+    ∃ n, ((X86.runP (S2BRanE.PR S2BRan.S4.ilen) n cpuE).stopped = false ∧ (X86.runP (S2BRanE.PR S2BRan.S4.ilen) n cpuE).rip = 0x500000 ∧ (X86.runP (S2BRanE.PR S2BRan.S4.ilen) n cpuE).regs.get .rsp = 0x200110100000) ∧
+      (X86.runP (S2BRanE.PR S2BRan.S4.ilen) n cpuE).mem.readN 0x200130000000 8 = 1 ∧ (X86.runP (S2BRanE.PR S2BRan.S4.ilen) n cpuE).mem.readN 0x200300001008 8 = 0xA5A5A5A5A5A5A5A5 ∧
+      (X86.runP (S2BRanE.PR S2BRan.S4.ilen) n cpuE).mem.readN 0x200300001010 8 = 0xA5A5A5A5A5A5A5A5 := by
+  have hl : 1 < (enc [92, 46]).1.length := by rw [encDot]; decide
+  obtain ⟨⟨n, a1, a2, a3⟩, m, b1, b2, b3⟩ := wv_overflow_pair S2BRan.S4.ilen_ok [92, 46] [] (by decide) (by decide) (by decide) 1 (by decide) hl (by decide) calledE
+  rw [encDot] at a3 b3
+  exact ⟨⟨n, a1, a2, a3 1 (by decide) (by decide), a3 2 (by decide) (by decide)⟩, m, b1, b2, (b3 1 (by decide) (by decide)).trans (by decide +kernel), (b3 2 (by decide) (by decide)).trans (by decide +kernel)⟩
+
 end Brownfield.S2BRanS
 
 #print axioms Brownfield.S2BRanS.wvu_short
@@ -279,3 +291,4 @@ end Brownfield.S2BRanS
 #print axioms Brownfield.S2BRanS.wvu_ran
 #print axioms Brownfield.S2BRanS.wv_overflow_pair
 #print axioms Brownfield.S2BRanS.wvu_closed_short
+#print axioms Brownfield.S2BRanS.wv_closed_pair

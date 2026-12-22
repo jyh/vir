@@ -3,7 +3,7 @@
   - R1, `wn_end` for a run that ends in a fault. Red at 15, unsolved goals: such a run has met one.
   - R2, the reading with the buffer's ADDRESS taken for a length. Red at 33, the kernel's refusal.
   - R3, `wvu_closed_short` with the first cell behind the buffer said to hold its pattern still. Red at 46, a type mismatch at `hc 1`.
-  Predicted: `saltbuild EXIT=1`, three errors, at these three lines, none a timeout.
+  - R4 (row 1114), `wv_overflow_pair`'s unchecked run said to be back with the stack pointer of the START. Red at 59, a type mismatch. Predicted: `saltbuild EXIT=1`, four errors, at these four lines (three before row 1114), none a timeout.
 -/
 import Brownfield.S2B.CaresShort
 
@@ -46,3 +46,16 @@ theorem kept : ∃ n, (X86.runP (PRu S2BRan.S4.ilen) n cpuE).rip = 0x500000 ∧ 
   exact ⟨n, h2, hc 1 (by decide)⟩
 
 end Brownfield.R1112.R3
+
+namespace Brownfield.R1112.R4
+open VIRC Brownfield.S2BRanS
+open Brownfield.S2BRanE (encDot)
+open Brownfield.S2BRanH (PRu)
+
+/- MUTANT (row 1114): the unchecked run of the pair said to be back with the stack pointer that the START has, 0x2001100FFFF8. -/
+theorem back : ∃ n, (X86.runP (PRu S2BRan.S4.ilen) n cpuE).rip = 0x500000 ∧ (X86.runP (PRu S2BRan.S4.ilen) n cpuE).regs.get .rsp = 0x2001100FFFF8 := by
+  have hl : 1 < (Brownfield.CS.enc [92, 46]).1.length := by rw [encDot]; decide
+  obtain ⟨⟨n, ⟨-, h2, h3⟩, -⟩, -⟩ := wv_overflow_pair S2BRan.S4.ilen_ok [92, 46] [] (by decide) (by decide) (by decide) 1 (by decide) hl (by decide) calledE
+  exact ⟨n, h2, h3⟩
+
+end Brownfield.R1112.R4
