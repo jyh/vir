@@ -81,4 +81,23 @@ texts of chkZ, chkLetZ and their soundness proofs are StepsCheckZK's, ran the ge
 `ClosedUjStepsZ2.lean` and the corrections were read by a non-author the same day (row 1044): they hold. The four generated files came out byte-equal again, and with
 comments taken out they are the texts of before the corrections.
 
-**What the new call is not.** Its two arguments are empty. A call with longer arguments packed in a longer from is not among the closed terms.
+**What the new call is not.** Its two arguments are empty. *[The same day, row 1042: a call with "a" and "b" packed in a from of 16 is below.]*
+
+## Closed calls whose strings are not empty (row 1042, Addendum 6; bf-1373 to bf-1375), 2026-12-21
+One store and one machine for five programs (`Brownfield/S2B/ClosedPacked.lean`): 16 cells that hold "a", NUL, "b", NUL and 12 times "x", and 4 zero cells beside them. No premise is left in any of the six.
+
+| program | the call | by its bound in the string's length | the buffer's length would give |
+|---|---|---|---|
+| sudo's fixed loop | "a" and "b" packed, size 4: Z = 4, Lf = 16 | `unesc_packed_z_at`, at most **96,019** | 329,113, `unesc_packed_at`, a theorem at the same call |
+| strlcpy | "a", dsize 4: L = 1, Ls = 16 | `strlcpy_packed_z_at`, at most **21,799** | 71,059 |
+| c-ares's count, hardened | "a": z = 1, Ln = 16 | `kj_packed_z_at`, at most **5,691** | 34,462 |
+| agent A1's count, hardened | the same | `ka1j_packed_z_at`, at most **5,691** | 33,845 |
+| c-ares's count, not hardened | the same | `kv_packed_z_at`, at most **5,178** | 31,555 |
+
+| | predicted | measured | |
+|---|---|---|---|
+| PZ21 | six calls, no premise left, the bounds as pinned | as pinned; the last column's figures but for the first are arithmetic on the older bounds, not theorems at these calls | HOLDS |
+| PZ22 | sudo's loop answers that the text fits; each count of "a" is 3 | `packed_values` | HOLDS |
+| PZ23 | the three standard axioms at most; within 4 builds; a failure would be at the store or at `packed_values` | the three axioms; the third build; the first failed at two places of notation, `segP` and `packed_values`, and the second at `packed_values` alone | HOLDS but for the place |
+
+**What they are not.** Strings of one byte, in one store. They show that the premises can be met where the buffer is longer than the strings and what lies behind them is not zero.
