@@ -2,7 +2,7 @@
   row 1082, step 3 (PREDICTIONS-CARES-CHECKED): THE NAME WRITER OF c-ares 1.11.0 (CVE-2016-5180), COMPILED WITH BOUNDS CHECKS (`lower3`), IN A BUFFER OF ANY SIZE. For any name that is a C string with labels shorter than 2^31 bytes, in any store around the two buffers:
   - `wvc_done`: where the bytes that `enc` writes fit the buffer, the machine returns the length or -1, the buffer holds them, and the name and every cell of the store around are as they were;
   - `wvc_fault`: where they do not fit, the machine comes back with the status FAULT, and every cell of the store around is as it was.
-  The premises on the store, the code, the layout and the call are those of `cares_p1_x86_value_tight_reaches`, with the program with checks in the place of the one without.
+  The premises on the store, the code, the layout and the call are those of `cares_p1_x86_value_tight_reaches`, with the program with checks in the place of the one without. `wvc_fault` has one more: the name does not lie in the first |out| cells from the buffer's start (`hap`; CaresFault.lean says why).
   What `wvc_fault` does NOT say: what the buffer holds then, and that the name is as it was (`small_faults_closed` speaks of the cells outside of both).
 -/
 import Brownfield.S2B.CaresFault
