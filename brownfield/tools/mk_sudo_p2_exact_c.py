@@ -5,7 +5,7 @@ usage: python3 -I -B tools/mk_sudo_p2_exact_c.py [--check-uv | --check-uj]      
 
 Uv, the plain CAP-VAR term: the names of the term and of its dispatcher's lemmas (Brownfield.UV), and the claims' names. Nothing else.
 Uj, the hardened one (Brownfield.UJ): that, its stepper (`vrunVJ`), and one premise more, `hbyte`: the cells of `from` are bytes. A step that reads a byte gets the fact at that address.
-What names no program (the spec, `Safe`, `vOut`, `hOut`, the refused loads, ...) is not copied: it is opened. Part 5 of the source, the comparison with the old loop, is left out. Each edit is counted, and a count that is not the one written here is refused.
+What names no program (the spec, `Safe`, `vOut`, `hOut`, the refused loads, ...) is not copied: it is opened. Part 5 of the source, the comparison with the old loop, is left out. TotalUv.lean and TotalUj.lean are imported for their twins: `totalise` takes one that is there, and two files that make the same one cannot be imported together (bf-1426). Each edit is counted, and a count that is not the one written here is refused.
 """
 import os
 import re
@@ -29,6 +29,7 @@ HEAD = {'uv': '''/-
 -/
 import Brownfield.SudoP2Exact
 import Brownfield.GreenUnescD6CvV2
+import Brownfield.S2B.TotalUv
 
 namespace Brownfield.UVX
 ''' + OPENS + '''open Brownfield.UV (FatUv FatUv_subst goUv jUv d18F d18T eUv' eUv'_eq)
@@ -39,6 +40,7 @@ namespace Brownfield.UVX
 -/
 import Brownfield.SudoP2Exact
 import Brownfield.GreenUnescD6CvJV2
+import Brownfield.S2B.TotalUj
 
 namespace Brownfield.UJX
 ''' + OPENS + '''open Brownfield.UJ (FatUj FatUj_subst goUj jUj d18F d18T eUj' eUj'_eq)

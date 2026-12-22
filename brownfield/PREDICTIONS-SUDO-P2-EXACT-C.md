@@ -28,3 +28,6 @@ source's runs to the machine's asked anywhere for the arguments (`Seg`), it woul
 ## Addendum 1 (2026-12-22, the same head; before any build of the reds, and before the four files have been built)
 `attempts/SudoP2ExactCRed.lean`: `saltbuild EXIT=1` with exactly three errors, at 17 (UCR1), 22 (UCR2) and 27 (UCR3), each a type mismatch at the term.
 The statements were compared before the build, by a script that reads the files and not the generators: 13 and 13 of the source files, 9 and 9 of the x86 files, 0 differ; `hbyte` once in each claim of the hardened ones; a wrong room is seen.
+
+*bf-1426, the first build: 1 is green, both files, the 20 printed names on the three axioms, 16 steps and 4 doors taken by `faultise` in each. 2 is not built: X86UvAny.lean and X86UjAny.lean stop at their imports, since SudoP2ExactUv.lean and TotalUv.lean each make the twin `UV.TVdv.tot` (`UJ.TVdv.tot` in the other pair).
+The generator now imports TotalUv.lean and TotalUj.lean in 1, whose twins `totalise` then takes; no statement changes. One build of 6 is spent.*

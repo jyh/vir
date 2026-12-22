@@ -4,6 +4,7 @@
 -/
 import Brownfield.SudoP2Exact
 import Brownfield.GreenUnescD6CvJV2
+import Brownfield.S2B.TotalUj
 
 namespace Brownfield.UJX
 open VIRC VIRL1 VIRL2
