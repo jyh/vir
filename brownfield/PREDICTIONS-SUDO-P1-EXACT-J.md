@@ -37,3 +37,8 @@ A closed call of the compiled loop on an input that hits the bug needs a store o
 
 ## What would show it wrong
 A cell of `from` that is no byte: then the hardened term's poison arm faults where the plain one goes on, so `hbyte` cannot be dropped for it.
+
+*bf-1407: SudoP1ExactJ.lean (10 s) and X86UpjAny.lean (1.9 s) are green at the first build, the two in one; every printed name on the three axioms.*
+
+## Addendum 1 (after bf-1407; before the red file is built)
+`attempts/SudoP1ExactJRed.lean`, bf-1408: `saltbuild EXIT=1` with exactly 2 errors. XJR1 (block 3 with nothing known of the cells), line 17, `refine ite_cases` does not fit: the goal is the poison head's `letE`, no `ite`. XJR2 (the text with its first byte dropped), line 26, a type mismatch.
