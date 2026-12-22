@@ -29,3 +29,15 @@ An input on which the mirror and the C differ is a finding about the mirror: the
 ## What this stage does not say
 Nothing about T's term or the compiler: row 911 compared T's term with the same table by T's own interpreter. Nothing about v1.7.11 or later. The claim that None is the C's fault holds for a buffer of exactly
 len(s) + 1 bytes; in a longer one the same reads stay inside, and what they find there is not a function of the string.
+
+## Addendum 1 (2026-12-21, the 315th head; after the mirror's score, before the Lean below is built): the Lean definition
+**CS1 to CS3 HOLD, at the first run** (`cjson_spec.py check`): the mirror is the C on 11,111 of 11,111 (7,671 kept, 3,440 not closed) and on 2,013 of 2,013 (1,646 and 367); each wrong mirror
+differs on both tables and on no input outside its own, M4 on 3,189 and 184, M5 on 251 and 183, all of those with that read.
+
+`Brownfield/CjsonSpec.lean`, written by `cjson_spec.py lean`: `mini`, by recursion on the list with the mode as its second argument, so that the kernel can run it; `minify`, `region`, `buffer`; 16
+examples, each an input of the two tables with the C's own buffer on the right (3 are `none`); and two theorems that the later stages need, `mini_length` (from any place on, no more is kept than is
+read, so the write index never passes the read index) and `region_length`. It imports nothing.
+- **CS4.** bf-1368, `./logged-build.sh bf-1368 Brownfield.CjsonSpec`: `saltbuild EXIT=0`, 0 errors, and both theorems on propext, Classical.choice and Quot.sound at most.
+- **CS5 (it can fail).** bf-1369, `attempts/CjsonSpecRed.lean`, the same file with the last byte behind the new NUL of `{"a" : 1}` one less: `saltbuild EXIT=1` with exactly one error, at 87:111,
+  "`decide` proved that the proposition … is false".
+- **CS6.** Both files come out byte-equal when they are generated again; within 4 builds.
