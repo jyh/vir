@@ -32,3 +32,5 @@ Stop at 6, and after step 1's third build. Step 1 is the only one with a new ide
 ## What would make it wrong
 - A result of a `letE` whose code ends in a branch: its two shapes have to be joined, and `any` in a pointer's place would make the check refuse a program that is right. At the six stores the `letE` has a bare projection in it and no branch.
 - An operation of the `.m` family that returns a capability. Their results are numbers, Booleans and words by the table in Sig2.lean; the proof has to say so for each.
+
+*Dated 2026-12-22, the 331st head: done (`RESULTS-CARES-NAME.md`): two builds, one audit and one run of reds. The design held as written; in step 2 the source's theorem came out for every store and not only for the caller's.*

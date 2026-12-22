@@ -48,7 +48,7 @@ The lemma, `small_faults_closed`, names no program. It asks that the compiler's 
 
 ## What it is not
 - **Where the fault is, is not said,** nor that it is a write. The run of the bytes says so (`s4/RESULTS-S4-CARES.md`, CB5): a test.
-- **`wvc_fault` does not say that the name is as it was,** nor what the buffer holds. The lemma knows of the cells outside of both buffers only. For the name one would have to know that the writer never stores through that pointer (row 1085).
+- **`wvc_fault` does not say that the name is as it was,** nor what the buffer holds. The lemma knows of the cells outside of both buffers only. For the name one has to know that the writer never stores through that pointer; that is proved since, and `wvc_fault_name` has it (`RESULTS-CARES-NAME.md`, row 1085).
 - **A call whose name lies less than |out| cells behind the start of a buffer that is too short is outside of the theorem:** the enlarged buffer has no place there. In the room that 1.11.0 computes this is one place only: on the 5,471 names of `s4/` that room is short by one cell on 191 and by none on the others (`tools/cares_room_short.py`), so a name is left out only if it begins in the very cell behind the buffer. That is a count and no proof (*row 1088*).
 - The two ends are in the layout's terms (a store, `DriverCall`), not in raw cells at the addresses where `s4/` ran the code. `wvc_ran` has them in raw cells (`RESULTS-CARES-RAN.md`, row 1087).
 - The machine is x86lean's model; a cell of 64 bits holds one byte. It is one function of c-ares, cut out as `object-CARES/` says.
