@@ -19,14 +19,14 @@ PORT = [('GreenCjJ2', ['line_step', 'line_nl', 'block_step', 'block_star', 'bloc
 RULES = [
     (r'^theorem ', 'theorem f_'),
     (r'\bAt p s out\b', 'AtF p s'),
-    (r'intro pre K r b1 b2 b3 b4 hs hK hm ho', 'intro Q pre K b1 b2 b3 b4 hs hK hm'),
-    (r"\bh (\(pre \+\+ \[[^\]]*\]\)) (K|\(K \+\+ \[[^\]]*\]\)) r'? b1", r'h Q \1 \2 b1'),
-    (r'\bh pre K r b1', 'h Q pre K b1'),
+    (r'intro pre K r b1 b2 b3 b4 hs hK hm ho', 'intro pre K b1 b2 b3 b4 hs hK hm'),
+    (r"\bh (\(pre \+\+ \[[^\]]*\]\)) (K|\(K \+\+ \[[^\]]*\]\)) r'? b1", r'h \1 \2 b1'),
+    (r'\bh pre K r b1', 'h pre K b1'),
     (r' hm\) ho\b', ' hm)'),
     (r' hr \(by rw \[ho\]; simp\)', ' hr'),
     (r"obtain ⟨r', hr, rfl⟩ : ∃ r', (mini t \.\w+) = some r' ∧ [^=]*= r := by", r'have hr : \1 = none := by'),
     (r"obtain ⟨r', hr, rfl⟩ := Option\.map_eq_some_iff\.mp hm", 'have hr := Option.map_eq_none_iff.mp hm'),
-    (r'\bkeep hT hs hK h hr ho b1', 'keepF hT hs hK h hr Q b1'),
+    (r'\bkeep hT hs hK h hr ho b1', 'keepF hT hs hK h hr b1'),
     (r'\bTC_congr\b', 'TC_congr.flt'),
     (r'\b(' + '|'.join(BLOCKS) + r')\b', r'\1.flt'),
 ]
@@ -46,7 +46,7 @@ namespace Brownfield.CJV
 open VIRC VIRL1 VIRL2
 open Brownfield.SL (not_dec_true)
 open Brownfield.CJM (Md mini minify region)
-open Brownfield.TF (TripleF load_outF)
+open Brownfield.TF (TripleF load_outF loadOut_faults LoadOut)
 
 /-! ## 1. The NUL's exits, and the doors -/
 
@@ -101,32 +101,35 @@ end
 faultise blockNulB strNulB door3 door29 door32 c0 TC_congr
 faultise @BLOCKS@
 
+/-- What is said of the refused load: it is at index L of the region at p, and that region has L cells. So it is the first cell behind the buffer. -/
+def Behind (p : Int) (L : Nat) : Atom₂ → Assn := fun v σ => v = .pair (.const (.cap p)) (.const (.int (L : Int))) ∧ ∃ g, RegionAt p L g σ
+
 section
-variable {p : Int} {L : Nat} {Q : Atom₂ → Assn} {w j : Int} {b1 b2 b3 b4 : Bool} {g : Int → Int}
+variable {p : Int} {L : Nat} {w j : Int} {b1 b2 b3 b4 : Bool} {g : Int → Int}
 
-/-- The outer loop's test reads outside of the buffer. -/
-theorem out3 (hj : ¬(0 ≤ j ∧ j < (L : Int))) : TC.flt p L Q 3 w j b1 b2 b3 b4 g := by
-  obtain ⟨as, τ, e, h1, h2⟩ := door3.flt p L Q w j b1 b2 b3 b4 g
-  exact h2 (load_outF h1 hj)
+/-- The outer loop's test reads the first cell behind the buffer. -/
+theorem out3 (hj : j = (L : Int)) : TC.flt p L (Behind p L) 3 w j b1 b2 b3 b4 g := by
+  obtain ⟨as, τ, e, h1, h2⟩ := door3.flt p L (Behind p L) w j b1 b2 b3 b4 g
+  exact h2 (load_outF h1 (by omega) fun σ hσ => ⟨by rw [hj], g, hσ⟩)
 
-/-- The step over a comment's end is outside of the buffer. -/
-theorem out29 (hj0 : 0 ≤ j) (hj : ¬(0 ≤ j + 2 - 1 ∧ j + 2 - 1 < (L : Int))) : TC.flt p L Q 29 w j b1 b2 b3 b4 g := by
-  obtain ⟨as, τ, e, h1, h2⟩ := door29.flt p L Q w j b1 b2 b3 b4 g hj0
-  exact h2 (load_outF h1 hj)
+/-- The step over a comment's end asks for the first cell behind the buffer. -/
+theorem out29 (hj0 : 0 ≤ j) (hj : j + 2 - 1 = (L : Int)) : TC.flt p L (Behind p L) 29 w j b1 b2 b3 b4 g := by
+  obtain ⟨as, τ, e, h1, h2⟩ := door29.flt p L (Behind p L) w j b1 b2 b3 b4 g hj0
+  exact h2 (load_outF h1 (by omega) fun σ hσ => ⟨by rw [hj], g, hσ⟩)
 
-/-- The string's test reads outside of the buffer. -/
-theorem out32 (hj : ¬(0 ≤ j ∧ j < (L : Int))) : TC.flt p L Q 32 w j b1 b2 b3 b4 g := by
-  obtain ⟨as, τ, e, h1, h2⟩ := door32.flt p L Q w j b1 b2 b3 b4 g
-  exact h2 (load_outF h1 hj)
+/-- The string's test reads the first cell behind the buffer. -/
+theorem out32 (hj : j = (L : Int)) : TC.flt p L (Behind p L) 32 w j b1 b2 b3 b4 g := by
+  obtain ⟨as, τ, e, h1, h2⟩ := door32.flt p L (Behind p L) w j b1 b2 b3 b4 g
+  exact h2 (load_outF h1 (by omega) fun σ hσ => ⟨by rw [hj], g, hσ⟩)
 
 end
 
 /-! ## 3. On lists -/
 
-/-- The header's statement at a text t still to be read that `mini` gives `none`: from here the run reaches a fault. -/
+/-- The header's statement at a text t still to be read that `mini` gives `none`: from here the run reaches a load of the first cell behind the buffer. -/
 def AtF (p : Int) (s : List Nat) (n : Nat) (m : Md) (t : List Nat) : Prop :=
-  ∀ (Q : Atom₂ → Assn) (pre K : List Nat) (b1 b2 b3 b4 : Bool), s = pre ++ t → K.length ≤ pre.length → mini t m = none →
-    TC.flt p (s.length + 1) Q n (K.length : Int) (pre.length : Int) b1 b2 b3 b4 (bufAt p (cur s K))
+  ∀ (pre K : List Nat) (b1 b2 b3 b4 : Bool), s = pre ++ t → K.length ≤ pre.length → mini t m = none →
+    TC.flt p (s.length + 1) (Behind p (s.length + 1)) n (K.length : Int) (pre.length : Int) b1 b2 b3 b4 (bufAt p (cur s K))
 
 section
 variable {p : Int} {s : List Nat} (hT : Text s)
@@ -137,32 +140,32 @@ theorem nul_cell {pre K : List Nat} (hs : s = pre ++ []) (hK : K.length ≤ pre.
 
 /-- Open block comment, at the end: the NUL, then a step over two bytes. -/
 theorem f_block_nil : AtF p s 23 .block [] := by
-  intro Q pre K b1 b2 b3 b4 hs hK _
+  intro pre K b1 b2 b3 b4 hs hK _
   have hl : s.length = pre.length := by rw [hs]; simp
   have hg := nul_cell (p := p) hs hK
   exact blockNulB.flt p _ _ _ _ _ _ _ _ _ (by omega) (by omega) (by rw [hg]; omega) hg fun _ _ _ _ => out29 (by omega) (by omega)
 
 /-- Open string, at the end: the NUL is copied, and the outer loop reads behind it. -/
 theorem f_str_nil : AtF p s 32 .str [] := by
-  intro Q pre K b1 b2 b3 b4 hs hK _
+  intro pre K b1 b2 b3 b4 hs hK _
   have hl : s.length = pre.length := by rw [hs]; simp
   have hg := nul_cell (p := p) hs hK
   exact strNulB.flt p _ _ _ _ _ _ _ _ _ (by omega) (by omega) (by omega) (by omega) (by rw [hg]; omega) hg fun _ _ _ _ => out3 (by omega)
 
 /-- Open block comment whose last byte is a star. -/
 theorem f_block_star_nil : AtF p s 23 .block [42] := by
-  intro Q pre K b1 b2 b3 b4 hs hK _
+  intro pre K b1 b2 b3 b4 hs hK _
   have hl : s.length = pre.length + 1 := by rw [hs]; simp
   have hg := cell0 p hs hK
   have hg1 : bufAt p (cur s K) (p + ((pre.length : Int) + 1)) = 0 := by have := cell p hs hK 1; simpa using this
   refine blockStarB.flt p _ _ _ _ _ _ _ _ _ (by omega) (by omega) (by rw [hg]; omega) (by rw [hg1]; omega) (by rw [hg]; rfl) (by rw [hg1]; omega) fun b1 b2 b3 b4 => ?_
-  have h2 := f_block_nil (p := p) (s := s) Q (pre ++ [42]) K b1 b2 b3 b4 (by rw [hs]; simp) (by simp; omega) rfl
+  have h2 := f_block_nil (p := p) (s := s) (pre ++ [42]) K b1 b2 b3 b4 (by rw [hs]; simp) (by simp; omega) rfl
   have e1 : (((pre ++ [42]).length : Nat) : Int) = (pre.length : Int) + 1 := by simp
   rwa [e1] at h2
 
 /-- Open string whose last byte is a backslash (CVE-2019-11834): the NUL is copied as the byte behind it, and the string goes on outside of the buffer. -/
 theorem f_str_esc_nil : AtF p s 32 .str [92] := by
-  intro Q pre K b1 b2 b3 b4 hs hK _
+  intro pre K b1 b2 b3 b4 hs hK _
   have hl : s.length = pre.length + 1 := by rw [hs]; simp
   have hg := cell0 p hs hK
   have hg1 : bufAt p (cur s K) (p + ((pre.length : Int) + 1)) = 0 := by have := cell p hs hK 1; simpa using this
@@ -172,11 +175,11 @@ include hT
 
 /-- A kept byte: the store at the write index, read as a list. -/
 theorem keepF {n : Nat} {m : Md} {pre t K : List Nat} {c : Nat} (hs : s = pre ++ c :: t) (hK : K.length ≤ pre.length) (h : AtF p s n m t) (hm : mini t m = none)
-    (Q : Atom₂ → Assn) (b1 b2 b3 b4 : Bool) :
-    TC.flt p (s.length + 1) Q n ((K.length : Int) + 1) ((pre.length : Int) + 1) b1 b2 b3 b4
+    (b1 b2 b3 b4 : Bool) :
+    TC.flt p (s.length + 1) (Behind p (s.length + 1)) n ((K.length : Int) + 1) ((pre.length : Int) + 1) b1 b2 b3 b4
       (Function.update (bufAt p (cur s K)) (p + (K.length : Int)) (low (bufAt p (cur s K) (p + (pre.length : Int))))) := by
   obtain ⟨⟨hc1, hc2⟩, hl⟩ := byte_of hT hs
-  have h2 := h Q (pre ++ [c]) (K ++ [c]) b1 b2 b3 b4 (by rw [hs]; simp) (by simp; omega) hm
+  have h2 := h (pre ++ [c]) (K ++ [c]) b1 b2 b3 b4 (by rw [hs]; simp) (by simp; omega) hm
   rw [show (((pre ++ [c]).length : Nat) : Int) = (pre.length : Int) + 1 by simp, show (((K ++ [c]).length : Nat) : Int) = (K.length : Int) + 1 by simp] at h2
   rw [cell0 p hs hK, low_nat hc2]
   exact TC_congr.flt (fun a ha => cur_store p s K c a ha) h2
@@ -190,7 +193,7 @@ def AllF (p : Int) (s t : List Nat) : Prop := AtF p s 3 .top t ∧ AtF p s 15 .l
 
 omit hT in
 /-- Where the text is closed the statement asks for nothing. -/
-theorem f_some {n : Nat} {m : Md} {t : List Nat} (h : mini t m ≠ none) : AtF p s n m t := fun _ _ _ _ _ _ _ _ _ hm => absurd hm h
+theorem f_some {n : Nat} {m : Md} {t : List Nat} (h : mini t m ≠ none) : AtF p s n m t := fun _ _ _ _ _ _ _ _ hm => absurd hm h
 
 theorem f_top : ∀ (t : List Nat), (∀ u, u.length < t.length → AllF p s u) → AtF p s 3 .top t
   | [], _ => f_some (by simp [mini])
@@ -264,15 +267,29 @@ theorem allF : ∀ (N : Nat) (t : List Nat), t.length < N → AllF p s t
 
 end
 
-/-- **Every text that is not closed:** from the buffer of |s| + 1 cells that holds s and its NUL, where s leaves a string or a block comment open, the run reaches a state that faults. -/
-theorem cj_faults (p : Int) (s : List Nat) (hT : Text s) (hn : minify s = none) (σ : Store) (hσ : RegionAt p (s.length + 1) (bufAt p (s ++ [0])) σ) :
-    ∃ c, Steps₂ (eCl p, σ) c ∧ Faults c := by
-  have h3 : TC.flt p (s.length + 1) (fun _ _ => True) 3 0 0 false false false false (bufAt p (cur s [])) :=
-    (allF hT (s.length + 1) s (Nat.lt_succ_self _)).1 _ [] [] false false false false rfl (Nat.le_refl 0) hn
-  have h0 : TripleF (RegionAt p (s.length + 1) (bufAt p (s ++ [0]))) (.app FatC (sC 0 0 0 p false false false false)) (fun _ _ => True) := c0.flt p _ _ _ _ _ _ _ h3
+/-- The run at an open text, from a store that is the buffer and nothing else. -/
+theorem cj_run (p : Int) (s : List Nat) (hT : Text s) (hn : minify s = none) (σ : Store) (hσ : RegionAt p (s.length + 1) (bufAt p (s ++ [0])) σ) :
+    ∃ c, Steps₂ (eCl p, σ) c ∧ LoadOut (Behind p (s.length + 1)) Store.empty c := by
+  have h3 : TC.flt p (s.length + 1) (Behind p (s.length + 1)) 3 0 0 false false false false (bufAt p (cur s [])) :=
+    (allF hT (s.length + 1) s (Nat.lt_succ_self _)).1 [] [] false false false false rfl (Nat.le_refl 0) hn
+  have h0 : TripleF (RegionAt p (s.length + 1) (bufAt p (s ++ [0]))) (.app FatC (sC 0 0 0 p false false false false)) (Behind p (s.length + 1)) := c0.flt p _ _ _ _ _ _ _ h3
   have hw : Store.WF σ := STU.wf_region (Nat.succ_pos _) hσ
   have h := h0 σ Store.empty hσ (disj_symm (disj_empty_left σ)) (by rwa [store_empty_union_right])
   rwa [store_empty_union_right, ← eCl_eq] at h
+
+/-- **Every text that is not closed:** from the buffer of |s| + 1 cells that holds s and its NUL, where s leaves a string or a block comment open, the run reaches a state that faults. -/
+theorem cj_faults (p : Int) (s : List Nat) (hT : Text s) (hn : minify s = none) (σ : Store) (hσ : RegionAt p (s.length + 1) (bufAt p (s ++ [0])) σ) :
+    ∃ c, Steps₂ (eCl p, σ) c ∧ Faults c := by
+  obtain ⟨c, hs, hc⟩ := cj_run p s hT hn σ hσ
+  exact ⟨c, hs, loadOut_faults hc⟩
+
+/-- **And it is the first cell behind the buffer:** the run of an open text reaches a load at index |s| + 1 of the buffer, which has |s| + 1 cells there. In an open comment that load is T's probe for the step over two bytes. -/
+theorem cj_reads_behind (p : Int) (s : List Nat) (hT : Text s) (hn : minify s = none) (σ : Store) (hσ : RegionAt p (s.length + 1) (bufAt p (s ++ [0])) σ) :
+    ∃ as τ e σ' g, Steps₂ (eCl p, σ) (.letOp .load as τ e, σ') ∧ Atom.evalL as = some [.const (.cap p), .const (.int ((s.length : Int) + 1))] ∧ RegionAt p (s.length + 1) g σ' := by
+  obtain ⟨c, hs, as, τ, e, q, j, σ', rfl, hvs, -, hb, g, hg⟩ := cj_run p s hT hn σ hσ
+  rw [store_empty_union_right] at hs
+  cases hb
+  exact ⟨as, τ, e, σ', g, hs, hvs, hg⟩
 
 /-- **The domain is exact:** the run is safe if and only if the text is closed. -/
 theorem cj_safe_iff (p : Int) (s : List Nat) (hT : Text s) (σ : Store) (hσ : RegionAt p (s.length + 1) (bufAt p (s ++ [0])) σ) :
@@ -333,6 +350,7 @@ end Brownfield.CJV
 #print axioms Brownfield.CJV.TC.flt
 #print axioms Brownfield.CJV.allF
 #print axioms Brownfield.CJV.cj_faults
+#print axioms Brownfield.CJV.cj_reads_behind
 #print axioms Brownfield.CJV.cj_safe_iff
 #print axioms Brownfield.CJV.cj_returns_iff
 #print axioms Brownfield.CJV.cj_faults_D1
