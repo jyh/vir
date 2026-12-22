@@ -1,0 +1,25 @@
+name: Harness
+
+# Every lake project of this repository can give an axiom receipt: it has its one build wrapper and its audit control, and every in-repo
+# module that an audit imports is a build target (harness/triple_drive.py --dry-run). It runs no Lean and says nothing of any proof.
+# #173 added km/ without the two files, and nothing in CI asked, so harness/reproduce.sh ended rc 1 on master for two days.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  population:
+    name: every lake project can give an axiom receipt (a dry run, no Lean)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The dry run on this tree
+        run: python3 -I harness/triple_drive.py "$RUNNER_TEMP/none" --dry-run
+      - name: The same goes red, by name, with one project's control gone from the index
+        run: |
+          git rm -q --cached km/AuditControl.lean
+          if python3 -I harness/triple_drive.py "$RUNNER_TEMP/none" --dry-run > "$RUNNER_TEMP/red.txt"; then exit 1; fi
+          grep -F 'TRIPLE-DRIVE REFUSED: km: no AuditControl.lean' "$RUNNER_TEMP/red.txt"

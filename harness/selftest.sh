@@ -2102,6 +2102,79 @@ if cmp -s "$H/headline_apps.py" "$F/mutant79.py"; then say "ARM79 mutant NOT PLA
 elif [ "$l79m" = 1 ]; then say "ARM79 mutant KILLED (no rmtree: left $l79m)"
 else say "ARM79 mutant SURVIVED (left $l79m)"; fail=1; fi
 
+# ARM80 (vir's queue row 1036, 2026-12-21): the driver's population ON THIS REPOSITORY. ARM67's projects are made up, so when #173 added
+# km/ without a wrapper or a control, every arm stayed green and reproduce.sh ended rc 1 on master for two days. Here: (a) the dry run on
+# this tree reads rc 0; (b) a mirror of the tree's project files reads the same, and with any one project's wrapper or control gone it
+# is refused, by that project's name; (c) every in-repo module that an audit's header lists (what axiom_gate.py asks for) is a build
+# target of its row, here and for a planted project that imports another project's module. Mutants: the target rule as it was before
+# km/ (the audit's own libraries only), the wrapper check blinded, the control check blinded.
+cat > "$F/arm80.py" <<'PY80'
+import os, re, shutil, subprocess, sys
+V, F, DRV = sys.argv[1:4]
+M = os.path.join(F, 'mirror')
+if os.path.isdir(M): shutil.rmtree(M)
+def dry(d):
+    r = subprocess.run([sys.executable, '-I', f'{d}/harness/triple_drive.py', f'{F}/none', '--dry-run'], capture_output=True, text=True)
+    return r.returncode, r.stdout
+def add():
+    subprocess.run(['git', '-C', M, 'add', '-A'], check=True, capture_output=True)
+def uncovered(out):
+    miss, seen = [], 0
+    for ln in out.split('\n'):
+        c = ln.split('\t')
+        if len(c) < 7 or c[4] != 'DRY': continue
+        seen += 1
+        tg = re.search(r'logged-build\.sh build (.*?) · ', c[6]).group(1).split()
+        h = subprocess.run([sys.executable, '-I', f'{M}/harness/build_header.py', f'{M}/{c[0]}', c[2]], capture_output=True, text=True).stdout
+        im = [m for m in re.search(r' imports=(\S+)', h).group(1).split(',') if m != '-']
+        miss += [f'{c[0]}/{c[2]}: {m}' for m in im if m not in tg]
+    return miss, seen
+bad = []
+rc, real = dry(V)
+if rc: bad.append('this tree: rc %d: %s' % (rc, ' | '.join(l for l in real.split('\n') if 'REFUSED' in l)))
+fs = subprocess.run(['git', '-C', V, 'ls-files'], capture_output=True, text=True, check=True).stdout.split('\n')
+keep = [f for f in fs if re.search(r'(^|/)(lakefile\.toml|logged-build\.sh|Audit\w*\.lean)$', f)]
+for f in keep:
+    os.makedirs(os.path.dirname(f'{M}/{f}'), exist_ok=True); shutil.copy(f'{V}/{f}', f'{M}/{f}')
+os.makedirs(f'{M}/harness'); shutil.copy(DRV, f'{M}/harness/triple_drive.py'); shutil.copy(f'{V}/harness/build_header.py', f'{M}/harness/')
+subprocess.run(['git', 'init', '-q', M], check=True); add()
+rc, out = dry(M)
+if rc or out != real: bad.append(f'the mirror does not read as this tree does (rc {rc})')
+projs = sorted({os.path.dirname(f) for f in keep if f.endswith('lakefile.toml')})
+gone = 0
+for p in projs:
+    for f in [f for f in keep if f == f'{p}/AuditControl.lean' or re.fullmatch(re.escape(p) + r'/([^/]+/)?logged-build\.sh', f)]:
+        os.rename(f'{M}/{f}', f'{F}/aside80'); add()
+        r, o = dry(M); gone += 1
+        if r != 2 or f'TRIPLE-DRIVE REFUSED: {p}: ' not in o: bad.append(f'{f} gone: rc {r}, not refused by name')
+        os.rename(f'{F}/aside80', f'{M}/{f}')
+add()
+lib = re.search(r'^\[\[lean_lib\]\]\s*name\s*=\s*"(\w+)"', open(f'{V}/{projs[0]}/lakefile.toml').read(), re.M).group(1)
+os.makedirs(f'{M}/zz80')
+for n, t in (('lakefile.toml', '[[lean_lib]]\nname = "ZZ80"\n'), ('logged-build.sh', ''), ('AuditControl.lean', 'import ZZ80\n'),
+             ('Audit.lean', f'import ZZ80\nimport {lib}.Planted\nimport Mathlib.Planted\n#print axioms ZZ80.x\n')):
+    open(f'{M}/zz80/{n}', 'w').write(t)
+add()
+rc, out = dry(M)
+miss, seen = uncovered(out)
+if rc or miss: bad.append(f'imports with no build target (rc {rc}): ' + ', '.join(miss))
+if 'Mathlib.Planted' in out: bad.append('a module of no project of this repo became a target')
+print(f'{len(projs)} projects, {seen - 1} audits, {gone} files gone in turn; wrong {len(bad)}', *bad, sep='\n    ')
+sys.exit(1 if bad or not gone or gone < 2 * len(projs) else 0)
+PY80
+o80=$(python3 -I "$F/arm80.py" "$(dirname "$H")" "$F" "$H/triple_drive.py" 2>&1); r80=$?
+if [ "$r80" = 0 ]; then say "ARM80 this tree's population OK ($o80)"; else say "ARM80 this tree's population FAIL rc=$r80: $o80"; fail=1; fi
+m80() {  # m80 <tag> <sed expression>: the mutant driver must be named by the check, never crash it
+  sed "$2" "$H/triple_drive.py" > "$F/mutant80$1.py"
+  if cmp -s "$H/triple_drive.py" "$F/mutant80$1.py"; then say "ARM80 mutant $1 NOT PLANTED"; fail=1; return; fi
+  o=$(python3 -I "$F/arm80.py" "$(dirname "$H")" "$F" "$F/mutant80$1.py" 2>&1); r=$?
+  if [ $r = 1 ] && printf '%s\n' "$o" | grep -qF "$3"; then say "ARM80 mutant $1 KILLED ($(printf '%s\n' "$o" | grep -F "$3" | head -1 | sed 's/^ *//' | cut -c1-110))"
+  else say "ARM80 mutant $1 SURVIVED (rc=$r: $o)"; fail=1; fi
+}
+m80 oldtargets "s/if m.split('.')\[0\] in repo_libs and m not in libs:/if m.split('.')[0] in libs and m not in libs:/" 'zz80/Audit.lean: '
+m80 nowrapper 's/if len(wrappers) != 1:/if False:/' 'logged-build.sh gone: rc 1, not refused by name'
+m80 nocontrol "s/if f'{proj}\/AuditControl.lean' not in files:/if False:/" 'AuditControl.lean gone: rc 0, not refused by name'
+
 find "${F:?}" -delete
 echo "SELFTEST rc=$fail"
 exit $fail

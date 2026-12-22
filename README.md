@@ -20,7 +20,9 @@ ERRATA-MODINT (OBJECT-MODINT, whose "beside it" means this directory) and ERRATA
 - A.1 the ontology · A.2 the grammar and four rules · A.3 three rewrites and the fused term (the router)
 - A.4 a hand lowering of the fused router to x86-64 assembly
 
-The paper itself is not yet posted. Its appendix text is public here first, deliberately.
+The paper is [arXiv:2611.02285](https://arxiv.org/abs/2611.02285) (v1, 2026-11-01). Its posted source holds the §5 exhibits byte for byte and A.1 to A.3 line for
+line. Its A.4 is the listing repaired as errata E1, E2, E3 and E5 say; `object/` keeps A.4 as it was frozen. *(Compared 2026-12-21; until then this page said that
+the paper was not yet posted.)*
 
 ## The preregistered predictions
 `predictions/PREDICTIONS.md`, committed at **520cd76** before any proof existed in either arm. Its first lines
@@ -67,7 +69,9 @@ It extracts counts only and does not rebuild. `harness/selftest.sh` shows that t
 To re-check the axiom receipts by BUILDING, run `PRIO=P1 python3 harness/triple_drive.py <a scratch dir outside the repo>`: it
 finds every lake project and `Audit*.lean`, builds and audits each through its `logged-build.sh`, gates each audit with
 `harness/axiom_gate.py`, and prints the table recorded in `harness/TRIPLE-CENSUS-2026-11-25.md` (addendum). `--dry-run` lists
-the population without building; `reproduce.sh` runs that dry run, and on a fresh clone of 2def5d8 it reads 15 projects, 17 audits.
+the population without building, and refuses a project that could not give a receipt; `reproduce.sh` and `.github/workflows/harness.yml` run that dry run. It read
+15 projects and 17 audits at 2def5d8, and with `km/` 16 and 18. *(From #173, 2026-12-19, until `km/` got its wrapper and its control on 2026-12-21, the dry run
+refused `km/`, so `reproduce.sh` ended rc 1 on that check.)* Use a checkout of its own for the real drive: `km/` rebuilds `k5/`, `k7/`, `l3/` and `deflate/` in place.
 
 ## Limits (each one rides with the verdicts it bounds)
 - Three programs, all from one router family, and one proof chain per arm per program.

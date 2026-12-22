@@ -229,10 +229,12 @@ chk2 "$V/harness/metaprl-counts-slang.tsv" "VIR_SLANG_ROOT=l1s_induction VIR_SLA
 # (build line + audit log + imported control; harness/axiom_gate.py), taken through the projects' logged-build.sh. Before this
 # the two logs read here were the old PAIR (compose/logs/audit-008, lean/repro/audit-control-002, `--legacy-pair`); they stay
 # in the tree as the record they were. Each receipt is named in full, so a newer log cannot silently replace it.
+# km/'s (row 1036, 2026-12-21): 32 theorems of k5/, k7/, s3/ and deflate/ that s4's pages cite, over this tree's compiler.
 for R in "compose/logs/audit-009.log --build compose/logs/build-025.log --control compose/logs/audit-control-001.log" \
          "lean/repro/audit-control-003.log --build lean/repro/build-triple-001.log" \
          "s3/logs/ne-022.log --build s3/logs/ne-020.log --control s3/logs/ne-021.log" \
-         "k7/logs/ne-r-010.log --build k7/logs/ne-r-008.log --control k7/logs/ne-r-009.log"; do
+         "k7/logs/ne-r-010.log --build k7/logs/ne-r-008.log --control k7/logs/ne-r-009.log" \
+         "km/logs/km-004.log --build km/logs/km-002.log --control km/logs/km-003.log"; do
   set -- $R; A=$1; shift; args=""
   while [ $# -gt 0 ]; do args="$args $1 $V/$2"; shift 2; done
   n=$((n+1)); python3 "$V/harness/axiom_gate.py" "$V/$A" $args > "$M/ag.out" 2>&1; r=$?   # rc of the GATE, not of a pipe

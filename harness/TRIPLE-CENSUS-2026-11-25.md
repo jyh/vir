@@ -92,3 +92,27 @@ transcription above is that re-checking it is one command, run by anyone, and a 
 **Fresh-clone check (row 436):** a clone from github.com/jyh/vir at 2def5d8 (#98's merge), with nothing else on the path,
 ran `python3 -I harness/triple_drive.py <scratch> --dry-run`: rc 0, 15 projects, 17 audits. That is the same population, read from the public
 artifacts alone. (A dry run builds nothing; the 17/17 above is the drive in this tree.)
+
+## Addendum 2026-12-21: `km/`, and why nobody saw that it was missing
+
+`km/` (#173, 2026-12-19: the theorems of `k5/`, `k7/`, `s3/` and `deflate/` that `s4/`'s pages cite, over this tree's compiler) came without a
+`logged-build.sh` and without an `AuditControl.lean`. From then on the dry run refused it, `km: 0 logged-build.sh wrappers (need exactly one)`, rc 2, so
+`harness/reproduce.sh` ended rc 1 on master. No count and no theorem was wrong. Selftest ARM67 stayed green, because its projects are made up; nothing asked the
+question of this repository. Two things ask it now: selftest ARM80, which also takes each project's wrapper and control away in turn, and
+`.github/workflows/harness.yml`, on every push.
+
+**The two files alone would have made the dry run green and the drive red.** The driver built the audited project's own modules only, and `km/Audit.lean` imports 17
+modules of other projects. With the build that rule gives (`km/logs/km-001.log`, target `KM`), `axiom_gate.py` refuses the audit: `imports NOT BUILT`, all 17 named.
+The driver now builds every in-repo module that an audit imports, whichever project it is in; for the other 15 projects its targets are what they were.
+
+**The drive on `km/`** (`triple_drive.py <scratch> --only km`):
+
+```
+project	targets	audit	rows	verdict	gate_rc
+km	KM and the 17 modules	Audit.lean	32	OK	0
+TRIPLE-DRIVE 1/1 OK  projects=1
+```
+
+The receipt in the tree is the same three runs, made again through the wrapper: `km/logs/km-002.log` (the build), `km-003.log` (the control), `km-004.log` (the audit).
+**Limits.** The other 15 projects were not driven again: their rows above are of 2026-11-25. In a checkout with `km/`'s builds, `k5/`, `k7/`, `l3/` and `deflate/` build
+again over the compiler they pin when their turn comes, and the reverse.
