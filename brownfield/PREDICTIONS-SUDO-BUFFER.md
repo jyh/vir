@@ -37,3 +37,19 @@ In front of the first build `p1Pre` was held against a walk of the C text: every
 |---|---|
 | SB8 | bf-1474, `Brownfield.S2B.RanUcFull`, `saltbuild EXIT=0`: in the two files of row 1098 one sentence of each header changed, the statements and the axioms are what they were. |
 | SB9 | bf-1475, `attempts/SudoP1PreCheck.lean`, `saltbuild EXIT=0`: `pre_is_the_c`, 1,554 strings with k = 1 to 4, on no axiom; its control sees one wrong row in each of four places. |
+
+## Addendum 2 (2026-12-22, row 1100, by the 336th head; before the first build of what it speaks of)
+**The question:** sudo's caller packs arguments and computes the room for them. When an argument is hit (it ends in a backslash that no other backslash escapes), the checked loop ends in FAULT, or it returns a wrong text. How far may a caller trust `user_args` then?
+
+**What was found by looking first.** `p1c_ran_full` has the buffer at a FAULT as `p1Pre`, and at a return the text is `p1Pre` too (`p1Pre_of_out`). So one lemma on lists serves both ends: what the loop writes and the right text go together up to the first hit, and there the one has a NUL and the other the backslash. It is `pass1_hit` without its premise that the loop comes to an end. Nothing new of the machine is needed.
+
+| id | prediction |
+|---|---|
+| SB10 | `Brownfield/S2B/RanArgsFull.lean`: `pass_pre_hit`, `p1c_ran_args_full`, green in at most three builds, on propext, Classical.choice and Quot.sound at most. |
+| SB11 | The premises of `p1c_ran_args`, word for word, and its end but for the second arm: there, at FAULT and at a normal return, a place i with a NUL for the backslash, and in front of i the right text. |
+| SB12 | `p1c_args_closed_full`, no premise left: `b\` and `a` in five cells of 0x77: 98 and then 0. In the same file. |
+| SB13 | The machine on the calls of `s4/` whose `size` is the caller's (`s4/sudo_p1_checked.py`, one line more, `user_args` starting at 0x7700): on each call with the bug the first cell that is not the right text's holds a NUL where the right text has a backslash. 300 calls: 254 that end in FAULT and 46 that return a wrong text. Control: with the place said to be the next cell, on none. |
+| SB14 | Reds, each at a line that is written into its file before the run: the place itself said to be right too; an argument that is hit read as one that is not. |
+
+**Price:** 2 to 5 Lean runs, the reds counted as one; a stop at 7, and after the fourth build of the file.
+**What it will not say:** what stands behind the place, in the caller's terms (`p1Pre` says it, and it is no part of the right text), or how a caller would know the place without reading the arguments again.
