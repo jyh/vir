@@ -26,3 +26,10 @@ Written 2026-12-21 by the 316th vir head, on local branch `brownfield-cjson`, be
 ## Addendum 1 (after S3 is green, bf-1383; before any build of this page's object or of its reds)
 `attempts/GreenCjJ4Red.lean`, bf-1386, if bf-1384 is green: `saltbuild EXIT=1` with exactly 5 errors. KF1 (a NUL inside the text), line 13, and KF3 (an open string), line 21, and KF4 (the total form at the string of CVE-2019-11834), line 25: "`decide`
 proved that the proposition … is false". KF2 (the cells behind the NUL cleared), line 17, and KF5 (the total form from `cj_claim` alone; added to the four above), line 29: a type mismatch.
+
+## Addendum 2 (2026-12-21, row 1050, the 317th vir head; before bf-1387)
+The non-author read found that `cj_runs` asked for one thing that the page's sentence does not name: that the store is well formed (`Store.WF σ`). It follows from the premise beside it, since a store that is one region of at
+least one cell is well formed (`STU.wf_region`, StoreUnion.lean, row 807). The premise is taken out; no other statement of the file is touched.
+| id | prediction |
+|---|---|
+| CF6 | bf-1387, `Brownfield.GreenCjJ4`: `saltbuild EXIT=0` at the first build; the six printed names on the same three axioms; `totalise` rewrites 84 declarations, as before. |

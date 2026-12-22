@@ -8,6 +8,7 @@
 -/
 import Brownfield.GreenCjJ3
 import Brownfield.TotalOf
+import Brownfield.S2B.StoreUnion
 
 namespace Brownfield.CJV
 open VIRC VIRL1 VIRL2
@@ -118,10 +119,11 @@ theorem cj_total (p : Int) (s out : List Nat) (hT : Text s) (hm : minify s = som
 
 /-- The claim as a sentence about runs, from a store that is the buffer and nothing else: no reachable state faults, and one of them is a return of 0 whose store is the SPEC's buffer. -/
 theorem cj_runs (p : Int) (s out : List Nat) (hT : Text s) (hm : minify s = some out) (σ : Store)
-    (hσ : RegionAt p (s.length + 1) (bufAt p (s ++ [0])) σ) (hw : Store.WF σ) :
+    (hσ : RegionAt p (s.length + 1) (bufAt p (s ++ [0])) σ) :
     (∀ c, Steps₂ (eCl p, σ) c → ¬ Faults c) ∧
     ∃ a σ', Steps₂ (eCl p, σ) (.ret a, σ') ∧ Atom.eval a = some (.const (.bits .w32 (BitVec.ofNat Width.w32.n 0))) ∧
       RegionAt p (s.length + 1) (bufAt p (region s out)) σ' := by
+  have hw : Store.WF σ := STU.wf_region (Nat.succ_pos _) hσ
   have hd : Store.Disj σ Store.empty := disj_symm (disj_empty_left σ)
   have hw' : Store.WF (σ ⊎ Store.empty) := by rwa [store_empty_union_right]
   obtain ⟨h1, h2⟩ := cj_total p s out hT hm
@@ -134,7 +136,7 @@ theorem cj_runs (p : Int) (s out : List Nat) (hT : Text s) (hm : minify s = some
 
 /-- `{"a" : 1}`, with no premise left: from the store that L2's own operations build, the run returns and the cells are `{"a":1}`, a NUL, `}` and a NUL. -/
 theorem cj_D3 : ∃ a σ', Steps₂ (eCl 0, CJR.wst1 CJW.jsonD3) (.ret a, σ') ∧ RegionAt 0 10 (bufAt 0 [123, 34, 97, 34, 58, 49, 125, 0, 125, 0]) σ' := by
-  obtain ⟨-, a, σ', hs, -, hr⟩ := cj_runs 0 CJW.sD3 outD3 text_D3.1 text_D3.2 _ pre_D3.1 pre_D3.2
+  obtain ⟨-, a, σ', hs, -, hr⟩ := cj_runs 0 CJW.sD3 outD3 text_D3.1 text_D3.2 _ pre_D3.1
   exact ⟨a, σ', hs, hr⟩
 
 end Brownfield.CJV
