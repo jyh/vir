@@ -20,3 +20,6 @@ Where the text ends inside a block comment or a string `mini` is `none` and `At`
 | SK3 | The block paths are as DESIGN-CJSON-L2 has them: no block outside its column is entered. |
 | SK4 | If a part fails first it is the read-back of a test (`rdS`'s instances meeting the stepper's form of the constant), or the store in `str_esc`, where the second byte is read through the first store. |
 | SK5 (it can fail) | A red file, written when this one is green: `block_end` without the slash, `str_esc` without the second byte's bound, `line_step` at a newline. |
+
+*bf-1379 (red, 11 errors, 4 causes): a width not written in `rdS` (and with it its six instances), a length of a list with numerals in it that was elaborated too late (three places), and the last jump of `strEscB`: the stepper's `simp` rewrites the
+value of the first store, and the fact about the second byte no longer matches. Block 37 has a lemma of its own now, `c37`, over any cells. No statement of the nine has changed. SK4 named `rdS` and that store.*

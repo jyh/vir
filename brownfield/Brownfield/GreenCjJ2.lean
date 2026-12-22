@@ -18,7 +18,7 @@ open Brownfield.CJM (Md mini minify region mini_length)
 /-! ## 1. The tests read back, and the way back to the outer loop -/
 
 /-- A byte sign-extended to 32 bits is the constant k exactly when the byte is (k below 128; the 256 bytes by the kernel). -/
-theorem rdS (k : Nat) (hk : ∀ n : Fin 256, decide (BitVec.signExtend 32 (BitVec.ofFin n) = BitVec.ofNat 32 k) = decide (n.val = k)) {v : Int}
+theorem rdS (k : Nat) (hk : ∀ n : Fin 256, decide (BitVec.signExtend 32 (BitVec.ofFin n : BitVec 8) = BitVec.ofNat 32 k) = decide (n.val = k)) {v : Int}
     (h0 : 0 ≤ v) (h1 : v ≤ 255) : (BitVec.signExtend 32 (BitVec.ofInt 8 v) = BitVec.ofNat 32 k) ↔ v = (k : Int) := by
   have h := SU.rd8 (f := fun x => decide (BitVec.signExtend 32 x = BitVec.ofNat 32 k)) (g := fun n => decide (n = k)) hk (BitVec.ofInt 8 v)
   have h2 := toNat8 h0 h1
@@ -131,6 +131,12 @@ theorem blockEndB (hj0 : 0 ≤ j) (hjL : j + 1 < (L : Int)) (hb : 0 ≤ g (p + j
 /-- What a store of the byte at the read index writes: T reads the cell as 8 bits and writes them unsigned. -/
 abbrev low (v : Int) : Int := ((BitVec.ofInt 8 v).toNat : Int)
 
+/-- 37: the byte at the read index is kept, and the string goes on. Over any cells: `str_esc` comes here with the backslash just stored. -/
+theorem c37 (hw0 : 0 ≤ w) (hwL : w < (L : Int)) (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p + j) ≤ 255)
+    (H : TC p L Q 32 (w + 1) (j + 1) b1 b2 b3 b4 (Function.update g (p + w) (low (g (p + j))))) : TC p L Q 37 w j b1 b2 b3 b4 g := by
+  unfold TC; refine goC 37 rfl rfl rfl ?_; vrunC FatC_subst
+  exact jC H rfl rfl
+
 /-- 32, 33, 34, 38, 40 to 46: the closing quote is kept, and the string ends. -/
 theorem strEndB (hw0 : 0 ≤ w) (hwL : w < (L : Int)) (hj0 : 0 ≤ j) (hjL : j < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p + j) ≤ 255) (h34 : g (p + j) = 34)
     (H : ∀ b1 b2 b3 b4, TC p L Q 3 (w + 1) (j + 1) b1 b2 b3 b4 (Function.update g (p + w) (low (g (p + j))))) : TC p L Q 32 w j b1 b2 b3 b4 g := by
@@ -153,8 +159,7 @@ theorem strStepB (hw0 : 0 ≤ w) (hwL : w < (L : Int)) (hj0 : 0 ≤ j) (hjL : j 
   refine ite_cases rfl rfl (fun hc2 => ?_) (fun hc2 => absurd ((e34 hb).1 (dec_false hc2)) h34)
   refine goC 35 rfl rfl rfl ?_; vrunC FatC_subst
   refine ite_cases rfl rfl (fun hc3 => absurd ((e92 hb).1 (of_decide_eq_true hc3)) h92) (fun hc3 => ?_)
-  refine goC 37 rfl rfl rfl ?_; vrunC FatC_subst
-  exact jC (H _ _ _ _) rfl rfl
+  exact jC (c37 p L Q w j _ _ _ _ g hw0 hwL hj0 hjL hb (H _ _ _ _)) rfl rfl
 
 /-- 32 to 37: a backslash is kept, and the byte behind it, whatever it is. -/
 theorem strEscB (hw0 : 0 ≤ w) (hwj : w ≤ j) (hjL : j + 1 < (L : Int)) (hb : 0 ≤ g (p + j) ∧ g (p + j) ≤ 255) (hb' : 0 ≤ g (p + (j + 1)) ∧ g (p + (j + 1)) ≤ 255)
@@ -172,8 +177,7 @@ theorem strEscB (hw0 : 0 ≤ w) (hwj : w ≤ j) (hjL : j + 1 < (L : Int)) (hb : 
   refine goC 35 rfl rfl rfl ?_; vrunC FatC_subst
   refine ite_cases rfl rfl (fun hc3 => ?_) (fun hc3 => absurd ((e92 hb).2 h92) (of_decide_eq_false hc3))
   refine goC 36 rfl rfl rfl ?_; vrunC FatC_subst
-  refine goC 37 rfl rfl rfl ?_; vrunC FatC_subst
-  exact jC (H _ _ _ _) rfl rfl
+  exact jC (c37 p L Q (w + 1) (j + 1) _ _ _ _ _ (by omega) (by omega) (by omega) (by omega) hbu (H _ _ _ _)) rfl rfl
 
 end
 
@@ -262,7 +266,8 @@ theorem block_star {d : Nat} {t : List Nat} (h47 : d ≠ 47) (h : At p s out 23 
   simp only [List.length_cons] at hl
   refine blockStarB p _ _ _ _ _ _ _ _ _ (by omega) (by omega) (by rw [hg]; omega) (by rw [hg1]; omega) (by rw [hg]; rfl) (by rw [hg1]; omega) fun b1 b2 b3 b4 => ?_
   have h2 := h (pre ++ [42]) K r b1 b2 b3 b4 (by rw [hs]; simp) (by simp; omega) (by simpa [mini, h47] using hm) ho
-  rwa [show (((pre ++ [42]).length : Nat) : Int) = (pre.length : Int) + 1 by simp] at h2
+  have e1 : (((pre ++ [42]).length : Nat) : Int) = (pre.length : Int) + 1 := by simp
+  rwa [e1] at h2
 
 theorem block_end {t : List Nat} (h : At p s out 3 .top t) : At p s out 23 .block (42 :: 47 :: t) := by
   intro pre K r b1 b2 b3 b4 hs hK hm ho
@@ -272,7 +277,8 @@ theorem block_end {t : List Nat} (h : At p s out 3 .top t) : At p s out 23 .bloc
   simp only [List.length_cons] at hl
   refine blockEndB p _ _ _ _ _ _ _ _ _ (by omega) (by omega) (by rw [hg]; omega) (by rw [hg1]; omega) (by rw [hg]; rfl) (by rw [hg1]; rfl) fun b1 b2 b3 b4 => ?_
   have h2 := h (pre ++ [42, 47]) K r b1 b2 b3 b4 (by rw [hs]; simp) (by simp; omega) (by simpa [mini] using hm) ho
-  rwa [show (((pre ++ [42, 47]).length : Nat) : Int) = (pre.length : Int) + 2 by simp] at h2
+  have e1 : (((pre ++ [42, 47]).length : Nat) : Int) = (pre.length : Int) + 2 := by simp
+  rwa [e1] at h2
 
 /-- A kept byte: the store at the write index, read as a list. -/
 theorem keep {n : Nat} {m : Md} {pre t K r : List Nat} {c : Nat} (hs : s = pre ++ c :: t) (hK : K.length ≤ pre.length) (h : At p s out n m t) (hm : mini t m = some r)
@@ -311,12 +317,14 @@ theorem str_esc {c : Nat} {t : List Nat} (h : At p s out 32 .str t) : At p s out
   obtain ⟨r', hr, rfl⟩ : ∃ r', mini t .str = some r' ∧ 92 :: c :: r' = r := by simpa [mini] using hm
   refine strEscB p _ _ _ _ _ _ _ _ _ (by omega) (by omega) (by omega) (by rw [hg]; omega) (by rw [hg1]; omega) (by rw [hg]; rfl) fun b1 b2 b3 b4 => ?_
   have h2 := h (pre ++ [92, c]) (K ++ [92, c]) r' b1 b2 b3 b4 (by rw [hs]; simp) (by simp; omega) hr (by rw [ho]; simp)
-  rw [show (((pre ++ [92, c]).length : Nat) : Int) = (pre.length : Int) + 1 + 1 by simp; omega,
-    show (((K ++ [92, c]).length : Nat) : Int) = (K.length : Int) + 1 + 1 by simp; omega] at h2
+  have e2 : (((pre ++ [92, c]).length : Nat) : Int) = (pre.length : Int) + 1 + 1 := by simp; omega
+  have e3 : (((K ++ [92, c]).length : Nat) : Int) = (K.length : Int) + 1 + 1 := by simp; omega
+  rw [e2, e3] at h2
   rw [hg, hg1, low_nat hc.2, show low ((92 : Nat) : Int) = Int.ofNat 92 from low_nat (by decide)]
   refine TC_congr (fun a ha => ?_) h2
   have e1 := cur_store p s (K ++ [92]) c a ha
-  rw [show (((K ++ [92]).length : Nat) : Int) = (K.length : Int) + 1 by simp, List.append_assoc] at e1
+  have e4 : (((K ++ [92]).length : Nat) : Int) = (K.length : Int) + 1 := by simp
+  rw [e4, List.append_assoc] at e1
   refine Eq.trans ?_ e1
   by_cases hx : a = p + ((K.length : Int) + 1)
   · rw [hx, Function.update_self, Function.update_self]
