@@ -2,7 +2,8 @@
   row 1048 S1 (PREDICTIONS-CJSON-S1): the STATEMENT LAYER of cJSON_Minify v1.7.10 over T's hardened term (CjsonJProbe's `e_cj`), in the form of GreenCaresCountCvJ (one region,
   one state, `vrunVJ`) and with GreenDnJ's division of the work: what is to be proved is stated here, the loops are proved later.
   - The skeleton: the chain of 48 tested blocks and the default, the state `sC` (into, json's index, json's capability, the four phis), the closed instance `eCl p`, each by `rfl`.
-  - The claim `CjClaim`: from a buffer that holds a closed text s and its NUL, the term returns and leaves `CJM.region s out`, out the kept bytes. NOT PROVED HERE.
+  - The claim `CjClaim`: from a buffer that holds a closed text s and its NUL, no run of the term faults, and a run that returns leaves `CJM.region s out`, out the kept bytes. NOT PROVED HERE.
+    `Triple` is partial: a term that loops for ever would meet the claim. That this one returns is a statement of its own (`TripleH`), and it is not made here.
   - The loop statement `Hdr`: at a header, in the header's mode, with K kept and t still to be read. It is J1 to J3 of PREDICTIONS-CJSON-INV, Addendum 1, which were tested by running.
   - The in-place writer in three lemmas on lists: `cur_read`, `cur_store`, `cur_end`.
   - `st1`, a store into a lone region, which no program before this one needed, and a stepper with it.
@@ -95,7 +96,7 @@ def Text (s : List Nat) : Prop := ∀ c ∈ s, 1 ≤ c ∧ c ≤ 255
 def PostC (p : Int) (s out : List Nat) : Atom₂ → Assn :=
   fun v σ => v = .const (.bits .w32 (BitVec.ofNat Width.w32.n 0)) ∧ RegionAt p (s.length + 1) (bufAt p (region s out)) σ
 
-/-- ROW 1048's CLAIM: for every closed text, in a buffer of |s| + 1 cells, the term returns and leaves the SPEC's buffer. NOT PROVED HERE. -/
+/-- ROW 1048's CLAIM: for every closed text, in a buffer of |s| + 1 cells, no run of the term faults, and a run that returns gives 0 and leaves the SPEC's buffer. NOT PROVED HERE. -/
 def CjClaim : Prop :=
   ∀ (p : Int) (s out : List Nat), Text s → minify s = some out →
     Triple (RegionAt p (s.length + 1) (bufAt p (s ++ [0]))) (eCl p) (PostC p s out)

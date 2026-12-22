@@ -25,3 +25,5 @@ Written 2026-12-21 by the 315th vir head, on local branch `brownfield-cjson`, be
 *bf-1376 (red, 3 errors): a parenthesis missing in `sC` (the parser went on without it), a length that `omega` did not have in `pre_D3`, and one that says something. **The stepper stopped at the store in block 47: the layer has no rule for a
 store into a lone region.** Every program before this one stores into the right one of two. `st1` is added in the file, from `stR` and an empty left part, as `ld1` is for loads; `vrunC` is the stepper with it. SJ4 is false: none of the
 three is where it said. No statement has changed.*
+
+*Row 1047 (the non-author read, the same day): "the closed term returns 0 and leaves" above says more than `CjClaim` does. `Triple` is partial: no run faults, and a run that returns gives 0 and leaves the buffer. The pinned text is left as it was.*

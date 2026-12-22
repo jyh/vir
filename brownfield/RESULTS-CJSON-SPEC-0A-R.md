@@ -5,7 +5,7 @@ PREDICTIONS-CJSON-INV (a53e1c5f; Addendum 1 at 5801197c). Five builds, bf-1368 t
 **DECLARED** (row 910): T reads `ret void` as `ret i32 0`; the term returns 0 where the C returns nothing.
 
 **In one line:** what the C leaves in its buffer is a Lean function that the kernel can run; from the buffers of `"\` and of `/*` no postcondition at all is provable for the term, because its run sticks behind the
-buffer; and nothing is proved yet about any other string.
+buffer; two closed strings end with the SPEC's cells; and nothing is proved yet about any other string.
 
 ## What there is
 - **`Brownfield.CJM.minify`** (CjsonSpec.lean): the kept bytes, or `none` where a string or a block comment is not closed; `buffer` is the whole buffer after the call. It was written from a Python mirror that is the C
@@ -46,7 +46,8 @@ cells from w + 1 on alone, and every read is at j or j + 1, where the cells are 
 - `none` is the C's fault for a buffer of exactly |s| + 1 bytes. In a longer one the C goes on into what lies behind the string.
 - T's term, not the C: no theorem covers T. The C is Apple clang's -O0 build on an Apple-silicon Mac, with ASan.
 - The invariants are tested, not proved, on strings of at most 40 bytes.
-- No non-author has read this page.
+- Read by a non-author the same day (row 1047, the 316th head): the SPEC is the C rule for rule, by reading; the longer native table, the four generated files and the invariants' figures came out equal again; one sentence above corrected (the
+  first paragraph forgot the two controls).
 
 **Run it again** (from brownfield/): `python3 -I -B tools/cjson_spec.py check` (under a second), `python3 -I -B tools/cjson_invariants.py` (18 s), `./logged-build.sh NAME Brownfield.RefuteCjson`.
 The longer native table is made by `tools/cjson_spec.py native BUILD_DIR OUT` (12 s, macOS).

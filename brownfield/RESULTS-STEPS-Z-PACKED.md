@@ -101,3 +101,4 @@ One store and one machine for five programs (`Brownfield/S2B/ClosedPacked.lean`)
 | PZ23 | the three standard axioms at most; within 4 builds; a failure would be at the store or at `packed_values` | the three axioms; the third build; the first failed at two places of notation, `segP` and `packed_values`, and the second at `packed_values` alone | HOLDS but for the place |
 
 **What they are not.** Strings of one byte, in one store. They show that the premises can be met where the buffer is longer than the strings and what lies behind them is not zero.
+Read by a non-author the same day (row 1047): the ten figures of the table are the general theorems' formulas at these lengths, recomputed; the store, the machine and the six statements are as said.

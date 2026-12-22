@@ -164,7 +164,7 @@ The rule's range does not move for that: a tested statement is not a build. The 
 
 **Recommendation: go on to L2 S1 and S2 only, 6 to 10 builds, and stop again before S3.** S2 is the first stage that can show whether the invariants carry a proof as easily as they pass a test, and S3 is where the
 range is widest (5 to 35), so the next price would rest on a measurement of this program and not of its templates.
-**What the whole of L2 would buy:** for every closed string the term leaves `buffer s`, for a program whose two CVEs are refuted in the same model; one more program with a full value theorem, and the first of the layer that
+**What the whole of L2 would buy:** for every closed string the term leaves `buffer s` *[row 1047: if it returns; `Triple` is partial, and that it returns is one step more, by `totalise`]*, for a program whose two CVEs are refuted in the same model; one more program with a full value theorem, and the first of the layer that
 works in place. The x86 half is the dearer one and needs a decision of its own.
 
 ## ADDENDUM 3 (2026-12-21, row 1048): after L2 S1 and S2; the new price
@@ -179,5 +179,5 @@ works in place. The x86 half is the dearer one and needs a decision of its own.
 **The left half of the table is now a measurement of this program and not of its templates; the right half still is not.** L2 would end at 14 to 19 builds in all, against the first price's 20 to 69 for the same stages (ADDENDUM 1).
 What would show it wrong: a path of 11 blocks that passes the heartbeat limit in one declaration, or a byte's test that the read-back does not reach (`== 32`, 9, 13 have no instance yet).
 
-**Recommendation: finish L2 (3 to 8 builds), then stop before x86.** At the end of L2 there is a theorem that can be said in one sentence: on every closed text the term leaves the SPEC's buffer. The x86 half is the dearer one, and
+**Recommendation: finish L2 (3 to 8 builds), then stop before x86.** At the end of L2 there is a theorem that can be said in one sentence: on every closed text the term leaves the SPEC's buffer *[row 1047: `CjClaim` says so of a run that returns; the total form is owed with S4]*. The x86 half is the dearer one, and
 what it would add is known from the seventeen programs before it.

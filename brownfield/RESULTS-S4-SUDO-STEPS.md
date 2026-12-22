@@ -44,3 +44,5 @@ reaches the loop.
 
 **What the slack is, measured.** By the second counter a tab costs 10,233 instructions, as every other plain byte tried does, and a backslash with a tab behind it 29,340 for the two. So the backslash costs about 19,107
 (by the difference), where the bound charges 19,187 for every cell.
+
+`s4/steps_sudo_llvm.py` was itself read by a non-author the same day (row 1047), rule by rule against the instruction set's definitions, and run again with the same figures.

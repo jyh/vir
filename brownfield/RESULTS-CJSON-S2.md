@@ -21,4 +21,7 @@ induction that puts them together are not done, so the claim is not proved.
 **Why no loop needed an induction.** `mini` reads one byte for each step, and T's term passes one header for each step. So a loop is one lemma for each case, and the induction over the text can be made once, over all modes, at the end.
 The c-ares whole's S3, where the price's ceiling comes from, proved its loops one by one.
 
-**What it is not.** No theorem about a run. The text's end inside a block comment or a string has no lemma, because there `mini` is `none` and the statement asks for nothing. T's term, not the C. No non-author has read it.
+**What it is not.** No theorem about a run. The text's end inside a block comment or a string has no lemma, because there `mini` is `none` and the statement asks for nothing. T's term, not the C.
+
+**Read by a non-author the same day (row 1047, the 316th head): it holds.** The nine lemmas cover every text at which `mini` is not `none` in the modes line, block and str; the texts with no lemma (the empty text, `*` alone in a block comment, a
+backslash alone in a string) are those where it is.
