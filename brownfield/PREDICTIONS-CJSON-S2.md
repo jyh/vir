@@ -23,3 +23,7 @@ Where the text ends inside a block comment or a string `mini` is `none` and `At`
 
 *bf-1379 (red, 11 errors, 4 causes): a width not written in `rdS` (and with it its six instances), a length of a list with numerals in it that was elaborated too late (three places), and the last jump of `strEscB`: the stepper's `simp` rewrites the
 value of the first store, and the fact about the second byte no longer matches. Block 37 has a lemma of its own now, `c37`, over any cells. No statement of the nine has changed. SK4 named `rdS` and that store.*
+
+## Addendum 1 (after bf-1380, which is green; before the red file is built)
+`attempts/GreenCjJ2Red.lean`, bf-1381: `saltbuild EXIT=1` with exactly 4 errors. KR1 (a dot for the slash), line 14, a type mismatch. KR2 (`line_step` at a newline), line 18, "`decide` proved that the proposition 10 ≠ 10 is false".
+KR3 (`str_step` at a backslash), line 22, the same of 92 ≠ 92. KR4 (`strEscB` with the read index at the last cell), line 29, `omega`.
