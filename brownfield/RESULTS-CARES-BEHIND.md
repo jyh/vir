@@ -1,4 +1,4 @@
-# RESULTS-CARES-BEHIND: the checked c-ares 1.11.0 writer ends in FAULT, its buffer full and the name untouched, wherever the name lies, right behind the buffer too (row 1094)
+# RESULTS-CARES-BEHIND: where the bytes of a name do not fit, the checked c-ares 1.11.0 writer ends in FAULT, its buffer full and the name untouched, wherever the name lies, right behind the buffer too (row 1094); and right behind the buffer in raw cells, whether they fit or not (row 1102)
 
 Scored 2026-12-22 by the 335th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-CARES-BEHIND (ad30d853). Six Lean runs: bf-1476 to bf-1478, red; bf-1479, both files green; bf-1480, the probe, green; bf-1481, the reds.
 The writer is that of c-ares 1.11.0, public and repaired since 2016 (CVE-2016-5180); nothing here goes beyond the function and its two buffers.
@@ -48,10 +48,11 @@ A store is finite, so there is a place above everything. The name goes there, `w
 ## Row 1102: the same place in raw cells
 Scored 2026-12-22 by the 336th vir head against addendum 1 of the predictions (d9318142). Three Lean runs: bf-1482, green at the first build; bf-1483 and bf-1484, the reds.
 
-**In one sentence** (`wvc_ran_behind`, `Brownfield/S2B/RanBehind.lean`): called as `s4/cares_name_behind.py` calls it, with a buffer of Lu cells and the name in the cells right behind them, the writer compiled with bounds checks comes back to its caller; the bytes of `enc` fit, and it returns them and their number, or they do not, the status is FAULT, and the buffer is full with the first of them; and in both cases the name with everything behind its NUL, the 512 cells in front of the buffer and the M cells behind the name are as they were.
+**In one sentence** (`wvc_ran_behind`, `Brownfield/S2B/RanBehind.lean`): called as `s4/cares_name_behind.py` calls it, with a buffer of Lu cells and the name in the cells right behind them, the writer compiled with bounds checks comes back to its caller; the bytes of `enc` fit, they stand in the buffer, and the answer is their number, or 4294967295 where `enc` refuses the name; or they do not, the status is FAULT, and the buffer is full with the first of them; and in both cases the name with everything behind its NUL, the 512 cells in front of the buffer and the M cells behind the name are as they were.
 It speaks of registers and 64-bit words and names no store and no layout. Its premises are those of `wvc_ran_full` but for the two lines that say where the name is. All 29,820 calls of NM9 are calls of this kind: the ones that end in FAULT and the ones that return.
 
 The CVE's own case, with no premise left (`wvc_closed_behind`): `\.` right behind the two cells that 1.11.0 allots for it. The status is FAULT, the two cells hold 1 and 46, and the name is 92, 46, 0 as before. The unchecked writer puts a 0 on its first byte there; that is a test (NM10), no theorem says it.
+*Row 1103:* two closed calls of the other end (`attempts/Read1103Probe.lean`): `\.` behind three cells comes back with 3 and 1, 46, 0; `a..`, which `enc` refuses, comes back behind two cells with 4294967295 and 1, 97; the name is as before (of `a..` the call shows the first byte; `wvc_ran_behind` has them all). Of the 9,576 calls of NM9 where the bytes fit, 2,548 are of refused names.
 
 **How:** the call's premise asks that the machine's memory represents a store. `rep_of_held` (row 1077) gives that for every store whose cells the machine holds. So four regions side by side are written down, and `wvc_done` and `wvc_fault_any` speak of them. None of the older files is touched.
 
@@ -62,7 +63,8 @@ The CVE's own case, with no premise left (`wvc_closed_behind`): `\.` right behin
 | BH10 | **HOLDS** | in the same build |
 | BH11 | **HOLDS, one of the three at the second try** | bf-1483 `saltbuild EXIT=1`: red at 140 and 176 as written there. The first mutant was red by a timeout (at 106 and at the head of its theorem, not at 118), which shows nothing of its statement. bf-1484, the same statement with a last step that decides: two errors, at 217 and 229 as written there, and the true statement with that step green |
 | BH12 | **HOLDS** | one new file and two in `attempts/`; no heartbeat limit raised |
+| BH13 (*row 1103*) | **HOLDS** | bf-1487 `saltbuild EXIT=0`, the reader's two closed calls; the second shows the name's first byte only |
 
-2 to 5 Lean runs were pinned. It took 3. *Read by nobody else yet.*
+2 to 5 Lean runs were pinned. It took 3. *Row 1103:* read by another head the same day (5db845ac..db449a3d). The statement is `wvc_ran_full`'s but for the name's place, and `CalledB` has the numbers of the changed runner, both compared by scripts of that head; no score changes. Mended: the title did not say "where the bytes do not fit", and the sentence above had "their number" for the refused names too.
 
 *Row 1094 and its page were read by another head the same day (row 1101, ef581971..5db845ac): the theorems say what this page says of them, no score changes; the statements compared once more by a script of that head. The sentences marked row 1101 are from that read.*

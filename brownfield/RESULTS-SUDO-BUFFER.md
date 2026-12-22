@@ -53,7 +53,7 @@ Scored 2026-12-22 by the 336th vir head against addendum 2 of the predictions (0
 **In one sentence** (`p1c_ran_args_full`, `Brownfield/S2B/RanArgsFull.lean`): pack any arguments, one at least, into `from`, with anything behind them, give `user_args` the room that sudo's caller computes, or more, and call the checked loop: if an argument ends in an unescaped backslash, then, at a FAULT and at a normal return alike, there is a place in `user_args` that holds a NUL where the right text has a backslash, and in front of it `user_args` holds the right text.
 So the first cell that is wrong is that NUL. The premises are those of `p1c_ran_args` (`RESULTS-SUDO-P1-ARGS.md`), word for word, the bounds of 2^20 cells too, and the case of no such argument is as it was there: the right text.
 
-A closed call (`p1c_args_closed_full`): `b\` and `a` in five cells that hold 0x77. The machine comes back, the first cell holds `b`, and the second a NUL where the backslash should be.
+A closed call (`p1c_args_closed_full`): `b\` and `a` in five cells that hold 0x77. The machine comes back, the first cell holds `b`, and the second a NUL where the backslash should be. *Row 1103:* both ends occur under these premises, by two closed calls of an older file (`RanUc.lean`): `\` and `a` in four cells end in FAULT (`p1c_closed_fault`), and `\` alone, with `a` and a NUL behind it, returns (`p1c_closed_wrong`).
 
 **How:** `p1c_ran_full` has the bytes at a FAULT as `p1Pre`, and at a return the text is `p1Pre` too. So one lemma on lists serves both ends (`pass_pre_hit`): what the loop writes and the right text go together up to the first hit. Nothing new of the machine.
 
@@ -62,10 +62,10 @@ A closed call (`p1c_args_closed_full`): `b\` and `a` in five cells that hold 0x7
 | SB10 | **HOLDS** | bf-1485 `saltbuild EXIT=0`, the first build |
 | SB11 | **HOLDS** | compared by a script, by tokens: the premises are equal, and the end differs in the second arm only |
 | SB12 | **HOLDS** | in the same build |
-| SB13 | **HOLDS** | `s4/sudo_p1_checked.py`, `logs/sudo1100-checked-001.log`: 300 calls with the bug, FAULT on 254; on all 300 the first wrong cell holds a NUL where the right text has a backslash; the control, the cell behind it, on none |
+| SB13 | **HOLDS** | `s4/sudo_p1_checked.py`, `logs/sudo1100-checked-001.log`: 300 calls with the bug, FAULT on 254; on all 300 the first wrong cell holds a NUL where the right text has a backslash; the control, the cell behind it, on none. *Row 1103:* that control could not fail: behind the backslash of a hit the right text has a space or its last NUL, whatever the machine holds. Two that can: with a 1 in the place of the NUL the judgement holds on none of the 300, and with another value in the cell in front of it on none of the 277 that have one (`logs/sudo1103-checked-001.log`) |
 | SB14 | **HOLDS** | bf-1486 `saltbuild EXIT=1`, three errors, at 72, 79 and 111 as written there: the place itself said to be right too, once at each end; and an argument that is hit read as one that is not |
 
 2 to 5 Lean runs were pinned. It took 2.
-**What it does not say:** where the place is, but by the right text; a caller who does not read the arguments again cannot tell this NUL from one that ends a text. Nor what stands behind it: that is `p1Pre`'s, and it is no part of the right text. *Read by nobody else yet.*
+**What it does not say:** where the place is, but by the right text; a caller who does not read the arguments again cannot tell this NUL from one that ends a text. Nor what stands behind it: that is `p1Pre`'s, and it is no part of the right text. *Row 1103:* read by another head the same day (5db845ac..db449a3d): the premises are `p1c_ran_args`'s by that head's own compare, and the theorem says what this section says; no score changes.
 
 *Row 1098 and its page were read by another head the same day (row 1099, 5f58af06..ef581971): the theorems say what this page says of them, no score changes; the sentences marked row 1099 are from that read, and two more Lean runs.*

@@ -8,7 +8,7 @@ Covered: `size` at least 1 (`user_args` has `size` cells here, and the theorem w
 At both ends the cells of `from`, the 512 in front of `user_args` and those behind it must be as they were; the runner prints each cell that changed. At a FAULT `user_args` holds the bytes that the loop writes, from its start, and nothing behind them (row 1098; `p1c_ran` is silent on it). `p1pre` is written here after the Lean `p1Pre`.
 Controls of that: one byte fewer, and the bytes moved by one cell, are the machine's on fewer inputs, for a written 0 does not show.
 Row 1099: once more with `user_args` starting at 0x7700, a value that is no byte, by a copy of run_sudo.c that differs in that one number: each cell that was written shows, and both controls have to fail on every input.
-Row 1100: on the caller's own calls (below) with the bug, how far `user_args` is the right text, at FAULT and at a return (`p1c_ran_args_full`); `user_args` starts at 0x7700.
+Row 1100: on the caller's own calls (below) with the bug, how far `user_args` is the right text, at FAULT and at a return (`p1c_ran_args_full`); `user_args` starts at 0x7700. Its controls (row 1103) are two changed records of the same runs, a 1 in the place of the NUL, and another value in the cell in front of it: the judgement has to fail on each.
 Control: the same inputs with the code that has no checks (image/sudo-orig).
 The caller's own calls (row 1080): `size` is what the k arguments take with their NULs. On those: how often the right text comes back, a WRONG one with a normal return, and FAULT. The right text is `p2out` of tools/sudo_p2_domain.py, the fixed loop's.
 LIMITS: Rosetta 2, not an x86-64 processor; `user_args` starts as zeros but in row 1099's line, so a written 0 does not show; a write of the value that was there does not show.
@@ -100,13 +100,19 @@ def main(work):
     hit = [i for i in own if st.has_bug(X[i])]
     good = {i: P2.p2out(X[i][1], list(X[i][2]))[0][:-1] + [0] for i in hit}
     first = {i: next((j for j, b in enumerate(good[i]) if F[i][2].get(j, 0x7700) != b), None) for i in hit}
-    trust = [sum(first[i] is not None and first[i] + d < len(good[i]) and good[i][first[i] + d] == 92 and F[i][2].get(first[i] + d) == 0 for i in hit) for d in (0, 1)]
-    print('row 1100, of these the calls with the bug: %d, FAULT on %d; the first cell that is not the right text\'s holds a NUL where the right text has a backslash: %d; control, the cell behind it: %d' % (len(hit), sum(F[i][0] == 'FAULT' for i in hit), *trust))
+
+    def trusted(i, c):
+        j = next((j for j, b in enumerate(good[i]) if c.get(j, 0x7700) != b), None)
+        return j is not None and good[i][j] == 92 and c.get(j) == 0
+
+    front = [i for i in hit if first[i]]
+    trust = [sum(trusted(i, F[i][2]) for i in hit), sum(trusted(i, {**F[i][2], first[i]: 1}) for i in hit), sum(trusted(i, {**F[i][2], first[i] - 1: good[i][first[i] - 1] ^ 1}) for i in front)]
+    print('row 1100, of these the calls with the bug: %d, FAULT on %d; the first cell that is not the right text\'s holds a NUL where the right text has a backslash: %d; controls (row 1103): with a 1 there %d; with another value in front of it, on the %d that have a cell there, %d' % (len(hit), sum(F[i][0] == 'FAULT' for i in hit), *trust[:2], len(front), trust[2]))
     U = st.call(work, images, 'orig', X)
     out = sum(not around(i, U[i]) or U[i][0] not in ('DONE', 'FAULT', 'OVF', 'RES') for i in two)
     done = sum(U[i][0] == 'DONE' for i in two)
     print('control, the code without checks on those %d: a cell around `user_args` changed, or the process died, on %d; a normal return on %d; FAULT on %d' % (len(two), out, done, sum(U[i][0] == 'FAULT' for i in two)))
-    held = len(one) == 562 and len(X) - sum(fits) == 441 and len(two) == 412 and a == len(one) and b == c == len(two) and seen == [len(two), 0, 0] and len(hit) == 300 and trust == [300, 0] and less < c and moved < c and out > 0
+    held = len(one) == 562 and len(X) - sum(fits) == 441 and len(two) == 412 and a == len(one) and b == c == len(two) and seen == [len(two), 0, 0] and len(hit) == 300 and len(front) == 277 and trust == [300, 0, 0] and less < c and moved < c and out > 0
     print('SUDO-P1-CHECKED-END', 'ok' if held else 'NOT AS PREDICTED')
     return 0 if held else 1
 
