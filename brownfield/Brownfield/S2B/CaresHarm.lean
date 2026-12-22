@@ -81,13 +81,12 @@ theorem callU (ilen : X86.Op → Nat) : S3.DriverCall (LB ilen) ρB wB cpuB := b
   rw [e] at d
   exact d
 
-/-- The live cells that the run may store to, the buffer's two and the name's three, and the two capabilities that it may load through, the name's and the buffer's. (The writer reads its buffer once in this run, at its first cell: bf-1490, a trace.) -/
+/-- The live cells that the run may load from and store to: the buffer's two and the name's three. The cell behind the name is live in the layout and is not in the test. -/
 def roomH : Room where
   env := 1048544
   stk := 1048576
   buf := 2048
   live a := a == 0x200300001000 || a == 0x200300001008 || a == 0x200300001010 || a == 0x200300001018 || a == 0x200300001020
-  cap b l := b == 0x200300001010 && l == 3 || b == 0x200300001000 && l == 2
 
 theorem live_name {i : Nat} (hi : i < 3) : VIRBridge.Live σB scaleLay (cellAddr 0x200300001010 (BitVec.ofNat 64 i)) :=
   ⟨ua + ((2 : Nat) : Int), 3, i, lookName, hi, by rw [show scaleLay (ua + ((2 : Nat) : Int)) = 0x200300001010 by decide]⟩
@@ -108,19 +107,6 @@ theorem roomH_ok (ilen : X86.Op → Nat) : RoomOk roomH (LB ilen) where
     · exact live_name (i := 0) (by decide)
     · exact live_name (i := 1) (by decide)
     · exact live_name (i := 2) (by decide)
-  cap b l h i h1 h2 := by
-    simp only [roomH, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at h
-    have hi := BitVec.toInt_eq_toNat_cond i
-    have hi' := i.isLt
-    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · have h3 : (3 : W).toInt = 3 := by decide
-      have e := live_name (i := i.toNat) (by split at hi <;> omega)
-      rw [BitVec.ofNat_toNat, BitVec.setWidth_eq] at e
-      exact e
-    · have h3 : (2 : W).toInt = 2 := by decide
-      have e := live_buf (i := i.toNat) (by split at hi <;> omega)
-      rw [BitVec.ofNat_toNat, BitVec.setWidth_eq] at e
-      exact e
 
 /-! ## 3. The run -/
 

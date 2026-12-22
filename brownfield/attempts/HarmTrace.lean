@@ -1,5 +1,5 @@
 /-
-  row 1104, a measurement and no theorem: where the word machine's run on the closed call of Brownfield/S2B/CaresHarm.lean stops, and why (bf-1489: the kernel's answer was false). Its text up to the run is that file's, put in by a script.
+  row 1104, a measurement and no theorem: where the word machine's run on the closed call of Brownfield/S2B/CaresHarm.lean ends, and every access through the buffer on the way, in bounds or not (first written when the kernel's answer was false: bf-1489, bf-1490, bf-1492). Its text up to the run is that file's, put in by a script.
 -/
 import Brownfield.S2B.RanBehind
 import Brownfield.UncheckedRun
@@ -78,13 +78,12 @@ theorem callU (ilen : X86.Op → Nat) : S3.DriverCall (LB ilen) ρB wB cpuB := b
   rw [e] at d
   exact d
 
-/-- The live cells that the run may store to, the buffer's two and the name's three, and the two capabilities that it may load through, the name's and the buffer's. (The writer reads its buffer once in this run, at its first cell: bf-1490, a trace.) -/
+/-- The live cells that the run may load from and store to: the buffer's two and the name's three. The cell behind the name is live in the layout and is not in the test. -/
 def roomH : Room where
   env := 1048544
   stk := 1048576
   buf := 2048
   live a := a == 0x200300001000 || a == 0x200300001008 || a == 0x200300001010 || a == 0x200300001018 || a == 0x200300001020
-  cap b l := b == 0x200300001010 && l == 3 || b == 0x200300001000 && l == 2
 
 theorem live_name {i : Nat} (hi : i < 3) : VIRBridge.Live σB scaleLay (cellAddr 0x200300001010 (BitVec.ofNat 64 i)) :=
   ⟨ua + ((2 : Nat) : Int), 3, i, lookName, hi, by rw [show scaleLay (ua + ((2 : Nat) : Int)) = 0x200300001010 by decide]⟩
@@ -105,14 +104,34 @@ def kind : WCode → String
 
 def res : WRes → String | .ok ws => s!"ok {ws.map (·.toNat)}" | .ovf => "ovf" | .bad => "bad"
 
-def trace (tbl : Table) (R : Room) : Nat → Nat → WSt × WMem → String
-  | 0, n, _ => s!"no fuel at {n}"
+/-- An access out of its capability: what, the length, the index. Nothing, if it is in bounds. -/
+def out (n : Nat) (ρ : List W) : WCode → List String
+  | .load off i _ => match ρ[off]?, ρ[off + 1]?, evalW ρ i with
+    | some b, some l, .ok [i] => if 0 ≤ i.toInt ∧ i.toInt < l.toInt then [] else [s!"step {n}: LOAD out of bounds, buffer {b.toNat}, length {l.toNat}, index {i.toNat}, address {(cellAddr b i).toNat}"]
+    | _, _, _ => []
+  | .store off i v _ => match ρ[off]?, ρ[off + 1]?, evalW ρ i with
+    | some b, some l, .ok [i] => if 0 ≤ i.toInt ∧ i.toInt < l.toInt then [] else [s!"step {n}: STORE out of bounds, buffer {b.toNat}, length {l.toNat}, index {i.toNat}, address {(cellAddr b i).toNat}, value {res (evalW ρ v)}"]
+    | _, _, _ => []
+  | _ => []
+
+/-- The accesses through the buffer that are in bounds, for the count beside them. -/
+def inside (n : Nat) (ρ : List W) : WCode → List String
+  | .load off i _ => match ρ[off]?, evalW ρ i with
+    | some b, .ok [i] => if b.toNat = 0x200300001000 then [s!"step {n}: load, buffer, index {i.toNat}"] else []
+    | _, _ => []
+  | .store off i v _ => match ρ[off]?, evalW ρ i with
+    | some b, .ok [i] => if b.toNat = 0x200300001000 then [s!"step {n}: store, buffer, index {i.toNat}, value {res (evalW ρ v)}"] else []
+    | _, _ => []
+  | _ => []
+
+def trace (tbl : Table) (R : Room) : Nat → Nat → WSt × WMem → List String
+  | 0, n, _ => [s!"no fuel at {n}"]
   | f + 1, n, X => match X with
-    | (.done ws, m) => s!"done at {n}: {ws.map (·.toNat)}; cells {[0x200300001000, 0x200300001008, 0x200300001010, 0x200300001018, 0x200300001020].map fun a : W => (m a).toNat}"
-    | (.run c ρ k, m) => if (roomB R c ρ k && codeB R ρ c) = true then (match stepU tbl (.run c ρ k, m) with | some W' => trace tbl R f (n + 1) W' | none => s!"no step at {n}: {kind c}, env {ρ.map (·.toNat)}, frames {k.length}")
-      else s!"test at {n}: {kind c}, room {roomB R c ρ k}, code {codeB R ρ c}, env {ρ.map (·.toNat)}, frames {k.length}, " ++ (match c with | .load off i _ => s!"cap {(ρ[off]?.getD 0).toNat} {(ρ[off+1]?.getD 0).toNat}, index {res (evalW ρ i)}" | .store off i v _ => s!"cap {(ρ[off]?.getD 0).toNat} {(ρ[off+1]?.getD 0).toNat}, index {res (evalW ρ i)}, value {res (evalW ρ v)}" | _ => "")
-    | (.fault, _) => s!"fault at {n}"
-    | (.ovf, _) => s!"ovf at {n}"
+    | (.done ws, m) => [s!"done at {n}: {ws.map (·.toNat)}; cells {[0x200300001000, 0x200300001008, 0x200300001010, 0x200300001018, 0x200300001020].map fun a : W => (m a).toNat}"]
+    | (.run c ρ k, m) => (match out n ρ c with | [] => inside n ρ c | l => l) ++ (if (roomB R c ρ k && codeB R ρ c) = true then (match stepU tbl (.run c ρ k, m) with | some W' => trace tbl R f (n + 1) W' | none => [s!"no step at {n}: {kind c}, env {ρ.map (·.toNat)}, frames {k.length}"])
+      else [s!"test at {n}: {kind c}, room {roomB R c ρ k}, code {codeB R ρ c}, env {ρ.map (·.toNat)}, frames {k.length}"])
+    | (.fault, _) => [s!"fault at {n}"]
+    | (.ovf, _) => [s!"ovf at {n}"]
 
 #eval trace (lower2T Γw eTyW []).2 roomH 4000 0 (.run (lower2T Γw eTyW []).1 ρB [], wB)
 
