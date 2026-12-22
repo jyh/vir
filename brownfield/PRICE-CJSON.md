@@ -181,3 +181,10 @@ What would show it wrong: a path of 11 blocks that passes the heartbeat limit in
 
 **Recommendation: finish L2 (3 to 8 builds), then stop before x86.** At the end of L2 there is a theorem that can be said in one sentence: on every closed text the term leaves the SPEC's buffer *[row 1047: `CjClaim` says so of a run that returns; the total form is owed with S4]*. The x86 half is the dearer one, and
 what it would add is known from the seventeen programs before it.
+
+## ADDENDUM 4 (2026-12-21, row 1049): L2 is done
+**Spent: 16 builds** (SPEC 2, 0A 1, R 2, S1 3, S2 3, S3 3, S4 2) against the first price's 20 to 69 for the same stages (ADDENDUM 1) and ADDENDUM 3's 14 to 19. S3 and S4 took 5, where ADDENDUM 3 said 3 to 8.
+`cj_claim`, `cj_total` and `cj_runs` (RESULTS-CJSON-S4.md) are the theorem that ADDENDUM 3 spoke of, with the return in it. Neither thing that was to show the price wrong came: no declaration passed the heartbeat limit, and the
+three missing instances of the byte's read-back were three lines.
+
+**x86 is not started.** The range by the rule stands at 29 to 82 until it has a price of its own.
