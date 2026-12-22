@@ -25,9 +25,21 @@ That would say, for every name of the older theorem's domain whose bytes do not 
 **9 to 13 runs for the writer, 11 to 16 with sudo's loop.** A stop after part 0 if it says no, and at 6 runs if part 1 does not stand.
 
 ## What it would not say
-- **The name right behind the buffer,** the CVE's own place in c-ares, stays outside: there the cells behind the buffer are the name, and the twin's call has two regions on one place. The run reads the name while it writes. Where the room is short by one cell, as 1.11.0 computes it, only the last byte falls on the name, and by then the name has been read; to say that asks for the last block of the code by hand. Not priced. `wvu_closed_behind` has one call of it.
+- **The name right behind the buffer,** the place where the cut-out c-ares writer's overflow reaches the name (in the library the allocation goes on there: `RESULTS-CARES-HARM.md`, row 1105), stays outside: there the cells behind the buffer are the name, and the twin's call has two regions on one place. The run reads the name while it writes. Where the room is short by one cell, as 1.11.0 computes it, only the last byte falls on the name, and by then the name has been read; to say that asks for the last block of the code by hand. Not priced. `wvu_closed_behind` has one call of it.
 - An input on which the loop reads behind `from` (sudo, the call of row 1106) is outside too, unless those cells are taken into `from`, as the inputs of `s4/` have them.
 - A cell behind the buffer that is not live. The theorem would ask that enough of them are.
 
 ## Recommendation
 Worth its price after the landing (row 1015) and the read of rows 1104 and 1106 (row 1105), and part 0 at any time. The two closed calls show that the harm happens; this would show on which inputs, and that it is always the program's own text. It is also the first theorem of this layer in which the checks' absence is the subject for every input.
+
+## Part 0, pinned (row 1108, 2026-12-22, by the 339th vir head, before its run)
+`attempts/LenOk.lean` reads the word code of both programs. Each word of an environment has a shape: it may be a length, it is a known constant, or it is any other word. A length may be moved, passed, returned and packed in a sum; it is refused as an operand of arithmetic, of `bnot` or of a layer operator, as an index, a stored value, an address, a condition, a tag or a label. What each label is called with, and what it gives, is joined until nothing changes.
+
+| id | prediction |
+|---|---|
+| LN1 | YES for the c-ares writer, with the buffer's length marked, and with both. |
+| LN2 | YES for sudo's packed loop, the same two ways. |
+| LN3 | NO for each of three controls: a code that adds 1 to a length, a code that stores one, and the writer with the buffer's ADDRESS taken for a length. |
+
+**Why YES is expected:** the typed language has no operator that takes a pointer apart, so a compiled program has no way to name the second word alone. **What would show it wrong:** a sum whose two sides have a pointer and a number in one place; the reading joins them, so it could refuse a program that is right. Then the reading has to be made finer, once.
+**One Lean run;** two if the file does not elaborate at first.

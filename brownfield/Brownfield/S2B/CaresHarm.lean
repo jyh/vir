@@ -2,7 +2,7 @@
   row 1104 (PREDICTIONS-CARES-HARM, CH3 and CH4): THE HARM OF CVE-2016-5180 AT THE MACHINE, AND THE SAME CALL WITH BOUNDS CHECKS. The name writer of c-ares 1.11.0 is called on `\.` that lies right behind the two cells which 1.11.0 allots for it; the bytes of the answer are three.
   - Part 1: the program without checks at the addresses of s4/, RanEvc.lean's text over `lower3u`. Part 2: the machine `cpuB` (RanBehind.lean) as a call of it, and its live cells: the two of the buffer, the three of the name.
   - Part 3: the run, by the kernel on the word machine (UncheckedRun.lean). Part 4: `wvu_closed_behind` and the pair.
-  What it does NOT say: anything of another name or another place (one closed call), or of what the caller does with the name afterwards.
+  What it does NOT say: anything of another name or another place (one closed call), of the whole of `ares_create_query`, from which this writer is cut out and which writes another byte behind its allocation (s4/harm_in_c.py, a test), or of what the caller does with the name afterwards.
 -/
 import Brownfield.S2B.RanBehind
 import Brownfield.UncheckedRun
@@ -150,7 +150,7 @@ theorem wvu_closed_behind : ∃ n, (X86.runP (PRu S2BRan.S4.ilen) n cpuB).rip = 
     exact ⟨n, r2, r4, hW 0 (show 0 < 1 by decide), (hrep _ (live_buf (i := 0) (by decide))).trans c0, (hrep _ (live_buf (i := 1) (by decide))).trans c1,
       (hrep _ (live_name (i := 0) (by decide))).trans n0, (hrep _ (live_name (i := 1) (by decide))).trans n1, (hrep _ (live_name (i := 2) (by decide))).trans n2⟩
 
-/-- **The CVE and its repair by checks, on one machine.** `\.` in the three cells from 0x200300001010, right behind a buffer of two. The program without checks comes back as if all were well (status 0), and the name's first byte, 92, is a 0. The program with checks comes back with the status FAULT (1), and it is 92. -/
+/-- **The CVE's bug, one byte too many, and its containment by checks, on one machine.** `\.` in the three cells from 0x200300001010, right behind a buffer of two. The program without checks comes back as if all were well (status 0), and the name's first byte, 92, is a 0. The program with checks comes back with the status FAULT (1), and it is 92. -/
 theorem cve_2016_5180_pair : cpuB.mem.readN 0x200300001010 8 = 92 ∧
     (∃ n, (X86.runP (PRu S2BRan.S4.ilen) n cpuB).rip = 0x500000 ∧ (X86.runP (PRu S2BRan.S4.ilen) n cpuB).mem.readN 0x200130000000 8 = 0 ∧ (X86.runP (PRu S2BRan.S4.ilen) n cpuB).mem.readN 0x200300001010 8 = 0) ∧
     ∃ n, (X86.runP (S2BRanE.PR S2BRan.S4.ilen) n cpuB).rip = 0x500000 ∧ (X86.runP (S2BRanE.PR S2BRan.S4.ilen) n cpuB).mem.readN 0x200130000000 8 = 1 ∧ (X86.runP (S2BRanE.PR S2BRan.S4.ilen) n cpuB).mem.readN 0x200300001010 8 = 92 := by

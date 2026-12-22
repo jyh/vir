@@ -19,3 +19,17 @@ Pinned 2026-12-22 by the 338th vir head, after a trace (bf-1496) and before the 
 
 **What would show it wrong:** a cell that `roomS` calls live and the layout does not (`roomS_ok` is proved against it); a program that is not `S2BRan.PR`.
 **What it will not say:** anything of other arguments (one closed call); that sudo's own code does this, which starts each argument at its own pointer, while this layer's loop walks its strings packed in one buffer; or what becomes of the bytes behind the buffer.
+
+## Addendum 1 (row 1109, 2026-12-22, by the 339th vir head, before the first build of what it speaks of)
+**Where it comes from.** Row 1105's read: the call above is one of those on which sudo's own loop header does something else than the packed loop. `s4/harm_in_c.py` (HC2) has the two leave the same cells on all 134 inputs of `s4/` on which only the LAST argument ends in an unescaped backslash. So with the arguments the other way round, `a` and `\`, with `bc` behind them, the bytes of the theorem are the ones that sudo's own header writes too: 97, 32, 0, 98 in `user_args`, and 99 and 0 behind it (HC3: both headers in C, and the bytes of `s4/image/sudo-orig`).
+And on `cpuS` nobody has written the cell of the status before the call, so that a 0 there does not show a write. The new machine has a pattern in it.
+
+| id | prediction |
+|---|---|
+| SH5 | `Brownfield/S2B/SudoHarmLast.lean`, `p1_closed_last`, on a machine `cpuL`: a normal return, `user_args` with 97, 32, 0, 98, and the two cells behind it 99 and 0 where they were 0x77. The text is SudoHarm.lean's by a script. No premise left; on propext, Classical.choice and Quot.sound at most. |
+| SH6 | In the same file `cve_2021_3156_pair_last`: before the call the status cell holds the pattern and the two cells 0x77; without checks 0, and 99 and 0; with checks FAULT, and 0x77 in both. |
+| SH7 | Green in at most two builds; what is new in it under 2 GB. `CaresHarm.lean` is built once more in the same run: two of its comments change, by row 1105's read, and no statement. |
+| SH8 | Reds, in one file, each line written there before the run: the first cell behind said to be 0x77 still; `bd` in the place of `bc` behind the arguments, with the end of `bc`; the status cell said to hold its pattern still. Three errors, none a timeout. |
+
+**Price:** 2 to 4 Lean runs; a stop at 6.
+**What it will not say:** anything of other arguments; and that sudo's own header writes these bytes is a test in C and no theorem.
