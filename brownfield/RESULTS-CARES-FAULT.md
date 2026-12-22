@@ -6,7 +6,7 @@ The writer is that of c-ares 1.11.0, public and repaired since 2016 (CVE-2016-51
 **In one sentence** (`wv_safe_iff`): let `out` be the bytes that the specification `enc` writes for a name that is a C string with labels shorter than 2^31 bytes; if the name does not lie in the first |out| cells from the buffer's start, then, whatever else the store holds, no run of the writer faults if and only if `out` fits the buffer.
 (*Row 1088:* the place of the name was missing from this sentence. It is a premise, `hap`; what it leaves out is under "What it is not".)
 **And at the machine** (`wvc_done`, `wvc_fault`): the same writer compiled with the compiler's bounds checks returns the length or -1 with those bytes in the buffer where they fit, and ends in FAULT where they do not, for a name in the same place; every cell that the caller holds beside the two buffers is as it was.
-(*Row 1088:* both ask for the premises of the compiler's theorem: the call laid out as `DriverCall` says, addresses from 0 to 2^60, cells that hold a 64-bit number, 368 and 56 bytes for the frames. No closed call of either is proved yet, so it is not shown that a machine meets all of them at once; that is part of row 1087. `wv_safe_iff` has its closed case, `dot_iff`.)
+(*Row 1088:* both ask for the premises of the compiler's theorem: the call laid out as `DriverCall` says, addresses from 0 to 2^60, cells that hold a 64-bit number, 368 and 56 bytes for the frames. When this was read, no closed call of either was proved. Now there are two, `wvc_closed_done` and `wvc_closed_fault` (`RESULTS-CARES-RAN.md`, row 1087). `wv_safe_iff` has its closed case, `dot_iff`.)
 
 The bug of the CVE is in the size that the caller allots, one byte too few for a name like `\.`, and the writer is where it shows. `dot_iff`: for that name the writer is safe in three cells or more, and in no less; 1.11.0 allots two (`dot_faults`).
 
@@ -50,7 +50,7 @@ The lemma, `small_faults_closed`, names no program. It asks that the compiler's 
 - **Where the fault is, is not said,** nor that it is a write. The run of the bytes says so (`s4/RESULTS-S4-CARES.md`, CB5): a test.
 - **`wvc_fault` does not say that the name is as it was,** nor what the buffer holds. The lemma knows of the cells outside of both buffers only. For the name one would have to know that the writer never stores through that pointer (row 1085).
 - **A call whose name lies less than |out| cells behind the start of a buffer that is too short is outside of the theorem:** the enlarged buffer has no place there. In the room that 1.11.0 computes this is one place only: on the 5,471 names of `s4/` that room is short by one cell on 191 and by none on the others (`tools/cares_room_short.py`), so a name is left out only if it begins in the very cell behind the buffer. That is a count and no proof (*row 1088*).
-- The two ends are in the layout's terms (a store, `DriverCall`), not in raw cells at the addresses where `s4/` ran the code. That is step 5 of `PRICE-CHECKED-NEXT.md` (row 1087).
+- The two ends are in the layout's terms (a store, `DriverCall`), not in raw cells at the addresses where `s4/` ran the code. `wvc_ran` has them in raw cells (`RESULTS-CARES-RAN.md`, row 1087).
 - The machine is x86lean's model; a cell of 64 bits holds one byte. It is one function of c-ares, cut out as `object-CARES/` says.
 - FAULT ends the call with a status. The repair of 1.12.0 is the size, and that is another theorem of this folder.
 
