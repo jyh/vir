@@ -252,7 +252,7 @@ theorem head_const {w : VIRC.Val} {ws : List VIRC.Val} {cs : List VIRL2.Const} (
 /-- A store that reads well goes through another capability than c₀. -/
 theorem store_clean {B : Code} {c₀ : Int} {Γ : List Sh} {ρ : List VIRC.Val} (hρ : EnvOk B c₀ Γ ρ) {os : List Opd} (ho : opOk Γ .store os = true)
     {ws : List VIRC.Val} (hws : Opd.evalL ρ os = some ws) {cs : List VIRL2.Const} (hcs : ws.mapM Val.asConst = some cs) {p : Int} {l : List Atom₂}
-    (hl : cs.map (Atom.const : VIRL2.Const → Atom₂) = .const (.cap p) :: l) : p ≠ c₀ := by
+    (hl : cs.map (@Atom.const S₂) = .const (.cap p) :: l) : p ≠ c₀ := by
   cases os with
   | nil => exact no_fit ho
   | cons o os =>
