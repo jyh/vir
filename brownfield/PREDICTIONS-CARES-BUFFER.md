@@ -21,3 +21,8 @@ At most 6 builds, the reds counted as one; a stop after the third build of `Risi
 ## What would show it wrong
 - An index that is made with another primitive than `add` and `sub` of a known number: the reading would refuse the writer.
 - A load of the buffer in front of its store, refused where the store would not have been: it is at the same index, so nothing is lost; the reading asks it.
+
+## Addendum 1 (2026-12-22, after bf-1466, before the run of what it speaks of)
+bf-1466 has BU1 and BU2: `Rising.lean` is green at its second build, and the kernel says yes to the writer, on propext alone. `CaresFull.lean` had one error there, a name that was not opened.
+**The third red of BU6 is another one.** The reading lets a call hand on the index as it is, behind a store too, and that is right: such a program writes one cell again and is refused at an index not below the room all the same. So "claimed to be `idx 1`" would be a mutant of nothing. In its place: a reading that lets the index FALL by one at a call. Without "b does not fall" the cells below the refused access could be written again.
+The reds are `attempts/CaresFullReds.lean`: three errors, at 31 (a goal is left), 108 (the kernel refuses) and 132 (`omega`). `attempts/CaresFullProbe.lean` is BU4's second half, green.

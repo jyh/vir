@@ -21,6 +21,7 @@ open Brownfield.SMR (afT afV)
 open Brownfield.CFT (right_R right_H two_rooms)
 open Brownfield.STU (lookupU lookupR_left region_inv)
 open Brownfield.RIS (Sh Has ckP EnvOk nil_sh cons_sh small_fills)
+open Brownfield.S2BXN (wv_name_kept)
 
 /-! ## 1. The reading -/
 
