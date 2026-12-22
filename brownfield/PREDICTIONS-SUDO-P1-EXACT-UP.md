@@ -29,3 +29,9 @@ The queue row planned `X86OutUp.lean` first, by `mk_x86_out_gen.py`. It is not n
 
 ## What would show it wrong
 A block of the plain cap-var term whose text the renames do not reach: its stepper is `vrunV`, as in row 1061, and its capability is bound by a `let` first, as in row 1064. Each has gone through, but not the two together for these steps.
+
+*bf-1413: the three files are green at the first build, all in one (9.6 s, 2.4 s, 1.9 s); the 17 printed names on the three axioms.*
+
+## Addendum 1 (after bf-1413; before the red file is built)
+`attempts/SudoP1ExactUpRed.lean`, bf-1414: `saltbuild EXIT=1` with exactly 3 errors. XUR1 (the text with its first byte dropped), line 17, a type mismatch. XUR2 (the right text's 92 in the first cell), line 24, "`decide` proved that the proposition … is false". XUR3 (the plain claim for the hardened term), line 30,
+a type mismatch.
