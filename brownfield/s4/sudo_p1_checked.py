@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""sudo_p1_checked.py: row 1077 (PREDICTIONS-SUDO-P1-CHECKED, OC5): the machine code of the ORIGINAL loop compiled WITH bounds checks (image/sudo-origchk), run on s4/'s inputs, against the two ends of `p1c_ran`.
+
+usage: python3 -I -B s4/sudo_p1_checked.py WORK      (any cwd; WORK must not exist: the runner, the jobs)      a few seconds
+
+The inputs, the runner and its records are sudo_test.py's; the text is `p1out` of tools/sudo_p1_domain.py, which SudoP1SpecCheck.lean holds against the Lean `p1Out`; `from` is the packed arguments with what lies behind them, and nothing more.
+Covered: `size` at least 1 (`user_args` has `size` cells here, and the theorem wants one) and k not 0. End 1: a text for k arguments that is no longer than `size`. End 2, FAULT: every other covered input.
+At both ends the cells of `from`, the 512 in front of `user_args` and those behind it must be as they were; the runner prints each cell that changed. What `user_args` itself holds at a FAULT is counted and not judged: the theorem says nothing of it.
+Control: the same inputs with the code that has no checks (image/sudo-orig).
+LIMITS: Rosetta 2, not an x86-64 processor; `user_args` starts as zeros, so a written 0 does not show; a write of the value that was there does not show.
+Exit 0 iff every line's claim holds.
+"""
+import importlib.util
+import os
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, here)
+
+
+def main(work):
+    s = importlib.util.spec_from_file_location('cov', os.path.join(here, 'sudo_p1_covered.py'))
+    C = importlib.util.module_from_spec(s)
+    s.loader.exec_module(C)
+    dom, st = C.dom, C.st
+    os.makedirs(work)
+    arch = ['-arch', 'x86_64'] if sys.platform == 'darwin' else []
+    subprocess.run(['cc', *arch, '-O1', '-Wall', os.path.join(here, 'run_sudo.c'), '-o', os.path.join(work, 'run_sudo')], check=True)
+    X = list(st.inputs().values())
+    text = [dom.p1out(k, list(m)) for _, k, m in X]
+    fits = [S is not None and len(S) <= size for S, (size, _, _) in zip(text, X)]
+    covered = [size > 0 and k > 0 for size, k, _ in X]
+    one = [i for i in range(len(X)) if fits[i] and covered[i]]
+    two = [i for i in range(len(X)) if not fits[i] and covered[i]]
+    print('inputs %d: a text that fits on %d, none on %d; covered: the first end %d, the second %d; not covered (`size` 0) %d'
+          % (len(X), sum(fits), len(X) - sum(fits), len(one), len(two), len(X) - sum(covered)))
+    images = os.path.join(here, 'image')
+    R = st.call(work, images, 'origchk', X)
+
+    def around(i, r):
+        return not r[3] and not st.outside(X[i], r[2])
+
+    a = sum(R[i][0] == 'DONE' and R[i][1] == 1 and R[i][4] == ('2', '0') and R[i][2] == C.record(text[i]) and around(i, R[i]) for i in one)
+    b = sum(R[i][0] == 'FAULT' and around(i, R[i]) for i in two)
+    print('the first end: `user_args` returned with the theorem\'s text, nothing around it changed: %d of %d' % (a, len(one)))
+    print('the second end: FAULT, nothing around `user_args` changed: %d of %d; on %d of them the loop had written in `user_args` before' % (b, len(two), sum(bool(R[i][2]) for i in two)))
+    U = st.call(work, images, 'orig', X)
+    out = sum(not around(i, U[i]) or U[i][0] not in ('DONE', 'FAULT', 'OVF', 'RES') for i in two)
+    done = sum(U[i][0] == 'DONE' for i in two)
+    print('control, the code without checks on those %d: a cell around `user_args` changed, or the process died, on %d; a normal return on %d; FAULT on %d' % (len(two), out, done, sum(U[i][0] == 'FAULT' for i in two)))
+    held = len(one) == 562 and len(X) - sum(fits) == 441 and len(two) == 412 and a == len(one) and b == len(two) and out > 0
+    print('SUDO-P1-CHECKED-END', 'ok' if held else 'NOT AS PREDICTED')
+    return 0 if held else 1
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    sys.exit(main(sys.argv[1]))
