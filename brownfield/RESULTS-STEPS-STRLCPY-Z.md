@@ -84,4 +84,4 @@ The closed call above has a string of 1 in a buffer of 2, so L + 1 = Ls: it does
 - **ZX8 HOLDS.** `strlcpy_x86_steps_z_short_at`: at most 15,902 steps. `strlcpy_x86_steps_short_at`, the bound in the buffer's length at the same call: at most 68,675.
 - **ZX9 HOLDS.** propext, Classical.choice, Quot.sound; the first build (bf-1366).
 
-The three c-ares counts with a bound in the string's length have the same gap: each closed call has z + 1 = Ln. It is not closed here.
+The three c-ares counts with a bound in the string's length have the same gap: each closed call has z + 1 = Ln. Closed the same day by row 1042: RESULTS-STEPS-CARES-Z.md, its last section.
