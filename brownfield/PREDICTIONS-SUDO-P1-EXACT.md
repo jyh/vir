@@ -36,3 +36,10 @@ SX4, with its reason: at the first hit the loop writes a NUL in the cell where t
 
 ## What would show it wrong
 A block that does something else at a NUL behind a backslash, at `from`'s last cell or at a text that just fits. T's interpreter was asked on 82,839 + 19,871 cases and does not.
+
+*bf-1402: SudoP1Spec.lean and SudoP1Exact.lean are green at the first build, the two in one; every printed name on the three axioms.*
+
+## Addendum 1 (after bf-1402; before the two files of `attempts/` are built)
+- `attempts/SudoP1SpecCheck.lean`, by `tools/mk_sudo_p1_spec_check.py`, bf-1403: `saltbuild EXIT=0`; the comparison also refuses the table with one row changed, at each of four places.
+- `attempts/SudoP1ExactRed.lean`, bf-1404: `saltbuild EXIT=1` with exactly 5 errors. XR1 (|S1| < Lu), line 16, a type mismatch. XR2 (the escaped NUL ends its argument), line 20, a type mismatch. XR3 (the door of block 9 at the last cell), line 25, `omega` cannot prove it.
+  XR4 (`p1_exact_iff` at V2), line 31, "`decide` proved that the proposition … is false" (4 = 9). XR5 (a safe run of V1), line 36, the same of `none = some []`.
