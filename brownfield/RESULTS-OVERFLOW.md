@@ -1,9 +1,9 @@
-# RESULTS-OVERFLOW: the code without bounds checks does not look at a length: a call with a buffer that is too short runs like the call with one that is long enough (row 1111; parts 1 and 2 of PRICE-OVERFLOW.md)
+# RESULTS-OVERFLOW: the code without bounds checks does not look at a length: a call with a buffer that is too short runs like the call with one that is long enough, where the cells behind the buffer are the caller's own (row 1111; parts 1 and 2 of PRICE-OVERFLOW.md)
 
 Scored 2026-12-22 by the 339th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-OVERFLOW (15f62923). Four Lean runs, bf-1503 to bf-1506.
 The programs are the name writer cut out of c-ares 1.11.0 and the packed loop of sudo 1.9.5p1, both public and long repaired; nothing here goes beyond the functions and their buffers.
 
-**In one sentence** (`blind_x86`, `Brownfield/LenBlind.lean`, which names no program): take two calls of one program that differ in lengths only, let the word machine run the one with the longer lengths to its end, in room and without a fault; if a Boolean reading of the program says that no length reaches a value, then the x86 code WITHOUT bounds checks, called with the shorter lengths, comes to its caller too, with the same memory.
+**In one sentence** (`blind_x86`, `Brownfield/LenBlind.lean`, which names no program): take two calls of one program that differ in lengths only, let the word machine run the one with the longer lengths to its end, in room and without a fault, **and let every cell below the longer lengths be the caller's own, apart from the program's stack, environment and work cells**; if a Boolean reading of the program says that no length reaches a value, then the x86 code WITHOUT bounds checks, called with the shorter lengths, comes to its caller too, with the same memory.
 **And the reading says yes** (`Brownfield/S2B/LenSigs.lean`, by the kernel) for the c-ares writer, and for sudo's packed loop for every size and count.
 
 **This says nothing yet of what the two programs write.** That is the older theorems' part, for the longer call; to put the two together is part 3 of the price, for c-ares, and part 4, for sudo.
@@ -28,9 +28,11 @@ The programs are the name writer cut out of c-ares 1.11.0 and the packed loop of
 3 to 6 Lean runs were pinned. It took 4.
 
 ## What it is not
+- **Nothing of an overflow that reaches the program's own stack, a return address among them, its environment or its work cells.** The layout keeps these apart from the live cells (`Lay3.Ok`), and `StepOk` asks at each load and store that every cell below the pointer's longer length is live (`CapLive`). (*Row 1110:* the title and the one sentence above had left this out.)
+- **No call has been put through it yet.** Each premise is one that an older theorem proves for calls of its own; that they hold together for two calls with unequal lengths is not shown by an example. Row 1112 owes one.
 - **No theorem on a program's overflow for every input,** not yet: see above. `cve_2016_5180_pair` and the two pairs for sudo have closed calls.
 - The premises on the longer call's run (`StepOk` at each state, room, no fault, no overflow) are asked and not proved here. The compiler's older theorems prove them for a call that they run.
-- Nothing of a call in which the cells behind the buffer are part of another argument: there the longer call would have two regions on one place.
+- A call in which the cells behind the buffer are part of another argument: `blind_x86` names no regions and does not forbid it, but the older theorems, which are to give the longer call's run, do, for there the longer call would have two regions on one place. (*Row 1110:* this had been said of `blind_x86` itself.)
 - "The same memory" is the word machine's; `R3` ties it to the machine's cells where the layout calls them live.
 
-*Read by nobody else yet.*
+*Read by the 340th vir head, who did not write it (row 1110): one MEDIUM, the premise that the one sentence lacked, and two LOW, all corrected above; no theorem and no score changes.*

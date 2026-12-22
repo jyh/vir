@@ -58,4 +58,4 @@ Here only the last argument ends in the backslash, so the packed loop has not go
 | SH7 | **HOLDS, its memory not measured** | the first build, about a minute with `CaresHarm.lean` in it |
 | SH8 | **HOLDS** | bf-1501 `saltbuild EXIT=1`, three errors, at 26, 43 and 77 as written there: the first cell behind said to be 0x77 still; `bd` behind the arguments with the end of `bc`, so the 99 is the caller's byte from there; the status cell said to hold its pattern still |
 
-2 to 4 Lean runs were pinned. It took 2. What it is not: as above, one call. *Read by nobody else yet.*
+2 to 4 Lean runs were pinned. It took 2. What it is not: as above, one call. *Read by the 340th vir head, who did not write it (row 1110): the file is `SudoHarm.lean` with the two arguments exchanged and the pattern in the status cell, by a diff; nothing to correct.*

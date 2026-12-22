@@ -8,7 +8,7 @@ usage: python3 -I -B s4/harm_in_c.py WORK      (any cwd; WORK must not exist)   
   HC2  sudo's loop with sudo's own header (each argument at its own pointer) against the packed loop of this layer, on the inputs of sudo_test.py: they leave the same cells wherever no argument but the last one is hit.
   HC3  the call of `cve_2021_3156_pair` (`\\`, `a`, then `bc`) and the one with the arguments the other way round (`a`, `\\`, then `bc`): the two headers in C, and the bytes of image/sudo-orig and image/sudo-origchk.
 Controls: HC1 needs a byte of the class's own value behind the allocation, for two classes, and none on a name that fits; HC2 has to see the two loops differ on inputs where an earlier argument is hit.
-LIMITS: the header files that the c-ares file includes are stand-ins, written here, but for ares_dns.h, which is 1.12.0's; without EDNS (`max_udp_size` 0), except for one call. HC3's image runs are under Rosetta 2 on this kind of machine. Tests, and no proofs.
+LIMITS: the header files that the c-ares file includes are stand-ins, written here, but for ares_dns.h, which is 1.12.0's and byte for byte 1.11.0's too (compared with the file of the tag cares-1_11_0 on 2026-12-22, row 1110); without EDNS (`max_udp_size` 0), except for one call. HC3's image runs are under Rosetta 2 on this kind of machine. Tests, and no proofs.
 """
 import os
 import struct
