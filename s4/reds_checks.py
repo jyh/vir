@@ -53,6 +53,17 @@ def texts():
         # the limit after a line that BEGINS as an axiom answer and is not one (a non-author read of #175, F1): made up, as the reader's was
         'limit-after-answerlike': [re.sub(POS, '', nested[0]), "'K7.x' depends on axioms because of the term above", nested[1]],
         'limit-after-noaxiomslike': [re.sub(POS, '', nested[0]), "'K7.x' does not depend on any axioms, nor on the term above", nested[1]],
+        # a whole answer's first words with a limit's text after its `]` on the same line (#176's NOTE): made up; at 16781db1 none of the
+        # 18,705 answers that begin a line of the tracked *.log files has text after the `]`
+        'limit-after-answertail': [re.sub(POS, '', nested[0]), "'K7.x' depends on axioms: [propext] " + nested[1]],
+        # the same with a second `]` at the end of the line; with a comma in the list and no `]`; with neither (#179's read, LOW 1: three
+        # weaker forms of the stop passed every control; each now misses some of these): made up, as the reader's were
+        'limit-after-answertail2': [re.sub(POS, '', nested[0]), "'K7.x' depends on axioms: [propext] " + nested[1] + ' [x]'],
+        'limit-after-answercomma': [re.sub(POS, '', nested[0]), "'K7.x' depends on axioms: [propext, " + nested[1]],
+        'limit-after-answeropen': [re.sub(POS, '', nested[0]), "'K7.x' depends on axioms: [propext " + nested[1]],
+        # a line that is `info:` alone, or `info:` and a tab (#175's read, F2): not a message, so the limit after it is read (fail-closed)
+        'limit-after-infocolon': [re.sub(POS, '', nested[0]), 'info:', nested[1]],
+        'limit-after-infotab': [re.sub(POS, '', nested[0]), 'info:\tthe goal follows', nested[1]],
         'outside-file': committed('lean/repro/audit-control-001.log', r'^\S+:\d+:\d+: error')[0],   # an error positioned in another file
         'outside-nopos': committed('deflate/logs/df-030.log', r'^error: Lean exited with code')[0],  # an error with no position
     }
@@ -92,12 +103,18 @@ def stub(path):
         errs.append(f'{path}:1:0: error: unknown module prefix')
     if mode in ('outside-file', 'outside-nopos'):
         errs.append(T[mode])
+    inside = re.search(r':(\d+):\d+: error', errs[0])[1] if errs else '1'   # a line inside the copies: the line test must not catch it
+    if mode == 'outside-samebase':      # the copies' file name in another directory (#175's read, F6)
+        errs.append(f'/elsewhere/{os.path.basename(path)}:{inside}:0: error: unknown module prefix')
+    if mode == 'outside-prefixed':      # a longer name that ends with the copies' file name, in their directory (the same)
+        errs.append(f'{os.path.join(os.path.dirname(path), "Other" + os.path.basename(path))}:{inside}:0: error: unknown module prefix')
     if mode == 'sorryAx-green':
         ax = [(r, a.replace('[propext, ', '[propext, sorryAx, ') if r == 'TX0a' else a) for r, a in ax]
     if mode == 'sorryAx-TX5':
         ax = [(r, a.replace('[propext, ', '[propext, sorryAx, ') if r == 'TX5' else a) for r, a in ax]
     if mode in ENDS:                    # a whole answer, then a limit's text that is in no error: the answer must have ended the error before it
-        answer = "'K7.x' depends on axioms: [propext, Quot.sound]" if mode == 'answer-ends' else "'K7.x' does not depend on any axioms"
+        answer = {'answer-ends': "'K7.x' depends on axioms: [propext, Quot.sound]", 'noaxioms-ends': "'K7.x' does not depend on any axioms",
+                  'answer-wrap-ends': "'K7.x' depends on axioms: [propext,\n  Classical.choice, Quot.sound]"}[mode]   # 5 tracked answers wrap so
         errs[0] = errs[0] + '\n' + answer + '\n' + T['limit'][0]
     if mode == 'silent':
         ax = ax[:-1]
@@ -114,9 +131,12 @@ def stub(path):
 AT, TIME = 'reds_at.py', 'reds_time.py'
 LIMITS = ('limit', 'limit-kernel', 'limit-memory', 'limit-steps', 'limit-2line',     # a non-author read of #174 (F2): all but the first were passed
           'limit-after-quote', 'limit-after-info', 'limit-after-warning',          # its round-2 read (a NOTE): these three were passed
-          'limit-after-answerlike', 'limit-after-noaxiomslike')                    # #175's read (F1): both passed at ac36e6e5
-OUTSIDE = ('outside', 'outside-file', 'outside-nopos')                                # the same read (N1): the last two were passed
-ENDS = ('answer-ends', 'noaxioms-ends')                                               # #175's read (F1): no control pinned the stop; want 0
+          'limit-after-answerlike', 'limit-after-noaxiomslike',                    # #175's read (F1): both passed at ac36e6e5
+          'limit-after-answertail', 'limit-after-infocolon', 'limit-after-infotab',   # #176's NOTE; #175's read, F2 (refused already)
+          'limit-after-answertail2', 'limit-after-answercomma', 'limit-after-answeropen')   # #179's read, LOW 1 (refused already)
+OUTSIDE = ('outside', 'outside-file', 'outside-nopos',                               # the same read (N1): the last two were passed
+           'outside-samebase', 'outside-prefixed')                                    # #175's read, F6: both passed at 9436de4f
+ENDS = ('answer-ends', 'noaxioms-ends', 'answer-wrap-ends')                           # #175's read (F1): no control pinned the stop; want 0
 CONTROLS = [(s, ids, m, 0 if m in ('good', *ENDS) else 1) for s, ids in ((AT, []), (AT, ['DM']), (TIME, []))
             for m in ('good', 'exit137', 'exit0', 'exit-two', 'sorry', 'nokm', *LIMITS, *OUTSIDE, *ENDS)]
 CONTROLS += [(TIME, [], m, 1) for m in ('sorryAx-green', 'sorryAx-TX5', 'silent')]
@@ -124,7 +144,8 @@ CONTROLS += [(AT, ['AM9'], 'good', 2), (AT, ['DM', 'DM9'], 'good', 2), (TIME, ['
 # what the scripts at 3a29c234 passed (exit 0): (script, IDs, change); 'good' is the answer as it should be, which they pass too.
 # Written before the run with the controls of #174's read: those scripts read no limit, sorry or exit line, and no error outside their file of copies.
 BACKWARD = {(s, i, m) for s, i in ((AT, ''), (AT, 'DM'), (TIME, ''))
-            for m in ('good', 'exit137', 'exit0', 'exit-two', 'sorry', *LIMITS, 'outside-file', 'outside-nopos', *ENDS)} | \
+            for m in ('good', 'exit137', 'exit0', 'exit-two', 'sorry', *LIMITS, 'outside-file', 'outside-nopos', 'outside-samebase',
+                      'outside-prefixed', *ENDS)} | \
     {(TIME, '', 'sorryAx-green'), (TIME, '', 'sorryAx-TX5'), (TIME, 'TX99', 'good')}
 
 

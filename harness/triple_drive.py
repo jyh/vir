@@ -9,7 +9,9 @@ POPULATION, derived from the tree (never a list in this file):
   projects = every tracked lakefile.toml's directory. Each must have exactly ONE logged-build.sh: <proj>/logged-build.sh,
              or <proj>/<sub>/logged-build.sh whose header builds <proj> (lean/ -> lean/VIRB). None or two: REFUSED.
   targets  = the project's [[lean_lib]] names (build_header.libs_of), plus every in-repo module an audit imports that is
-             not a lib root (l1/AuditInduction.lean imports VIRL1.Induction, which `lake build VIRL1` does not build).
+             not one of them: a module below a lib root (l1/AuditInduction.lean imports VIRL1.Induction, which `lake build
+             VIRL1` does not build), or a module of ANOTHER project of this repo (km/Audit.lean imports K5's, K7's, S3's and
+             VIRDeflate's). axiom_gate.py asks for every one of them by its exact name.
   audits   = every tracked <proj>/Audit*.lean directly in the project dir, except AuditControl.lean (probes/ etc. are scratch).
   control  = <proj>/AuditControl.lean, required (the imported control; axiom_gate refuses an audit without it).
   in-file  = an audit file declaring `theorem control_sorry<suffix>` with a suffix gets --in-file-control <that name>;
@@ -17,6 +19,10 @@ POPULATION, derived from the tree (never a list in this file):
 ORDER per project: build (targets) -> AuditControl.lean -> each audit -> axiom_gate.py AUDIT --build B --control C.
 Every saltbuild goes through the project's logged-build.sh with LOGDIR=OUTDIR/<proj> (so no counted logs/ changes and
 C6 is unaffected) and SALTBUILD_PRIO as set by the caller (O95 builds run PRIO=P1).
+km/ builds k5/, k7/, l3/ and deflate/ over this tree's compiler, in their own directories, where their own builds are over the
+compiler they pin. So a whole drive leaves those directories with km's builds or their own, by the order above, and the next
+build of the other kind does the work again. Each project is built and audited before the next one starts, so no receipt is
+taken over another project's build. Use a checkout of its own.
 
 OUTPUT: one TSV row per audit (project, targets, audit, rows, verdict, gate rc, gate line), then
   TRIPLE-DRIVE <n_ok>/<n> OK  projects=<p>  (rc 0 iff every audit's gate read rc 0 and every saltbuild read EXIT=0)
@@ -44,6 +50,8 @@ def tracked(pattern_re):
 def population():
     refusals, projs = [], []
     files = tracked(r'.')
+    repo_libs = {L for lf in files if os.path.basename(lf) == 'lakefile.toml' and '.lake/' not in lf
+                 for L in libs_of(os.path.join(ROOT, lf))[0]}
     for lf in tracked(r'(^|/)lakefile\.toml$'):
         proj = os.path.dirname(lf)
         if '.lake/' in lf or not proj:
@@ -73,11 +81,12 @@ def population():
                 continue
             rows.append((a, names[0] if names and names[0] != 'control_sorry' else None))
         # the build covers every in-repo module an audit imports, not only the lib roots: l1/AuditInduction.lean imports
-        # VIRL1.Induction, which `lake build VIRL1` does not reach (drive-430: axiom_gate 'imports NOT BUILT', rc 1)
+        # VIRL1.Induction, which `lake build VIRL1` does not reach (drive-430: axiom_gate 'imports NOT BUILT', rc 1). The module
+        # may be another project's (km/Audit.lean, 2026-12-21): the gate's list is over every library of the repo, so this one is
         mods = set()
         for a, _ in rows:
             for m in re.findall(r'^import\s+(\S+)', open(os.path.join(ROOT, a), encoding='utf-8').read(), re.M):
-                if m.split('.')[0] in libs and m not in libs:
+                if m.split('.')[0] in repo_libs and m not in libs:
                     mods.add(m)
         projs.append({'proj': proj, 'wrapper': wrappers[0], 'libs': libs, 'targets': libs + sorted(mods), 'audits': rows})
     return projs, refusals

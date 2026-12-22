@@ -25,7 +25,8 @@ Then the two files with the theorems at the test's addresses, `DeflateAt.lean` a
 definitions are over this tree's compiler, and the new form counts as a call.
 
 **Build it:** in a checkout of its own, `km/` with mathlib and x86lean as `km/lake-manifest.json` pins them; then `K7=…/km s4/s4-deflate-at.sh NAME WORK` and
-`K7=…/km s4/s4-router-at.sh NAME`. In a checkout that also builds `k7/`, the two replace each other's builds of `k5/`, `k7/`, `l3/` and `deflate/`.
+`K7=…/km s4/s4-router-at.sh NAME`. For the 32 theorems of `km/Audit.lean` alone: `km/logged-build.sh`, as in every other project (2026-12-21); its receipt is
+`km/logs/km-002.log` to `km-004.log`, and `harness/reproduce.sh` gates it. In a checkout that also builds `k7/`, the two replace each other's builds of `k5/`, `k7/`, `l3/` and `deflate/`.
 
 ## What a non-author read found, at a06c0e16
 **One theorem that S4 cites was not built here.** `K7.router_x86_tied`, which `RESULTS-S4-ROUTER.md` names first, is in `k7/K7/RouterTied.lean`, and nothing that `km/` built imports that file. The reader built it over this

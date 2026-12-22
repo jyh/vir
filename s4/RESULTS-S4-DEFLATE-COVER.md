@@ -62,4 +62,4 @@ one rejected stream, and a stub that marks the wrong way; each is named by the s
 - The marks come from an image with a stub at each jump. It gives the plain image's results on all 980 runs, and it is not the proved program.
 - **Two machines**: Rosetta 2, and an Intel Xeon 6975P-C (the job `s4-hardware.yml`, run 50484101611 at 1d23bf34), where the five tables are byte-equal to
   the local ones. The interpreter and the Lean source ran on the Mac only.
-- No non-author read yet.
+- Read by a non-author at c062b1f3 (#170); a change to this page after that head is not part of that read. *(Until 2026-12-21 this line said that nobody had.)*
