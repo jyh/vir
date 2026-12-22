@@ -60,6 +60,8 @@ Three things that it needs, seen by reading and not proved:
 
 What sudo's row had and this one would not: the bytes of the c-ares writer were never run natively (`s4/` ran CRC-32 and sudo), so there is no run to hold the theorem against. That is a row of its own.
 
+*Dated 2026-12-22, the 329th head: steps 1 to 4 are done (`RESULTS-CARES-FAULT.md`): two builds, both green at the first, and the reds in two more runs. The first two of the three things that the lemma needs came out smaller: `alloc` and `free` are read off the code, and of the addresses only the name's place is asked. The bytes were run too (`s4/RESULTS-S4-CARES.md`, row 1083). Step 5 is open.*
+
 ## What would make it wrong
 - A second look at a region's size that I have not seen: a step of the first language that reads the map of regions other than by `load`, `store`, `alloc` and `free`. I read `opStep` and found none.
 - A name on which the writer returns -1 before it writes: then `out` is empty, it fits in every buffer, and there is nothing to prove. The lemma must not ask for a last byte there.

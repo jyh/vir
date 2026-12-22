@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """cares_test.py WORK DIR: the name writer of c-ares 1.11.0 as bytes, plain and with bounds checks, on every name of tools/cares_native.py in every room (row 1083, PREDICTIONS-S4-CARES.md).
 
-usage: python3 -I -B s4/cares_test.py WORK DIR      (any cwd; WORK must not exist; DIR has cares-plain.P.bin and cares-chk.P.bin)      under a minute
+usage: python3 -I -B s4/cares_test.py WORK DIR      (any cwd; WORK must not exist; DIR has cares-plain.P.bin and cares-chk.P.bin)      about ten seconds
 
 A case is a name and a room, from 0 to |out| + 1. `out` and the answer come from the C function, compiled by clang (native_cares.c), and are compared with `enc` of tools/cares_enc_check.py, the Python copy of the Lean specification.
 Every cell that is not the name's holds a pattern before the call, so the runner shows each cell that was written, a 0 too.

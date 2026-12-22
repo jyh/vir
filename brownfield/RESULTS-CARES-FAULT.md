@@ -1,0 +1,56 @@
+# RESULTS-CARES-FAULT: a program that needs the room faults without it, and the c-ares 1.11.0 writer is safe if and only if its bytes fit (row 1082)
+
+Scored 2026-12-22 by the 329th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-CARES-FAULT (03e9add8, written by the 328th head) and PREDICTIONS-CARES-CHECKED (f08c7f78). Four Lean runs: bf-1444, the first three files green at their first build; bf-1447, the fourth green at its first; bf-1446 and bf-1448, the reds. (bf-1442 waited 90 minutes for the lock and never started: it judged nothing.) Not yet read by another head.
+The writer is that of c-ares 1.11.0, public and repaired since 2016 (CVE-2016-5180); nothing here goes beyond the function and its two buffers.
+
+**In one sentence** (`wv_safe_iff`): for a name that is a C string with labels shorter than 2^31 bytes, in any store, no run of the writer faults if and only if the bytes that the specification `enc` writes for the name fit the buffer.
+**And at the machine** (`wvc_done`, `wvc_fault`): the same writer compiled with the compiler's bounds checks returns the length or -1 with those bytes in the buffer where they fit, and ends in FAULT where they do not; every cell that the caller holds beside the two buffers is as it was.
+
+The bug of the CVE is in the size that the caller allots, one byte too few for a name like `\.`, and the writer is where it shows. `dot_iff`: for that name the writer is safe in three cells or more, and in no less; 1.11.0 allots two (`dot_faults`).
+
+## How, without looking at a block of the writer
+The writer has a theorem on its value in the tight room, whatever the buffer held before. Enlarge the buffer to |out| cells and put behind the real ones a value that the writer will change. That run returns, and has changed it. The run in the real buffer goes step by step with it until it is refused an access: if it never were, no store would have touched that cell.
+The lemma, `small_faults_closed`, names no program. It asks that the code names no `alloc` and no `free`, which the kernel reads off the code, and that the run in the enlarged buffer returns and has changed a cell behind the real one. So it can serve any program that is known to return in a tight room, with its value, whatever the buffer held before. For sudo's loop the same half took a file of 507 lines that goes through the blocks.
+
+**Two stores were enough.** The design had three: the two buffers alone, the same with the buffer enlarged, and the caller's store. But the cells need to agree only on the small store's part of each region that the large one has. So the caller's store, with whatever else it holds, is compared with the enlarged pair at once.
+
+## The theorems
+| file | names | what they say |
+|---|---|---|
+| `Brownfield/SmallRoom.lean` | `op_under`, `step_under`, `run_under`, `small_stuck`; `faults_of_stuck` | names no program: one step, a run, the refusal, in the compiler's first language; a run there that is stuck is a fault of the source |
+| | `noAF_run`, `small_faults` | the lemma for a typed term, with the premises of its compilation at the large store |
+| `Brownfield/SmallRoomAF.lean` | `afT`, `run_af`, `small_faults_closed` | the same without a type: that the code names no `alloc` and no `free` is a Boolean. This is the one that is used |
+| `Brownfield/S2B/CaresFault.lean` | `two_rooms`; `wv_fault_small`, `wv_safe_iff`; `dot_iff`, `dot_faults` | the enlarged buffer; the sentence above, and its faulting half with the store around; the name `\.`, no premise left |
+| `Brownfield/S2B/X86EvChk.lean` | `wvc_done`, `wvc_fault` | the two ends at the machine |
+
+## Scores of PREDICTIONS-CARES-FAULT
+| id | verdict | measured |
+|---|---|---|
+| CF1 | **HOLDS** | both objects at the first build, bf-1444; the printed names on propext, Classical.choice and Quot.sound at most |
+| CF2 | **FALSE as worded** | no block is looked at, that half holds. The list is wrong both ways: the typing and `wv_srcInRange_typed` are not used by object 2, and `wv_noFaultPVT`, the safe half in the tight room, is used and was not on it |
+| CF3 | **FALSE as worded, to the good** | of the three premises on addresses one is left: the name does not lie in the first \|out\| cells from the buffer's start. That the buffer starts at 0 or later, and ends below 2^60, came from the typing, which is not used. Nothing is asked of what the buffer holds, as predicted, and nothing of the name's cells either |
+| CF4 | **HOLDS** | no case of its own. (The pin's reason covers a name that is refused before anything is written. A name refused later, like `a..`, has bytes in `out`, and there they count as for any other) |
+| CF5 | **HOLDS** | which access is refused is not said |
+| CF6 | **HOLDS** | bf-1446 `saltbuild EXIT=1`, three errors, at 18, 47 and 67 as pinned, each where the changed premise is used |
+| CF7 | **HOLDS** | new files only; no heartbeat limit raised |
+
+## Scores of PREDICTIONS-CARES-CHECKED
+| id | verdict | measured |
+|---|---|---|
+| CC1 | **HOLDS** | green at the first build, bf-1447; the same three axioms |
+| CC2 | **HOLDS** | the premises of `cares_p1_x86_value_tight_reaches`, `lower3` for `lower3u`; the two more in `wvc_fault` |
+| CC3 | **HOLDS** | 368 bytes and 56 |
+| CC4 | **HOLDS** | `wvc_fault` is silent on the name |
+| CC5 | **HOLDS, one of the two is weak** | bf-1448 `saltbuild EXIT=1`, two errors, at 40 and 84 as pinned. The one at 40, the program without checks in the place of the one with them, was stopped by the recursion limit: a refusal, and no proof that the two differ. They do: 71,596 instructions and 71,712 (`s4/logs/s4cw-001.log`) |
+| CC6 | **HOLDS** | one new file; no limit raised |
+
+## What it is not
+- **Where the fault is, is not said,** nor that it is a write. The run of the bytes says so (`s4/RESULTS-S4-CARES.md`, CB5): a test.
+- **`wvc_fault` does not say that the name is as it was,** nor what the buffer holds. The lemma knows of the cells outside of both buffers only. For the name one would have to know that the writer never stores through that pointer (row 1085).
+- **A call whose name lies less than |out| cells behind the start of a buffer that is too short is outside of the theorem:** the enlarged buffer has no place there.
+- The two ends are in the layout's terms (a store, `DriverCall`), not in raw cells at the addresses where `s4/` ran the code. That is step 5 of `PRICE-CHECKED-NEXT.md` (row 1087).
+- The machine is x86lean's model; a cell of 64 bits holds one byte. It is one function of c-ares, cut out as `object-CARES/` says.
+- FAULT ends the call with a status. The repair of 1.12.0 is the size, and that is another theorem of this folder.
+
+## The price
+`PRICE-CHECKED-NEXT.md` had 5 to 8 builds for steps 1 to 4. It took 2 and the 2 runs of the reds.
