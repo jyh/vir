@@ -30,3 +30,21 @@ The writer is that of c-ares 1.11.0, public and repaired since 2016 (CVE-2016-51
 
 ## What it will not say
 Nothing in raw cells at the addresses of `s4/cares_name_behind.py`: `wvc_ran_full` is for the addresses of `s4/run_cares.c`. Nothing new of a run that returns: there the older theorems have no such premise.
+
+## Addendum 1 (2026-12-22, row 1102, by the 336th head; before the first build of what it speaks of)
+**The object:** the same call in raw cells, at the addresses of `s4/cares_name_behind.py`: the buffer at 0x200300001000 with Lu cells, the name in the cells right behind them, its address in the third word from the top of the environment's four.
+
+**What was found by looking first.** The row asked whether `wfR`, `callR`, `heldR` and the others can take the name's place as a variable. They need not. Their one hard part, that the machine's memory represents the store, has a general form since row 1077 (`rep_of_held`: for every store that the machine holds, cell by cell). So a start of its own, with four regions side by side, is one new file, and none of the ten files that use `Called` is touched. The name's bytes at another place are the old lemmas' by `bsR_move` (row 1094).
+
+| id | prediction |
+|---|---|
+| BH8 | `Brownfield/S2B/RanBehind.lean`: `wvc_ran_behind`, green in at most three builds, on propext, Classical.choice and Quot.sound at most. Its end is that of `wvc_ran_full`, with the name's cells and the M cells behind them counted from the buffer's start. |
+| BH9 | Its premises are those of `wvc_ran_full`, with `CalledB` in the place of `Called`: that differs from `Called` in the two lines that say where the name is. |
+| BH10 | `wvc_closed_behind`, no premise left: `\.` behind a buffer of two cells: FAULT, the buffer 1 and 46, the name 92, 46, 0, the cell behind it as it was. In the same file. |
+| BH11 | Reds, each at a line that is written into its file before the run: the name's cells said one cell further on; the cells behind the name said to begin on its NUL; a machine whose word for the name's address is one cell short. |
+| BH12 | No Lean file that was there is edited, no heartbeat limit raised. |
+
+**Price:** 2 to 5 Lean runs, the reds counted as one; a stop at 7, and after the fourth build of the file.
+
+**What would show it wrong:** a start that no machine has (BH10 is one that has it), or that is not the one of `s4/cares_name_behind.py`: its runner writes `USER + 8 * room` as the name's address and the name's bytes in the cells from `room` on.
+**What it will not say:** anything of the unchecked writer, which on the closed call puts a 0 on the name's first byte (a test), or of a name with a gap in front of it; for that `wvc_fault_any` stands, in the layout's terms.
