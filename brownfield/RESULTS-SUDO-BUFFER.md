@@ -33,13 +33,13 @@ A FAULT of this loop is a refused access of one of two kinds: at the first cell 
 | SB3 | **HOLDS** | the same run; and bf-1472 green: `old_from_new` has `p1c_ran`'s text for its statement |
 | SB4 | **HOLDS** | the cells held 0x77 before |
 | SB5 | **HOLDS** | bf-1473 `saltbuild EXIT=1`, three errors, at 124, 246 and 268 as the file has them: every cell said to hold a byte of `p1Pre`; each cell the next byte; a `p1Pre` that writes a backslash in the last cell |
-| SB6 | **HOLDS** | `s4/sudo_p1_checked.py`: 412 of 412, and `user_args` is full on 392 of them (`logs/sudo1098-checked-001.log`). `user_args` starts as zeros there, so a written 0 does not show: with one byte fewer the judgement still holds on 19, moved by one cell on none |
+| SB6 | **HOLDS** | `s4/sudo_p1_checked.py`: 412 of 412, and `user_args` is full on 392 of them (`logs/sudo1098-checked-001.log`). `user_args` starts as zeros there, so a written 0 does not show: with one byte fewer the judgement still holds on 19, moved by one cell on none. *Row 1099:* starting at a value that is no byte, so that each written cell shows: 412 of 412, one byte fewer on none, moved on none (`logs/sudo1099-checked-001.log`) |
 | SB7 | **HOLDS** | two new files, two in `attempts/`; no heartbeat limit raised |
 
 ## What it is not
-- **The bytes are not the right text's.** They are what the vulnerable loop writes. On an input with the bug a NUL stands where the right text has a backslash, in the closed call too. A caller that reads `user_args` after a FAULT reads part of a text, and maybe of a wrong one.
+- **The bytes need not be the right text's.** They are what the vulnerable loop writes. Where it has come to a hit of the bug, a NUL stands in the place where the right text has a backslash, in the closed call too. Of the 412 runs that is so on 292; on the other 120 the buffer holds the first bytes of the right text, and 27 of these have the bug further on (*row 1099*, counted; this page had it for every input with the bug). A caller that reads `user_args` after a FAULT reads part of a text, and maybe of a wrong one.
 - **Which access was refused is not said** at the machine; `p1u_fault_pre` has the two places, in the source language.
-- `p1Pre` was held against a walk of the C text (546,840 walks, 0 differ) by the head who wrote both. That is a test; the theorem ties it to T's term, and T is tested and not proved.
+- `p1Pre` was held against a walk of the C text (546,840 walks, 0 differ) by the head who wrote both. *Row 1099:* another head held it against the C itself, compiled, with a page behind each buffer that cannot be touched: a Python copy of `p1Pre` on 322,214 calls at -O0 and the same at -O2, 0 differ (the script of that run is not in this folder), and the Lean `p1Pre`, by the kernel, on the 6,216 calls of `attempts/SudoP1PreCheck.lean` (`pre_is_the_c`, bf-1474). These are tests; the theorem ties `p1Pre` to T's term, and T is tested and not proved.
 - The addresses are those of `s4/run_sudo.c`, and a buffer of no cell is outside. The machine is x86lean's model; a cell of 64 bits holds one byte. The loop is the packed form and not sudo.
 
 ## The price

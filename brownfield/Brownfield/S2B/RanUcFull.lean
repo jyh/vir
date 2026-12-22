@@ -2,7 +2,7 @@
   row 1098, step 2 (PREDICTIONS-SUDO-BUFFER): WHAT `user_args` HOLDS WHEN THE CHECKED LOOP OF CVE-2021-3156 ENDS IN FAULT: in cell i the i-th byte that the loop writes (`p1Pre`, SudoP1Pre.lean), if it comes to one, and otherwise what the cell held.
   - Part 1: `p1c_fault_full`: `p1c_fault` with it, at the machine. Part 2: `p1c_ran_full`: `p1c_ran` with it, in raw cells. Part 3: a closed call that is refused at a read behind `from`.
   `p1c_fault_full` and `p1c_ran_full` are the texts of the two older theorems, put in by a script; only what speaks of `user_args` at a FAULT is new.
-  What it does NOT say: that these bytes are a part of the right text (on an input with the bug they are not), and which access was refused.
+  What it does NOT say: that these bytes are a part of the right text (from the first hit of the bug on they are not), and which access was refused.
 -/
 import Brownfield.SudoP1Pre
 import Brownfield.S2B.RanUc

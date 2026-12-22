@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sudo_p1_checked.py: rows 1077 and 1098 (PREDICTIONS-SUDO-P1-CHECKED, OC5; PREDICTIONS-SUDO-BUFFER, SB6): the machine code of the ORIGINAL loop compiled WITH bounds checks (image/sudo-origchk), run on s4/'s inputs, against the two ends of `p1c_ran_full`.
+"""sudo_p1_checked.py: rows 1077, 1098 and 1099 (PREDICTIONS-SUDO-P1-CHECKED, OC5; PREDICTIONS-SUDO-BUFFER, SB6): the machine code of the ORIGINAL loop compiled WITH bounds checks (image/sudo-origchk), run on s4/'s inputs, against the two ends of `p1c_ran_full`.
 
 usage: python3 -I -B s4/sudo_p1_checked.py WORK      (any cwd; WORK must not exist: the runner, the jobs)      a few seconds
 
@@ -7,9 +7,10 @@ The inputs, the runner and its records are sudo_test.py's; the text is `p1out` o
 Covered: `size` at least 1 (`user_args` has `size` cells here, and the theorem wants one) and k not 0. End 1: a text for k arguments that is no longer than `size`. End 2, FAULT: every other covered input.
 At both ends the cells of `from`, the 512 in front of `user_args` and those behind it must be as they were; the runner prints each cell that changed. At a FAULT `user_args` holds the bytes that the loop writes, from its start, and nothing behind them (row 1098; `p1c_ran` is silent on it). `p1pre` is written here after the Lean `p1Pre`.
 Controls of that: one byte fewer, and the bytes moved by one cell, are the machine's on fewer inputs, for a written 0 does not show.
+Row 1099: once more with `user_args` starting at 0x7700, a value that is no byte, by a copy of run_sudo.c that differs in that one number: each cell that was written shows, and both controls have to fail on every input.
 Control: the same inputs with the code that has no checks (image/sudo-orig).
 The caller's own calls (row 1080): `size` is what the k arguments take with their NULs. On those: how often the right text comes back, a WRONG one with a normal return, and FAULT. The right text is `p2out` of tools/sudo_p2_domain.py, the fixed loop's.
-LIMITS: Rosetta 2, not an x86-64 processor; `user_args` starts as zeros, so a written 0 does not show; a write of the value that was there does not show.
+LIMITS: Rosetta 2, not an x86-64 processor; `user_args` starts as zeros but in row 1099's line, so a written 0 does not show; a write of the value that was there does not show.
 Exit 0 iff every line's claim holds.
 """
 import importlib.util
@@ -70,6 +71,16 @@ def main(work):
     full = sum(len(pre[i]) == X[i][0] for i in two)
     less, moved = (sum(R[i][2] == shown(f(pre[i])) for i in two) for f in (lambda L: L[:-1], lambda L: [0] + L[:-1]))
     print('row 1098, `user_args` at a FAULT holds what the loop writes from its start, and nothing behind it: %d of %d; full on %d of them; controls: one byte fewer %d, moved by one cell %d' % (c, len(two), full, less, moved))
+    src, old = open(os.path.join(here, 'run_sudo.c'), encoding='utf-8').read(), 'u0[i] = j >= 0 && j < (int)size ? 0 : PAT;'
+    assert src.count(old) == 1
+    w2 = os.path.join(work, 'fill')
+    os.makedirs(w2)
+    with open(os.path.join(w2, 'run_sudo.c'), 'x', encoding='utf-8') as f:
+        f.write(src.replace(old, old.replace('? 0 :', '? 0x7700 :')))
+    subprocess.run(['cc', *arch, '-O1', '-Wall', os.path.join(w2, 'run_sudo.c'), '-o', os.path.join(w2, 'run_sudo')], check=True)
+    F = st.call(w2, images, 'origchk', X)
+    seen = [sum(F[i][0] == 'FAULT' and not F[i][3] and F[i][2] == dict(enumerate(f(pre[i]))) for i in two) for f in (lambda L: L, lambda L: L[:-1], lambda L: [0] + L[:-1])]
+    print('row 1099, the same with `user_args` starting at 0x7700, so that each written cell shows: %d of %d; controls: one byte fewer %d, moved by one cell %d' % (seen[0], len(two), *seen[1:]))
     s = importlib.util.spec_from_file_location('p2', os.path.join(os.path.dirname(here), 'tools', 'sudo_p2_domain.py'))
     P2 = importlib.util.module_from_spec(s)
     s.loader.exec_module(P2)
@@ -89,7 +100,7 @@ def main(work):
     out = sum(not around(i, U[i]) or U[i][0] not in ('DONE', 'FAULT', 'OVF', 'RES') for i in two)
     done = sum(U[i][0] == 'DONE' for i in two)
     print('control, the code without checks on those %d: a cell around `user_args` changed, or the process died, on %d; a normal return on %d; FAULT on %d' % (len(two), out, done, sum(U[i][0] == 'FAULT' for i in two)))
-    held = len(one) == 562 and len(X) - sum(fits) == 441 and len(two) == 412 and a == len(one) and b == c == len(two) and less < c and moved < c and out > 0
+    held = len(one) == 562 and len(X) - sum(fits) == 441 and len(two) == 412 and a == len(one) and b == c == len(two) and seen == [len(two), 0, 0] and less < c and moved < c and out > 0
     print('SUDO-P1-CHECKED-END', 'ok' if held else 'NOT AS PREDICTED')
     return 0 if held else 1
 

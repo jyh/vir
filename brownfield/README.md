@@ -14,7 +14,7 @@ spike and grew into a layer.
    self-test, a reference interpreter, differential runs against the native binary), and no theorem covers it. Every result trusts it.
 4. **The compiler** (`../compiler`, `../s3`) lowers S1 to x86-64 in the x86lean model, at the sha in this folder's `lake-manifest.json` (6f85116).
    The programs here are compiled WITHOUT index checks (`lower3u`): each theorem shows that its program does not fault on the inputs that the theorem
-   admits. For a vulnerable version those are only the inputs that do not trigger its bug; on the others no theorem speaks. The compiler's theorem for that is
+   admits. For a vulnerable version those are only the inputs that do not trigger its bug; on the others no theorem speaks of these programs. Two vulnerable loops, sudo's and the name writer of c-ares 1.11.0 (CVE-2016-5180), were compiled WITH the checks too, and there the theorems speak of the inputs with the bug as well: `p1c_ran_full` (below) and `wvc_ran_full` (`RESULTS-CARES-BUFFER.md`). The compiler's theorem for that is
    `compile_x86_proved`: `../s3/S3/Proved.lean`, and for this layer a generated copy, [`Brownfield/S3T/Proved.lean`](Brownfield/S3T/Proved.lean).
 5. **Lean's kernel** checks every theorem. For the theorems in the three lists below, `tools/axioms_census.py` reads the axioms from the
    build logs: propext, Classical.choice and Quot.sound at most. With `-v` it names the log for each.
@@ -29,8 +29,8 @@ Three lists name x86 theorems, each with its file and line (`python3 -I tools/ax
 Six to read first:
 - [`p2j_ran_args`](Brownfield/S2B/RanArgs.lean): sudo's fixed unescape loop, compiled, at fixed addresses and in terms of registers and 64-bit words alone: for any arguments, packed as sudo's caller sizes them, the machine returns with the
   arguments unescaped and joined in its buffer (`RESULTS-S4-SUDO-RAN-FIXED.md`; axioms: `logs/bf-1433.log`). [`p2j_ran_args_steps`](Brownfield/S2B/RanUjSteps.lean) says in how many steps, at most.
-- [`p1c_ran`](Brownfield/S2B/RanUc.lean): the old loop, that of CVE-2021-3156, compiled with bounds checks, on every input of 1 to 2^20 cells: it returns, or it stops with the status FAULT, and the cells in front of its buffer and behind it are as they were.
-  The checks stop the overflow and do not mend the bug (`RESULTS-SUDO-P1-CHECKED.md`; axioms: `logs/bf-1437.log`).
+- [`p1c_ran_full`](Brownfield/S2B/RanUcFull.lean): the old loop, that of CVE-2021-3156, compiled with bounds checks, on every input of 1 to 2^20 cells: it returns, or it stops with the status FAULT; the cells in front of its buffer and behind it are as they were, and
+  what the buffer holds is said at both ends. The checks stop the overflow and do not mend the bug (`RESULTS-SUDO-P1-CHECKED.md`, `RESULTS-SUDO-BUFFER.md`; axioms: `logs/bf-1474.log`).
 - [`unesc_x86j_out_reaches`](Brownfield/S2B/TotalUj.lean): sudo's fixed unescape loop, compiled, reaches a state that holds the value it returns and the cells of its
   output buffer (axioms: `logs/bf-1275.log`). The lists have an older form, [`unesc_x86j`](Brownfield/S2B/X86Uj.lean), which gives the value only, assumes a finished run
   of the source, and lets the program stop out of room.

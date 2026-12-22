@@ -3,7 +3,7 @@
   - Part 1: `p1Pre l k`, a list for every l and k: what the loop writes, in order, until it has its k arguments or would read behind the cells l. Where `p1Out` has a text, it is that text (`p1Pre_of_out`).
   - Part 2: `fault3` once more, with the bytes that are written kept in the post: at the refused access the buffer holds the first Lu bytes of `p1Pre` from its start, and behind them what it held (`p1u_fault_pre`). The steps and the doors are SudoP1ExactUp.lean's.
   - Part 3: such a buffer, cell by cell.
-  What it does NOT say: which of the four doors is reached, and that these bytes are a part of the right text (on an input with the bug they are not).
+  What it does NOT say: which of the four doors is reached, and that these bytes are a part of the right text (from the first hit of the bug on they are not).
 -/
 import Brownfield.SudoP1ExactUp
 
