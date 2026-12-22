@@ -36,3 +36,7 @@ object-SUDO/unescape_packed_fixed.c, the one of row 552 (`eUnescPacked`). x86 is
 
 ## What would show it wrong
 The state of the run at a full buffer. The loop writes nothing there and returns, so the induction must carry t ≤ D as well as t ≤ Lu, and where D > Lu the second must come from |S| ≤ Lu alone. If either order of the two tests in a block were not as the claim has it, the last cell of `from` with a backslash in it would show it (row 1070: 546 cases of the census turn on this).
+
+## Addendum 1 (2026-12-21, the 323rd head; before any build of the reds)
+`attempts/SudoP2ExactRed.lean`, five errors and no sixth: 18 (ZR1) and 25 (ZR2), a type mismatch at the term; 30 (ZR3), `omega`; 34 (ZR4) and 39 (ZR5), `decide` on a false proposition.
+`attempts/SudoP2SpecCheck.lean`: green. `tools/check_generated.py` gets one line, the new compare mode in its list, as each new generator does: SZ3 is about the row's objects and says "no tool", so by its letter that line breaks it, and the results page will say so.

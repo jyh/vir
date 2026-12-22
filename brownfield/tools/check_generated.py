@@ -78,6 +78,7 @@ MODES = [  # tool, args, the file a plant goes in, the region it goes in
     ('mk_sudo_p1_exact_j', ['--check'], 'Brownfield/SudoP1ExactJ.lean', W),
     ('mk_sudo_p1_exact_up', ['--check'], 'Brownfield/SudoP1ExactUp.lean', W),
     ('mk_sudo_p1_spec_check', ['--check'], 'attempts/SudoP1SpecCheck.lean', W),
+    ('mk_sudo_p2_spec_check', ['--check'], 'attempts/SudoP2SpecCheck.lean', W),
     ('mk_total', ['--check'], 'Brownfield/S2B/TotalUp.lean', W),
     ('mk_triplef', ['--check'], 'Brownfield/TripleF.lean', W),
     ('mk_x86_up_any', ['--check'], 'Brownfield/S2B/X86UpAny.lean', W),

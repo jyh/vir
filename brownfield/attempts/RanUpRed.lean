@@ -9,7 +9,7 @@ open Brownfield.SP1 (p1Out)
 
 -- NR1: a table with an instruction of 16 bytes.
 example : ∀ o, 1 ≤ (fun _ : X86.Op => 16) o ∧ (fun _ : X86.Op => 16) o ≤ 15 :=
-  fun _ => ⟨by decide, by decide⟩
+  fun _ => ⟨(by decide : 1 ≤ 16), (by decide : 16 ≤ 15)⟩
 
 -- NR2: a machine whose fourth argument word says 3 cells, called as one of 4.
 example (l : List Nat) (ret0 : W) (s : X86.Cpu) (h : Called l 3 ret0 s) : Called l 4 ret0 s :=

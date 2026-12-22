@@ -27,3 +27,7 @@ l = `\` NUL `a` NUL, k = 1; a closed machine that meets the premises. `attempts/
 
 ## What it will still not say
 That the bytes of `s4/image/` decode to this program is the test SD1 (28,886 of 28,886, by XED), and that two calls' programs differ in two constants only is SD2. That the machine was as `Called` says is the check of row 990 (1,003 of 1,003). The processor is Rosetta 2, the theorem's is x86lean's model.
+
+## Addendum 1 (2026-12-21, the 323rd head; before any build of the object or of the reds)
+`attempts/RanUpRed.lean`, three errors and no fourth: 12 (NR1), `decide` on the false `16 ≤ 15`; 16 (NR2), a type mismatch at the fourth argument word; 21 (NR3), `decide` on the false `0 = 92`.
+NR1's text is changed here, before its first build: its two `decide`s stood at goals that still had the bound variable in them, and `decide` refuses such a goal whether it is true or false. It would have been red for a reason that is not the pinned one, and twice.
