@@ -6,7 +6,7 @@ bf-1405 the reds. The function is sudo 1.9.5p1's loop, public and fixed since Ja
 **In one sentence** (`p1_exact_iff`): with exactly its k arguments in `from`, k ≥ 1, no state of the run of T's term faults if and only if no argument ends in an unescaped backslash and the right text fits `user_args`.
 
 ## The theorems (`Brownfield/SudoP1Exact.lean`)
-`from` is any Lf cells and `user_args` any Lu cells, in any well-formed store that holds the two and nothing else; `k` is any number that is not 0 as a 64-bit word, and `size` is any number, since the loop never looks at it. `p1Out` is one pass over the bytes of `from`
+`from` is any Lf cells and `user_args` any Lu cells, in any well-formed store that holds the two and nothing else (a well-formed store has no empty region, so Lf and Lu are at least 1); `k` is any number that is not 0 as a 64-bit word, and `size` is any number, since the loop never looks at it. `p1Out` is one pass over the bytes of `from`
 (`Brownfield/SudoP1Spec.lean`): the text that the loop writes, or `none` where it reads behind them.
 
 | name | what it says |
@@ -15,7 +15,7 @@ bf-1405 the reds. The function is sudo 1.9.5p1's loop, public and fixed since Ja
 | `p1_runs` | then the run returns `user_args`, `from` is as it was, and `user_args` holds that text with its last byte made a NUL |
 | `p1_fault_is_behind` | every state of the run that faults is a refused load of the first cell behind `from` or of the first cell behind `user_args` |
 | `p1_exact_iff` | where `from` holds exactly its k arguments: safe if and only if `NoBug` (no argument ends in an unescaped backslash, row 704) and the right text fits |
-| `p1_right_iff` | whatever lies behind the k arguments: the run returns with the RIGHT text in `user_args` if and only if `NoBug` and that text fits |
+| `p1_right_iff` | whatever lies behind the k arguments: the run returns with the RIGHT text in `user_args` if and only if `NoBug` and that text fits. "In `user_args`" is all Lu cells here, those behind the text as they were; `p1_right_cells_iff` (below) asks for the text's cells alone |
 | `p1_value` | row 704's value theorem with one premise less: it asked for \|S\| ≤ size ≤ Lu, this one for \|S\| ≤ Lu |
 | `p1_V1`, `p1_V2` | `\` NUL `x` NUL faults; with `AAAA` NUL behind it and four cells it faults too. The stores are RefuteUnescD6's; no premise is left |
 | `p1_V2_wrong` | with ten cells the same input returns, and `user_args` holds NUL `x` space `AAAA` NUL, where the right text is backslash, space, `x`, NUL |
@@ -45,4 +45,6 @@ more over the same steps, read by `faultise` as steps of a run that faults, give
 - The packed form of the loop (its k arguments in one block of memory), not sudo; and nothing about what an overrun can be used for.
 - k = 0, where the loop writes in front of `user_args`. sudo's caller does not pass it (NewArgc > 1: PREDICTIONS-SUDO-D6-SAFE).
 - The source's term only. No x86 statement is made for this one; row 704's has one for its own domain (RESULTS-SUDO-P1-ITEM5-X86).
-- Its author's own: no other head has read the two files yet.
+- *Read by another head the same day (row 1062). The statements say what this page says of them, and the four refused loads are the only places where the term faults: blocks 3 and 5 are the C's own reads, blocks 9 and 10 are T's probe of the cell that the C writes next.
+  What that read added is in `attempts/Read1062Probe.lean` (bf-1411 green, the first build; three reds, bf-1412):* `p1_right_cells_iff`, *the right text by its own cells, whatever is behind them;* `text_cases`, *that a text of the loop always means that `from` holds its k arguments, so
+  that the right text is defined;* `p1_safe_iff_frame`, *the exact domain in a store that holds more than the two buffers;* `wf_both`, *no empty buffer; and closed instances of* `p1_exact_iff` *and* `p1_right_cells_iff` *(*`exact_V1`, `exact_V3`, `right_V2`*), of which the first had none.*

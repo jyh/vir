@@ -3,10 +3,10 @@
 Scored 2026-12-21 by the 320th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-SUDO-P1-EXACT-J (57ba12b2, with the price; Addendum 1 before the red build). Two builds: bf-1407 green, both files at the first build; bf-1408 the reds. The function is sudo 1.9.5p1's
 loop, public and fixed since January 2021; nothing here goes beyond the function and its two buffers.
 
-**In one sentence** (`p1_x86j_any_out_reaches`): for any `from` of bytes and any k that is not 0 as a word, where the one pass over those bytes gives a text S that fits `user_args`, the x86 code that our compiler makes of the old loop ends with `user_args` returned and S in it, cell by cell, its
+**In one sentence** (`p1_x86j_any_out_reaches`): for any `from` of bytes and any k that is not 0 as a word, where the one pass over those bytes gives a text S that fits `user_args`, and with room for its frames (472 bytes of environment and 72 of stack), the x86 code that our compiler makes of the old loop ends with `user_args` returned and S in it, cell by cell, its
 last byte made a NUL.
 
-Until now that was a theorem only where no argument hits the bug, and there S is the right text. Now it covers the inputs that hit it and overrun nothing. On those S is NEVER the right text (`wrong_text`, RESULTS-SUDO-P1-EXACT): it has a NUL in a cell where the right one has a backslash.
+Until now that was a theorem only where no argument hits the bug, and there S is the right text. Now it covers the inputs that hit it and overrun nothing. On those S is NEVER the right text (`wrong_text`, RESULTS-SUDO-P1-EXACT; `text_cases` of `attempts/Read1062Probe.lean` for every S, with nothing assumed of `from`): it has a NUL in a cell where the right one has a backslash.
 
 ## The theorems
 | file | names | what they say |
@@ -36,10 +36,10 @@ Where `p1Out` has no text that fits, the source faults (`p1j_safe_iff`), and no 
 | name | says |
 |---|---|
 | `p1_bug_at` | `p1_x86j_any_out_reaches` at closed terms: the compiled loop ends with `user_args` returned and the cells of NUL, `a`, NUL. No premise is left |
-| `p1_bug_cells` | the three cells as numbers: 0, 97, 0 |
+| `p1_bug_cells` | the three cells as numbers: 0, 97, 0, at some step. That the machine has returned at that step is in `p1_bug_at`, and `bug_returned` (`attempts/Read1062Probe.lean`) has the two in one |
 | `bugB` | the argument hits the bug, so the input is outside of row 745's x86 theorems |
 
-The loop has stepped over the argument's end and copied what lies behind. It fits, so nothing is overrun, and the returned pointer is the one that a good run returns. The C compiled by clang leaves the same cells there, and so does T's plain term (one run of each, not proved).
+The loop has stepped over the argument's end and copied what lies behind. It fits, so nothing is overrun, and the returned pointer is the one that a good run returns. The C compiled by clang leaves the same cells there, and so do T's plain term and its hardened one (one run of each, not proved: `logs/sudo1062-p1-hardened.log`).
 
 | id | verdict | measured |
 |---|---|---|
@@ -48,6 +48,7 @@ The loop has stepped over the argument's end and copied what lies behind. It fit
 
 ## What it is not
 - **The model of x86, not a processor;** and the compiler's output as Lean has it. **The code of this term, the hardened one, has not been run as bytes:** the "original" of `s4/` is the plain term's. No theorem here speaks of that one (row 1068).
-- **Nothing is said of the machine's memory outside of `user_args`.** For the term it is (`p1j_runs`: `from` is as it was, and there is no third region); at the machine the statement reads the cells of `user_args` alone.
+- **Nothing is said of the machine's memory outside of `user_args`.** For the term it is (`p1j_runs`: `from` is as it was, and there is no third region); at the machine the statement reads the cells of `user_args` alone. *(The cells of `from` come by the same lemma: `p1_x86j_any_out_from`, `attempts/Read1062Probe.lean`. Of memory that belongs to neither buffer nothing is said.)*
 - T is tested, not proved; the packed form of the loop, not sudo; k is not 0.
-- Its author's own: no other head has read it yet (row 1062).
+- *Read by another head the same day (row 1062): the statements hold. The room for the frames was missing in the sentence at the top. T's hardened term was also run on every `from` of 1 to 5 cells over NUL, `a`, backslash and space, 19,871 cases with every k and size: 0 differ from `p1Out`,
+  in the value or in the place of the fault; 405 of them hit the bug and return, none with the right text (`tools/sudo_p1_hardened.py`).*
