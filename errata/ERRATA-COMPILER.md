@@ -15,7 +15,7 @@ named depends on at most
 |---|---|---|---|
 | E-C1 | `S3.compile_x86` (s3/S3/Cross3.lean:41) | weaker than its proof: the word state `W'` is not tied to the word run | RESTATED beside it (`S3.compile_x86_tied`, `S3.compile_x86_noovf`), and in containment form (E-C3: `S3.compile_x86_tiedS`, `S3.compile_x86_noovfS`), each with a closed witness |
 | E-C2 | the ten driver theorems (below) | VACUOUS: their premises hold for no program | RESTATED in containment form, each of the ten with a closed witness |
-| E-C4 | nine statements (below) that state their machine clause in `compile_x86`'s form | E-C1's defect, in E-C1's clause text: the word state is not tied to the word run | OPEN (2026-12-07): K7 (2) to re-read; tied restatements and the census owed. *(2026-12-07, later: K7 (2) re-read by its author; the router's three RESTATED tied (`K7.router_x86_tied`, `K7.router_triple_x86_tied_p`, `K7.router_triple_x86_tied`) with a closed witness; the other six and the census still owed; below)* *(2026-12-08: the other six restated tied too, s3/EC4-TIED6-RESULTS.md; only the census owed)* *(2026-12-08, later: the census taken, below E-C4)* |
+| E-C4 | nine statements (below) that state their machine clause in `compile_x86`'s form | E-C1's defect, in E-C1's clause text: the word state is not tied to the word run | CLOSED 2026-12-21: a tied restatement stands beside each of the nine, and the re-read and the census are done (below). *The record:* OPEN (2026-12-07): K7 (2) to re-read; tied restatements and the census owed. *(2026-12-07, later: K7 (2) re-read by its author; the router's three RESTATED tied (`K7.router_x86_tied`, `K7.router_triple_x86_tied_p`, `K7.router_triple_x86_tied`) with a closed witness; the other six and the census still owed; below)* *(2026-12-08: the other six restated tied too, s3/EC4-TIED6-RESULTS.md; only the census owed)* *(2026-12-08, later: the census taken, below E-C4)* |
 
 ## E-C1 — `S3.compile_x86` binds its word state with ∃ and no reaching run
 **The defect.** `S3.compile_x86` (s3/S3/Cross3.lean:41) is weaker than its proof. In each clause the word state `W'` is existential
@@ -132,7 +132,7 @@ reads it exactly as it read `S3.driver_x86`: FALSIFIED by the tool, 100 constant
 compiler's own x86 stage) or `VIRBridge.Live`, and no DEFLATE, router, K5 or K7 constant. Its positive control (a constant named for
 the router) is refused. K3's reading does not move.
 
-## E-C4 — nine statements carry E-C1's untied clause (OPEN, 2026-12-07)
+## E-C4 — nine statements carry E-C1's untied clause (opened 2026-12-07, closed 2026-12-21)
 **How it was found.** By vir, the author of these statements, on 2026-12-07, while answering a non-author read of
 SUMMARY-compiler.md (paper's O88 read). Its NOTE 4 asked only that two rows state their disjuncts, and reading the statements
 to write those disjuncts found the defect. No refuter pass has read it.
@@ -189,6 +189,9 @@ K7 copy, the same text elaborated over k7's 859bce8 pin, whose in-repo import cl
 in 33 files (s3/EC4-TIED6-RESULTS.md gives them); the s3 statements `S3.compile_x86_proved_tied`, `S3.compile_x86_provedS_tied`
 and `S3.compile_entry_run_tied` have no witness of their own.)*
 *(2026-12-08, later: item (3) is taken in the next section, "The census of E-C4's public copies".)*
+*(2026-12-21: CLOSED. All three items were taken by 2026-12-08; the word OPEN stayed in the table, in this heading and in SUMMARY-compiler.md until a non-author
+pass over the public pages asked. Closed means that a tied form of each statement is proved, not that the nine changed: they keep the untied clause, and a sentence
+that says more than it cites the tied form. The limit above stands: the three S3 forms have no witness of their own.)*
 *(2026-12-08, the citation, taken: K7 (2) cites `K7.router_triple_x86_tied_p`, with `K7.router_triple_x86_p` beside it as the
 declared test; the verdict word HOLDS under either, unmoved. A non-author kernel probe proves the declared test's type from the
 tied form at 82e5aedf, its control red first. RESULTS-12 Addendum 9's last bullet gives the record and the limits.)*

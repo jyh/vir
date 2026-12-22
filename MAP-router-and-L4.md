@@ -53,3 +53,5 @@ compiler for L2 programs is the open first item in his list, and DEFLATE would b
 ## Limits
 Section 1 summarises verdicts scored under the readings their RESULTS files state. It re-reads none of them. The MetaPRL
 columns for L2 Y5 and for L3 are OPEN. Section 3 is the seat's reading of the object, not a ruling.
+⚠️ *2026-12-21: both columns have been scored since this page's date. L2 Y5 is NOT PROVED on the MetaPRL arm: it was stopped at its fourth domain gap, on 2026-11-07
+(RESULTS-7). L3's column was scored on 2026-11-08 (RESULTS-8).*
