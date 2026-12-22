@@ -69,3 +69,14 @@ does not touch it. Then nz need not be threaded (Addendum 1's rule 2 is not need
 
 **PZ8.** `StepsCheckZN.lean` is StepsCheckZK.lean by a script of counted replacements (`probes/steps2/mk_zn.py`), and the texts of `chkLetZ`, `chkZ`,
 `chkLetZ_sound` and `chkZ_sound` are not changed by it. **PZ9.** Green within the stop rule: 10 builds in all, 3 spent.
+
+## Addendum 3 (2026-12-21, the 313th head, before any claim is written in Lean): part (3), the claims of the unescape loop
+`probes/steps2/mk_ujn_steps.py` writes `Brownfield/S2B/X86UjStepsZ.lean` from `unesc_zn_walk.out` (each label's a and nz, and the rate) and bf-1270.log (the
+main code's words). The label's words: x is word 4, the strings left (word 2 at label 0), the index word 6 (none at label 0), from's base and length words 10
+and 11, user_args' words 8 and 9. Labels 11, 14, 17 and 18, the tail, assume nothing: threshold -1, rate 0, and x is word 0, the label itself. The box of x
+starts at 1 but for labels 0, 1 and the tail; the box of Z is full, and Z-KNOWN raises it.
+- **PZ10.** The checker accepts the 19 claims (`ujn_labels`) at its first evaluation, by the kernel, with size and k left variables, no line of StepsCheckZN
+  changed.
+- **PZ11.** `ujn_start`: the main code reaches label 0 at a price of 90, with k as x.
+- **PZ12 (it can refuse).** Rate 19,186 in place of 19,187: false. Label 0's a less 1: refused at label 0 and nowhere else. Z-TEST off: false.
+- **PZ13.** The three standard axioms at most, and green within 3 builds.
