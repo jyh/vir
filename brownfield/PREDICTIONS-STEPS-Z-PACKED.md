@@ -29,3 +29,31 @@ has the address of any of the Z. The lemmas:
 
 ## Stop rule
 The price page's: if parts (1) and (2) are not green in 10 builds, stop and write why.
+
+## Addendum 1 (2026-12-21, the 313th head, after part (1), before the lemmas below are built): how part (2) uses ZN
+Read in StepsCheckZK.lean before this was written: its rules, its outline, and the statements around ZP. The proofs of `chkLetZ_sound` and `chkZ_sound` were not read.
+
+**What a loaded word may say.** `AVZ.Holds p v w` speaks of the tracked words only, not of the memory, because a store may come between the load of a byte
+and its test. So "this word is the cell at index + c" cannot be said there. The tracked words get a ghost field f : Nat → Bool, chosen at the label's entry as
+`nul m p`, and the assumption carries `ZF m p f`: for each k < Z, `nul m p k = f k`. A store into the dst keeps it. The three forms become equivalences:
+- `cz c`: if c < Z, the word's low byte is 0 iff f c;
+- `zw c`: if c < Z, the word is 0 iff f c (the `sext` of `cz c`);
+- `zt n c`: if c < Z, the word is the truth value of (n xor f c).
+
+**What changes in the rules, against StepsCheckZK.**
+1. The threshold zx goes, and with it Z-CALL (ii) and `neverZ`: ZN with x = 0 asks for no zero, so it can be assumed at every x.
+2. nz is a number carried beside the box by chkZ and chkLetZ and handed to the let's continuation.
+3. Z-TEST: where a `zt n c` test came out as "not a NUL", c = nz, and the box has 1 ≤ xl, nz becomes c + 1 (`ZN.learn`). Nothing is learnt otherwise.
+4. Z-KNOWN: the box's Z low end is raised to nz + xl (`ZN.le`).
+5. Z-CALL: a callee c cells further needs its x at most the caller's less (c - nz), its own nz at most nz - c, and Z less c (`ZN.steps` below).
+6. A claim (`EntZ`) has its nz; the model's table is on the price page.
+
+| lemma, in ZeroCount.lean | says |
+|---|---|
+| `ZN.steps` | c cells further, with x' + (c - nz) ≤ x and Z' + c = Z: ZN holds with nz - c |
+| `ZN.steps_le` | under the same x', c ≤ Z: the Z' of a call exists |
+| `ZF.store` | a store into the dst capability keeps `ZF m p f` |
+
+## Predictions
+- **PZ6.** The three lemmas hold as the table says, green within 2 builds (bf-1346 on), the same axioms.
+- **PZ7.** Part (2) needs no lemma about the memory beyond part (1)'s and these three. (Scored when chkZ_sound is green.)
