@@ -1,6 +1,6 @@
 /-
   row 1085, steps 2 and 3 (PREDICTIONS-CARES-NAME): THE NAME IS AS IT WAS WHEN THE CHECKED NAME WRITER OF c-ares 1.11.0 (CVE-2016-5180) ENDS IN FAULT. X86EvChk.lean and RanEvc.lean say it of the cells around the two buffers and not of the name.
-  - Part 1: the reading of ReadOnly.lean, run by the kernel on the writer's code (`wv_ck`): each of its 6 stores goes through the place of the loop's argument that holds the buffer's pointer. It says no of the buffer (`wv_ck_buffer`).
+  - Part 1: the reading of ReadOnly.lean, run by the kernel on the writer's code (`wv_ck`): none of its stores goes through the name's pointer. (That all 6 go through the place of the loop's argument that holds the buffer's is what tools/cares_pointer_places.py reads out of the text.) It says no of the buffer (`wv_ck_buffer`).
   - Part 2: `wv_name_kept`: in every state that a run of the writer reaches the name's cells are as they were. Nothing is asked of the room, of the labels or of a NUL. `wvc_fault_name`: `wvc_fault` with the name.
   - Part 3: `wvc_ran_name`: `wvc_ran` with the name in both cases, and a closed call.
   `wvc_fault_name` and `wvc_ran_name` are the texts of the two older theorems, put in by a script; only what speaks of the name is new.

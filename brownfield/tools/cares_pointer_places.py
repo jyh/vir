@@ -6,7 +6,7 @@ usage: python3 -I -B tools/cares_pointer_places.py [--selftest]      (any cwd; w
 It reads the term out of Brownfield/TL_cares_encode_mcv.lean and follows every variable through its binders to a projection of the loop's argument: a tag and ten values, eleven places. The buffer's pointer is handed over in place 7 and the name's in place 8.
 Exit 0 iff all 6 stores go through place 7, of the 23 loads 20 go through place 8 and 3 through place 7, no code names `alloc` or `free`, and each of the 55 calls calls the loop itself and hands places 7 and 8 on as they are.
 --selftest: one store sent through place 8, and one call with the two places exchanged, each have to be seen.
-LIMITS: a reading of the text by this script. The proof is the Boolean check of Brownfield/ReadOnly.lean, run by the kernel on the term itself, once that is written.
+LIMITS: a reading of the text by this script. The proof that no store goes through the name's pointer is `wv_ck` of Brownfield/S2B/CaresName.lean, run by the kernel on the term itself; that every store goes through place 7 is read here only.
 """
 import collections
 import os

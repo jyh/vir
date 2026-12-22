@@ -27,7 +27,7 @@ So in this model the overflow of the CVE does not happen on any such call. **On 
 | CR4 | **HOLDS** | both imports stand |
 | CR5 | **HOLDS** | `s4/cares_ran.py`, `logs/cares1087-ran-001.log`: 9,576 of 9,576 and 20,244 of 20,244. With the split moved by one cell none of the 4,105 calls with an exact fit passes, and none of the 4,103 that miss one cell |
 | CR6 | **HOLDS** | bf-1450 `saltbuild EXIT=1`, three errors, at 25, 51 and 142 as pinned, each a refutation or a mismatch at the changed place |
-| CR7 | **HOLDS** | one new Lean file, one comment completed, no limit raised |
+| CR7 | **HOLDS** | one new Lean file, one comment completed, no heartbeat limit raised (three statements that the kernel evaluates have `maxRecDepth 200000`: *row 1091*) |
 | CR8 (*row 1089*) | **HOLDS** | bf-1451 green (45 s): the two closed calls with the pattern behind the buffer |
 | CR9 (*row 1089*) | **HOLDS** | bf-1452 green: `emit_is_ran` on propext; `old_zero`: the cell behind held 0 before |
 | CR10 (*row 1089*) | **HOLDS** | bf-1453 `saltbuild EXIT=1`, two errors, at 24 and 60 as pinned: 0 behind the two cells is refuted, and a table with another length for `jcc` is not the theorem's |
