@@ -1,4 +1,4 @@
-# RESULTS-STEPS-UNESC: how soon sudo's compiled fixed unescape loop returns (STATUS-vir row 1017)
+# RESULTS-STEPS-UNESC: how soon sudo's compiled fixed unescape loop returns (row 1017)
 
 Scored 2026-12-20 by the 307th vir head against PREDICTIONS-STEPS-UNESC.md, pinned at 9437580e (02:47:00 -0800) before any line of
 the generator or the instance. The order: the pin commit holds the claims model (probes/steps2/unesc_claims.py, written by an
@@ -47,6 +47,7 @@ rebuilt X86UjSteps.lean after the read's F1 changed its generated header (no dec
   RESULTS-STEPS-Z-PACKED.md.]*
 - 19,187 is the worst price per advance of from's index (a backslash followed by a byte from 9 to 13). The model's 65 word-level
   runs at size 16, k 4 used at most 0.717 of the bound (0.641 at size 1000, k 1). Nothing is measured on the compiled machine code.
+  *[12-21, row 1043: it is now; the largest share of this bound is 0.7630, RESULTS-S4-SUDO-STEPS.md.]*
 - The claims model is a Python model of chkK; the kernel's acceptance of the claims (`uj_labels`) is what is relied on, and the
   model's control lists were checked against the kernel's (US7).
 - The printer ran at two pairs of constants; `uj_labels` holds for every size and k.
@@ -59,7 +60,7 @@ against git, and re-ran the census, the claims model and both generators byte fo
   "returns its value … says nothing of the bytes the loop writes into user_args"; X86UjSteps.lean regenerated from it (the controls
   file byte-identical) and rebuilt (bf-1275). Not edited: the pinned PREDICTIONS:10 (this line is its erratum) and the subject of
   commit 7b7417a0 (this line is its correction). The same phrase heads the step files of rows 992, 996, 1009, 1010 and 1012: queued
-  as STATUS-vir row 1019.
+  as row 1019.
 - **F2 (LOW), taken.** mk_uj_steps.py's premise comparison reads one string twice and cannot fail. probes/steps2/premises_same.py
   now has an `unesc` pair over the FILES: `unesc_x86j_reaches` 1,639 characters, `unesc_x86j_steps` 1,639, EQUAL; the control
   `dn_x86j_steps` DIFFERS; rc 0. On a copy of X86UjSteps.lean without `(hne : zs ≠ [])` it reads DIFFER, rc 1.

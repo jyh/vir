@@ -1,4 +1,4 @@
-# RESULTS-STEPS-Z-PACKED (STATUS-vir row 1034; predictions pinned at a9d1f090)
+# RESULTS-STEPS-Z-PACKED (row 1034; predictions pinned at a9d1f090)
 
 ## Part (1): the count of NULs (`Brownfield/ZeroCount.lean`), 2026-12-21
 | | predicted | measured | |
@@ -56,7 +56,7 @@ Row 1017's bound has the same rate in the length of the buffer that holds them, 
 
 **Limits.**
 - A bound, not the count. Row 1017's page has 65 runs of a word-level Python model at Lf 16, the largest 0.717 of ITS bound; 24 of them end in a fault, which the
-  premises exclude. No run was compared with this bound, and nothing is measured on the compiled code.
+  premises exclude. *[Later on 2026-12-21, row 1043: the machine code counted on 980 calls, none above this bound, the largest share 0.7633; RESULTS-S4-SUDO-STEPS.md.]*
 - It says when the value is there, and nothing of the bytes that the loop writes.
 - Z is the last NUL's index and one more from the start of `from`; the arguments lie back to back from there, by the premise `Seg`.
 - The hardened loop only (`uj`), as row 1017. Read by a non-author on 2026-12-21: the last section.
