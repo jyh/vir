@@ -15,8 +15,8 @@ Every theorem here is about runs that finish, in the Lean model of x86, and each
 
 | program | from | at the machine, a theorem gives | instructions | checks |
 |---|---|---|---|---|
-| fixed | the C of 1.9.5p2 | the returned pointer (`unesc_x86`). That the bytes are right and nothing outside is touched is proved for the term (`unesc_packed_value`), not for the machine | 58,477 | no |
-| fixedj | the same, hardened | the returned pointer **and every cell of the buffer** (`unesc_x86j_out`) | 60,757 | no |
+| fixed | the C of 1.9.5p2 | the returned pointer (`unesc_x86`). That the bytes are right and nothing outside is touched is proved for the term (`unesc_packed_value`), not for the machine. *(12-22: and every cell of both buffers, wherever the source is safe: `p2_x86_any_out`, `../RESULTS-SUDO-P2-EXACT-C.md`)* | 58,477 | no |
+| fixedj | the same, hardened | the returned pointer **and every cell of the buffer** (`unesc_x86j_out`). *(12-22: the same as above, `p2_x86j_any_out`)* | 60,757 | no |
 | original | the C of 1.9.5p1 | the returned pointer, where no argument has the bug and the result fits in `size` (`unesc_p1_x86_value`). Refuted, for the term, on V1 and V2. *(12-21: and every cell of both buffers, wherever the text that the loop writes fits, the right one or not: `p1_x86_any_out`)* | 28,886 | no |
 | original, checked | the same term | nothing here: the compiler's general theorem says that a bad access ends in FAULT, in OVF or out of room, and it was not applied to this term | 28,974 | yes |
 

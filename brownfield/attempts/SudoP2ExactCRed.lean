@@ -16,7 +16,7 @@ example (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int → Int) (hk : (BitVec.o
     (∀ c, Steps₂ (UJ.eUj' ua size fr k, σ) c → ¬ Faults c) ↔ Safe (p2Out (bsR fr ff Lf 0) (BitVec.ofInt 64 k).toNat).1 (p2Out (bsR fr ff Lf 0) (BitVec.ofInt 64 k).toNat).2 (BitVec.ofInt 64 size).toNat Lu :=
   UVX.p2v_safe_iff ua fr size k Lu Lf fu ff hk σ hσ hw
 
--- UCR2: the domain without the runs that return NULL because `from` is short.
+-- UCR2: the domain without the runs in which the room runs out first, which return NULL.
 example (ua fr size k : Int) (Lu Lf : Nat) (fu ff : Int → Int) (hk : (BitVec.ofInt 64 k).toNat ≠ 0) (σ : Store) (hσ : (RegionAt fr Lf ff ∗ RegionAt ua Lu fu) σ) (hw : Store.WF σ) :
     (∀ c, Steps₂ (UV.eUv' ua size fr k, σ) c → ¬ Faults c) ↔ (p2Out (bsR fr ff Lf 0) (BitVec.ofInt 64 k).toNat).2 = true ∧ (p2Out (bsR fr ff Lf 0) (BitVec.ofInt 64 k).toNat).1.length ≤ Lu :=
   UVX.p2v_safe_iff ua fr size k Lu Lf fu ff hk σ hσ hw

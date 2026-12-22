@@ -43,7 +43,7 @@ RESULTS-SUDO-P2-DOMAIN found this on 65,535 small cases and priced the theorem a
 | SZ7 | **HOLDS** | bf-1419: five errors, at 18, 25, 30, 34 and 39, each of the kind pinned |
 
 ## What it is not
-- The loop in packed form over T's term, not sudo and not its machine code. T is tested, not proved. No x86 statement is made here; row 1068's are about the old loop.
+- The loop in packed form over T's term, not sudo and not its machine code. T is tested, not proved. No x86 statement is made here; row 1068's are about the old loop. *(12-22, row 1074: over the two terms that are compiled the same holds, and at the machine: `RESULTS-SUDO-P2-EXACT-C.md`.)*
 - **It still trusts its caller for two things,** and `p2_short_fault` and `p2_lie_fault` show both: that k NULs are there, and that `size` is no more than the buffer. The C cannot check either one.
 - "Behind `user_args`" is a refused load because T asks for the cell before `to++` writes there; the C has only the write.
 - `p1_p2_same_iff` compares the two where the k arguments are there. It says nothing of stores on which the old loop is not safe: there the old one has no result to compare.
