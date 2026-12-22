@@ -3,6 +3,7 @@
   - Each word of an environment has a shape: it may be a length (`len`), it is one known constant (`con`), or it is any other word (`any`). A pointer is two words, an address and a length.
   - `shO`, `shC`: the shapes of an operand's words and of a code's result. A length may be moved, passed, returned and packed in a sum. It may NOT be an operand of arithmetic, of `bnot` or of a layer operator, an index, a value that is stored, a pointer's address, a condition, a tag or a label.
   - `rounds`: what each label is called with and what it gives, joined until nothing changes. `lenOk`: that ended without a refusal.
+  A YES is worth what was read: the last pass counts the loads, stores and operators that it went through, and `nodes` those that stand in the code (LN4).
   The controls have to be refused: a code that adds 1 to a length; a code that stores one; the writer with its buffer's ADDRESS taken for a length.
 -/
 import Brownfield.S2B.RanBehind
@@ -144,9 +145,20 @@ def lenOk (tbl : Table) (main : WCode) (ρ : List Sh) : Bool :=
   | .ok _ => true
   | .error _ => false
 
+/-- The loads, stores and operators that stand in a code. -/
+def nodes : WCode → Nat
+  | .ret _ => 0
+  | .app _ _ => 0
+  | .letE c₁ c₂ => nodes c₁ + nodes c₂
+  | .load _ _ c => nodes c + 1
+  | .store _ _ _ c => nodes c + 1
+  | .ite _ c₁ c₂ => nodes c₁ + nodes c₂
+  | .case _ _ _ c₁ c₂ => nodes c₁ + nodes c₂
+  | .mop _ _ c => nodes c + 1
+
 def say (what : String) (tbl : Table) (main : WCode) (ρ : List Sh) : String :=
   what ++ ", called with " ++ strs ρ ++ ": " ++ match rounds tbl main ρ 1000 0 (start tbl) with
-  | .ok (k, r, s) => s!"YES after {k} passes; {tbl.length} labels, {(s.args.filter Option.isSome).length} called, {(s.args.filter fun a => match a with | some x => x.contains .len | none => false).length} of these with a length; {s.acc} loads, stores and operators read; the result " ++ (match r with | some x => strs x | none => "none")
+  | .ok (k, r, s) => s!"YES after {k} passes; {tbl.length} labels, {(s.args.filter Option.isSome).length} called, {(s.args.filter fun a => match a with | some x => x.contains .len | none => false).length} of these with a length; {s.acc} of {nodes main + (tbl.map fun p => nodes p.2).sum} loads, stores and operators read; the result " ++ (match r with | some x => strs x | none => "none")
   | .error e => "NO: " ++ e
 
 /-! ## The two programs, each with its buffer's length marked, then with both pointers' -/

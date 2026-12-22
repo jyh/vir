@@ -41,5 +41,7 @@ Worth its price after the landing (row 1015) and the read of rows 1104 and 1106 
 | LN2 | YES for sudo's packed loop, the same two ways. |
 | LN3 | NO for each of three controls: a code that adds 1 to a length, a code that stores one, and the writer with the buffer's ADDRESS taken for a length. |
 
+**LN4, added after bf-1500 (YES four times, NO three times) and before the next run:** the reading leaves a branch out when a tag is known, and what stands behind a call as long as the call gives nothing. So a YES may be about a part of the code. The last pass reads every load, store and operator that stands in the code: 78 of 78 for the writer, 46 of 46 for the loop.
+
 **Why YES is expected:** the typed language has no operator that takes a pointer apart, so a compiled program has no way to name the second word alone. **What would show it wrong:** a sum whose two sides have a pointer and a number in one place; the reading joins them, so it could refuse a program that is right. Then the reading has to be made finer, once.
 **One Lean run;** two if the file does not elaborate at first.
