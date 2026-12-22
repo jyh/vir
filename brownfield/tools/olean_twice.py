@@ -7,7 +7,7 @@ usage: python3 -I -B tools/olean_twice.py FILE...        (any cwd; writes nothin
 bf-1426 waited for the lock and died in its first line: `import Brownfield.S2B.TotalUv failed, environment already contains 'Brownfield.UV.TVdv.tot' from Brownfield.SudoP2ExactUv`. Each of the two was green, and no file had imported both.
 It is prebuild.py's fourth check. For each FILE: the closure of its imports is taken from the .olean files (of FILE itself, and of another FILE that has none yet, from the `import` lines), the names of the constants are read out of them, and a name that two modules declare is judged by Lean's own rule (Lean/Environment.lean, `subsumesInfo`): it passes iff both are theorems with one type, the same level parameters and the same `all`; anything else is REFUSED. Such doubles are common and harmless (`f.eq_1`, made by simp in two files), so they are counted and not printed.
 Exit 0 iff nothing is refused, 1 if a name is, or if a module of these projects has no .olean or one that cannot be read, 2 on a usage error. The last line is `olean_twice: N refused over K file(s); ...`.
-LIMITS: only the projects that brownfield's manifest has by path, and brownfield itself, are read; mathlib, x86lean and Lean are not, nor is a double between one of them and a file here. Two types are taken for the same when Lean's own 64 bits of data on them agree, 32 of these a hash. An axiom that is declared twice is refused, where Lean may let it pass. The .olean files are read as they are: a module whose source is younger is counted as `older than its source`, for the build will make it again. The names that a FILE without an .olean declares are not known.
+LIMITS: only the projects that brownfield's manifest has by path, and brownfield itself, are read; mathlib, x86lean and Lean are not, nor is a double between one of them and a file here. Two types are taken for the same when Lean's own 64 bits of data on them agree, 32 of these a hash (row 1096: walked node by node, the types of all 1,333 pairs that were here then say the same as these bits). An axiom that is declared twice is refused, where Lean may let it pass. The .olean files are read as they are: a module whose source is younger is counted as `older than its source`, for the build will make it again. The names that a FILE without an .olean declares are not known.
 """
 import json
 import os
@@ -118,9 +118,34 @@ class Olean:
         return kind, self.names(lv), data, self.names(self.fields(f[0])[0][2]) if kind == THM else None
 
 
+BLANK = re.compile(r'\s+|--[^\n]*|/-(?![-!])')
+IMPORT = re.compile(r'(?:module|prelude)(?!\S)|(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(?!all\s)([^\s/-]\S*)')
+
+
+def blank(s, i):
+    """the first place at or behind i that is neither white space nor in a comment; comments nest"""
+    while m := BLANK.match(s, i):
+        i = m.end()
+        if m.group().startswith('/-'):
+            deep = 1
+            while deep:
+                m = re.compile(r'/-|-/').search(s, i)
+                if m is None:
+                    raise Bad('a comment in its text has no end')
+                deep, i = deep + (1 if m.group() == '/-' else -1), m.end()
+    return i
+
+
 def text_imports(path):
-    s = re.sub(r'/-.*?-/', ' ', open(path, encoding='utf-8').read(), flags=re.S)
-    return re.findall(r'^(?:public )?(?:meta )?import (?:all )?(\S+)', s, re.M)
+    """the imports in the header of a Lean file, read word by word as Lean does: lines and columns say nothing. An `import` that starts a line behind the header is a refusal: this script has not understood the header, or Lean will not."""
+    s, out = open(path, encoding='utf-8').read(), []
+    i = blank(s, 0)
+    while m := IMPORT.match(s, i):
+        out += [m.group(1)] if m.group(1) else []
+        i = blank(s, m.end())
+    if re.search(r'^\s*(?:public\s+)?(?:meta\s+)?import\s', re.sub(r'/-.*?-/', ' ', s[i:], flags=re.S), re.M):
+        raise Bad('an import stands behind the header of its text')
+    return out
 
 
 class Tree:
@@ -250,9 +275,21 @@ def selftest():
         A, B = 'Brownfield.S2B.TypedEj', 'Brownfield.S2B.TypedWj'
         rc, o = out([plant('Pair.lean', A, B)])
         arms.append(('T2 RED: two files with definitions of one name, and the first is the name that Lean gives', rc == 1 and o.startswith('  TWICE  Pair.lean: %s stands in %s and in %s (not both theorems)' % (LEAN_SAID, A, B))))
+        with open(os.path.join(d, 'Behind.lean'), 'x', encoding='utf-8') as f:
+            f.write('import %s\n\ndef x := 1\nimport %s\n' % (A, B))
+        rc, o = out([os.path.join(d, 'Behind.lean')])
+        arms.append(('T10 RED: an import behind the header: a refusal and no pass', rc == 1 and 'UNREAD' in o and 'behind the header' in o))
         arms.append(('T3 each of the two alone passes', [out([plant(n, i)])[0] for n, i in (('One.lean', A), ('Two.lean', B))] == [0, 0]))
         rc, o = out([plant('Tot.lean', 'Brownfield.S2B.TotalUp', 'Brownfield.SudoP1ExactUp')])
         arms.append(('T3 two files with the same three theorems `.tot` pass, as with Lean', rc == 0 and ': 0 refused' in o))
+        # the same pair as T2, its two imports written as Lean reads them too (attempts/Read1096Pairs.lean asks Lean's own `parseImports`)
+        for i, (what, text) in enumerate((('two spaces', 'import %s\nimport  %s\n'), ('one line', 'import %s import %s\n'), ('a space in front', 'import %s\n  import %s\n'),
+                                          ('comments between', '-- /- \n/- a /- b -/ -/ import %s -- c\n/- d -/ import\n%s\n'))):
+            p = os.path.join(d, 'Spelt%d.lean' % i)
+            with open(p, 'x', encoding='utf-8') as f:
+                f.write(text % (A, B))
+            rc, o = out([p])
+            arms.append(('T9 RED: the imports of T2 with %s' % what, rc == 1 and ': %s stands in %s and in %s ' % (LEAN_SAID, A, B) in o))
         # a small tree of its own: copies of one real .olean, with one thing changed in each
         own = [(os.path.join(d, 'lib'), [os.path.join(d, 'src')])]
         os.makedirs(own[0][0])
