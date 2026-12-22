@@ -28,3 +28,5 @@ An open text whose run stops at another load than the first behind the buffer. R
 
 ## Addendum 1 (after bf-1396, which is green at its first build; before the red file is built)
 `attempts/GreenCjFRed2.lean`, bf-1397: `saltbuild EXIT=1` with exactly 3 errors. BK1 (index |s|), line 13, a type mismatch. BK2 (`/*/`), line 18, "`decide` proved that the proposition … is false". BK3 (two behind), line 22, `omega` cannot prove it.
+
+*Scored the same day in RESULTS-CJSON-DOMAIN.md, row 1057: BH1 to BH5 HOLD.*

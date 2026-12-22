@@ -10,6 +10,7 @@ bf-1391 the reds. bf-1395 is green again after the non-author read (row 1055), w
 | name | what it says |
 |---|---|
 | `cj_faults` | for every text s with `minify s = none`, at every address, the run reaches a state that faults |
+| `cj_reads_behind` (row 1057) | and that state is a load of the first cell behind the buffer: index \|s\| + 1 of the region at p, which has \|s\| + 1 cells there |
 | `cj_safe_iff` | no state of the run faults if and only if `minify s` is not `none` |
 | `cj_returns_iff` | the run returns if and only if `minify s` is not `none` |
 | `cj_faults_D1` | the string of CVE-2019-11834, from a store that L2's own operations build: no premise is left |
@@ -20,7 +21,7 @@ string that is not closed, or that ends in a backslash (CVE-2019-11834), and a b
 **Where it reads behind the buffer.** In an open comment the search stops at the NUL, and the step over the comment's end goes on all the same. In an open string the NUL is copied as the closing quote would be, and the outer loop goes
 on behind it. Behind a last backslash the NUL is copied as the escaped byte, and the string goes on.
 At each of the four ends the term stops at a load of the first cell behind the buffer. In the comment that load is T's probe for `json += 2`: the C has no read there; it makes a pointer behind the buffer's end, and reads one cell further
-on (RESULTS-CJSON-DIFF: 251 reads at two past). Which load it is stands in the proofs (`load_outF`), not in the theorems, which say "a state that faults".
+on (RESULTS-CJSON-DIFF: 251 reads at two past). That is `cj_reads_behind`; until row 1057 only the proofs said so.
 
 ## Scores
 | id | verdict | measured |
@@ -35,6 +36,20 @@ on (RESULTS-CJSON-DIFF: 251 reads at two past). Which load it is stands in the p
 say: if the run from the next block reaches a fault, so does the run from this one. `faultise` rewrites the proof terms and the kernel checks them. New by hand: five short block proofs, seven twins of rules, one new rule (a load
 outside of its region is a fault), and the four ends of an open text. `FaultOf.lean` names no program. It takes a proof whose rules all have a twin: six of the 30 that `totalise` knows have none (`#faultise_rules` prints them), and the
 proofs of the c-ares whole use three of those.
+
+## Row 1057: which load it is (PREDICTIONS-CJSON-BEHIND, pinned at 863e4a4d; two builds, bf-1396 and bf-1397)
+The predicate that the twins speak of has a postcondition Q, as `Triple` has. Until now it said nothing; now it speaks of the load that the store refuses, of its capability and index and of the store there. Every rule hands Q on, so nothing
+else had to change.
+
+| id | verdict | measured |
+|---|---|---|
+| BH1 | **HOLDS** | bf-1396, the first build; of 26 rules, two changed (`step_backF`, `load_outF`), and one is new (`loadOut_faults`: such a load is a fault) |
+| BH2 | **HOLDS** | the same two `faultise` lines, 20 lemmas; FaultOf.lean not touched |
+| BH3 | **HOLDS** | the four statements compared as text with a30bf81a's: the same |
+| BH4 | **HOLDS** | one build; the seven printed names on propext, Classical.choice, Quot.sound |
+| BH5 | **HOLDS** | bf-1397 `saltbuild EXIT=1`, 3 errors, at 13, 18 and 22, of the kinds pinned |
+
+Row 1057 has had no non-author read yet.
 
 ## What it is not
 - T's term, not the C: no theorem covers T. In the C the same step is undefined behaviour, a read behind the buffer or, in the comment, a pointer behind its end; what a compiled program does there is not said.
