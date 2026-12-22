@@ -1,0 +1,4 @@
+OW7  on the bug, 191 names, each in a buffer of its own count: without checks 191 end with a normal return, the answer one more than the room, and exactly one cell behind the buffer written, with a 0; with checks 191 end in FAULT with no cell at or behind the buffer's end changed
+     off the bug, 5280 names: without checks 5280 end as `wvu_ran` says with no cell at or behind the buffer's end changed; with checks 5280
+     controls: on the bug, with the bytes cut at the room 0 of 191 pass, with a dot for the last 0 0; off the bug, with one byte more 0 of 5280
+CARES-OWN-END ok
