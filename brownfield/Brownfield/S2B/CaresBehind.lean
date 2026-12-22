@@ -26,10 +26,21 @@ open Brownfield.REN (renC renT renV Twin Sep Out Same fault_renamed)
 
 /-! ## 1. A free place, and an exchange -/
 
+theorem below (s : Finset Int) : ∃ m, ∀ a ∈ s, a ≤ m := by
+  induction s using Finset.induction_on with
+  | empty => exact ⟨0, fun a h => absurd h (Finset.notMem_empty a)⟩
+  | insert b s _ ih =>
+    obtain ⟨m, hm⟩ := ih
+    refine ⟨max b m, fun a h => ?_⟩
+    rcases Finset.mem_insert.1 h with e | h
+    · rw [e]
+      exact le_max_left _ _
+    · exact (hm a h).trans (le_max_right _ _)
+
 /-- A store is finite: there is a place at or above b with every region and every cell below it. -/
 theorem above (σ : Store) (b : Int) : ∃ x, b ≤ x ∧ (∀ p n, σ.R.lookup p = some n → p < x) ∧ ∀ a v, σ.H.lookup a = some v → a < x := by
-  obtain ⟨m₁, h₁⟩ := σ.R.keys.exists_le
-  obtain ⟨m₂, h₂⟩ := σ.H.keys.exists_le
+  obtain ⟨m₁, h₁⟩ := below σ.R.keys
+  obtain ⟨m₂, h₂⟩ := below σ.H.keys
   refine ⟨max b (max (m₁ + 1) (m₂ + 1)), le_max_left _ _, fun p n hp => ?_, fun a v ha => ?_⟩
   · have h := h₁ p (Finmap.mem_keys.2 (Finmap.mem_iff.2 ⟨n, hp⟩))
     exact lt_of_lt_of_le (Int.lt_add_one_of_le h) ((le_max_left _ _).trans (le_max_right _ _))
@@ -84,6 +95,13 @@ theorem two_H {name q0 : Int} {Ln N : Nat} {fn g : Int → Int} {τ : Store} (h 
     · rw [if_neg hc] at ha
       cases ha
 
+/-- They begin at two places. -/
+theorem two_ne {name q0 : Int} {Ln N : Nat} {fn g : Int → Int} {τ : Store} (h : (RegionAt name Ln fn ∗ RegionAt q0 N g) τ) : name ≠ q0 := by
+  intro e
+  obtain ⟨σ1, σ2, ⟨-, hdR⟩, -, h1, h2⟩ := h
+  rw [e] at h1
+  exact hdR _ (Finmap.mem_iff.2 ⟨Ln, region_lookup h1⟩) (Finmap.mem_iff.2 ⟨N, region_lookup h2⟩)
+
 /-! ## 3. The source -/
 
 set_option maxRecDepth 200000 in
@@ -104,11 +122,7 @@ theorem wv_fault_any (q0 name z : Int) (Lq Ln : Nat) (fq fn : Int → Int)
   have rn : (σ ⊎ σf).R.lookup name = some Ln := lookupR_left (right_R (sep_comm hP))
   have rq : (σ ⊎ σf).R.lookup q0 = some Lq := lookupR_left (right_R hP)
   have hLq : 0 < Lq := hw.pos q0 Lq rq
-  have hnq : name ≠ q0 := by
-    intro e
-    obtain ⟨σ1, σ2, ⟨-, hdR⟩, -, h1, h2⟩ := hP
-    rw [e] at h1
-    exact hdR _ (Finmap.mem_iff.2 ⟨Ln, region_lookup h1⟩) (Finmap.mem_iff.2 ⟨Lq, region_lookup h2⟩)
+  have hnq : name ≠ q0 := two_ne hP
   -- the name's new place
   obtain ⟨x, hxq, hxR, hxH⟩ := above (σ ⊎ σf) (q0 + ((enc (bsR name fn z 0)).1.length : Int))
   have hxn : name ≠ x := by
@@ -342,7 +356,7 @@ theorem wvc_fault_any (q0 name z : Int) (Lq Ln : Nat) (fq fn : Int → Int)
     have hRn : S.2.R.lookup name = some Ln := by
       rw [hSR]
       exact hnR
-    have hk := (wv_name_kept q0 name Ln (by omega) hw hnR S hS).2 i hi
+    have hk := (wv_name_kept q0 name Ln (Ne.symm (two_ne hP)) hw hnR S hS).2 i hi
     exact S3.B.G.readback_cell_fault hR hm' hRR hlive hRn hi (hk.trans (CFT.left_H (CFT.right_H (sep_comm hP) hin)))
   · have hRq : S.2.R.lookup q0 = some Lq := by
       rw [hSR]
