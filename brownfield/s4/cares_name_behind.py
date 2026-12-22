@@ -9,7 +9,7 @@ Why: at the addresses of run_cares.c, which are those of `wvc_ran_name`, the nam
   NM10  the name right behind the buffer, the unchecked program, in the room that 1.11.0 computes
 The second runner is run_cares.c with two places changed by this script, each found exactly once: the name's address, and what the cells behind the buffer hold before a call. There a changed cell u<i> with i at or above the room, and below room + n, is the name's.
 The control is NM10: the name's cells are looked at in the same way there, and have to be seen changed. A second one (row 1096) is of NM9's own calls: the runner itself changes the name's first cell behind each call, or its NUL, and has to be seen to.
-LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones. A test and no proof: no theorem in raw cells covers a call of the second kind (`wvc_fault_any`, row 1094, covers its place in the layout's terms, for the calls that end in FAULT). A room of no cell is left out.
+LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones. A test and no proof. The theorem for NM9's calls is `wvc_ran_behind` (row 1102, Brownfield/S2B/RanBehind.lean); for NM10's, those of the unchecked program, there is none. A room of no cell is left out.
 """
 import os
 import struct

@@ -36,7 +36,7 @@ A store is finite, so there is a place above everything. The name goes there, `w
 | BH7 | **HOLDS** | two new files and two in `attempts/`; no heartbeat limit raised (`wv_fix` has `maxRecDepth 200000`) |
 
 ## What it is not
-- **There is no theorem in raw cells for this place.** `wvc_ran_full` speaks of registers and 64-bit words at the addresses of `s4/run_cares.c`, where the name lies in front of the buffer. `wvc_fault_any` speaks in the layout's terms and holds at any addresses. The runs of `s4/cares_name_behind.py`, 20,244 of 20,244, are at addresses that it covers, but nobody has proved for them that the machine starts as its premise `hD` asks.
+- **`wvc_fault_any` speaks in the layout's terms** (a store, `DriverCall`), at any addresses. In raw cells there are two places: `wvc_ran_full` has the name in front of the buffer, where `s4/run_cares.c` puts it, and `wvc_ran_behind` has it right behind (*row 1102*, below). Another place in raw cells, one with a gap for instance, is not proved.
 - *Row 1101*, a test by another head (its script is not in this folder): the same machine code with the name at six places in the buffer's page, right in front of the buffer and 0, 1, 2, 5 and 900 cells behind its end. At each place 20,244 calls end in FAULT with the buffer full and 9,576 return with the text, and no other cell changes. `hap` is false on all 20,244 at 0 cells, and on 16,141, 12,293 and 2,246 at 1, 2 and 5. The unchecked program changes the name at these four places, on 19,572, 16,007, 12,229 and 2,246 calls (a write of the value that was there does not show).
 - It is the FAULT's end. Where the bytes fit, the older theorem (`wvc_done`) had no such premise.
 - `fault_renamed` speaks of a run that faults, in the source language. Of one that returns it says nothing.
@@ -45,4 +45,24 @@ A store is finite, so there is a place above everything. The name goes there, `w
 ## The price
 5 to 7 Lean runs were pinned. It took 6.
 
-*Read by another head the same day (row 1101, ef581971..5db845ac): the theorems say what this page says of them, no score changes; the statements compared once more by a script of that head. The sentences marked row 1101 are from that read.*
+## Row 1102: the same place in raw cells
+Scored 2026-12-22 by the 336th vir head against addendum 1 of the predictions (d9318142). Three Lean runs: bf-1482, green at the first build; bf-1483 and bf-1484, the reds.
+
+**In one sentence** (`wvc_ran_behind`, `Brownfield/S2B/RanBehind.lean`): called as `s4/cares_name_behind.py` calls it, with a buffer of Lu cells and the name in the cells right behind them, the writer compiled with bounds checks comes back to its caller; the bytes of `enc` fit, and it returns them and their number, or they do not, the status is FAULT, and the buffer is full with the first of them; and in both cases the name with everything behind its NUL, the 512 cells in front of the buffer and the M cells behind the name are as they were.
+It speaks of registers and 64-bit words and names no store and no layout. Its premises are those of `wvc_ran_full` but for the two lines that say where the name is. All 29,820 calls of NM9 are calls of this kind: the ones that end in FAULT and the ones that return.
+
+The CVE's own case, with no premise left (`wvc_closed_behind`): `\.` right behind the two cells that 1.11.0 allots for it. The status is FAULT, the two cells hold 1 and 46, and the name is 92, 46, 0 as before. The unchecked writer puts a 0 on its first byte there; that is a test (NM10), no theorem says it.
+
+**How:** the call's premise asks that the machine's memory represents a store. `rep_of_held` (row 1077) gives that for every store whose cells the machine holds. So four regions side by side are written down, and `wvc_done` and `wvc_fault_any` speak of them. None of the older files is touched.
+
+| id | verdict | measured |
+|---|---|---|
+| BH8 | **HOLDS** | bf-1482 `saltbuild EXIT=0`, the first build |
+| BH9 | **HOLDS** | both statements and both structures compared by a script, by tokens |
+| BH10 | **HOLDS** | in the same build |
+| BH11 | **HOLDS, one of the three at the second try** | bf-1483 `saltbuild EXIT=1`: red at 140 and 176 as written there. The first mutant was red by a timeout (at 106 and at the head of its theorem, not at 118), which shows nothing of its statement. bf-1484, the same statement with a last step that decides: two errors, at 217 and 229 as written there, and the true statement with that step green |
+| BH12 | **HOLDS** | one new file and two in `attempts/`; no heartbeat limit raised |
+
+2 to 5 Lean runs were pinned. It took 3. *Read by nobody else yet.*
+
+*Row 1094 and its page were read by another head the same day (row 1101, ef581971..5db845ac): the theorems say what this page says of them, no score changes; the statements compared once more by a script of that head. The sentences marked row 1101 are from that read.*
