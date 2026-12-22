@@ -1,10 +1,11 @@
 /-
   row 1075 (PREDICTIONS-S4-SUDO-RAN-FIXED): THE PLAIN CODE OF THE FIXED LOOP OF sudo 1.9.5p2 AT THE ADDRESSES WHERE s4/ RAN IT, from the cells of the machine before the call to its cells after it. `p2_ran` names no store, no layout and no term but the program.
   - The layout, the store, the machine at the call (`Called`) and the table of lengths are RanUp.lean's (row 1072).
-  - Part 1: the premises on the code, for every `size`, every k and every table of lengths from 1 to 15. Part 2: what the loop leaves, `written`. Part 3: `p2_ran`. Part 4: closed calls on the machine of `p1_ran_closed`.
+  - Part 1: the premises on the code, for every `size`, every k and every table of lengths from 1 to 15. Part 2: what the loop leaves, `written`. Part 3: `p2_ran`. Part 4: closed calls on the machine of `p1_ran_closed`. Part 5: the program that s4/EmitSudo.lean prints as `fixed` is this one.
 -/
 import Brownfield.S2B.RanUp
 import Brownfield.S2B.X86UvAny
+import Brownfield.S2B.TypedUj
 
 namespace Brownfield.S2BRanV
 open VIRC VIRL1 VIRL2 Brownfield.S2BS Brownfield.S2BE Brownfield.LoaderB Brownfield.STU Brownfield.BB
@@ -167,9 +168,27 @@ theorem p2_ran_null : ∃ n, (X86.runP (PR S2BRan.S4.ilen 1 1) n cpu0).rip = 0x5
   obtain ⟨n, -, h2, -, h4, h5, -, hc, hr, -⟩ := p2_ran S2BRan.S4.ilen_ok 1 1 (by decide) (by decide) (by decide) [92, 0, 97, 0] (by decide) (by decide) 4 (by decide) (by decide) [92, 32] true (by decide) (.inl ⟨rfl, by decide⟩) (by decide) called0
   exact ⟨n, h2, h4, h5, hc 0 (by decide), hr 1 (by decide) (by decide)⟩
 
+/-! ## 5. The program that was printed -/
+
+namespace S4E
+/-- The word program at (size, k). *(EmitSudo.lean's text; tools/mk_ran_uj.py compares the two.)* -/
+def low (which : String) (size k : Int) :=
+  if which == "fixed" then lower2T Γu (eTyU size k) [] else if which == "fixedj" then lower2T Γuj (eTyUj size k) [] else lower2T Γp (eTyUp size k) []
+end S4E
+
+theorem low_fixed (size k : Int) : S4E.low "fixed" size k = lower2T Γu (eTyU size k) [] := by
+  unfold S4E.low
+  rw [if_pos (by decide)]
+
+/-- **What EmitSudo.lean prints as `fixed` is the program of `p2_ran`,** at every `size` and k, with the lengths that it prints by. -/
+theorem p2v_prog (size k : Int) : S3.lower3B false S2BRan.S4.ilen (S4E.low "fixed" size k).2 (S4E.low "fixed" size k).1 base = PR S2BRan.S4.ilen size k := by
+  rw [low_fixed]
+  rfl
+
 end Brownfield.S2BRanV
 
 #print axioms Brownfield.S2BRanV.size_bound
 #print axioms Brownfield.S2BRanV.p2_ran
 #print axioms Brownfield.S2BRanV.p2_ran_closed
 #print axioms Brownfield.S2BRanV.p2_ran_null
+#print axioms Brownfield.S2BRanV.p2v_prog
