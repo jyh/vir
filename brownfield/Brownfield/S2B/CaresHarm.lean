@@ -137,6 +137,9 @@ theorem run_end : endB (runU (lower2T Γw eTyW []).2 roomH 4000 (.run (lower2T �
 set_option maxRecDepth 200000 in
 theorem tbl_len : Nat.ble ((lower2T Γw eTyW []).2.length + 1) (2 ^ 64) = true := by by_kernel
 
+set_option maxRecDepth 200000 in
+theorem tbl_lt : (lower2T Γw eTyW []).2.length < 2 ^ 64 := Nat.le_of_ble_eq_true tbl_len
+
 /-! ## 4. The machine -/
 
 /-- **`wvu_closed_behind`: WITHOUT BOUNDS CHECKS.** The machine of `wvc_closed_behind`, `\.` right behind the two cells that 1.11.0 allots, and the program that the compiler makes of the same term without checks. It comes back to its caller with the status of a normal return and the answer 3; the two cells hold 1 and 46, and the third byte of the answer, a 0, stands on the name's first byte: where 92, 46, 0 was, 0, 46, 0 is. -/
@@ -155,7 +158,7 @@ theorem wvu_closed_behind : ∃ n, (X86.runP (PRu S2BRan.S4.ilen) n cpuB).rip = 
     obtain ⟨⟨⟨⟨⟨rfl, c0⟩, c1⟩, n0⟩, n1⟩, n2⟩ := hr
     have hlen := S2BRan.S4.ilen_ok
     obtain ⟨n, hR⟩ := lower3u_runs (C := CRu S2BRan.S4.ilen) (p := PRu S2BRan.S4.ilen) (L := LB S2BRan.S4.ilen) rfl rfl (fun o => (hlen o).1)
-      (Nat.lt_of_le_of_lt (bytesU_le _ fun o => (hlen o).2) (by decide)) (Nat.lt_of_succ_le (Nat.le_of_ble_eq_true tbl_len)) (okL _) (hcanonU _ fun o => (hlen o).2) (by decide) rfl (callU _) rfl (roomH_ok _) h
+      (Nat.lt_of_le_of_lt (bytesU_le _ fun o => (hlen o).2) (by decide)) tbl_lt (okL _) (hcanonU _ fun o => (hlen o).2) (by decide) rfl (callU _) rfl (roomH_ok _) h
     simp only [S3.R3] at hR
     obtain ⟨⟨-, r2, -, r4⟩, ⟨-, -, -, hrep⟩, -, hW⟩ := hR
     exact ⟨n, r2, r4, hW 0 (show 0 < 1 by decide), (hrep _ (live_buf (i := 0) (by decide))).trans c0, (hrep _ (live_buf (i := 1) (by decide))).trans c1,
