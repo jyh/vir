@@ -41,7 +41,7 @@ The code is read open, with shapes for its two free variables and no addresses. 
 | NM7 | **HOLDS** | two new files and two in `attempts/`; no heartbeat limit raised (`wv_ck` and `wv_ck_buffer` have `maxRecDepth 200000`: *row 1091*) |
 | NM8 (*row 1091*) | **HOLDS** | 29,820 of 29,820: the unchecked writer too, at these addresses |
 | NM9 (*row 1091*) | **HOLDS** | the name right behind the buffer, the checked writer: 9,576 and 20,244 calls end as they should, the name changed on 0 |
-| NM10 (*row 1091*) | **HOLDS** | the same place, the unchecked writer: 191 names lose their first byte, 5,280 calls are right |
+| NM10 (*row 1091*) | **HOLDS** | the same place, the unchecked writer: 191 names lose their first byte, 5,280 calls are right. *Row 1104:* on one of the 191, `\.`, that is a theorem (`RESULTS-CARES-HARM.md`) |
 
 The pins of the reds were in the file before their run, and the commit that holds them is four seconds younger than the start of that run: the hook had refused it once, for a path in the log of bf-1454. The audit bf-1456 is in the same commit and began 17 seconds before it (*row 1091*); its file has the sha256 that its log names.
 
