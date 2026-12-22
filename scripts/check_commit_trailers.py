@@ -453,7 +453,9 @@ def _one_file_at_a_time_arm() -> list[str]:
     Two properties, neither of them a memory reading, so they hold on every platform and cost nothing. The reader reads
     a file only when its row is taken: the second file is rewritten after the first row, and its new text must be what
     comes. And main() lets each text go: a text that counts its living copies must never have more than two (the one
-    in hand and the one being fetched) over six files. An empty tree must still be refused."""
+    in hand and the one being fetched) over six files. An empty tree must still be refused.
+    And what each text gave is KEPT: with a finding in the first, the fourth and the last of six files, main() names all
+    three (a main() that kept the last file's findings alone passed every other arm)."""
     import contextlib
     import io
     import tempfile
@@ -470,6 +472,7 @@ def _one_file_at_a_time_arm() -> list[str]:
             Text.live -= 1
 
     found = []
+    url = "https://" + _HOST.replace(chr(92), "") + "/code/planted\n"
     saved_root, saved_argv, reader = ROOT, sys.argv, tracked_files
     try:
         with tempfile.TemporaryDirectory() as tmp:
@@ -486,8 +489,9 @@ def _one_file_at_a_time_arm() -> list[str]:
             (repo / "b.txt").write_text("after\n", encoding="utf-8", newline="\n")
             if [first, *rows] != [("a.txt", "before\n"), ("b.txt", "after\n")]:
                 found.append("arm 7: tracked_files read the second file before the first row was taken")
-            for name, n, want in (("six files", 6, 0), ("no file", 0, 1)):
-                tracked_files = lambda: ((f"f{i}.txt", Text("clean\n")) for i in range(n))
+            for name, n, planted, want in (("six files", 6, (), 0), ("three findings in six files", 6, (0, 3, 5), 1),
+                                           ("no file", 0, (), 1)):
+                tracked_files = lambda: ((f"f{i}.txt", Text(url if i in planted else "clean\n")) for i in range(n))
                 with contextlib.redirect_stdout(io.StringIO()) as said:
                     try:
                         rc = main()
@@ -495,8 +499,11 @@ def _one_file_at_a_time_arm() -> list[str]:
                         rc = f"none, it needs the whole list ({e})"
                 if rc != want:
                     found.append(f"arm 7, {name}: exit {rc}, want {want}")
-                if n and f"{n} tracked files scanned" not in said.getvalue():
+                if n and not planted and f"{n} tracked files scanned" not in said.getvalue():
                     found.append(f"arm 7, {name}: the verdict does not say how many files it scanned")
+                named = [i for i in range(n) if f"  f{i}.txt  " in said.getvalue()]
+                if named != list(planted) or (planted and f"{len(planted)} tracked file(s) carry" not in said.getvalue()):
+                    found.append(f"arm 7, {name}: the findings of files {list(planted)} were planted, {named} were named")
             if Text.peak > 2:
                 found.append(f"arm 7: main() held {Text.peak} of six files' text at once (at most two: in hand and being fetched)")
     finally:

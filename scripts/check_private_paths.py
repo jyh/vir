@@ -1878,6 +1878,7 @@ def _self_test_inner() -> int:
     finally:
         os.path.relpath = _relpath13
 
+    _tree_findings_arm(failures)
     mem_receipt = f"{_history_memory_arm(failures)}; {_tree_memory_arm(failures)}"
     for f in failures:
         print(f"SELF-TEST FAIL: {f}")
@@ -1961,6 +1962,22 @@ def _history_memory_arm(failures: list) -> str:
                         f"beyond an idle import -- it holds the diff whole (the vir hang, row 159)")
     return (f"history walk cost {_shown_cost(cost)} over a {size // (1024 * 1024)} MiB diff (budget: under one copy; "
             f"walk peak {walk // 1024} KiB, idle peak {idle // 1024} KiB)")
+
+
+def _tree_findings_arm(failures: list) -> None:
+    """EVERY ROW OF THE STREAM IS JUDGED (2026-12-22): 30,000 rows of three files with a private path in the first row, in
+    the middle and in the last, and all three must be found. The memory arm below reads what the scan costs, never what
+    it found: a scan that stopped after its first thousand rows cost nothing and passed every arm."""
+    n, want = 30_000, (0, 15_000, 29_999)
+    path = "see projects/claude/" + "saltbench-sys" + "tems" + "/tasks/a.md"
+    saved = tree_rows
+    try:
+        globals()["tree_rows"] = lambda: ((f"f{i * 3 // n}.md", f"{path} {i}" if i in want else "clean") for i in range(n))
+        got = sorted({(f, line) for f, _, line in tree_findings()})
+    finally:
+        globals()["tree_rows"] = saved
+    if got != sorted((f"f{i * 3 // n}.md", f"{path} {i}") for i in want):
+        failures.append(f"tree_findings: a private path stood in rows {want} of {n}, and {len(got)} of the three were found")
 
 
 def _tree_memory_arm(failures: list) -> str:
