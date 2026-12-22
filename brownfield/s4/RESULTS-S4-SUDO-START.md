@@ -1,4 +1,4 @@
-# RESULTS — the start state of sudo's test is the theorems' (STATUS-vir row 990)
+# RESULTS — the start state of sudo's test is the theorems' (row 990)
 
 The predictions are `PREDICTIONS-S4-SUDO-START.md`, pinned at 5f676136 before any line of the check was written. This page scores them.
 
@@ -63,7 +63,8 @@ Predictions: addendum 1 of `PREDICTIONS-S4-SUDO-START.md`, pinned at d97710dd be
 theorems' live set meets `Lay3.Ok`: ENV, STACK, the result buffer, the control block and the live cells are pairwise apart, and the live cells are
 separate (`sep_of_layout`). The bound is not tight: a live region may start anywhere above the control block's last byte. **Limit:** that the test's
 two-region store is well formed and placed is SST3's script, not a Lean proof; the code premises stay open. *(Corrected the same day, the read's F7:
-"not tight" is reasoning by the same omega argument, neither proved nor measured; SSL2's red shows only that cb's own cell fails.)*
+"not tight" is reasoning by the same omega argument, neither proved nor measured; SSL2's red shows only that cb's own cell fails.)* *(12-22: for the original loop both are closed,
+the two-region store and the premises on the code: `p1_ran`, `../RESULTS-S4-SUDO-RAN.md`.)*
 
 ## Addendum 2: the non-author read, and its lemmas homed
 A non-author read at d316f2b4: **HOLDS WITH CORRECTIONS**, seven findings, all about words; the Lean and both checks hold, both checks re-ran

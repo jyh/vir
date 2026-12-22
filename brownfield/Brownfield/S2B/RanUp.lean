@@ -395,17 +395,48 @@ theorem eaLen_le (e : Ea) : eaLen e ≤ 7 := by
   · repeat' split
     all_goals omega
 
-/-- **s4/EmitSudo.lean's table is one of those that `p1_ran` takes.** -/
+theorem ok_ite {c : Prop} [Decidable c] {a b : Nat} (ha : 1 ≤ a ∧ a ≤ 15) (hb : 1 ≤ b ∧ b ≤ 15) : 1 ≤ (if c then a else b) ∧ (if c then a else b) ≤ 15 := by
+  by_cases h : c
+  · rw [if_pos h]; exact ha
+  · rw [if_neg h]; exact hb
+
+theorem ok_ea (e : Ea) : 1 ≤ 2 + eaLen e ∧ 2 + eaLen e ≤ 15 := by
+  have := eaLen_le e
+  omega
+
+theorem ok1 : 1 ≤ 1 ∧ 1 ≤ 15 := by decide
+theorem ok2 : 1 ≤ 2 ∧ 2 ≤ 15 := by decide
+theorem ok3 : 1 ≤ 3 ∧ 3 ≤ 15 := by decide
+theorem ok4 : 1 ≤ 4 ∧ 4 ≤ 15 := by decide
+theorem ok5 : 1 ≤ 5 ∧ 5 ≤ 15 := by decide
+theorem ok6 : 1 ≤ 6 ∧ 6 ≤ 15 := by decide
+theorem ok7 : 1 ≤ 7 ∧ 7 ≤ 15 := by decide
+theorem ok10 : 1 ≤ 10 ∧ 10 ≤ 15 := by decide
+
+/-- One row of the table, read by definition. -/
+local macro "row" : tactic => `(tactic| first
+  | exact ok_ea _
+  | exact ok_ite ok7 ok10
+  | exact ok_ite ok4 (ok_ite ok6 ok7)
+  | exact ok_ite ok3 ok4
+  | exact ok_ite ok2 ok1
+  | exact ok1
+  | exact ok3
+  | exact ok5
+  | exact ok6
+  | exact ok10)
+
+/-- **s4/EmitSudo.lean's table is one of those that `p1_ran` takes.** By the cases of the instruction, after which each row is read by definition: Lean's own split of this match runs out of recursion depth at any limit tried (bf-1418, attempts/IlenProbe1072.lean and IlenProbe1072b.lean). -/
 theorem ilen_ok (o : X86.Op) : 1 ≤ ilen o ∧ ilen o ≤ 15 := by
-  unfold ilen
-  split
-  all_goals first
-    | omega
-    | (split <;> omega)
-    | (split <;> first | omega | (split <;> omega))
-    | (rename_i e; have := eaLen_le e; omega)
-    | (rename_i e _; have := eaLen_le e; omega)
-    | (rename_i e _ _; have := eaLen_le e; omega)
+  cases o with
+  | mov sz d s =>
+    cases sz <;> rcases d with ⟨r, h⟩ | e | v <;> rcases s with ⟨r', h'⟩ | e' | v' <;> first | row | (cases r <;> cases h <;> row)
+  | bin k sz d s => cases sz <;> cases d <;> cases s <;> row
+  | shift k sz d a => cases sz <;> cases a <;> row
+  | lea sz d e => cases sz <;> row
+  | push sz s => cases sz <;> cases s <;> row
+  | pop sz d => cases sz <;> cases d <;> row
+  | _ => row
 
 end S4
 

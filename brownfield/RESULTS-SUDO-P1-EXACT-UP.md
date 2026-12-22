@@ -49,7 +49,7 @@ Of the 1,003 inputs of `s4/`, 371 with the bug:
 ## What it is not
 - **On 324 of the 371 inputs with the bug no theorem says what the code does,** nor on the 117 without it whose `size` is too small for the text. There the source faults (`p1u_safe_iff`) and the compiled code has no check. On 422 of these 441 it was seen to write behind `user_args`; on the other 19 the C only reads
   behind `from`, and a read leaves no trace that the runner could see. That the code does there what the C does is a test (`s4/RESULTS-S4-SUDO.md`).
-- **The theorem is about the model of x86, and the runs are runs.** At the runner's addresses the premises on the code are still not proved (`s4/RESULTS-S4-SUDO-START.md`); Rosetta 2 is not an x86-64 processor.
+- **The theorem is about the model of x86, and the runs are runs.** At the runner's addresses the premises on the code are still not proved (`s4/RESULTS-S4-SUDO-START.md`); Rosetta 2 is not an x86-64 processor. *(12-22: they are proved there now, `p1_ran`, `RESULTS-S4-SUDO-RAN.md`.)*
 - Of memory that belongs to neither buffer nothing is said.
 - `user_args` starts as zeros in the runs, so a cell where 0 is written does not show there. In the theorem it does. *(The reader of row 1070 filled it with 0x77 instead: on all 562 every cell is the theorem's, and on the 47 the NUL inside of the text is seen.)*
 - T is tested, not proved; the packed form of the loop, not sudo; k is not 0; a cell of 64 bits holds one byte.
