@@ -448,12 +448,13 @@ theorem p1_ran_bug (size : Int) (hszR : inRange size = true) {ret0 : W} (hret : 
   obtain ⟨n, -, h2, -, h4, -, -, hc, -, -⟩ := p1_ran S4.ilen_ok size 1 hszR (by decide) (by decide) [92, 0, 97, 0] (by decide) (by decide) 4 (by decide) [0, 97, 32] (by decide) (by decide) hret h
   exact ⟨n, h2, h4, hc 0 (by decide), hc 1 (by decide), hc 2 (by decide)⟩
 
-/-- A machine that is so. -/
+/-- A machine that is so. The four cells of `user_args` and the one behind them hold 0x77, one of the two fillings of s4/sudo_p2_covered.py: an empty memory reads as 0, so without a filling a 0 in the buffer, or a cell "as it was", would not show whether it was written (row 1093). -/
 def cpu0 : X86.Cpu :=
   { regs := { r14 := 0x200120000000, rbx := 0x200130000000, r12 := 0x2001000FFFE0, rsp := 0x2001100FFFF8 }, rip := 0x200000000000,
     mem := X86.Mem.empty.writeN 0x2001100FFFF8 0x500000 8 |>.writeN 0x200130000010 0x200100000000 8 |>.writeN 0x200130000018 0x200110000000 8
       |>.writeN 0x2001000FFFE0 0x200200001000 8 |>.writeN 0x2001000FFFE8 4 8 |>.writeN 0x2001000FFFF0 0x200300001000 8 |>.writeN 0x2001000FFFF8 4 8
-      |>.writeN 0x200200001000 92 8 |>.writeN 0x200200001008 0 8 |>.writeN 0x200200001010 97 8 |>.writeN 0x200200001018 0 8 }
+      |>.writeN 0x200200001000 92 8 |>.writeN 0x200200001008 0 8 |>.writeN 0x200200001010 97 8 |>.writeN 0x200200001018 0 8
+      |>.writeN 0x200300001000 0x77 8 |>.writeN 0x200300001008 0x77 8 |>.writeN 0x200300001010 0x77 8 |>.writeN 0x200300001018 0x77 8 |>.writeN 0x200300001020 0x77 8 }
 
 theorem called0 : Called [92, 0, 97, 0] 4 0x500000 cpu0 where
   stopped := by decide

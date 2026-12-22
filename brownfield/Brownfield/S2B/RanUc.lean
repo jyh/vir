@@ -271,13 +271,13 @@ theorem p1c_ran {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o �
 
 /-! ## 4. Closed calls, on the machine of `p1_ran_closed`: `from` holds `\` NUL `a` NUL, `user_args` four cells -/
 
-/-- **k = 2, the true number of arguments:** the backslash hides the first NUL, the loop runs out of `from`, and the machine is back with the status FAULT. The cell behind `user_args` is as it was. -/
+/-- **k = 2, the true number of arguments:** the backslash hides the first NUL, the loop runs out of `from`, and the machine is back with the status FAULT. The cell behind `user_args` holds the 0x77 that it held. -/
 theorem p1c_closed_fault : ∃ n, (X86.runP (PR S2BRan.S4.ilen 4 2) n cpu0).rip = 0x500000 ∧ (X86.runP (PR S2BRan.S4.ilen 4 2) n cpu0).mem.readN 0x200130000000 8 = 1 ∧
-    (X86.runP (PR S2BRan.S4.ilen 4 2) n cpu0).mem.readN (cellAddr 0x200300001000 4) 8 = cpu0.mem.readN (cellAddr 0x200300001000 4) 8 := by
+    (X86.runP (PR S2BRan.S4.ilen 4 2) n cpu0).mem.readN 0x200300001020 8 = 0x77 := by
   obtain ⟨n, ⟨-, h2, -⟩, hor, -, -, hB⟩ := p1c_ran S2BRan.S4.ilen_ok 4 2 (by decide) (by decide) (by decide) [92, 0, 97, 0] (by decide) (by decide) (by decide) 4 (by decide) (by decide) 1 (by decide) (by decide) (by decide) called0
   rcases hor with ⟨S, hS, -⟩ | ⟨-, h4⟩
   · exact absurd (hS.symm.trans (show p1Out [92, 0, 97, 0] (BitVec.ofInt 64 2).toNat = none by decide)) (by simp)
-  · exact ⟨n, h2, h4, hB 0 (by decide)⟩
+  · exact ⟨n, h2, h4, (hB 0 (by decide)).trans (by decide +kernel)⟩
 
 /-- **k = 1:** the loop stays inside, and the wrong text comes back as if all were well: NUL `a` NUL, where the right one is `\` NUL. The checks stop the damage and not the bug. -/
 theorem p1c_closed_wrong : ∃ n, (X86.runP (PR S2BRan.S4.ilen 4 1) n cpu0).rip = 0x500000 ∧ (X86.runP (PR S2BRan.S4.ilen 4 1) n cpu0).mem.readN 0x200130000000 8 = 0 ∧

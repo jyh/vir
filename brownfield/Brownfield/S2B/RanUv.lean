@@ -153,20 +153,20 @@ theorem p2_ran {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o �
 
 /-! ## 4. Closed calls, on the machine of `p1_ran_closed` -/
 
-/-- **`size` 2:** the answer is `user_args`, and it holds the right text, `\` NUL, where the old loop's code left NUL `a` NUL. The third cell is as it was. -/
+/-- **`size` 2:** the answer is `user_args`, and it holds the right text, `\` NUL, where the old loop's code left NUL `a` NUL. The third cell holds the 0x77 that it held. -/
 theorem p2_ran_closed : ∃ n, (X86.runP (PR S2BRan.S4.ilen 2 1) n cpu0).rip = 0x500000 ∧ (X86.runP (PR S2BRan.S4.ilen 2 1) n cpu0).mem.readN 0x200130000000 8 = 0 ∧
     (X86.runP (PR S2BRan.S4.ilen 2 1) n cpu0).mem.readN 0x200120000000 8 = 1 ∧
     (X86.runP (PR S2BRan.S4.ilen 2 1) n cpu0).mem.readN 0x200300001000 8 = 92 ∧ (X86.runP (PR S2BRan.S4.ilen 2 1) n cpu0).mem.readN 0x200300001008 8 = 0 ∧
-    (X86.runP (PR S2BRan.S4.ilen 2 1) n cpu0).mem.readN 0x200300001010 8 = cpu0.mem.readN 0x200300001010 8 := by
+    (X86.runP (PR S2BRan.S4.ilen 2 1) n cpu0).mem.readN 0x200300001010 8 = 0x77 := by
   obtain ⟨n, -, h2, -, h4, h5, -, hc, hr, -⟩ := p2_ran S2BRan.S4.ilen_ok 2 1 (by decide) (by decide) (by decide) [92, 0, 97, 0] (by decide) (by decide) 4 (by decide) (by decide) [92, 32] true (by decide) (.inl ⟨rfl, by decide⟩) (by decide) called0
-  exact ⟨n, h2, h4, h5, hc 0 (by decide), hc 1 (by decide), hr 2 (by decide) (by decide)⟩
+  exact ⟨n, h2, h4, h5, hc 0 (by decide), hc 1 (by decide), (hr 2 (by decide) (by decide)).trans (by decide +kernel)⟩
 
-/-- **`size` 1:** the text does not fit; the answer is NULL, and the one byte that fits is there. -/
+/-- **`size` 1:** the text does not fit; the answer is NULL, the one byte that fits is there, and the second cell holds the 0x77 that it held. -/
 theorem p2_ran_null : ∃ n, (X86.runP (PR S2BRan.S4.ilen 1 1) n cpu0).rip = 0x500000 ∧ (X86.runP (PR S2BRan.S4.ilen 1 1) n cpu0).mem.readN 0x200130000000 8 = 0 ∧
     (X86.runP (PR S2BRan.S4.ilen 1 1) n cpu0).mem.readN 0x200120000000 8 = 0 ∧
-    (X86.runP (PR S2BRan.S4.ilen 1 1) n cpu0).mem.readN 0x200300001000 8 = 92 ∧ (X86.runP (PR S2BRan.S4.ilen 1 1) n cpu0).mem.readN 0x200300001008 8 = cpu0.mem.readN 0x200300001008 8 := by
+    (X86.runP (PR S2BRan.S4.ilen 1 1) n cpu0).mem.readN 0x200300001000 8 = 92 ∧ (X86.runP (PR S2BRan.S4.ilen 1 1) n cpu0).mem.readN 0x200300001008 8 = 0x77 := by
   obtain ⟨n, -, h2, -, h4, h5, -, hc, hr, -⟩ := p2_ran S2BRan.S4.ilen_ok 1 1 (by decide) (by decide) (by decide) [92, 0, 97, 0] (by decide) (by decide) 4 (by decide) (by decide) [92, 32] true (by decide) (.inl ⟨rfl, by decide⟩) (by decide) called0
-  exact ⟨n, h2, h4, h5, hc 0 (by decide), hr 1 (by decide) (by decide)⟩
+  exact ⟨n, h2, h4, h5, hc 0 (by decide), (hr 1 (by decide) (by decide)).trans (by decide +kernel)⟩
 
 /-! ## 5. The program that was printed -/
 
