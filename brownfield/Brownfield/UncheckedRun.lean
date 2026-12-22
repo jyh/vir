@@ -146,7 +146,7 @@ def runU (tbl : Table) (R : Room) : Nat → WSt × WMem → Option (List W × WM
 
 /-- **`runU_sim`: where the run comes to an end, the code without checks comes to the same end.** -/
 theorem runU_sim {C : Ctx3} {p : Program} {L : Lay3} (E : StepEnv C p L) {tbl : Table} (hT : TblOk C p tbl) (hck : C.chk = false) {R : Room} (hR : RoomOk R L) :
-    ∀ (f : Nat) (W : WSt × WMem) (ws : List W) (m' : WMem) (s : Cpu), runU tbl R f W = some (ws, m') → R3 C p L W s → ∃ n, R3 C p L (.done ws, m') (runP p n s)
+    ∀ (f : Nat) (X : WSt × WMem) (ws : List W) (m' : WMem) (s : Cpu), runU tbl R f X = some (ws, m') → R3 C p L X s → ∃ n, R3 C p L (.done ws, m') (runP p n s)
   | 0, _, _, _, _, h, _ => by cases h
   | f + 1, (.done ws', m), ws, m', s, h, h3 => by
     simp only [runU, Option.some.injEq, Prod.mk.injEq] at h
