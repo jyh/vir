@@ -24,3 +24,7 @@ The row stops at 6 builds.
 ## What would show it wrong
 A run that returns NULL. The x86 theorems that are there cover it only where the arguments are there and `size` is too small; here it returns NULL also where `from` does not hold k arguments, and there the word run must still not fault. That rests on `p2v_claim` alone, which is a claim about every state of the run, so it should go through; if the link from the
 source's runs to the machine's asked anywhere for the arguments (`Seg`), it would show here.
+
+## Addendum 1 (2026-12-22, the same head; before any build of the reds, and before the four files have been built)
+`attempts/SudoP2ExactCRed.lean`: `saltbuild EXIT=1` with exactly three errors, at 17 (UCR1), 22 (UCR2) and 27 (UCR3), each a type mismatch at the term.
+The statements were compared before the build, by a script that reads the files and not the generators: 13 and 13 of the source files, 9 and 9 of the x86 files, 0 differ; `hbyte` once in each claim of the hardened ones; a wrong room is seen.
