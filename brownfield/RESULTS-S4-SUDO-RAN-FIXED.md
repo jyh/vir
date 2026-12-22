@@ -28,7 +28,7 @@ The hardened theorem asks for the same and nothing more: its program wants the c
 | 2 | 1, 0 | 92, 0, and the third cell is as it was | `p2_ran_closed`, `p2j_ran_closed`. The old loop's code left 0, 97, 0 here (`p1_ran_closed`) |
 | 1 | 0, 0: NULL | 92, and the second cell is as it was | `p2_ran_null`, `p2j_ran_null` |
 
-*(Row 1076, in `attempts/Read1076Probe.lean`: k = 3 and `size` 3, so that an argument is missing and the room runs out first: NULL, with 92, 32, 97, and the fourth cell as it was, `ran_missing` and `ranj_missing`. And in `RanArgs.lean` the call as sudo makes it, `size` 4 and k = 2, with the arguments `\` and `a`: 92, 32, 97, 0, `p2j_args_closed`.)*
+*(Row 1076, in `attempts/Read1076Probe.lean`: k = 3 and `size` 3, so that an argument is missing and the room runs out first: NULL, with 92, 32, 97, and the fourth cell as it was, `ran_missing` and `ranj_missing`. And in `RanArgs.lean` a call with the `size` and the k that sudo's caller computes, 4 and 2, with the arguments `\` and `a`: 92, 32, 97, 0, `p2j_args_closed`.)*
 
 **The programs that were printed are these** (`p2v_prog`, `p2j_prog`): what `s4/EmitSudo.lean` prints as `fixed` and as `fixedj` is the theorems' program, at every `size` and k. Its text of `low` is copied, and the generator refuses if the copy is not the text. *(Row 1076: the same text means the same program only if its names mean the same, and the copy stands under other `open` lines. With the text under the emitter's own `open` line the two are equal by definition: `low_same`, `prog_fixed`, `prog_fixedj`.)*
 

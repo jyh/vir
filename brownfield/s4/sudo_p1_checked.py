@@ -7,6 +7,7 @@ The inputs, the runner and its records are sudo_test.py's; the text is `p1out` o
 Covered: `size` at least 1 (`user_args` has `size` cells here, and the theorem wants one) and k not 0. End 1: a text for k arguments that is no longer than `size`. End 2, FAULT: every other covered input.
 At both ends the cells of `from`, the 512 in front of `user_args` and those behind it must be as they were; the runner prints each cell that changed. What `user_args` itself holds at a FAULT is counted and not judged: the theorem says nothing of it.
 Control: the same inputs with the code that has no checks (image/sudo-orig).
+The caller's own calls (row 1080): `size` is what the k arguments take with their NULs. On those: how often the right text comes back, a WRONG one with a normal return, and FAULT. The right text is `p2out` of tools/sudo_p2_domain.py, the fixed loop's.
 LIMITS: Rosetta 2, not an x86-64 processor; `user_args` starts as zeros, so a written 0 does not show; a write of the value that was there does not show.
 Exit 0 iff every line's claim holds.
 """
@@ -46,6 +47,21 @@ def main(work):
     b = sum(R[i][0] == 'FAULT' and around(i, R[i]) for i in two)
     print('the first end: `user_args` returned with the theorem\'s text, nothing around it changed: %d of %d' % (a, len(one)))
     print('the second end: FAULT, nothing around `user_args` changed: %d of %d; on %d of them the loop had written in `user_args` before' % (b, len(two), sum(bool(R[i][2]) for i in two)))
+    s = importlib.util.spec_from_file_location('p2', os.path.join(os.path.dirname(here), 'tools', 'sudo_p2_domain.py'))
+    P2 = importlib.util.module_from_spec(s)
+    s.loader.exec_module(P2)
+
+    def packed(k, m):
+        i = 0
+        for _ in range(k):
+            i = m.index(0, i) + 1
+        return i
+
+    own = [i for i in range(len(X)) if covered[i] and X[i][0] == packed(X[i][1], X[i][2])]
+    right = [i for i in own if fits[i] and text[i] == P2.p2out(X[i][1], list(X[i][2]))[0]]
+    wrong = [i for i in own if fits[i] and i not in right]
+    print('with the `size` that the caller computes: %d calls; the right text on %d, a wrong one and a normal return on %d (the machine\'s, %d), FAULT on %d'
+          % (len(own), len(right), len(wrong), sum(R[i][0] == 'DONE' and R[i][2] == C.record(text[i]) for i in wrong), sum(R[i][0] == 'FAULT' for i in own)))
     U = st.call(work, images, 'orig', X)
     out = sum(not around(i, U[i]) or U[i][0] not in ('DONE', 'FAULT', 'OVF', 'RES') for i in two)
     done = sum(U[i][0] == 'DONE' for i in two)

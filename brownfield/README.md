@@ -29,7 +29,7 @@ Three lists name x86 theorems, each with its file and line (`python3 -I tools/ax
 Six to read first:
 - [`p2j_ran_args`](Brownfield/S2B/RanArgs.lean): sudo's fixed unescape loop, compiled, at fixed addresses and in terms of registers and 64-bit words alone: for any arguments, packed as sudo's caller sizes them, the machine returns with the
   arguments unescaped and joined in its buffer (`RESULTS-S4-SUDO-RAN-FIXED.md`; axioms: `logs/bf-1433.log`). [`p2j_ran_args_steps`](Brownfield/S2B/RanUjSteps.lean) says in how many steps, at most.
-- [`p1c_ran`](Brownfield/S2B/RanUc.lean): the old loop, that of CVE-2021-3156, compiled with bounds checks, on every input: it returns, or it stops with the status FAULT, and the cells in front of its buffer and behind it are as they were.
+- [`p1c_ran`](Brownfield/S2B/RanUc.lean): the old loop, that of CVE-2021-3156, compiled with bounds checks, on every input of 1 to 2^20 cells: it returns, or it stops with the status FAULT, and the cells in front of its buffer and behind it are as they were.
   The checks stop the overflow and do not mend the bug (`RESULTS-SUDO-P1-CHECKED.md`; axioms: `logs/bf-1437.log`).
 - [`unesc_x86j_out_reaches`](Brownfield/S2B/TotalUj.lean): sudo's fixed unescape loop, compiled, reaches a state that holds the value it returns and the cells of its
   output buffer (axioms: `logs/bf-1275.log`). The lists have an older form, [`unesc_x86j`](Brownfield/S2B/X86Uj.lean), which gives the value only, assumes a finished run
