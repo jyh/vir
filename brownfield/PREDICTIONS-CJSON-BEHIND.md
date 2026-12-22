@@ -25,3 +25,6 @@ backward rule, the rule about the load, the three uses of the doors, the four en
 An open text whose run stops at another load than the first behind the buffer. RESULTS-CJSON-DIFF has the native reads at one past the end, 3,189, and at two past, 251, an open comment; for those T's probe comes one step before the read.
 
 *attempts/GreenCjFRed.lean (bf-1391) was written against the doors as they were; its KD2 speaks of any Q and is not built again. The new red file takes its place.*
+
+## Addendum 1 (after bf-1396, which is green at its first build; before the red file is built)
+`attempts/GreenCjFRed2.lean`, bf-1397: `saltbuild EXIT=1` with exactly 3 errors. BK1 (index |s|), line 13, a type mismatch. BK2 (`/*/`), line 18, "`decide` proved that the proposition … is false". BK3 (two behind), line 22, `omega` cannot prove it.
