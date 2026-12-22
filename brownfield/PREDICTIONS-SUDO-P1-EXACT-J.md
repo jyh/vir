@@ -42,3 +42,13 @@ A cell of `from` that is no byte: then the hardened term's poison arm faults whe
 
 ## Addendum 1 (after bf-1407; before the red file is built)
 `attempts/SudoP1ExactJRed.lean`, bf-1408: `saltbuild EXIT=1` with exactly 2 errors. XJR1 (block 3 with nothing known of the cells), line 17, `refine ite_cases` does not fit: the goal is the poison head's `letE`, no `ite`. XJR2 (the text with its first byte dropped), line 26, a type mismatch.
+
+*bf-1408: 2 errors, at 17 and 26, as pinned.*
+
+## Addendum 2 (row 1065; before its builds): the compiled loop called on an input that hits the bug
+`Brownfield/S2B/ClosedBug.lean`, by `tools/mk_closed_bug.py` from ClosedPacked.lean (row 1042's store, layout and machine) with two bytes changed: `from` is backslash, NUL, `a`, NUL and 12 times `x`; k = 1; `user_args` is 4 zero cells. The code facts are X86WitUnj.lean's as they stand.
+
+| id | prediction |
+|---|---|
+| XB1 | Green within 2 builds. `p1_bug_at`: `p1_x86j_any_out_reaches` at closed terms, no premise left; `p1_bug_cells`: the first three cells of `user_args` are 0, 97, 0; `bugB`: the argument hits the bug, so no theorem before row 1064 speaks of this input. |
+| XB2 (it can fail) | `attempts/ClosedBugRed.lean`: exactly 2 errors, "`decide` proved that the proposition … is false": the right text's 92 in the first cell (line 13), and `NoBug` of this input (line 17). |
