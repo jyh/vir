@@ -3,7 +3,8 @@
 Scored 2026-12-21 by the 319th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-SUDO-P1-DOMAIN (fb9b8a32). No Lean was run: this is a census and a price, no theorem. The run is `logs/sudo1059-p1-domain.log`, 13 seconds, by `tools/sudo_p1_domain.py`.
 The function is sudo 1.9.5p1's loop, public and fixed since January 2021; nothing here goes beyond the function and its two buffers.
 
-**In one sentence:** with exactly its k arguments in `from`, the old loop is safe if and only if no argument ends in an unescaped backslash and the right text fits; every other input makes it read or write behind a buffer.
+**In one sentence:** with exactly its k arguments in `from`, k ≥ 1, the old loop is safe if and only if no argument ends in an unescaped backslash and the right text fits; every other such input makes it read or write behind a buffer.
+*("k ≥ 1" was added after a non-author read, row 1061: with k = 0 the loop writes in FRONT of `user_args`.)*
 
 "Unescaped" is `hitsBug` of row 704: the scan stands on the argument's last byte, and that byte is a backslash.
 
@@ -57,4 +58,8 @@ What it would say: with a NUL in the last cell of `from` and k ≥ 1, no state o
 ## What it is not
 - The function in its packed form (k arguments in one block of memory), not sudo, and nothing about what an overrun can be used for.
 - Arguments of at most 3 bytes over 9 byte values. The spec is a claim about every input only once it is a theorem.
-- The author's own instrument: the model is row 704's, but the spec, the populations' third part and the guard pages are new and have had no other reader.
+- The author's own instrument: the model is row 704's, but the spec, the populations' third part and the guard pages are new. *Read by another head the same day (row 1061), which holds SX1 to SX6: 114,991 cases of its own, every string of up to 6 cells over NUL,
+  `a`, backslash and space, whatever its last cell is, every k and every D: 0 differ from the spec, native or in a loop written anew from the C.*
+- *Every `from` here ends in a NUL. It need not: with any last cell the spec holds, and T's term has one door more, block 5, the look at the byte behind a backslash (that read's finding). In A `user_args` is overrun by the space alone, never by a copied byte: the sizes there are
+  0, |S| - 1, |S| and |S| + 1.*
+- *The price's "have their lemma": those lemmas have their post fixed and speak of `size`; the theorem proves them again for any post, about the cells (PREDICTIONS-SUDO-P1-EXACT).*
