@@ -53,7 +53,7 @@ For the premises, read the theorem and not a page's summary of it.
 ## Checking it
 - `lake build Brownfield.S2B.TotalUj` in this folder builds that file and all it imports (mathlib first); `lean-toolchain` and `lake-manifest.json` pin the rest. The record's builds ran the
   same through `logged-build.sh`, whose queue wrapper, `saltbuild.sh`, is not in the repository. No fresh clone was built for this page.
-- `Audit.lean` and `Audit2.lean` print the axioms of the listed theorems in one build each (`logs/bf-1342.log`, `logs/bf-1343.log`). They are two files because two modules
+- `Audit.lean` and `Audit2.lean` print the axioms of the listed theorems in one build each (`logs/bf-1362.log`, `logs/bf-1363.log`). They are two files because two modules
   declare one name.
 - `python3 -I tools/axioms_census.py -v` reads the logs, and needs no Lean. `python3 -I tools/ir_again.py OUTDIR` compiles the C to IR again (macOS).
 
