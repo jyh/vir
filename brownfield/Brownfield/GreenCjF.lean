@@ -387,7 +387,7 @@ theorem cj_faults (p : Int) (s : List Nat) (hT : Text s) (hn : minify s = none) 
 /-- **And it is the first cell behind the buffer:** the run of an open text reaches a load at index |s| + 1 of the buffer, which has |s| + 1 cells there. In an open comment that load is T's probe for the step over two bytes. -/
 theorem cj_reads_behind (p : Int) (s : List Nat) (hT : Text s) (hn : minify s = none) (σ : Store) (hσ : RegionAt p (s.length + 1) (bufAt p (s ++ [0])) σ) :
     ∃ as τ e σ' g, Steps₂ (eCl p, σ) (.letOp .load as τ e, σ') ∧ Atom.evalL as = some [.const (.cap p), .const (.int ((s.length : Int) + 1))] ∧ RegionAt p (s.length + 1) g σ' := by
-  obtain ⟨c, hs, as, τ, e, q, j, σ', rfl, hvs, -, hb, g, hg⟩ := cj_run p s hT hn σ hσ
+  obtain ⟨c, hs, as, τ, e, q, j, σ', rfl, -, hvs, -, hb, g, hg⟩ := cj_run p s hT hn σ hσ
   rw [store_empty_union_right] at hs
   cases hb
   exact ⟨as, τ, e, σ', g, hs, hvs, hg⟩
@@ -417,6 +417,17 @@ theorem stuck_unique {c x y : Config} (hx : Steps₂ c x) (hy : Steps₂ c y) (n
     | step h1' h2' =>
       obtain rfl := step₂_det h1 h1'
       exact ih h2' nx
+
+/-- **There is no other fault:** every state of an open text's run that faults is that load, the first cell behind the buffer. -/
+theorem cj_fault_is_behind (p : Int) (s : List Nat) (hT : Text s) (hn : minify s = none) (σ : Store) (hσ : RegionAt p (s.length + 1) (bufAt p (s ++ [0])) σ)
+    (c : Config) (hs : Steps₂ (eCl p, σ) c) (hc : Faults c) :
+    ∃ as τ e σ' g, c = (.letOp .load as τ e, σ') ∧ Atom.evalL as = some [.const (.cap p), .const (.int ((s.length : Int) + 1))] ∧ RegionAt p (s.length + 1) g σ' := by
+  obtain ⟨c', hs', hc'⟩ := cj_run p s hT hn σ hσ
+  obtain rfl := stuck_unique hs hs' hc.2 (loadOut_faults hc').2
+  obtain ⟨as, τ, e, q, j, σ', rfl, -, hvs, -, hb, g, hg⟩ := hc'
+  rw [store_empty_union_right] at *
+  cases hb
+  exact ⟨as, τ, e, σ', g, rfl, hvs, hg⟩
 
 /-- The run returns if and only if the text is closed. -/
 theorem cj_returns_iff (p : Int) (s : List Nat) (hT : Text s) (σ : Store) (hσ : RegionAt p (s.length + 1) (bufAt p (s ++ [0])) σ) :
@@ -452,6 +463,7 @@ end Brownfield.CJV
 #print axioms Brownfield.CJV.allF
 #print axioms Brownfield.CJV.cj_faults
 #print axioms Brownfield.CJV.cj_reads_behind
+#print axioms Brownfield.CJV.cj_fault_is_behind
 #print axioms Brownfield.CJV.cj_safe_iff
 #print axioms Brownfield.CJV.cj_returns_iff
 #print axioms Brownfield.CJV.cj_faults_D1

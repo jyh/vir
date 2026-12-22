@@ -30,3 +30,13 @@ An open text whose run stops at another load than the first behind the buffer. R
 `attempts/GreenCjFRed2.lean`, bf-1397: `saltbuild EXIT=1` with exactly 3 errors. BK1 (index |s|), line 13, a type mismatch. BK2 (`/*/`), line 18, "`decide` proved that the proposition … is false". BK3 (two behind), line 22, `omega` cannot prove it.
 
 *Scored the same day in RESULTS-CJSON-DOMAIN.md, row 1057: BH1 to BH5 HOLD.*
+
+## Addendum 2 (row 1058, the non-author read, before the two changes below are built)
+The read takes two findings into the files. (1) `LoadOut` did not say that the part of the store Q speaks of is disjoint from the frame; now it does. (2) `cj_faults` and `cj_reads_behind` each give a state, and no theorem said that it is one state:
+`cj_fault_is_behind` says that EVERY state of the run that faults is that load.
+
+| id | prediction |
+|---|---|
+| BH6 | Green at the first build. Of TripleF.lean's 27 theorems two change (`loadOut_faults`, `load_outF`), in their proofs only; of GreenCjF.lean's, `cj_reads_behind`, in its proof only; no statement that was there changes. |
+| BH7 (it can fail) | A red, attempts/GreenCjFRed3.lean, one error: BK4, the new theorem at index \|s\| + 2, line 14, a type mismatch. That is where the C reads after an open comment. |
+
