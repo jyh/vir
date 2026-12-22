@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""cares_own.py: row 1115 (PREDICTIONS-CARES-OWN, OW7): the runs of the c-ares writer in a buffer of the size that c-ares 1.11.0's own count gives for the name, held against what `wv_own_size` says.
+
+usage: python3 -I -B s4/cares_own.py WORK      (any cwd; WORK must not exist: the runner, the jobs)      a few seconds
+
+The names, the runner, the specification and the reading of a line are cares_short.py's; the room of each call is `cntL` of its name (tools/cares_rel_check.py: 1, then one for each byte, an escape pair as one, then one more unless the name is empty or its last byte is '.'). The code is image/cares-plain.P.bin, and image/cares-chk.P.bin beside it.
+  a name ON the bug (its last label ends on an escaped '.'):
+    without checks: a normal return, the answer is the room and one, all of the bytes stand from the buffer's start on, so ONE cell behind the buffer is written, with a 0, and no other cell is changed;
+    with checks: FAULT, and no cell at or behind the buffer's end is changed.
+  a name OFF the bug: both programs end alike, as `wvu_ran` says, and no cell at or behind the buffer's end is changed.
+Controls, on the names on the bug: the judgement of the unchecked runs with the bytes cut at the room, and with a '.' in place of the last 0, has to fail on every call; on the names off the bug: with one byte more said to be written, on every call.
+LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones; the cells around are the 512 in front of the buffer and those up to the end of its page; the room is the count of the Lean specification, transcribed, and not a run of the library's counting loop. A test of what the theorem SAYS, against the bytes of the image.
+Exit 0 iff every line's claim holds.
+"""
+import os
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+here = os.path.dirname(os.path.abspath(__file__))
+tools = os.path.join(os.path.dirname(here), 'tools')
+
+
+def main(work):
+    sys.path[:0] = [here, tools]
+    sys.argv = [sys.argv[0], tools]                       # cares_enc_check.py reads the folder of the tools from there
+    import cares_native as CN
+    from cares_name_behind import run
+    from cares_ran import enc, read
+    from cares_rel_check import endsEscL, cntL
+    os.makedirs(work)
+    exe = os.path.join(work, 'run_cares')
+    arch = ['-arch', 'x86_64'] if sys.platform == 'darwin' else []
+    subprocess.run(['cc', *arch, '-O1', '-Wall', os.path.join(here, 'run_cares.c'), '-o', exe], check=True)
+    P = CN.names()
+    E = [enc(n) for n in P]
+    room = [cntL(n) for n in P]
+    J = list(zip(P, room))
+    U = [read(l) for l in run(work, 'u', exe, 'cares-plain.P.bin', J)]
+    C = [read(l) for l in run(work, 'c', exe, 'cares-chk.P.bin', J)]
+    on = [i for i, n in enumerate(P) if endsEscL(n)]
+    off = [i for i, n in enumerate(P) if not endsEscL(n)]
+
+    def says(r, i, o):
+        """what `wvu_ran` says of a call, with the bytes o in the cells"""
+        return r[0] == 'DONE' and r[1] == (len(o) if E[i][1] else 4294967295) and r[2] == dict(enumerate(o)) and not r[3]
+
+    def inside(r, i):
+        return all(0 <= c < room[i] for c in r[2])
+
+    u_on = sum(says(U[i], i, E[i][0]) and U[i][1] == room[i] + 1 and [c for c in sorted(U[i][2]) if c >= room[i]] == [room[i]] and U[i][2][room[i]] == 0 for i in on)
+    c_on = sum(C[i][0] == 'FAULT' and inside(C[i], i) and not C[i][3] for i in on)
+    print('OW7  on the bug, %d names, each in a buffer of its own count: without checks %d end with a normal return, the answer one more than the room, and exactly one cell behind the buffer written, with a 0; with checks %d end in FAULT with no cell at or behind the buffer\'s end changed' % (len(on), u_on, c_on))
+    u_off = sum(says(U[i], i, E[i][0]) and inside(U[i], i) for i in off)
+    c_off = sum(says(C[i], i, E[i][0]) and inside(C[i], i) for i in off)
+    print('     off the bug, %d names: without checks %d end as `wvu_ran` says with no cell at or behind the buffer\'s end changed; with checks %d' % (len(off), u_off, c_off))
+    cut = sum(says(U[i], i, E[i][0][:room[i]]) for i in on)
+    dot = sum(says(U[i], i, E[i][0][:-1] + [46]) for i in on)
+    more = sum(says(U[i], i, E[i][0] + [0]) for i in off)
+    print('     controls: on the bug, with the bytes cut at the room %d of %d pass, with a dot for the last 0 %d; off the bug, with one byte more %d of %d' % (cut, len(on), dot, more, len(off)))
+    ok = len(P) == 5471 and u_on == c_on == len(on) == 191 and u_off == c_off == len(off) == 5280 and cut == dot == more == 0
+    print('CARES-OWN-END', 'ok' if ok else 'NOT AS PREDICTED')
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    sys.exit(main(sys.argv[1]))
