@@ -21,7 +21,8 @@ ERRATA-MODINT (OBJECT-MODINT, whose "beside it" means this directory) and ERRATA
 - A.4 a hand lowering of the fused router to x86-64 assembly
 
 The paper is [arXiv:2611.02285](https://arxiv.org/abs/2611.02285) (v1, 2026-11-01). Its posted source holds the §5 exhibits byte for byte and A.1 to A.3 line for
-line. Its A.4 is the listing repaired as errata E1, E2, E3 and E5 say; `object/` keeps A.4 as it was frozen. *(Compared 2026-12-21; until then this page said that
+line. Its A.4 is the listing repaired as errata E1, E2, E3 and E5 say, with a paragraph on what is
+checked of it; `object/` keeps A.4 as it was frozen. *(Compared 2026-12-21; until then this page said that
 the paper was not yet posted.)*
 
 ## The preregistered predictions
