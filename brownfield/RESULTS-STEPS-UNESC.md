@@ -43,7 +43,8 @@ rebuilt X86UjSteps.lean after the read's F1 changed its generated header (no dec
 
 ## Limits
 - The bound is in Lf, the from capability's length, not in the bytes the loop reads before its k-th NUL; row 1012's Z measure is
-  the route to a bound in those (not done here).
+  the route to a bound in those (not done here). *[12-21: done since, by a count of NULs: 19,271 + 19,187 Z, `unesc_x86j_steps_z`,
+  RESULTS-STEPS-Z-PACKED.md.]*
 - 19,187 is the worst price per advance of from's index (a backslash followed by a byte from 9 to 13). The model's 65 word-level
   runs at size 16, k 4 used at most 0.717 of the bound (0.641 at size 1000, k 1). Nothing is measured on the compiled machine code.
 - The claims model is a Python model of chkK; the kernel's acceptance of the claims (`uj_labels`) is what is relied on, and the

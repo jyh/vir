@@ -4,6 +4,9 @@ Written by the row's executor on 2026-12-20, after PREDICTIONS-STEPS-UNESC-Z.md 
 in its second form: a page that says why not, with the counterexample and the log lines it was read from. No claims table and no
 checker instance were written, because no table can pass.
 
+*[12-21, row 1034: a checker with such a rule change exists now, StepsCheckZN, and `unesc_x86j_steps_z` is proved with it:
+RESULTS-STEPS-Z-PACKED.md. This page is about StepsCheckZK and stands.]*
+
 **In one line.** Row 1017's count is over k packed NUL-terminated strings, and the loop's edge 16 -> 1 steps the index past
 each NUL (index +1) and counts one string down (x -1). StepsCheckZK (Brownfield.NSZK, row 1024) can carry that call in two
 ways. Z-CALL (i) needs the caller's z low to be at least 2. Z-CALL (ii) needs label 1 to assume ZP nowhere. The input k = 1, with

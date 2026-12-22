@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""mk_headlines_steps.py [--check | --selftest]: write HEADLINES-BROWNFIELD-STEPS.tsv, the list of step-count theorems (rows 992 to 1030): every column-0
-theorem in Brownfield/S2B/*.lean, control files (*Ctl*) apart, whose statement bounds the number of machine steps, `∃ … mm, mm ≤ BOUND ∧ …`. A statement
+"""mk_headlines_steps.py [--check | --selftest]: write HEADLINES-BROWNFIELD-STEPS.tsv, the list of step-count theorems (rows 992 to 1034): every column-0
+theorem in Brownfield/S2B/*.lean, control files (*Ctl*) and closed calls (Closed*) apart, whose statement bounds the number of machine steps, `∃ … mm, mm ≤ BOUND ∧ …`. A statement
 runs from the name to the first `:=` outside brackets. The bound is read from it, whitespace flattened; nothing is typed. REFUSED, with no file written: a theorem
 named `*_x86*_steps` or `*_steps_z` with no such bound; and a count of rows that differs from the count of `∃ … mm, mm ≤` in the files, taken
 separately (a bound that belongs to no theorem's own statement). Limits: a bound in another shape in a theorem with another
@@ -23,6 +23,12 @@ def statement(t, i):
         elif depth == 0 and t.startswith(':=', j) or t.startswith('\ntheorem ', j):
             return t[i:j]
     return t[i:]
+
+
+def wanted(f):
+    """a file of theorems for all arguments: no control file, no file of closed calls"""
+    b = f.split('/')[-1]
+    return 'Ctl' not in b and not b.startswith('Closed')
 
 
 def read(files):
@@ -51,20 +57,21 @@ def selftest():
     r1, e1 = read([('g.lean', good)])
     _, e2 = read([('t.lean', term)])
     _, e3 = read([('i.lean', inner)])
-    ok = e1 == '' and r1 == [('a_x86_steps', 'brownfield/g.lean:1', '3 + 2 * n')] and 'another form' in e2 and '2 bounds' in e3
-    print('mk_headlines_steps --selftest: a good theorem read; one with no bound before one with, and a bound inside a proof, refused:', 'ok' if ok else 'NOT ok')
+    pick = [f for f in ('d/X86ClosedSteps.lean', 'd/ClosedUjStepsZ2.lean', 'd/X86UjStepsCtl.lean', 'd/X86UjSteps.lean') if wanted(f)]
+    ok = pick == ['d/X86ClosedSteps.lean', 'd/X86UjSteps.lean'] and e1 == '' and r1 == [('a_x86_steps', 'brownfield/g.lean:1', '3 + 2 * n')] and 'another form' in e2 and '2 bounds' in e3
+    print('mk_headlines_steps --selftest: a good theorem read; one with no bound before one with, and a bound inside a proof, refused; control files and closed calls left out:', 'ok' if ok else 'NOT ok')
     return 0 if ok else 1
 
 
 def main():
     if sys.argv[1:] == ['--selftest']:
         return selftest()
-    files = [(f, open(f, encoding='utf-8').read()) for f in sorted(glob.glob('Brownfield/S2B/*.lean')) if 'Ctl' not in f]
+    files = [(f, open(f, encoding='utf-8').read()) for f in sorted(glob.glob('Brownfield/S2B/*.lean')) if wanted(f)]
     rows, why = read(files)
     if why:
         print('REFUSED:', why)
         return 1
-    out = ('# the step-count theorems of the x86 programs (rows 992 to 1030): how many machine steps a compiled call takes, at most '
+    out = ('# the step-count theorems of the x86 programs (rows 992 to 1034): how many machine steps a compiled call takes, at most '
            '(tools/mk_headlines_steps.py)\nlayer\tname\tdecl\tsearch\tbound\n'
            + ''.join(f'brownfield\t{n}\t{d}\tbrownfield\t{b}\n' for n, d, b in rows))
     P = 'HEADLINES-BROWNFIELD-STEPS.tsv'

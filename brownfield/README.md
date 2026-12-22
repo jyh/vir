@@ -43,7 +43,8 @@ Then the pages:
 - `AGENT-FIX-SUMMARY.md`: a fix written by an agent and chosen by measurement, carried through the same chain as the
   shipped fix, down to [`cares_count_a1_x86j_value`](Brownfield/S2B/X86KA1j.lean).
 - `RESULTS-STEPS-*.md`: the step bounds. Where a page's name ends in `-Z`, the bound is in the length of the string that is there, not in
-  the length of its buffer. sudo's loop has only the bound in the buffer's length; `WHYNOT-STEPS-UNESC-Z.md` says why.
+  the length of its buffer. sudo's loop has two: `RESULTS-STEPS-UNESC.md` in the buffer's length, and `RESULTS-STEPS-Z-PACKED.md` in the bytes that its
+  arguments occupy, by a checker that counts NULs (`WHYNOT-STEPS-UNESC-Z.md` says why the one before it could not).
 - `s4/RESULTS-S4-*.md`: the machine code itself, run under Rosetta 2 and NOT on an x86-64 processor: crc32_z against zlib on 693 inputs, and sudo's loop, old and fixed,
   on 1,003 made inputs, 371 of them with the bug.
 
