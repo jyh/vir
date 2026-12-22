@@ -32,6 +32,9 @@ Brownfield.WR4K` (X86WitW4Main), balances its parentheses, so row 759's join nev
 its "0 findings" did not cover the two namespaces on the second line. Lean's `open` takes names at a column greater than its own,
 so an indented line whose first token is a name (or a `(` list) now continues the open, unless the open ended with `in`; a
 command keyword, a comment or a blank line ends it. LIMIT: an `open` not at column 0 is not read (OPEN is anchored).
+
+Row 1095: the `end` of a `mutual` block was taken for the namespace's, so what stands behind such a block (in 45 files) was
+indexed one namespace too far out: a false SHADOWED, and a COLLIDES that would not have been seen.
 """
 import os
 import re
@@ -43,7 +46,7 @@ DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|pa
                   r"(?:theorem|lemma|def|abbrev|structure|inductive|class|instance|opaque|axiom)\s+"
                   r"([^\s:({\[⦃]+)")
 NS = re.compile(r'^namespace\s+(\S+)')
-SEC = re.compile(r'^(?:noncomputable\s+)?section\b')
+SEC = re.compile(r'^(?:(?:noncomputable\s+)?section|mutual)\b')     # each of them has an `end` of its own, and none gives a name
 END = re.compile(r'^end\b')
 OPEN = re.compile(r'^open\s+(.*)$')
 LIMITS = ('LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and '
@@ -338,7 +341,15 @@ def selftest():
         open_lines = fixed
     arms.append(('S8 RED (row 759\'s reading restored): the continuation plant reads 0 findings, rc 0',
                  rc == 0 and '0 finding(s)' in out))
-    for p in (one, wrapped, cont, cmd):
+    # Row 1095 (found at bf-1465's prebuild): the `end` of a `mutual` block closed the namespace, so SmallRoomAF.lean's `afV`, which stands behind one, was `Brownfield.afV`.
+    arms.append(('S9 a declaration behind a mutual block is in the namespace still',
+                 decls_of('namespace A\nmutual\ndef f := 1\nend\ndef g := 2\nend A\ndef h := 3\n') == [('A.f', 3), ('A.g', 5), ('h', 7)]))
+    mut = os.path.join(d, 'PlantMutual.lean')
+    with open(mut, 'x', encoding='utf-8') as f:
+        f.write('import Brownfield.SmallRoomAF\n\nnamespace Brownfield.ZZT\nopen Brownfield.SMR (afV run_af)\nend Brownfield.ZZT\n')
+    rc, out = run(mut)
+    arms.append(('S10 two names from behind a mutual block, opened: 0 findings, rc 0', rc == 0 and ' 0 finding(s)' in out))
+    for p in (one, wrapped, cont, cmd, mut):
         os.remove(p)
     os.rmdir(d)
     for label, good in arms:
