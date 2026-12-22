@@ -1,6 +1,6 @@
 # RESULTS-SUDO-P1-DOMAIN: where the loop of CVE-2021-3156 goes wrong, exactly (row 1059)
 
-Scored 2026-12-21 by the 319th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-SUDO-P1-DOMAIN (fb9b8a32). No Lean was run: this is a census and a price, no theorem. The run is `logs/sudo1059-p1-domain.log`, 13 seconds, by `tools/sudo_p1_domain.py`.
+Scored 2026-12-21 by the 319th vir head, on local branch `brownfield-p1dom`, against PREDICTIONS-SUDO-P1-DOMAIN (fb9b8a32). No Lean was run: this is a census and a price, no theorem. *(The theorem was proved the same day: RESULTS-SUDO-P1-EXACT.)* The run is `logs/sudo1059-p1-domain.log`, 13 seconds, by `tools/sudo_p1_domain.py`.
 The function is sudo 1.9.5p1's loop, public and fixed since January 2021; nothing here goes beyond the function and its two buffers.
 
 **In one sentence:** with exactly its k arguments in `from`, k ≥ 1, the old loop is safe if and only if no argument ends in an unescaped backslash and the right text fits; every other such input makes it read or write behind a buffer.
