@@ -47,7 +47,7 @@ The layer's older theorems about a program without checks start from a run of th
 What was pinned wrong on the way: "one step is out of its buffer, the last store" (addendum 1). There are two, a load and a store; two runs of the kernel said false before a trace said where. 5 to 9 Lean runs were pinned, and it took 8.
 
 ## What it is not
-- **One name, one place, one state of the machine.** Nothing is proved here of another name, of a buffer of another length, or of a name that lies elsewhere.
+- **One name, one place, one state of the machine.** Nothing is proved here of another name, of a buffer of another length, or of a name that lies elsewhere. (*Row 1112:* with the name in FRONT of the buffer there is a theorem for every name and every length, `wvu_ran`, `RESULTS-CARES-SHORT.md`; behind it this call is still the only one.)
 - **Not the whole of `ares_create_query`,** and not the byte that it writes behind its allocation: the section on the library, above.
 - **Nothing of the caller:** what c-ares does with the name afterwards, or whether an attacker gets anything from the byte, is not said. In the trace the 0 is the only value written behind the buffer on this call.
 - **Not of a store at an address that is not live.** The five cells of the test are live in the layout; `runU` gives nothing where an access leaves them.
