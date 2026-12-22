@@ -30,3 +30,7 @@ Six conditions on the text, no two together, and one of them always holds: that 
 
 *bf-1382 (red, 9 errors, one cause): in each of the nine tests the way for "it is not that byte" asked Lean for a `Decidable` instance before the widths of the bit vectors were numbers; S2 writes it the other way round, and so does this file now.
 CL4 is false: it failed in the blocks. No statement has changed, and all of part 3 passed at the first build.*
+
+## Addendum 1 (after bf-1383, which is green; before the red file is built)
+`attempts/GreenCjJ3Red.lean`, bf-1385: `saltbuild EXIT=1` with exactly 4 errors. KS1 (a vertical tab), line 14, "`decide` proved that the proposition … is false". KS2 (`//` as a plain slash), line 18, the same. KS3 (a string read in the
+mode top), line 22, a type mismatch. KS4 (block 13 asked for a star), line 29, a type mismatch.

@@ -22,3 +22,7 @@ Written 2026-12-21 by the 316th vir head, on local branch `brownfield-cjson`, be
 
 ## What would show it wrong
 `totalise` refused: then some rule under the claim uses that the triple is partial, and the page says which. A premise that has to be added to `CjClaim`: then S1's statement was wrong, and it is written down as that.
+
+## Addendum 1 (after S3 is green, bf-1383; before any build of this page's object or of its reds)
+`attempts/GreenCjJ4Red.lean`, bf-1386, if bf-1384 is green: `saltbuild EXIT=1` with exactly 5 errors. KF1 (a NUL inside the text), line 13, and KF3 (an open string), line 21, and KF4 (the total form at the string of CVE-2019-11834), line 25: "`decide`
+proved that the proposition … is false". KF2 (the cells behind the NUL cleared), line 17, and KF5 (the total form from `cj_claim` alone; added to the four above), line 29: a type mismatch.
