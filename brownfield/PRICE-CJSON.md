@@ -166,3 +166,18 @@ The rule's range does not move for that: a tested statement is not a build. The 
 range is widest (5 to 35), so the next price would rest on a measurement of this program and not of its templates.
 **What the whole of L2 would buy:** for every closed string the term leaves `buffer s`, for a program whose two CVEs are refuted in the same model; one more program with a full value theorem, and the first of the layer that
 works in place. The x86 half is the dearer one and needs a decision of its own.
+
+## ADDENDUM 3 (2026-12-21, row 1048): after L2 S1 and S2; the new price
+**Spent: 11 builds** (SPEC 2, 0A 1, R 2, S1 3, S2 3). S1 and S2 together: 6, at the bottom of their range of 6 to 10.
+
+| step | by the rule | now | why |
+|---|---|---|---|
+| L2 S3, the outer loop | 5–35 | **2–5** | eight more lemmas of S2's kind (DESIGN-CJSON-L2: four for white space, the two comments' openings, the quote, the plain byte); S2 took 3 builds for nine. The new thing in them is the length of the path before the common way back: 9 to 11 blocks for a plain byte, where S2's longest has 6 |
+| L2 S4, the claim | 3–16 | **1–3** | one induction on (length, mode) over the eighteen lemmas (S1's `top_nil`, S2's nine, S3's eight), and `claim_of_top`, which is proved |
+| x86, all stages | 29–82 | 29–82 | nothing measured |
+
+**The left half of the table is now a measurement of this program and not of its templates; the right half still is not.** L2 would end at 14 to 19 builds in all, against the first price's 20 to 69 for the same stages (ADDENDUM 1).
+What would show it wrong: a path of 11 blocks that passes the heartbeat limit in one declaration, or a byte's test that the read-back does not reach (`== 32`, 9, 13 have no instance yet).
+
+**Recommendation: finish L2 (3 to 8 builds), then stop before x86.** At the end of L2 there is a theorem that can be said in one sentence: on every closed text the term leaves the SPEC's buffer. The x86 half is the dearer one, and
+what it would add is known from the seventeen programs before it.
