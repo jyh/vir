@@ -1,8 +1,8 @@
 name: Harness
 
-# Every lake project of this repository can give an axiom receipt: it has its one build wrapper and its audit control, and every in-repo
+# Every lake project of this repository has what an axiom receipt asks for: its one build wrapper and its audit control, and every in-repo
 # module that an audit imports is a build target (harness/triple_drive.py --dry-run). It runs no Lean and says nothing of any proof.
-# #173 added km/ without the two files, and nothing in CI asked, so harness/reproduce.sh ended rc 1 on master for two days.
+# #172 added km/ without the two files, and nothing in CI asked, so harness/reproduce.sh ended rc 1 on master for two days.
 on:
   push:
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   population:
-    name: every lake project can give an axiom receipt (a dry run, no Lean)
+    name: every lake project has its build wrapper and its audit control (a dry run, no Lean)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

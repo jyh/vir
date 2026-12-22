@@ -21,8 +21,8 @@ ERRATA-MODINT (OBJECT-MODINT, whose "beside it" means this directory) and ERRATA
 - A.4 a hand lowering of the fused router to x86-64 assembly
 
 The paper is [arXiv:2611.02285](https://arxiv.org/abs/2611.02285) (v1, 2026-11-01). Its posted source holds the §5 exhibits byte for byte and A.1 to A.3 line for
-line. Its A.4 is the listing repaired as errata E1, E2, E3 and E5 say, with a paragraph on what is
-checked of it; `object/` keeps A.4 as it was frozen. *(Compared 2026-12-21; until then this page said that
+line. Its A.4 is the listing with the defects of errata E1, E2, E3 and E5 repaired, and a paragraph on
+what is checked of it; `object/` keeps A.4 as it was frozen. *(Compared 2026-12-21; until then this page said that
 the paper was not yet posted.)*
 
 ## The preregistered predictions
@@ -70,8 +70,9 @@ It extracts counts only and does not rebuild. `harness/selftest.sh` shows that t
 To re-check the axiom receipts by BUILDING, run `PRIO=P1 python3 harness/triple_drive.py <a scratch dir outside the repo>`: it
 finds every lake project and `Audit*.lean`, builds and audits each through its `logged-build.sh`, gates each audit with
 `harness/axiom_gate.py`, and prints the table recorded in `harness/TRIPLE-CENSUS-2026-11-25.md` (addendum). `--dry-run` lists
-the population without building, and refuses a project that could not give a receipt; `reproduce.sh` and `.github/workflows/harness.yml` run that dry run. It read
-15 projects and 17 audits at 2def5d8, and with `km/` 16 and 18. *(From #173, 2026-12-19, until `km/` got its wrapper and its control on 2026-12-21, the dry run
+the population without building, and refuses a project that has not exactly one build wrapper, or has no `AuditControl.lean`. It does not ask whether they work: that is
+the real drive's to show, and `axiom_gate.py`'s. `reproduce.sh` and `.github/workflows/harness.yml` run that dry run. It read
+15 projects and 17 audits at 2def5d8, and with `km/` 16 and 18. *(From #172, 2026-12-19, until `km/` got its wrapper and its control on 2026-12-21, the dry run
 refused `km/`, so `reproduce.sh` ended rc 1 on that check.)* Use a checkout of its own for the real drive: `km/` rebuilds `k5/`, `k7/`, `l3/` and `deflate/` in place.
 
 ## Limits (each one rides with the verdicts it bounds)
@@ -84,8 +85,8 @@ refused `km/`, so `reproduce.sh` ended rc 1 on that check.)* Use a checkout of i
   layout at high addresses. This is a property of the frozen object, not of the proof.
 - The two-call theorem covers two calls, not n. Between the calls, the caller writes only the second
   call's buffer.
-- A.4 *as written* is refuted (P5, errata E2 and E3). The refinement theorem is about A.4 as repaired by
-  errata E1–E5.
+- A.4 *as written* is refuted (P5, errata E2 and E3). The refinement theorem is about A.4 with the
+  defects of errata E1–E5 repaired.
 
 ## The typing amendment B → B′
 `predictions/PREDICTIONS-amend-10.md` (14efadc) declares a second scoring in a new typing style: the VIR's

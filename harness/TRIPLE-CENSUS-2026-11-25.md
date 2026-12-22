@@ -95,7 +95,7 @@ artifacts alone. (A dry run builds nothing; the 17/17 above is the drive in this
 
 ## Addendum 2026-12-21: `km/`, and why nobody saw that it was missing
 
-`km/` (#173, 2026-12-19: the theorems of `k5/`, `k7/`, `s3/` and `deflate/` that `s4/`'s pages cite, over this tree's compiler) came without a
+`km/` (#172, 2026-12-19: the theorems of `k5/`, `k7/`, `s3/` and `deflate/` that `s4/`'s pages cite, over this tree's compiler) came without a
 `logged-build.sh` and without an `AuditControl.lean`. From then on the dry run refused it, `km: 0 logged-build.sh wrappers (need exactly one)`, rc 2, so
 `harness/reproduce.sh` ended rc 1 on master. No count and no theorem was wrong. Selftest ARM67 stayed green, because its projects are made up; nothing asked the
 question of this repository. Two things ask it now: selftest ARM80, which also takes each project's wrapper and control away in turn, and

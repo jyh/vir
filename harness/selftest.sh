@@ -2102,7 +2102,7 @@ if cmp -s "$H/headline_apps.py" "$F/mutant79.py"; then say "ARM79 mutant NOT PLA
 elif [ "$l79m" = 1 ]; then say "ARM79 mutant KILLED (no rmtree: left $l79m)"
 else say "ARM79 mutant SURVIVED (left $l79m)"; fail=1; fi
 
-# ARM80 (vir's queue row 1036, 2026-12-21): the driver's population ON THIS REPOSITORY. ARM67's projects are made up, so when #173 added
+# ARM80 (vir's queue row 1036, 2026-12-21): the driver's population ON THIS REPOSITORY. ARM67's projects are made up, so when #172 added
 # km/ without a wrapper or a control, every arm stayed green and reproduce.sh ended rc 1 on master for two days. Here: (a) the dry run on
 # this tree reads rc 0; (b) a mirror of the tree's project files reads the same, and with any one project's wrapper or control gone it
 # is refused, by that project's name; (c) every in-repo module that an audit's header lists (what axiom_gate.py asks for) is a build
