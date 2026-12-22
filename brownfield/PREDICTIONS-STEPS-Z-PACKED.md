@@ -57,3 +57,15 @@ and its test. So "this word is the cell at index + c" cannot be said there. The 
 ## Predictions
 - **PZ6.** The three lemmas hold as the table says, green within 2 builds (bf-1346 on), the same axioms.
 - **PZ7.** Part (2) needs no lemma about the memory beyond part (1)'s and these three. (Scored when chkZ_sound is green.)
+
+## Addendum 2 (2026-12-21, the 313th head, before StepsCheckZN is written): a smaller route than Addendum 1's
+The proofs were read now. `chkLetZ_sound` and `chkZ_sound` use the box and ZP only through named lemmas, so what is known of the cells can go INTO THE BOX:
+the box gets nz, and `InZ` says that the first nz cells are among the Z and f is false there. That is a fact about the ghost, not about the memory, so a store
+does not touch it. Then nz need not be threaded (Addendum 1's rule 2 is not needed), and the threshold and Z-CALL (ii) stay as they are (its rule 1 is not needed).
+- `ZP m p` := `ZN m p 0` and `ZF m p f`. With `InZ` it gives `ZN m p nz`.
+- Z-TEST learns if c = nz and c + 1 ≤ the box's Z low end; Z-KNOWN raises that end to nz + xl.
+- Z-CALL (i) asks for c ≤ Z's low end, the callee's nz at most nz - c, and its x at most the caller's less (c - nz). Z-CALL (ii): f false, the callee's nz ≤ its Z.
+- **Correction to Addendum 1:** `zw c` needs a second clause, that a word that is not 0 has a low byte that is not 0; without it the `sext` step is false (0x100).
+
+**PZ8.** `StepsCheckZN.lean` is StepsCheckZK.lean by a script of counted replacements (`probes/steps2/mk_zn.py`), and the texts of `chkLetZ`, `chkZ`,
+`chkLetZ_sound` and `chkZ_sound` are not changed by it. **PZ9.** Green within the stop rule: 10 builds in all, 3 spent.
