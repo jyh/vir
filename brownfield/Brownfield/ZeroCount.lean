@@ -119,6 +119,56 @@ theorem ZN.weaken {m : WMem} {p q : LP} {nz nz' : Nat} (h : ZN m p nz) (hn : nz'
   obtain ⟨a0, a1, a2, a3, a4⟩ := h
   exact ⟨a0, a1, hx.trans a2, fun k hk => a3 k (by omega), a4⟩
 
+/-- A call c cells further exists: c ≤ Z. -/
+theorem ZN.steps_le {m : WMem} {p : LP} {nz c x' : Nat} (h : ZN m p nz) (hx : x' + (c - nz) ≤ p.x.toNat) : c ≤ p.Z := by
+  have := h.le
+  omega
+
+/-- c cells further: the known ones cost nothing, each of the others costs one string. -/
+theorem ZN.steps {m : WMem} : ∀ (c : Nat) {p q : LP} {nz : Nat}, ZN m p nz → q.b = p.b → q.l = p.l → q.db = p.db → q.dl = p.dl →
+    q.i.toInt = p.i.toInt + (c : Int) → q.Z + c = p.Z → q.x.toNat + (c - nz) ≤ p.x.toNat → ZN m q (nz - c)
+  | 0, p, q, nz, h, hb, hl, hdb, hdl, hi, hZ, hx =>
+    h.weaken (by omega) hb hl hdb hdl (BitVec.eq_of_toInt_eq (by omega)) (by omega) (by omega)
+  | c + 1, p, q, nz, h, hb, hl, hdb, hdl, hi, hZ, hx => by
+    have hiq : (p.i + 1).toInt = p.i.toInt + 1 := by
+      have h0 := h.1
+      have h1 := h.2.1
+      have h2 : p.l.toInt < 2 ^ 63 := BitVec.toInt_lt
+      have h3 : p.i.toInt + 1 < 2 ^ 63 := by omega
+      rw [BitVec.toInt_add, show (1 : W).toInt = 1 by decide]
+      exact Int.bmod_eq_of_le (by omega) (by omega)
+    rcases Nat.eq_zero_or_pos nz with hz | hz
+    · subst hz
+      have h1 := h.past_nul (q := ⟨p.x - 1, p.i + 1, p.l, p.b, p.db, p.dl, p.Z - 1⟩) rfl rfl rfl rfl hiq (show p.Z - 1 + 1 = p.Z by omega)
+        (show (p.x - 1).toNat + 1 ≤ p.x.toNat by
+          have : (p.x - 1).toNat = p.x.toNat - 1 := by
+            have := p.x.isLt
+            rw [BitVec.toNat_sub, show (1 : W).toNat = 1 by decide]
+            omega
+          omega)
+      have hx1 : (p.x - 1).toNat = p.x.toNat - 1 := by
+        have := p.x.isLt
+        rw [BitVec.toNat_sub, show (1 : W).toNat = 1 by decide]
+        omega
+      have := ZN.steps c (q := q) h1 hb hl hdb hdl (by show q.i.toInt = (p.i + 1).toInt + (c : Int); omega) (by show q.Z + c = p.Z - 1; omega)
+        (by show q.x.toNat + (c - (0 - 1)) ≤ (p.x - 1).toNat; omega)
+      simpa using this
+    · have h1 := h.past_byte (q := ⟨p.x, p.i + 1, p.l, p.b, p.db, p.dl, p.Z - 1⟩) hz rfl rfl rfl rfl hiq (show p.Z - 1 + 1 = p.Z by omega)
+        (Nat.le_refl _)
+      have := ZN.steps c (q := q) h1 hb hl hdb hdl (by show q.i.toInt = (p.i + 1).toInt + (c : Int); omega) (by show q.Z + c = p.Z - 1; omega)
+        (by show q.x.toNat + (c - (nz - 1)) ≤ p.x.toNat; omega)
+      rwa [show nz - 1 - c = nz - (c + 1) by omega] at this
+
+/-- f says which of the Z cells are `nul`. -/
+def ZF (m : WMem) (p : LP) (f : Nat → Bool) : Prop := ∀ k, k < p.Z → nul m p k = f k
+
+theorem ZF.store {m : WMem} {p : LP} {nz : Nat} {f : Nat → Bool} {j x : W} (h : ZF m p f) (hz : ZN m p nz) (h1 : 0 ≤ j.toInt)
+    (h2 : j.toInt < p.dl.toInt) : ZF (Function.update m (cellAddr p.db j) x) p f := by
+  intro k hk
+  rw [← h k hk]
+  unfold nul
+  rw [Function.update_of_ne (Ne.symm (hz.2.2.2.2 k hk j h1 h2))]
+
 /-! ## A closed memory: "a", NUL, "b", NUL at address 0; and the two premises that cannot go -/
 
 /-- 'a' NUL 'b' NUL, one byte a cell. -/
@@ -162,6 +212,9 @@ end Brownfield.NSZN
 #print axioms Brownfield.NSZN.ZN.learn
 #print axioms Brownfield.NSZN.ZN.store
 #print axioms Brownfield.NSZN.ZN.weaken
+#print axioms Brownfield.NSZN.ZN.steps_le
+#print axioms Brownfield.NSZN.ZN.steps
+#print axioms Brownfield.NSZN.ZF.store
 #print axioms Brownfield.NSZN.ab_walk
 #print axioms Brownfield.NSZN.past_byte_needs
 #print axioms Brownfield.NSZN.learn_needs

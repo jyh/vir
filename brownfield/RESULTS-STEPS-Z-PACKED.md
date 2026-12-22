@@ -11,3 +11,7 @@
 
 **What it is not.** No checker uses ZN yet, and no bound is proved with it. Part (2), nz carried along a path in both soundness proofs, is where the price page
 puts the first risk. 2 of the 10 builds of the stop rule are spent.
+
+## The three lemmas that part (2) rests on (Addendum 1, pinned at bdb4e505), 2026-12-21
+PZ6 **HOLDS**: `ZN.steps`, `ZN.steps_le` and `ZF.store` as stated, green at the first build (bf-1346), each within the three axioms. 3 of the 10 builds are spent.
+PZ7 waits for part (2).
