@@ -1967,19 +1967,24 @@ def _history_memory_arm(failures: list) -> str:
 
 def _tree_reader_arm(failures: list) -> None:
     """THE REAL READER GIVES EVERY ROW OF REAL FILES (2026-12-22, a reader's MEDIUM). The arm below feeds the scan rows of
-    its own making, so a tree_rows that stopped after a file's first hundred lines, or after the third file, passed. Seven
-    files are tracked here: rows with leading blanks, mixed line ends, 5,000 lines, no text at all, a binary, a byte that is
-    not UTF-8, and a last file whose last line, with no line end, carries a private path. The wanted rows are derived from
-    the bytes written: every line of every file that is not binary, in git's order."""
+    its own making, so a tree_rows that stopped after a file's first hundred lines, or after the third file, passed. The
+    files tracked here have leading blanks, mixed line ends, 5,000 lines, one line of 10,000 characters, no text at all, a
+    byte that is not UTF-8, a folder, no extension, a leading dot, a name that is not ASCII; two hold a NUL, one inside the
+    first 8,192 bytes (a binary, no rows) and one after them (text); and the last line of the last file, with no line end,
+    carries a private path. The wanted rows are derived from the bytes written: every line of every file that is not
+    binary, in git's order."""
     path = "see projects/claude/" + "saltbench-sys" + "tems" + "/tasks/a.md"
     files = {"a blanks.md": b"one\n  two\n\n\tthree \n", "b ends.md": "a\r\nb\rc\x0bd\u2028e\n".encode("utf-8"),
              "c long.md": b"".join(b"  row %d of a long file\n" % i for i in range(5_000)), "d empty.md": b"",
-             "e binary.bin": b"x\0y\n", "f latin.md": b"caf\xe9\nnext\n",
-             "g last.md": b"".join(b"line %d\n" % i for i in range(200)) + path.encode("utf-8")}
-    want = [(name, line) for name, data in sorted(files.items()) if b"\0" not in data
+             "e binary.bin": b"x" * 8_000 + b"\0y\n", "e late.bin": b"text\n" * 2_000 + b"\0y\n", "f latin.md": b"caf\xe9\nnext\n",
+             ".hidden": b"a dot\n", "no-extension": b"plain\n", "sub/deep/g.py": b"one\n  two\n", "sub/\u2192 h.tsv": b"a\tb\n",
+             "wide.md": b"w" * 10_000 + b" end\n",
+             "z last.md": b"".join(b"line %d\n" % i for i in range(200)) + path.encode("utf-8")}
+    want = [(name, line) for name, data in sorted(files.items()) if b"\0" not in data[:8192]
             for line in data.decode("utf-8", "replace").splitlines()]
     here = os.getcwd()
     with tempfile.TemporaryDirectory() as repo:
+        os.makedirs(os.path.join(repo, "sub", "deep"))
         for name, data in files.items():
             with open(os.path.join(repo, name), "wb") as fh:
                 fh.write(data)
@@ -1995,7 +2000,7 @@ def _tree_reader_arm(failures: list) -> None:
     if got != want:
         at = next((i for i, (g, w) in enumerate(zip(got, want)) if g != w), min(len(got), len(want)))
         failures.append(f"tree_rows gave {len(got)} rows of {len(want)} over {len(files)} real files, and row {at} is the first that differs")
-    if set(found) != {("g last.md", path)}:
+    if set(found) != {("z last.md", path)}:
         failures.append(f"tree_findings over {len(files)} real files must name the last line of the last one; it named {len(found)} line(s)")
 
 

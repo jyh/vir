@@ -1148,8 +1148,9 @@ def _self_test_git_rc(failures, tmp, contextlib, io) -> None:
 
 def _self_test_one_file_at_a_time(failures: list) -> None:
     """THE TREE'S TEXT IS NEVER HELD WHOLE (2026-12-22): over jyh/vir's 2.27 GB of logs --tree held 4,148 MiB. Two properties,
-    neither of them a memory reading. The reader reads a file only when its row is taken: the other five of six files
-    are rewritten after the first row, and their new text must be what comes, all five. And --tree lets each text go: a text that counts its living
+    neither of them a memory reading. The reader reads a file only when its row is taken, and gives all of it: each of
+    six files (in a folder, with no extension, a leading dot, a name that is not ASCII) is rewritten just before its own
+    row is asked for, and its whole new text must be what comes. And --tree lets each text go: a text that counts its living
     copies must never have more than two (the one in hand and the one being fetched) over six files, with findings in
     three of them or in none, and the three are named. An empty tree must still be refused."""
     import contextlib
@@ -1173,16 +1174,18 @@ def _self_test_one_file_at_a_time(failures: list) -> None:
         if subprocess.run(["git", "init", "-q"], cwd=repo, capture_output=True).returncode != 0:
             failures.append("one file at a time: git init failed (the arm could not run)")
             return
-        rels = [f"{c}.md" for c in "abcdef"]
+        rels = sorted(["a.md", ".hidden", "no-extension", "sub/deep/b.py", "sub/\u2192 c.tsv", "z.md"])
+        after = lambda rel: f"one\n  two of {rel}\n{'w' * 10_000}\n" + "".join(f"line {i}\n" for i in range(200)) + "the end"
+        (repo / "sub" / "deep").mkdir(parents=True)
         for rel in rels:
             (repo / rel).write_text("before\n", encoding="utf-8", newline="\n")
-        subprocess.run(["git", "add", "--", *rels], cwd=repo, check=True, capture_output=True)
-        rows = iter(tracked_files(repo))
-        first = next(rows)
-        for rel in rels[1:]:
-            (repo / rel).write_text("after\n", encoding="utf-8", newline="\n")
-        if [first, *rows] != [("a.md", "before\n")] + [(rel, "after\n") for rel in rels[1:]]:
-            failures.append("tracked_files read a later file before the first row was taken, or did not give all six")
+        subprocess.run(["git", "add", "-A"], cwd=repo, check=True, capture_output=True)
+        rows, got = iter(tracked_files(repo)), []
+        for rel in rels:
+            (repo / rel).write_text(after(rel), encoding="utf-8", newline="\n")
+            got.append(next(rows, None))
+        if got + list(rows) != [(rel, after(rel)) for rel in rels]:
+            failures.append("tracked_files read a file before its row was taken, or did not give the whole text of all six")
         base = repo / "empty_baseline.tsv"
         base.write_text("", encoding="utf-8")
         try:
