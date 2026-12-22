@@ -47,17 +47,35 @@ in `from`, and say what Z is in their lengths.
 |---|---|---|---|
 | PZ14 | `ujn_startZP` on the premises of `unesc_x86j_steps`, none added | as stated. It uses `Seg`, the capabilities, the placing and k's equation with the number of ends | HOLDS |
 | PZ15 | **19,271 + 19,187 Z** on exactly those premises | `unesc_x86j_steps_z`; the premises compared as text by the script, 1,638 characters, equal | HOLDS |
-| PZ16 | the closed call on `unesc_x86j_steps_at`'s arguments, Z = 2 | `unesc_x86j_steps_z_at` (bf-1359): at most 57,645 steps, where the bound in the buffer's length gives 329,113 | HOLDS |
+| PZ16 | the closed call on `unesc_x86j_steps_at`'s arguments, Z = 2 | `unesc_x86j_steps_z_at` (bf-1359): at most 57,645 steps, where the bound in the buffer's length gives 60,495 (from has 2 cells there, so Z is its length; this row said 329,113 until the read's F1) | HOLDS |
 | PZ17 | the three standard axioms at most; within 4 builds | propext, Classical.choice, Quot.sound; bf-1357 red (one missing import), bf-1358 and bf-1359 green | HOLDS |
 
-**What it says.** sudo's compiled fixed unescape loop returns within 19,271 + 19,187 Z steps of the x86 model, Z the bytes that its arguments and their NULs occupy.
+**What it says.** On the premises of row 1017's theorem (at least one argument, a size within user_args, a start state with room for the environment and the stack),
+sudo's compiled fixed unescape loop returns within 19,271 + 19,187 Z steps of the x86 model, Z the bytes that its arguments and their NULs occupy.
 Row 1017's bound has the same rate in the length of the buffer that holds them, which may be larger.
 
 **Limits.**
-- A bound, not the count: row 1017's page has the counts of 65 concrete runs, the largest 0.717 of a bound with this rate. This bound was not compared with runs.
+- A bound, not the count. Row 1017's page has 65 runs of a word-level Python model at Lf 16, the largest 0.717 of ITS bound; 24 of them end in a fault, which the
+  premises exclude. No run was compared with this bound, and nothing is measured on the compiled code.
 - It says when the value is there, and nothing of the bytes that the loop writes.
 - Z is the last NUL's index and one more from the start of `from`; the arguments lie back to back from there, by the premise `Seg`.
-- The hardened loop only (`uj`), as row 1017. No non-author has read this page or these files.
+- The hardened loop only (`uj`), as row 1017. Read by a non-author on 2026-12-21: the last section.
 
 **The row's cost.** 16 logs, bf-1344 to bf-1359: 7 green builds, 2 red ones on the way (a tactic and an import that these files do not have), 3 controls that must be
 red, 1 repeat, 3 that ran on files not yet written. The price page said 14 to 24.
+
+## After the non-author read (row 1038; the 314th head, 2026-12-21): the theorem HOLDS as stated; 2 MEDIUM, 4 LOW, all taken
+The read compared the premises with `unesc_x86j_steps`'s by its own script (equal; the conclusions differ in the bound alone), checked by another method that the
+texts of chkZ, chkLetZ and their soundness proofs are StepsCheckZK's, ran the generators on a copy (7 files byte-equal), and read each red's difference and its log.
+- **F1 (MEDIUM), taken.** The closed call's from is 2 cells long, not 16: 16 is user_args' length. The older bound at that call is 60,495, and not 329,113.
+- **F2 (MEDIUM), taken.** So in that call Z = Lf and k = 1, and no closed term showed the case that the theorem is for. `ClosedUjStepsZ2.lean` (Addendum 5) does.
+- **F3, F4 (LOW), taken.** Two docstrings and two headers kept the older checker's meaning or an older state. Sentences only, through the scripts.
+- **F5, F6 (LOW), taken.** "What it says" names its premises; the 65 runs are a model's, and some of them fault.
+
+| | predicted | measured | |
+|---|---|---|---|
+| PZ18 | a closed call with two arguments packed in a longer from: 57,645, and 329,113 by row 1017's theorem | `unesc_x86j_steps_z_packed_at` and `unesc_x86j_steps_packed_at`: k = 2, Z = 2, Lf = 16; two empty arguments | HOLDS |
+| PZ19 | the three standard axioms at most, within 3 builds | propext, Classical.choice, Quot.sound; the first build, bf-1360 (the file in 214s) | HOLDS |
+| PZ20 | no declaration changed by the corrections | with comments taken out the four generated files are the texts of d950e056, and they are green again in bf-1360. The three red copies are as they were | HOLDS |
+
+**What the new call is not.** Its two arguments are empty. A call with longer arguments packed in a longer from is not among the closed terms.

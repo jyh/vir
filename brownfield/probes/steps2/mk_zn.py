@@ -310,5 +310,11 @@ if sys.argv[1:2] == ['--red']:
     s = s.replace('Brownfield.NSZN', f'Brownfield.NSZNR{n}')
     s = s.replace(f'namespace Brownfield.NSZNR{n}\n', f'namespace Brownfield.NSZNR{n}\nopen Brownfield.NSZN\n', 1)
     out = f'{B}/../attempts/StepsCheckZNRed{n}.lean'
+else:   # row 1038 (the read's F3, F4): sentences only, and not in the three red copies, which stay the texts that their logs name
+    rep("its checker and the two soundness proofs of the runs are unchanged. Not edited by hand.",
+        "the texts of chkZ, chkLetZ and their soundness proofs are\n  unchanged; refineZ, zkB, modeI and modeII, which they call, are not. Not edited by hand.")
+    rep("`ofInt w8` of a cell is 0 if Z ≤ 1, so is its `sext p8_32`,\n    and an equality of such a word with 0, at any width, is true if Z ≤ 1. Everything else is unknown. -/",
+        "`ofInt w8` of the cell c is 0 iff that cell is a NUL (where c < Z), so is\n    its `sext p8_32`, and an equality of such a word with 0, at any width, is true iff it is one. Everything else is unknown. -/")
+    rep("yields a cell whose low byte is 0 if Z ≤ c + 1. -/", "yields the cell c. -/")
 open(out, 'x', encoding='utf-8').write(s)
 print('written:', s.count('\n'), 'lines;', len([1 for a, b in zip(src.split('\n'), s.split('\n')) if a == b]), 'lines at the same place unchanged')

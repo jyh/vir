@@ -140,8 +140,8 @@ for a, b in (('Brownfield.S2B.X86UjSteps\n', 'Brownfield.S2B.X86UjStepsZT\n'), (
     assert c.count(a) >= 1, (c.count(a), a)
     c = c.replace(a, b)
 c = '''/-
-  STATUS-vir row 1034 (PREDICTIONS-STEPS-Z-PACKED.md, PZ16): the premises of `unesc_x86j_steps_z` can be met. ClosedUjSteps.lean's call, by mk_ujn_x86.py: from is 16
-  cells long and holds one argument that ends at 1, so Z = 2.
+  STATUS-vir row 1034 (PREDICTIONS-STEPS-Z-PACKED.md, PZ16): the premises of `unesc_x86j_steps_z` can be met. ClosedUjSteps.lean's call, by mk_ujn_x86.py: from is 2
+  cells long and is filled by one argument that ends at 1, so Z = Lf = 2. ClosedUjStepsZ2.lean has a call with two arguments in a longer from.
 -/
 ''' + c[c.index('import '):]
 open(D + 'ClosedUjStepsZ.lean', 'x', encoding='utf-8').write(c)

@@ -1,6 +1,6 @@
 /-
-  STATUS-vir row 1034 (PREDICTIONS-STEPS-Z-PACKED.md, PZ16): the premises of `unesc_x86j_steps_z` can be met. ClosedUjSteps.lean's call, by mk_ujn_x86.py: from is 16
-  cells long and holds one argument that ends at 1, so Z = 2.
+  STATUS-vir row 1034 (PREDICTIONS-STEPS-Z-PACKED.md, PZ16): the premises of `unesc_x86j_steps_z` can be met. ClosedUjSteps.lean's call, by mk_ujn_x86.py: from is 2
+  cells long and is filled by one argument that ends at 1, so Z = Lf = 2. ClosedUjStepsZ2.lean has a call with two arguments in a longer from.
 -/
 import Brownfield.ClosedCall
 import Brownfield.S2B.FastUj

@@ -1,6 +1,7 @@
 /-
   STATUS-vir row 1034, part (2) (PREDICTIONS-STEPS-Z-PACKED.md, Addendum 2): StepsCheckZK with a COUNT of NULs in place of one zero cell. WRITTEN BY A
-  SCRIPT (probes/steps2/mk_zn.py) from StepsCheckZK.lean's text; its checker and the two soundness proofs of the runs are unchanged. Not edited by hand.
+  SCRIPT (probes/steps2/mk_zn.py) from StepsCheckZK.lean's text; the texts of chkZ, chkLetZ and their soundness proofs are
+  unchanged; refineZ, zkB, modeI and modeII, which they call, are not. Not edited by hand.
 -/
 import Brownfield.StepsCheck2
 import Brownfield.StepsCheckL
@@ -131,8 +132,8 @@ def evalAZ (ρ : List AVZ) : WOpd → List AVZ
   | .drop n a => (evalAZ ρ a).drop n
   | .tag t pad a => .con t :: evalAZ ρ a ++ List.replicate pad (.con 0)
 
-/-- X-MOP and X-TEST as StepsCheckL's `mopL`; and Z-TEST's chain: `ofInt w8` of a cell is 0 if Z ≤ 1, so is its `sext p8_32`,
-    and an equality of such a word with 0, at any width, is true if Z ≤ 1. Everything else is unknown. -/
+/-- X-MOP and X-TEST as StepsCheckL's `mopL`; and Z-TEST's chain: `ofInt w8` of the cell c is 0 iff that cell is a NUL (where c < Z), so is
+    its `sext p8_32`, and an equality of such a word with 0, at any width, is true iff it is one. Everything else is unknown. -/
 def mopZ (xoff : Bool) : VIRL2.MOp → List AVZ → AVZ
   | .bin .add .w64, [.lin c, .con d] => .lin (c + d)
   | .bin .sub .w64, [.lin c, .con d] => .lin (c - d)
@@ -172,7 +173,7 @@ def ioff (zi : Bool) : AVZ → Option Int
   | _ => none
 
 /-- Z-LOAD: a load whose base word is the claim's src base, whose length word is the claim's src length, at the index plus c ≥ 0,
-    where x ≤ zx on the whole box and c = 0 or the box has Z ≥ c + 1, yields a cell whose low byte is 0 if Z ≤ c + 1. -/
+    where x ≤ zx on the whole box and c = 0 or the box has Z ≥ c + 1, yields the cell c. -/
 def ldZ (zi : Bool) (zx : Int) (vb vl vi : AVZ) (B : Box) : AVZ :=
   match vb, vl, ioff zi vi with
   | .base, .len, some c => if 0 ≤ c ∧ (c = 0 ∨ c.toNat + 1 ≤ B.yl) ∧ (B.xh : Int) ≤ zx then .cz c.toNat else .top
