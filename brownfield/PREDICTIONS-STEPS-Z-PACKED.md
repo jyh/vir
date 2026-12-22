@@ -90,3 +90,17 @@ replacements, and the closed call from ClosedUjSteps.lean's.
   of the x86 model (90 + 19,178 + the 3 steps that every instance adds).
 - **PZ16.** The closed call `unesc_x86j_steps_z_at`, on the closed arguments of `unesc_x86j_steps_at`: from's length 16, one argument that ends at 1, so Z = 2.
 - **PZ17.** The three standard axioms at most; green within 4 builds.
+
+## Addendum 5 (2026-12-21, the 314th head, who read row 1034 as a non-author; before the Lean below is built): an erratum, and a closed call that is packed
+**Erratum to PZ16.** "from's length 16" is wrong: in that call from has 2 cells and user_args 16 (the theorem's order is Lu, Lf). So Z = Lf there, the bound in the
+buffer's length is 22,121 + 19,187 * 2 = 60,495, and the call holds one argument: it does not show that the premises can be met where the strings are packed and
+the buffer is longer than they are.
+
+`Brownfield/S2B/ClosedUjStepsZ2.lean`, by hand: the closed store of X86WitSf with the roles exchanged. from is the 16 zero cells, user_args the 2 cells at the other
+region; size 2, k 2, the argument ends 0 and 1 (two empty arguments, back to back), so Z = 2 and Lf = 16. The start state is X86WitSf's (`driverCall_sc`), the code
+facts are those of the program at size 2, k 2, evaluated by the kernel.
+- **PZ18.** `unesc_x86j_steps_z_packed_at`: no premise, at most **57,645** steps. `unesc_x86j_steps_packed_at`, row 1017's theorem on the same arguments: at most
+  **329,113**. Both numbers are in the statements.
+- **PZ19.** The three standard axioms at most; green within 3 builds.
+- **PZ20.** The read's corrections to three headers and two docstrings (F1, F3, F4) change no declaration: with comments taken out, StepsCheckZN.lean, X86UjStepsZ.lean and
+  ClosedUjStepsZ.lean are the texts of d950e056; each is written by its script, and all are green again.
