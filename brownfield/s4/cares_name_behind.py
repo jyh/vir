@@ -8,7 +8,7 @@ Why: at the addresses of run_cares.c, which are those of `wvc_ran_name`, the nam
   NM9   the name right behind the buffer, the checked program: the end that `wvc_ran_name` states for its own addresses, with the name in it
   NM10  the name right behind the buffer, the unchecked program, in the room that 1.11.0 computes
 The second runner is run_cares.c with two places changed by this script, each found exactly once: the name's address, and what the cells behind the buffer hold before a call. There a changed cell u<i> with i at or above the room, and below room + n, is the name's.
-The control is NM10: the name's cells are looked at in the same way there, and have to be seen changed.
+The control is NM10: the name's cells are looked at in the same way there, and have to be seen changed. A second one (row 1096) is of NM9's own calls: the runner itself changes the name's first cell behind each call, or its NUL, and has to be seen to.
 LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones. A test and no proof: no theorem covers a call of the second kind at the machine. A room of no cell is left out.
 """
 import os
@@ -23,6 +23,10 @@ tools = os.path.join(os.path.dirname(here), 'tools')
 SHARDS = 4
 CHANGES = (('W(ENV0) = ARGS;', 'W(ENV0) = USER + 8 * room;'),
            ('u0[i] = PAT; }', 'u0[i] = j >= (int)*room && j < (int)(*room + *n) ? job[k][16 + j - (int)*room] : PAT; }'))
+
+
+HOOK = 'call(); alarm(0);'                             # row 1096: behind it the runner changes one cell of the name, whose address and length stand at ENV0
+PLANTS = (('first cell', 'W(W(ENV0)) ^= 1;'), ('NUL', 'W(W(ENV0) + 8 * (W(ENV0 + 8) - 1)) ^= 1;'))
 
 
 def runner(work, name, text):
@@ -77,7 +81,7 @@ def main(work):
 
     # NM9: the name right behind the buffer, the program is the checked one
     B = [read(l) for l in run(work, 'b', back, 'cares-chk.P.bin', J)]
-    good, bad = [0, 0], 0
+    good, bad, full = [0, 0], 0, 0
     for (v, a, U, other), (i, room) in zip(B, X):
         o, fine = E[i]
         fits = len(o) <= room
@@ -85,10 +89,20 @@ def main(work):
             right = v == 'DONE' and a == (len(o) if fine else 4294967295) and U == dict(enumerate(o))
         else:
             right = v == 'FAULT' and all(0 <= c < room for c in U)
+            full += right and U == dict(enumerate(o[:room]))
         good[not fits] += right and not other
         bad += any(room <= c < room + len(P[i]) + 1 for c in U)
     print('NM9  checked, the name right behind the buffer: %d calls end as they should where the bytes fit, %d where they do not; the name is changed on %d' % (good[0], good[1], bad))
     ok &= good == [9576, 20244] and bad == 0
+    print('     row 1096: at the FAULT the buffer is full with the first of the bytes on %d' % full)
+    ok &= full == 20244
+    assert behind.count(HOOK) == 1
+    for k, (what, plant) in enumerate(PLANTS):
+        exe = runner(work, 'plant%d' % k, behind.replace(HOOK, HOOK + ' ' + plant))
+        D = [read(l) for l in run(work, 'p%d' % k, exe, 'cares-chk.P.bin', J)]
+        seen = sum(any(room <= c < room + len(P[i]) + 1 for c in r[2]) for r, (i, room) in zip(D, X))
+        print('     row 1096, control: the runner changes the name\'s %s behind the call: seen on %d' % (what, seen))
+        ok &= seen == len(X)
 
     # NM10: the same place, the unchecked program, 1.11.0's own room
     C = [read(l) for l in run(work, 'c', back, 'cares-plain.P.bin', [(P[i], room) for i, room in own])]

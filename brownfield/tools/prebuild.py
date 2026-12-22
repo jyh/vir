@@ -12,7 +12,7 @@ Four checks, side by side:
   twice      tools/olean_twice.py on the files: no two of the modules that a file imports declare one name in a way that Lean refuses (bf-1426)
 Each has ONE good verdict, its rc and its last line together; anything else (a finding, a crash, a tool that says nothing) is printed and refused.
 Exit 0 iff all four are good, 1 if one is not, 2 on a usage error.
-LIMITS: it does not elaborate anything. A name that Lean core or mathlib has, a `decide` over a variable (bf-1430), a stale import and a proof that is wrong all pass. It is not wired into logged-build.sh: run it by hand.
+LIMITS: it does not elaborate anything. A name that Lean core or mathlib has, a `decide` over a variable (bf-1430), a stale import and a proof that is wrong all pass. A file that imports nothing of these projects (Lean or mathlib alone) is refused by `twice`, which has then read no module; it has nothing to find there. It is not wired into logged-build.sh: run it by hand.
 """
 import os
 import re
