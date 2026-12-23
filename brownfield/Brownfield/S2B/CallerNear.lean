@@ -149,7 +149,7 @@ theorem writer_in_imgNC {ilen : X86.Op → Nat} (h : ∀ o, ilen o ≤ 15) (len 
 
 /-! ## 4. Behind the call: the image holds no instruction at `retN` -/
 
-/-- **No pair of the count's code list stands under 0x200080000000**, the count's base. (Cut from TwoPassImage.lean's `count_not_at`; the premise is changed and nothing else.) -/
+/-- **For a table of lengths of at most 15, no pair of the count's code list stands under 0x200080000000**, the count's base. (Cut from TwoPassImage.lean's `count_not_at`; the premise is changed and nothing else.) -/
 theorem count_not_under {ilen : X86.Op → Nat} (h : ∀ o, ilen o ≤ 15) {a : W} (ha : a.toNat < 0x200080000000) : ∀ q ∈ (PKr ilen).code, q.1 ≠ a := by
   rintro ⟨b, i⟩ hq e
   have hb0 : S2BRanK.baseK.toNat = 0x200080000000 := by decide

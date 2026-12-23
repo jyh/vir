@@ -10,7 +10,7 @@ R2: the line `  exact called2.ret`, column 2 (the tactic).   R3: the line `  exa
 R4: two sites in S2BNearR4: the first `omega` behind `hK (cntL nm) `, and the `omega` of `a7 (cntL nm) (by omega)`.
 R5: the line `  exact Brownfield.BackOnce.halt_stop _ _`, column 2.
 With LOG: the error lines of the log in both of Lean's orders, and whether they are exactly the twelve sites; rc 1 if they are not.
-LIMITS: "exactly the twelve sites: True" rests on the error lines of LOG alone: not on its EXIT line (printed, not tested), not on the log's
+LIMITS: "exactly the twelve sites: True" rests on the error lines of LOG and on its EXIT line (exactly one, and it reads 1; a second pair of eyes asked for it): not on the log's
 file hash against the reds file that is read here, and not on the kind of an error. A column is counted in characters of the line, which is
 Lean's count only while the line has no character outside the Basic Multilingual Plane (asserted). The columns of N1, N2, N4, N6, R2, R3
 and R5 are the constant 2. N5's column is where the rule `e1` begins: read from the toolchain's `withRWRulesSeq` and three old logs, not measured
@@ -89,11 +89,12 @@ for name in ('CallerNear', 'OneRunNear'):
         len(re.findall(r'(?m)^theorem ', M)), len(re.findall(r'(?m)^def ', M)), len(re.findall(r'(?m)^example ', M))))
 if len(sys.argv) > 2:
     t = open(sys.argv[2], encoding='utf-8', errors='replace').read()
-    a = re.findall(r'(?m)^error: \S*NearReds\.lean:([0-9]+):([0-9]+):', t)
+    a = re.findall(r'(?m)^\s*error: \S*NearReds\.lean:([0-9]+):([0-9]+):', t)
     b = re.findall(r'NearReds\.lean:([0-9]+):([0-9]+): error', t)
     got = sorted((int(x), int(y)) for x, y in a + b)
-    allerr = len(re.findall(r':[0-9]+:[0-9]+: error(\([^)]*\))?:', t)) + len(re.findall(r'(?m)^error: .*:[0-9]+:[0-9]+:', t))
-    ok = got == sorted(S) and allerr == 12
+    allerr = len(re.findall(r':[0-9]+:[0-9]+: error(\([^)]*\))?:', t)) + len(re.findall(r'(?m)^\s*error: .*:[0-9]+:[0-9]+:', t))
+    exits = re.findall(r'saltbuild EXIT=[0-9]+', t)
+    ok = got == sorted(S) and allerr == 12 and exits == ['saltbuild EXIT=1']
     print('log: errors at %s; all errors in both orders %d; %s; exactly the twelve sites: %s' % (
         got, allerr, (re.findall(r'saltbuild EXIT=[0-9]+', t) or ['NO EXIT LINE'])[-1], ok))
     sys.exit(0 if ok else 1)
