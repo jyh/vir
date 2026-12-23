@@ -86,3 +86,8 @@ For the premises, read the theorem and not a page's summary of it.
 - The IR was made by Apple clang 21.0.0 (clang-2100.4.1.1). On 2026-12-21 clang-2100.5.3.3 gave the same IR for 119 of the 121 -O0 files,
   the version stamps apart; the other two have no C file beside them.
 - The CVEs that the theorems concern are of 2014, 2016 and 2021. Five more, of 2015 to 2023, in four functions, were surveyed or tested, with no x86 theorem.
+- **A search for `sorry` finds it, and not in a file that holds a listed theorem.** On 2026-12-23 the word stands in 292 lines of 47 of the 1,439 Lean files
+  here (`git grep -n -w sorry -- '*.lean'` in this folder): 274 under `attempts/`, the failed tries and the planted faults that are kept on purpose; 13 open goals
+  of one probe, `Brownfield/DnS3Probe.lean`, whose header says that nothing in it is proved; 3 comments; and the 2 planted controls of `Audit.lean` and `Audit2.lean`,
+  which are there so that the audit is seen to print `sorryAx` for a theorem that has it. None of the 81 files that the three lists name has the word, and for the
+  listed theorems `tools/axioms_census.py` reads the axioms from the build logs: none of them rests on `sorryAx`.
