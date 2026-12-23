@@ -6,7 +6,7 @@ spike and grew into a layer.
 
 ## What goes in, and what is trusted
 1. **The C source**, extracted from a commit or tag that each `object-*/CMD.txt` names, with the changes that the folder's `extract*.py` or the file's own
-   header names, and with its licence beside it or in the file: zlib (`adler32_z`, `crc32_z`), OpenBSD `strlcpy`, musl `__dn_expand`, c-ares
+   header names, and with its licence beside it or in the file (musl's in `object-MUSL/` and, for the copies of 1.1.7, in `object-NEXT887/upstream/`, where those of c-ares 1.19.0, cJSON 1.7.10 and mbedtls 2.7.0 are too; the copies of the next version of each, musl 1.1.2 and 1.1.8, c-ares 1.19.1, cJSON 1.7.11 and mbedtls 2.7.2, have no second notice, because each of those versions' notices is byte-equal to the one here, compared on 2026-12-22 with the projects' release archives and tags): zlib (`adler32_z`, `crc32_z`), OpenBSD `strlcpy`, musl `__dn_expand`, c-ares
    `ares_create_query` (its count, its writer and its size, and a whole-function twin), and the unescape loop of sudo's CVE-2021-3156,
    rewritten to walk its strings packed in one buffer. `object/` holds the project's own `sum_copy`, and two copies of it with one planted bug each.
 2. **clang -O0** turns it into LLVM IR (the command is in CMD.txt). The results take this IR as the meaning of the C.
@@ -65,13 +65,15 @@ For the premises, read the theorem and not a page's summary of it.
 - `PRICE-*.md` pages are estimates written before the work; `SURVEY-*.md` and `CENSUS-*.md` pages are readings, not results; `DESIGN-*.md` and `PLAN-*.md` pages are
   proposals. `probes/` holds measurements, `attempts/` controls and failed tries, `packets/` the fixes as diffs.
 - Pages cite commits by the first digits of a sha. The history was rewritten once for publication, and `../BROWNFIELD-SHA-MAP.tsv` maps each old
-  sha to its public one. The rewrite changed wording only: paths into a private notebook and a home folder, the names of two machines, and four
-  commit messages that a later review had corrected.
+  sha to its public one. The rewrite changed wording only: paths into a private notebook and a home folder, the names of two machines, names of files of that notebook and titles of its notes (briefs, reviews, scripts and notes, which became descriptions), and sixteen
+  commit messages: four that a later review had corrected, which say so, and twelve in which a name or a title was replaced. 179 files of the tip differ in 269 lines; 16 of them are not pages (the lake file, three logs, twelve scripts).
+  **Not every pointer into the notebook was replaced.** In 51 code files under `tools/`, `Brownfield/` and `attempts/` the names were left, so that those files stay byte for byte what the recorded builds and audits used: 13 names of the notebook's notes, in 57 comment lines. For the same reason 9 names of its scripts stand in 9 files under `probes/` and `tools/`. One of its files is cited by the name EXEC-CLAIMS in 18 lines of 9 files under `probes/steps2/`; that name was left as an id, and the rewrite changed two of those files in other lines. Four more names stand in `tools/llvm2s1.py`, `PRICE-T-TRUST.md`, `PREDICTIONS-CUT-PLANNER.md` and an older version of `tools/cut_planner.py`: the tree holds a hash of each of them (`PRICE-T-TRUST.md` cites the blob of an earlier version of itself), which a change would have made false. And 10 commit ids of the notebook's own repository are cited in 14 lines.
+  Ids were left everywhere, in pages too: a row of the notebook's table is cited as `STATUS-vir row N` (3,329 lines of this layer), a review as `READ-N` (19 ids, in 99 lines and 26 commit messages), a bank by its number (18 lines), and a note of the notebook as a card, by its topic (48 lines). The notebook is not published, so none of these leads anywhere; some lines repeat a title, a heading or a sentence that the notebook also holds. The counts are those of searches for the notebook's own file names, titles and id forms at the layer's tip, the titles by their words and by the stems of their words; a pointer in other words may remain.
 - **Cited and not published:** the campaign's queue (cited by row number), the notebook's briefs and reviews (the spike's predictions among them), and the
   branch `router-concrete`, which holds the Lean file and logs behind `RESULTS-ROUTER-R1.md` to `-R3.md`.
 - Pages written before 2026-12-21 may say that nothing is pushed or that the branch is not public. That was so when they were written.
 - Words: a *head* is one working session, and a *row* one item of the queue. The *helm* coordinates the campaign; *kent*, *evidence*, *mojave*, *paris* and other names are other working sessions, some of which review; *the
-  Captain* is the project's owner. S1, S2 and S3 are the compiler's stages (`../SUMMARY-compiler.md`); codes such as O111 or D6 are labels.
+  Captain* is the project's owner. S1, S2 and S3 are the compiler's stages (`../SUMMARY-compiler.md`); codes such as O111 or D6 are labels. *box-1* and *box-2* stand for the two machines that the builds ran on.
 
 ## Limits
 - **One byte of a C buffer takes 8 bytes of the model's memory.** The compiled code cannot be called on an ordinary byte string, except crc32_z

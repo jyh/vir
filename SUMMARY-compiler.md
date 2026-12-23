@@ -107,22 +107,22 @@ exit, can come back after the sender's token is taken and the accept code is wri
   other 61, expected OVF, the model is proved to return OVF or the source's status. The processor and the C loader stay outside the proof.
 - **Master's compiler emits the same bytes** (`s4/RESULTS-S4-MASTER.md`). The theorems are about the compiler at 859bce8b. At 2e1bf2ec the
   router, the router without index checks and DEFLATE come out byte-equal.
-- **DEFLATE's theorem is stated whole, at the test's own addresses** (`s4/RESULTS-S4-DEFLATE-AT.md`). For every input below 2^32 bytes the x86
+- **DEFLATE's theorem is stated whole, at the test's own addresses** (`s4/RESULTS-S4-DEFLATE-AT.md`). For every input and output limit below 2^32 bytes, with at most 65,520 bytes of ENV and from 16 to 65,528 of STACK, the x86
   model is proved to reach the loop head with the answer of the DEFLATE specification in memory, or to leave the loop with RES, the out-of-room
-  status, which is not excluded. A script shows that the start state the C file builds is the theorem's, in all 626 runs of the test.
+  status, which is not excluded *(later the same day: excluded, given room; Addendum 5)*. A script shows that the start state the C file builds is the theorem's, in all 626 runs of the test.
 - **The router's test takes every branch that an input can turn** (`s4/RESULTS-S4-ROUTER-COVER.md`): 54 of its 97 conditional jumps go both ways, with
   192 more worlds and the runs with less room. For the other 43 the page says why no input turns them; nine of those reasons are arguments.
 - **The router's test starts where the theorem does** (`s4/RESULTS-S4-ROUTER-START.md`): a script compares the C file's registers and memory with the
   theorem's start state in all 1,357 worlds and 220 runs with less room, and names each of nine wrong ones.
 - **DEFLATE's test takes every branch of its source that an input can turn** (`s4/RESULTS-S4-DEFLATE-COVER.md`). Its 313 streams could not tell the program
-  from 14 others that differ at one jump, and 25 of the 137 constants in its tables could be wrong unseen. With 177 more streams, 103 of the 105
+  from 14 others that differ at one jump, and never reached 47 more; and 25 of the 137 constants in its tables could be wrong unseen. With 177 more streams, 103 of the 105
   `if`s go both ways, and the page says why no input turns the other two. Every wrong constant is seen, and every wrong program that a stream
-  reaches but five that give the right answers. No error was found in the program: it agrees with zlib and with the Lean specification on all 177.
+  reaches but five that give the right answers (two of the five by a check, three by argument: CS6 of that record); 39 of the 304 are reached by no stream. No error was found in the program: it agrees with zlib and with the Lean specification on all 177.
 
 ## Addendum 5 (2026-12-19): given 328 and 192 bytes of its two stacks, the compiled DEFLATE never runs out of room
 `K7.deflate_x86_room` (k7/K7/DeflateRoom.lean) is `deflate_x86_NS` without its RES alternative, when ENV has room for 41 words and STACK for 10
-frames. At the test's addresses (`S4D.deflate_room` and `S4D.never_out`, s4/DeflateAt.lean): for every input below 2^32 bytes, with at least 328
-bytes of ENV and 192 of STACK, the x86 model comes back to the loop head with the answer of the DEFLATE specification in memory, as late as one
+frames. At the test's addresses (`S4D.deflate_room` and `S4D.never_out`, s4/DeflateAt.lean): for every input and output limit below 2^32 bytes, with at least 328
+bytes of ENV and 192 of STACK (and at most 65,520 and 65,528), the x86 model comes back to the loop head with the answer of the DEFLATE specification in memory, as late as one
 asks, and it is never at the loop's exit. So OVF, FAULT and RES are all excluded. The row "DEFLATE at the machine" above judged this a campaign;
 it needed one bound on one call, because the program calls a function in one of its 28 modes only. Page: `s4/RESULTS-S4-DEFLATE-ROOM.md`.
 
