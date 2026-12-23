@@ -1,0 +1,15 @@
+cares_own.py unchanged but for an empty line: exit 0, 13 kinds, every kind accepts 0: True
+cares, the verdict taken out: the script exits 1; kinds that accept a run: on the bug, without checks, the return rewritten as FAULT 191 of 191; off the bug, the return rewritten as FAULT, both programs 10560 of 10560
+    as expected (exactly 2 kind(s), each accepting every run): True
+cares, the answer taken out: the script exits 1; kinds that accept a run: off the bug, the answer one more, both programs 10560 of 10560
+    as expected (exactly 1 kind(s), each accepting every run): True
+cares, "the cells are the bytes" taken out: the script exits 1; kinds that accept a run: the first cell of the buffer changed, the unchecked runs on the bug and both programs off it 10751 of 10751
+    as expected (exactly 1 kind(s), each accepting every run): True
+sudo_short.py unchanged but for an empty line: exit 0, 9 kinds, every kind accepts 0: True
+sudo, the answer taken out: the script exits 1; kinds that accept a run: without checks, the answer 0 for 1 858 of 858
+    as expected (exactly 1 kind(s), each accepting every run): True
+sudo, the answer words taken out: the script exits 1; kinds that accept a run: without checks, the second answer word 1 for 0 858 of 858
+    as expected (exactly 1 kind(s), each accepting every run): True
+cares, both answer clauses taken out: the script exits 1; kinds that accept a run: the same, the answer one less, the room 191 of 191; off the bug, the answer one more, both programs 10560 of 10560
+    as expected (exactly 2 kind(s), each accepting every run): True
+DATA-CONTROLS-MUTANTS-END ok
