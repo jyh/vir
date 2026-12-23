@@ -45,3 +45,15 @@ A green module shows nothing about an image: the closed program holds the caller
 - **CC6b.** Two errors in all in the reds file.
 
 The committed log bf-1541 has ONE line changed by hand (4731, lake's trace of its search path on a failed build): the tree's own prefix on this machine is replaced by `<tree>`.
+
+## Addendum 2 (2026-12-22, the same head): CC1b IS FALSIFIED TOO; ROW 1147 IS OPEN, AND THE MODULE IN THE TREE IS NOT A RESULT
+
+**bf-1542, the build of the mended module (51365fbab5717bb3): `saltbuild EXIT=1`, ONE error:** 141:8, `(kernel) deep recursion detected`, at `caller_called`, as in bf-1541. The timeout of the closed call is gone. The reds were not run (bf-1543 does not exist).
+
+- **`caller_called` is NOT a theorem.** Lean's elaborator accepts its proof and its kernel refuses it. The axiom line of bf-1542 for it names `caller_called` ITSELF: a refused declaration stays in the environment as an axiom, and `caller_called_closed` rests on that axiom. Neither is checked. `caller_regs` and `caller_mem` are checked (`propext`, `Quot.sound`), and so are the eight read-back lemmas (no error at them; they print no axiom line of their own).
+- **The step that the kernel refuses is not known.** It is not the evaluation of `canonical` (replaced in the mend; the error stayed). The error names the declaration and no place in it.
+- **Next, not done by this head:** the proof of `caller_called` cut into lemmas of their own (the 17 steps as one step from the sixteen's machine; the machine after the call as a record; its memory; its registers), so that the kernel names the one it refuses; then a third pin.
+- CC2 is false as it stands for bf-1542 (an axiom outside the three). CC4, CC5 and CC6 are not tested.
+- **Correction of Addendum 1's last line:** the committed log bf-1541 has TWO prefixes replaced by hand, the tree's (`<tree>`) and the toolchain's (`<elan>`); bf-1542 the same two.
+
+Until a build is green, `Brownfield/S2B/CallerCode.lean` is a file that does not build: the branch is not pushed with it in this state.
