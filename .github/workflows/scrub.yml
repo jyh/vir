@@ -55,15 +55,22 @@ jobs:
         run: python3 scripts/push_shapes_test.py
       - name: prove the commit-msg hook
         run: sh .githooks/prove_commit_msg.sh
-      # What this branch adds to master, one commit at a time, read from git's objects: the --history arms read what `git diff`
+      # What this push brings that master did not have, one commit at a time, read from git's objects: the --history arms read what `git diff`
       # prints, and a clone without the hook, or a push with --no-verify, brings here what a diff does not show. Not the whole history:
       # its objects are large, and this scan reads every one.
       - name: Each commit that master does not have, by its objects
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
-          n=$(git rev-list --count origin/master..HEAD)
-          if [ "$n" = 0 ]; then echo "no commit here that master does not have"; exit 0; fi
+          # The full name: a tag that is called origin/master would answer to the short one.
+          base=refs/remotes/origin/master
+          # On a push to master that ref is the push itself; what master had before it is in the event.
+          if [ "$GITHUB_EVENT_NAME $GITHUB_REF" = "push refs/heads/master" ]; then base=$BEFORE; fi
+          if ! git rev-parse -q --verify "$base^{commit}" > /dev/null; then echo "FAIL: no commit $base here, so what to read is not known"; exit 1; fi
+          n=$(git rev-list --count "$base..HEAD")
+          if [ "$n" = 0 ]; then echo "no commit here that master did not have"; exit 0; fi
           python3 .githooks/gate_scan.py push --trailers-gate scripts/check_commit_trailers.py \
-            --paths-gate scripts/check_private_paths.py --infra-gate scripts/check_infra_names.py origin/master..HEAD
+            --paths-gate scripts/check_private_paths.py --infra-gate scripts/check_infra_names.py "$base..HEAD"
 
   infra-names:
     name: no infrastructure name in the public tree
