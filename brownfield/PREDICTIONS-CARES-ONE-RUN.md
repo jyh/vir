@@ -2,6 +2,8 @@
 
 Pinned 2026-12-22 by the 360th vir head, on 75a0c979, before the first build of `Brownfield/S2B/OneRun.lean` and before the first run of the reds. It is step 3 of PRICE-CARES-CALLER-CODE. The two passes are those of `ares_create_query` in c-ares 1.11.0 (CVE-2016-5180, public and repaired since 2016).
 
+*Note of 2026-12-22, after the score (the text below is the pin's, unchanged): the last list says that R1's sentence "fails on `cpuA` if the closed call is green". That is not shown: the theorem and the mutant are each "for some n1 and n2" and could hold at different numbers. RESULTS-CARES-ONE-RUN has it right.*
+
 **NOTHING HERE WAS ELABORATED BEFORE THE PIN.** The module (265 lines, sha256/16 21028684320ceb49) is written by hand; the reds (125 lines, sha256/16 fa1c281e0c1cbb32) are cut from it by `tools/mk_one_run_reds.py`; no line of either has been seen by Lean. A first build that is red by a slip of proof text is no falsifier. A STATEMENT that has to change is one, and so is a build count over the stop.
 
 **The question.** The image theorems of row 1143 run the count and the writer in one program, and between the two runs a function of Lean (`glueC`) changes the machine. Row 1147 made the caller's moves sixteen instructions and a call; row 1150 found them in one program with the count's code and a writer's (`img3U`, `img3C`), where the machine at the caller was a premise. Is there ONE run of that program from the count's call to behind the writer, with no function between the runs?

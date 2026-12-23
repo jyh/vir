@@ -1,0 +1,42 @@
+# RESULTS-CARES-ONE-RUN: on a table of lengths from 1 to 15 and a name on the bug, the count of c-ares 1.11.0, its caller's seventeen instructions and its name writer are ONE RUN of ONE program from a machine at the count's call whose return address cell holds the caller's address (row 1151)
+
+Scored 2026-12-22 by the 360th vir head against PREDICTIONS-CARES-ONE-RUN (the pin: commit fc64e4be, 23:11:31; bf-1549 starts 7 seconds later). Step 3 of PRICE-CARES-CALLER-CODE, its last. The two passes are those of `ares_create_query` in c-ares 1.11.0 (CVE-2016-5180, public and repaired since 2016).
+
+**In one sentence** (`one_run_u`, `Brownfield/S2B/OneRun.lean`): for a table of instruction lengths from 1 to 15, a name nm without a NUL that is on the bug (`endsEscL`), any bytes r behind its NUL (under 2^20 cells together), and a machine s at the count's call WHOSE RETURN ADDRESS CELL HOLDS `AH` (`CalledK (nm ++ 0 :: r) AH s`), there are numbers n1 and n2 such that the ONE program `img3U ilen (nm ++ 0 :: r).length`, run from s, is after n1 steps not stopped and at `AH` with `cntL nm` in the answer cell, after n1 + 17 steps the writer's machine at its call with a buffer of `cntL nm` cells, and after n1 + 17 + n2 steps not stopped and at the address behind the caller's call, with the status of a normal return, the answer `cntL nm + 1`, the bytes of the specification in the buffer, a 0 in the ONE cell behind it, and the M cells behind that one as they were in s. `one_run_c` is the same run with the writer compiled with checks (`img3C`): the status FAULT, and the cell behind the buffer as it was in s.
+
+## The score
+
+| | Predicted | Measured | |
+|---|---|---|---|
+| OR1 | the module green at its FIRST build, 0 errors in both of Lean's orders | bf-1549: `saltbuild EXIT=0`, `COUNTS err=0`; no warning and no error names the module | **HOLDS** |
+| OR2 | 12 own `#print axioms` lines, each on a subset of the three; no `sorryAx` | 12 lines (log lines 4853 to 4864): 9 on `[propext, Classical.choice, Quot.sound]`, 3 on `[propext, Quot.sound]` (`runP_3`, `callerMem_buf`, `calledA`); `sorry` occurs 0 times in the log | **HOLDS** |
+| OR3 | no statement of the pin changes | the module is the pinned file, byte for byte (sha256/16 21028684320ceb49 before and after; no edit between the pin and the build) | **HOLDS** |
+| OR4 | the reds: `EXIT=1`, exactly five errors, at 46:24, 60:2, 84:2, 111:160 and 123:48 | bf-1550: `saltbuild EXIT=1`, `COUNTS err=5`, errors at those five sites and nowhere else (`python3 -I tools/one_run_sites.py . logs/bf-1550.log`: "exactly the five sites: True"). 46:24, 111:160, 123:48: "omega could not prove the goal". 60:2 and 84:2: "Type mismatch", at the tactic: the column that the pin called the less sure part is as read from Lean's source | **HOLDS** |
+| OR5 | the build elaborates ONE module | one `Built` line (`Brownfield.S2B.OneRun`, 6.7 s); 220 `Replayed` lines; the run 80 s | **HOLDS** |
+| OR6 | no file that was there is edited | new: the module, the reds, two tools, the two pages, two logs. PREDICTIONS-CARES-ONE-RUN itself carries one dated note under its pin (below, "The reds") | **HOLDS** |
+
+Two Lean runs: the low end of the price page's 2 to 3. None of the "less sure parts" of OR1 failed. PRICE-CARES-CALLER-CODE priced its three steps at 6 to 8 runs together; they took 5 (row 1147), 2 (row 1150) and 2: 9.
+
+## What is new in it
+
+- **No function of Lean stands between the runs.** Rows 1138, 1139 and 1143 said: the count runs; then `glueC`, a function, changes the machine; then the writer runs. Here every clause is about `X86.runP` of one image from one machine s: at n1, at n1 + 17, at n1 + 17 + n2. The caller's moves are seventeen steps of that run. Neither `glueC` nor `atW` nor `atI` stands in a statement of the module.
+- **The count comes back to the caller because the return address cell holds the caller's address.** `count_ran` is `kv_ran_frame` at the return address `AH`, carried into any program that holds the count's code. Its clauses are the premises of row 1150's `caller_called_img` as they stand.
+- **The writer comes back behind the caller's call.** Its return address is not a free constant, as `ret1` is in `two_pass`: it is `retA`, which the call pushes, and row 1150's `ret_canonical` is what lets `wv_own_size` take it.
+- **The cells behind the buffer are followed through all three parts**: the writer leaves the M cells behind the one that it writes; the caller's seven writes stand under the buffer (`callerMem_buf`, from row 1147's `callerMem_over`); the count leaves the cells from the buffer's address on (`kv_ran_frame`).
+- **Two closed calls** on `cpuA` (TwoPass.lean's `cpu2` with `AH` written into its return address cell; `calledA` shows it `CalledK`), at s4/'s table of lengths and the name `\.`: before the run the fourth argument cell and the cells at 0x200300001010 and 0x200300001018 hold a pattern. In the run of `imgA`: 2 in the answer cell at `AH`; 17 steps later `rip` at the writer's base and 2 in the fourth argument cell; at the end the answer 3, the buffer 1 and 46, a 0 at 0x200300001010 and the pattern at 0x200300001018. In the run of `imgB`: the status 1 and the pattern still at 0x200300001010.
+
+## What it does not say
+
+- **Not one image for every name.** The name's number of cells is an immediate of the caller, so the program is `img3U ilen (nm ++ 0 :: r).length`: one per length of name.
+- **Not the first call.** The machine at the count's call is a premise (`CalledK`), and so is `AH` in its return address cell. No run reaches that machine here; `cpuA` is written, not reached.
+- **Not how many steps.** n1 and n2 are "for some". Nothing says that the run is at `AH`, at the writer's base or at `retA` only once, and the closed calls name no number.
+- **Nothing behind the last step.** The caller's list ends with its call. Nothing here says what the image holds at `retA` (an instruction or none), so nothing of step n1 + 17 + n2 + 1.
+- **Nothing of the registers at the end** but the stack pointer; of the memory, the clauses named and no others.
+- **Not the library's caller, and not bytes.** The seventeen instructions are written by hand for s4/'s layout; `ares_create_query` allocates its buffer between the passes, and here the buffer stands at a constant address and nothing is allocated. A program is a list of (address, instruction) pairs. No byte ran on a processor.
+- **Nothing new about the bug.** What the cells hold after the writer is `wv_own_size`'s; what is new is the program and the run that they are read on. Nothing of a name that is not on the bug.
+- **The reds, and a sentence of the pin that says too much.** R1 (`one_run_u` with the cell behind the buffer in its last clause): one `omega` fails. **The pin said that R1's sentence "fails on `cpuA` if the closed call is green". That is NOT shown**, and it is the fault that a reader found on row 1139: the green theorem and the mutant are each "for some n1 and n2", and they could hold at different numbers. The closed call shows that AT ITS OWN numbers that cell went from the pattern to 0; no theorem here says that the run is at `retA`, not stopped, at one number of steps only. PREDICTIONS-CARES-ONE-RUN carries a dated note. R2 (`cpu2`'s return address cell said to hold `AH`): the `exact` of `called2.ret` is refused, 0x500000 against `AH`; that the two differ is stated by no theorem, and is plain from the two numbers. R3 (`count_ran` for any return address): the `exact` is refused, ret0 against `AH`; its sentence is not shown false. R4 (the count's frame one cell short): two `omega` fail, one because nothing in that proof says that `cntL nm` is above 0, one at the cell behind the buffer; R4 changes no statement.
+- No mutant reaches `caller_ran`, `writer_ran_u`, `writer_ran_c`, `callerMem_buf`, `runP_3` or the two closed calls.
+- **READ BY NOBODY BUT ITS AUTHOR.** The module is written by hand, 265 lines, and was green at its first build; nobody else has read its statements against this page.
+
+## The files
+New: `Brownfield/S2B/OneRun.lean`; `attempts/OneRunReds.lean` (generated: `python3 -I -B tools/mk_one_run_reds.py . DIR` writes it again into a new directory); `tools/mk_one_run_reds.py`; `tools/one_run_sites.py` (the five sites from the reds file, and a log against them); PREDICTIONS- and RESULTS-CARES-ONE-RUN; `logs/bf-1549.log`, `logs/bf-1550.log`. The opened-name census (`tools/open_census.py`) read 0 findings on both Lean files before the pin.
