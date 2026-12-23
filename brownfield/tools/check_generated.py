@@ -65,6 +65,7 @@ MODES = [  # tool, args, the file a plant goes in, the region it goes in
     ('mk_unesc_d6_cv', ['--check'], 'Brownfield/GreenUnescD6Cv.lean', W),
     ('mk_unesc_m2_cv', ['--check'], 'Brownfield/GreenUnescM2Cv.lean', W),
     ('mk_unesc_p1_cv', ['--check'], 'Brownfield/GreenUnescD6P1CvV.lean', W),
+    ('mk_caller_near', ['.', '--check'], 'Brownfield/S2B/CallerNear.lean', W),  # row 1157: three files, the plant goes in the first
     # row 1069: the modes that nobody had listed
     ('mk_audit', ['--check'], 'Audit.lean', W),
     ('mk_cjson_domain', ['--check'], 'Brownfield/GreenCjF.lean', W),
