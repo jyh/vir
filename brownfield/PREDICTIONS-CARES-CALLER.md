@@ -57,3 +57,30 @@ The committed log bf-1541 has ONE line changed by hand (4731, lake's trace of it
 - **Correction of Addendum 1's last line:** the committed log bf-1541 has TWO prefixes replaced by hand, the tree's (`<tree>`) and the toolchain's (`<elan>`); bf-1542 the same two.
 
 Until a build is green, `Brownfield/S2B/CallerCode.lean` is a file that does not build: the branch is not pushed with it in this state.
+
+## Addendum 3 (2026-12-22, the 358th vir head): the third pin, BEFORE any build of the three files named below
+
+**What the two mends did not read.** This tree already holds the same failure and its cure. In `epi_run` (Brownfield/WrapEpi.lean, rows 1000 and 1001; bf-1175 to bf-1184) a field of a step's record was read at a concrete run, `{ execL C epiL s with … }.stopped` against `(execL C epiL s).stopped`: Lean's elaborator timed out, and when that was cured the kernel timed out at the same declaration. The cure was four lemmas that read the record's fields over ANY machine (`ret_stopped` and its three neighbours), used by their statements. PREDICTIONS-TAILCALL.md measured the same step in `tail_call` at about 198,400 of 200,000 heartbeats. The proof of `caller_called` that bf-1541 and bf-1542 refused has that shape at five places (the old `hst`, `hrip`, `hmem`, `hreg`, `hrsp`), over sixteen instructions where `tail_call` has three. **This is a reading of the tree's record, not a measurement**: neither build named a step.
+
+**So this pin does two things.**
+- **The module is written again in the cured form.** A new section 2 reads a call's step over any machine e (`afterCall_stopped`, `afterCall_rip`, `afterCall_mem`, `afterCall_rsp`, `afterCall_get`, and `callA_fields`, which gives the five facts of `stepP p e` behind a call). A new section 3 holds the old proof's steps as lemmas of their own (`caller_len`, `caller_run`, `caller_split`, `caller_step`, `caller_sp`, `caller_push`, `caller_at`), so that a refusal by the kernel names its lemma. `caller_called` is two lines over them. **Its statement is byte-equal to bf-1542's** (six lines, compared by `cmp`); `caller_regs`, `caller_mem`, the eight read-back lemmas and the closed call (now section 4) are not changed.
+- **A probe asks the kernel which old step it refuses.** `attempts/CallerCodeProbe.lean` imports the module and states six theorems with the OLD tactic text, each at the sixteen's machine: `P_split` (the old `split`), `P_st`, `P_rip`, `P_mem`, `P_reg`, `P_rsp` (the old `hst`, `hrip`, `hmem`, `hreg`, `hrsp`, behind `rw [e4]` where the old proof had `rw [split, e4]`). The old proof's last step, the `refine` and its eight bullets, is the module's `caller_at` nearly word for word and is not copied.
+
+**The object of the third pin.** `tools/mk_caller_code.py OUTDIR` writes three files; two runs wrote the same bytes.
+- `Brownfield/S2B/CallerCode.lean`, 309 lines, 1ae526153ffef1df.
+- `attempts/CallerCodeReds.lean`, 597 lines, 232359fefbeef62a.
+- `attempts/CallerCodeProbe.lean`, 79 lines, 6ac32e0e82121fbc. Not imported by the library.
+- `tools/open_census.py` on the placed module and probe: 0 findings over 2 files. The new names were also searched in the x86lean package's sources, which that census does not index: 0.
+
+**The predictions.**
+- **CC1c.** The module builds with `saltbuild EXIT=0` and no error. It is its third build. What would falsify it most likely: an error of the elaborator in a new lemma, at the `exact` of `callA_fields` (five terms against a record), at the `rw` of `caller_push` (four rewrites in a fixed order) or at the `rw` of `caller_split` (it ends on `runP_1`); or the kernel again, and then it names a lemma.
+- **CC2c.** Four own `#print axioms` lines, as CC2: no axiom outside `propext`, `Classical.choice`, `Quot.sound`; no `sorryAx`; `caller_called` does not name itself.
+- **CC4c (R1).** ONE error in namespace `S2BCallR1`, at line 39 of the reds file. The mutant changes the list and not the statement of `caller_regs`, so every later lemma, the new ones included, uses the unchanged statement.
+- **CC5c (R2).** ONE error in namespace `S2BCallR2`, at line 594, a type mismatch.
+- **CC6c.** Two errors in all in the reds file.
+- **CP1 (the probe).** The probe file ends with `saltbuild EXIT` not 0 and exactly ONE error: `(kernel) deep recursion detected` at line 24, column 8, the name `P_st`. `P_split` (16), `P_rip` (33), `P_mem` (42), `P_reg` (56) and `P_rsp` (67) are checked. My reason: `P_st` hands the kernel `st3`, a fact on `(execL …).stopped`, where the goal is `.stopped` of the record; `stopped` is a definition and not a field, so the kernel compares the record with the run itself before it unfolds either side, and to see that they differ it evaluates the sixteen instructions and their writes. The other four read a true field, which the kernel projects first.
+  What would falsify CP1: a second probe refused, or another in place of `P_st` (I rate `P_mem` next); a refusal of another kind at line 24 (a timeout of the kernel: the site right, the kind wrong); an error of the elaborator in a probe (the old text stands at a new goal); NO error at all. In that last case the refusal lay in how the old proof's steps stood together in one declaration, and this page does not know it.
+
+**What these builds would NOT show.** A green module shows that the cured form is checked, not why the old one was refused: only the probe speaks to that, and it speaks of each step standing alone. The author's record on this row is two predictions falsified out of two; nobody but the author has read the three files at this pin.
+
+Logs: bf-1543 (the module), bf-1544 (the reds), bf-1545 (the probe). The reds and the probe are fired only if the module is green.

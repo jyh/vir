@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """mk_caller_code.py OUTDIR  (row 1147)
 
-Writes OUTDIR/CallerCode.lean (the module Brownfield.S2B.CallerCode) and OUTDIR/CallerCodeReds.lean (two mutants
-of it, one namespace each, for one elaboration). OUTDIR must exist; neither file may exist. The read-back lemmas
+Writes OUTDIR/CallerCode.lean (the module Brownfield.S2B.CallerCode), OUTDIR/CallerCodeReds.lean (two mutants
+of it, one namespace each, for one elaboration) and OUTDIR/CallerCodeProbe.lean (the steps of the proof that the
+kernel refused twice, one declaration each). OUTDIR must exist; none of the three may exist. The read-back lemmas
 of the caller's seven words are written from the table WRITES below, in the order in which the words are written.
 Prints the two lines of the reds file at which the mutants are pinned to fail.
 """
@@ -103,44 +104,106 @@ theorem caller_mem (C : Ctx3) (len : Nat) (s : Cpu) :
 
 TAIL = r"""-- END the read-back lemmas
 
-/-! ## 2. The caller's run -/
+/-! ## 2. A call's step, read field by field, over ANY machine
+
+In bf-1541 and bf-1542 the kernel refused `caller_called`, whose proof read the fields of `stepP_callA`'s record at the sixteen's machine, a concrete run. Here the fields are read over any machine e (as WrapEpi.lean's `ret_stopped` and its three neighbours are for `ret`), and section 3 uses these lemmas by their statements. Which step of the old proof the kernel refuses is what attempts/CallerCodeProbe.lean asks. -/
+
+theorem afterCall_stopped (e : Cpu) (m : X86.Mem) (v a : W) : ({ e with mem := m, regs := e.regs.set .rsp v, rip := a } : Cpu).stopped = e.stopped := rfl
+theorem afterCall_rip (e : Cpu) (m : X86.Mem) (v a : W) : ({ e with mem := m, regs := e.regs.set .rsp v, rip := a } : Cpu).rip = a := rfl
+theorem afterCall_mem (e : Cpu) (m : X86.Mem) (v a : W) : ({ e with mem := m, regs := e.regs.set .rsp v, rip := a } : Cpu).mem = m := rfl
+theorem afterCall_rsp (e : Cpu) (m : X86.Mem) (v a : W) : ({ e with mem := m, regs := e.regs.set .rsp v, rip := a } : Cpu).regs.get .rsp = v := by
+  show (e.regs.set .rsp v).get .rsp = v
+  exact Regs.get_set_same _ _ _
+theorem afterCall_get (e : Cpu) (m : X86.Mem) (v a : W) {r : GPR} (h : GPR.rsp ≠ r) : ({ e with mem := m, regs := e.regs.set .rsp v, rip := a } : Cpu).regs.get r = e.regs.get r :=
+  Regs.get_set_ne _ _ _ _ h
+
+/-- **A call's step from any machine e, by its fields**: not stopped, at the target, one word pushed under the stack pointer, the stack pointer one word down, every other register kept. -/
+theorem callA_fields {C : Ctx3} {p : Program} {e : Cpu} {a : W} {l : List AI}
+    (hs : e.stopped = false) (hc : CodeAt C p e.rip (.callA a :: l)) (hcan : canonical a = true) :
+    (stepP p e).stopped = false ∧ (stepP p e).rip = a ∧ (stepP p e).mem = e.mem.writeSize .q (e.regs.get .rsp - 8) (e.rip + 5) ∧
+      (stepP p e).regs.get .rsp = e.regs.get .rsp - 8 ∧ ∀ r : GPR, GPR.rsp ≠ r → (stepP p e).regs.get r = e.regs.get r := by
+  rw [stepP_callA hs hc hcan]
+  exact ⟨(afterCall_stopped _ _ _ _).trans hs, afterCall_rip _ _ _ _, afterCall_mem _ _ _ _, afterCall_rsp _ _ _ _, fun _ h => afterCall_get _ _ _ _ h⟩
+
+/-- One step of fuel is one step, on any machine. -/
+theorem runP_1 (p : Program) (e : Cpu) : runP p 1 e = stepP p e := rfl
+
+/-- The call's push on the memory of the sixteen is `callerMem`'s last write: an 8-byte write in the wrapper's form and in `writeN`'s. -/
+theorem callerMem_fold (len : Nat) (R : W) (m : X86.Mem) :
+    ((mem5 len m).writeN 0x2001000FFFF8 (m.readN 0x200120000000 8) 8).writeSize .q 0x2001100FFFF8 R = callerMem len R m := rfl
+
+/-- The seven writes leave every cell of a name of at most 2^20 cells. -/
+theorem callerMem_cell (len : Nat) (R : W) (m : X86.Mem) {i : Nat} (hi : i < 2 ^ 20) :
+    (callerMem len R m).readN (cellAddr 0x200200001000 (BitVec.ofNat 64 i)) 8 = m.readN (cellAddr 0x200200001000 (BitVec.ofNat 64 i)) 8 := by
+  have h := name_cell hi
+  exact callerMem_over _ _ _ (by omega) (by omega)
+
+/-- The call's target is canonical. -/
+theorem caller_can : canonical (0x200000000000 : W) = true := canonical_of_lt (by decide)
+
+/-- The call pushes one word under the stack pointer that the sixteen set. -/
+theorem caller_sub8 : (0x200110100000 : W) - 8 = 0x2001100FFFF8 := by decide
+
+/-! ## 3. The caller's run, in lemmas of their own (a refusal by the kernel names its lemma) -/
 
 set_option maxRecDepth 200000 in
-/-- **`caller_called`: THE CALLER'S SIXTEEN INSTRUCTIONS AND ITS CALL, RUN, GIVE THE WRITER'S MACHINE AT ITS CALL.** p is any program in which the sixteen and a call of 0x200000000000 stand at `rip` (tl is whatever follows); the machine is not stopped, has Lu in the answer cell and l in the name's cells, l of at most 2^20 cells. Nothing else is asked of the machine.
-Then after 17 steps the machine is `Called l Lu R` with R the address behind the call (the call is 5 bytes in the model), and its memory is the first machine's with the seven words of `callerMem` written. -/
-theorem caller_called {C : Ctx3} {p : Program} {l : List Nat} (hl2 : l.length ≤ 2 ^ 20) {Lu : Nat} {s : Cpu} {tl : List AI}
+/-- The sixteen and the call, counted. -/
+theorem caller_len (len : Nat) : (callerL len).length + 1 = 17 := rfl
+
+set_option maxRecDepth 200000 in
+/-- The sixteen run as `execL` has them (`run_execL`); then the machine is not stopped and `rip` is behind them. -/
+theorem caller_run {C : Ctx3} {p : Program} {len : Nat} {s : Cpu} {tl : List AI}
+    (hs : s.stopped = false) (hc : CodeAt C p s.rip ((callerL len).map WR.SL.ai ++ .callA 0x200000000000 :: tl)) :
+    runP p (callerL len).length s = execL C (callerL len) s ∧ (execL C (callerL len) s).stopped = false ∧
+      (execL C (callerL len) s).rip = s.rip + BitVec.ofNat 64 (bytes C ((callerL len).map WR.SL.ai)) :=
+  run_execL (C := C) (p := p) (callerL len) s hs (codeAt_left hc)
+
+set_option maxRecDepth 200000 in
+/-- Seventeen steps are the sixteen's machine and one step more. -/
+theorem caller_split {C : Ctx3} {p : Program} {len : Nat} {s : Cpu} {tl : List AI}
+    (hs : s.stopped = false) (hc : CodeAt C p s.rip ((callerL len).map WR.SL.ai ++ .callA 0x200000000000 :: tl)) :
+    runP p 17 s = stepP p (execL C (callerL len) s) := by
+  show runP p ((callerL len).length + 1) s = _
+  rw [runP_add, (caller_run hs hc).1, runP_1]
+
+set_option maxRecDepth 200000 in
+/-- The seventeenth step is the call's, from the sixteen's machine: `callA_fields` there. -/
+theorem caller_step {C : Ctx3} {p : Program} {len : Nat} {s : Cpu} {tl : List AI}
+    (hs : s.stopped = false) (hc : CodeAt C p s.rip ((callerL len).map WR.SL.ai ++ .callA 0x200000000000 :: tl)) :
+    (stepP p (execL C (callerL len) s)).stopped = false ∧ (stepP p (execL C (callerL len) s)).rip = 0x200000000000 ∧
+      (stepP p (execL C (callerL len) s)).mem = (execL C (callerL len) s).mem.writeSize .q ((execL C (callerL len) s).regs.get .rsp - 8) ((execL C (callerL len) s).rip + 5) ∧
+      (stepP p (execL C (callerL len) s)).regs.get .rsp = (execL C (callerL len) s).regs.get .rsp - 8 ∧
+      ∀ r : GPR, GPR.rsp ≠ r → (stepP p (execL C (callerL len) s)).regs.get r = (execL C (callerL len) s).regs.get r := by
+  obtain ⟨-, st3, rip3⟩ := caller_run hs hc
+  have c4 : CodeAt C p (execL C (callerL len) s).rip (.callA 0x200000000000 :: tl) := by rw [rip3]; exact codeAt_right hc
+  exact callA_fields st3 c4 caller_can
+
+set_option maxRecDepth 200000 in
+/-- Where the call pushes: one word under the sixteen's stack pointer. -/
+theorem caller_sp (C : Ctx3) (len : Nat) (s : Cpu) : (execL C (callerL len) s).regs.get .rsp - 8 = 0x2001100FFFF8 := by
+  rw [(caller_regs C len s).2.2.2] <;> exact caller_sub8
+
+set_option maxRecDepth 200000 in
+/-- The memory that the call leaves, from the facts on the sixteen's machine. -/
+theorem caller_push {C : Ctx3} {p : Program} {len : Nat} {s : Cpu} {tl : List AI}
+    (hs : s.stopped = false) (hc : CodeAt C p s.rip ((callerL len).map WR.SL.ai ++ .callA 0x200000000000 :: tl)) :
+    (execL C (callerL len) s).mem.writeSize .q ((execL C (callerL len) s).regs.get .rsp - 8) ((execL C (callerL len) s).rip + 5) =
+      callerMem len (s.rip + BitVec.ofNat 64 (bytes C ((callerL len).map WR.SL.ai)) + 5) s.mem := by
+  rw [caller_sp C len s, (caller_run hs hc).2.2, caller_mem C len s, mem5_ans]
+  exact callerMem_fold _ _ _
+
+set_option maxRecDepth 200000 in
+/-- **The machine after the call is the writer's machine at its call**, with `callerMem` for its memory: `caller_called` before its seventeen steps are counted. -/
+theorem caller_at {C : Ctx3} {p : Program} {l : List Nat} (hl2 : l.length ≤ 2 ^ 20) {Lu : Nat} {s : Cpu} {tl : List AI}
     (hs : s.stopped = false) (hc : CodeAt C p s.rip ((callerL l.length).map WR.SL.ai ++ .callA 0x200000000000 :: tl))
     (hans : s.mem.readN 0x200120000000 8 = BitVec.ofNat 64 Lu)
     (hcells : ∀ i : Nat, i < l.length → s.mem.readN (cellAddr 0x200200001000 (BitVec.ofNat 64 i)) 8 = BitVec.ofNat 64 (l.getD i 0)) :
-    Called l Lu (s.rip + BitVec.ofNat 64 (bytes C ((callerL l.length).map WR.SL.ai)) + 5) (runP p 17 s) ∧
-      (runP p 17 s).mem = callerMem l.length (s.rip + BitVec.ofNat 64 (bytes C ((callerL l.length).map WR.SL.ai)) + 5) s.mem := by
-  obtain ⟨r3, st3, rip3⟩ := run_execL (C := C) (p := p) (callerL l.length) s hs (codeAt_left hc)
-  have c4 : CodeAt C p (execL C (callerL l.length) s).rip (.callA 0x200000000000 :: tl) := by rw [rip3]; exact codeAt_right hc
-  have e4 := stepP_callA st3 c4 (canonical_of_lt (by decide))
-  obtain ⟨g14, gbx, g12, gsp⟩ := caller_regs C l.length s
-  have m3 := caller_mem C l.length s
-  have e8 : (0x200110100000 : BitVec 64) - 8 = 0x2001100FFFF8 := by decide
-  have split : runP p 17 s = stepP p (execL C (callerL l.length) s) := by
-    show runP p ((callerL l.length).length + 1) s = _
-    rw [runP_add, r3]; rfl
-  have hst : (runP p 17 s).stopped = false := by
-    rw [split, e4] <;> (dsimp only [Cpu.stopped]; exact st3)
-  have hrip : (runP p 17 s).rip = 0x200000000000 := by
-    rw [split, e4] <;> rfl
-  have hmem : (runP p 17 s).mem = callerMem l.length (s.rip + BitVec.ofNat 64 (bytes C ((callerL l.length).map WR.SL.ai)) + 5) s.mem := by
-    rw [split, e4]
-    show (execL C (callerL l.length) s).mem.writeSize .q ((execL C (callerL l.length) s).regs.get .rsp - 8) ((execL C (callerL l.length) s).rip + 5) = _
-    rw [m3, gsp, rip3, mem5_ans] <;> first | (rw [e8] <;> rfl) | rfl
-  have hreg : ∀ r : GPR, r ≠ .rsp → (runP p 17 s).regs.get r = (execL C (callerL l.length) s).regs.get r := by
-    intro r hr
-    rw [split, e4]
-    show ((execL C (callerL l.length) s).regs.set .rsp ((execL C (callerL l.length) s).regs.get .rsp - 8)).get r = _
-    exact Regs.get_set_ne _ _ _ _ (Ne.symm hr)
-  have hrsp : (runP p 17 s).regs.get .rsp = 0x2001100FFFF8 := by
-    rw [split, e4]
-    show ((execL C (callerL l.length) s).regs.set .rsp ((execL C (callerL l.length) s).regs.get .rsp - 8)).get .rsp = _
-    rw [Regs.get_set_same, gsp] <;> exact e8
-  refine ⟨⟨hst, hrip, (hreg .r14 (by intro h; cases h)).trans g14, (hreg .rbx (by intro h; cases h)).trans gbx, (hreg .r12 (by intro h; cases h)).trans g12, hrsp,
+    Called l Lu (s.rip + BitVec.ofNat 64 (bytes C ((callerL l.length).map WR.SL.ai)) + 5) (stepP p (execL C (callerL l.length) s)) ∧
+      (stepP p (execL C (callerL l.length) s)).mem = callerMem l.length (s.rip + BitVec.ofNat 64 (bytes C ((callerL l.length).map WR.SL.ai)) + 5) s.mem := by
+  obtain ⟨hst, hrip, hm, hsp, hreg⟩ := caller_step hs hc
+  obtain ⟨g14, gbx, g12, -⟩ := caller_regs C l.length s
+  have hmem := hm.trans (caller_push hs hc)
+  refine ⟨⟨hst, hrip, (hreg .r14 (by decide)).trans g14, (hreg .rbx (by decide)).trans gbx, (hreg .r12 (by decide)).trans g12, hsp.trans (caller_sp C l.length s),
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, hmem⟩
   · rw [hmem]; exact callerMem_ret _ _ _
   · rw [hmem]; exact callerMem_envLow _ _ _
@@ -151,9 +214,21 @@ theorem caller_called {C : Ctx3} {p : Program} {l : List Nat} (hl2 : l.length �
   · rw [hmem]; exact Eq.trans (callerMem_arg3 _ _ _) hans
   · intro i hi
     rw [hmem]
-    exact Eq.trans (callerMem_over _ _ _ (by have := name_cell (i := i) (by omega); omega) (by have := name_cell (i := i) (by omega); omega)) (hcells i hi)
+    exact Eq.trans (callerMem_cell _ _ _ (i := i) (by omega)) (hcells i hi)
 
-/-! ## 3. One closed call -/
+set_option maxRecDepth 200000 in
+/-- **`caller_called`: THE CALLER'S SIXTEEN INSTRUCTIONS AND ITS CALL, RUN, GIVE THE WRITER'S MACHINE AT ITS CALL.** p is any program in which the sixteen and a call of 0x200000000000 stand at `rip` (tl is whatever follows); the machine is not stopped, has Lu in the answer cell and l in the name's cells, l of at most 2^20 cells. Nothing else is asked of the machine.
+Then after 17 steps the machine is `Called l Lu R` with R the address behind the call (the call is 5 bytes in the model), and its memory is the first machine's with the seven words of `callerMem` written. -/
+theorem caller_called {C : Ctx3} {p : Program} {l : List Nat} (hl2 : l.length ≤ 2 ^ 20) {Lu : Nat} {s : Cpu} {tl : List AI}
+    (hs : s.stopped = false) (hc : CodeAt C p s.rip ((callerL l.length).map WR.SL.ai ++ .callA 0x200000000000 :: tl))
+    (hans : s.mem.readN 0x200120000000 8 = BitVec.ofNat 64 Lu)
+    (hcells : ∀ i : Nat, i < l.length → s.mem.readN (cellAddr 0x200200001000 (BitVec.ofNat 64 i)) 8 = BitVec.ofNat 64 (l.getD i 0)) :
+    Called l Lu (s.rip + BitVec.ofNat 64 (bytes C ((callerL l.length).map WR.SL.ai)) + 5) (runP p 17 s) ∧
+      (runP p 17 s).mem = callerMem l.length (s.rip + BitVec.ofNat 64 (bytes C ((callerL l.length).map WR.SL.ai)) + 5) s.mem := by
+  rw [caller_split hs hc]
+  exact caller_at hl2 hs hc hans hcells
+
+/-! ## 4. One closed call -/
 
 /-- Where the closed call puts the caller: an address of this file's choice, between the writer's code and the count's. Nothing in `caller_called` asks anything of it. -/
 def A0 : W := 0x200060000000
@@ -232,8 +307,61 @@ l1, _ = line_of(reds, "    simp only [callerL, execL, WR.SL.eff, Regs.get_set_sa
 l2, _ = line_of(reds, "  exact ⟨by decide +kernel, h, h.arg3⟩", r2_start)
 assert r1_start < r2_start and l1 < l2
 
-for name, text in (("CallerCode.lean", module), ("CallerCodeReds.lean", reds)):
+# The probe (Addendum 3, CP1): the steps of the proof that the kernel refused in bf-1541 and bf-1542, one declaration each.
+P_HEAD = r"""/-
+  Row 1147 (PREDICTIONS-CARES-CALLER, Addendum 3, CP1): THE STEPS OF `caller_called`'S PROOF AS bf-1542 HAD IT, ONE DECLARATION EACH. GENERATED by tools/mk_caller_code.py; do not edit. Not imported by the library.
+  bf-1541 and bf-1542: the kernel refused that proof and named the declaration only. Here each of its `have`s is a theorem of its own, with the old tactic text, at the sixteen's machine; the kernel names the ones it refuses.
+  `P_split` is the old `split`; `P_st`, `P_rip`, `P_mem`, `P_reg`, `P_rsp` are the old `hst`, `hrip`, `hmem`, `hreg`, `hrsp` behind the old `rw [split]`. The old proof's last step (the `refine` and its eight bullets) is the module's `caller_at`, nearly word for word, and is not copied.
+  A refusal here says which step the kernel refuses when it stands alone. It does not say that the others were free in the old proof.
+-/
+import Brownfield.S2B.CallerCode
+
+namespace Brownfield.S2BCallProbe
+open VIRC (W cellAddr)
+open X86 S3
+open Brownfield.WR (SL execL run_execL)
+open Brownfield.S2BCall (callerL callerMem caller_mem caller_regs mem5_ans)
+
+set_option maxRecDepth 200000 in
+theorem P_split {C : Ctx3} {p : Program} {len : Nat} {s : Cpu} {tl : List AI}
+    (hs : s.stopped = false) (hc : CodeAt C p s.rip ((callerL len).map WR.SL.ai ++ .callA 0x200000000000 :: tl)) :
+    runP p 17 s = stepP p (execL C (callerL len) s) := by
+  obtain ⟨r3, -, -⟩ := run_execL (C := C) (p := p) (callerL len) s hs (codeAt_left hc)
+  show runP p ((callerL len).length + 1) s = _
+  rw [runP_add, r3]; rfl
+"""
+P_SIG = ("set_option maxRecDepth 200000 in\n"
+         "theorem %s {C : Ctx3} {p : Program} {len : Nat} {s : Cpu} {tl : List AI}\n"
+         "    (hs : s.stopped = false) (hc : CodeAt C p s.rip ((callerL len).map WR.SL.ai ++ .callA 0x200000000000 :: tl))%s :\n"
+         "    %s := by\n"
+         "  obtain ⟨-, st3, rip3⟩ := run_execL (C := C) (p := p) (callerL len) s hs (codeAt_left hc)\n"
+         "  have c4 : CodeAt C p (execL C (callerL len) s).rip (.callA 0x200000000000 :: tl) := by rw [rip3]; exact codeAt_right hc\n"
+         "  have e4 := stepP_callA st3 c4 (canonical_of_lt (by decide))\n%s")
+X = "(execL C (callerL len) s)"
+E8 = "  have e8 : (0x200110100000 : BitVec 64) - 8 = 0x2001100FFFF8 := by decide\n"
+GSP = "  have gsp := (caller_regs C len s).2.2.2\n"
+PROBES = [
+    ("P_st", "", "(stepP p %s).stopped = false" % X,
+     "  rw [e4] <;> (dsimp only [Cpu.stopped]; exact st3)\n"),
+    ("P_rip", "", "(stepP p %s).rip = 0x200000000000" % X,
+     "  rw [e4] <;> rfl\n"),
+    ("P_mem", "", "(stepP p %s).mem = callerMem len (s.rip + BitVec.ofNat 64 (bytes C ((callerL len).map WR.SL.ai)) + 5) s.mem" % X,
+     "  have m3 := caller_mem C len s\n" + GSP + E8 + "  rw [e4]\n"
+     "  show %s.mem.writeSize .q (%s.regs.get .rsp - 8) (%s.rip + 5) = _\n" % (X, X, X) +
+     "  rw [m3, gsp, rip3, mem5_ans] <;> first | (rw [e8] <;> rfl) | rfl\n"),
+    ("P_reg", " (r : GPR) (hr : r ≠ .rsp)", "(stepP p %s).regs.get r = %s.regs.get r" % (X, X),
+     "  rw [e4]\n  show (%s.regs.set .rsp (%s.regs.get .rsp - 8)).get r = _\n" % (X, X) +
+     "  exact Regs.get_set_ne _ _ _ _ (Ne.symm hr)\n"),
+    ("P_rsp", "", "(stepP p %s).regs.get .rsp = 0x2001100FFFF8" % X,
+     GSP + E8 + "  rw [e4]\n  show (%s.regs.set .rsp (%s.regs.get .rsp - 8)).get .rsp = _\n" % (X, X) +
+     "  rw [Regs.get_set_same, gsp] <;> exact e8\n"),
+]
+probe = P_HEAD + "".join("\n" + P_SIG % q for q in PROBES) + "\nend Brownfield.S2BCallProbe\n"
+p_lines = ["%s %d" % (n, line_of(probe, "theorem %s " % n)[0]) for n in ["P_split"] + [q[0] for q in PROBES]]
+
+for name, text in (("CallerCode.lean", module), ("CallerCodeReds.lean", reds), ("CallerCodeProbe.lean", probe)):
     with open(os.path.join(OUT, name), "x", encoding="utf-8") as fh:
         fh.write(text)
 print("module %d lines, reds %d lines; R1 pinned at line %d (the closing line of caller_regs), R2 at line %d (the exact of the closed call)"
       % (module.count("\n"), reds.count("\n"), l1, l2))
+print("probe %d lines; its theorems stand at lines: %s" % (probe.count("\n"), ", ".join(p_lines)))
