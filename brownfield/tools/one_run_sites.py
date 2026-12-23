@@ -5,7 +5,9 @@ R1: the first `omega` of `have k1 := b6 i (by omega) (by omega)` in namespace S2
 R2: the line `  exact called2.ret` in S2BOneR2, column 2 (the tactic).
 R3: the line `  exact a2` in S2BOneR3, column 2 (the tactic).
 R4: two sites in S2BOneR4: the first `omega` behind `hK (cntL nm) ` (the frame of `cntL nm` cells is not known to have a cell), and the `omega` of `a7 (cntL nm) (by omega)`.
-With LOG: the error lines of the log in both of Lean's orders, and whether they are exactly the five sites."""
+With LOG: the error lines of the log in both of Lean's orders, and whether they are exactly the five sites.
+LIMITS: "exactly the five sites: True" rests on the error lines of LOG alone: not on its EXIT line (printed, not tested), not on the log's
+file hash against the reds file that is read here, and not on the kind of an error. The columns of R2 and R3 are the constant 2."""
 import hashlib
 import os
 import re

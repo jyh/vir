@@ -46,7 +46,7 @@ New: `Brownfield/S2B/TwoPass.lean`; `Brownfield/S2B/TwoPassCode.lean` (written b
 | | Predicted | Measured (bf-1546) | |
 |---|---|---|---|
 | TPc1 | one build of the two top modules: `saltbuild EXIT=0`, 0 errors in both of Lean's orders | `saltbuild EXIT=0`; `COUNTS err=0`; 0 and 0 | **HOLDS** |
-| TPc2 | the 48 own axiom lines of the seven modules byte-equal, in order, to those of their green logs | seven of seven EQUAL, 48 lines (`python3 -I tools/own_axiom_lines_two_pass.py logs logs/bf-1546.log`: "modules DIFFERENT: 0") | **HOLDS** |
+| TPc2 | the 48 own axiom lines of the seven modules byte-equal, in order, to those of their green logs | seven of seven EQUAL, 48 lines; 8 of them were printed by Lean in this run (TwoPass 4, TwoPassCode 4) and 40 are lake's copies of stored lines for the five replayed modules, where EQUAL compares a copy with its origin (`python3 -I tools/own_axiom_lines_two_pass.py logs logs/bf-1546.log`: "modules DIFFERENT: 0") | **HOLDS** |
 | TPc3 | lake builds all seven anew | **two** `Built` (TwoPass 14 s, TwoPassCode 183 s), **five** `Replayed` (CallerCode, TwoPassFrame, TwoPassCodeAt, TwoPassImage, TwoPassImageOnly) | **FALSIFIED**; the pin's "less sure" arm is what happened |
 
 **TPc3, said plainly:** I predicted seven built and named the other outcome as the less sure one. The other outcome is the fact: this lake did not build a module again when the text of an import changed in a comment and what the import gives did not. So the five modules that import the two files were NOT elaborated again in bf-1546: their green is still that of their own logs (bf-1533, bf-1535, bf-1537, bf-1539, bf-1543), and bf-1546 shows it only as far as lake's own comparison is right. I did not force them.
