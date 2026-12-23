@@ -1,0 +1,3 @@
+population 5471; endsEscL vs cares_native.ends_esc: 0 disagreements (mutant E1 568, E2 1); cntL vs count_p1: 0
+off the bug: need > cntL on 0 names; on the bug (191 names): need != cntL + 1 on 0
+VERDICT: HOLDS (definitions agree with the instrument; both mutants fire; the relation holds)

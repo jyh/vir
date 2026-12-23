@@ -1,0 +1,48 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.DnSpecM2Ends src=23b0b49a8e21607b srcfiles=933 start=1796649470655
+saltqueue: ticket P1 seat=root pid=24715
+✔ [6/7] Built Brownfield.DnSpecM2 (9.9s)
+✖ [7/7] Building Brownfield.DnSpecM2Ends (245ms)
+trace: .> LEAN_PATH=~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/Cli/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/l1/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/batteries/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/Qq/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/aesop/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/proofwidgets/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/importGraph/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/LeanSearchClient/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/plausible/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/l2/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/x86lean/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/bridge/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/mathlib/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/compiler/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/s3/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/build/lib/lean ~/.elan/toolchains/leanprover--lean4---v4.32.0-rc1/bin/lean ~/fleet/seats/vir/vir-brownfield/brownfield/Brownfield/DnSpecM2Ends.lean -o ~/fleet/seats/vir/vir-brownfield/brownfield/.lake/build/lib/lean/Brownfield/DnSpecM2Ends.olean -i ~/fleet/seats/vir/vir-brownfield/brownfield/.lake/build/lib/lean/Brownfield/DnSpecM2Ends.ilean -c ~/fleet/seats/vir/vir-brownfield/brownfield/.lake/build/ir/Brownfield/DnSpecM2Ends.c --setup ~/fleet/seats/vir/vir-brownfield/brownfield/.lake/build/ir/Brownfield/DnSpecM2Ends.setup.json --json
+error: Brownfield/DnSpecM2Ends.lean:27:5: unknown tactic
+error: Brownfield/DnSpecM2Ends.lean:24:14: unsolved goals
+case succ
+msg : List Int
+en src cap : Int
+n : Nat
+ih :
+  ∀ (p : Int) (out : List Int) (ln r : Int),
+    0 ≤ p → 0 ≤ r → cap - ↑out.length ≤ r → p + 2 * r < ↑n → (walkM2 msg en src cap n p out ln).isSome = true
+p : Int
+out : List Int
+ln r : Int
+hp : 0 ≤ p
+hr : 0 ≤ r
+hroom : cap - ↑out.length ≤ r
+h : p + 2 * r < ↑(n + 1)
+⊢ (if (msg.getD p.toNat 0).toNat &&& 192 ≠ 0 then
+        if p + 1 = en then some (-1, out)
+        else
+          if ↑(((msg.getD p.toNat 0).toNat &&& 63) <<< 8 ||| (msg.getD (p + 1).toNat 0).toNat) ≥ p then some (-1, out)
+          else
+            walkM2 msg en src cap n (↑(((msg.getD p.toNat 0).toNat &&& 63) <<< 8 ||| (msg.getD (p + 1).toNat 0).toNat))
+              out (if ln < 0 then p + 2 - src else ln)
+      else
+        if (msg.getD p.toNat 0).toNat ≠ 0 then
+          if ↑(msg.getD p.toNat 0).toNat + 1 ≥ en - p ∨ ↑(msg.getD p.toNat 0).toNat + 1 > cap - ↑out.length then
+            some (-1, out)
+          else
+            walkM2 msg en src cap n (p + ↑(msg.getD p.toNat 0).toNat + 1)
+              (out ++ List.map (fun k => msg.getD (p.toNat + 1 + k) 0) (List.range (msg.getD p.toNat 0).toNat) ++
+                [if msg.getD (p + ↑(msg.getD p.toNat 0).toNat + 1).toNat 0 ≠ 0 then 46 else 0])
+              ln
+        else some (if ln < 0 then p + 1 - src else ln, out)).isSome =
+    true
+error: Brownfield/DnSpecM2Ends.lean:44:15: Unknown identifier `le_max_left`
+info: Brownfield/DnSpecM2Ends.lean:61:0: 'Brownfield.DNS.walkM2_isSome' depends on axioms: [propext, sorryAx, Quot.sound]
+info: Brownfield/DnSpecM2Ends.lean:62:0: 'Brownfield.DNS.walkM2_ends' depends on axioms: [propext, sorryAx]
+error: Lean exited with code 1
+Some required targets logged failures:
+- Brownfield.DnSpecM2Ends
+error: build failed
+saltbuild EXIT=1
+logged-build: end=1796649482811

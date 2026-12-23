@@ -1,0 +1,2 @@
+mk_dn_x86: REFUSED, captured binder names collide with the x86 statement's own: ['base']
+M1 (code base named base): rc=2, outdir written: False -> RED as expected

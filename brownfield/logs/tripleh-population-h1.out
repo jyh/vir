@@ -1,0 +1,5 @@
+files 4 (GreenDnJ.lean, GreenDnJ2.lean, GreenDnJ3.lean, GreenDnJ4.lean); rules indexed 316; macros expanded ['vnorm', 'vomega', 'vrunVJ', 'vstepV', 'vstepVJ']
+H2-declared rules (regenerated with the proof text): ['dn_witness_D1', 'dn_witness_D4', 'goDn', 'goRDn', 'jDn', 'letIte_cases']
+reached rules 17: ['enter', 'enter_default', 'freeR', 'ite_cases', 'ite_false_rule', 'ite_true_rule', 'jump_congr', 'ld1', 'ldL', 'ldR', 'letIteT_rule', 'letIte_false_rule', 'letIte_true_rule', 'letRet_rule', 'mopR', "ret_rule'", 'stR']
+MISSING (reached, no twin) 0: []
+twinned but not reached: ['dispatch', 'dispatch_default', 'ite_both', 'letE_rule', 'letOp_rule', 'pre_conseq', 'pre_pure', 'pure_step_rule', 'step_back']

@@ -1,0 +1,476 @@
+--- stored regen-937.out
++++ fresh regen_937 stdout
+@@ -1,12 +1,193 @@
+-run_916 (against price917): rc=0 last=[run_916: rc 0] files=7 same=7 differ=0 extra=0
+-run_918 (against row918): rc=0 last=[run_918: rc 0] files=3 same=3 differ=0 extra=0
+-run_920 (against row920): rc=0 last=[run_920: rc 0] files=5 same=5 differ=0 extra=0
+-run_921 (against row921): rc=0 last=[run_921: rc 0] files=7 same=7 differ=0 extra=0
+-run_922 (against row922): rc=0 last=[run_922: rc 0] files=7 same=7 differ=0 extra=0
+-run_923 (against row923): rc=0 last=[run_923: rc 0] files=7 same=7 differ=0 extra=0
+-run_924 (against row924): rc=0 last=[run_924: rc 0] files=9 same=9 differ=0 extra=0
+-run_925 (against row925): rc=0 last=[run_925: rc 0] files=7 same=7 differ=0 extra=0
+-run_926 (against row926): rc=0 last=[run_926: rc 0] files=8 same=8 differ=0 extra=0
++  DIFFERS price917/row916-mutants.out
++    5,6c5,6
++    < chain_logs.py          M5 the LATEST citing stage owns a log      rc=1 red=['L1', 'L4'] want=['L1', 'L4'] RED as named
++    < chain_logs.py          M6 a number with no log counted            rc=1 red=['L3'] want=['L3'] RED as named
++    ---
++    > chain_logs.py          M5 the LATEST citing stage owns a log      rc=1 red=['L1', 'L2', 'L4'] want=['L1', 'L4'] NOT AS NAMED
++    > chain_logs.py          M6 a number with no log counted            rc=1 red=['L2', 'L3'] want=['L3'] NOT AS NAMED
++    11c11
++    < row916_mutants: 10 of 10 red exactly their named arms
++    ---
++    > row916_mutants: 8 of 10 red exactly their named arms
++run_916 (against price917): rc=1 last=[run_916: rc 1] files=7 same=6 differ=1 extra=0
++  DIFFERS row918/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++  DIFFERS row918/row918-mutants.out
++    1,2c1,2
++    < chain_logs.py          M11 no owner lookup (ownership empty)      rc=1 red=['L5'] want=['L5'] RED as named
++    < row918_mutants: 1 of 1 red exactly their named arms
++    ---
++    > chain_logs.py          M11 no owner lookup (ownership empty)      rc=1 red=['L2', 'L5'] want=['L5'] NOT AS NAMED
++    > row918_mutants: 0 of 1 red exactly their named arms
++run_918 (against row918): rc=1 last=[run_918: rc 1] files=3 same=1 differ=2 extra=0
++  DIFFERS row920/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++run_920 (against row920): rc=1 last=[run_920: rc 1] files=5 same=4 differ=1 extra=0
++  DIFFERS row921/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++  DIFFERS row921/plants-921.out
++    1,10c1,10
++    < K1 G_mem reads one log     rc=1 FALSE=['TW2'] want=['TW2'] RED as named
++    < K2 sum_copy stage 7        rc=1 FALSE=['TW3'] want=['TW3'] RED as named
++    < K3 the UNCITED count 82    rc=1 FALSE=['TW4'] want=['TW4'] RED as named
++    < K4 an owner stage moved    rc=1 FALSE=['TW5'] want=['TW5'] RED as named
++    < K5 an OWNED BY lost        rc=1 FALSE=['TW6'] want=['TW6'] RED as named
++    < K6 a REFUSED line          rc=1 FALSE=['TW1', 'TW6'] want=['TW1', 'TW6'] RED as named
++    < K7 a red line lost         rc=1 FALSE=['TW7'] want=['TW7'] RED as named
++    < K8 one label lost          rc=1 FALSE=['TW9'] want=['TW9'] RED as named
++    < K9 a selftest arm lost     rc=1 FALSE=['TW10'] want=['TW10'] RED as named
++    < plants_921: 9 of 9 plants red exactly their named predictions
++    ---
++    > K1 G_mem reads one log     rc=1 FALSE=['TW10', 'TW2'] want=['TW2'] NOT AS NAMED
++    > K2 sum_copy stage 7        rc=1 FALSE=['TW10', 'TW3'] want=['TW3'] NOT AS NAMED
++    > K3 the UNCITED count 82    rc=1 FALSE=['TW10', 'TW4'] want=['TW4'] NOT AS NAMED
++    > K4 an owner stage moved    rc=1 FALSE=['TW10', 'TW5'] want=['TW5'] NOT AS NAMED
++    > K5 an OWNED BY lost        rc=1 FALSE=['TW10', 'TW6'] want=['TW6'] NOT AS NAMED
++    > K6 a REFUSED line          rc=1 FALSE=['TW1', 'TW10', 'TW6'] want=['TW1', 'TW6'] NOT AS NAMED
++    > K7 a red line lost         rc=1 FALSE=['TW10', 'TW7'] want=['TW7'] NOT AS NAMED
++    > K8 one label lost          rc=1 FALSE=['TW10', 'TW9'] want=['TW9'] NOT AS NAMED
++    > K9 a selftest arm lost     rc=None FALSE=[] want=['TW10'] NOT AS NAMED (PATTERN MATCHED 2 LINES)
++    > plants_921: 0 of 9 plants red exactly their named predictions
++  DIFFERS row921/score-921.out
++    9,10c9,10
++    < TW10  HOLDS
++    < score_921: 9 of 9 scored predictions HOLD (TW8 is read by the stored runs' own diff -r)
++    ---
++    > TW10  FALSE
++    > score_921: 8 of 9 scored predictions HOLD (TW8 is read by the stored runs' own diff -r)
++run_921 (against row921): rc=1 last=[run_921: rc 1] files=7 same=4 differ=3 extra=0
++  DIFFERS row922/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++  DIFFERS row922/plants-922.out
++    10,11c10,11
++    < Q10 a selftest arm lost      MOVED=['CP11'] want=['CP11'] MOVED as named
++    < plants_922: 10 of 10 plants move exactly their named predictions
++    ---
++    > Q10 a selftest arm lost      MOVED=None want=['CP11'] NOT AS NAMED (PATTERN MATCHED 2 LINES)
++    > plants_922: 9 of 10 plants move exactly their named predictions
++  DIFFERS row922/score-922.out
++    10,12c10,12
++    < CP11  HOLDS
++    < score_922: 8 of 10 scored predictions HOLD; not HOLDS: CP3 PART FALSE CP6 PART FALSE (CP9 is read by the stored runs' own diff -r)
++    < score_922: the run REPRODUCES the recorded verdicts
++    ---
++    > CP11  FALSE
++    > score_922: 7 of 10 scored predictions HOLD; not HOLDS: CP3 PART FALSE CP6 PART FALSE CP11 FALSE (CP9 is read by the stored runs' own diff -r)
++    > score_922: the run DOES NOT REPRODUCE the recorded verdicts
++run_922 (against row922): rc=1 last=[run_922: rc 1] files=7 same=4 differ=3 extra=0
++  DIFFERS row923/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++  DIFFERS row923/plants-923.out
++    9,10c9,10
++    < R9 a selftest arm lost         MOVED=['CR10'] want=['CR10'] MOVED as named
++    < plants_923: 9 of 9 plants move exactly their named predictions
++    ---
++    > R9 a selftest arm lost         MOVED=None want=['CR10'] NOT AS NAMED (PATTERN MATCHED 2 LINES)
++    > plants_923: 8 of 9 plants move exactly their named predictions
++  DIFFERS row923/score-923.out
++    9,11c9,11
++    < CR10  HOLDS
++    < score_923: 6 of 9 scored predictions HOLD; not HOLDS: CR2 FALSE CR4 FALSE CR6 FALSE (CR8 is read by the stored runs' own diff -r)
++    < score_923: the run REPRODUCES the recorded verdicts
++    ---
++    > CR10  FALSE
++    > score_923: 5 of 9 scored predictions HOLD; not HOLDS: CR2 FALSE CR4 FALSE CR6 FALSE CR10 FALSE (CR8 is read by the stored runs' own diff -r)
++    > score_923: the run DOES NOT REPRODUCE the recorded verdicts
++run_923 (against row923): rc=1 last=[run_923: rc 1] files=7 same=4 differ=3 extra=0
++  DIFFERS row924/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++  DIFFERS row924/plants-924.out
++    9c9
++    < R9 a selftest arm lost                 MOVED=['CS10'] want=['CS10'] MOVED as named
++    ---
++    > R9 a selftest arm lost                 MOVED=None want=['CS10'] NOT AS NAMED (PATTERN '^SELFTEST' MATCHED 2 LINES)
++    12c12
++    < plants_924: 11 of 11 plants move exactly their named predictions
++    ---
++    > plants_924: 10 of 11 plants move exactly their named predictions
++  DIFFERS row924/row924-mutants.out
++    1c1
++    < chain_logs.py  M1 the unpadded log name (bf-%d.log)     rc=1 red=['L3'] want=['L3'] RED as named
++    ---
++    > chain_logs.py  M1 the unpadded log name (bf-%d.log)     rc=1 red=['L2', 'L3'] want=['L3'] NOT AS NAMED
++    5c5
++    < row924_mutants: 2 of 2 red exactly their named arms
++    ---
++    > row924_mutants: 1 of 2 red exactly their named arms
++  DIFFERS row924/score-924.out
++    10,12c10,12
++    < CS10  HOLDS
++    < score_924: 7 of 10 scored predictions HOLD; not HOLDS: CS1 FALSE CS3 FALSE CS4 FALSE (CS8 is read by the stored runs' own diff -r)
++    < score_924: the run REPRODUCES the recorded verdicts
++    ---
++    > CS10  FALSE
++    > score_924: 6 of 10 scored predictions HOLD; not HOLDS: CS1 FALSE CS3 FALSE CS4 FALSE CS10 FALSE (CS8 is read by the stored runs' own diff -r)
++    > score_924: the run DOES NOT REPRODUCE the recorded verdicts
++run_924 (against row924): rc=1 last=[run_924: rc 1] files=9 same=5 differ=4 extra=0
++  DIFFERS row925/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++run_925 (against row925): rc=1 last=[run_925: rc 1] files=7 same=6 differ=1 extra=0
++  DIFFERS row926/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++  DIFFERS row926/plants-926.out
++    10c10
++    < P10 a forms_925 selftest arm lost            MOVED=['CL13'] want=['CL13'] MOVED as named
++    ---
++    > P10 a forms_925 selftest arm lost            MOVED=[] want=['CL13'] NOT AS NAMED
++    14c14
++    < plants_926: 13 of 13 plants move exactly their named predictions
++    ---
++    > plants_926: 12 of 13 plants move exactly their named predictions
++  DIFFERS row926/score-926.out
++    13c13
++    < CL13  HOLDS
++    ---
++    > CL13  FALSE
++    17,18c17,18
++    < score_926: 9 of 13 scored predictions HOLD; not HOLDS: CL1 FALSE CL3 FALSE CL7 FALSE CL9 FALSE (CL9' and CL10' are read by the stored runs' own diff -r)
++    < score_926: the run REPRODUCES the recorded verdicts
++    ---
++    > score_926: 8 of 13 scored predictions HOLD; not HOLDS: CL1 FALSE CL3 FALSE CL7 FALSE CL9 FALSE CL13 FALSE (CL9' and CL10' are read by the stored runs' own diff -r)
++    > score_926: the run DOES NOT REPRODUCE the recorded verdicts
++run_926 (against row926): rc=1 last=[run_926: rc 1] files=8 same=5 differ=3 extra=0
++  DIFFERS row927/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
+   DIFFERS row927/help.out
+     5c5
+     < usage: python3 -I tools/chain_logs.py [--selftest | --help | [--chains K] [--tiers T]]     (any cwd)
+@@ -31,61 +212,224 @@
+     > 2·0 without; L5 (row 918) a log uncited in one chain and cited by a second reads OWNED BY the second, and (row 928) a fixture's
+     > late population reads past and before apart and its check refuses a number in another span. (Rows 927-928's clauses sit inside L2, L4 and L5: five
+     > stored scores read `5 of 5 arms` by text.)
++  DIFFERS row927/mutants-927.out
++    1,2c1,2
++    < chain_logs.py  T1 every citation tier 1             rc=1 red=['L4'] want=['L4'] RED as named
++    < chain_logs.py  T2 tier 2 dropped (an exclusion)     rc=1 red=['L4'] want=['L4'] RED as named
++    ---
++    > chain_logs.py  T1 every citation tier 1             rc=1 red=['L2', 'L4'] want=['L4'] NOT AS NAMED
++    > chain_logs.py  T2 tier 2 dropped (an exclusion)     rc=1 red=['L2', 'L4'] want=['L4'] NOT AS NAMED
++    10c10
++    < row927_mutants: 9 of 9 hold (3 mutants, 6 older anchors)
++    ---
++    > row927_mutants: 7 of 9 hold (3 mutants, 6 older anchors)
++  DIFFERS row927/plants-927.out
++    1c1
++    < P1 a selftest arm lost                     chain-logs-selftest.out  flipped ['TL1'] want ['TL1'] AS NAMED
++    ---
++    > P1 a selftest arm lost                     chain-logs-selftest.out  flipped [] want ['TL1'] NOT AS NAMED
++    5c5
++    < P5 a mutant not red as named               mutants-927.out          flipped ['TL10'] want ['TL10'] AS NAMED
++    ---
++    > P5 a mutant not red as named               mutants-927.out          flipped [] want ['TL10'] NOT AS NAMED
++    7c7
++    < plants_927: 6 of 6 flip exactly their named verdicts
++    ---
++    > plants_927: 4 of 6 flip exactly their named verdicts
+   DIFFERS row927/refusals.out
+     9c9
+     < REFUSED: unknown argument '--tier' (usage: --selftest | --help | [--chains K] [--tiers T])
+     ---
+     > REFUSED: unknown argument '--tier' (usage: --selftest | --help | [--chains K] [--tiers T] [--late])
+-run_927 (against row927): rc=0 last=[run_927: rc 0] files=15 same=13 differ=2 extra=0
+-run_928 (against row928): rc=0 last=[run_928: rc 0] files=10 same=10 differ=0 extra=0
+-run_929 (against row929): rc=0 last=[run_929: rc 0] files=10 same=10 differ=0 extra=0
+-run_930 (against row930): rc=0 last=[run_930: rc 0] files=11 same=11 differ=0 extra=0
+-run_931 (against row931): rc=0 last=[run_931: rc 0] files=10 same=10 differ=0 extra=0
+-run_932 (against row932): rc=0 last=[run_932: rc 0] files=10 same=10 differ=0 extra=0
+-  DIFFERS row935/census-935.out
++  DIFFERS row927/score-927.out
+     1c1
+-    < census_928: 42 chains, 360 chain files; 122 citations of a number outside the citing chain's span (114 in another span, 8 in no span)
+-    ---
+-    > census_928: 42 chains, 360 chain files; 121 citations of a number outside the citing chain's span (114 in another span, 7 in no span)
+-    44c44
+-    <   42 T's layer and BF5 over it                                  bf-26..50    0 ·  1  0
+-    ---
+-    >   42 T's layer and BF5 over it                                  bf-26..50    0 ·  0  
+-    53,55c53,54
+-    <   bf-0  chain 42 (T's layer and BF5 over it) / T emits the layer (rows 510-511)  PREDICTIONS-T-LAYER.md:66  [body]  NO LOG  -
+-    < == population: 7 distinct numbers in no span cited by a chain's own files: 0, 86, 304, 1063..1066
+-    <    with a log 6, without 1; of the 6 logs in no span (uncovered_924's reading), cited by some chain file: 6
+-    ---
+-    > == population: 6 distinct numbers in no span cited by a chain's own files: 86, 304, 1063..1066
+-    >    with a log 6, without 0; of the 6 logs in no span (uncovered_924's reading), cited by some chain file: 6
+-  DIFFERS row935/late-42.out
+-    479d478
+-    <   LIMIT T's layer and BF5 over it: 0
+-    481c480
+-    <   6 logs taken in 3 chains; 1 numbers a LIMIT in 1 chains
+-    ---
+-    >   6 logs taken in 3 chains; 0 numbers a LIMIT in 0 chains
++    < TL1   HOLDS  ['SELFTEST PASS: 5 of 5 arms']
++    ---
++    > TL1   FALSE  ["SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]", 'SELFTEST FAIL: 4 of 5 arms']
++    10,11c10,11
++    < TL10  HOLDS  row927_mutants: 9 of 9 hold (3 mutants, 6 older anchors)
++    < score_927: 9 of 10 HOLD; RECORDED reproduced
++    ---
++    > TL10  FALSE  row927_mutants: 7 of 9 hold (3 mutants, 6 older anchors)
++    > score_927: 7 of 10 HOLD; NOT the RECORDED verdicts
++run_927 (against row927): rc=1 last=[run_927: rc 1] files=15 same=9 differ=6 extra=0
++  DIFFERS row928/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++  DIFFERS row928/mutants-928.out
++    1,2c1,2
++    < chain_logs.py  N1 the loop drops the late numbers       rc=1 red=['L4'] want=['L4'] RED as named
++    < chain_logs.py  N2 every NO-SPAN number is past (D1)     rc=1 red=['L5'] want=['L5'] RED as named
++    ---
++    > chain_logs.py  N1 the loop drops the late numbers       rc=1 red=['L2', 'L4'] want=['L4'] NOT AS NAMED
++    > chain_logs.py  N2 every NO-SPAN number is past (D1)     rc=1 red=['L2', 'L5'] want=['L5'] NOT AS NAMED
++    16c16
++    < row928_mutants: 15 of 15 hold (2 mutants, 1 plant, 12 anchors)
++    ---
++    > row928_mutants: 13 of 15 hold (2 mutants, 1 plant, 12 anchors)
++  DIFFERS row928/plants-928.out
++    1,19c1
++    < P1 bf-86 cited nowhere                   flips CS1,LT9                want CS1,LT9                AS NAMED
++    < P2 bf-304 at stage 4 by a body line      flips CS2,LT9                want CS2,LT9                AS NAMED
++    < P3 a population of 2                     flips CS3,LT9                want CS3,LT9                AS NAMED
++    < P4 bf-5 cited by Next labels only        flips CS4,LT9                want CS4,LT9                AS NAMED
++    < P5 no number cited by two chains         flips CS5,LT9                want CS5,LT9                AS NAMED
++    < P6 no chain cites another span           flips CS6,LT9                want CS6,LT9                AS NAMED
++    < P7 the census exits 1                    flips CS7,LT9                want CS7,LT9                AS NAMED
++    < P8 no number before a span start         flips D1,LT9                 want D1,LT9                 AS NAMED
++    < P9 adler's header unmoved                flips LT1                    want LT1                    AS NAMED
++    < P10 an UNDECLARED number                 flips LT1,LT2                want LT1,LT2                AS NAMED
++    < P11 a LIMIT miscounted at 26             flips LT3                    want LT3                    AS NAMED
++    < P12 the tier-2 total unmoved             flips LT4                    want LT4                    AS NAMED
++    < P13 a refusal that exits 0               flips LT5                    want LT5                    AS NAMED
++    < P14 the selftest fails an arm            flips LT6'                   want LT6'                   AS NAMED
++    < P15 N1 not as named                      flips LT7,LT7'               want LT7,LT7'               AS NAMED
++    < P16 run_924 exits 1                      flips LT8'                   want LT8'                   AS NAMED
++    < P17 the first regen clean                flips LT8                    want LT8                    AS NAMED
++    < P18 the census rerun gains a line        flips LT9                    want LT9                    AS NAMED
++    < plants_928: 18 of 18 plants flip exactly their named verdicts
++    ---
++    > plants_928: the unplanted run does not reproduce RECORDED; no plant is read
++  DIFFERS row928/score-928.out
++    15,17c15,17
++    < LT6' HOLDS 
++    < LT7  HOLDS 
++    < LT7' HOLDS 
++    ---
++    > LT6' FALSE (RECORDED HOLDS)
++    > LT7  FALSE (RECORDED HOLDS)
++    > LT7' FALSE (RECORDED HOLDS)
++    21c21
++    < score_928: 14 of 20 HOLD; reproduces RECORDED
++    ---
++    > score_928: 11 of 20 HOLD; DIFFERS from RECORDED
++run_928 (against row928): rc=1 last=[run_928: rc 1] files=10 same=6 differ=4 extra=0
++  DIFFERS row929/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++  DIFFERS row929/plants-929.out
++    6c6
++    < plant CL6              out/census-selftest.out                flips CL6 as named
++    ---
++    > plant CL6              out/census-selftest.out                flips - NOT AS NAMED
++    15c15
++    < plants_929: 14 of 14 flip as named
++    ---
++    > plants_929: 13 of 14 flip as named
++  DIFFERS row929/score-929.out
++    6c6
++    < CL6   HOLDS 
++    ---
++    > CL6   FALSE (RECORDED HOLDS)
++    16c16
++    < score_929: 14 of 15 HOLD; reproduces RECORDED
++    ---
++    > score_929: 13 of 15 HOLD; DIFFERS from RECORDED
++run_929 (against row929): rc=1 last=[run_929: rc 1] files=10 same=7 differ=3 extra=0
++  DIFFERS row930/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++  DIFFERS row930/plants-930.out
++    4c4
++    < plant CL4              out/census-selftest.out                flips CL4 as named
++    ---
++    > plant CL4              out/census-selftest.out                flips - NOT AS NAMED
++    13c13
++    < plants_930: 12 of 12 flip as named
++    ---
++    > plants_930: 11 of 12 flip as named
++  DIFFERS row930/score-930.out
++    4c4
++    < CL4   HOLDS 
++    ---
++    > CL4   FALSE (RECORDED HOLDS)
++    14c14
++    < score_930: 13 of 13 HOLD; reproduces RECORDED
++    ---
++    > score_930: 12 of 13 HOLD; DIFFERS from RECORDED
++run_930 (against row930): rc=1 last=[run_930: rc 1] files=11 same=8 differ=3 extra=0
++  DIFFERS row931/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++  DIFFERS row931/plants-931.out
++    3c3
++    < plant CL3              out/census-selftest.out                flips CL3 as named
++    ---
++    > plant CL3              out/census-selftest.out                flips - NOT AS NAMED
++    12c12
++    < plants_931: 11 of 11 flip as named
++    ---
++    > plants_931: 10 of 11 flip as named
++  DIFFERS row931/score-931.out
++    3c3
++    < CL3   HOLDS 
++    ---
++    > CL3   FALSE (RECORDED HOLDS)
++    13c13
++    < score_931: 12 of 12 HOLD; reproduces RECORDED
++    ---
++    > score_931: 11 of 12 HOLD; DIFFERS from RECORDED
++run_931 (against row931): rc=1 last=[run_931: rc 1] files=10 same=7 differ=3 extra=0
++  DIFFERS row932/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
++  DIFFERS row932/plants-932.out
++    4c4
++    < plant CL4              out/census-selftest.out                flips CL4 as named
++    ---
++    > plant CL4              out/census-selftest.out                flips - NOT AS NAMED
++    13c13
++    < plants_932: 12 of 12 flip as named
++    ---
++    > plants_932: 11 of 12 flip as named
++  DIFFERS row932/score-932.out
++    4c4
++    < CL4   HOLDS 
++    ---
++    > CL4   FALSE (RECORDED HOLDS)
++    14c14
++    < score_932: 13 of 13 HOLD; reproduces RECORDED
++    ---
++    > score_932: 12 of 13 HOLD; DIFFERS from RECORDED
++run_932 (against row932): rc=1 last=[run_932: rc 1] files=10 same=7 differ=3 extra=0
++  DIFFERS row935/chain-logs-selftest.out
++    1c1,2
++    < SELFTEST PASS: 5 of 5 arms
++    ---
++    > SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
++    > SELFTEST FAIL: 4 of 5 arms
+   DIFFERS row935/plants-935.out
+-    7c7
+-    < plant CL7              out/census-935.out                     flips CL7 as named
+-    ---
+-    > plant CL7              out/census-935.out                     flips - NOT AS NAMED
+-    11c11
+-    < plant CL12             out/late-42.out                        flips CL12 as named
+-    ---
+-    > plant CL12             out/late-42.out                        flips - NOT AS NAMED
++    4c4
++    < plant CL4              out/census-selftest.out                flips CL4 as named
++    ---
++    > plant CL4              out/census-selftest.out                flips - NOT AS NAMED
+     13c13
+     < plants_935: 12 of 12 flip as named
+     ---
+-    > plants_935: 10 of 12 flip as named
++    > plants_935: 11 of 12 flip as named
+   DIFFERS row935/score-935.out
+-    12c12
+-    < CL12  FALSE 
+-    ---
+-    > CL12  HOLDS (RECORDED FALSE)
++    4c4
++    < CL4   HOLDS 
++    ---
++    > CL4   FALSE (RECORDED HOLDS)
+     14c14
+     < score_935: 11 of 13 HOLD; reproduces RECORDED
+     ---
+-    > score_935: 12 of 13 HOLD; DIFFERS from RECORDED
+-run_935 (against row935): rc=1 last=[run_935: rc 1] files=10 same=6 differ=4 extra=0
+-regen_937: rc 0
++    > score_935: 10 of 13 HOLD; DIFFERS from RECORDED
++run_935 (against row935): rc=1 last=[run_935: rc 1] files=10 same=7 differ=3 extra=0
++regen_937: rc 1
+chain_guard --regen: regen_937 rc 1, stdout DIFFERS from object-NEXT887/row937/regen-937.out: a stored run moved (DIFFERS lines above)
+chain_guard --regen (old ONE restored at 26ff899f): rc 1

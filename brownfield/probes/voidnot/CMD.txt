@@ -1,0 +1,16 @@
+row 910 (PREDICTIONS-T-VOIDNOT, RESULTS-T-VOIDNOT): the fixture for T's opt-in rules voidret (--void-ret) and boolnot (--bool-not).
+vn.c: a void function, cJSON_Minify v1.7.10's form (its `!` an operand of `&&` in a loop test, so clang -O0 writes `xor i1 …, true`;
+a `!` in an `if` is folded into the branch). The first draft put `!` only in `if` tests and its IR had no xor; it was rewritten
+before any T run.
+vn.O0.ll and vn.native.txt (121 rows): python3 -I probes/voidnot/run_native_vn.py BUILD_DIR   (probes/sudo/CMD.txt's O0 command;
+  the binary vn_native goes to BUILD_DIR, outside the tree; ASan + signed-overflow UBSan, -O0, no recovery)
+selftest_red.out: python3 -I tools/llvm2s1.py --selftest at 4c9c143a (A37 written, T's rules not yet)
+selftest_green.out: the same with the rules (after VN2's info-key fix)
+t_unchanged.out: python3 -I tools/t_unchanged.py T_OLD tools/llvm2s1.py, T_OLD = `git show effdffcc:brownfield/tools/llvm2s1.py`
+census_run1.out: python3 -I tools/t_voidnot_census.py T_OLD tools/llvm2s1.py, the first implementation (info keys named whenever
+  a flag was set: VN2 FALSE, 3264 ACC outcomes moved by the info key alone)
+census_after.out: the same after the fix (info keys named only when a rule read a line)
+reach_both.out: object-NEXT887/reach_887.py's 28 modes with voidret=True, boolnot=True added in its run() (a scratch copy whose one
+  changed line is the translate call), on cjson_minify_v1710.O0.ll, vn.O0.ll and the S2 stand-in
+mutants.out: two one-replacement mutants of T (M-RV1: `ret i32 1` for voidret; M-BN: boolnot binds A, not `not A`), the selftest
+  per mutant, T restored and checked by cmp after each

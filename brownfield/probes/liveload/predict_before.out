@@ -1,0 +1,2 @@
+PREDICT {} +ptreq+intphi: refused at a live slot load: 4: object-MUSL/dn_expand_fixed_a.O0.ll (%5 from slot %dest.addr), object-MUSL/dn_expand_fixed_a2.O0.ll (%5 from slot %dest.addr), probes/dnrules/ip.O0.ll (%7 from slot %a), probes/liveload/ip_st.O0.ll (%7 from slot %a)
+PREDICT {layer,nodefault,capvar} +ptreq+intphi: refused at a live slot load: 4: object-MUSL/dn_expand_fixed_a.O0.ll (%5 from slot %dest.addr), object-MUSL/dn_expand_fixed_a2.O0.ll (%5 from slot %dest.addr), probes/dnrules/ip.O0.ll (%7 from slot %a), probes/liveload/ip_st.O0.ll (%7 from slot %a)

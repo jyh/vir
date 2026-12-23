@@ -1,0 +1,7 @@
+dn_census_rule_check: the rule of dn_census_m840.py
+PASS H1 v1 T1, first run 1 ms: ASAN:heap-buffer-overflow WRITE DEST+4
+PASS H2 v2 T1, first run 1 ms: RET -1 #14447e12
+FAIL H3 v1 T2, first run 1 ms: OTHER timeout mutant M840: never HANG
+PASS H4 v1 T1, every run times out mid-report (plant): OTHER timeout an ASan report was being written at the 5 s limit
+dn_census_rule_check: 1 arm(s) failed
+  H3 v1 T2, first run 1 ms

@@ -1,0 +1,37 @@
+  DIFF b0 entry vs b15 if.end43: (0, (['letE B0 := <name>', 'letOp B1 load [B0, add[(0,), (0,)]]', "letJ B2 := (('prim', 'and', [('prim', 'le", "letOp B5 m:(('ofInt', 8),)", "letOp B6 m:(('sext', 8, 32),)", "letOp B7 m:(('B0', 'eq', 32),)", 'ite B7/then'], ('JUMP', 16, (('48', '<48>'), ('65', '<65>'), ('call', '<call>'), ('len', '(64, 0)'), ('name', '<name>'), ('name.addr', '(0,)'), ('p', '(0,)'), ('q', '(0,)'), ('retval', '(32, 0)')))), (['letE B0 := <name>', 'letOp B1 load [B0, add[<name.addr>, (0,)]]', "letJ B2 := (('prim', 'and', [('prim', 'le", "letOp B5 m:(('ofInt', 8),)", "letOp B6 m:(('sext', 8, 32),)", "letOp B7 m:(('B0', 'eq', 32),)", 'ite B7/then'], ('JUMP', 16, (('48', '<48>'), ('65', '<65>'), ('call', '<call>'), ('len', '<len>'), ('name', '<name>'), ('name.addr', '<name.addr>'), ('p', '<p>'), ('q', '<q>'), ('retval', '<retval>')))))
+  DIFF b3 if.end vs b18 if.end53: (0, ([], ('JUMP', 19, (('48', '<48>'), ('65', '<65>'), ('call', '<call>'), ('len', '<len>'), ('name', '<name>'), ('name.addr', '<name.addr>'), ('p', '<p>'), ('q', '<q>'), ('retval', '<retval>')))), (['ite eq[add[<q>, (12,)], (0,)]/then'], ('JUMP', 19, (('48', '<48>'), ('65', '<65>'), ('call', '<call>'), ('len', '<len>'), ('name', '<name>'), ('name.addr', '<name.addr>'), ('p', '<p>'), ('q', 'add[<q>, (12,)]'), ('retval', '<retval>')))))
+  DIFF b6 if.then9 vs b21 if.then59: (0, ([], ('JUMP', 47, (('48', '<48>'), ('65', '<65>'), ('call', '<call>'), ('len', '<len>'), ('name', '<name>'), ('name.addr', '<name.addr>'), ('p', '<p>'), ('q', '<q>'), ('retval', '(32, 4294967295)')))), ([], ('JUMP', 55, (('48', '<48>'), ('65', '<65>'), ('call', '<call>'), ('len', '<len>'), ('name', '<name>'), ('name.addr', '<name.addr>'), ('p', '<p>'), ('q', '<q>'), ('retval', '(32, 8)')))))
+  DIFF b17 if.then29 vs b32 if.then85: (0, ([], ('JUMP', 47, (('48', '<48>'), ('65', '<65>'), ('call', '<call>'), ('len', '<len>'), ('name', '<name>'), ('name.addr', '<name.addr>'), ('p', '<p>'), ('q', '<q>'), ('retval', '(32, 4294967295)')))), ([], ('JUMP', 55, (('48', '<48>'), ('65', '<65>'), ('call', '<call>'), ('len', '<len>'), ('name', '<name>'), ('name.addr', '<name.addr>'), ('p', '<p>'), ('q', '<q>'), ('retval', '(32, 8)')))))
+MAP (derived): retval->retval, len->len, q->q, name.addr->name.addr, p->p, q0->call, name->name, 15->48, 31->65; unmapped writer slots: none; FRAME (whole slots the loop must pass through): ['buflen', 'buflenp', 'bufp', 'dnsclass', 'dnsclass.addr', 'id', 'id.addr', 'max_udp_size', 'max_udp_size.addr', 'rd', 'rd.addr', 'type', 'type.addr', 'w6', 'w6137']
+  writer b0  entry                whole b15 if.end43             arms 2/2  DIFF
+  writer b1  land.lhs.true        whole b16 land.lhs.true        arms 2/2  EQUAL
+  writer b2  if.then              whole b17 if.then52            arms 2/2  EQUAL
+  writer b3  if.end               whole b18 if.end53             arms 1/2  DIFF
+  writer b4  while.cond           whole b19 while.cond           arms 2/2  EQUAL
+  writer b5  while.body           whole b20 while.body           arms 2/2  EQUAL
+  writer b6  if.then9             whole b21 if.then59            arms 1/1  DIFF
+  writer b7  if.end10             whole b22 if.end60             arms 1/1  EQUAL
+  writer b8  for.cond             whole b23 for.cond61           arms 2/2  EQUAL
+  writer b9  land.rhs             whole b24 land.rhs             arms 1/1  EQUAL
+  writer b10 land.end             whole b25 land.end             arms 2/2  EQUAL
+  writer b11 for.body             whole b26 for.body67           arms 2/2  EQUAL
+  writer b12 land.lhs.true19      whole b27 land.lhs.true71      arms 2/2  EQUAL
+  writer b13 if.then23            whole b28 if.then76            arms 2/2  EQUAL
+  writer b14 if.end25             whole b29 if.end78             arms 1/1  EQUAL
+  writer b15 for.inc              whole b30 for.inc80            arms 2/2  EQUAL
+  writer b16 for.end              whole b31 for.end82            arms 2/2  EQUAL
+  writer b17 if.then29            whole b32 if.then85            arms 1/1  DIFF
+  writer b18 if.end30             whole b33 if.end86             arms 2/2  EQUAL
+  writer b19 for.cond33           whole b34 for.cond89           arms 2/2  EQUAL
+  writer b20 land.rhs36           whole b35 land.rhs92           arms 1/1  EQUAL
+  writer b21 land.end40           whole b36 land.end96           arms 2/2  EQUAL
+  writer b22 for.body41           whole b37 for.body97           arms 2/2  EQUAL
+  writer b23 land.lhs.true45      whole b38 land.lhs.true101     arms 2/2  EQUAL
+  writer b24 if.then50            whole b39 if.then106           arms 2/2  EQUAL
+  writer b25 if.end52             whole b40 if.end108            arms 2/2  EQUAL
+  writer b26 for.inc54            whole b41 for.inc110           arms 2/2  EQUAL
+  writer b27 for.end56            whole b42 for.end112           arms 2/2  EQUAL
+  writer b28 if.then58            whole b43 if.then114           arms 1/1  EQUAL
+  writer b29 if.end59             whole b44 if.end115            arms 2/2  EQUAL
+S2a: 26 of 30 mapped blocks EQUAL up to the slot map; DIFF: b0/b15, b3/b18, b6/b21, b17/b32
+LIMITS: arm text as cut_planner prints it (short), not the Lean term; a bound-name class outside BOUND would read as a difference, never as an equality; the map is by name, so two slots that swap meaning under one name are not seen.

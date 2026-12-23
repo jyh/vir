@@ -1,0 +1,8 @@
+  PASS S1 control (one line): COLLIDES encW, rc 1
+  PASS S2 wrapped: COLLIDES encW, rc 1
+  PASS S3 wrapped: no garbage whole open
+  PASS S4 RED (the old reading restored): the wrapped plant reads 0 findings, rc 0
+  FAIL S5 continuation (VIRC on the open's second line): COLLIDES encW, rc 1
+  FAIL S6 continuation: opened whole lists both lines
+  PASS S7 control (an indented command after an open is not an open)
+open_census selftest: 5/7

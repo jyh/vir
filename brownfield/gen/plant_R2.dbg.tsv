@@ -1,0 +1,44 @@
+block	instr	line	col	text
+entry	0	0	0	%src.addr = alloca ptr
+entry	1	0	0	%n.addr = alloca i32
+entry	2	0	0	%buf = alloca [16 x i8]
+entry	3	0	0	%s = alloca i32
+entry	4	0	0	%i = alloca i32
+entry	5	0	0	store ptr %src, ptr %src.addr
+entry	6	0	0	store i32 %n, ptr %n.addr
+entry	7	4	7	%0 = load i32, ptr %n.addr
+entry	8	4	9	%cmp = icmp sgt i32 %0, 17
+entry	9	4	9	br i1 %cmp, label %if.then, label %if.end
+if.then	0	4	17	store i32 17, ptr %n.addr
+if.then	1	4	15	br label %if.end
+if.end	0	5	11	store i32 0, ptr %s
+if.end	1	6	16	store i32 0, ptr %i
+if.end	2	6	8	br label %for.cond
+for.cond	0	6	23	%1 = load i32, ptr %i
+for.cond	1	6	27	%2 = load i32, ptr %n.addr
+for.cond	2	6	25	%cmp1 = icmp slt i32 %1, %2
+for.cond	3	6	3	br i1 %cmp1, label %for.body, label %for.end
+for.body	0	6	46	%3 = load ptr, ptr %src.addr
+for.body	1	6	50	%4 = load i32, ptr %i
+for.body	2	6	46	%idxprom = sext i32 %4 to i64
+for.body	3	6	46	%arrayidx = getelementptr inbounds i8, ptr %3, i64 %idxprom
+for.body	4	6	46	%5 = load i8, ptr %arrayidx
+for.body	5	6	41	%6 = load i32, ptr %i
+for.body	6	6	37	%idxprom2 = sext i32 %6 to i64
+for.body	7	6	37	%arrayidx3 = getelementptr inbounds [16 x i8], ptr %buf, i64 0, i64 %idxprom2
+for.body	8	6	44	store i8 %5, ptr %arrayidx3
+for.body	9	6	63	%7 = load i32, ptr %i
+for.body	10	6	59	%idxprom4 = sext i32 %7 to i64
+for.body	11	6	59	%arrayidx5 = getelementptr inbounds [16 x i8], ptr %buf, i64 0, i64 %idxprom4
+for.body	12	6	59	%8 = load i8, ptr %arrayidx5
+for.body	13	6	59	%conv = zext i8 %8 to i32
+for.body	14	6	56	%9 = load i32, ptr %s
+for.body	15	6	56	%add = add nsw i32 %9, %conv
+for.body	16	6	56	store i32 %add, ptr %s
+for.body	17	6	67	br label %for.inc
+for.inc	0	6	31	%10 = load i32, ptr %i
+for.inc	1	6	31	%inc = add nsw i32 %10, 1
+for.inc	2	6	31	store i32 %inc, ptr %i
+for.inc	3	6	3	br label %for.cond
+for.end	0	7	10	%11 = load i32, ptr %s
+for.end	1	7	3	ret i32 %11

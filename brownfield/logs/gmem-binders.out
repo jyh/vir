@@ -1,0 +1,6 @@
+BINDERS: IDENTICAL (1241 chars)
+CONTROL (one binder planted): DIFFERS
+CONCLUSION, the lines that differ (G -> G_mem):
+  -      (∃ ws m', R3 C p L (.done ws, m') (runP p mm s) ∧ VIRC.B.VRel (lower2T Γ₀ e []).2 lay σ' τ (valOf w) ws) ∨
+  +      (∃ ws m', R3 C p L (.done ws, m') (runP p mm s) ∧ VIRC.B.VRel (lower2T Γ₀ e []).2 lay σ' τ (valOf w) ws ∧
+  +        Layout σ' lay ∧ MemRel lay σ' m' ∧ σ'.R = σ.R) ∨

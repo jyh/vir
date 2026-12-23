@@ -1,0 +1,10 @@
+kF:
+  thresholds: real 76, MZ 76
+  claims: [75, 76]
+  real ['F', 'T']
+  MZ   ['F', 'T']
+kR:
+  thresholds: real 119, MZ 77
+  claims: [76, 77, 118, 119]
+  real ['F', 'F', 'F', 'T']
+  MZ   ['F', 'T', 'T', 'T']

@@ -1,0 +1,15 @@
+COUNTS: 611 cases (TARGETED 11 + POPULATION 600); in DnClaim's domain 611
+COUNTS: the clamp-256 control must disagree on exactly 2: T3 clamp: 256 bytes out, space 300 | T4 clamp: 255 bytes out, space 300
+N FILE: Mach-O 64-bit executable arm64 -> OK
+N OM1: 611 of 611 in-domain cases equal the proved value (RET and every dest cell)
+N OM2: the clamp-256 control disagrees on 2: T3 clamp: 256 bytes out, space 300 | T4 clamp: 255 bytes out, space 300 -> EXACTLY the predicted set
+N OM3: v1.1.1 T1 ASAN:heap-buffer-overflow WRITE DEST+4 (the overflow); T2 HANG (the hang)
+A FILE: Mach-O 64-bit executable x86_64 -> OK
+A OM1: 611 of 611 in-domain cases equal the proved value (RET and every dest cell)
+A OM2: the clamp-256 control disagrees on 2: T3 clamp: 256 bytes out, space 300 | T4 clamp: 255 bytes out, space 300 -> EXACTLY the predicted set
+A OM3: v1.1.1 T1 ASAN:heap-buffer-overflow WRITE DEST+4 (the overflow); T2 HANG (the hang)
+B FILE: Mach-O 64-bit executable x86_64 -> OK
+B OM1: 611 of 611 in-domain cases equal the proved value (RET and every dest cell)
+B OM2: the clamp-256 control disagrees on 2: T3 clamp: 256 bytes out, space 300 | T4 clamp: 255 bytes out, space 300 -> EXACTLY the predicted set
+B OM3: v1.1.1 T1 ASAN:heap-buffer-overflow WRITE DEST+4 (the overflow); T2 HANG (the hang)
+VERDICT: HOLDS

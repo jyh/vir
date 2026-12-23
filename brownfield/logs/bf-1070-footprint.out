@@ -1,0 +1,13 @@
+1797694314 pid=71562 footprint=36 GB
+1797694319 pid=71562 footprint=37 GB
+1797694325 pid=71562 footprint=38 GB
+1797694330 pid=71562 footprint=40 GB
+1797694335 pid=71562 footprint=41 GB
+1797694341 pid=71562 footprint=42 GB
+1797694346 pid=71562 footprint=43 GB
+1797694351 pid=71562 footprint=44 GB
+1797694357 pid=71562 footprint=45 GB
+1797694362 pid=71562 footprint=46 GB
+1797694367 pid=71562 footprint=47 GB
+STOPPED pid=71562 at footprint=47 GB (limit 46 GB)
+MAX footprint_kb=49283072

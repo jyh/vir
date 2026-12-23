@@ -1,0 +1,11 @@
+CR1   HOLDS
+CR2   FALSE
+CR3   HOLDS
+CR4   FALSE
+CR5   HOLDS
+CR6   FALSE
+CR7   HOLDS
+CR9   HOLDS
+CR10  HOLDS
+score_923: 6 of 9 scored predictions HOLD; not HOLDS: CR2 FALSE CR4 FALSE CR6 FALSE (CR8 is read by the stored runs' own diff -r)
+score_923: the run REPRODUCES the recorded verdicts

@@ -1,0 +1,12 @@
+sha bef3a7b6
+commits ahead of master: 1586
+RESULTS files (brownfield/RESULTS*.md): 378
+logged builds (brownfield/logs/bf-N.log): 1062
+  of them containing `saltbuild EXIT=0`: 507
+S2B/Typed*.lean files: 29, declaring a lift_ty lemma: 28
+RESULTS-ORACLE files: 10 RESULTS-ORACLE-ADLER.md RESULTS-ORACLE-CARES-WHOLE.md RESULTS-ORACLE-CARES.md RESULTS-ORACLE-CRC32.md RESULTS-ORACLE-MUSL.md RESULTS-ORACLE-STRLCPY-OUT.md RESULTS-ORACLE-STRLCPY.md RESULTS-ORACLE-SUDO-W.md RESULTS-ORACLE-SUDO.md RESULTS-ORACLE-SUMCOPY.md
+theorems with a STMT-ID line IDENTICAL to G (any log): 28
+   Brownfield.S2BX.adler_x86 Brownfield.S2BX.cares_count_a1_x86j_value Brownfield.S2BX.cares_count_x86_value Brownfield.S2BX.cares_count_x86j_value Brownfield.S2BX.cares_fixed_x86_value Brownfield.S2BX.cares_fixed_x86j_value Brownfield.S2BX.cares_p1_x86_value Brownfield.S2BX.cares_p1_x86_value_tight Brownfield.S2BX.cares_p1_x86j_value Brownfield.S2BX.cares_p1_x86j_value_tight Brownfield.S2BX.cares_size_x86_value Brownfield.S2BX.cares_size_x86j_value Brownfield.S2BX.cares_whole_x86j_value Brownfield.S2BX.crc32_x86 Brownfield.S2BX.dnM2_x86j_value Brownfield.S2BX.dn_x86j_value Brownfield.S2BX.strlcpy_x86 Brownfield.S2BX.sumcopy_x86 Brownfield.S2BX.sumcopy_x86j Brownfield.S2BX.unesc_b1_x86j_value Brownfield.S2BX.unesc_m2_x86 Brownfield.S2BX.unesc_m2_x86_value Brownfield.S2BX.unesc_m2_x86j Brownfield.S2BX.unesc_m2_x86j_value Brownfield.S2BX.unesc_p1_x86_value Brownfield.S2BX.unesc_p1_x86j_value Brownfield.S2BX.unesc_w_x86j_value Brownfield.S2BX.unesc_x86
+object dirs: object object-ADLER object-CARES object-CRC32 object-MUSL object-STRLCPY object-SUDO; .ll files under them: 40
+x86 headlines (column-0 theorem naming x86): 76, hardened (x86j) 42, other 34
+list written: 76 rows

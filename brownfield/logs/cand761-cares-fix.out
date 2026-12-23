@@ -1,0 +1,73 @@
+population: 5471 names; endsEsc 191; ending in an unescaped '.' 1178
+A1: reserve the last label's length byte for every non-empty name (one spare byte when the name ends in a real '.')
+  diff: -1 +1 lines (A1/cares_count.diff)
+A2: a final '.' ends the name only when it is not the second byte of an escape pair
+  diff: -2 +4 lines (A2/cares_count.diff)
+A3: a final '.' preceded by a backslash is escaped (looks back one byte: an escaped BACKSLASH before a real '.' reads as an escape)
+  diff: -1 +1 lines (A3/cares_count.diff)
+== p1
+build enc_p1: rc=0, 0 warning line(s)
+native p1: rc=0, 5471 case block(s) of 5471, 191 ASan report(s)
+  native: FAULT 191, other 0
+    vs p2: BREAK/bug 191, EQ/off 5280
+    vs p1: BOTH/bug 191, EQ/off 5280
+    slack (size - bytes written): dot:0 575, dot:1 1, other:0 2747, writer -1:None 1957
+  T intake: ACCEPTED (layer, no-default, movechk)
+  T: FAULT 191, other 0
+    vs p2: BREAK/bug 191, EQ/off 5280
+    vs p1: BOTH/bug 191, EQ/off 5280
+    slack (size - bytes written): dot:0 575, dot:1 1, other:0 2747, writer -1:None 1957
+  T disagrees with native on 0 of 5471
+== p2
+build enc_p2: rc=0, 0 warning line(s)
+native p2: rc=0, 5471 case block(s) of 5471, 0 ASan report(s)
+  native: FAULT 0, other 0
+    vs p2: EQ/bug 191, EQ/off 5280
+    vs p1: EQ/off 5280, FIX/bug 191
+    slack (size - bytes written): dot:1 139, dot:2 309, dot:3 128, other:0 570, other:1 1455, other:2 848, other:3 64, other:32 1, writer -1:None 1957
+  T intake: ACCEPTED (layer, no-default, movechk)
+  T: FAULT 0, other 0
+    vs p2: EQ/bug 191, EQ/off 5280
+    vs p1: EQ/off 5280, FIX/bug 191
+    slack (size - bytes written): dot:1 139, dot:2 309, dot:3 128, other:0 570, other:1 1455, other:2 848, other:3 64, other:32 1, writer -1:None 1957
+  T disagrees with native on 0 of 5471
+== A1
+build enc_A1: rc=0, 0 warning line(s)
+native A1: rc=0, 5471 case block(s) of 5471, 0 ASan report(s)
+  native: FAULT 0, other 0
+    vs p2: EQ/bug 191, EQ/off 5280
+    vs p1: EQ/off 5280, FIX/bug 191
+    slack (size - bytes written): dot:1 575, dot:2 1, other:0 2938, writer -1:None 1957
+  T intake: ACCEPTED (layer, no-default, movechk)
+  T: FAULT 0, other 0
+    vs p2: EQ/bug 191, EQ/off 5280
+    vs p1: EQ/off 5280, FIX/bug 191
+    slack (size - bytes written): dot:1 575, dot:2 1, other:0 2938, writer -1:None 1957
+  T disagrees with native on 0 of 5471
+== A2
+build enc_A2: rc=0, 0 warning line(s)
+native A2: rc=0, 5471 case block(s) of 5471, 0 ASan report(s)
+  native: FAULT 0, other 0
+    vs p2: EQ/bug 191, EQ/off 5280
+    vs p1: EQ/off 5280, FIX/bug 191
+    slack (size - bytes written): dot:0 575, dot:1 1, other:0 2938, writer -1:None 1957
+  T intake: ACCEPTED (layer, no-default, movechk)
+  T: FAULT 0, other 0
+    vs p2: EQ/bug 191, EQ/off 5280
+    vs p1: EQ/off 5280, FIX/bug 191
+    slack (size - bytes written): dot:0 575, dot:1 1, other:0 2938, writer -1:None 1957
+  T disagrees with native on 0 of 5471
+== A3
+build enc_A3: rc=0, 0 warning line(s)
+native A3: rc=0, 5471 case block(s) of 5471, 0 ASan report(s)
+  native: FAULT 0, other 0
+    vs p2: EQ/bug 191, EQ/off 5280
+    vs p1: EQ/off 5280, FIX/bug 191
+    slack (size - bytes written): dot:0 526, dot:1 50, other:0 2938, writer -1:None 1957
+  T intake: ACCEPTED (layer, no-default, movechk)
+  T: FAULT 0, other 0
+    vs p2: EQ/bug 191, EQ/off 5280
+    vs p1: EQ/off 5280, FIX/bug 191
+    slack (size - bytes written): dot:0 526, dot:1 50, other:0 2938, writer -1:None 1957
+  T disagrees with native on 0 of 5471
+DONE: 3 candidate(s) + 2 controls; faults outside p1: 0

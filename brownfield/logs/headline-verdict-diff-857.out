@@ -1,0 +1,4 @@
+rows: A 39, B 39; compared 37 (excluded ['dn_x86j_out', 'dn_x86j_value'])
+EXCLUDED: ('brownfield', 'dn_x86j_out'): OPEN -> GROUNDED
+EXCLUDED: ('brownfield', 'dn_x86j_value'): OPEN -> GROUNDED
+verdict: 0 differ, 0 in one reading only

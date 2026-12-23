@@ -1,0 +1,3 @@
+MAX 0.27 GB X86KA1jSteps.lean
+rounds 13, longest round 0.14 s, poll 0.5 s
+watched 1 processes, stopped 0

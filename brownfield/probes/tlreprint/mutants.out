@@ -1,0 +1,2 @@
+M-POP rc=1 tl_reprint selftest: 3 of 5 arms hold | red arms: ['a dropped row', 'an extra generated path'] | restored by cmp: True
+M-CMP rc=1 tl_reprint selftest: 4 of 5 arms hold | red arms: ['a one-byte change'] | restored by cmp: True

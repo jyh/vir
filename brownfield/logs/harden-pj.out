@@ -1,0 +1,5 @@
+20 chain=ACC chain+hard=ACC capvar=ACC capvar+hard=ACC framecap=ACC framecap+hard=ACC chain+pj=ACC capvar+pj+mcj=ACC
+    object-ADLER/adler32_z.O0.ll object-ADLER/adler32_z_V1.O0.ll object-ADLER/adler32_z_V2.O0.ll object-ADLER/adler32_z_V2.nonuw.ll object-CARES/cares_count.O0.ll object-CARES/cares_encode.O0.ll object-CARES/cares_encode_fixed.O0.ll object-CARES/cares_size_fixed.O0.ll object-CRC32/crc32_z.O0.ll object-CRC32/crc32_z_V1.O0.ll object-STRLCPY/strlcpy.O0.ll object-SUDO/unescape_one.O0.ll object-SUDO/unescape_one_fixed.O0.ll object-SUDO/unescape_one_m1.O0.ll object-SUDO/unescape_one_m2.O0.ll object-SUDO/unescape_packed.O0.ll object-SUDO/unescape_packed_fixed.O0.ll object/plant_R1.O0.ll object/plant_R2.O0.ll object/sum_copy.O0.ll
+5 chain=REJ chain+hard=REJ capvar=REJ capvar+hard=REJ framecap=REJ framecap+hard=REJ chain+pj=REJ capvar+pj+mcj=REJ
+    object-SUDO/unescape.O0.ll object-SUDO/unescape_fixed.O0.ll object/plant_R1.O1.ll object/plant_R2.O1.ll object/sum_copy.O1.ll
+files=25

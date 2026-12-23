@@ -1,0 +1,657 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.S2B.SrcTransfer src=2d7e731565edacca srcfiles=406 start=1796175805724
+saltqueue: ticket P2 seat=root pid=61501
+saltqueue: QUEUED behind 6 ticket(s) — waiting (no timeout, by ruling)
+saltqueue: still queued (300s) —
+  CLASS  AGE        SEAT         PID
+  P1     2556s      mojave       59607
+  P2     2827s      math         76396
+  P2     2505s      root         87873
+  P2     2263s      root         5666
+  P2     1925s      root         31736
+  P2     1674s      root         63876
+  P2     302s       root         61501
+saltqueue: still queued (600s) —
+  CLASS  AGE        SEAT         PID
+  P1     2859s      mojave       59607
+  P2     3130s      math         76396
+  P2     2807s      root         87873
+  P2     2565s      root         5666
+  P2     2228s      root         31736
+  P2     1976s      root         63876
+  P2     604s       root         61501
+saltqueue: still queued (900s) —
+  CLASS  AGE        SEAT         PID
+  P1     3161s      mojave       59607
+  P2     3432s      math         76396
+  P2     3109s      root         87873
+  P2     2867s      root         5666
+  P2     2530s      root         31736
+  P2     2279s      root         63876
+  P2     906s       root         61501
+saltqueue: still queued (1200s) —
+  CLASS  AGE        SEAT         PID
+  P1     3463s      mojave       59607
+  P2     3734s      math         76396
+  P2     3412s      root         87873
+  P2     3170s      root         5666
+  P2     2832s      root         31736
+  P2     2581s      root         63876
+  P2     1209s      root         61501
+saltqueue: still queued (1500s) —
+  CLASS  AGE        SEAT         PID
+  P1     3766s      mojave       59607
+  P2     4037s      math         76396
+  P2     3714s      root         87873
+  P2     3472s      root         5666
+  P2     3135s      root         31736
+  P2     2883s      root         63876
+  P2     1511s      root         61501
+saltqueue: still queued (1800s) —
+  CLASS  AGE        SEAT         PID
+  P1     4068s      mojave       59607
+  P2     4340s      math         76396
+  P2     4017s      root         87873
+  P2     3775s      root         5666
+  P2     3437s      root         31736
+  P2     3186s      root         63876
+  P2     1814s      root         61501
+saltqueue: still queued (2100s) —
+  CLASS  AGE        SEAT         PID
+  P1     4372s      mojave       59607
+  P2     4643s      math         76396
+  P2     4321s      root         87873
+  P2     4079s      root         5666
+  P2     3741s      root         31736
+  P2     3490s      root         63876
+  P2     2117s      root         61501
+saltqueue: still queued (2400s) —
+  CLASS  AGE        SEAT         PID
+  P1     4676s      mojave       59607
+  P2     4947s      math         76396
+  P2     4624s      root         87873
+  P2     4382s      root         5666
+  P2     4045s      root         31736
+  P2     3793s      root         63876
+  P2     2421s      root         61501
+saltqueue: still queued (2700s) —
+  CLASS  AGE        SEAT         PID
+  P1     4979s      mojave       59607
+  P2     5250s      math         76396
+  P2     4927s      root         87873
+  P2     4685s      root         5666
+  P2     4348s      root         31736
+  P2     4096s      root         63876
+  P2     2724s      root         61501
+saltqueue: still queued (3000s) —
+  CLASS  AGE        SEAT         PID
+  P1     5282s      mojave       59607
+  P2     5553s      math         76396
+  P2     5230s      root         87873
+  P2     4988s      root         5666
+  P2     4651s      root         31736
+  P2     4400s      root         63876
+  P2     3027s      root         61501
+saltqueue: still queued (3300s) —
+  CLASS  AGE        SEAT         PID
+  P1     5586s      mojave       59607
+  P2     5857s      math         76396
+  P2     5534s      root         87873
+  P2     5292s      root         5666
+  P2     4955s      root         31736
+  P2     4703s      root         63876
+  P2     3331s      root         61501
+saltqueue: still queued (3600s) —
+  CLASS  AGE        SEAT         PID
+  P1     5889s      mojave       59607
+  P2     6160s      math         76396
+  P2     5837s      root         87873
+  P2     5595s      root         5666
+  P2     5258s      root         31736
+  P2     5006s      root         63876
+  P2     3634s      root         61501
+saltqueue: still queued (3900s) —
+  CLASS  AGE        SEAT         PID
+  P1     6191s      mojave       59607
+  P2     6462s      math         76396
+  P2     6139s      root         87873
+  P2     5897s      root         5666
+  P2     5560s      root         31736
+  P2     5309s      root         63876
+  P2     3936s      root         61501
+saltqueue: still queued (4200s) —
+  CLASS  AGE        SEAT         PID
+  P1     6493s      mojave       59607
+  P2     6764s      math         76396
+  P2     6441s      root         87873
+  P2     6199s      root         5666
+  P2     5862s      root         31736
+  P2     5610s      root         63876
+  P2     4238s      root         61501
+saltqueue: still queued (4500s) —
+  CLASS  AGE        SEAT         PID
+  P1     6795s      mojave       59607
+  P2     7066s      math         76396
+  P2     6743s      root         87873
+  P2     6501s      root         5666
+  P2     6164s      root         31736
+  P2     5913s      root         63876
+  P2     4540s      root         61501
+saltqueue: still queued (4800s) —
+  CLASS  AGE        SEAT         PID
+  P1     7097s      mojave       59607
+  P2     7368s      math         76396
+  P2     6804s      root         5666
+  P2     6466s      root         31736
+  P2     6215s      root         63876
+  P2     4842s      root         61501
+saltqueue: still queued (5100s) —
+  CLASS  AGE        SEAT         PID
+  P1     7399s      mojave       59607
+  P2     7670s      math         76396
+  P2     7105s      root         5666
+  P2     6768s      root         31736
+  P2     6517s      root         63876
+  P2     5144s      root         61501
+saltqueue: still queued (5400s) —
+  CLASS  AGE        SEAT         PID
+  P1     106s       mojave       52626
+  P2     7407s      root         5666
+  P2     7069s      root         31736
+  P2     6818s      root         63876
+  P2     5446s      root         61501
+  P2     96s        math         68216
+saltqueue: still queued (5700s) —
+  CLASS  AGE        SEAT         PID
+  P1     407s       mojave       52626
+  P2     7709s      root         5666
+  P2     7371s      root         31736
+  P2     7120s      root         63876
+  P2     5747s      root         61501
+  P2     397s       math         68216
+saltqueue: still queued (6000s) —
+  CLASS  AGE        SEAT         PID
+  P1     710s       mojave       52626
+  P2     8011s      root         5666
+  P2     7673s      root         31736
+  P2     7422s      root         63876
+  P2     6050s      root         61501
+  P2     699s       math         68216
+saltqueue: still queued (6300s) —
+  CLASS  AGE        SEAT         PID
+  P1     1012s      mojave       52626
+  P2     8313s      root         5666
+  P2     7976s      root         31736
+  P2     7724s      root         63876
+  P2     6352s      root         61501
+  P2     1002s      math         68216
+saltqueue: still queued (6600s) —
+  CLASS  AGE        SEAT         PID
+  P1     1315s      mojave       52626
+  P2     8616s      root         5666
+  P2     8279s      root         31736
+  P2     8027s      root         63876
+  P2     6655s      root         61501
+  P2     1305s      math         68216
+saltqueue: still queued (6900s) —
+  CLASS  AGE        SEAT         PID
+  P1     1618s      mojave       52626
+  P2     8919s      root         5666
+  P2     8582s      root         31736
+  P2     8330s      root         63876
+  P2     6958s      root         61501
+  P2     1608s      math         68216
+saltqueue: still queued (7200s) —
+  CLASS  AGE        SEAT         PID
+  P1     1921s      mojave       52626
+  P2     9223s      root         5666
+  P2     8885s      root         31736
+  P2     8634s      root         63876
+  P2     7261s      root         61501
+  P2     1911s      math         68216
+saltqueue: still queued (7500s) —
+  CLASS  AGE        SEAT         PID
+  P1     2225s      mojave       52626
+  P2     9526s      root         5666
+  P2     9188s      root         31736
+  P2     8937s      root         63876
+  P2     7565s      root         61501
+  P2     2214s      math         68216
+saltqueue: still queued (7800s) —
+  CLASS  AGE        SEAT         PID
+  P1     178s       mojave       31337
+  P2     9829s      root         5666
+  P2     9491s      root         31736
+  P2     9240s      root         63876
+  P2     7868s      root         61501
+  P2     2517s      math         68216
+saltqueue: still queued (8100s) —
+  CLASS  AGE        SEAT         PID
+  P1     481s       mojave       31337
+  P2     10132s     root         5666
+  P2     9794s      root         31736
+  P2     9543s      root         63876
+  P2     8171s      root         61501
+  P2     2820s      math         68216
+saltqueue: still queued (8400s) —
+  CLASS  AGE        SEAT         PID
+  P1     784s       mojave       31337
+  P2     10435s     root         5666
+  P2     10097s     root         31736
+  P2     9846s      root         63876
+  P2     8474s      root         61501
+  P2     3123s      math         68216
+  P2     10s        evidence     22143
+saltqueue: still queued (8700s) —
+  CLASS  AGE        SEAT         PID
+  P1     1087s      mojave       31337
+  P2     10738s     root         5666
+  P2     10401s     root         31736
+  P2     10149s     root         63876
+  P2     8777s      root         61501
+  P2     3427s      math         68216
+  P2     313s       evidence     22143
+saltqueue: still queued (9000s) —
+  CLASS  AGE        SEAT         PID
+  P1     1389s      mojave       31337
+  P2     11041s     root         5666
+  P2     10703s     root         31736
+  P2     10452s     root         63876
+  P2     9079s      root         61501
+  P2     3729s      math         68216
+  P2     615s       evidence     22143
+saltqueue: still queued (9300s) —
+  CLASS  AGE        SEAT         PID
+  P1     1692s      mojave       31337
+  P2     11343s     root         5666
+  P2     11006s     root         31736
+  P2     10754s     root         63876
+  P2     9382s      root         61501
+  P2     4032s      math         68216
+  P2     918s       evidence     22143
+saltqueue: still queued (9600s) —
+  CLASS  AGE        SEAT         PID
+  P1     1996s      mojave       31337
+  P1     66s        paris        38294
+  P2     11647s     root         5666
+  P2     11058s     root         63876
+  P2     9686s      root         61501
+  P2     4335s      math         68216
+  P2     1222s      evidence     22143
+saltqueue: still queued (9900s) —
+  CLASS  AGE        SEAT         PID
+  P1     2299s      mojave       31337
+  P1     369s       paris        38294
+  P2     11950s     root         5666
+  P2     11361s     root         63876
+  P2     9989s      root         61501
+  P2     4638s      math         68216
+  P2     1525s      evidence     22143
+saltqueue: still queued (10200s) —
+  CLASS  AGE        SEAT         PID
+  P1     2602s      mojave       31337
+  P1     673s       paris        38294
+  P2     12253s     root         5666
+  P2     11664s     root         63876
+  P2     10292s     root         61501
+  P2     4942s      math         68216
+  P2     1828s      evidence     22143
+saltqueue: still queued (10500s) —
+  CLASS  AGE        SEAT         PID
+  P1     976s       paris        38294
+  P1     12s        mojave       53089
+  P2     12556s     root         5666
+  P2     11967s     root         63876
+  P2     10595s     root         61501
+  P2     5245s      math         68216
+  P2     2131s      evidence     22143
+saltqueue: still queued (10800s) —
+  CLASS  AGE        SEAT         PID
+  P1     1279s      paris        38294
+  P1     315s       mojave       53089
+  P2     12860s     root         5666
+  P2     12271s     root         63876
+  P2     10899s     root         61501
+  P2     5548s      math         68216
+  P2     2435s      evidence     22143
+saltqueue: HEAD OF QUEUE after 10955s — attempting acquisition
+⚠ [5/274] Replayed VIRL1.Semantics
+warning: VIRL1/Semantics.lean:61:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [622/777] Replayed VIRL1.L1
+warning: VIRL1/L1.lean:71:83: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [627/777] Replayed VIRL2.Sig2
+warning: VIRL2/Sig2.lean:136:46: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [628/777] Replayed VIRL2.ModIntFacts
+warning: VIRL2/ModIntFacts.lean:96:41: '(try omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/ModIntFacts.lean:97:55: 'exact or_iff_not_imp_left.symm' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/ModIntFacts.lean:97:88: 'tauto' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/ModIntFacts.lean:97:55: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/ModIntFacts.lean:97:88: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [732/777] Replayed VIRL2.Step2
+warning: VIRL2/Step2.lean:30:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [735/777] Replayed VIRL2.Axioms
+warning: VIRL2/Axioms.lean:78:76: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [738/777] Replayed VIRL2.Denot2
+warning: VIRL2/Denot2.lean:43:58: This simp argument is unused:
+  hvs
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵v̵s̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Denot2.lean:45:65: This simp argument is unused:
+  hop
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵o̵p̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [740/777] Replayed VIRL2.Triples
+warning: VIRL2/Triples.lean:26:23: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Triples.lean:93:33: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Triples.lean:96:33: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [742/777] Replayed VIRL2.Adequacy2
+warning: VIRL2/Adequacy2.lean:62:10: 'simp [head] at hh' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/Adequacy2.lean:62:10: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [743/777] Replayed VIRL2.Conservative
+warning: VIRL2/Conservative.lean:114:19: This simp argument is unused:
+  Option.map_some
+
+Hint: Omit it from the simp argument list.
+  simp only [Option.m̵a̵p̵_̵s̵o̵m̵e̵,̵ ̵O̵p̵t̵i̵o̵n̵.̵bind_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Conservative.lean:383:63: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [745/777] Replayed VIRL2.SemBase
+warning: VIRL2/SemBase.lean:39:96: '(rename_i h; simp at h)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/SemBase.lean:39:96: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [746/777] Replayed VIRL2.MaskLemmas
+warning: VIRL2/MaskLemmas.lean:18:63: This simp argument is unused:
+  show Δ₁.length + 1 + m - 1 - Δ₁.length = m by omega
+
+Hint: Omit it from the simp argument list.
+  simp [show Δ₁.length + 1 + m - Δ₁.length = m + 1 by omega,̵ ̵s̵h̵o̵w̵ ̵Δ̵₁̵.̵l̵e̵n̵g̵t̵h̵ ̵+̵ ̵1̵ ̵+̵ ̵m̵ ̵-̵ ̵1̵ ̵-̵ ̵Δ̵₁̵.̵l̵e̵n̵g̵t̵h̵ ̵=̵ ̵m̵ ̵b̵y̵ ̵o̵m̵e̵g̵a̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/MaskLemmas.lean:25:60: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/MaskLemmas.lean:25:60: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/MaskLemmas.lean:94:95: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRL2/MaskLemmas.lean:107:97: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [747/777] Replayed VIRL2.Subst2
+warning: VIRL2/Subst2.lean:14:63: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/Subst2.lean:14:63: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/Subst2.lean:29:90: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRL2/Subst2.lean:103:66: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Subst2.lean:113:68: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [750/777] Replayed VIRL2.RTSubst
+warning: VIRL2/RTSubst.lean:46:69: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:58:71: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:186:73: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:207:75: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [754/777] Replayed VIRL2.ModIntM3
+warning: VIRL2/ModIntM3.lean:166:31: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [767/777] Replayed VIRC.Sim
+warning: VIRC/Sim.lean:22:41: '(simp only [Atom.var.injEq]; omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRC/Sim.lean:22:41: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRC/Sim.lean:197:87: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRC/Sim.lean:359:28: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRC/Sim.lean:360:31: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [768/777] Replayed VIRC.S1
+warning: VIRC/S1.lean:146:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/S1.lean:151:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [772/777] Replayed Brownfield.S2B.Sim2B
+warning: Brownfield/S2B/Sim2B.lean:70:59: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/S2B/Sim2B.lean:212:12: This simp argument is unused:
+  List.take_append_of_le_length
+
+Hint: Omit it from the simp argument list.
+  s̵i̵m̵p̵ ̵[̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵a̵p̵p̵e̵n̵d̵_̵o̵f̵_̵l̵e̵_̵l̵e̵n̵g̵t̵h̵,̵ ̵h̵l̵]̵s̲i̲m̲p̲ ̲[̲h̲l̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/Sim2B.lean:603:8: This simp argument is unused:
+  List.getElem?_take
+
+Hint: Omit it from the simp argument list.
+  simp [List.getElem?_t̵a̵k̵e̵,̵ ̵L̵i̵s̵t̵.̵g̵e̵t̵E̵l̵e̵m̵?̵_̵drop] at h0 h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/Sim2B.lean:842:73: Variable name `i` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Brownfield/S2B/Sim2B.lean:978:50: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [MOp.args, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false, or_self] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/S2B/Sim2B.lean:1129:0: 'VIRC.sim2_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [773/777] Replayed Brownfield.S2B.S2B
+info: Brownfield/S2B/S2B.lean:163:0: 'VIRC.s2_converse' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [774/777] Replayed Brownfield.S2B.NoOvfB
+warning: Brownfield/S2B/NoOvfB.lean:85:43: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, List.m̵e̵m̵_̵s̵i̵ng̵l̵e̵t̵on̵,̵ ̵L̵i̵s̵t.̵n̵o̵t̵_mem_nil, or_false, forall_eq_or_imp,
+        forall_eq] at hn
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/NoOvfB.lean:86:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/S2B/NoOvfB.lean:87:27: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/S2B/NoOvfB.lean:254:53: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false] at ho
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/NoOvfB.lean:268:53: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false] at ho
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/S2B/NoOvfB.lean:395:0: 'VIRC.s2_refines_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [775/777] Replayed Brownfield.S2B.ComposeB
+info: Brownfield/S2B/ComposeB.lean:126:0: 'VIRC.compile_converse' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [776/777] Replayed Brownfield.S2B.NoOvfSrcB
+warning: Brownfield/S2B/NoOvfSrcB.lean:156:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/NoOvfSrcB.lean:161:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/S2B/NoOvfSrcB.lean:334:0: 'VIRC.compile_refines_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+✖ [777/777] Building Brownfield.S2B.SrcTransfer (2.7s)
+trace: .> LEAN_PATH=~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/Cli/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/l1/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/batteries/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/Qq/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/aesop/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/proofwidgets/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/importGraph/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/LeanSearchClient/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/plausible/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/l2/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/x86lean/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/bridge/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/packages/mathlib/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/compiler/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/s3/.lake/build/lib/lean:~/fleet/seats/vir/vir-brownfield/brownfield/.lake/build/lib/lean ~/.elan/toolchains/leanprover--lean4---v4.32.0-rc1/bin/lean ~/fleet/seats/vir/vir-brownfield/brownfield/Brownfield/S2B/SrcTransfer.lean -o ~/fleet/seats/vir/vir-brownfield/brownfield/.lake/build/lib/lean/Brownfield/S2B/SrcTransfer.olean -i ~/fleet/seats/vir/vir-brownfield/brownfield/.lake/build/lib/lean/Brownfield/S2B/SrcTransfer.ilean -c ~/fleet/seats/vir/vir-brownfield/brownfield/.lake/build/ir/Brownfield/S2B/SrcTransfer.c --setup ~/fleet/seats/vir/vir-brownfield/brownfield/.lake/build/ir/Brownfield/S2B/SrcTransfer.setup.json --json
+error: Brownfield/S2B/SrcTransfer.lean:53:49: Application type mismatch: The argument
+  hu
+has type
+  a.eval = some u
+but is expected to have type
+  a.eval = some (Atom.inl τ₂✝ u)
+in the application
+  eval_isV a hu
+error: Brownfield/S2B/SrcTransfer.lean:56:49: Application type mismatch: The argument
+  hu
+has type
+  a.eval = some u
+but is expected to have type
+  a.eval = some (Atom.inr τ₁✝ u)
+in the application
+  eval_isV a hu
+error: Brownfield/S2B/SrcTransfer.lean:58:8: fail to show termination for
+  Brownfield.ST.isV_inR
+with errors
+failed to infer structural recursion:
+Not considering parameter #2 of Brownfield.ST.isV_inR:
+  its type is not an inductive
+Cannot use parameter #1:
+  failed to eliminate recursive application
+    isV_inR h
+
+
+failed to prove termination, possible solutions:
+  - Use `have`-expressions to prove the remaining goals
+  - Use `termination_by` to specify a different well-founded relation
+  - Use `decreasing_by` to specify your own tactic for discharging this kind of goal
+τ₂✝ : Ty S₂.B
+a✝ : Atom S₂
+h : IsV (Atom.inl τ₂✝ a✝)
+x✝ :
+  ∀ (y : (a : Atom₂) ×' IsV a),
+    (invImage (fun x => PSigma.casesOn x fun a a_1 => a) sizeOfWFRel).1 y ⟨Atom.inl τ₂✝ a✝, h⟩ → Atom.InR₂ y.1
+⊢ False
+info: Brownfield/S2B/SrcTransfer.lean:151:0: 'Brownfield.ST.eval_isV' depends on axioms: [propext, sorryAx, Quot.sound]
+info: Brownfield/S2B/SrcTransfer.lean:152:0: 'Brownfield.ST.ARel.inR_conv' depends on axioms: [propext, sorryAx, Quot.sound]
+info: Brownfield/S2B/SrcTransfer.lean:153:0: 'Brownfield.ST.src_of_irRun' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcTransfer.lean:154:0: 'Brownfield.ST.srcInRange_transfer' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+error: Lean exited with code 1
+Some required targets logged failures:
+- Brownfield.S2B.SrcTransfer
+error: build failed
+saltbuild EXIT=1
+logged-build: end=1796186866630

@@ -1,0 +1,16 @@
+unescape_one W0: done ('pair', ('bool', True), ('int', 0)) at step 167
+unescape_one W1: stuck (load index fault p=0 i=2) at step 70
+unescape_one W2: stuck (load index fault p=7 i=2) at step 130
+unescape_one W3: stuck (load index fault p=2 i=1) at step 53
+unescape_one_fixed W0: done ('pair', ('bool', True), ('int', 0)) at step 271
+unescape_one_fixed W1: done ('pair', ('bool', True), ('int', 0)) at step 124
+unescape_one_fixed W2: done ('pair', ('bool', True), ('int', 0)) at step 124
+unescape_one_fixed W3: done ('pair', ('bool', False), ('int', 0)) at step 107
+unescape_one_m1 W0: done ('pair', ('bool', True), ('int', 0)) at step 248
+unescape_one_m1 W1: stuck (load index fault p=0 i=2) at step 85
+unescape_one_m1 W2: done ('pair', ('bool', False), ('int', 0)) at step 184
+unescape_one_m1 W3: done ('pair', ('bool', False), ('int', 0)) at step 102
+unescape_one_m2 W0: done ('pair', ('bool', True), ('int', 0)) at step 185
+unescape_one_m2 W1: done ('pair', ('bool', True), ('int', 0)) at step 70
+unescape_one_m2 W2: done ('pair', ('bool', True), ('int', 0)) at step 70
+unescape_one_m2 W3: stuck (load index fault p=2 i=1) at step 55

@@ -1,0 +1,8 @@
+population: dn_census 611 + EXTRA 5 = 616 cases
+model M2 outcomes: RET-1 598, RET>=0 18
+predicted for the control (model p1 != model M2): 29 of 616
+native (object object-MUSL/dn_expand_m2.c) outcomes: RET-1 598, RET>=0 18
+model vs native: 0 mismatches of 616
+T: tools/llvm2s1.py sha256/16 2733de6f8015a0d3 on object-MUSL/dn_expand_m2.O0.ll; mode = cut_planner EXTRA dn_m2_j {layer, nodefault, capvar, movechk, poison_join, heapcap, outtag, gepchain, oneregion=base:end,src, ptreq, intphi, liveload}; fuel 400000
+T intake: ACCEPTED; T outcomes: RET-1 598, RET>=0 18; T disagrees with native on 0 of 616
+DONE: rc 0

@@ -1,0 +1,4 @@
+chain_guard --lines: 360 declared stage files, 0 changed since the scored sha 26ff899f (it stored object-NEXT887/row937/regen-937.out)
+chain_guard --regen: regen_937 rc 0, stdout EQUALS object-NEXT887/row937/regen-937.out (5837 bytes)
+chain_guard --cover: 17 stored runs name a chain reader (26 reader files); regen_937 runs 16 of them; PENDING run_937; UNCOVERED 0
+chain_guard: rc 0

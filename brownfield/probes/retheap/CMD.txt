@@ -1,0 +1,6 @@
+row 817 (PREDICTIONS-T-RETHEAP): two fixtures for T's --ret-heap (a returned pointer into a heap block), compiled 2026-12-06 by the 195th vir head.
+front end: Apple clang version 21.0.0 (clang-2100.4.1.1)
+O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o <f>.O0.ll <f>.c   (PWD = this directory; probes/sudo/CMD.txt's command)
+rh:      NULL when n <= 0, else b = malloc(n), b[i] = i + 10, return b + k   (sudo set_cmnd's return user_args / NULL)
+rh_free: malloc, free(b) when n > 0, return b   (a dangling return: --ret-heap must refuse it)
+native oracle (A32's expected column): python3 -I run_native.py BUILD_DIR   (clang -O0 -g -fsanitize=address rh_native.c rh.c; BUILD_DIR outside the tree) writes rh.native.txt from cases.txt

@@ -1,0 +1,3 @@
+fixtures: mc_copy, mc_edge, mc_neg, mc_out; 96 runs compared, 0 rejected by the default T (not compared)
+agree: 96 of 96
+CONTROL (capvar run on a shifted region): 4 of 4 fixtures differ -> FIRES

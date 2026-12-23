@@ -1,0 +1,27 @@
+=== cjson_minify_v1710.O0.ll  defines=1  pointer params=['json']
+  D16 16/16  REC 10/10  WIDE 2/2
+   28x  ACCEPTED
+          D16:poison=False layer=False nodefault=False movechk=False
+          D16:poison=False layer=False nodefault=True movechk=False
+          D16:poison=False layer=True nodefault=False movechk=False
+          D16:poison=False layer=True nodefault=True movechk=False
+          D16:poison=True layer=False nodefault=False movechk=False
+          D16:poison=True layer=False nodefault=True movechk=False
+=== vn.O0.ll  defines=1  pointer params=['s']
+  D16 16/16  REC 10/10  WIDE 2/2
+   28x  ACCEPTED
+          D16:poison=False layer=False nodefault=False movechk=False
+          D16:poison=False layer=False nodefault=True movechk=False
+          D16:poison=False layer=True nodefault=False movechk=False
+          D16:poison=False layer=True nodefault=True movechk=False
+          D16:poison=True layer=False nodefault=False movechk=False
+          D16:poison=True layer=False nodefault=True movechk=False
+=== cjson_minify_v1710__S2.O0.ll  defines=1  pointer params=['json']
+  D16 16/16  REC 10/10  WIDE 2/2
+   28x  ACCEPTED
+          D16:poison=False layer=False nodefault=False movechk=False
+          D16:poison=False layer=False nodefault=True movechk=False
+          D16:poison=False layer=True nodefault=False movechk=False
+          D16:poison=False layer=True nodefault=True movechk=False
+          D16:poison=True layer=False nodefault=False movechk=False
+          D16:poison=True layer=False nodefault=True movechk=False

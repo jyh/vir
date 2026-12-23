@@ -1,0 +1,12 @@
+TIE: the conclusion 1 time(s) in X86Svj.lean and 1 in X86GenCSj.lean; the NUL premises 1 time(s) in X86Svj.lean
+census: 1008 cases; domain violations 0
+OL1 N build (-fsanitize=address -O0 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable arm64
+OL2 N: 1008 of 1008 cases return the proved L; ASan reports 0; rc 0
+OL3 N: the spec mutant (min(L, dsize)) differs from this run on 344 of 1008 cases
+OL1 A build (-arch x86_64 -fsanitize=address -O0 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+OL2 A: 1008 of 1008 cases return the proved L; ASan reports 0; rc 0
+OL3 A: the spec mutant (min(L, dsize)) differs from this run on 344 of 1008 cases
+OL1 B build (-arch x86_64 -fsanitize=address -O2 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+OL2 B: 1008 of 1008 cases return the proved L; ASan reports 0; rc 0
+OL3 B: the spec mutant (min(L, dsize)) differs from this run on 344 of 1008 cases
+VERDICT: HOLDS

@@ -1,0 +1,11 @@
+TL1   HOLDS  ['SELFTEST PASS: 5 of 5 arms']
+TL2   HOLDS  
+TL3   HOLDS  6 of 6
+TL4   HOLDS  11 stage lines, as predicted
+TL5   HOLDS  14 stage lines, as predicted
+TL6   HOLDS  {'next@26': 1, 'next@31': 1, 'add@26': 2, 'add@31': 3, 'next,add@26': 3, 'next,add@31': 4}
+TL7   HOLDS  
+TL8   HOLDS  6 cases
+TL9   FALSE  9 run lines; last 'regen_927: rc 1'
+TL10  HOLDS  row927_mutants: 9 of 9 hold (3 mutants, 6 older anchors)
+score_927: 9 of 10 HOLD; RECORDED reproduced

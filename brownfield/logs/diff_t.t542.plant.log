@@ -1,0 +1,17 @@
+DIFFER object-SUDO/unescape_one.O0.ll mode=(False, False, False, False): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(False, False, False, True): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(False, False, True, False): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(False, False, True, True): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(False, True, False, False): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(False, True, False, True): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(False, True, True, False): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(False, True, True, True): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(True, False, False, False): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(True, False, False, True): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(True, False, True, False): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(True, False, True, True): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(True, True, False, False): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(True, True, False, True): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(True, True, True, False): old rej / new ok
+DIFFER object-SUDO/unescape_one.O0.ll mode=(True, True, True, True): old rej / new ok
+diff_t_versions: 42 files x 16 modes = 672 runs (424 accepted by the old T); 16 differ

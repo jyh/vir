@@ -1,0 +1,12 @@
+## excluded: dnM2_x86j_out,dnM2_x86j_value
+rows: A 41, B 41; compared 39 (excluded ['dnM2_x86j_out', 'dnM2_x86j_value'])
+EXCLUDED: ('brownfield', 'dnM2_x86j_out'): OPEN -> GROUNDED
+EXCLUDED: ('brownfield', 'dnM2_x86j_value'): OPEN -> GROUNDED
+verdict: 0 differ, 0 in one reading only
+rc=0
+## control: no exclusion
+rows: A 41, B 41; compared 41 (excluded [])
+DIFFERS: ('brownfield', 'dnM2_x86j_out'): OPEN -> GROUNDED
+DIFFERS: ('brownfield', 'dnM2_x86j_value'): OPEN -> GROUNDED
+verdict: 2 differ, 0 in one reading only
+rc=1

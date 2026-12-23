@@ -1,0 +1,8 @@
+Brownfield/S2B/X86VersionsDnM2.lean: namespace Brownfield.S2BX; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB']; 7 named opens; import closure 233 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 7, declarations 1, findings so far 0
+attempts/X86VersionsDnM2Red.lean: namespace Brownfield.S2BX; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB']; 7 named opens; import closure 233 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  REDECLARED  Brownfield.S2BX.dn_versions_m2_v112_x86j (:20) also at [('brownfield/Brownfield/S2B/X86VersionsDnM2.lean', 20)]
+  named opens 7, declarations 1, findings so far 1
+open_census: 1 finding(s) over 2 file(s); index 7461 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; an `open` not at column 0 is not read; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.

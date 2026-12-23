@@ -1,0 +1,4 @@
+P1 chain 25 at R3 reads R0: scorer rc 1, moved ['FC5'] (want [FC5]) OK
+P2 the probes T2-ONLY line dropped at R34 and RALL: scorer rc 1, moved ['FC7'] (want [FC7]) OK
+P3 SRC-A:15 loses its last item: scorer rc 1, moved ['FC1'] (want [FC1]) OK
+plants_925: 3 of 3 plants move exactly their prediction

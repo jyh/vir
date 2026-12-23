@@ -1,0 +1,12 @@
+headline_apps at 78c774d: 2 headlines (m1 = code lines using the name; m2 = raw occurrences)
+layer	name	lib m1	lib m2	wit m1	wit cl	red m1	ground
+brownfield	cares_count_x86j_value	2	7	0	0	0	GROUNDED
+brownfield	cares_size_x86j_value	2	6	0	0	2	GROUNDED
+VERDICT: no library application: 0 []
+VERDICT: no application at all (library or probes): 0 []
+VERDICT: named only in library comments or docstrings: 0 []
+VERDICT: UNGROUNDED (no chain of applications, through this list, reaches a probe or an example): 0 []
+VERDICT: GROUNDED-UNLOGGED (a closed probe application, or a chain to one, but no committed log of that probe blob reads EXIT=0 without sorryAx, or its code writes sorry): 0 []
+VERDICT: OPEN (a chain leaves this list, so the list cannot decide it): 0 []
+SKIPPED (a file that declares its own same-named copy; its unqualified mentions are of the copy; a qualified mention X.name, counted per file, could be of the original and is read by hand): 2 {'brownfield.cares_count_x86j_value': ['brownfield/attempts/X86KjMutB.lean (qualified mentions 2)'], 'brownfield.cares_size_x86j_value': ['brownfield/attempts/X86ZjMutB.lean (qualified mentions 2)']}
+LIMITS: text, not elaborated terms (a same-named binder counts; a name never written is not seen); the population is the search directories only; the list is a snapshot; a `macro "tok"` body counts for tok's invokers, other macro forms are not followed (row 690).

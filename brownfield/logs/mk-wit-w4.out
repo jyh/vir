@@ -1,0 +1,15 @@
+lib changed lines vs probe = 1
+   -  STATUS-vir row 807 (b), part (ii) (declared probe, NOT of record): the whole of c-ares ares_create_query 1.12.0 at
+   +  STATUS-vir row 807 (b), part (ii) (copied from attempts/WitW4Probe.lean, green at bf-859): the whole of c-ares ares_create_query 1.12.0 a
+redL changed lines vs lib = 2
+   -  STATUS-vir row 807 (b), part (ii) (copied from attempts/WitW4Probe.lean, green at bf-859): the whole of c-ares ares_create_query 1.12.0 a
+   +  STATUS-vir row 807 (b), part (ii) RED L (the layout's): X86WitW4 with ONE change, env0 one word higher, so the eight words end past envTo
+   -  env0 := 0x1000FFC0
+   +  env0 := 0x1000FFC8
+redS changed lines vs lib = 2
+   -  STATUS-vir row 807 (b), part (ii) (copied from attempts/WitW4Probe.lean, green at bf-859): the whole of c-ares ares_create_query 1.12.0 a
+   +  STATUS-vir row 807 (b), part (ii) RED S (the store's): X86WitW4 with ONE change, the heap region one cell short of z + 18: the whole of c
+   -def Lc4 : Nat := 19
+   +def Lc4 : Nat := 18
+redL hi line/col: [(260, 11)]
+redS hLc lines/cols: [(320, 27), (329, 27)]

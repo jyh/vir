@@ -1,0 +1,8 @@
+MAX 0.66 GB ClosedKvSteps.lean
+MAX 0.41 GB X86KjStepsCtl.lean
+MAX 0.41 GB X86KA1jStepsCtl.lean
+MAX 0.37 GB X86KvStepsCtl.lean
+MAX 0.30 GB X86KA1jSteps.lean
+MAX 0.30 GB X86KjSteps.lean
+rounds 29, longest round 0.52 s, poll 0.5 s
+watched 9 processes, stopped 0

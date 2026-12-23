@@ -191,7 +191,7 @@ and `S3.compile_entry_run_tied` have no witness of their own.)*
 *(2026-12-08, later: item (3) is taken in the next section, "The census of E-C4's public copies".)*
 *(2026-12-21: CLOSED. All three items were taken by 2026-12-08; the word OPEN stayed in the table, in this heading and in SUMMARY-compiler.md until a non-author
 pass over the public pages asked. Closed means that a tied form of each statement is proved, not that the nine changed: they keep the untied clause. A sentence
-that says more than that clause needs the tied form; the census below lists 26 such lines in 6 files, no copy was edited, and four of the files name no tied form. The limit above stands: the three S3 forms have no witness of their own.)*
+that says more than that clause needs the tied form; the census below lists 26 such lines in 6 files, the census edited no copy, and four of the files name no tied form. The limit above stands: the three S3 forms have no witness of their own.)*
 *(2026-12-08, the citation, taken: K7 (2) cites `K7.router_triple_x86_tied_p`, with `K7.router_triple_x86_p` beside it as the
 declared test; the verdict word HOLDS under either, unmoved. A non-author kernel probe proves the declared test's type from the
 tied form at 82e5aedf, its control red first. RESULTS-12 Addendum 9's last bullet gives the record and the limits.)*

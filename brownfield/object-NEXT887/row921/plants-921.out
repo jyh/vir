@@ -1,0 +1,10 @@
+K1 G_mem reads one log     rc=1 FALSE=['TW2'] want=['TW2'] RED as named
+K2 sum_copy stage 7        rc=1 FALSE=['TW3'] want=['TW3'] RED as named
+K3 the UNCITED count 82    rc=1 FALSE=['TW4'] want=['TW4'] RED as named
+K4 an owner stage moved    rc=1 FALSE=['TW5'] want=['TW5'] RED as named
+K5 an OWNED BY lost        rc=1 FALSE=['TW6'] want=['TW6'] RED as named
+K6 a REFUSED line          rc=1 FALSE=['TW1', 'TW6'] want=['TW1', 'TW6'] RED as named
+K7 a red line lost         rc=1 FALSE=['TW7'] want=['TW7'] RED as named
+K8 one label lost          rc=1 FALSE=['TW9'] want=['TW9'] RED as named
+K9 a selftest arm lost     rc=1 FALSE=['TW10'] want=['TW10'] RED as named
+plants_921: 9 of 9 plants red exactly their named predictions

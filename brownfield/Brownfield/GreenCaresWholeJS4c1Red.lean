@@ -1,0 +1,115 @@
+/-
+  STATUS-vir row 792 S4c-1 (PREDICTIONS-CARES-WHOLE-S4C-1): the RED file, made from GreenCaresWholeJS4c1.lean by a splice
+  script (queryW0's text whole, one statement change): queryW0_tag claims *bufp holds query's tag + 1.
+-/
+import Brownfield.GreenCaresWholeJS4c1
+
+namespace Brownfield.WJ.R11
+open VIRC VIRL1 VIRL2
+open Brownfield.SL (NoZ)
+open Brownfield.SU (put bsR bsN byt)
+
+section
+variable (name call bufp buflenp : Int) (Ln Lc : Nat) (fn : Int → Int)
+
+/-- The WHOLE of ares_create_query 1.12.0 (hardened term, max_udp_size = 0) against `CWS.query`: from the entry with any
+  state, a name whose NUL is at z (z < 2^31, every byte before it non-zero) and a heap region of exactly the C's size
+  z + 2 + 12 + 4, the return value is query's code, *bufp its tag, *buflenp its length, and the heap its buffer. -/
+theorem queryW0_tag (s_dnsclass : BitVec 32) (s_type : BitVec 32) (s_id : BitVec 16) (s_rd : BitVec 32) (s_max_udp_size : BitVec 32) (s_retval : BitVec 32) (s_dnsclass_addr : BitVec 32) (s_type_addr : BitVec 32) (s_id_addr : BitVec 16) (s_rd_addr : BitVec 32) (s_max_udp_size_addr : BitVec 32) (s_len : BitVec 64) (s_buflen : BitVec 64) (s_w6 : BitVec 64) (s_w6137 : BitVec 64) (s_q : Int) (s_name_addr : Int) (s_p : Int) (s_48 : Bool) (s_65 : Bool) (gC gB gL : Int → Int)
+    (z : Int) (hz : 0 ≤ z) (hzL : z < (Ln : Int)) (hz31 : z < 2147483648) (hz0 : BitVec.ofInt 8 (fn (name + z)) = 0)
+    (hnz : NoZ name fn z) (hbyte : ∀ j, 0 ≤ j → j < (Ln : Int) → 0 ≤ fn (name + j) ∧ fn (name + j) ≤ 255)
+    (hu : s_max_udp_size = 0#32) (hLc : (Lc : Int) = z + 18) :
+    TWV name call bufp buflenp Ln Lc fn
+      (.const (.bits .w32 (BitVec.ofInt 32 (CWS.query (bsR name fn z 0) s_id.toNat s_rd.toNat s_type.toNat s_dnsclass.toNat s_max_udp_size.toNat).1)))
+      (put call (heapW (bsR name fn z 0) s_id.toNat s_rd.toNat s_type.toNat s_dnsclass.toNat s_max_udp_size.toNat) gC)
+      (Function.update gB (bufp + 0) (((CWS.query (bsR name fn z 0) s_id.toNat s_rd.toNat s_type.toNat s_dnsclass.toNat s_max_udp_size.toNat).2.2.1 : Int) + 1))
+      (Function.update gL (buflenp + 0) ((CWS.query (bsR name fn z 0) s_id.toNat s_rd.toNat s_type.toNat s_dnsclass.toNat s_max_udp_size.toNat).2.1 : Int))
+      0 s_dnsclass s_type s_id s_rd s_max_udp_size s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr s_len s_buflen s_w6 s_w6137 s_q s_name_addr s_p s_48 s_65 gC gB gL := by
+  have hu0 : s_max_udp_size.toNat = 0 := (bv0 _).mpr hu
+  -- block 0: the entry
+  refine w0W name call bufp buflenp Ln Lc fn _ _ _ _ s_dnsclass s_type s_id s_rd s_max_udp_size s_retval s_dnsclass_addr s_type_addr s_id_addr s_rd_addr s_max_udp_size_addr s_len s_buflen s_w6 s_w6137 s_q s_name_addr s_p s_48 s_65 gC gB gL ?_
+  -- blocks 1–3: strlen from c = 0
+  refine l1W name call bufp buflenp Ln Lc fn _ _ _ _ s_dnsclass s_type s_id s_rd s_max_udp_size (BitVec.ofNat 32 0) s_dnsclass s_type s_id s_rd s_max_udp_size (BitVec.ofNat 64 0) (BitVec.ofNat 64 0) (BitVec.ofNat 64 0) 0 0 s_48 s_65 gC _ _ z hzL (by omega) hz0 hnz hbyte ?_ _ _ 0 rfl (le_refl 0) hz (by decide)
+  -- block 4: the allocation's size (len is dead after it)
+  refine w4 name call bufp buflenp Ln Lc fn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hu ?_
+  intro n_len
+  -- blocks 6–9: memset 12; blocks 10–14: the header
+  refine hdr6W name call bufp buflenp Ln Lc fn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (by omega) ?_
+  refine hdrW name call bufp buflenp Ln Lc fn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (by omega) ?_
+  intro b0 b1 b2 b11 hb0 hb1 hb2 hb11
+  -- blocks 15–18: the "." name
+  have hLn : byt name fn 0 = 46 → 1 < (Ln : Int) := by
+    intro h46
+    have hpos : 0 < z := by
+      rcases Int.lt_or_eq_of_le hz with h | h
+      · exact h
+      · exfalso
+        subst h
+        have : byt name fn 0 = 0 := by unfold byt; rw [hz0]; rfl
+        omega
+    omega
+  refine dotW name call bufp buflenp Ln Lc fn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (by omega) (by omega) hbyte hLn ?_
+  intro m hm
+  obtain ⟨hE, hm0, hmz⟩ := enc_dot name fn z m hz hz0 hnz hm
+  -- blocks 19–45: the labels
+  refine o19W name call bufp buflenp Ln Lc fn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+    ([b0, b1, b2, 0, 0, 1, 0, 0, 0, 0, 0, b11] ++ (CS.encW (bsR name fn z m)).1) (CS.encW (bsR name fn z m)).2 _ z hzL hz0 hnz
+    (by omega) (by omega) hbyte ?_ ?_ _ _ _ _ _ _ _ _ rfl (by omega) hm0 (by omega) hmz rfl rfl rfl
+  · -- Hfail: the name does not encode
+    intro P ln t m' p b15 b31 hOut hOk
+    have hf : (CS.enc (bsR name fn z 0)).2 = false := by rw [hE]; exact hOk
+    have hQ := query_fail (bsR name fn z 0) s_id.toNat s_rd.toNat s_type.toNat s_dnsclass.toNat s_max_udp_size.toNat hf
+    refine w55E name call bufp buflenp Ln Lc fn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?_ ?_ ?_ ?_
+    · rw [hQ] <;> rfl
+    · rw [heapW, hf, if_neg Bool.false_ne_true, hE, hdrB_eq, ← hOut, hb0, hb1, hb2, hb11]
+    · rw [hQ] <;> rfl
+    · rw [hQ] <;> rfl
+  · -- Hok: block 46
+    intro P rv ln t m' p b15 b31 hOut hOk hPt
+    have hok : (CS.enc (bsR name fn z 0)).2 = true := by rw [hE]; exact hOk
+    have hEl : (CS.encW (bsR name fn z m)).1.length ≤ (z - m).toNat + 2 := by
+      have := encW_len (bsR name fn z m)
+      rwa [bsR_len] at this
+    have hPl : P.length + 1 = 12 + (CS.encW (bsR name fn z m)).1.length := by
+      have := congrArg List.length hOut
+      simp only [List.length_append, List.length_cons, List.length_nil] at this
+      omega
+    refine endW name call bufp buflenp Ln Lc fn _ _ _ _ P gC t hPt (by omega) (by omega) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?_ ?_
+    · intro q' c0 c1 c2 c3 hq' hc0 hc1 hc2 hc3 hu'
+      exact absurd hu hu'
+    · intro q' c0 c1 c2 c3 hq' hc0 hc1 hc2 hc3 hu'
+      -- the buffer at block 52 is query's
+      have hL52 : P ++ [0, c0, c1, c2, c3]
+          = CWS.qbytes (bsR name fn z 0) s_id.toNat s_rd.toNat s_type.toNat s_dnsclass.toNat s_max_udp_size.toNat := by
+        rw [qbytes_eq, hdrB_eq, hE, ← hb0, ← hb1, ← hb2, ← hb11, hOut, hu0, if_pos rfl, hc0, hc1, hc2, hc3]
+        simp [CWS.be16]
+      have hq'len : q' = ((CWS.qbytes (bsR name fn z 0) s_id.toNat s_rd.toNat s_type.toNat s_dnsclass.toNat s_max_udp_size.toNat).length : Int) := by
+        rw [← hL52]
+        simp only [List.length_append, List.length_cons, List.length_nil]
+        omega
+      refine w52X name call bufp buflenp Ln Lc fn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ q' _ _ _ hu' (by omega) (by omega) ?_ ?_
+      · -- 53: the buffer is too long
+        intro h271
+        have hQ := query_long (bsR name fn z 0) s_id.toNat s_rd.toNat s_type.toNat s_dnsclass.toNat s_max_udp_size.toNat
+          (by rw [if_pos hu0]; omega)
+        refine w53E name call bufp buflenp Ln Lc fn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?_ ?_ ?_ ?_
+        · rw [hQ] <;> rfl
+        · rw [heapW, if_pos hok, ← hL52]
+        · rw [hQ] <;> rfl
+        · rw [hQ] <;> rfl
+      · -- 54: the buffer, both cells and retval 0
+        intro h271
+        have hQ := query_ok (bsR name fn z 0) s_id.toNat s_rd.toNat s_type.toNat s_dnsclass.toNat s_max_udp_size.toNat hok
+          (by rw [if_pos hu0]; omega)
+        refine w54X name call bufp buflenp Ln Lc fn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?_
+        have hbl : (((BitVec.setWidth 32 (BitVec.ofInt 64 (q' - 0))).toNat : Nat) : Int) = q' :=
+          bl32 q' (by omega) (by omega)
+        refine w55E name call bufp buflenp Ln Lc fn _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ?_ ?_ ?_ ?_
+        · rw [hQ] <;> rfl
+        · rw [heapW, if_pos hok, ← hL52]
+        · rw [hQ, Function.update_idem] <;> rfl
+        · rw [hQ, Function.update_idem, hbl, hq'len] <;> rfl
+
+end
+
+end Brownfield.WJ.R11

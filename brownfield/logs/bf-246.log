@@ -1,0 +1,1269 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/ThinCensus.lean file_sha256=5d9439748cd1de9d imports=VIRC.NoOvfSrc extimports=- prints=0 src=0ebaf2f8de06c8e9 srcfiles=413 start=1796201117986
+saltqueue: ticket P2 seat=root pid=96765
+saltqueue: QUEUED behind 3 ticket(s) — waiting (no timeout, by ruling)
+saltqueue: still queued (300s) —
+  CLASS  AGE        SEAT         PID
+  P1     878s       mojave       21753
+  P2     867s       root         31440
+  P2     805s       math         72397
+  P2     302s       root         96765
+  P2     96s        math         61076
+saltqueue: still queued (600s) —
+  CLASS  AGE        SEAT         PID
+  P1     1180s      mojave       21753
+  P2     1169s      root         31440
+  P2     1107s      math         72397
+  P2     603s       root         96765
+  P2     398s       math         61076
+saltqueue: still queued (900s) —
+  CLASS  AGE        SEAT         PID
+  P1     1482s      mojave       21753
+  P2     1471s      root         31440
+  P2     1409s      math         72397
+  P2     905s       root         96765
+  P2     700s       math         61076
+  P2     118s       h2c          21485
+  P2     58s        root         71184
+saltqueue: still queued (1200s) —
+  CLASS  AGE        SEAT         PID
+  P1     116s       mojave       86896
+  P2     1773s      root         31440
+  P2     1711s      math         72397
+  P2     1207s      root         96765
+  P2     1001s      math         61076
+  P2     420s       h2c          21485
+  P2     360s       root         71184
+saltqueue: still queued (1500s) —
+  CLASS  AGE        SEAT         PID
+  P1     418s       mojave       86896
+  P2     2074s      root         31440
+  P2     2013s      math         72397
+  P2     1509s      root         96765
+  P2     1303s      math         61076
+  P2     721s       h2c          21485
+  P2     661s       root         71184
+saltqueue: still queued (1800s) —
+  CLASS  AGE        SEAT         PID
+  P1     719s       mojave       86896
+  P2     2376s      root         31440
+  P2     2314s      math         72397
+  P2     1810s      root         96765
+  P2     1605s      math         61076
+  P2     1023s      h2c          21485
+  P2     963s       root         71184
+saltqueue: still queued (2100s) —
+  CLASS  AGE        SEAT         PID
+  P1     1022s      mojave       86896
+  P2     2678s      root         31440
+  P2     2617s      math         72397
+  P2     2113s      root         96765
+  P2     1907s      math         61076
+  P2     1325s      h2c          21485
+  P2     1265s      root         71184
+saltqueue: still queued (2400s) —
+  CLASS  AGE        SEAT         PID
+  P1     1324s      mojave       86896
+  P2     2980s      root         31440
+  P2     2919s      math         72397
+  P2     2415s      root         96765
+  P2     2209s      math         61076
+  P2     1627s      h2c          21485
+  P2     1567s      root         71184
+saltqueue: HEAD OF QUEUE after 2525s — attempting acquisition
+saltbuild: audit: building the imports first: VIRC.NoOvfSrc
+⚠ [4/250] Replayed VIRL1.Semantics
+warning: VIRL1/Semantics.lean:61:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [621/773] Replayed VIRL1.L1
+warning: VIRL1/L1.lean:71:83: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [626/773] Replayed VIRL2.Sig2
+warning: VIRL2/Sig2.lean:136:46: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [627/773] Replayed VIRL2.ModIntFacts
+warning: VIRL2/ModIntFacts.lean:96:41: '(try omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/ModIntFacts.lean:97:55: 'exact or_iff_not_imp_left.symm' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/ModIntFacts.lean:97:88: 'tauto' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/ModIntFacts.lean:97:55: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/ModIntFacts.lean:97:88: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [731/773] Replayed VIRL2.Step2
+warning: VIRL2/Step2.lean:30:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [734/773] Replayed VIRL2.Axioms
+warning: VIRL2/Axioms.lean:78:76: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [737/773] Replayed VIRL2.Denot2
+warning: VIRL2/Denot2.lean:43:58: This simp argument is unused:
+  hvs
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵v̵s̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Denot2.lean:45:65: This simp argument is unused:
+  hop
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵o̵p̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [739/773] Replayed VIRL2.Triples
+warning: VIRL2/Triples.lean:26:23: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Triples.lean:93:33: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Triples.lean:96:33: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [741/773] Replayed VIRL2.Adequacy2
+warning: VIRL2/Adequacy2.lean:62:10: 'simp [head] at hh' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/Adequacy2.lean:62:10: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [742/773] Replayed VIRL2.Conservative
+warning: VIRL2/Conservative.lean:114:19: This simp argument is unused:
+  Option.map_some
+
+Hint: Omit it from the simp argument list.
+  simp only [Option.m̵a̵p̵_̵s̵o̵m̵e̵,̵ ̵O̵p̵t̵i̵o̵n̵.̵bind_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Conservative.lean:383:63: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [744/773] Replayed VIRL2.SemBase
+warning: VIRL2/SemBase.lean:39:96: '(rename_i h; simp at h)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/SemBase.lean:39:96: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [745/773] Replayed VIRL2.MaskLemmas
+warning: VIRL2/MaskLemmas.lean:18:63: This simp argument is unused:
+  show Δ₁.length + 1 + m - 1 - Δ₁.length = m by omega
+
+Hint: Omit it from the simp argument list.
+  simp [show Δ₁.length + 1 + m - Δ₁.length = m + 1 by omega,̵ ̵s̵h̵o̵w̵ ̵Δ̵₁̵.̵l̵e̵n̵g̵t̵h̵ ̵+̵ ̵1̵ ̵+̵ ̵m̵ ̵-̵ ̵1̵ ̵-̵ ̵Δ̵₁̵.̵l̵e̵n̵g̵t̵h̵ ̵=̵ ̵m̵ ̵b̵y̵ ̵o̵m̵e̵g̵a̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/MaskLemmas.lean:25:60: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/MaskLemmas.lean:25:60: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/MaskLemmas.lean:94:95: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRL2/MaskLemmas.lean:107:97: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [746/773] Replayed VIRL2.Subst2
+warning: VIRL2/Subst2.lean:14:63: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/Subst2.lean:14:63: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/Subst2.lean:29:90: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRL2/Subst2.lean:103:66: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Subst2.lean:113:68: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [749/773] Replayed VIRL2.RTSubst
+warning: VIRL2/RTSubst.lean:46:69: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:58:71: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:186:73: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:207:75: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [753/773] Replayed VIRL2.ModIntM3
+warning: VIRL2/ModIntM3.lean:166:31: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [766/773] Replayed VIRC.Sim
+warning: VIRC/Sim.lean:22:41: '(simp only [Atom.var.injEq]; omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRC/Sim.lean:22:41: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRC/Sim.lean:197:87: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRC/Sim.lean:359:28: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRC/Sim.lean:360:31: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [767/773] Replayed VIRC.S1
+warning: VIRC/S1.lean:146:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/S1.lean:151:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [769/773] Replayed VIRC.Sim2
+warning: VIRC/Sim2.lean:66:59: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRC/Sim2.lean:208:12: This simp argument is unused:
+  List.take_append_of_le_length
+
+Hint: Omit it from the simp argument list.
+  s̵i̵m̵p̵ ̵[̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵a̵p̵p̵e̵n̵d̵_̵o̵f̵_̵l̵e̵_̵l̵e̵n̵g̵t̵h̵,̵ ̵h̵l̵]̵s̲i̲m̲p̲ ̲[̲h̲l̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/Sim2.lean:599:8: This simp argument is unused:
+  List.getElem?_take
+
+Hint: Omit it from the simp argument list.
+  simp [List.getElem?_t̵a̵k̵e̵,̵ ̵L̵i̵s̵t̵.̵g̵e̵t̵E̵l̵e̵m̵?̵_̵drop] at h0 h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/Sim2.lean:838:73: Variable name `i` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: VIRC/Sim2.lean:974:50: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [MOp.args, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false, or_self] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [772/773] Built VIRC.NoOvf (4.6s)
+warning: VIRC/NoOvf.lean:83:43: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, List.m̵e̵m̵_̵s̵i̵ng̵l̵e̵t̵on̵,̵ ̵L̵i̵s̵t.̵n̵o̵t̵_mem_nil, or_false, forall_eq_or_imp,
+        forall_eq] at hn
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/NoOvf.lean:84:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRC/NoOvf.lean:85:27: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRC/NoOvf.lean:252:53: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false] at ho
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/NoOvf.lean:266:53: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false] at ho
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [773/773] Built VIRC.NoOvfSrc (1.5s)
+warning: VIRC/NoOvfSrc.lean:154:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/NoOvfSrc.lean:159:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Build completed successfully (773 jobs).
+LEAN ind _private.VIRC.Sim2.0.VIRC.opCode.match_1.splitter
+LEAN ind VIRC.inRange_max._proof_1_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.Tm.ok2.match_1.eq_7
+LEAN dep VIRC.WOutL.below.cons
+LEAN ind _private.VIRC.Sim2.0.VIRC.WRes.bind.match_1.eq_2
+LEAN dep VIRC.EnvRel.lookup.match_1_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerA.match_1.eq_6
+LEAN ind _private.VIRC.Sim2.0.VIRL2.opStep.match_3.eq_2
+LEAN ind VIRC.offset.eq_1
+LEAN dep VIRC.EnvRel.recOn
+LEAN ind VIRC.stepIR_ret
+LEAN ind _private.VIRC.Sim2.0.VIRL2.opStep.match_3.splitter._sparseCasesOn_7
+LEAN ind VIRC.lowerT.eq_def
+LEAN ind VIRC.lowerT.eq_5
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_7.eq_5
+LEAN ind VIRC.inferA_agree._f
+LEAN ind VIRC.opd_sim._proof_63
+LEAN dep VIRC.step_case
+LEAN dep VIRC.EnvRel.below
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.eq_9
+LEAN ind VIRC.lowerL.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.inferT.match_4.eq_2
+LEAN dep VIRC.VRel.inr
+LEAN ind VIRC.VTy.below.bits
+LEAN ind VIRC.evalW.eq_6
+LEAN ind _private.VIRC.Sim2.0.VIRC.AOp.apply.match_1.eq_5
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.eq_7
+LEAN dep VIRC.WOutL.cons
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_5.eq_2
+LEAN ind VIRC.WRes.bind.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.opIR.match_1.splitter._sparseCasesOn_2
+LEAN ind VIRC.stepW.eq_5
+LEAN dep VIRC.VRel.below.bool
+LEAN dep VIRC.EnvRel.brecOn
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.eq_5
+LEAN ind VIRC.stepW.eq_1
+LEAN ind VIRL2.Width.n.eq_4
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2A.match_5.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.eq_1
+LEAN dep VIRC.FRel2.brecOn
+LEAN ind _private.VIRC.Sim2.0.VIRC.AOp.apply.match_1.eq_1
+LEAN dep VIRC.VRel.rec
+LEAN ind VIRC.lowerA.eq_3
+LEAN ind VIRC.lowerL.eq_def
+LEAN dep VIRC.FRel2.below
+LEAN dep VIRC.SRel.recOn
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerT.match_1.eq_2
+LEAN ind VIRC.Width.n_le
+LEAN ind VIRC.slice2
+LEAN ind _private.VIRC.Sim2.0.VIRC.opIR.match_1.splitter
+LEAN ind VIRC.memrel_store
+LEAN ind VIRC.VTy.recOn
+LEAN ind VIRC.primW.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerT.match_1.eq_5
+LEAN ind VIRC.lowerL.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_5.eq_1
+LEAN dep VIRC.VRel.below.inl
+LEAN ind VIRC.WRes.bind.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_24.eq_4
+LEAN ind _private.VIRC.Sim2.0.VIRC.inferT.match_4.eq_1
+LEAN dep VIRC.SRel.rec
+LEAN ind VIRC.Atom.ok2.eq_9
+LEAN ind VIRC.AOp.apply.eq_7
+LEAN ind VIRC.lowerA.eq_6
+LEAN ind VIRC.Atom.ok2.eq_7
+LEAN ind VIRC.popIR
+LEAN ind VIRC.VTy.rec
+LEAN ind VIRC.decW.eq_3
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_24.eq_8
+LEAN dep VIRC.VRel.below.fix
+LEAN ind VIRC.lower2L_agree
+LEAN ind VIRC.inRange_max
+LEAN ind VIRC.toInt_word
+LEAN ind VIRC.primW.eq_5
+LEAN ind VIRC.inRange_toInt._proof_1_10
+LEAN dep VIRC.CodeRel
+LEAN ind VIRC.AOp.apply.eq_9
+LEAN dep VIRC.VRel.recOn
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.eq_10
+LEAN ind VIRC.boolW_not
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerA.match_1.eq_2
+LEAN ind VIRC.lowerT.eq_3
+LEAN ind VIRC.opCode.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.opCode.match_1.eq_4
+LEAN dep VIRC.chk_out
+LEAN ind _private.VIRC.Sim2.0.VIRL2.opStep.match_3.eq_6
+LEAN ind _private.VIRC.Sim2.0.VIRL2.instReprWidth.repr.match_1.eq_1
+LEAN ind VIRC.inRange_toInt._proof_1_9
+LEAN dep VIRC.FRel2.cons
+LEAN ind VIRC.layout_store._proof_1_3
+LEAN ind _private.VIRC.Sim2.0.VIRC.opCode.match_1.splitter._sparseCasesOn_4
+LEAN ind VIRC.layout_store._proof_1_2
+LEAN ind VIRC.toNat_label
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_7.eq_3
+LEAN dep VIRC.EnvRel.lookup
+LEAN ind _private.VIRC.Sim2.0.VIRL2.opStep.match_3.eq_4
+LEAN dep VIRC.int2
+LEAN ind VIRC.lower2L_agree._f
+LEAN ind VIRC.VTy.below.code
+LEAN ind VIRC.WStops
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.splitter._sparseCasesOn_12
+LEAN ind _private.VIRC.Sim2.0.VIRC.Opd.eval.match_1.splitter._sparseCasesOn_2
+LEAN ind VIRC.cell_ne._proof_1_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerA.match_1.splitter
+LEAN ind VIRC.opd_sim._proof_62
+LEAN ind VIRC.stepW.eq_13
+LEAN ind _private.VIRC.Sim2.0.VIRC.Tm.ok2.match_1.eq_3
+LEAN dep VIRC.VRel.fix
+LEAN ind VIRC.AOp.apply.eq_8
+LEAN ind VIRC.decW.eq_2
+LEAN ind VIRC.VTy.below.casesOn
+LEAN dep VIRC.opd_sim.match_1
+LEAN ind VIRC.WRes.bind.eq_3
+LEAN ind VIRC.Atom.ok2.eq_4
+LEAN ind VIRC.Atom.ok2L.eq_def
+LEAN dep VIRC.EnvRel.below.cons
+LEAN ind VIRC.primW.eq_6
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.eq_11
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_24.eq_9
+LEAN dep VIRC.SRel
+LEAN ind VIRC.VTy
+LEAN ind VIRC.lowerA.eq_def
+LEAN ind VIRC.lowerA.eq_5
+LEAN ind VIRC.AOp.apply.eq_4
+LEAN ind VIRC.Atom.ok2.eq_8
+LEAN ind VIRC.stepW.eq_11
+LEAN ind VIRC.boolW_band
+LEAN dep VIRC.opdL_sim.match_2
+LEAN dep VIRC.VRel.inl
+LEAN ind VIRC.inRange_toNat._proof_1_12
+LEAN ind _private.VIRC.Sim2.0.VIRC.popIR.match_1.splitter
+LEAN ind VIRC.memrel_store._proof_1_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_24.eq_7
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2L.match_1.eq_1
+LEAN ind VIRC.VTy.below.unit
+LEAN dep VIRC.WOutL.recOn
+LEAN ind VIRC.lower2T_agree._f
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerT.match_1.eq_6
+LEAN dep VIRC.VRel.transport.match_1_1
+LEAN ind VIRC.AOp.apply.eq_6
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerT.match_1.eq_4
+LEAN dep VIRC.VRel.below.cap
+LEAN dep VIRC.VRel.vty.match_1_7
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_24.eq_5
+LEAN ind VIRC.primW.eq_4
+LEAN ind VIRC.lower2A_agree.match_1
+LEAN dep VIRC.EnvRel.length.match_1_1
+LEAN ind VIRL2.Width.n.eq_2
+LEAN ind VIRC.lowerA.eq_9
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.eq_11
+LEAN dep VIRC.VRel.below.int
+LEAN ind VIRC.lowerA.eq_7
+LEAN ind _private.VIRC.Sim2.0.VIRC.popIR.match_1.eq_2
+LEAN ind VIRC.inRange_of_apply
+LEAN ind VIRC.primW.eq_8
+LEAN ind VIRC.Atom.ok2.eq_6
+LEAN dep VIRC.BodyOK
+LEAN ind _private.VIRC.Sim2.0.VIRC.inferA.match_1.eq_1
+LEAN dep VIRC.step_letE
+LEAN ind VIRC.inRange_toNat._proof_1_11
+LEAN dep VIRC.WOutL.below.nil
+LEAN ind VIRC.VTy.bits
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerL.match_1.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.decWL.match_1.eq_1
+LEAN ind VIRC.inRange_toNat
+LEAN dep VIRC.WOut.eq_1
+LEAN ind VIRC.bounds_iff
+LEAN ind VIRC.KeepsFrom.mono
+LEAN ind VIRC.decWL.eq_def
+LEAN ind _private.VIRC.Sim2.0.VIRC.Tm.ok2.match_1.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_7.splitter
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalWL.match_1.splitter
+LEAN dep VIRC.mop_args._f
+LEAN dep VIRC.VRel.bits
+LEAN ind VIRC.VTy.below.inr
+LEAN ind VIRC.opd_sim._proof_64
+LEAN dep VIRC.opdL_sim.match_1
+LEAN ind VIRC.MOp.args_word._simp_1_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerA.match_1.eq_4
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_7.eq_7
+LEAN ind _private.VIRC.Sim2.0.VIRC.WRes.bind.match_1.splitter
+LEAN ind VIRL2.Narrow.w.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.Tm.ok2.match_1.eq_5
+LEAN dep VIRC.opd_sim.match_2
+LEAN dep VIRC.FRel2.below.nil
+LEAN ind _private.VIRC.Sim2.0.VIRC.opCode.match_1.eq_2
+LEAN ind VIRC.decWL.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerA.match_1.eq_8
+LEAN dep VIRC.wout_bool
+LEAN ind _private.VIRC.Sim2.0.VIRL2.opStep.match_3.splitter
+LEAN dep VIRC.EnvRel.lookup.match_1_20
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerA.match_1.eq_10
+LEAN ind _private.VIRC.Sim2.0.VIRC.decWL.match_1.eq_2
+LEAN ind VIRC.VTy.below.rec
+LEAN ind _private.VIRC.Sim2.0.VIRC.Tm.ok2.match_1.eq_1
+LEAN ind VIRC.opd_sim._proof_67
+LEAN ind _private.VIRC.Sim2.0.VIRC.inferA.match_1.eq_2
+LEAN dep VIRC.VRel.below.pair
+LEAN ind VIRC.opd_sim._proof_66
+LEAN ind VIRC.load_sim
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerL.match_1.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_1.eq_4
+LEAN dep VIRC.VRel
+LEAN ind _private.VIRC.Sim2.0.VIRC.opIR.match_1.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerT.match_1.splitter
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.eq_11
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.splitter._sparseCasesOn_13
+LEAN ind VIRC.decW.eq_4
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2A.match_5.splitter
+LEAN ind VIRC.opCode_agree
+LEAN dep VIRC.FRel2.below.casesOn
+LEAN ind VIRC.VTy.cap
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.decW.match_1.eq_1
+LEAN ind VIRC.VTy.int
+LEAN ind VIRC.Atom.ok2.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_24.eq_3
+LEAN ind VIRC.AOp.apply.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_1.eq_1
+LEAN dep VIRC.VRel.transport.match_1_7
+LEAN ind VIRC.popIR.match_1
+LEAN ind VIRC.evalWL.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRL2.instReprNarrow.repr.match_1.eq_1
+LEAN ind VIRC.VTy.below.bool
+LEAN ind VIRC.inferT_agree
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_7.eq_8
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2T.match_1.splitter
+LEAN ind _private.VIRC.Sim2.0.VIRC.opCode.match_1.eq_3
+LEAN dep VIRC.VRel.vty.match_1_1
+LEAN ind VIRC.decWL.eq_3
+LEAN dep VIRC.EnvRel.below.casesOn
+LEAN dep VIRC.EnvRel.length.match_1_7
+LEAN dep VIRC.FRel2.nil
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerA.match_1.eq_9
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerA.match_1.eq_7
+LEAN ind VIRC.lowerT.eq_4
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_7.eq_4
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.splitter._sparseCasesOn_3
+LEAN ind VIRC.lower2L_agree.match_1
+LEAN ind VIRC.Agree.cons._proof_1_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.Tm.ok2.match_1.eq_6
+LEAN dep VIRC.VRel.below.bits
+LEAN ind _private.VIRC.Sim2.0.VIRL2.opStep.match_3.eq_3
+LEAN ind _private.VIRC.Sim2.0.VIRL2.opStep.match_3.splitter._sparseCasesOn_6
+LEAN ind VIRC.CodeAt
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2A.match_1.splitter._sparseCasesOn_3
+LEAN ind _private.VIRC.Sim2.0.VIRC.Tm.ok2.match_1.eq_4
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_7.eq_6
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2T.match_1.eq_2
+LEAN ind VIRC.lowerT.eq_6
+LEAN ind _private.VIRC.Sim2.0.VIRC.Opd.eval.match_1.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_1.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.WRes.bind.match_1.eq_3
+LEAN dep VIRC.step_store
+LEAN ind _private.VIRC.Sim2.0.VIRC.Tm.ok2.match_1.eq_8
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerA.match_1.eq_5
+LEAN ind VIRC.inRange.eq_1
+LEAN ind VIRC.Tm.ok2.eq_4
+LEAN ind VIRC.VTy.below.inl
+LEAN ind _private.VIRC.Sim2.0.VIRC.decWL.match_1.splitter._sparseCasesOn_3
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_1.splitter
+LEAN dep VIRC.wout_word
+LEAN ind VIRC.VRel.length._proof_1_3
+LEAN ind VIRC.Atom.ok2._sparseCasesOn_1.else_eq
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_1.eq_2
+LEAN dep VIRC.VRel.casesOn
+LEAN ind VIRC.evalWL.eq_2
+LEAN dep VIRC.EnvRel.length
+LEAN ind VIRL2.Narrow.w.eq_3
+LEAN ind VIRC.Tm.ok2.eq_8
+LEAN ind _private.VIRC.Sim2.0.VIRC.Opd.eval.match_1.splitter
+LEAN ind VIRC.VTy.pair
+LEAN ind VIRC.offset_agree._proof_1_1
+LEAN dep VIRC.step_ret
+LEAN dep VIRC.VRel.unit
+LEAN ind VIRC.cell_ne._proof_1_4
+LEAN dep VIRC.VRel.transport
+LEAN ind _private.VIRC.Sim2.0.VIRL2.instReprNarrow.repr.match_1.eq_2
+LEAN dep VIRC.WOutL.below
+LEAN ind VIRC.boolW.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRL2.instReprNarrow.repr.match_1.splitter
+LEAN dep VIRC.FRel2.below.rec
+LEAN ind VIRC.inRange_toNat._proof_1_13
+LEAN ind VIRC.inferT_agree.match_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_1.eq_2
+LEAN dep VIRC.EnvRel.cons
+LEAN dep VIRC.VRel.lam
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_1.splitter
+LEAN ind VIRC.decW._sparseCasesOn_1.else_eq
+LEAN dep VIRC.WOutL.brecOn
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2T.match_1.eq_1
+LEAN ind VIRC.Tm.ok2.eq_6
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2T.match_1.splitter._sparseCasesOn_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.Opd.eval.match_1.eq_2
+LEAN dep VIRC.EnvRel.below.rec
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2A.match_5.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_1.splitter._sparseCasesOn_2
+LEAN ind VIRC.primW.eq_1
+LEAN ind VIRC.VTy.inr
+LEAN ind VIRC.Agree.cons
+LEAN dep VIRC.VRel.length.match_1_1
+LEAN ind VIRC.stepW.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.eq_4
+LEAN ind VIRC.evalW.eq_3
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerT.match_1.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_24.eq_10
+LEAN ind _private.VIRC.Sim2.0.VIRC.opCode.match_1.splitter._sparseCasesOn_6
+LEAN ind VIRC.Agree.append
+LEAN ind _private.VIRC.Sim2.0.VIRC.AOp.apply.match_1.eq_2
+LEAN dep VIRC.EnvRel.transport.match_1_1
+LEAN dep VIRC.step_mop
+LEAN ind VIRC.ofInt_nonneg
+LEAN ind _private.VIRC.Sim2.0.VIRC.decW.match_1.splitter
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.splitter
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.eq_8
+LEAN ind _private.VIRC.Sim2.0.VIRL2.opStep.match_3.eq_5
+LEAN dep VIRC.opd_sim
+LEAN dep VIRC.EnvRel.rec
+LEAN ind _private.VIRC.Sim2.0.VIRC.Tm.ok2.match_1.splitter
+LEAN ind VIRC.inRange_toInt
+LEAN ind VIRC.inferA_agree.match_1
+LEAN ind VIRC.evalW._sparseCasesOn_2.else_eq
+LEAN dep VIRC.FRel2.below.cons
+LEAN dep VIRC.step_app
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_7.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalWL.match_1.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerL.match_1.splitter
+LEAN ind VIRC.Tm.ok2.eq_1
+LEAN ind VIRC.lowerT.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerA.match_1.eq_3
+LEAN dep VIRC.WStepOK
+LEAN ind _private.VIRC.Sim2.0.VIRC.opCode.match_1.splitter._sparseCasesOn_8
+LEAN dep VIRC.SRel.done
+LEAN ind VIRC.VTy.below.int
+LEAN ind VIRC.VTy.below.cap
+LEAN ind _private.VIRC.Sim2.0.VIRL2.opStep.match_3.eq_1
+LEAN dep VIRC.VRel.below.lam
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.splitter._sparseCasesOn_14
+LEAN dep VIRC.WOutL
+LEAN dep VIRC.VRel.below
+LEAN ind VIRC.EnvRel.lookup._proof_1_14
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_1.eq_3
+LEAN ind VIRC.eval_prim
+LEAN ind VIRC.MOp.args_word
+LEAN ind VIRC.primW._sparseCasesOn_2.else_eq
+LEAN dep VIRC.VRel.brecOn
+LEAN ind VIRC.ofInt_eq_iff
+LEAN ind VIRC.Tm.ok2.eq_def
+LEAN ind VIRC.Tm.ok2.eq_5
+LEAN ind VIRC.inferA_agree
+LEAN ind _private.VIRC.Sim2.0.VIRC.WRes.bind.match_1.eq_1
+LEAN dep VIRC.FRel2.rec
+LEAN ind VIRC.opd_sim._proof_69
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_7.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalWL.match_1.eq_1
+LEAN ind VIRC.Tm.ok2.eq_2
+LEAN ind VIRC.lowerT.eq_1
+LEAN ind VIRC.opCode.eq_3
+LEAN ind _private.VIRC.Sim2.0.VIRL2.instReprWidth.repr.match_1.eq_3
+LEAN dep VIRC.FRel2.recOn
+LEAN ind _private.VIRC.Sim2.0.VIRC.inferA.match_1.splitter
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.splitter._sparseCasesOn_11
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_5.splitter._sparseCasesOn_2
+LEAN ind VIRC.VTy.below
+LEAN ind _private.VIRC.Sim2.0.VIRC.inferT.match_4.splitter._sparseCasesOn_2
+LEAN dep VIRC.step_load
+LEAN ind _private.VIRC.Sim2.0.VIRC.decWL.match_1.splitter
+LEAN ind VIRC.VTy.brecOn
+LEAN dep VIRC.EnvRel.transport.match_1_7
+LEAN ind VIRC.evalW.eq_def
+LEAN ind VIRC.evalW.eq_5
+LEAN ind _private.VIRC.Sim2.0.VIRC.AOp.apply.match_1.eq_6
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2L.match_1.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.eq_8
+LEAN dep VIRC.SRel.run
+LEAN ind VIRC.KeepsFrom.of_keeps
+LEAN dep VIRC.VRel.below.inr
+LEAN dep VIRC.ret_out
+LEAN ind VIRC.decW.eq_1
+LEAN dep VIRC.step_retCap
+LEAN ind VIRC.inRange_toInt._proof_1_7
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.eq_6
+LEAN ind VIRC.arith_out
+LEAN ind VIRC.primW.eq_11
+LEAN ind VIRC.stepW.eq_6
+LEAN ind VIRC.lower2A_agree
+LEAN ind _private.VIRC.Sim2.0.VIRC.decW.match_1.splitter._sparseCasesOn_4
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.eq_4
+LEAN dep VIRC.VRel.bool
+LEAN ind _private.VIRC.Sim2.0.VIRL2.opStep.match_3.splitter._sparseCasesOn_8
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.splitter
+LEAN ind VIRC.VTy.code
+LEAN ind _private.VIRC.Sim2.0.VIRC.decW.match_1.eq_4
+LEAN dep VIRC.bool2
+LEAN ind VIRC.memrel_store._proof_1_2
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.eq_6
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2L.match_1.splitter
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.eq_4
+LEAN ind VIRL2.Width.n.eq_1
+LEAN ind VIRC.stepW.eq_4
+LEAN ind _private.VIRC.Sim2.0.VIRC.Tm.ok2.match_1.splitter._sparseCasesOn_5
+LEAN ind _private.VIRC.Sim2.0.VIRC.AOp.apply.match_1.eq_8
+LEAN dep VIRC.EnvRel.transport
+LEAN ind VIRC.evalW.eq_7
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.eq_2
+LEAN ind VIRC.EnvRel.lookup._proof_1_15
+LEAN ind _private.VIRC.Sim2.0.VIRC.popIR.match_1.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.eq_8
+LEAN ind VIRC.MOp.args_word._simp_1_1
+LEAN ind VIRC.Atom.ok2.eq_11
+LEAN ind VIRC.stepW.eq_8
+LEAN ind _private.VIRC.Sim2.0.VIRC.AOp.apply.match_1.eq_4
+LEAN dep VIRC.VRel.length
+LEAN dep VIRC.EnvRel.casesOn
+LEAN ind VIRC.memrel_store._proof_1_3
+LEAN dep VIRC.cap_lookup
+LEAN ind _private.VIRC.Sim2.0.VIRL2.instReprWidth.repr.match_1.eq_2
+LEAN ind VIRC.VRel.length._proof_1_4
+LEAN dep VIRC.WOutL.below.rec
+LEAN ind VIRC.Tm.ok2._sparseCasesOn_1.else_eq
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerA.match_1.eq_1
+LEAN ind VIRC.Tm.ok2.eq_3
+LEAN ind VIRC.opCode.eq_2
+LEAN ind VIRC.toInt_ofNat_small._proof_1_2
+LEAN dep VIRC.CodeRel.transport
+LEAN ind VIRC.stepW.eq_12
+LEAN ind VIRC.inferT_agree._f
+LEAN ind VIRC.cell_ne._proof_1_2
+LEAN ind VIRC.cell_ne._proof_1_3
+LEAN ind VIRC.opCode._sparseCasesOn_2.else_eq
+LEAN ind _private.VIRC.Sim2.0.VIRL2.opStep.match_3.splitter._sparseCasesOn_9
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_1.splitter._sparseCasesOn_4
+LEAN dep VIRC.SRel.casesOn
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.splitter._sparseCasesOn_13
+LEAN ind VIRC.evalWL.eq_def
+LEAN ind VIRC.layout_store._proof_1_1
+LEAN ind _private.VIRC.Sim2.0.VIRL2.instReprWidth.repr.match_1.splitter
+LEAN dep VIRC.mop_args
+LEAN dep VIRC.VRel.pair
+LEAN dep VIRC.FRel2.transport.match_1_1
+LEAN ind VIRC.VTy.casesOn
+LEAN ind _private.VIRC.Sim2.0.VIRC.decWL.match_1.eq_3
+LEAN dep VIRC.EnvRel.nil
+LEAN ind VIRC.layout_store
+LEAN ind VIRC.VTy.unit
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.eq_5
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.eq_3
+LEAN ind VIRC.stepW.eq_7
+LEAN dep VIRC.step_ite
+LEAN ind VIRC.opd_sim._proof_68
+LEAN ind VIRC.popIR.eq_2
+LEAN ind VIRC.evalW.eq_4
+LEAN ind VIRC.stepW.eq_9
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.eq_9
+LEAN ind _private.VIRC.Sim2.0.VIRC.inferT.match_4.splitter
+LEAN ind VIRC.varSlice.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.eq_7
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_24.eq_11
+LEAN ind _private.VIRC.Sim2.0.VIRC.AOp.apply.match_1.eq_7
+LEAN ind VIRC.evalW.eq_8
+LEAN ind _private.VIRC.Sim2.0.VIRC.AOp.apply.match_1.eq_9
+LEAN ind VIRC.inRange_toInt._proof_1_8
+LEAN dep VIRC.sim2_step
+LEAN ind VIRC.evalW._sparseCasesOn_1.else_eq
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_5.splitter
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.eq_2
+LEAN ind VIRC.MOp.args_word._simp_1_3
+LEAN ind _private.VIRC.Sim2.0.VIRC.AOp.apply.match_1.splitter
+LEAN ind VIRC.AOp.apply.eq_1
+LEAN dep VIRC.mop_res
+LEAN dep VIRC.WOutL.nil
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.splitter
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.eq_6
+LEAN ind _private.VIRC.Sim2.0.VIRC.decW.match_1.eq_2
+LEAN ind VIRC.Atom.ok2.eq_1
+LEAN dep VIRC.VRel.vty
+LEAN dep VIRC.WOut
+LEAN ind VIRC.opd_sim._proof_70
+LEAN ind _private.VIRC.Sim2.0.VIRC.opIR.match_1.eq_1
+LEAN ind VIRC.lowerA.eq_10
+LEAN dep VIRC.VRel.cap
+LEAN ind VIRC.offset_agree
+LEAN ind VIRC.lowerA.eq_8
+LEAN dep VIRC.VRel.int
+LEAN ind VIRC.primW.eq_7
+LEAN ind VIRC.boolW_bor
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_24.eq_6
+LEAN dep VIRC.opdL_sim
+LEAN dep VIRC.mop_args.match_1_1
+LEAN ind VIRC.popIR.eq_1
+LEAN ind VIRC.lowerA.eq_4
+LEAN ind VIRC.AOp.apply.eq_5
+LEAN ind VIRC.Atom.ok2.eq_def
+LEAN ind VIRC.Atom.ok2.eq_5
+LEAN ind VIRC.opd_sim._proof_65
+LEAN dep VIRC.WOutL.below.casesOn
+LEAN ind VIRC.primW.eq_9
+LEAN ind VIRL2.Width.n.eq_3
+LEAN dep VIRC.FRel2
+LEAN ind VIRC.store_eq
+LEAN ind _private.VIRC.Sim2.0.VIRL2.instReprWidth.repr.match_1.eq_4
+LEAN ind VIRL2.Narrow.w.eq_2
+LEAN ind VIRC.opCode.eq_4
+LEAN dep VIRC.WOutL.casesOn
+LEAN ind _private.VIRC.Sim2.0.VIRC.opCode.match_1.eq_1
+LEAN ind VIRC.decWL.eq_1
+LEAN ind VIRC.primW._sparseCasesOn_1.else_eq
+LEAN ind VIRC.Tm.ok2.eq_7
+LEAN ind _private.VIRC.Sim2.0.VIRC.opCode.match_1.splitter._sparseCasesOn_10
+LEAN ind _private.VIRC.Sim2.0.VIRL2.instReprNarrow.repr.match_1.eq_3
+LEAN dep VIRC.VRel.below.casesOn
+LEAN ind VIRC.KeepsFrom
+LEAN dep VIRC.VRel.below.unit
+LEAN ind _private.VIRC.Sim2.0.VIRC.decW.match_1.eq_3
+LEAN ind VIRC.lower2T_agree
+LEAN dep VIRC.FRel2.transport.match_1_7
+LEAN dep VIRC.VRel.length.match_1_9
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_24.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.evalW.match_5.splitter._sparseCasesOn_4
+LEAN ind VIRC.primW.eq_10
+LEAN ind _private.VIRC.Sim2.0.VIRC.inferT.match_1.splitter
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.eq_3
+LEAN ind _private.VIRC.Sim2.0.VIRC.inferA.match_1.splitter._sparseCasesOn_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2A.match_1.splitter
+LEAN dep VIRC.EnvRel
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.eq_5
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2T.match_1.splitter._sparseCasesOn_3
+LEAN ind _private.VIRC.Sim2.0.VIRC.inferT.match_1.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2A.match_1.eq_2
+LEAN ind VIRC.VTy.bool
+LEAN ind VIRC.Atom.ok2.eq_10
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.eq_9
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.eq_3
+LEAN ind VIRC.evalW.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.primW.match_1.eq_7
+LEAN ind VIRC.Atom.ok2L.eq_1
+LEAN ind VIRC.stepW.eq_3
+LEAN ind VIRC.lowerA.eq_1
+LEAN ind VIRC.cell_ne
+LEAN ind VIRC.varSlice_agree
+LEAN ind _private.VIRC.Sim2.0.VIRC.AOp.apply.match_1.eq_3
+LEAN ind VIRC.toInt_ofNat_small
+LEAN dep VIRC.wout_int
+LEAN ind VIRC.opIR.eq_1
+LEAN ind VIRC.load_sim._proof_1_1
+LEAN ind VIRC.AOp.apply.eq_3
+LEAN ind VIRC.lower2A_agree._f
+LEAN dep VIRC.FRel2.casesOn
+LEAN ind VIRC.stepW.eq_10
+LEAN ind VIRC.Atom.ok2.eq_3
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_24.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRL2.opStep.match_3.splitter._sparseCasesOn_10
+LEAN dep VIRC.EnvRel.below.nil
+LEAN ind _private.VIRC.Sim2.0.VIRC.Atom.ok2.match_1.eq_10
+LEAN dep VIRC.FRel2.transport
+LEAN ind _private.VIRC.Sim2.0.VIRC.inferT.match_1.splitter._sparseCasesOn_2
+LEAN ind VIRC.lower2T_agree.match_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.stepW.match_24.splitter
+LEAN ind VIRC.primW.eq_3
+LEAN ind VIRC.Agree
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.eq_10
+LEAN ind VIRC.evalW.eq_1
+LEAN dep VIRC.WOutL.rec
+LEAN ind _private.VIRC.Sim2.0.VIRC.decWL.match_1.splitter._sparseCasesOn_5
+LEAN dep VIRC.VRel.below.rec
+LEAN ind _private.VIRC.Sim2.0.VIRL1.L1.Prim.interp.match_1.splitter._sparseCasesOn_11
+LEAN ind _private.VIRC.Sim2.0.VIRC.lowerT.match_1.eq_3
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2A.match_1.splitter._sparseCasesOn_2
+LEAN ind VIRC.VTy.inl
+LEAN ind VIRC.lowerA.eq_2
+LEAN ind _private.VIRC.Sim2.0.VIRC.inferT.match_1.eq_1
+LEAN ind _private.VIRC.Sim2.0.VIRC.lower2A.match_1.eq_1
+LEAN ind VIRC.cell_ne._proof_1_5
+LEAN ind VIRC.opCode._sparseCasesOn_1.else_eq
+LEAN ind VIRC.stepW.eq_14
+LEAN ind VIRC.VTy.below.pair
+LEAN ind VIRC.Atom.ok2L.eq_2
+LEAN ind VIRC.WN.from_stopped
+LEAN ind VIRC.ir_classify._f
+LEAN ind VIRC.s2_run._proof_1_3
+LEAN dep VIRC.s2_refines
+LEAN ind VIRC.ir_classify.match_1_1
+LEAN ind VIRC.ir_classify._proof_1_3
+LEAN ind VIRC.s2_converse._proof_1_1
+LEAN ind VIRC.ir_classify._proof_1_4
+LEAN ind VIRC.WN.det_stuck.match_1_8
+LEAN ind VIRC.WN.det_stuck
+LEAN ind VIRC.WN.det_stuck.match_1_1
+LEAN ind VIRC.ir_classify
+LEAN dep VIRC.s2_run.match_1_9
+LEAN dep VIRC.s2_converse
+LEAN ind VIRC.WN.trans.match_1_1
+LEAN dep VIRC.s2_run.match_1_1
+LEAN dep VIRC.s2_init
+LEAN ind VIRC.s2_run._proof_1_4
+LEAN ind VIRC.WN.trans.match_1_7
+LEAN ind VIRC.WN.det_stuck._proof_1_3
+LEAN ind VIRC.WN.trans
+LEAN dep VIRC.s2_run
+LEAN ind VIRC.Val.inR.eq_2
+LEAN ind VIRC.StepInR.eq_2
+LEAN ind VIRC.evalWL_noovf._f
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InR.match_1.eq_3
+LEAN dep VIRC.heads_ret
+LEAN dep VIRC.s2_run_noovf.match_1_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_10.eq_2
+LEAN ind VIRC.WCode.heads.eq_7
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.eq_5
+LEAN ind VIRC.Val.inR._sparseCasesOn_1
+LEAN ind VIRC.stepW_noovf
+LEAN ind VIRC.Val.inR._sparseCasesOn_1.else_eq
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InRL.match_1.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.evalW.match_5.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_12.eq_4
+LEAN ind _private.VIRC.NoOvf.0.VIRC.WCode.heads.match_1.eq_8
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_14.splitter
+LEAN ind VIRC.stepW._sparseCasesOn_3.else_eq
+LEAN ind _private.VIRC.NoOvf.0.VIRC.WCode.heads.match_1.eq_4
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.eq_1
+LEAN ind VIRC.heads_app._simp_1_18
+LEAN ind VIRC.stepW._sparseCasesOn_4.else_eq
+LEAN ind VIRC.Opd.InR.eq_9
+LEAN ind VIRC.evalWL_noovf.match_1_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_10.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InRL.match_1.eq_2
+LEAN ind VIRC.Opd.InR._unsafe_rec
+LEAN ind _private.VIRC.NoOvf.0.VIRC.StepInR.match_1.eq_4
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Val.inR.match_1.splitter
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_16.splitter
+LEAN dep VIRC.opd_noovf.match_1
+LEAN ind VIRC.Opd.InR.eq_7
+LEAN dep VIRC.s2_run_noovf.match_1_7
+LEAN ind VIRC.Opd.InR
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InR.match_1.eq_5
+LEAN ind VIRC.StepInR.eq_6
+LEAN ind VIRC.heads_ite._simp_1_18
+LEAN ind VIRC.StepInR.eq_4
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_8.eq_3
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InR.match_1.eq_9
+LEAN ind _private.VIRC.NoOvf.0.VIRC.evalW.match_1.splitter._sparseCasesOn_2
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InR.match_1.eq_7
+LEAN ind VIRC.WCode.heads.match_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_3.splitter._sparseCasesOn_2
+LEAN dep VIRC.s2_run_noovf
+LEAN dep VIRC.heads_mop
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_8.splitter._sparseCasesOn_2
+LEAN ind _private.VIRC.NoOvf.0.VIRC.StepInR.match_1.eq_7
+LEAN ind VIRC.Opd.InR.eq_4
+LEAN ind _private.VIRC.NoOvf.0.VIRC.WCode.heads.match_1.splitter
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_12.splitter
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.eq_11
+LEAN ind VIRC.Opd.InR.eq_8
+LEAN ind VIRC.stepW._sparseCasesOn_5.else_eq
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_12.eq_2
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_12.splitter._sparseCasesOn_8
+LEAN ind _private.VIRC.NoOvf.0.VIRC.evalW.match_1.splitter._sparseCasesOn_3
+LEAN ind VIRC.Opd.InR.eq_6
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_16.eq_3
+LEAN ind _private.VIRC.NoOvf.0.VIRC.StepInR.match_1.eq_5
+LEAN ind _private.VIRC.NoOvf.0.VIRC.WCode.heads.match_1.eq_2
+LEAN ind VIRC.Opd.InRL.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_8.eq_2
+LEAN dep VIRC.opd_noovf
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InR.match_1.eq_4
+LEAN dep VIRC.opdL_noovf.match_2
+LEAN ind VIRC.Opd.InRL._f
+LEAN ind VIRC.Val.inR._sparseCasesOn_2.else_eq
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InR.match_1.eq_8
+LEAN ind VIRC.StepInR.eq_7
+LEAN ind VIRC.Opd.InRL.match_1
+LEAN ind VIRC.InRangeRun
+LEAN ind VIRC.heads_app._simp_1_19
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_8.eq_1
+LEAN dep VIRC.step_noovf
+LEAN dep VIRC.heads_load
+LEAN ind VIRC.Opd.InR.eq_2
+LEAN ind VIRC.WCode.heads.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.WCode.heads.match_1.eq_6
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_14.eq_2
+LEAN ind _private.VIRC.NoOvf.0.VIRC.StepInR.match_1.eq_3
+LEAN dep VIRC.opd_noovf.match_2
+LEAN ind _private.VIRC.NoOvf.0.VIRC.evalW.match_5.splitter._sparseCasesOn_3
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_8.splitter._sparseCasesOn_8
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_1.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InR.match_1.splitter
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_3.splitter._sparseCasesOn_9
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_3.eq_1
+LEAN dep VIRC.s2_noovf
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_8.eq_4
+LEAN ind VIRC.StepInR.eq_3
+LEAN ind _private.VIRC.NoOvf.0.VIRC.evalW.match_1.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InR.match_1.eq_2
+LEAN ind VIRC.WCode.heads
+LEAN ind VIRC.Opd.InR._f
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_3.splitter
+LEAN ind VIRC.chk.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.evalW.match_1.splitter
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_12.splitter._sparseCasesOn_5
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_12.splitter._sparseCasesOn_6
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_1.eq_2
+LEAN ind VIRC.Opd.InRL._sunfold
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InR.match_1.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_3.eq_2
+LEAN ind VIRC.stepW_noovf._simp_1_10
+LEAN ind _private.VIRC.NoOvf.0.VIRC.evalW.match_1.eq_2
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_1.splitter
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_16.splitter._sparseCasesOn_5
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.eq_2
+LEAN ind _private.VIRC.NoOvf.0.VIRC.evalW.match_5.eq_2
+LEAN ind VIRC.StepInR.eq_5
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InR.match_1.eq_6
+LEAN dep VIRC.heads_app
+LEAN ind VIRC.heads_load._simp_1_18
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_8.splitter
+LEAN ind VIRC.Opd.InR._sunfold
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_3.eq_3
+LEAN ind VIRC.evalWL_noovf
+LEAN ind VIRC.Val.inR.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.splitter._sparseCasesOn_11
+LEAN ind VIRC.StepInR.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_3.splitter._sparseCasesOn_7
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_1.eq_4
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_14.splitter._sparseCasesOn_3
+LEAN ind VIRC.stepW_noovf._simp_1_12
+LEAN dep VIRC.s2_refines_noovf
+LEAN ind VIRC.WCode.heads.eq_4
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_10.eq_3
+LEAN ind VIRC.WCode.heads.eq_8
+LEAN ind VIRC.StepInR.match_1
+LEAN ind VIRC.Val.inR._sparseCasesOn_2
+LEAN ind VIRC.Val.inR.match_1
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.eq_6
+LEAN ind _private.VIRC.NoOvf.0.VIRC.WCode.heads.match_1.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.eq_8
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_12.eq_1
+LEAN ind VIRC.WCode.heads.eq_6
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_8.splitter._sparseCasesOn_5
+LEAN ind VIRC.Opd.InRL.eq_2
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.eq_4
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_3.splitter._sparseCasesOn_5
+LEAN dep VIRC.heads_ite
+LEAN ind VIRC.opdL_noovf._simp_6
+LEAN ind VIRC.heads_case._simp_1_18
+LEAN ind VIRC.heads_store._simp_1_18
+LEAN ind VIRC.Opd.InR.match_1
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.splitter._sparseCasesOn_12
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.eq_7
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Val.inR.match_1.eq_1
+LEAN ind VIRC.step_noovf._simp_1_10
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_8.splitter._sparseCasesOn_7
+LEAN ind VIRC.WN.from_fault.match_1_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_16.eq_1
+LEAN ind VIRC.WCode.heads.eq_5
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_10.splitter
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.eq_9
+LEAN ind VIRC.Opd.InR.eq_1
+LEAN ind VIRC.WCode.heads.eq_2
+LEAN ind _private.VIRC.NoOvf.0.VIRC.evalW.match_5.splitter
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.splitter
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_14.eq_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_12.eq_3
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Val.inR.match_1.eq_2
+LEAN ind _private.VIRC.NoOvf.0.VIRC.StepInR.match_1.eq_6
+LEAN ind VIRC.Opd.InR.eq_def
+LEAN ind VIRC.Opd.InR.eq_5
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_14.splitter._sparseCasesOn_5
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.splitter._sparseCasesOn_13
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_14.splitter._sparseCasesOn_6
+LEAN ind VIRC.Opd.InRL
+LEAN ind _private.VIRC.NoOvf.0.VIRC.WCode.heads.match_1.eq_3
+LEAN ind VIRC.slice_noovf
+LEAN ind _private.VIRC.NoOvf.0.VIRC.Opd.InRL.match_1.splitter
+LEAN ind VIRC.stepW_noovf._simp_1_11
+LEAN ind VIRC.stepW_noovf._simp_1_14
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_16.eq_2
+LEAN ind VIRC.Val.inR
+LEAN ind VIRC.StepInR
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_1.eq_3
+LEAN ind _private.VIRC.NoOvf.0.VIRC.StepInR.match_1.eq_1
+LEAN dep VIRC.opdL_noovf
+LEAN ind VIRC.WCode.heads.eq_3
+LEAN ind VIRC.Opd.InRL.eq_def
+LEAN dep VIRC.heads_case
+LEAN ind VIRC.heads_store._simp_1_19
+LEAN ind VIRC.WN.from_fault
+LEAN ind VIRC.Opd.InRL._unsafe_rec
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.eq_3
+LEAN dep VIRC.heads_store
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_16.splitter._sparseCasesOn_3
+LEAN ind VIRC.Opd.InR.eq_3
+LEAN ind _private.VIRC.NoOvf.0.VIRC.evalW.match_5.splitter._sparseCasesOn_2
+LEAN ind _private.VIRC.NoOvf.0.VIRC.WCode.heads.match_1.eq_5
+LEAN ind VIRC.heads_ret._simp_1_18
+LEAN ind VIRC.stepW_noovf._simp_1_13
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.eq_10
+LEAN ind _private.VIRC.NoOvf.0.VIRC.StepInR.match_1.eq_2
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_14.eq_3
+LEAN ind _private.VIRC.NoOvf.0.VIRC.StepInR.match_1.splitter
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_12.splitter._sparseCasesOn_3
+LEAN ind _private.VIRC.NoOvf.0.VIRL1.L1.Prim.interp.match_1.splitter._sparseCasesOn_14
+LEAN dep VIRC.opdL_noovf.match_1
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_8.splitter._sparseCasesOn_9
+LEAN ind _private.VIRC.NoOvf.0.VIRC.WCode.heads.match_1.eq_7
+LEAN ind _private.VIRC.NoOvf.0.VIRC.stepW.match_3.splitter._sparseCasesOn_8
+LEAN ind VIRC.instL._unsafe_rec
+LEAN ind VIRC.instL.eq_def
+LEAN ind VIRC.instL._sunfold
+LEAN ind _private.VIRC.Compose.0.VIRC.instL.match_1.splitter
+LEAN ind VIRC.s1_converse_from._proof_1_1
+LEAN ind VIRC.TRel.inst._f
+LEAN ind VIRC.s1_converse_from
+LEAN ind VIRC.instL
+LEAN ind _private.VIRC.Compose.0.VIRC.instL.match_1.eq_2
+LEAN dep VIRC.compile_converse
+LEAN ind VIRC.TRel.inst.match_1_1
+LEAN ind VIRC.instL.eq_2
+LEAN ind VIRC.instL.eq_1
+LEAN dep VIRC.compile_refines
+LEAN ind _private.VIRC.Compose.0.VIRC.instL.match_1.eq_1
+LEAN ind VIRC.instL.match_1
+LEAN ind VIRC.instL._f
+LEAN ind VIRC.TRel.inst
+LEAN ind VIRC.ARelL.inR._f
+LEAN ind VIRC.ARel.inR.match_1
+LEAN ind VIRC.Atom.InR₂.eq_8
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InR₂.match_1.eq_7
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InR₂.match_1.eq_9
+LEAN ind VIRC.Atom.InR₂.eq_4
+LEAN ind VIRC.Atom.InR₂.eq_10
+LEAN ind VIRC.ARel.inR
+LEAN ind VIRC.plug_headInR
+LEAN ind VIRC.Atom.inR₂._sparseCasesOn_2.else_eq
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.stepIR.match_5.splitter._sparseCasesOn_3
+LEAN ind VIRC.Atom.inR₂._sparseCasesOn_1
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.stepIR.match_5.eq_3
+LEAN ind VIRC.inRangeRun_of_src
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InRL₂.match_1.eq_1
+LEAN ind VIRC.Atom.InRL₂.eq_1
+LEAN ind VIRC.ir_reach
+LEAN ind VIRC.Atom.inR₂._sparseCasesOn_2
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.stepIR.match_5.eq_2
+LEAN ind VIRC.Atom.InRL₂._f
+LEAN ind VIRC.Atom.InR₂.match_1
+LEAN ind VIRC.Tm.HeadInR.match_1
+LEAN ind VIRC.Atom.inR₂.match_1
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.stepIR.match_5.splitter._sparseCasesOn_4
+LEAN ind VIRC.Atom.InRL₂.match_1
+LEAN ind VIRC.Tm.HeadInR._f
+LEAN ind VIRC.Atom.InR₂._f
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.stepIR.match_5.eq_1
+LEAN ind VIRC.ir_reach.match_1_1
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.inR₂.match_1.eq_1
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InR₂.match_1.eq_1
+LEAN ind VIRC.match_stepInR._simp_1_1
+LEAN ind VIRC.Atom.inR₂._sparseCasesOn_1.else_eq
+LEAN ind VIRC.SrcInRange
+LEAN ind VIRC.Atom.InRL₂._sunfold
+LEAN ind VIRC.ARelL.inR
+LEAN ind VIRC.match_stepInR
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.inR₂.match_1.splitter
+LEAN ind VIRC.ir_step_match
+LEAN ind VIRC.ARelL.inR.match_1
+LEAN ind VIRC.plug_headInR._f
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InR₂.match_1.splitter
+LEAN ind VIRC.ARel.inR._f
+LEAN ind VIRC.src_of_fn
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.stepIR.match_5.splitter
+LEAN dep VIRC.compile_refines_noovf
+LEAN ind VIRC.plug_headInR.match_1_1
+LEAN ind VIRC.Atom.InR₂.eq_7
+LEAN ind VIRC.valOf_inR
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InR₂.match_1.eq_8
+LEAN ind VIRC.Atom.InR₂.eq_9
+LEAN ind VIRC.Atom.InR₂._unsafe_rec
+LEAN ind VIRC.Tm.HeadInR._unsafe_rec
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InR₂.match_1.eq_4
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InRL₂.match_1.eq_2
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InR₂.match_1.eq_6
+LEAN ind VIRC.Atom.InR₂.eq_def
+LEAN ind VIRC.Atom.InR₂.eq_5
+LEAN ind VIRC.Atom.InRL₂.eq_2
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InRL₂.match_1.splitter
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.stepIR.match_5.splitter._sparseCasesOn_5
+LEAN dep VIRC.compile_noovf
+LEAN ind VIRC.Atom.InR₂._sunfold
+LEAN ind VIRC.Tm.HeadInR._sunfold
+LEAN ind VIRC.Atom.inR₂
+LEAN ind VIRC.Atom.InR₂
+LEAN ind VIRC.Tm.HeadInR
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InR₂.match_1.eq_5
+LEAN ind VIRC.Atom.InR₂.eq_6
+LEAN ind VIRC.Atom.InR₂.eq_3
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InR₂.match_1.eq_2
+LEAN ind VIRC.ir_reach.match_1_7
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.inR₂.match_1.eq_2
+LEAN ind VIRC.Atom.InRL₂
+LEAN ind VIRC.src_steps
+LEAN ind VIRC.Atom.inR₂.eq_2
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InR₂.match_1.eq_3
+LEAN ind VIRC.Atom.InRL₂.eq_def
+LEAN ind VIRC.Atom.InR₂.eq_2
+LEAN ind VIRC.Atom.InRL₂._unsafe_rec
+LEAN ind VIRC.step_notlet
+LEAN ind VIRC.Atom.inR₂.eq_1
+LEAN ind VIRC.Atom.InR₂.eq_1
+LEAN ind _private.VIRC.NoOvfSrc.0.VIRC.Atom.InR₂.match_1.eq_10
+LEANCOUNT constants=908 dependent=154
+saltbuild EXIT=0
+logged-build: end=1796203668107

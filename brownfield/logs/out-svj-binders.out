@@ -1,0 +1,7 @@
+BINDERS strlcpy_x86j_of_gen vs strlcpy_x86j_out: IDENTICAL (1542 chars)
+CONTROL (one binder planted): DIFFERS
+CONCLUSION, the lines that differ (A -> B):
+  -            (valOf (.const (.bits .w64 (BitVec.ofInt 64 L)) : Atom₂)) ws) ∨
+  +            (valOf (.const (.bits .w64 (BitVec.ofInt 64 L)) : Atom₂)) ws ∧
+  +          ∀ i : Nat, i < Ld → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay d) (BitVec.ofNat 64 i)) 8 =
+  +            BitVec.ofInt 64 ((cpy d s (BitVec.ofInt 64 dsize).toNat L fs fd) (d + (i : Int)))) ∨

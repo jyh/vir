@@ -1,0 +1,17 @@
+(False, False, False) movechk=False: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(False, False, True) movechk=False: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(False, True, False) movechk=False: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(False, True, True) movechk=False: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(True, False, False) movechk=False: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(True, False, True) movechk=False: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(True, True, False) movechk=False: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(True, True, True) movechk=False: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(False, False, False) movechk=True: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(False, False, True) movechk=True: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(False, True, False) movechk=True: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(False, True, True) movechk=True: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(True, False, False) movechk=True: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(True, False, True) movechk=True: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(True, True, False) movechk=True: REJECTED: ptr slot av holds add.ptr, which is not a region base
+(True, True, True) movechk=True: REJECTED: ptr slot av holds add.ptr, which is not a region base
+t_modes: 0 accepted, 16 rejected of 16

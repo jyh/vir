@@ -1,0 +1,2 @@
+llvm2s1 selftest: 1 arms failed
+  FAIL A36 raised TypeError("translate() got an unexpected keyword argument 'liveload'")

@@ -1,0 +1,10 @@
+row 836 (PREDICTIONS-T-DNRULES): fixtures for T's three rules for musl __dn_expand (B1 --one-region, B2 --ptr-eq, B3 --int-phi), written 2026-12-06 by the 205th vir head.
+front end: Apple clang version 21.0.0 (clang-2100.4.1.1)
+O0: bash build_ll.sh   (probes/sudo/CMD.txt's O0 command on or1.c pe.c pe2.c ip.c; -fdebug-prefix-map of this directory, 0 home paths)
+or1: base, end, src into one object; p = src, then p = base + (c - 128) or p + 1   (B1 only: no pointer equality, no integer phi)
+pe:  `p != e` and `p == b + k` within one region   (B2 only)
+pe2: `a == b` across two pointer parameters   (B2's refusal)
+ip:  three i32 phis (a ternary clamp, two computed values, one inside a loop)   (B3 only)
+native oracle (arms A33-A35's expected column): python3 -I run_native.py BUILD_DIR   (clang -O0 -g -fsanitize=address,signed-integer-overflow -fno-sanitize-recover=all; BUILD_DIR outside the tree, ~/bench-dry/vir-836 at the pin) writes dnrules.native.txt from cases.txt: 31 rows, every run clean
+T before the rules (T at 90e43f50): bash probes/dnrules/run_t.sh > probes/dnrules/run_t_before.out   (from brownfield/)
+census prediction on the unchanged T: python3 -I tools/t_dnrules_census.py --predict tools/llvm2s1.py > probes/dnrules/predict_before.out   (from brownfield/)

@@ -1,0 +1,12 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/DecProbe.lean file_sha256=8c7381580c9c2af9 imports=- extimports=Mathlib prints=4 src=77b2acfe93400157 srcfiles=335 start=1796126995019
+saltqueue: ticket P2 seat=root pid=92415
+saltqueue: QUEUED behind 1 ticket(s) — waiting (no timeout, by ruling)
+saltqueue: HEAD OF QUEUE after 10s — attempting acquisition
+saltbuild: audit: building the imports first: Mathlib
+Build completed successfully (8579 jobs).
+'DecProbe.decA64' depends on axioms: [propext, Quot.sound]
+'DecProbe.decA32' depends on axioms: [propext, Quot.sound]
+'DecProbe.decB' depends on axioms: [propext, Quot.sound]
+'DecProbe.decC' depends on axioms: [propext, Quot.sound]
+saltbuild EXIT=0
+logged-build: end=1796127034100

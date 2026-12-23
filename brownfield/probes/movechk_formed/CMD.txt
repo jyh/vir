@@ -1,0 +1,18 @@
+row 737 (PREDICTIONS-T-MOVEFORM): FORMED-pointer fixtures over a 16-cell region, compiled 2026-12-05 by the 174th vir head.
+A pointer formed out of [0, 16] is UB in C whether or not it is ever stored or dereferenced; probes/movechk (row 536) covers the
+STORED moves. Each UB fixture has a defined `_edge` twin (one past the end, 16, is C's legal limit).
+front end: Apple clang version 21.0.0 (clang-2100.4.1.1)
+O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o <f>.O0.ll <f>.c   (PWD = this directory; the frozen object's O0 command, object/CMD.txt)
+mc_fout:       *(p + 20 - 19)          UB (p + 20 formed); a gep of a gep in registers
+mc_fneg:       *(p - 1 + 1)            UB (p - 1 formed); a gep of a gep
+mc_fedge:      *(p + 16 - 1)           defined (cell 15); a gep of a gep
+mc_fcmp:       (p + 20) > (p + 16)     UB; a pointer compared with a pointer
+mc_fcmp_edge:  (p + 16) > (p + 15)     defined (1)
+mc_fdiff:      (p + 20) - p            UB; a formed pointer escapes by ptrtoint into a difference
+mc_fdiff_edge: (p + 16) - p            defined (16)
+mc_fret:       return p + 20           UB; a formed pointer escapes by ret
+mc_fret_edge:  return p + 16           defined (the pointer one past the end)
+mc_fnull:      (p + 20) != 0           UB; a formed pointer escapes by a null compare (which T folds to true, row 531 C2)
+mc_fnull_edge: (p + 16) != 0           defined (1)
+mc_fslot:      q = p + 20; *(q - 19)   UB; the formed pointer is STORED into a second slot (a cross move, row 708)
+mc_fslotcmp:   q = p + 20; q > p       UB; stored, then compared

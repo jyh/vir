@@ -1,0 +1,15 @@
+COUNTS: 616 cases (TARGETED 11 + POPULATION 600 + EXTRA 5); in DnClaim's domain 616
+COUNTS: the noself control must disagree on exactly 25: P056 | P074 | P109 | P149 | P208 | P211 | P212 | P229 | P261 | P267 | P289 | P298 | P301 | P317 | P322 | P349 | P429 | P458 | P506 | P517 | P538 | T11 BOUND by hand: pointer into itself, "a" | T2 hang: a pointer to itself | X2 pointer cycle: 0 -> 2 -> 0, no label | X4 a forward pointer to "a"
+N FILE: Mach-O 64-bit executable arm64 -> OK
+N OM1: 616 of 616 in-domain cases equal the proved value (RET and every dest cell)
+N OM2: the noself control disagrees on 25: P056 | P074 | P109 | P149 | P208 | P211 | P212 | P229 | P261 | P267 | P289 | P298 | P301 | P317 | P322 | P349 | P429 | P458 | P506 | P517 | P538 | T11 BOUND by hand: pointer into itself, "a" | T2 hang: a pointer to itself | X2 pointer cycle: 0 -> 2 -> 0, no label | X4 a forward pointer to "a" -> EXACTLY the predicted set
+N OM3: v1.1.1 T1 ASAN:heap-buffer-overflow WRITE DEST+4 (the overflow); T2 HANG (the hang)
+A FILE: Mach-O 64-bit executable x86_64 -> OK
+A OM1: 616 of 616 in-domain cases equal the proved value (RET and every dest cell)
+A OM2: the noself control disagrees on 25: P056 | P074 | P109 | P149 | P208 | P211 | P212 | P229 | P261 | P267 | P289 | P298 | P301 | P317 | P322 | P349 | P429 | P458 | P506 | P517 | P538 | T11 BOUND by hand: pointer into itself, "a" | T2 hang: a pointer to itself | X2 pointer cycle: 0 -> 2 -> 0, no label | X4 a forward pointer to "a" -> EXACTLY the predicted set
+A OM3: v1.1.1 T1 ASAN:heap-buffer-overflow WRITE DEST+4 (the overflow); T2 HANG (the hang)
+B FILE: Mach-O 64-bit executable x86_64 -> OK
+B OM1: 616 of 616 in-domain cases equal the proved value (RET and every dest cell)
+B OM2: the noself control disagrees on 25: P056 | P074 | P109 | P149 | P208 | P211 | P212 | P229 | P261 | P267 | P289 | P298 | P301 | P317 | P322 | P349 | P429 | P458 | P506 | P517 | P538 | T11 BOUND by hand: pointer into itself, "a" | T2 hang: a pointer to itself | X2 pointer cycle: 0 -> 2 -> 0, no label | X4 a forward pointer to "a" -> EXACTLY the predicted set
+B OM3: v1.1.1 T1 ASAN:heap-buffer-overflow WRITE DEST+4 (the overflow); T2 HANG (the hang)
+VERDICT: HOLDS

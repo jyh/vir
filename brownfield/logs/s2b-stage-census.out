@@ -1,0 +1,63 @@
+POPULATION bf-196..bf-345: 150 logs; INFRA 18; UNCLASSIFIED 0
+program   stage  proof green  1st=0  red  meas  logs
+crc32     0b         2     1      N    1     0  200 201 202r
+crc32     1          1     1      Y    0     0  207
+crc32     2          4     2      Y    2     0  208 209r 210 211 212 217r
+crc32     3         17     2      N    2    11  213 214 215 216 218 219m 220 221 222 223m 224 225 226 227 228m 229 230 231 232 233m 234m 235m 236m 237m 238m 239m 240m 241 242r 243r
+crc32     4          2     2      Y    2     0  244 245r 253 254r
+crc32     refute     3     2      N    0     0  196 197 203
+strlcpy   0a         1     1      Y    0     0  255
+strlcpy   0b         1     1      Y    2     0  256 257r 258r
+strlcpy   1          1     1      Y    0     0  259
+strlcpy   2          1     1      Y    1     0  260 261r
+strlcpy   3          5     1      N    0     1  262 263 264 265x 266m 267 268
+strlcpy   4          1     1      Y    1     0  269 270r
+D6        0a         1     1      Y    0     0  271
+D6        0b         1     1      Y    2     0  272 273r 274r
+D6        1          1     1      Y    0     0  275
+D6        2          1     1      Y    1     0  276 277r
+D6        3          1     1      Y    0     0  278
+D6        4          1     1      Y    1     0  279 280r
+adler     0a         1     1      Y    0     0  282
+adler     0b         1     1      Y    2     4  283m 284m 285m 286 287r 288r 289m
+adler     1          1     1      Y    0     0  290
+adler     2          1     1      Y    1     0  291 292r
+adler     3          1     1      Y    0     4  293m 294m 295m 296 304m
+adler     4          1     1      Y    1     0  297 298r
+sum_copy  0a         1     1      Y    0     0  305
+sum_copy  0b         3     1      N    0     1  306 308 309m 310x 311
+sum_copy  1          1     1      Y    0     0  307
+sum_copy  2          1     1      Y    1     0  312 313r
+sum_copy  3          2     1      N    0     2  314 316m 318m 319
+sum_copy  4          1     1      Y    1     0  320 321r
+sum_copy  extra      1     1      Y    1     0  315 317r
+m2        0a         1     1      Y    0     0  322
+m2        0b         1     1      Y    1     0  323 324r
+m2        1          1     1      Y    0     0  325
+m2        2          1     1      Y    1     0  326 327r
+m2        3          3     1      N    2     1  328 329r 330m 331 332 333r
+m2        4          1     1      Y    1     0  334 335r
+m2        V-L2       2     2      Y    3     0  336 337 338r 339r 340r
+m2        V-0b       1     1      Y    1     0  341 344r
+m2        V-2        1     1      Y    0     0  342
+m2        V-4        1     1      Y    1     0  343 345r
+TOTAL per program (logs classified to it): crc32 47 strlcpy 15 D6 10 adler 18 sum_copy 16 m2 24
+FIRST-BUILD GREEN per stage (programs with a proof build there):
+  0a    5 of 5  (Y: strlcpy D6 adler sum_copy m2)
+  0b    4 of 6  (Y: strlcpy D6 adler m2)
+  1     6 of 6  (Y: crc32 strlcpy D6 adler sum_copy m2)
+  2     6 of 6  (Y: crc32 strlcpy D6 adler sum_copy m2)
+  3     2 of 6  (Y: D6 adler)
+  4     6 of 6  (Y: crc32 strlcpy D6 adler sum_copy m2)
+  V-L2  1 of 1  (Y: m2)
+  V-0b  1 of 1  (Y: m2)
+  V-2   1 of 1  (Y: m2)
+  V-4   1 of 1  (Y: m2)
+COSTLIEST STAGE per program (most logs; ties listed):
+  crc32     3 (30 logs)
+  strlcpy   3 (6 logs)
+  D6        0b (3 logs)
+  adler     0b (7 logs)
+  sum_copy  0b 3 (4 logs)
+  m2        3 (6 logs)
+INFRA: 198 199 204 205 206 246 247 248 249 250 251 252 281 299 300 301 302 303

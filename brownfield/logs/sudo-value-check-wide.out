@@ -1,0 +1,6 @@
+froms=3117 runs=28053 match=28053 mismatch=0 maxrss_mb=18
+positive control (spec mutant nodrop): 8982 mismatches
+positive control (spec mutant nullplus1): 6978 mismatches
+--- the cap plant (CHECK_PLANT_CAP=1), run first:
+CAP: RSS 15 MB > 0 MB at run 1; aborting
+plant_rc=7

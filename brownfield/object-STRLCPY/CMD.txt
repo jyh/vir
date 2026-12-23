@@ -1,0 +1,5 @@
+source: openbsd/src commit bf198cc6eba0ca1f6d79f71e8e2243d386241fa8 (the last commit touching the file, 2019-01-25), lib/libc/string/strlcpy.c blob 7e3b9aef6f6bc631e3f3c2a4ccf9474ae0888900 (git hash-object agrees), fetched 2026-12-01 by gh api (raw) by the 118th vir head; ISC licence, its notice kept in both files
+strlcpy.c: the upstream's notice (lines 1-17) and the function (lines 22-50) verbatim; <sys/types.h> and <string.h> replaced by <stddef.h>; DEF_WEAK(strlcpy) (an OpenBSD libc macro) dropped
+front end: Apple clang version 21.0.0 (clang-2100.4.1.1)
+O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o strlcpy.O0.ll strlcpy.c   (PWD = this directory; the frozen object's O0 command, object/CMD.txt)
+T: python3 -I ../tools/llvm2s1.py strlcpy.O0.ll --layer --no-default > T-strlcpy.out 2> T-strlcpy.err   (T at f66750d; the same refusal in all 8 modes)

@@ -1,0 +1,10 @@
+B census+EXTRA M2: past the step bound 0, ASAN 0, of 616
+B census+EXTRA K-room: past the step bound 16, ASAN 0, of 616
+W census+EXTRA M1 vs p1 where p1 returns: FWD/EQ 18, FWD/REFUSES 1, back/EQ 578
+W census+EXTRA M2 vs p1 where p1 returns: FWD/EQ 14, FWD/REFUSES 5, back/EQ 578
+W census+EXTRA M3 vs p1 where p1 returns: FWD/EQ 14, FWD/REFUSES 5, back/EQ 577, back/REFUSES 1
+B random 200000 (seed 861, lengths 1..48) M2: past the step bound 0, ASAN 0, of 200000
+B random 200000 (seed 861, lengths 1..48) K-room: past the step bound 1740, ASAN 0, of 200000
+W random 200000 (seed 861, lengths 1..48) M1 vs p1 where p1 returns: FWD/EQ 2794, FWD/REFUSES 3, back/EQ 192985, back/REFUSES 5
+W random 200000 (seed 861, lengths 1..48) M2 vs p1 where p1 returns: FWD/EQ 2467, FWD/REFUSES 330, back/EQ 192990
+W random 200000 (seed 861, lengths 1..48) M3 vs p1 where p1 returns: FWD/EQ 2467, FWD/REFUSES 330, back/EQ 192934, back/REFUSES 56

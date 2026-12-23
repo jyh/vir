@@ -1,0 +1,36 @@
+site  1: pj
+site  2: sel
+site  3: sel
+site  4: pj
+site  5: pj
+site  6: pj
+site  7: gc
+site  8: gc
+site  9: gc
+site 10: gc
+site 11: pj
+site 12: pj
+site 13: pj
+site 14: pj
+site 15: pj
+site 16: pj
+site 17: pj
+site 18: pj
+site 19: pj
+site 20: pj
+site 21: pj
+site 22: pj
+site 23: pj
+site 24: pj
+site 25: gc
+site 26: gc
+site 27: gc
+site 28: gc
+site 29: gc
+site 30: gc
+site 31: gc
+site 32: gc
+site 33: sel
+site 34: sel
+let-bound ite sites: 34; sel 4, pj 18, gc 12, disp 0, NONE 0
+LIMITS: syntax only, on T's untyped Code text; side conditions (InR of a test, the arms' own steps) are Lean's.

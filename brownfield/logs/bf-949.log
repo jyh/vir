@@ -1,0 +1,15 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/DnSpecRed.lean file_sha256=2df84e9470e74552 imports=Brownfield.DnSpec extimports=- prints=0 src=1c0226636449dfbd srcfiles=897 start=1796616021080
+saltqueue: ticket P1 seat=root pid=538
+saltbuild: audit: building the imports first: Brownfield.DnSpec
+Build completed successfully (4 jobs).
+attempts/DnSpecRed.lean:12:103: error: Tactic `decide` proved that the proposition
+  dnOut msgD2 endD2 srcD2 spaceD2 = (4, [97, 0, 170, 170, 170, 170, 170, 170, 170, 170])
+is false
+attempts/DnSpecRed.lean:15:72: error: Tactic `decide` proved that the proposition
+  dnOut msgD1 endD1 srcD1 spaceD1 = (-1, [97, 98, 99, 0])
+is false
+attempts/DnSpecRed.lean:18:106: error: Tactic `decide` proved that the proposition
+  dnOut msgD3 endD3 srcD3 spaceD3 = (0, [170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+is false
+saltbuild EXIT=1
+logged-build: end=1796616022703

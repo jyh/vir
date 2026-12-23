@@ -1,0 +1,22 @@
+MODE D16 poison=0 layer=0 nodefault=0 movechk=0 REJECTED: outside the first subset: %lnot = xor i1 %36, true
+MODE D16 poison=0 layer=0 nodefault=1 movechk=0 REJECTED: outside the first subset: %lnot = xor i1 %36, true
+MODE D16 poison=0 layer=1 nodefault=0 movechk=0 REJECTED: outside the first subset: ret void
+MODE D16 poison=0 layer=1 nodefault=1 movechk=0 REJECTED: outside the first subset: ret void
+MODE D16 poison=1 layer=0 nodefault=0 movechk=0 REJECTED: outside the first subset: %lnot = xor i1 %36, true
+MODE D16 poison=1 layer=0 nodefault=1 movechk=0 REJECTED: outside the first subset: %lnot = xor i1 %36, true
+MODE D16 poison=1 layer=1 nodefault=0 movechk=0 REJECTED: outside the first subset: ret void
+MODE D16 poison=1 layer=1 nodefault=1 movechk=0 REJECTED: outside the first subset: ret void
+MODE D16 poison=0 layer=0 nodefault=0 movechk=1 REJECTED: outside the first subset: %lnot = xor i1 %36, true
+MODE D16 poison=0 layer=0 nodefault=1 movechk=1 REJECTED: outside the first subset: %lnot = xor i1 %36, true
+MODE D16 poison=0 layer=1 nodefault=0 movechk=1 REJECTED: outside the first subset: ret void
+MODE D16 poison=0 layer=1 nodefault=1 movechk=1 REJECTED: outside the first subset: ret void
+MODE D16 poison=1 layer=0 nodefault=0 movechk=1 REJECTED: outside the first subset: %lnot = xor i1 %36, true
+MODE D16 poison=1 layer=0 nodefault=1 movechk=1 REJECTED: outside the first subset: %lnot = xor i1 %36, true
+MODE D16 poison=1 layer=1 nodefault=0 movechk=1 REJECTED: outside the first subset: ret void
+MODE D16 poison=1 layer=1 nodefault=1 movechk=1 REJECTED: outside the first subset: ret void
+MODE C layer nodefault capvar                 REJECTED: outside the first subset: ret void
+MODE H layer nodefault capvar +hardened       REJECTED: outside the first subset: ret void
+population: 11111 cases (cases_888.size())
+table: 11111 rows
+cjson_minify_diff: modes 0, runs 0, agree 0, differ 0
+nokw rc=1

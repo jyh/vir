@@ -7,8 +7,9 @@ vir is a campaign, not a library. It began with ONE frozen object, the appendix 
 MetaPRL's Computational Type Theory. The aim is to MEASURE where each logic pays, rather than argue it.
 The predictions of where each arm pays were written and committed before either arm's first proof.
 Between 2026-11-02 and 2026-11-30 eleven more objects were frozen, with predictions for each: five language layers
-(L1 to L5), the DEFLATE decoder, a compiler to x86-64, fixed-width modular integers, two on leaving out index
-checks that a proof makes unnecessary, and L1 in surface syntax. Some are built in one logic only.
+(L1 to L5), the DEFLATE decoder, a compiler to x86-64, fixed-width modular integers, two on compiling without index
+checks (for a program that has a proof, and behind an entry check for a caller that has none), and L1 in surface syntax. Some are built in one logic only.
+`brownfield/` is a later layer of its own: C functions from open-source projects through the compiler, with its own predictions and record. Its proofs are in Lean only.
 
 ## The frozen object
 `object/` holds the paper's appendix A.1–A.4 and its §5 exhibits, byte-exact line ranges of the paper's
@@ -22,14 +23,15 @@ sentences it corrects and leaves them as written.
 | `errata/ERRATA-L1.md` to `ERRATA-L5.md` | the five layer objects; `errata/L4-E2-N4.md` writes out part 4 of L4-E2 |
 | `errata/ERRATA-DEFLATE.md` | OBJECT-DEFLATE and its appendix S |
 | `errata/ERRATA-COMPILER.md` | the Lean arm's compiler statements and the public sentences that cite them |
-| `errata/ERRATA-NOCHECK.md`, `ERRATA-NOCHECK-ENTRY.md` | the two objects on leaving out index checks that a proof makes unnecessary |
+| `errata/ERRATA-NOCHECK.md`, `ERRATA-NOCHECK-ENTRY.md` | the two objects on compiling without index checks |
 | `errata/ERRATA-MODINT.md` | OBJECT-MODINT, which says that an erratum is a file "beside it"; the file is in `errata/` |
 | `errata/ERRATA-SURFACE.md` | OBJECT-SURFACE-L1 |
 | `errata/ERRATA-DECLARATIONS.md` (2026-12-08) | the pinned `DECLARATIONS-*.md` files |
 | `errata/ERRATA-INPUTS.md` (2026-12-08) | the frozen `inputs/` files |
 | `errata/ERRATA-PREDICTIONS.md` (2026-12-08) | the frozen `predictions/` files |
 | `errata/ERRATA-STAMPS.md` (2026-12-08) | the writing stamps in dated records that have no errata file of their own; the census that found them is `errata/stamps/` |
-| `l4/C5-NOTES-SEALED-ERRATA.md` (2026-12-08) | the sealed `l4/C5-NOTES-SEALED.md` beside it; the one errata file outside `errata/` |
+| `l4/C5-NOTES-SEALED-ERRATA.md` (2026-12-08) | the sealed `l4/C5-NOTES-SEALED.md` beside it; outside `errata/` |
+| `brownfield/object-CARES/ERRATA-CARES.md` | the c-ares sources of the brownfield layer, beside them; outside `errata/` too |
 
 Since 2026-12-07, SUMMARY-compiler, REVIEW-O95-2026-11, MAP-router-and-L4 and FINDINGS carry dated routes to the errata
 whose sentences they copy; no census of every erratum against every reader document has been run.
@@ -79,9 +81,9 @@ MetaPRL arm's branch were first pushed on 2026-11-01, after the proofs were comm
 
 The two proof arms were built by different agents. For programs 1 to 3, `SUMMARY-first-act.md` records that each Lean
 proof was committed before its author read the MetaPRL arm's result posts. The MetaPRL arm's design was not to read the
-Lean arm; whether it kept to that was not measured. In the later layers some designs and proofs did reach the other arm
+Lean arm; whether it kept to that was not measured. In the later layers and in the compiler arm some designs and proofs did reach the other arm
 before its own were committed. `FINDINGS.md` (V-F5, V-F7, V-F10, V-F11, M-F12, M-F14) and `RESULTS-10.md` record such
-cases, and RESULTS-6, RESULTS-8 and RESULTS-10 label the cells concerned INFORMED.
+cases, and RESULTS-6, RESULTS-8, RESULTS-10 and RESULTS-17 label the cells concerned INFORMED.
 
 ## Where to start
 1. `SUMMARY-first-act.md`: every verdict on programs 1 to 3 and on their typing amendment B′, with its count, the reading
@@ -94,6 +96,8 @@ cases, and RESULTS-6, RESULTS-8 and RESULTS-10 label the cells concerned INFORME
    router as machine code, tested on an x86-64 processor, and the theorems at the test's own addresses.
 4. `FINDINGS.md`: what each arm found about the object and about itself.
 5. `REVIEW-O95-2026-11.md`: what was open at each review; its last section is of 2026-12-07.
+6. `brownfield/README.md`: C functions from open-source projects (zlib, OpenBSD, musl, c-ares, sudo) through the VIR
+   compiler to x86-64. A separate layer, with its own record.
 
 To re-derive the committed count files from the artifacts, run `SPIKE=<x86lean clone> harness/reproduce.sh DIR`, where DIR
 holds a clone of github.com/jyh/metaprl named `vir-metaprl`. It extracts counts only and does not rebuild. On public
@@ -108,7 +112,7 @@ needs the wrapper `saltbuild.sh`: each `logged-build.sh` looks for it beside the
 stops without it. `--dry-run` lists
 the population without building, and refuses a project that has not exactly one build wrapper, or has no `AuditControl.lean`. It does not ask whether they work: that is
 the real drive's to show, and `axiom_gate.py`'s. `reproduce.sh` and `.github/workflows/harness.yml` run that dry run. It read
-15 projects and 17 audits at 2def5d8, and with `km/` 16 and 18. *(From #172, 2026-12-19, until `km/` got its wrapper and its control on 2026-12-21, the dry run
+15 projects and 17 audits at 2def5d8, with `km/` 16 and 18, and with `brownfield/` 17 and 20. *(From #172, 2026-12-19, until `km/` got its wrapper and its control on 2026-12-21, the dry run
 refused `km/`, so `reproduce.sh` ended rc 1 on that check.)* Use a checkout of its own for the real drive: `km/` rebuilds `k5/`, `k7/`, `l3/` and `deflate/` in place.
 
 ## Limits (each one rides with the verdicts it bounds)
@@ -127,7 +131,7 @@ refused `km/`, so `reproduce.sh` ended rc 1 on that check.)* Use a checkout of i
   (for a message of 24 bytes or more) and a buffer that does not overlap the sender's bucket cell.
 - **The MetaPRL logic that `mojave/vir-arm` is built on was inconsistent** (FINDINGS M-F6 and M-F7). One rule and one
   definition of its core each led to a proof of a false statement. Both were repaired in `jyh/metaprl` on 2026-11-03,
-  after this branch. No record here says that the three programs were checked again over the repaired logic. The later
+  after this branch. No record here says that the three programs or their typing amendment B′ were checked again over the repaired logic. The later
   MetaPRL layers are scored on a base that has the repairs.
 
 ## The typing amendment B → B′
@@ -147,8 +151,8 @@ references with placeholders (`~/fleet/`, `<scratch>/`, `@[bus]`), including ins
 It also dropped one tracked `.pyc`. Nothing else in any file was changed. Author and commit dates are the
 originals. Prose in the tree cites shas from before this rewrite, which `PREREGISTRATION-SHA-MAP.tsv` resolves (old sha, new sha, original author date, role, subject; one row per commit).
 
-Seven later branches were rewritten before their own first push, to take out home paths, build-host names and internal
+Eight later branches were rewritten before their own first push, to take out home paths, build-host names and internal
 references. `DEFLATE-SHA-MAP.tsv` (three branches), `L4-SHA-MAP.tsv`, `RESULTS17-SHA-MAP.tsv`,
-`ERRATA-COMPILER-SHA-MAP.tsv` and `HEADLINE-APPS-SHA-MAP.tsv` map their old shas, which some prose still cites.
+`ERRATA-COMPILER-SHA-MAP.tsv`, `HEADLINE-APPS-SHA-MAP.tsv` and `BROWNFIELD-SHA-MAP.tsv` (the brownfield layer, 1,863 commits) map their old shas, which some prose still cites.
 
-Licence: Apache-2.0.
+Licence: Apache-2.0. The C taken from other projects, under `brownfield/object-*/`, is under those projects' own licences; each licence is beside its source or in the file (`brownfield/README.md` says where).

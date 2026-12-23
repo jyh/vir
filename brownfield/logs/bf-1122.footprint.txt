@@ -1,0 +1,7 @@
+MAX 10.00 GB ClosedFv.lean
+MAX 4.79 GB ClosedWj.lean
+MAX 3.19 GB ClosedCvj.lean
+MAX 2.32 GB ClosedAvj.lean
+MAX 1.90 GB ClosedDn.lean
+MAX 1.69 GB ClosedUw.lean
+watched 24 processes, stopped 0

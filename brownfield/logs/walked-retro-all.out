@@ -1,0 +1,231 @@
+== adler_cvj (Src SrcAvj): 31 blocks; cut 2; raised budget 2; no own walk 0; joined letE 35
+  b0  entry                PINNED    27466 AGREE       WALKED    27466 AGREE       joined 0  proof z0B@200000
+  b1  if.then              PINNED    79719 AGREE       WALKED   120481 AGREE       joined 1  proof z1B@200000
+  b2  if.then4             PINNED    13148 AGREE       WALKED    13148 AGREE       joined 0  proof z2@200000
+  b3  if.end               PINNED    26072 AGREE       WALKED    26072 AGREE       joined 0  proof z3B@200000
+  b4  if.then8             PINNED    13148 AGREE       WALKED    13148 AGREE       joined 0  proof z4@200000
+  b5  if.end10             PINNED    13845 AGREE       WALKED    13845 AGREE       joined 0  proof z5@200000
+  b6  if.end11             PINNED    24678 AGREE       WALKED    24678 AGREE       joined 0  proof z6B@200000
+  b7  if.then14            PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof z7@200000
+  b8  if.end15             PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof z8B@200000
+  b9  if.then18            PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof z9@200000
+  b10 while.cond           PINNED    26072 AGREE       WALKED    26072 AGREE       joined 0  proof z10B@200000
+  b11 while.body           PINNED    58584 AGREE       WALKED    99346 AGREE       joined 1  proof z11@200000
+  b12 while.end            PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof z12B@200000
+  b13 if.then24            PINNED    13148 AGREE       WALKED    13148 AGREE       joined 0  proof z13@200000
+  b14 if.end26             PINNED    14542 AGREE       WALKED    14542 AGREE       joined 0  proof z14@200000
+  b15 if.end29             PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof z15@200000
+  b16 while.cond30         PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof z16B@200000
+  b17 while.body33         PINNED    13148 AGREE       WALKED    13148 AGREE       joined 0  proof z17@200000
+  b18 do.body              PINNED   893110 AGREE       WALKED  1545302 AGREE       joined 16  proof z18p3@400000, z18p2@400000, z18p1@400000, z18@400000
+  b19 do.cond              PINNED    26072 AGREE       WALKED    26072 AGREE       joined 0  proof z19B@200000
+  b20 do.end               PINNED    13845 AGREE       WALKED    13845 AGREE       joined 0  proof z20@200000
+  b21 while.end103         PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof z21B@200000
+  b22 if.then105           PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof z22@200000
+  b23 while.cond106        PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof z23B@200000
+  b24 while.body109        PINNED   893807 AGREE       WALKED  1545999 AGREE       joined 16  proof z24p3@400000, z24p2@400000, z24p1@400000, z24@400000
+  b25 while.end176         PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof z25@200000
+  b26 while.cond177        PINNED    26072 AGREE       WALKED    26072 AGREE       joined 0  proof z26B@200000
+  b27 while.body180        PINNED    58584 AGREE       WALKED    99346 AGREE       joined 1  proof z27@200000
+  b28 while.end185         PINNED    13845 AGREE       WALKED    13845 AGREE       joined 0  proof z28@200000
+  b29 if.end188            PINNED    13845 AGREE       WALKED    13845 AGREE       joined 0  proof z29@200000
+  b30 return               PINNED     4054 AGREE       WALKED     4054 AGREE       joined 0  proof z30@200000
+== crc32_cvj (Src SrcCvj): 10 blocks; cut 1; raised budget 1; no own walk 5; joined letE 9
+  b0  entry                PINNED    24678 AGREE       WALKED    24678 AGREE       joined 0  proof s0@200000
+  b1  if.then              PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b2  if.end               PINNED    13845 NONE        WALKED    13845 NONE        joined 0  proof NONE
+  b3  while.cond           PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof s3@200000
+  b4  while.body           PINNED  1846134 AGREE       WALKED  2172230 AGREE       joined 8  proof s4b@400000, s4@400000
+  b5  while.end            PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b6  while.cond61         PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof s6@200000
+  b7  while.body62         PINNED    73943 NONE        WALKED   114705 NONE        joined 1  proof NONE
+  b8  while.end71          PINNED    13148 AGREE       WALKED    13148 AGREE       joined 0  proof s8@200000
+  b9  return               PINNED     4054 NONE        WALKED     4054 NONE        joined 0  proof NONE
+== strlcpy_mcvj (Src SrcSvj): 16 blocks; cut 1; raised budget 1; no own walk 9; joined letE 4
+  b0  entry                PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof s0R@200000
+  b1  if.then              PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b2  while.cond           PINNED    26072 UNDER       WALKED    26072 UNDER       joined 0  proof s2R0@200000, s2R@200000
+  b3  while.body           PINNED   197454 UNDER       WALKED   238216 AGREE       joined 2  proof s3R@400000
+  b4  if.then5             PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b5  if.end               PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof s5R@200000
+  b6  while.end.loopexit   PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b7  while.end            PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b8  if.end6              PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof y8R@200000
+  b9  if.then9             PINNED    25375 NONE        WALKED    25375 NONE        joined 0  proof NONE
+  b10 if.then12            PINNED    15074 NONE        WALKED    15074 NONE        joined 0  proof NONE
+  b11 if.end13             PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b12 while.cond14         PINNED   131427 AGREE       WALKED   172189 AGREE       joined 2  proof y12R@200000
+  b13 while.body16         PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b14 while.end17          PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b15 if.end18             PINNED    15468 AGREE       WALKED    15468 AGREE       joined 0  proof y15R@200000
+== sum_copy_fcvj (Src SrcSfj): 7 blocks; cut 0; raised budget 0; no own walk 5; joined letE 2
+  b0  entry                PINNED    67343 AGREE       WALKED    67343 AGREE       joined 0  proof y0R@200000
+  b1  if.then              PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b2  if.end               PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b3  for.cond             PINNED    25375 NONE        WALKED    25375 NONE        joined 0  proof NONE
+  b4  for.body             PINNED   136345 AGREE       WALKED   217869 OVER        joined 2  proof y4R@200000
+  b5  for.inc              PINNED    13148 NONE        WALKED    13148 NONE        joined 0  proof NONE
+  b6  for.end              PINNED     4054 NONE        WALKED     4054 NONE        joined 0  proof NONE
+== unesc_m2_mcvj (Src SrcMj): 10 blocks; cut 1; raised budget 0; no own walk 0; joined letE 8
+  b0  entry                PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof y0R@200000
+  b1  while.cond           PINNED    69417 AGREE       WALKED   110179 AGREE       joined 1  proof y1B@200000
+  b2  while.body           PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y2R@200000
+  b3  land.lhs.true        PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y3R@200000
+  b4  land.lhs.true6       PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y4R@200000
+  b5  lor.lhs.false        PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y5R@200000
+  b6  land.lhs.true15      PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y6R@200000
+  b7  if.then              PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof y7R@200000
+  b8  if.end               PINNED   183833 AGREE       WALKED   224595 OVER        joined 2  proof y8R@200000
+  b9  while.end            PINNED   212314 AGREE       WALKED   212314 AGREE       joined 0  proof y9t@200000, y9R@200000
+== unesc_packed_fixed_mcvj (Src SrcUj): 19 blocks; cut 0; raised budget 1; no own walk 0; joined letE 8
+  b0  entry                PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof y0R@200000
+  b1  for.cond             PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof y1B@200000
+  b2  for.body             PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof y2R@200000
+  b3  while.cond           PINNED    69417 AGREE       WALKED   110179 AGREE       joined 1  proof y3B@200000
+  b4  while.body           PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y4R@200000
+  b5  land.lhs.true        PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y5R@200000
+  b6  land.lhs.true7       PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y6R@200000
+  b7  lor.lhs.false        PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y7R@200000
+  b8  land.lhs.true16      PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y8R@200000
+  b9  if.then              PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof y9R@200000
+  b10 if.end               PINNED    36789 AGREE       WALKED    36789 AGREE       joined 0  proof y10R@200000
+  b11 if.then23            PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof y11R@200000
+  b12 if.end24             PINNED   183833 UNDER       WALKED   224595 AGREE       joined 2  proof y12R@400000
+  b13 while.end            PINNED    36789 AGREE       WALKED    36789 AGREE       joined 0  proof y13R@200000
+  b14 if.then33            PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof y14R@200000
+  b15 if.end34             PINNED    77084 AGREE       WALKED    77084 AGREE       joined 0  proof y15R@200000
+  b16 for.inc              PINNED    75158 AGREE       WALKED    75158 AGREE       joined 0  proof y16R@200000
+  b17 for.end              PINNED    86182 AGREE       WALKED    86182 AGREE       joined 0  proof y17R@200000
+  b18 return               PINNED     7884 AGREE       WALKED     7884 AGREE       joined 0  proof y18R@200000
+== unesc_packed_mcvj (Src SrcUpj): 13 blocks; cut 0; raised budget 1; no own walk 0; joined letE 7
+  b0  entry                PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof y0R@200000
+  b1  for.cond             PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof y1B@200000
+  b2  for.body             PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof y2R@200000
+  b3  while.cond           PINNED    69417 AGREE       WALKED   110179 AGREE       joined 1  proof y3B@200000
+  b4  while.body           PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y4R@200000
+  b5  land.lhs.true        PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y5R@200000
+  b6  lor.lhs.false        PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y6R@200000
+  b7  land.lhs.true11      PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y7R@200000
+  b8  if.then              PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof y8R@200000
+  b9  if.end               PINNED   183833 UNDER       WALKED   224595 AGREE       joined 2  proof y9R@400000
+  b10 while.end            PINNED    77084 AGREE       WALKED    77084 AGREE       joined 0  proof y10R@200000
+  b11 for.inc              PINNED    75158 AGREE       WALKED    75158 AGREE       joined 0  proof y11R@200000
+  b12 for.end              PINNED    77785 AGREE       WALKED    77785 AGREE       joined 0  proof y12R@200000
+== unesc_packed_b1_mcvj (Src SrcBj): 14 blocks; cut 0; raised budget 1; no own walk 0; joined letE 8
+  b0  entry                PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof y0R@200000
+  b1  for.cond             PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof y1B@200000
+  b2  for.body             PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof y2R@200000
+  b3  while.cond           PINNED    69417 AGREE       WALKED   110179 AGREE       joined 1  proof y3B@200000
+  b4  while.body           PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y4R@200000
+  b5  land.lhs.true        PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y5R@200000
+  b6  land.lhs.true7       PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y6R@200000
+  b7  lor.lhs.false        PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y7R@200000
+  b8  land.lhs.true16      PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof y8R@200000
+  b9  if.then              PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof y9R@200000
+  b10 if.end               PINNED   183833 UNDER       WALKED   224595 AGREE       joined 2  proof y10R@400000
+  b11 while.end            PINNED    77084 AGREE       WALKED    77084 AGREE       joined 0  proof y11R@200000
+  b12 for.inc              PINNED    75158 AGREE       WALKED    75158 AGREE       joined 0  proof y12R@200000
+  b13 for.end              PINNED    77785 AGREE       WALKED    77785 AGREE       joined 0  proof y13R@200000
+== cares_count_mcvj (Src SrcKj): 11 blocks; cut 0; raised budget 0; no own walk 0; joined letE 5
+  b0  entry                PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof k0R@200000
+  b1  for.cond             PINNED    69417 AGREE       WALKED   110179 AGREE       joined 1  proof k1B@200000
+  b2  for.body             PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof k2R@200000
+  b3  land.lhs.true        PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof k3R@200000
+  b4  if.then              PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof k4R@200000
+  b5  if.end               PINNED    13148 AGREE       WALKED    13148 AGREE       joined 0  proof k5R@200000
+  b6  for.inc              PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof k6R@200000
+  b7  for.end              PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof k7R@200000
+  b8  land.lhs.true8       PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof k8R@200000
+  b9  if.then13            PINNED    13148 AGREE       WALKED    13148 AGREE       joined 0  proof k9R@200000
+  b10 if.end15             PINNED     4054 AGREE       WALKED     4054 AGREE       joined 0  proof k10R@200000
+== cares_count_a1_mcvj (Src SrcKA1j): 10 blocks; cut 0; raised budget 0; no own walk 0; joined letE 4
+  b0  entry                PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof k0R@200000
+  b1  for.cond             PINNED    69417 AGREE       WALKED   110179 AGREE       joined 1  proof k1B@200000
+  b2  for.body             PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof k2R@200000
+  b3  land.lhs.true        PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof k3R@200000
+  b4  if.then              PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof k4R@200000
+  b5  if.end               PINNED    13148 AGREE       WALKED    13148 AGREE       joined 0  proof k5R@200000
+  b6  for.inc              PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof k6R@200000
+  b7  for.end              PINNED    69417 AGREE       WALKED   110179 AGREE       joined 1  proof k7R@200000
+  b8  if.then7             PINNED    13148 AGREE       WALKED    13148 AGREE       joined 0  proof k8R@200000
+  b9  if.end9              PINNED     4054 AGREE       WALKED     4054 AGREE       joined 0  proof k9R@200000
+== cares_encode_mcvj (Src SrcEj): 33 blocks; cut 0; raised budget 0; no own walk 0; joined letE 14
+  b0  entry                PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof f0R@200000
+  b1  land.lhs.true        PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof f1R@200000
+  b2  if.then              PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof f2R@200000
+  b3  if.end               PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof f3R@200000
+  b4  while.cond           PINNED    69417 AGREE       WALKED   110179 AGREE       joined 1  proof f4B@200000
+  b5  while.body           PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof f5R@200000
+  b6  if.then9             PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof f6R@200000
+  b7  if.end10             PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof f7R@200000
+  b8  for.cond             PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof f8B@200000
+  b9  land.rhs             PINNED    57887 AGREE       WALKED    98649 AGREE       joined 1  proof f9R@200000
+  b10 land.end             PINNED    24678 AGREE       WALKED    24678 AGREE       joined 0  proof f10R@200000
+  b11 for.body             PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof f11R@200000
+  b12 land.lhs.true19      PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof f12R@200000
+  b13 if.then23            PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof f13R@200000
+  b14 if.end25             PINNED    13148 AGREE       WALKED    13148 AGREE       joined 0  proof f14R@200000
+  b15 for.inc              PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof f15R@200000
+  b16 for.end              PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof f16R@200000
+  b17 if.then29            PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof f17R@200000
+  b18 if.end30             PINNED    78478 AGREE       WALKED    78478 AGREE       joined 0  proof f18R@200000
+  b19 for.cond33           PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof f19B@200000
+  b20 land.rhs36           PINNED    57887 AGREE       WALKED    98649 AGREE       joined 1  proof f20R@200000
+  b21 land.end40           PINNED    24678 AGREE       WALKED    24678 AGREE       joined 0  proof f21R@200000
+  b22 for.body41           PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof f22R@200000
+  b23 land.lhs.true45      PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof f23R@200000
+  b24 if.then50            PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof f24R@200000
+  b25 if.end52             PINNED   121823 AGREE       WALKED   162585 AGREE       joined 1  proof f25R@200000
+  b26 for.inc54            PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof f26R@200000
+  b27 for.end56            PINNED    69417 AGREE       WALKED   110179 AGREE       joined 1  proof f27R@200000
+  b28 if.then58            PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof f28R@200000
+  b29 if.end59             PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof f29R@200000
+  b30 while.end.loopexit   PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof f30R@200000
+  b31 while.end            PINNED    99215 AGREE       WALKED    99215 AGREE       joined 0  proof f31R@200000
+  b32 return               PINNED     4054 AGREE       WALKED     4054 AGREE       joined 0  proof f32R@200000
+== cares_encode_fixed_mcvj (Src SrcFj): 33 blocks; cut 0; raised budget 0; no own walk 0; joined letE 14
+  b0  entry                PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof f0R@200000
+  b1  land.lhs.true        PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof f1R@200000
+  b2  if.then              PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof f2R@200000
+  b3  if.end               PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof f3R@200000
+  b4  while.cond           PINNED    69417 AGREE       WALKED   110179 AGREE       joined 1  proof f4B@200000
+  b5  while.body           PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof f5R@200000
+  b6  if.then9             PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof f6R@200000
+  b7  if.end10             PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof f7R@200000
+  b8  for.cond             PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof f8B@200000
+  b9  land.rhs             PINNED    57887 AGREE       WALKED    98649 AGREE       joined 1  proof f9R@200000
+  b10 land.end             PINNED    24678 AGREE       WALKED    24678 AGREE       joined 0  proof f10R@200000
+  b11 for.body             PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof f11R@200000
+  b12 land.lhs.true19      PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof f12R@200000
+  b13 if.then23            PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof f13R@200000
+  b14 if.end25             PINNED    13148 AGREE       WALKED    13148 AGREE       joined 0  proof f14R@200000
+  b15 for.inc              PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof f15R@200000
+  b16 for.end              PINNED    25375 AGREE       WALKED    25375 AGREE       joined 0  proof f16R@200000
+  b17 if.then29            PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof f17R@200000
+  b18 if.end30             PINNED    78478 AGREE       WALKED    78478 AGREE       joined 0  proof f18R@200000
+  b19 for.cond33           PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof f19B@200000
+  b20 land.rhs36           PINNED    57887 AGREE       WALKED    98649 AGREE       joined 1  proof f20R@200000
+  b21 land.end40           PINNED    24678 AGREE       WALKED    24678 AGREE       joined 0  proof f21R@200000
+  b22 for.body41           PINNED    70114 AGREE       WALKED   110876 AGREE       joined 1  proof f22R@200000
+  b23 land.lhs.true45      PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof f23R@200000
+  b24 if.then50            PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof f24R@200000
+  b25 if.end52             PINNED   121823 AGREE       WALKED   162585 AGREE       joined 1  proof f25R@200000
+  b26 for.inc54            PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof f26R@200000
+  b27 for.end56            PINNED    69417 AGREE       WALKED   110179 AGREE       joined 1  proof f27R@200000
+  b28 if.then58            PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof f28R@200000
+  b29 if.end59             PINNED    74461 AGREE       WALKED    74461 AGREE       joined 0  proof f29R@200000
+  b30 while.end.loopexit   PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof f30R@200000
+  b31 while.end            PINNED    99215 AGREE       WALKED    99215 AGREE       joined 0  proof f31R@200000
+  b32 return               PINNED     4054 AGREE       WALKED     4054 AGREE       joined 0  proof f32R@200000
+== cares_size_fixed_mcvj (Src SrcZj): 4 blocks; cut 0; raised budget 0; no own walk 0; joined letE 1
+  b0  entry                PINNED    12451 AGREE       WALKED    12451 AGREE       joined 0  proof z0R@200000
+  b1  while.cond           PINNED    79022 AGREE       WALKED   119784 AGREE       joined 1  proof z1B@200000
+  b2  while.body           PINNED    13148 AGREE       WALKED    13148 AGREE       joined 0  proof z2R@200000
+  b3  while.end            PINNED     4751 AGREE       WALKED     4751 AGREE       joined 0  proof z3R@200000
+
+== SUMMARY over 13 programs (blocks per verdict; NONE is reported, not scored)
+  PINNED  AGREE 187  NONE 19  UNDER 5
+  WALKED  AGREE 189  NONE 19  OVER 2  UNDER 1
+LIMIT inherited: each Src*j file was DERIVED from its plain one by renames; a cut or a raised budget may be inherited.
+LIMIT trip: a declaration may walk past its tag's block; a block with NONE is spent in some other declaration.
+LIMIT model: bf-346's weights (vstepRSN, plain m2); the hardened files step with the J steppers; the kernel is unseen.

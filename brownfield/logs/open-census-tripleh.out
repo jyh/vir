@@ -1,0 +1,16 @@
+Brownfield/TripleH.lean: namespace Brownfield.TH; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield']; 0 named opens; import closure 62 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 9, findings so far 0
+attempts/TripleHRed.lean: namespace Brownfield.TH; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield']; 0 named opens; import closure 62 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  REDECLARED  Brownfield.TH.TripleH (:17) also at [('brownfield/Brownfield/TripleH.lean', 17)]
+  REDECLARED  Brownfield.TH.halts_not_diverges (:22) also at [('brownfield/Brownfield/TripleH.lean', 22)]
+  REDECLARED  Brownfield.TH.pre_conseqH (:30) also at [('brownfield/Brownfield/TripleH.lean', 30)]
+  REDECLARED  Brownfield.TH.pre_pureH (:34) also at [('brownfield/Brownfield/TripleH.lean', 34)]
+  REDECLARED  Brownfield.TH.letE_ruleH (:41) also at [('brownfield/Brownfield/TripleH.lean', 41)]
+  REDECLARED  Brownfield.TH.pure_step_ruleH (:51) also at [('brownfield/Brownfield/TripleH.lean', 51)]
+  REDECLARED  Brownfield.TH.letOp_ruleH (:58) also at [('brownfield/Brownfield/TripleH.lean', 58)]
+  REDECLARED  Brownfield.TH.ldRH (:67) also at [('brownfield/Brownfield/TripleH.lean', 67)]
+  REDECLARED  Brownfield.TH.ld1H (:77) also at [('brownfield/Brownfield/TripleH.lean', 77)]
+  named opens 0, declarations 9, findings so far 9
+open_census: 9 finding(s) over 2 file(s); index 6999 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; an `open` not at column 0 is not read; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.

@@ -1,0 +1,9 @@
+E0 (b0)    goals 2   jump goals 2   tags ['1', '2']
+E11 (b11)  goals 2   jump goals 2   tags ['12', '13']
+   b11 case jumps to 12
+   b11 case jumps to 13
+E13 (b13)  goals 2   jump goals 2   tags ['26', '26']
+   b13 → 26 writes p :=  0 + (BitVec.signExtend WPair.p32_64.hi.n s_j).toInt
+   b13 → 26 writes p :=  0 + (BitVec.signExtend WPair.p32_64.hi.n s_j).toInt
+E18 (b18)  goals 1   jump goals 1   tags ['19']
+E19 (b19)  goals 2   jump goals 2   tags ['20', '21']

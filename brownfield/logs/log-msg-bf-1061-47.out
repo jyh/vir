@@ -1,0 +1,28 @@
+messages at Brownfield/S2B/X86VersionsDnM2Wit.lean:47: 1
+info: Brownfield/S2B/X86VersionsDnM2Wit.lean:47:0: Brownfield.WVDnM2.dn_versions_m2_v112_x86j_main_d4 : (∃ mm ws m',
+    S3.R3 Brownfield.BBD.CDn Brownfield.BBD.PDn Brownfield.S2BDn.layDn (VIRC.WSt.done ws, m')
+        (X86.runP Brownfield.BBD.PDn mm Brownfield.S2BDn.cpuDn) ∧
+      VIRC.B.VRel (VIRC.lower2T Brownfield.S2BS.Γdn (Brownfield.S2BS.eTyDn 11 4 2) []).2 Brownfield.LoaderB.scaleLay
+        (VIRL2.run₂ Brownfield.WRDnK.NDn Brownfield.WRDnK.cfgDn).2 Brownfield.S2BS.dnTr
+        (VIRC.valOf
+          (VIRL1.Atom.const
+            (VIRL2.Const.bits VIRL2.Width.w32
+              (BitVec.ofInt 32
+                (Brownfield.DNS.dnSpec (Brownfield.DNV.msgOf Brownfield.S2BDn.aBd Brownfield.S2BDn.fBd 11) 11 4 2).1))))
+        ws) ∧
+  ∃ mm ws m',
+    S3.R3 Brownfield.BBDM2.CDnM2 Brownfield.BBDM2.PDnM2 Brownfield.S2BDnM2.layDnM2 (VIRC.WSt.done ws, m')
+        (X86.runP Brownfield.BBDM2.PDnM2 mm Brownfield.S2BDnM2.cpuDnM2) ∧
+      VIRC.B.VRel (VIRC.lower2T Brownfield.S2BS.ΓdnM2 (Brownfield.S2BS.eTyDnM2 11 4 2) []).2 Brownfield.LoaderB.scaleLay
+        (VIRL2.run₂ Brownfield.WRDnM2K.NDnM2 Brownfield.WRDnM2K.cfgDnM2).2 Brownfield.S2BS.dnM2Tr
+        (VIRC.valOf
+          (VIRL1.Atom.const
+            (VIRL2.Const.bits VIRL2.Width.w32
+              (BitVec.ofInt 32
+                (Brownfield.DNS.dnSpec (Brownfield.DNV.msgOf Brownfield.S2BDn.aBd Brownfield.S2BDn.fBd 11) 11 4 2).1))))
+        ws
+needle 'ResWhy': 0
+needle 'ResExit': 0
+needle '∃ mm': 2
+needle 'DNS.dnSpec': 2
+needle 'dnSpecM2': 0

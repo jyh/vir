@@ -1,0 +1,12 @@
+reports: ['plain', 'hardened']
+C1 not run: no first printer's log given
+plain: MAIN price 82; labels 0..9 real (10 default-arm repeats dropped); paths 12: {'call': 11, 'ret': 1}; on the call and return paths: let-blocks 0, loads 18, stores 0; non-tail calls 0
+hardened: MAIN price 82; labels 0..9 real (10 default-arm repeats dropped); paths 21: {'call': 11, 'fault': 9, 'ret': 1}; on the call and return paths: let-blocks 9, loads 18, stores 0; non-tail calls 0
+MAIN: plain 82 hardened 82; words equal: True
+  label 4: paths 1 (+8 FAULT); price +[456]; loads 16 -> 16; let-blocks on its paths 8; words equal True; other tests equal True, byte tests added 8; FAULT prices [5997, 5270, 4550, 3837, 3131, 2432, 1740, 957]; plain price 6373
+  label 7: paths 1 (+1 FAULT); price +[57]; loads 2 -> 2; let-blocks on its paths 1; words equal True; other tests equal True, byte tests added 1; FAULT prices [1068]; plain price 1892
+labels compared 20, unchanged 18, shapes differ 0, other tests differ 0
+plain back edges (from, to, price, word 5, word 7): [(4, 3, 6373, 'w5-8', 'w7'), (7, 6, 1892, 'w5-1', 'w7')]
+hardened back edges (from, to, price, word 5, word 7): [(4, 3, 6829, 'w5-8', 'w7'), (7, 6, 1949, 'w5-1', 'w7')]
+plain elementary cycles (2): 3->4->3 price 7512 word5 -8 · 6->7->6 price 3146 word5 -1
+hardened elementary cycles (2): 3->4->3 price 7968 word5 -8 · 6->7->6 price 3203 word5 -1

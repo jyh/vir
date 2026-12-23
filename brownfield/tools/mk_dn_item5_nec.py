@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""mk_dn_item5_nec.py — STATUS-vir row 860 P5e (PREDICTIONS-MUSL-ITEM5-P5E): the red controls of Brownfield/DnItem5Nec.lean,
+GENERATED from the green file's own declarations (P5d's block/one/mutate helpers, imported from tools/mk_dn_item5.py), so no
+mutant's text is typed.
+usage: mk_dn_item5_nec.py --red [--sites]   create attempts/DnItem5NecRed.lean (refusing if it exists); --sites prints each
+                                            predicted error site of the text just written
+       mk_dn_item5_nec.py --red-check       regenerate the red file in memory and compare (`red cmp 0` or exit 1)
+       mk_dn_item5_nec.py --sites           print the sites of the existing red file
+The controls (each changes ONE small fact; no false decision over the 256-byte message, card big-decide-split):
+  N1  not_triple_of_val with v1.1.1's triple PARTIAL (`Triple` for `TripleH`): `two_posts` needs the run to return, so the
+      application fails once; the necessity proofs need the TOTAL triple
+  N2  the value route ported to D2 (census T6, IN the domain): msgD5_eq, r5, r5_val, specD5, ne5 with D5 → D2 and the two
+      values read from the mirrors (tools/dn_spec.py: v1.1.1 at fuel end, and dnSpec), which must be EQUAL there (else
+      REFUSED); every ported fact is green and ne2's final decision is false, once
+  N3  off_clamp_D5 with the COPY clause read true: fits1D5 (= false) meets `= true`, once
+  N4  off_bound_D6 with the END clause read true: endsD6 (= false) meets `= true`, once
+"""
+import importlib.util
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SRC = os.path.join(ROOT, "Brownfield", "DnItem5Nec.lean")
+WIT = os.path.join(ROOT, "Brownfield", "DnExpandWit.lean")
+OUT = os.path.join(ROOT, "attempts", "DnItem5NecRed.lean")
+
+
+def load(name, path, argv):
+    saved = sys.argv
+    sys.argv = argv
+    try:
+        sp = importlib.util.spec_from_file_location(name, path)
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+    finally:
+        sys.argv = saved
+    return m
+
+
+def refuse(msg):
+    print("mk_dn_item5_nec: REFUSED, " + msg, file=sys.stderr)
+    sys.exit(2)
+
+
+H = load("mk_dn_item5", os.path.join(HERE, "mk_dn_item5.py"), ["mk_dn_item5.py"])
+H.refuse = refuse   # the helpers report under this tool's name
+
+
+def d2_values():
+    """D2's message and arguments from the generated witness file, and the two return values from the mirrors."""
+    text = open(WIT, encoding="utf-8").read()
+
+    def get(name):
+        m = re.findall(r"^def %s : (?:List Int|Int) := (.*)$" % name, text, re.M)
+        if len(m) != 1:
+            refuse("%s occurs %d times in DnExpandWit.lean" % (name, len(m)))
+        return eval(m[0], {"__builtins__": {}})   # a Python list or int literal, as the generator wrote it
+    msg, end, src, space = get("msgD2"), get("endD2"), get("srcD2"), get("spaceD2")
+    SPEC = load("dn_spec", os.path.join(HERE, "dn_spec.py"), ["dn_spec.py"])
+    v1 = SPEC.spec1(msg, end, src, space, end)
+    if v1 is None:
+        refuse("the v1.1.1 mirror does not end at D2 within fuel end")
+    v2 = SPEC.spec(msg, end, src, space)[0]
+    if v1[0] != v2:
+        refuse("D2 is not a same-value store (v1.1.1 %d, spec %d): N2 needs equal values" % (v1[0], v2))
+    return v1[0], v2
+
+
+def port_d2(b, v1, v2):
+    """D5 → D2 in one ported declaration; r5 → r2, ne5 → n2_ne2; the two literal values replaced."""
+    b = re.sub(r"(?<=[A-Za-z_])D5(?![0-9])", "D2", b)
+    b = re.sub(r"(?<![A-Za-z0-9_])r5(?![0-9])", "r2", b)
+    b = re.sub(r"(?<![A-Za-z0-9_])ne5(?![A-Za-z0-9_])", "n2_ne2", b)
+    if b.startswith("theorem r2_val "):
+        b = H.one(b, "= 256 :=", "= %d :=" % v1, "r2_val")
+    if b.startswith("theorem specD2 "):
+        b = H.one(b, "= -1 :=", "= %d :=" % v2, "specD2")
+    for bad in ("D5", "r5", "ne5", "256"):
+        if bad in b:
+            refuse("a %s token survived the D2 port: %r" % (bad, b[:80]))
+    return b
+
+
+def red_text():
+    text = open(SRC, encoding="utf-8").read()
+    nt = H.block(text, "theorem", "not_triple_of_val")
+    n1 = H.mutate(nt, "theorem", "not_triple_of_val", "n1_not_triple_of_val",
+                  "(h1 : TripleH P e (PostDn base dest Lb Ld fb gd o1))", "(h1 : Triple P e (PostDn base dest Lb Ld fb gd o1))")
+    v1, v2 = d2_values()
+    n2 = [port_d2(H.block(text, kind, name), v1, v2) for kind, name in
+          (("theorem", "msgD5_eq"), ("def", "r5"), ("theorem", "r5_val"), ("theorem", "specD5"), ("theorem", "ne5"))]
+    oc = H.block(text, "theorem", "off_clamp_D5")
+    n3 = H.mutate(oc, "theorem", "off_clamp_D5", "n3_off_clamp_D5", "DNW.spaceD5 true false :=", "DNW.spaceD5 true true :=")
+    ob = H.block(text, "theorem", "off_bound_D6")
+    n4 = H.mutate(ob, "theorem", "off_bound_D6", "n4_off_bound_D6", "DNW.spaceD6 false true :=", "DNW.spaceD6 true true :=")
+    head = ("/- GENERATED by brownfield/tools/mk_dn_item5_nec.py --red from Brownfield/DnItem5Nec.lean (STATUS-vir row 860,\n"
+            "  P5e; PREDICTIONS-MUSL-ITEM5-P5E). Do not edit; regenerate. N1: not_triple_of_val with v1.1.1's triple partial.\n"
+            "  N2: the value route ported to D2, a store IN the domain where both versions return %d (the mirrors). N3: CLAMP's\n"
+            "  COPY clause read true. N4: BOUND's END clause read true. Each fails once. -/\n"
+            "import Brownfield.DnItem5Nec\n\n"
+            "namespace Brownfield.DNV.Item5N.Red\nopen VIRC VIRL1 VIRL2\nopen Brownfield.TH (TripleH halts_not_diverges)\n") % v1
+    body = "\n\n".join(
+        ["/-- N1: not_triple_of_val with v1.1.1's triple PARTIAL. -/\n" + n1]
+        + ["/-- N2 (D2, in the domain; ported from D5's value route). -/\n" + b for b in n2]
+        + ["/-- N3: CLAMP at D5 with the COPY clause read true. -/\n" + n3,
+           "/-- N4: BOUND at D6 with the END clause read true. -/\n" + n4])
+    return head + "\n" + body + "\n\nend Brownfield.DNV.Item5N.Red\n"
+
+
+SITE_LINES = {
+    "n1_not_triple_of_val": ("obtain ⟨v, σ1, σ2, hq1, hq2⟩ := two_posts h1 h2 hP hwf", "two_posts", "two_posts (h1 partial)"),
+    "n2_ne2": ("rw [r2_val, specD2]; decide +kernel", "decide", "decide (equal values)"),
+    "n3_off_clamp_D5": ("offAt_of preD5 endsD5 fits1D5 not_v1_D5", "offAt_of", "offAt_of (fits1D5)"),
+    "n4_off_bound_D6": ("offAt_of preD6 endsD6 fits1D6 not_v1_D6", "offAt_of", "offAt_of (endsD6)"),
+}
+
+
+def sites(out):
+    cur, found = None, []
+    for k, l in enumerate(out.split("\n"), 1):
+        m = re.match(r"(?:theorem|def) (\w+) ", l)
+        if m:
+            cur = m.group(1)
+        if cur in SITE_LINES and l.strip() == SITE_LINES[cur][0]:
+            found.append((cur, k, l.index(SITE_LINES[cur][1]) + 1, SITE_LINES[cur][2], 1))
+    for s in found:
+        print("SITE %s line %d col %d (1-based) at %s errors %d" % s)
+    print("SITES", len(found), "ERRORS", sum(s[4] for s in found))
+    if sorted(s[0] for s in found) != sorted(SITE_LINES):
+        refuse("the sites found are not exactly one per control")
+
+
+def main(argv):
+    if argv[1:2] == ["--red"] and set(argv[2:]) <= {"--sites"}:
+        out = red_text()
+        with open(OUT, "x", encoding="utf-8") as f:   # never over an existing file; regenerate with --red-check
+            f.write(out)
+        print("wrote %s (%d B)" % (os.path.relpath(OUT, ROOT), len(out.encode("utf-8"))))
+        if "--sites" in argv:
+            sites(out)
+    elif argv[1:] == ["--red-check"]:
+        want = red_text()
+        have = open(OUT, encoding="utf-8").read()
+        print("red cmp %d" % (0 if want == have else 1))
+        sys.exit(0 if want == have else 1)
+    elif argv[1:] == ["--sites"]:
+        sites(open(OUT, encoding="utf-8").read())
+    else:
+        refuse("usage: mk_dn_item5_nec.py --red [--sites] | --red-check | --sites")
+
+
+if __name__ == "__main__":
+    main(sys.argv)

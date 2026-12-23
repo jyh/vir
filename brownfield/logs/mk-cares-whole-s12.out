@@ -1,0 +1,9 @@
+Γ₀ (index 0 first): ['call', 'buflenp', 'bufp', 'name'] ; parameters and widths: [('32', 'dnsclass'), ('32', 'type'), ('16', 'id'), ('32', 'rd'), ('32', 'max_udp_size')]
+query_wj: line 36; hypotheses ['z', 'hz', 'hzL', 'hz31', 'hz0', 'hnz', 'hbyte', 'hLc']; result width w32; precondition (RegionAt name Ln fn ∗ RegionAt call Lc gC ∗ RegionAt bufp 1 gB ∗ RegionAt buflenp 1 gL)
+the final store's regions (PostW's, filled): (RegionAt name Ln fn ∗ RegionAt call Lc (put call (heapW (bsR name fn z 0) (BitVec.ofInt 16 id).toNat (BitVec.ofInt 32 rd).toNat (BitVec.ofInt 32 type).toNat (BitVec.ofInt 32 dnsclass).toNat (BitVec.ofInt 32 max_udp_size).toNat) gC) ∗ RegionAt bufp 1 (Function.update gB (bufp + 0) ((CWS.query (bsR name fn z 0) (BitVec.ofInt 16 id).toNat (BitVec.ofInt 32 rd).toNat (BitVec.ofInt 32 type).toNat (BitVec.ofInt 32 dnsclass).toNat (BitVec.ofInt 32 max_udp_size).toNat).2.2.1 : Int)) ∗ RegionAt buflenp 1 (Function.update gL (buflenp + 0) ((CWS.query (bsR name fn z 0) (BitVec.ofInt 16 id).toNat (BitVec.ofInt 32 rd).toNat (BitVec.ofInt 32 type).toNat (BitVec.ofInt 32 dnsclass).toNat (BitVec.ofInt 32 max_udp_size).toNat).2.1 : Int)))
+eTyWj: 5 letOp annotations replaced; the core cut out of the open entry (state 926 characters) and the closed one (977)
+Brownfield/S2B/TypedWj.lean: 120 lines
+Brownfield/S2B/StaticsWj.lean: 75 lines
+Brownfield/S2B/EnvWj.lean: 44 lines
+Brownfield/S2B/TransferWj.lean: 76 lines
+attempts/S12WjReds.lean: 47 lines; marks [(19, 'theorem wj_value_typed_oldB '), (39, 'exact ⟨hv.symm, σq, hq, hσ, '), (42, 'theorem wj_link_capswap (dns'), (47, 'end Brownfield.S2BS.RT')]

@@ -1,0 +1,8 @@
+D4 msg [3, 192, 5, 1, 1, 128, 0, 5, 192, 5, 5] len 11 nonzero 10 max 192
+D4 dest [170, 170] len 2 constant fill nonzero 2
+D4 en src space 11 4 2 bases 0 11
+B1 0<=src<=en<=len: True SpaceOK: True MsgLen: True
+cells written by the machine (nonzero, both regions): 12
+argument words: 2 caps x (pointer, length) = 4
+regions: 2, unions: 1 (W: 4 regions, 3 unions)
+runD4 proof line: decide +kernel

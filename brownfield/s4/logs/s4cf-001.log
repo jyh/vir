@@ -1,0 +1,17 @@
+s4-crc-fast.sh: EmitCrc.lean sha256 ba7ec828eecb8fb7 full log 156974 bytes sha256 db5350e812466728
+S4-CRC instructions 3210 bytes 14127 table 1 needW 13 [13] pairs 324 most-differences 2
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=395 (lake 395 + lean 0; plain 395)
+saltbuild EXIT=0
+CB2 324 programs; each differs from the first one only at crc: 35184372088913 (282 times), len: 35184372088958 (321 times)
+texts 167 lengths [1, 2, 3, 4, 5, 7, 8, 10]
+P start 0x200000000000 instructions 3210 bytes 14127
+the image is new
+the committed image and fields are these
+XED COMPARE P: agree 3210 of 3210, decoded 3210, differ 0, ends together True
+PO6 runs 693; not zlib's value: 0; the interpreter's record is the processor's: 693; above the bound: 0; changed the buffer or the table: 0
+  435271307 instructions; from 1,000 bytes on 0.9615 to 0.9689 of the bound; the million bytes 286751137
+  most room used (ENV, STACK bytes): 1104 40
+  no committed table
+PO7 a million bytes, milliseconds, the middle of 5: old 112.7 (109.6 to 115.0), new 36.1 (35.4 to 36.8); 3.12 times
+CRC-FAST-END ok
+S4-CRC-FAST-END s4cf-001 ok

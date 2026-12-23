@@ -1,0 +1,40 @@
+MODE D16 poison=0 layer=0 nodefault=0 movechk=0 ACCEPTED
+MODE D16 poison=0 layer=0 nodefault=1 movechk=0 ACCEPTED
+MODE D16 poison=0 layer=1 nodefault=0 movechk=0 ACCEPTED
+MODE D16 poison=0 layer=1 nodefault=1 movechk=0 ACCEPTED
+MODE D16 poison=1 layer=0 nodefault=0 movechk=0 ACCEPTED
+MODE D16 poison=1 layer=0 nodefault=1 movechk=0 ACCEPTED
+MODE D16 poison=1 layer=1 nodefault=0 movechk=0 ACCEPTED
+MODE D16 poison=1 layer=1 nodefault=1 movechk=0 ACCEPTED
+MODE D16 poison=0 layer=0 nodefault=0 movechk=1 ACCEPTED
+MODE D16 poison=0 layer=0 nodefault=1 movechk=1 ACCEPTED
+MODE D16 poison=0 layer=1 nodefault=0 movechk=1 ACCEPTED
+MODE D16 poison=0 layer=1 nodefault=1 movechk=1 ACCEPTED
+MODE D16 poison=1 layer=0 nodefault=0 movechk=1 ACCEPTED
+MODE D16 poison=1 layer=0 nodefault=1 movechk=1 ACCEPTED
+MODE D16 poison=1 layer=1 nodefault=0 movechk=1 ACCEPTED
+MODE D16 poison=1 layer=1 nodefault=1 movechk=1 ACCEPTED
+MODE C layer nodefault capvar                 ACCEPTED
+MODE H layer nodefault capvar +hardened       ACCEPTED
+population: 11111 cases (cases_888.size())
+table: 11111 rows
+AGREE  D16 poison=0 layer=0 nodefault=0 movechk=0 agree 11111 of 11111 (PROBE form 0)
+AGREE  D16 poison=0 layer=0 nodefault=1 movechk=0 agree 11111 of 11111 (PROBE form 0)
+AGREE  D16 poison=0 layer=1 nodefault=0 movechk=0 agree 11111 of 11111 (PROBE form 0)
+AGREE  D16 poison=0 layer=1 nodefault=1 movechk=0 agree 11111 of 11111 (PROBE form 0)
+AGREE  D16 poison=1 layer=0 nodefault=0 movechk=0 agree 11111 of 11111 (PROBE form 0)
+AGREE  D16 poison=1 layer=0 nodefault=1 movechk=0 agree 11111 of 11111 (PROBE form 0)
+AGREE  D16 poison=1 layer=1 nodefault=0 movechk=0 agree 11111 of 11111 (PROBE form 0)
+AGREE  D16 poison=1 layer=1 nodefault=1 movechk=0 agree 11111 of 11111 (PROBE form 0)
+AGREE  D16 poison=0 layer=0 nodefault=0 movechk=1 agree 11111 of 11111 (PROBE form 251)
+AGREE  D16 poison=0 layer=0 nodefault=1 movechk=1 agree 11111 of 11111 (PROBE form 251)
+AGREE  D16 poison=0 layer=1 nodefault=0 movechk=1 agree 11111 of 11111 (PROBE form 251)
+AGREE  D16 poison=0 layer=1 nodefault=1 movechk=1 agree 11111 of 11111 (PROBE form 251)
+AGREE  D16 poison=1 layer=0 nodefault=0 movechk=1 agree 11111 of 11111 (PROBE form 251)
+AGREE  D16 poison=1 layer=0 nodefault=1 movechk=1 agree 11111 of 11111 (PROBE form 251)
+AGREE  D16 poison=1 layer=1 nodefault=0 movechk=1 agree 11111 of 11111 (PROBE form 251)
+AGREE  D16 poison=1 layer=1 nodefault=1 movechk=1 agree 11111 of 11111 (PROBE form 251)
+AGREE  C layer nodefault capvar                 agree 11111 of 11111 (PROBE form 0)
+AGREE  H layer nodefault capvar +hardened       agree 11111 of 11111 (PROBE form 251)
+cjson_minify_diff: modes 18, runs 199998, agree 199998, differ 0
+default rc=0

@@ -1,0 +1,1413 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/SrcCvS4Stat.lean file_sha256=5bf0e661068836b9 imports=Brownfield.S2B.SrcR,Brownfield.GreenCrc32Cv extimports=Mathlib.Tactic.ClearExcept prints=0 src=ffee94591164bfbf srcfiles=407 start=1796196044699
+saltqueue: ticket P2 seat=root pid=85164
+saltbuild: audit: building the imports first: Brownfield.S2B.SrcR Brownfield.GreenCrc32Cv Mathlib.Tactic.ClearExcept
+⚠ [5/367] Replayed VIRL1.Semantics
+warning: VIRL1/Semantics.lean:61:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [621/676] Replayed VIRL1.L1
+warning: VIRL1/L1.lean:71:83: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [626/676] Replayed VIRL2.Sig2
+warning: VIRL2/Sig2.lean:136:46: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [627/676] Replayed VIRL2.ModIntFacts
+warning: VIRL2/ModIntFacts.lean:96:41: '(try omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/ModIntFacts.lean:97:55: 'exact or_iff_not_imp_left.symm' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/ModIntFacts.lean:97:88: 'tauto' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/ModIntFacts.lean:97:55: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/ModIntFacts.lean:97:88: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [732/800] Replayed VIRL2.Step2
+warning: VIRL2/Step2.lean:30:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [735/800] Replayed VIRL2.Axioms
+warning: VIRL2/Axioms.lean:78:76: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [738/800] Replayed VIRL2.Denot2
+warning: VIRL2/Denot2.lean:43:58: This simp argument is unused:
+  hvs
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵v̵s̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Denot2.lean:45:65: This simp argument is unused:
+  hop
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵o̵p̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [740/800] Replayed VIRL2.Triples
+warning: VIRL2/Triples.lean:26:23: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Triples.lean:93:33: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Triples.lean:96:33: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [742/800] Replayed VIRL2.Adequacy2
+warning: VIRL2/Adequacy2.lean:62:10: 'simp [head] at hh' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/Adequacy2.lean:62:10: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [743/800] Replayed VIRL2.Conservative
+warning: VIRL2/Conservative.lean:114:19: This simp argument is unused:
+  Option.map_some
+
+Hint: Omit it from the simp argument list.
+  simp only [Option.m̵a̵p̵_̵s̵o̵m̵e̵,̵ ̵O̵p̵t̵i̵o̵n̵.̵bind_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Conservative.lean:383:63: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [745/800] Replayed VIRL2.SemBase
+warning: VIRL2/SemBase.lean:39:96: '(rename_i h; simp at h)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/SemBase.lean:39:96: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [746/800] Replayed VIRL2.MaskLemmas
+warning: VIRL2/MaskLemmas.lean:18:63: This simp argument is unused:
+  show Δ₁.length + 1 + m - 1 - Δ₁.length = m by omega
+
+Hint: Omit it from the simp argument list.
+  simp [show Δ₁.length + 1 + m - Δ₁.length = m + 1 by omega,̵ ̵s̵h̵o̵w̵ ̵Δ̵₁̵.̵l̵e̵n̵g̵t̵h̵ ̵+̵ ̵1̵ ̵+̵ ̵m̵ ̵-̵ ̵1̵ ̵-̵ ̵Δ̵₁̵.̵l̵e̵n̵g̵t̵h̵ ̵=̵ ̵m̵ ̵b̵y̵ ̵o̵m̵e̵g̵a̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/MaskLemmas.lean:25:60: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/MaskLemmas.lean:25:60: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/MaskLemmas.lean:94:95: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRL2/MaskLemmas.lean:107:97: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [747/800] Replayed VIRL2.Subst2
+warning: VIRL2/Subst2.lean:14:63: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/Subst2.lean:14:63: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/Subst2.lean:29:90: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRL2/Subst2.lean:103:66: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Subst2.lean:113:68: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [750/800] Replayed VIRL2.RTSubst
+warning: VIRL2/RTSubst.lean:46:69: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:58:71: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:186:73: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:207:75: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [754/800] Replayed VIRL2.ModIntM3
+warning: VIRL2/ModIntM3.lean:166:31: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [767/800] Replayed VIRC.Sim
+warning: VIRC/Sim.lean:22:41: '(simp only [Atom.var.injEq]; omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRC/Sim.lean:22:41: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRC/Sim.lean:197:87: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRC/Sim.lean:359:28: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRC/Sim.lean:360:31: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [768/800] Replayed VIRC.S1
+warning: VIRC/S1.lean:146:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/S1.lean:151:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [772/800] Replayed Brownfield.S2B.Sim2B
+warning: Brownfield/S2B/Sim2B.lean:70:59: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/S2B/Sim2B.lean:212:12: This simp argument is unused:
+  List.take_append_of_le_length
+
+Hint: Omit it from the simp argument list.
+  s̵i̵m̵p̵ ̵[̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵a̵p̵p̵e̵n̵d̵_̵o̵f̵_̵l̵e̵_̵l̵e̵n̵g̵t̵h̵,̵ ̵h̵l̵]̵s̲i̲m̲p̲ ̲[̲h̲l̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/Sim2B.lean:603:8: This simp argument is unused:
+  List.getElem?_take
+
+Hint: Omit it from the simp argument list.
+  simp [List.getElem?_t̵a̵k̵e̵,̵ ̵L̵i̵s̵t̵.̵g̵e̵t̵E̵l̵e̵m̵?̵_̵drop] at h0 h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/Sim2B.lean:842:73: Variable name `i` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Brownfield/S2B/Sim2B.lean:978:50: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [MOp.args, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false, or_self] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/S2B/Sim2B.lean:1129:0: 'VIRC.sim2_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [773/800] Replayed Brownfield.S2B.S2B
+info: Brownfield/S2B/S2B.lean:163:0: 'VIRC.s2_converse' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [774/800] Replayed Brownfield.S2B.NoOvfB
+warning: Brownfield/S2B/NoOvfB.lean:85:43: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, List.m̵e̵m̵_̵s̵i̵ng̵l̵e̵t̵on̵,̵ ̵L̵i̵s̵t.̵n̵o̵t̵_mem_nil, or_false, forall_eq_or_imp,
+        forall_eq] at hn
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/NoOvfB.lean:86:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/S2B/NoOvfB.lean:87:27: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/S2B/NoOvfB.lean:254:53: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false] at ho
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/NoOvfB.lean:268:53: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false] at ho
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/S2B/NoOvfB.lean:395:0: 'VIRC.s2_refines_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [775/800] Replayed Brownfield.S2B.ComposeB
+info: Brownfield/S2B/ComposeB.lean:126:0: 'VIRC.compile_converse' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [776/800] Replayed Brownfield.S2B.NoOvfSrcB
+warning: Brownfield/S2B/NoOvfSrcB.lean:156:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/NoOvfSrcB.lean:161:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/S2B/NoOvfSrcB.lean:334:0: 'VIRC.compile_refines_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [780/800] Replayed Brownfield.Lift
+info: Brownfield/Lift.lean:58:0: 'Brownfield.lift_sum' depends on axioms: [propext]
+info: Brownfield/Lift.lean:59:0: 'Brownfield.frag_sum' depends on axioms: [propext]
+info: Brownfield/Lift.lean:60:0: 'Brownfield.s1_sum' depends on axioms: [propext]
+⚠ [781/800] Replayed Brownfield.Green
+warning: Brownfield/Green.lean:143:40: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, stA, hge]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:143:70: This simp argument is unused:
+  stA
+
+Hint: Omit it from the simp argument list.
+  simp [S₂, Const.toBool, Const.ofL1, s̵t̵A̵,̵ ̵hge]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:37: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:50: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:77: This simp argument is unused:
+  Nat.reduceLT
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵L̵T̵,̵ ̵Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:170:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, stA, hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:170:69: This simp argument is unused:
+  stA
+
+Hint: Omit it from the simp argument list.
+  simp [S₂, Const.toBool, Const.ofL1, s̵t̵A̵,̵ ̵hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:181:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:181:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:183:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:183:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:185:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff,
+  ̵  ̵ ̵ ̵ ̵ ̵Function.update_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:185:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceSub, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵,̵Function.update_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:188:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:188:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:188:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:189:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:201:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:201:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:201:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:202:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:189:69: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/Green.lean:202:69: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/Green.lean:221:60: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:221:89: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:221:104: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:223:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:239:40: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/Green.lean:267:0: 'Brownfield.loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Green.lean:268:0: 'Brownfield.green' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Green.lean:269:0: 'Brownfield.green_s1' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [782/800] Replayed Brownfield.Mop
+info: Brownfield/Mop.lean:21:0: 'Brownfield.mop_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [783/800] Replayed Brownfield.TLOps
+info: Brownfield/TLOps.lean:88:0: 'Brownfield.cmp_slt32' depends on axioms: [propext, Quot.sound]
+info: Brownfield/TLOps.lean:89:0: 'Brownfield.addNsw32' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TLOps.lean:90:0: 'Brownfield.sext32_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TLOps.lean:91:0: 'Brownfield.toIntS64' depends on axioms: [propext, Quot.sound]
+info: Brownfield/TLOps.lean:92:0: 'Brownfield.zext8_32' depends on axioms: [propext, Quot.sound]
+info: Brownfield/TLOps.lean:93:0: 'Brownfield.toIntU8' depends on axioms: [propext, Quot.sound]
+ℹ [793/800] Replayed Brownfield.TLLift
+info: Brownfield/TLLift.lean:69:0: 'Brownfield.tl_s1_bool_logic' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:70:0: 'Brownfield.tl_s1_sum_copy' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:71:0: 'Brownfield.tl_s1_plant_R1' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:72:0: 'Brownfield.tl_s1_plant_R2' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:73:0: 'Brownfield.tl_s1_u32_add' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:74:0: 'Brownfield.tl_s1_trunc8' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:75:0: 'Brownfield.tl_s1_shl32' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:76:0: 'Brownfield.tl_s1_udiv32' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:77:0: 'Brownfield.tl_s1_and64' depends on axioms: [propext]
+⚠ [794/800] Replayed Brownfield.TLGreen
+warning: Brownfield/TLGreen.lean:47:79: Variable name `hs0` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Brownfield/TLGreen.lean:47:93: Variable name `hs1` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Brownfield/TLGreen.lean:59:35: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:59:60: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:59:89: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:59:104: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:60:38: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, hge]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:60:56: This simp argument is unused:
+  Const.ofL1
+
+Hint: Omit it from the simp argument list.
+  simp [S₂, Const.toBool, C̵o̵n̵s̵t̵.̵o̵f̵L̵1̵,̵ ̵hge]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:72:35: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:72:48: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:72:60: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:72:75: This simp argument is unused:
+  Nat.reduceLT
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵L̵T̵,̵ ̵Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:72:89: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:72:104: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:104:37: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:104:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:104:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:104:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:105:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:105:57: This simp argument is unused:
+  Const.ofL1
+
+Hint: Omit it from the simp argument list.
+  simp [S₂, Const.toBool, C̵o̵n̵s̵t̵.̵o̵f̵L̵1̵,̵ ̵hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:117:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:117:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:120:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:120:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:122:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:122:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:125:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:125:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:128:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:128:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:131:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:131:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:134:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:134:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:136:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:136:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:139:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:139:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:142:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:142:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:144:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff,
+  ̵  ̵ ̵ ̵ ̵ ̵Function.update_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:144:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceSub, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵,̵Function.update_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:148:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:148:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:152:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:152:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:157:37: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:157:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:157:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:157:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:171:37: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:171:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:171:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:171:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/TLGreen.lean:179:0: 'Brownfield.mopR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TLGreen.lean:180:0: 'Brownfield.loopL_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TLGreen.lean:181:0: 'Brownfield.loopL' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [795/800] Replayed Brownfield.Stepper
+warning: Brownfield/Stepper.lean:66:52: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Stepper.lean:69:53: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Stepper.lean:85:51: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/Stepper.lean:178:0: 'Brownfield.dispatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Stepper.lean:179:0: 'Brownfield.dispatch_default' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Stepper.lean:180:0: 'Brownfield.enter' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Stepper.lean:181:0: 'Brownfield.enter_default' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Stepper.lean:182:0: 'Brownfield.jump_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [796/800] Replayed Brownfield.S2B.SrcR
+warning: Brownfield/S2B/SrcR.lean:140:52: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/SrcR.lean:143:53: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/SrcR.lean:159:51: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/S2B/SrcR.lean:307:0: 'Brownfield.SR.srcR_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:308:0: 'Brownfield.SR.srcR_ret' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:309:0: 'Brownfield.SR.srcR_mop' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:310:0: 'Brownfield.SR.srcR_ld' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:311:0: 'Brownfield.SR.jumpR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:312:0: 'Brownfield.SR.dispatchR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:313:0: 'Brownfield.SR.dispatch_defaultR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:314:0: 'Brownfield.SR.enterR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:315:0: 'Brownfield.SR.enter_defaultR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:316:0: 'Brownfield.SR.inR_toIntW' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:317:0: 'Brownfield.SR.ctl_not_inR' depends on axioms: [propext, Quot.sound]
+ℹ [798/800] Replayed Brownfield.GreenCrc32
+info: Brownfield/GreenCrc32.lean:153:0: 'Brownfield.CR.and255' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCrc32.lean:154:0: 'Brownfield.CR.c3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCrc32.lean:155:0: 'Brownfield.CR.crc32_v1_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [800/800] Replayed Brownfield.GreenCrc32Cv
+info: Brownfield/GreenCrc32Cv.lean:131:0: 'Brownfield.CVS.eCv'_eq' depends on axioms: [propext]
+info: Brownfield/GreenCrc32Cv.lean:132:0: 'Brownfield.CVS.v3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCrc32Cv.lean:133:0: 'Brownfield.CVS.crc32_cv_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (800 jobs).
+VSTAT A entry hb=11080 goals=1 locals=16 lctxobjs=176 tobjs=987 tdepth=155 mdecls=61 eassign=60 dassign=0
+VSTAT A norm hb=15438 goals=1 locals=16 lctxobjs=176 tobjs=955 tdepth=162 mdecls=62 eassign=61 dassign=0
+VSTAT A s hb=20429 goals=1 locals=16 lctxobjs=176 tobjs=949 tdepth=161 mdecls=134 eassign=133 dassign=0
+VSTAT A s hb=24105 goals=1 locals=17 lctxobjs=181 tobjs=949 tdepth=160 mdecls=209 eassign=207 dassign=1
+VSTAT A s hb=27557 goals=1 locals=17 lctxobjs=181 tobjs=945 tdepth=159 mdecls=275 eassign=273 dassign=1
+VSTAT A s hb=32121 goals=1 locals=18 lctxobjs=182 tobjs=941 tdepth=158 mdecls=352 eassign=349 dassign=2
+VSTAT A s hb=34652 goals=1 locals=19 lctxobjs=187 tobjs=941 tdepth=157 mdecls=377 eassign=373 dassign=3
+VSTAT A s hb=37185 goals=1 locals=20 lctxobjs=194 tobjs=938 tdepth=156 mdecls=402 eassign=397 dassign=4
+VSTAT A s hb=40876 goals=1 locals=21 lctxobjs=199 tobjs=925 tdepth=155 mdecls=481 eassign=475 dassign=5
+VSTAT A s hb=43374 goals=1 locals=22 lctxobjs=204 tobjs=920 tdepth=154 mdecls=506 eassign=499 dassign=6
+VSTAT A s hb=46122 goals=1 locals=22 lctxobjs=204 tobjs=929 tdepth=153 mdecls=526 eassign=519 dassign=6
+VSTAT A s hb=49449 goals=1 locals=22 lctxobjs=204 tobjs=925 tdepth=152 mdecls=594 eassign=587 dassign=6
+VSTAT A s hb=58554 goals=1 locals=23 lctxobjs=205 tobjs=905 tdepth=151 mdecls=618 eassign=610 dassign=7
+VSTAT A s hb=60976 goals=1 locals=24 lctxobjs=210 tobjs=901 tdepth=150 mdecls=643 eassign=634 dassign=8
+VSTAT A s hb=63401 goals=1 locals=25 lctxobjs=217 tobjs=898 tdepth=149 mdecls=668 eassign=658 dassign=9
+VSTAT A s hb=65971 goals=1 locals=26 lctxobjs=222 tobjs=886 tdepth=148 mdecls=697 eassign=686 dassign=10
+VSTAT A s hb=68408 goals=1 locals=27 lctxobjs=227 tobjs=886 tdepth=147 mdecls=722 eassign=710 dassign=11
+VSTAT A s hb=71646 goals=1 locals=27 lctxobjs=227 tobjs=882 tdepth=146 mdecls=788 eassign=776 dassign=11
+VSTAT A s hb=81715 goals=1 locals=28 lctxobjs=228 tobjs=878 tdepth=145 mdecls=812 eassign=799 dassign=12
+VSTAT A s hb=84039 goals=1 locals=29 lctxobjs=233 tobjs=874 tdepth=144 mdecls=837 eassign=823 dassign=13
+VSTAT A s hb=86369 goals=1 locals=30 lctxobjs=240 tobjs=871 tdepth=143 mdecls=862 eassign=847 dassign=14
+VSTAT A s hb=88846 goals=1 locals=31 lctxobjs=245 tobjs=856 tdepth=142 mdecls=891 eassign=875 dassign=15
+VSTAT A s hb=91183 goals=1 locals=32 lctxobjs=250 tobjs=851 tdepth=141 mdecls=916 eassign=899 dassign=16
+VSTAT A s hb=93783 goals=1 locals=32 lctxobjs=250 tobjs=860 tdepth=140 mdecls=936 eassign=919 dassign=16
+VSTAT A s hb=96923 goals=1 locals=32 lctxobjs=250 tobjs=856 tdepth=139 mdecls=1004 eassign=987 dassign=16
+VSTAT A s hb=106379 goals=1 locals=33 lctxobjs=251 tobjs=836 tdepth=138 mdecls=1028 eassign=1010 dassign=17
+VSTAT A s hb=108654 goals=1 locals=34 lctxobjs=256 tobjs=832 tdepth=137 mdecls=1053 eassign=1034 dassign=18
+VSTAT A s hb=110940 goals=1 locals=35 lctxobjs=263 tobjs=829 tdepth=136 mdecls=1078 eassign=1058 dassign=19
+VSTAT A s hb=113383 goals=1 locals=36 lctxobjs=268 tobjs=817 tdepth=135 mdecls=1107 eassign=1086 dassign=20
+VSTAT A s hb=115698 goals=1 locals=37 lctxobjs=273 tobjs=817 tdepth=134 mdecls=1132 eassign=1110 dassign=21
+VSTAT A s hb=118751 goals=1 locals=37 lctxobjs=273 tobjs=813 tdepth=133 mdecls=1198 eassign=1176 dassign=21
+VSTAT A s hb=141673 goals=1 locals=38 lctxobjs=274 tobjs=809 tdepth=132 mdecls=1222 eassign=1199 dassign=22
+VSTAT A s hb=143889 goals=1 locals=39 lctxobjs=279 tobjs=805 tdepth=131 mdecls=1247 eassign=1223 dassign=23
+VSTAT A s hb=146123 goals=1 locals=40 lctxobjs=286 tobjs=802 tdepth=130 mdecls=1272 eassign=1247 dassign=24
+VSTAT A s hb=148522 goals=1 locals=41 lctxobjs=291 tobjs=787 tdepth=129 mdecls=1301 eassign=1275 dassign=25
+VSTAT A s hb=150788 goals=1 locals=42 lctxobjs=296 tobjs=782 tdepth=128 mdecls=1326 eassign=1299 dassign=26
+VSTAT A s hb=153335 goals=1 locals=42 lctxobjs=296 tobjs=791 tdepth=127 mdecls=1346 eassign=1319 dassign=26
+VSTAT A s hb=156293 goals=1 locals=42 lctxobjs=296 tobjs=787 tdepth=126 mdecls=1414 eassign=1387 dassign=26
+VSTAT A s hb=166418 goals=1 locals=43 lctxobjs=297 tobjs=767 tdepth=125 mdecls=1438 eassign=1410 dassign=27
+VSTAT A s hb=168645 goals=1 locals=44 lctxobjs=302 tobjs=763 tdepth=124 mdecls=1463 eassign=1434 dassign=28
+VSTAT A s hb=170895 goals=1 locals=45 lctxobjs=309 tobjs=760 tdepth=123 mdecls=1488 eassign=1458 dassign=29
+VSTAT A s hb=173321 goals=1 locals=46 lctxobjs=314 tobjs=748 tdepth=122 mdecls=1517 eassign=1486 dassign=30
+VSTAT A s hb=175624 goals=1 locals=47 lctxobjs=319 tobjs=748 tdepth=121 mdecls=1542 eassign=1510 dassign=31
+VSTAT A s hb=178495 goals=1 locals=47 lctxobjs=319 tobjs=744 tdepth=120 mdecls=1608 eassign=1576 dassign=31
+VSTAT A s hb=221861 goals=1 locals=48 lctxobjs=320 tobjs=740 tdepth=119 mdecls=1632 eassign=1599 dassign=32
+VSTAT A s hb=224091 goals=1 locals=49 lctxobjs=325 tobjs=736 tdepth=118 mdecls=1657 eassign=1623 dassign=33
+VSTAT A s hb=226354 goals=1 locals=50 lctxobjs=332 tobjs=733 tdepth=117 mdecls=1682 eassign=1647 dassign=34
+VSTAT A s hb=228801 goals=1 locals=51 lctxobjs=337 tobjs=718 tdepth=116 mdecls=1711 eassign=1675 dassign=35
+VSTAT A s hb=231122 goals=1 locals=52 lctxobjs=342 tobjs=713 tdepth=115 mdecls=1736 eassign=1699 dassign=36
+VSTAT A s hb=233747 goals=1 locals=52 lctxobjs=342 tobjs=722 tdepth=114 mdecls=1756 eassign=1719 dassign=36
+VSTAT A s hb=236527 goals=1 locals=52 lctxobjs=342 tobjs=718 tdepth=113 mdecls=1824 eassign=1787 dassign=36
+VSTAT A s hb=247785 goals=1 locals=53 lctxobjs=343 tobjs=698 tdepth=112 mdecls=1848 eassign=1810 dassign=37
+VSTAT A s hb=250103 goals=1 locals=54 lctxobjs=348 tobjs=694 tdepth=111 mdecls=1873 eassign=1834 dassign=38
+VSTAT A s hb=252460 goals=1 locals=55 lctxobjs=355 tobjs=691 tdepth=110 mdecls=1898 eassign=1858 dassign=39
+VSTAT A s hb=255016 goals=1 locals=56 lctxobjs=360 tobjs=679 tdepth=109 mdecls=1927 eassign=1886 dassign=40
+VSTAT A s hb=257463 goals=1 locals=57 lctxobjs=365 tobjs=679 tdepth=108 mdecls=1952 eassign=1910 dassign=41
+VSTAT A s hb=260164 goals=1 locals=57 lctxobjs=365 tobjs=675 tdepth=107 mdecls=2018 eassign=1976 dassign=41
+VSTAT A s hb=332611 goals=1 locals=58 lctxobjs=366 tobjs=671 tdepth=106 mdecls=2042 eassign=1999 dassign=42
+VSTAT A s hb=335020 goals=1 locals=59 lctxobjs=371 tobjs=667 tdepth=105 mdecls=2067 eassign=2023 dassign=43
+VSTAT A s hb=337478 goals=1 locals=60 lctxobjs=378 tobjs=664 tdepth=104 mdecls=2092 eassign=2047 dassign=44
+VSTAT A s hb=340148 goals=1 locals=61 lctxobjs=383 tobjs=649 tdepth=103 mdecls=2121 eassign=2075 dassign=45
+VSTAT A s hb=342706 goals=1 locals=62 lctxobjs=388 tobjs=644 tdepth=102 mdecls=2146 eassign=2099 dassign=46
+VSTAT A s hb=345593 goals=1 locals=62 lctxobjs=388 tobjs=653 tdepth=101 mdecls=2166 eassign=2119 dassign=46
+VSTAT A s hb=348205 goals=1 locals=62 lctxobjs=388 tobjs=649 tdepth=100 mdecls=2234 eassign=2187 dassign=46
+VSTAT A s hb=361199 goals=1 locals=63 lctxobjs=389 tobjs=629 tdepth=99 mdecls=2258 eassign=2210 dassign=47
+VSTAT A s hb=363790 goals=1 locals=64 lctxobjs=394 tobjs=625 tdepth=98 mdecls=2283 eassign=2234 dassign=48
+VSTAT A s hb=366440 goals=1 locals=65 lctxobjs=401 tobjs=622 tdepth=97 mdecls=2308 eassign=2258 dassign=49
+VSTAT A s hb=369314 goals=1 locals=66 lctxobjs=406 tobjs=610 tdepth=96 mdecls=2337 eassign=2286 dassign=50
+VSTAT A s hb=372092 goals=1 locals=67 lctxobjs=411 tobjs=610 tdepth=95 mdecls=2362 eassign=2310 dassign=51
+VSTAT A s hb=374622 goals=1 locals=67 lctxobjs=411 tobjs=606 tdepth=94 mdecls=2428 eassign=2376 dassign=51
+VSTAT A s hb=485671 goals=1 locals=68 lctxobjs=412 tobjs=602 tdepth=93 mdecls=2452 eassign=2399 dassign=52
+VSTAT A s hb=488452 goals=1 locals=69 lctxobjs=417 tobjs=598 tdepth=92 mdecls=2477 eassign=2423 dassign=53
+VSTAT A s hb=491303 goals=1 locals=70 lctxobjs=424 tobjs=595 tdepth=91 mdecls=2502 eassign=2447 dassign=54
+VSTAT A s hb=494391 goals=1 locals=71 lctxobjs=429 tobjs=580 tdepth=90 mdecls=2531 eassign=2475 dassign=55
+VSTAT A s hb=497382 goals=1 locals=72 lctxobjs=434 tobjs=575 tdepth=89 mdecls=2556 eassign=2499 dassign=56
+VSTAT A s hb=500733 goals=1 locals=72 lctxobjs=434 tobjs=584 tdepth=88 mdecls=2576 eassign=2519 dassign=56
+VSTAT A s hb=503173 goals=1 locals=72 lctxobjs=434 tobjs=580 tdepth=87 mdecls=2644 eassign=2587 dassign=56
+VSTAT A s hb=518617 goals=1 locals=73 lctxobjs=435 tobjs=560 tdepth=86 mdecls=2668 eassign=2610 dassign=57
+VSTAT A s hb=521689 goals=1 locals=74 lctxobjs=440 tobjs=556 tdepth=85 mdecls=2693 eassign=2634 dassign=58
+VSTAT A s hb=524843 goals=1 locals=75 lctxobjs=447 tobjs=553 tdepth=84 mdecls=2718 eassign=2658 dassign=59
+VSTAT A s hb=528251 goals=1 locals=76 lctxobjs=452 tobjs=541 tdepth=83 mdecls=2747 eassign=2686 dassign=60
+VSTAT A s hb=531582 goals=1 locals=77 lctxobjs=457 tobjs=541 tdepth=82 mdecls=2772 eassign=2710 dassign=61
+VSTAT A s hb=533939 goals=1 locals=77 lctxobjs=457 tobjs=537 tdepth=81 mdecls=2838 eassign=2776 dassign=61
+VSTAT A s hb=694105 goals=1 locals=78 lctxobjs=458 tobjs=533 tdepth=80 mdecls=2862 eassign=2799 dassign=62
+VSTAT A s hb=697485 goals=1 locals=79 lctxobjs=463 tobjs=529 tdepth=79 mdecls=2887 eassign=2823 dassign=63
+VSTAT A s hb=700961 goals=1 locals=80 lctxobjs=470 tobjs=526 tdepth=78 mdecls=2912 eassign=2847 dassign=64
+VSTAT A s hb=704706 goals=1 locals=81 lctxobjs=475 tobjs=511 tdepth=77 mdecls=2941 eassign=2875 dassign=65
+VSTAT A s hb=708376 goals=1 locals=82 lctxobjs=480 tobjs=506 tdepth=76 mdecls=2966 eassign=2899 dassign=66
+VSTAT A s hb=712438 goals=1 locals=82 lctxobjs=480 tobjs=515 tdepth=75 mdecls=2986 eassign=2919 dassign=66
+VSTAT A s hb=714699 goals=1 locals=82 lctxobjs=480 tobjs=511 tdepth=74 mdecls=3054 eassign=2987 dassign=66
+VSTAT A s hb=733481 goals=1 locals=83 lctxobjs=481 tobjs=491 tdepth=73 mdecls=3078 eassign=3010 dassign=67
+VSTAT A s hb=737284 goals=1 locals=84 lctxobjs=486 tobjs=487 tdepth=72 mdecls=3103 eassign=3034 dassign=68
+VSTAT A s hb=741200 goals=1 locals=85 lctxobjs=493 tobjs=484 tdepth=71 mdecls=3128 eassign=3058 dassign=69
+VSTAT A s hb=745404 goals=1 locals=86 lctxobjs=498 tobjs=460 tdepth=70 mdecls=3157 eassign=3086 dassign=70
+VSTAT A s hb=749553 goals=1 locals=87 lctxobjs=503 tobjs=439 tdepth=69 mdecls=3182 eassign=3110 dassign=71
+VSTAT A s hb=751728 goals=1 locals=87 lctxobjs=503 tobjs=433 tdepth=68 mdecls=3248 eassign=3176 dassign=71
+VSTAT A s hb=972782 goals=1 locals=88 lctxobjs=504 tobjs=429 tdepth=67 mdecls=3272 eassign=3199 dassign=72
+VSTAT A s hb=977037 goals=1 locals=89 lctxobjs=509 tobjs=423 tdepth=66 mdecls=3297 eassign=3223 dassign=73
+VSTAT A s hb=981420 goals=1 locals=90 lctxobjs=516 tobjs=417 tdepth=65 mdecls=3322 eassign=3247 dassign=74
+VSTAT A s hb=986108 goals=1 locals=91 lctxobjs=521 tobjs=398 tdepth=64 mdecls=3351 eassign=3275 dassign=75
+VSTAT A s hb=990747 goals=1 locals=92 lctxobjs=526 tobjs=376 tdepth=63 mdecls=3376 eassign=3299 dassign=76
+VSTAT A s hb=995815 goals=1 locals=92 lctxobjs=526 tobjs=358 tdepth=62 mdecls=3396 eassign=3319 dassign=76
+VSTAT A s hb=997886 goals=1 locals=92 lctxobjs=526 tobjs=350 tdepth=61 mdecls=3464 eassign=3387 dassign=76
+VSTAT A s hb=1021052 goals=1 locals=93 lctxobjs=527 tobjs=329 tdepth=60 mdecls=3488 eassign=3410 dassign=77
+VSTAT A s hb=1025890 goals=1 locals=94 lctxobjs=532 tobjs=322 tdepth=59 mdecls=3513 eassign=3434 dassign=78
+VSTAT A s hb=1030872 goals=1 locals=95 lctxobjs=539 tobjs=312 tdepth=58 mdecls=3538 eassign=3458 dassign=79
+VSTAT A s hb=1036177 goals=1 locals=96 lctxobjs=544 tobjs=273 tdepth=57 mdecls=3567 eassign=3486 dassign=80
+VSTAT A walked hb=1036377 goals=1 locals=96 lctxobjs=544 tobjs=273 tdepth=57 mdecls=3567 eassign=3486 dassign=80
+attempts/SrcCvS4Stat.lean:61:0: warning: declaration uses `sorry`
+attempts/SrcCvS4Stat.lean:64:2: warning: 'vstat "A entry"' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+attempts/SrcCvS4Stat.lean:66:2: warning: 'vstat "A norm"' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+attempts/SrcCvS4Stat.lean:67:48: warning: 'vstat "A s"' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+attempts/SrcCvS4Stat.lean:68:2: warning: 'vstat "A walked"' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+VSTAT B entry hb=1041578 goals=1 locals=16 lctxobjs=176 tobjs=987 tdepth=155 mdecls=61 eassign=60 dassign=0
+VSTAT B norm hb=1045933 goals=1 locals=16 lctxobjs=176 tobjs=955 tdepth=162 mdecls=62 eassign=61 dassign=0
+VSTAT B s hb=1049651 goals=1 locals=16 lctxobjs=176 tobjs=949 tdepth=161 mdecls=134 eassign=133 dassign=0
+VSTAT B s hb=1053325 goals=1 locals=16 lctxobjs=176 tobjs=964 tdepth=160 mdecls=204 eassign=203 dassign=0
+VSTAT B s hb=1056771 goals=1 locals=16 lctxobjs=176 tobjs=960 tdepth=159 mdecls=270 eassign=269 dassign=0
+VSTAT B s hb=1061074 goals=1 locals=17 lctxobjs=177 tobjs=956 tdepth=158 mdecls=347 eassign=345 dassign=1
+VSTAT B s hb=1063599 goals=1 locals=17 lctxobjs=177 tobjs=959 tdepth=157 mdecls=367 eassign=365 dassign=1
+VSTAT B s hb=1066127 goals=1 locals=17 lctxobjs=177 tobjs=964 tdepth=156 mdecls=387 eassign=385 dassign=1
+VSTAT B s hb=1069791 goals=1 locals=17 lctxobjs=177 tobjs=957 tdepth=155 mdecls=461 eassign=459 dassign=1
+VSTAT B s hb=1072276 goals=1 locals=17 lctxobjs=177 tobjs=956 tdepth=154 mdecls=481 eassign=479 dassign=1
+VSTAT B s hb=1074747 goals=1 locals=17 lctxobjs=177 tobjs=965 tdepth=153 mdecls=501 eassign=499 dassign=1
+VSTAT B s hb=1078044 goals=1 locals=17 lctxobjs=177 tobjs=961 tdepth=152 mdecls=569 eassign=567 dassign=1
+VSTAT B s hb=1086805 goals=1 locals=18 lctxobjs=178 tobjs=919 tdepth=151 mdecls=593 eassign=590 dassign=2
+VSTAT B s hb=1089205 goals=1 locals=18 lctxobjs=178 tobjs=919 tdepth=150 mdecls=613 eassign=610 dassign=2
+VSTAT B s hb=1091607 goals=1 locals=18 lctxobjs=178 tobjs=924 tdepth=149 mdecls=633 eassign=630 dassign=2
+VSTAT B s hb=1094145 goals=1 locals=18 lctxobjs=178 tobjs=919 tdepth=148 mdecls=657 eassign=654 dassign=2
+VSTAT B s hb=1096549 goals=1 locals=18 lctxobjs=178 tobjs=926 tdepth=147 mdecls=677 eassign=674 dassign=2
+VSTAT B s hb=1099734 goals=1 locals=18 lctxobjs=178 tobjs=922 tdepth=146 mdecls=743 eassign=740 dassign=2
+VSTAT B s hb=1109091 goals=1 locals=19 lctxobjs=179 tobjs=918 tdepth=145 mdecls=767 eassign=763 dassign=3
+VSTAT B s hb=1111368 goals=1 locals=19 lctxobjs=179 tobjs=917 tdepth=144 mdecls=787 eassign=783 dassign=3
+VSTAT B s hb=1113649 goals=1 locals=19 lctxobjs=179 tobjs=919 tdepth=143 mdecls=807 eassign=803 dassign=3
+VSTAT B s hb=1116064 goals=1 locals=19 lctxobjs=179 tobjs=911 tdepth=142 mdecls=831 eassign=827 dassign=3
+VSTAT B s hb=1118338 goals=1 locals=19 lctxobjs=179 tobjs=910 tdepth=141 mdecls=851 eassign=847 dassign=3
+VSTAT B s hb=1120599 goals=1 locals=19 lctxobjs=179 tobjs=919 tdepth=140 mdecls=871 eassign=867 dassign=3
+VSTAT B s hb=1123666 goals=1 locals=19 lctxobjs=179 tobjs=915 tdepth=139 mdecls=939 eassign=935 dassign=3
+VSTAT B s hb=1132519 goals=1 locals=20 lctxobjs=180 tobjs=877 tdepth=138 mdecls=963 eassign=958 dassign=4
+VSTAT B s hb=1134710 goals=1 locals=20 lctxobjs=180 tobjs=875 tdepth=137 mdecls=983 eassign=978 dassign=4
+VSTAT B s hb=1136905 goals=1 locals=20 lctxobjs=180 tobjs=873 tdepth=136 mdecls=1003 eassign=998 dassign=4
+VSTAT B s hb=1139236 goals=1 locals=20 lctxobjs=180 tobjs=868 tdepth=135 mdecls=1027 eassign=1022 dassign=4
+VSTAT B s hb=1141433 goals=1 locals=20 lctxobjs=180 tobjs=875 tdepth=134 mdecls=1047 eassign=1042 dassign=4
+VSTAT B s hb=1144387 goals=1 locals=20 lctxobjs=180 tobjs=871 tdepth=133 mdecls=1113 eassign=1108 dassign=4
+VSTAT B s hb=1164862 goals=1 locals=21 lctxobjs=181 tobjs=867 tdepth=132 mdecls=1137 eassign=1131 dassign=5
+VSTAT B s hb=1166938 goals=1 locals=21 lctxobjs=181 tobjs=866 tdepth=131 mdecls=1157 eassign=1151 dassign=5
+VSTAT B s hb=1169017 goals=1 locals=21 lctxobjs=181 tobjs=868 tdepth=130 mdecls=1177 eassign=1171 dassign=5
+VSTAT B s hb=1171233 goals=1 locals=21 lctxobjs=181 tobjs=860 tdepth=129 mdecls=1201 eassign=1195 dassign=5
+VSTAT B s hb=1173308 goals=1 locals=21 lctxobjs=181 tobjs=859 tdepth=128 mdecls=1221 eassign=1215 dassign=5
+VSTAT B s hb=1175369 goals=1 locals=21 lctxobjs=181 tobjs=868 tdepth=127 mdecls=1241 eassign=1235 dassign=5
+VSTAT B s hb=1178209 goals=1 locals=21 lctxobjs=181 tobjs=864 tdepth=126 mdecls=1309 eassign=1303 dassign=5
+VSTAT B s hb=1187084 goals=1 locals=22 lctxobjs=182 tobjs=826 tdepth=125 mdecls=1333 eassign=1326 dassign=6
+VSTAT B s hb=1189081 goals=1 locals=22 lctxobjs=182 tobjs=824 tdepth=124 mdecls=1353 eassign=1346 dassign=6
+VSTAT B s hb=1191081 goals=1 locals=22 lctxobjs=182 tobjs=822 tdepth=123 mdecls=1373 eassign=1366 dassign=6
+VSTAT B s hb=1193221 goals=1 locals=22 lctxobjs=182 tobjs=817 tdepth=122 mdecls=1397 eassign=1390 dassign=6
+VSTAT B s hb=1195229 goals=1 locals=22 lctxobjs=182 tobjs=824 tdepth=121 mdecls=1417 eassign=1410 dassign=6
+VSTAT B s hb=1197960 goals=1 locals=22 lctxobjs=182 tobjs=820 tdepth=120 mdecls=1483 eassign=1476 dassign=6
+VSTAT B s hb=1234997 goals=1 locals=23 lctxobjs=183 tobjs=816 tdepth=119 mdecls=1507 eassign=1499 dassign=7
+VSTAT B s hb=1236883 goals=1 locals=23 lctxobjs=183 tobjs=815 tdepth=118 mdecls=1527 eassign=1519 dassign=7
+VSTAT B s hb=1238773 goals=1 locals=23 lctxobjs=183 tobjs=817 tdepth=117 mdecls=1547 eassign=1539 dassign=7
+VSTAT B s hb=1240801 goals=1 locals=23 lctxobjs=183 tobjs=809 tdepth=116 mdecls=1571 eassign=1563 dassign=7
+VSTAT B s hb=1242687 goals=1 locals=23 lctxobjs=183 tobjs=808 tdepth=115 mdecls=1591 eassign=1583 dassign=7
+VSTAT B s hb=1244561 goals=1 locals=23 lctxobjs=183 tobjs=817 tdepth=114 mdecls=1611 eassign=1603 dassign=7
+VSTAT B s hb=1247173 goals=1 locals=23 lctxobjs=183 tobjs=813 tdepth=113 mdecls=1679 eassign=1671 dassign=7
+VSTAT B s hb=1256110 goals=1 locals=24 lctxobjs=184 tobjs=775 tdepth=112 mdecls=1703 eassign=1694 dassign=8
+VSTAT B s hb=1257925 goals=1 locals=24 lctxobjs=184 tobjs=773 tdepth=111 mdecls=1723 eassign=1714 dassign=8
+VSTAT B s hb=1259744 goals=1 locals=24 lctxobjs=184 tobjs=771 tdepth=110 mdecls=1743 eassign=1734 dassign=8
+VSTAT B s hb=1261704 goals=1 locals=24 lctxobjs=184 tobjs=766 tdepth=109 mdecls=1767 eassign=1758 dassign=8
+VSTAT B s hb=1263531 goals=1 locals=24 lctxobjs=184 tobjs=773 tdepth=108 mdecls=1787 eassign=1778 dassign=8
+VSTAT B s hb=1266038 goals=1 locals=24 lctxobjs=184 tobjs=769 tdepth=107 mdecls=1853 eassign=1844 dassign=8
+VSTAT B s hb=1325210 goals=1 locals=25 lctxobjs=185 tobjs=765 tdepth=106 mdecls=1877 eassign=1867 dassign=9
+VSTAT B s hb=1326921 goals=1 locals=25 lctxobjs=185 tobjs=764 tdepth=105 mdecls=1897 eassign=1887 dassign=9
+VSTAT B s hb=1328636 goals=1 locals=25 lctxobjs=185 tobjs=766 tdepth=104 mdecls=1917 eassign=1907 dassign=9
+VSTAT B s hb=1330492 goals=1 locals=25 lctxobjs=185 tobjs=758 tdepth=103 mdecls=1941 eassign=1931 dassign=9
+VSTAT B s hb=1332206 goals=1 locals=25 lctxobjs=185 tobjs=757 tdepth=102 mdecls=1961 eassign=1951 dassign=9
+VSTAT B s hb=1333908 goals=1 locals=25 lctxobjs=185 tobjs=766 tdepth=101 mdecls=1981 eassign=1971 dassign=9
+VSTAT B s hb=1336300 goals=1 locals=25 lctxobjs=185 tobjs=762 tdepth=100 mdecls=2049 eassign=2039 dassign=9
+VSTAT B s hb=1345334 goals=1 locals=26 lctxobjs=186 tobjs=724 tdepth=99 mdecls=2073 eassign=2062 dassign=10
+VSTAT B s hb=1346985 goals=1 locals=26 lctxobjs=186 tobjs=722 tdepth=98 mdecls=2093 eassign=2082 dassign=10
+VSTAT B s hb=1348640 goals=1 locals=26 lctxobjs=186 tobjs=720 tdepth=97 mdecls=2113 eassign=2102 dassign=10
+VSTAT B s hb=1350437 goals=1 locals=26 lctxobjs=186 tobjs=715 tdepth=96 mdecls=2137 eassign=2126 dassign=10
+VSTAT B s hb=1352101 goals=1 locals=26 lctxobjs=186 tobjs=722 tdepth=95 mdecls=2157 eassign=2146 dassign=10
+VSTAT B s hb=1354390 goals=1 locals=26 lctxobjs=186 tobjs=718 tdepth=94 mdecls=2223 eassign=2212 dassign=10
+VSTAT B s hb=1441312 goals=1 locals=27 lctxobjs=187 tobjs=714 tdepth=93 mdecls=2247 eassign=2235 dassign=11
+VSTAT B s hb=1442866 goals=1 locals=27 lctxobjs=187 tobjs=713 tdepth=92 mdecls=2267 eassign=2255 dassign=11
+VSTAT B s hb=1444425 goals=1 locals=27 lctxobjs=187 tobjs=715 tdepth=91 mdecls=2287 eassign=2275 dassign=11
+VSTAT B s hb=1446127 goals=1 locals=27 lctxobjs=187 tobjs=707 tdepth=90 mdecls=2311 eassign=2299 dassign=11
+VSTAT B s hb=1447684 goals=1 locals=27 lctxobjs=187 tobjs=706 tdepth=89 mdecls=2331 eassign=2319 dassign=11
+VSTAT B s hb=1449229 goals=1 locals=27 lctxobjs=187 tobjs=715 tdepth=88 mdecls=2351 eassign=2339 dassign=11
+VSTAT B s hb=1451403 goals=1 locals=27 lctxobjs=187 tobjs=711 tdepth=87 mdecls=2419 eassign=2407 dassign=11
+VSTAT B s hb=1460571 goals=1 locals=28 lctxobjs=188 tobjs=673 tdepth=86 mdecls=2443 eassign=2430 dassign=12
+VSTAT B s hb=1462070 goals=1 locals=28 lctxobjs=188 tobjs=671 tdepth=85 mdecls=2463 eassign=2450 dassign=12
+VSTAT B s hb=1463574 goals=1 locals=28 lctxobjs=188 tobjs=669 tdepth=84 mdecls=2483 eassign=2470 dassign=12
+VSTAT B s hb=1465222 goals=1 locals=28 lctxobjs=188 tobjs=664 tdepth=83 mdecls=2507 eassign=2494 dassign=12
+VSTAT B s hb=1466736 goals=1 locals=28 lctxobjs=188 tobjs=671 tdepth=82 mdecls=2527 eassign=2514 dassign=12
+VSTAT B s hb=1468805 goals=1 locals=28 lctxobjs=188 tobjs=667 tdepth=81 mdecls=2593 eassign=2580 dassign=12
+VSTAT B s hb=1589333 goals=1 locals=29 lctxobjs=189 tobjs=663 tdepth=80 mdecls=2617 eassign=2603 dassign=13
+VSTAT B s hb=1590743 goals=1 locals=29 lctxobjs=189 tobjs=662 tdepth=79 mdecls=2637 eassign=2623 dassign=13
+VSTAT B s hb=1592158 goals=1 locals=29 lctxobjs=189 tobjs=664 tdepth=78 mdecls=2657 eassign=2643 dassign=13
+VSTAT B s hb=1593719 goals=1 locals=29 lctxobjs=189 tobjs=656 tdepth=77 mdecls=2681 eassign=2667 dassign=13
+VSTAT B s hb=1595138 goals=1 locals=29 lctxobjs=189 tobjs=655 tdepth=76 mdecls=2701 eassign=2687 dassign=13
+VSTAT B s hb=1596546 goals=1 locals=29 lctxobjs=189 tobjs=664 tdepth=75 mdecls=2721 eassign=2707 dassign=13
+VSTAT B s hb=1598503 goals=1 locals=29 lctxobjs=189 tobjs=660 tdepth=74 mdecls=2789 eassign=2775 dassign=13
+VSTAT B s hb=1607873 goals=1 locals=30 lctxobjs=190 tobjs=622 tdepth=73 mdecls=2813 eassign=2798 dassign=14
+VSTAT B s hb=1609246 goals=1 locals=30 lctxobjs=190 tobjs=620 tdepth=72 mdecls=2833 eassign=2818 dassign=14
+VSTAT B s hb=1610625 goals=1 locals=30 lctxobjs=190 tobjs=618 tdepth=71 mdecls=2853 eassign=2838 dassign=14
+VSTAT B s hb=1612149 goals=1 locals=30 lctxobjs=190 tobjs=601 tdepth=70 mdecls=2877 eassign=2862 dassign=14
+VSTAT B s hb=1613537 goals=1 locals=30 lctxobjs=190 tobjs=587 tdepth=69 mdecls=2897 eassign=2882 dassign=14
+VSTAT B s hb=1615389 goals=1 locals=30 lctxobjs=190 tobjs=581 tdepth=68 mdecls=2963 eassign=2948 dassign=14
+VSTAT B s hb=1775479 goals=1 locals=31 lctxobjs=191 tobjs=577 tdepth=67 mdecls=2987 eassign=2971 dassign=15
+VSTAT B s hb=1776761 goals=1 locals=31 lctxobjs=191 tobjs=574 tdepth=66 mdecls=3007 eassign=2991 dassign=15
+VSTAT B s hb=1778049 goals=1 locals=31 lctxobjs=191 tobjs=574 tdepth=65 mdecls=3027 eassign=3011 dassign=15
+VSTAT B s hb=1779482 goals=1 locals=31 lctxobjs=191 tobjs=563 tdepth=64 mdecls=3051 eassign=3035 dassign=15
+VSTAT B s hb=1780771 goals=1 locals=31 lctxobjs=191 tobjs=552 tdepth=63 mdecls=3071 eassign=3055 dassign=15
+VSTAT B s hb=1782048 goals=1 locals=31 lctxobjs=191 tobjs=534 tdepth=62 mdecls=3091 eassign=3075 dassign=15
+VSTAT B s hb=1783775 goals=1 locals=31 lctxobjs=191 tobjs=526 tdepth=61 mdecls=3159 eassign=3143 dassign=15
+VSTAT B s hb=1793388 goals=1 locals=32 lctxobjs=192 tobjs=478 tdepth=60 mdecls=3183 eassign=3166 dassign=16
+VSTAT B s hb=1794634 goals=1 locals=32 lctxobjs=192 tobjs=473 tdepth=59 mdecls=3203 eassign=3186 dassign=16
+VSTAT B s hb=1795884 goals=1 locals=32 lctxobjs=192 tobjs=465 tdepth=58 mdecls=3223 eassign=3206 dassign=16
+VSTAT B s hb=1797279 goals=1 locals=32 lctxobjs=192 tobjs=436 tdepth=57 mdecls=3247 eassign=3230 dassign=16
+VSTAT B walked hb=1797454 goals=1 locals=32 lctxobjs=192 tobjs=436 tdepth=57 mdecls=3247 eassign=3230 dassign=16
+attempts/SrcCvS4Stat.lean:73:0: warning: declaration uses `sorry`
+attempts/SrcCvS4Stat.lean:76:2: warning: 'vstat "B entry"' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+attempts/SrcCvS4Stat.lean:78:2: warning: 'vstat "B norm"' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+attempts/SrcCvS4Stat.lean:79:49: warning: 'vstat "B s"' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+attempts/SrcCvS4Stat.lean:80:2: warning: 'vstat "B walked"' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+VSTAT C entry hb=1802705 goals=1 locals=16 lctxobjs=176 tobjs=987 tdepth=155 mdecls=61 eassign=60 dassign=0
+VSTAT C norm hb=1807060 goals=1 locals=16 lctxobjs=176 tobjs=955 tdepth=162 mdecls=62 eassign=61 dassign=0
+VSTAT C s hb=1812054 goals=1 locals=16 lctxobjs=176 tobjs=949 tdepth=161 mdecls=134 eassign=133 dassign=0
+VSTAT C s hb=1815738 goals=1 locals=17 lctxobjs=181 tobjs=949 tdepth=160 mdecls=209 eassign=207 dassign=1
+VSTAT C s hb=1819195 goals=1 locals=17 lctxobjs=181 tobjs=945 tdepth=159 mdecls=275 eassign=273 dassign=1
+VSTAT C s hb=1823766 goals=1 locals=18 lctxobjs=182 tobjs=941 tdepth=158 mdecls=352 eassign=349 dassign=2
+VSTAT C s hb=1826305 goals=1 locals=18 lctxobjs=186 tobjs=941 tdepth=157 mdecls=378 eassign=374 dassign=3
+VSTAT C s hb=1828844 goals=1 locals=18 lctxobjs=188 tobjs=938 tdepth=156 mdecls=404 eassign=399 dassign=4
+VSTAT C s hb=1832530 goals=1 locals=18 lctxobjs=186 tobjs=925 tdepth=155 mdecls=484 eassign=478 dassign=5
+VSTAT C s hb=1835031 goals=1 locals=18 lctxobjs=186 tobjs=920 tdepth=154 mdecls=510 eassign=503 dassign=6
+VSTAT C s hb=1837777 goals=1 locals=18 lctxobjs=186 tobjs=929 tdepth=153 mdecls=530 eassign=523 dassign=6
+VSTAT C s hb=1841087 goals=1 locals=18 lctxobjs=186 tobjs=925 tdepth=152 mdecls=598 eassign=591 dassign=6
+VSTAT C s hb=1850063 goals=1 locals=18 lctxobjs=182 tobjs=905 tdepth=151 mdecls=623 eassign=615 dassign=7
+VSTAT C s hb=1852485 goals=1 locals=18 lctxobjs=186 tobjs=901 tdepth=150 mdecls=649 eassign=640 dassign=8
+VSTAT C s hb=1854910 goals=1 locals=18 lctxobjs=188 tobjs=898 tdepth=149 mdecls=675 eassign=665 dassign=9
+VSTAT C s hb=1857473 goals=1 locals=17 lctxobjs=181 tobjs=886 tdepth=148 mdecls=706 eassign=695 dassign=10
+VSTAT C s hb=1859902 goals=1 locals=18 lctxobjs=186 tobjs=886 tdepth=147 mdecls=731 eassign=719 dassign=11
+VSTAT C s hb=1863097 goals=1 locals=18 lctxobjs=186 tobjs=882 tdepth=146 mdecls=797 eassign=785 dassign=11
+VSTAT C s hb=1872838 goals=1 locals=19 lctxobjs=187 tobjs=878 tdepth=145 mdecls=821 eassign=808 dassign=12
+VSTAT C s hb=1875154 goals=1 locals=19 lctxobjs=191 tobjs=874 tdepth=144 mdecls=847 eassign=833 dassign=13
+VSTAT C s hb=1877478 goals=1 locals=19 lctxobjs=193 tobjs=871 tdepth=143 mdecls=873 eassign=858 dassign=14
+VSTAT C s hb=1879940 goals=1 locals=18 lctxobjs=186 tobjs=856 tdepth=142 mdecls=904 eassign=888 dassign=15
+VSTAT C s hb=1882264 goals=1 locals=18 lctxobjs=186 tobjs=851 tdepth=141 mdecls=930 eassign=913 dassign=16
+VSTAT C s hb=1884839 goals=1 locals=18 lctxobjs=186 tobjs=860 tdepth=140 mdecls=950 eassign=933 dassign=16
+VSTAT C s hb=1887911 goals=1 locals=18 lctxobjs=186 tobjs=856 tdepth=139 mdecls=1018 eassign=1001 dassign=16
+VSTAT C s hb=1896897 goals=1 locals=18 lctxobjs=182 tobjs=836 tdepth=138 mdecls=1043 eassign=1025 dassign=17
+VSTAT C s hb=1899156 goals=1 locals=18 lctxobjs=186 tobjs=832 tdepth=137 mdecls=1069 eassign=1050 dassign=18
+VSTAT C s hb=1901425 goals=1 locals=18 lctxobjs=188 tobjs=829 tdepth=136 mdecls=1095 eassign=1075 dassign=19
+VSTAT C s hb=1903841 goals=1 locals=17 lctxobjs=181 tobjs=817 tdepth=135 mdecls=1126 eassign=1105 dassign=20
+VSTAT C s hb=1906134 goals=1 locals=18 lctxobjs=186 tobjs=817 tdepth=134 mdecls=1151 eassign=1129 dassign=21
+VSTAT C s hb=1909093 goals=1 locals=18 lctxobjs=186 tobjs=813 tdepth=133 mdecls=1217 eassign=1195 dassign=21
+VSTAT C s hb=1930196 goals=1 locals=19 lctxobjs=187 tobjs=809 tdepth=132 mdecls=1241 eassign=1218 dassign=22
+VSTAT C s hb=1932394 goals=1 locals=19 lctxobjs=191 tobjs=805 tdepth=131 mdecls=1267 eassign=1243 dassign=23
+VSTAT C s hb=1934608 goals=1 locals=19 lctxobjs=193 tobjs=802 tdepth=130 mdecls=1293 eassign=1268 dassign=24
+VSTAT C s hb=1936972 goals=1 locals=18 lctxobjs=186 tobjs=787 tdepth=129 mdecls=1324 eassign=1298 dassign=25
+VSTAT C s hb=1939210 goals=1 locals=18 lctxobjs=186 tobjs=782 tdepth=128 mdecls=1350 eassign=1323 dassign=26
+VSTAT C s hb=1941709 goals=1 locals=18 lctxobjs=186 tobjs=791 tdepth=127 mdecls=1370 eassign=1343 dassign=26
+VSTAT C s hb=1944546 goals=1 locals=18 lctxobjs=186 tobjs=787 tdepth=126 mdecls=1438 eassign=1411 dassign=26
+VSTAT C s hb=1953864 goals=1 locals=18 lctxobjs=182 tobjs=767 tdepth=125 mdecls=1463 eassign=1435 dassign=27
+VSTAT C s hb=1956059 goals=1 locals=18 lctxobjs=186 tobjs=763 tdepth=124 mdecls=1489 eassign=1460 dassign=28
+VSTAT C s hb=1958275 goals=1 locals=18 lctxobjs=188 tobjs=760 tdepth=123 mdecls=1515 eassign=1485 dassign=29
+VSTAT C s hb=1960650 goals=1 locals=17 lctxobjs=181 tobjs=748 tdepth=122 mdecls=1546 eassign=1515 dassign=30
+VSTAT C s hb=1962913 goals=1 locals=18 lctxobjs=186 tobjs=748 tdepth=121 mdecls=1571 eassign=1539 dassign=31
+VSTAT C s hb=1965638 goals=1 locals=18 lctxobjs=186 tobjs=744 tdepth=120 mdecls=1637 eassign=1605 dassign=31
+VSTAT C s hb=2003729 goals=1 locals=19 lctxobjs=187 tobjs=740 tdepth=119 mdecls=1661 eassign=1628 dassign=32
+VSTAT C s hb=2005920 goals=1 locals=19 lctxobjs=191 tobjs=736 tdepth=118 mdecls=1687 eassign=1653 dassign=33
+VSTAT C s hb=2008142 goals=1 locals=19 lctxobjs=193 tobjs=733 tdepth=117 mdecls=1713 eassign=1678 dassign=34
+VSTAT C s hb=2010529 goals=1 locals=18 lctxobjs=186 tobjs=718 tdepth=116 mdecls=1744 eassign=1708 dassign=35
+VSTAT C s hb=2012805 goals=1 locals=18 lctxobjs=186 tobjs=713 tdepth=115 mdecls=1770 eassign=1733 dassign=36
+VSTAT C s hb=2015359 goals=1 locals=18 lctxobjs=186 tobjs=722 tdepth=114 mdecls=1790 eassign=1753 dassign=36
+VSTAT C s hb=2017965 goals=1 locals=18 lctxobjs=186 tobjs=718 tdepth=113 mdecls=1858 eassign=1821 dassign=36
+VSTAT C s hb=2028069 goals=1 locals=18 lctxobjs=182 tobjs=698 tdepth=112 mdecls=1883 eassign=1845 dassign=37
+VSTAT C s hb=2030340 goals=1 locals=18 lctxobjs=186 tobjs=694 tdepth=111 mdecls=1909 eassign=1870 dassign=38
+VSTAT C s hb=2032651 goals=1 locals=18 lctxobjs=188 tobjs=691 tdepth=110 mdecls=1935 eassign=1895 dassign=39
+VSTAT C s hb=2035138 goals=1 locals=17 lctxobjs=181 tobjs=679 tdepth=109 mdecls=1966 eassign=1925 dassign=40
+VSTAT C s hb=2037531 goals=1 locals=18 lctxobjs=186 tobjs=679 tdepth=108 mdecls=1991 eassign=1949 dassign=41
+VSTAT C s hb=2040035 goals=1 locals=18 lctxobjs=186 tobjs=675 tdepth=107 mdecls=2057 eassign=2015 dassign=41
+VSTAT C s hb=2100922 goals=1 locals=19 lctxobjs=187 tobjs=671 tdepth=106 mdecls=2081 eassign=2038 dassign=42
+VSTAT C s hb=2103280 goals=1 locals=19 lctxobjs=191 tobjs=667 tdepth=105 mdecls=2107 eassign=2063 dassign=43
+VSTAT C s hb=2105686 goals=1 locals=19 lctxobjs=193 tobjs=664 tdepth=104 mdecls=2133 eassign=2088 dassign=44
+VSTAT C s hb=2108276 goals=1 locals=18 lctxobjs=186 tobjs=649 tdepth=103 mdecls=2164 eassign=2118 dassign=45
+VSTAT C s hb=2110773 goals=1 locals=18 lctxobjs=186 tobjs=644 tdepth=102 mdecls=2190 eassign=2143 dassign=46
+VSTAT C s hb=2113567 goals=1 locals=18 lctxobjs=186 tobjs=653 tdepth=101 mdecls=2210 eassign=2163 dassign=46
+VSTAT C s hb=2115952 goals=1 locals=18 lctxobjs=186 tobjs=649 tdepth=100 mdecls=2278 eassign=2231 dassign=46
+VSTAT C s hb=2127458 goals=1 locals=18 lctxobjs=182 tobjs=629 tdepth=99 mdecls=2303 eassign=2255 dassign=47
+VSTAT C s hb=2129987 goals=1 locals=18 lctxobjs=186 tobjs=625 tdepth=98 mdecls=2329 eassign=2280 dassign=48
+VSTAT C s hb=2132574 goals=1 locals=18 lctxobjs=188 tobjs=622 tdepth=97 mdecls=2355 eassign=2305 dassign=49
+VSTAT C s hb=2135356 goals=1 locals=17 lctxobjs=181 tobjs=610 tdepth=96 mdecls=2386 eassign=2335 dassign=50
+VSTAT C s hb=2138065 goals=1 locals=18 lctxobjs=186 tobjs=610 tdepth=95 mdecls=2411 eassign=2359 dassign=51
+VSTAT C s hb=2140344 goals=1 locals=18 lctxobjs=186 tobjs=606 tdepth=94 mdecls=2477 eassign=2425 dassign=51
+VSTAT C s hb=2229983 goals=1 locals=19 lctxobjs=187 tobjs=602 tdepth=93 mdecls=2501 eassign=2448 dassign=52
+VSTAT C s hb=2232694 goals=1 locals=19 lctxobjs=191 tobjs=598 tdepth=92 mdecls=2527 eassign=2473 dassign=53
+VSTAT C s hb=2235474 goals=1 locals=19 lctxobjs=193 tobjs=595 tdepth=91 mdecls=2553 eassign=2498 dassign=54
+VSTAT C s hb=2238460 goals=1 locals=18 lctxobjs=186 tobjs=580 tdepth=90 mdecls=2584 eassign=2528 dassign=55
+VSTAT C s hb=2241376 goals=1 locals=18 lctxobjs=186 tobjs=575 tdepth=89 mdecls=2610 eassign=2553 dassign=56
+VSTAT C s hb=2244612 goals=1 locals=18 lctxobjs=186 tobjs=584 tdepth=88 mdecls=2630 eassign=2573 dassign=56
+VSTAT C s hb=2246771 goals=1 locals=18 lctxobjs=186 tobjs=580 tdepth=87 mdecls=2698 eassign=2641 dassign=56
+VSTAT C s hb=2260395 goals=1 locals=18 lctxobjs=182 tobjs=560 tdepth=86 mdecls=2723 eassign=2665 dassign=57
+VSTAT C s hb=2263395 goals=1 locals=18 lctxobjs=186 tobjs=556 tdepth=85 mdecls=2749 eassign=2690 dassign=58
+VSTAT C s hb=2266478 goals=1 locals=18 lctxobjs=188 tobjs=553 tdepth=84 mdecls=2775 eassign=2715 dassign=59
+VSTAT C s hb=2269781 goals=1 locals=17 lctxobjs=181 tobjs=541 tdepth=83 mdecls=2806 eassign=2745 dassign=60
+VSTAT C s hb=2273035 goals=1 locals=18 lctxobjs=186 tobjs=541 tdepth=82 mdecls=2831 eassign=2769 dassign=61
+VSTAT C s hb=2275099 goals=1 locals=18 lctxobjs=186 tobjs=537 tdepth=81 mdecls=2897 eassign=2835 dassign=61
+VSTAT C s hb=2399568 goals=1 locals=19 lctxobjs=187 tobjs=533 tdepth=80 mdecls=2921 eassign=2858 dassign=62
+VSTAT C s hb=2402878 goals=1 locals=19 lctxobjs=191 tobjs=529 tdepth=79 mdecls=2947 eassign=2883 dassign=63
+VSTAT C s hb=2406283 goals=1 locals=19 lctxobjs=193 tobjs=526 tdepth=78 mdecls=2973 eassign=2908 dassign=64
+VSTAT C s hb=2409920 goals=1 locals=18 lctxobjs=186 tobjs=511 tdepth=77 mdecls=3004 eassign=2938 dassign=65
+VSTAT C s hb=2413514 goals=1 locals=18 lctxobjs=186 tobjs=506 tdepth=76 mdecls=3030 eassign=2963 dassign=66
+VSTAT C s hb=2417457 goals=1 locals=18 lctxobjs=186 tobjs=515 tdepth=75 mdecls=3050 eassign=2983 dassign=66
+VSTAT C s hb=2419404 goals=1 locals=18 lctxobjs=186 tobjs=511 tdepth=74 mdecls=3118 eassign=3051 dassign=66
+VSTAT C s hb=2436031 goals=1 locals=18 lctxobjs=182 tobjs=491 tdepth=73 mdecls=3143 eassign=3075 dassign=67
+VSTAT C s hb=2439760 goals=1 locals=18 lctxobjs=186 tobjs=487 tdepth=72 mdecls=3169 eassign=3100 dassign=68
+VSTAT C s hb=2443599 goals=1 locals=18 lctxobjs=188 tobjs=484 tdepth=71 mdecls=3195 eassign=3125 dassign=69
+VSTAT C s hb=2447687 goals=1 locals=17 lctxobjs=181 tobjs=460 tdepth=70 mdecls=3226 eassign=3155 dassign=70
+VSTAT C s hb=2451754 goals=1 locals=18 lctxobjs=186 tobjs=439 tdepth=69 mdecls=3251 eassign=3179 dassign=71
+VSTAT C s hb=2453593 goals=1 locals=18 lctxobjs=186 tobjs=433 tdepth=68 mdecls=3317 eassign=3245 dassign=71
+VSTAT C s hb=2619216 goals=1 locals=19 lctxobjs=187 tobjs=429 tdepth=67 mdecls=3341 eassign=3268 dassign=72
+VSTAT C s hb=2623393 goals=1 locals=19 lctxobjs=191 tobjs=423 tdepth=66 mdecls=3367 eassign=3293 dassign=73
+VSTAT C s hb=2627697 goals=1 locals=19 lctxobjs=193 tobjs=417 tdepth=65 mdecls=3393 eassign=3318 dassign=74
+VSTAT C s hb=2632266 goals=1 locals=18 lctxobjs=186 tobjs=398 tdepth=64 mdecls=3424 eassign=3348 dassign=75
+VSTAT C s hb=2636824 goals=1 locals=18 lctxobjs=186 tobjs=376 tdepth=63 mdecls=3450 eassign=3373 dassign=76
+VSTAT C s hb=2641763 goals=1 locals=18 lctxobjs=186 tobjs=358 tdepth=62 mdecls=3470 eassign=3393 dassign=76
+VSTAT C s hb=2643476 goals=1 locals=18 lctxobjs=186 tobjs=350 tdepth=61 mdecls=3538 eassign=3461 dassign=76
+VSTAT C s hb=2664169 goals=1 locals=18 lctxobjs=182 tobjs=329 tdepth=60 mdecls=3563 eassign=3485 dassign=77
+VSTAT C s hb=2668924 goals=1 locals=18 lctxobjs=186 tobjs=322 tdepth=59 mdecls=3589 eassign=3510 dassign=78
+VSTAT C s hb=2673822 goals=1 locals=18 lctxobjs=188 tobjs=312 tdepth=58 mdecls=3615 eassign=3535 dassign=79
+VSTAT C s hb=2678997 goals=1 locals=17 lctxobjs=181 tobjs=273 tdepth=57 mdecls=3646 eassign=3565 dassign=80
+VSTAT C walked hb=2679203 goals=1 locals=17 lctxobjs=181 tobjs=273 tdepth=57 mdecls=3646 eassign=3565 dassign=80
+attempts/SrcCvS4Stat.lean:85:0: warning: declaration uses `sorry`
+attempts/SrcCvS4Stat.lean:88:2: warning: 'vstat "C entry"' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+attempts/SrcCvS4Stat.lean:90:2: warning: 'vstat "C norm"' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+attempts/SrcCvS4Stat.lean:91:82: warning: 'vstat "C s"' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+attempts/SrcCvS4Stat.lean:92:2: warning: 'vstat "C walked"' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+saltbuild EXIT=0
+logged-build: end=1796196315616

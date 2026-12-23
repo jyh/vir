@@ -1,0 +1,71 @@
+== musl v1.1.2 (dn_v2_j; rows 838-858): span bf-941..bf-994 (54 numbers), 54 attributed, 0 UNCITED, 0 ABSENT
+  0A                                         1  941
+  R: v1.1.1 refuted by a fault               2  942..943
+  H: v1.1.1 diverges                         4  944..947
+  L2 S1                                      4  948..951
+  L2 S2                                      3  952..954
+  L2 S3                                      5  955..959
+  L2 S4                                      3  960..962
+  x86 S12                                    3  963..965
+  x86 S3                                     8  966..973
+  X1/X2                                      5  974..978
+  M C B R G                                 13  979..991
+  main                                       3  992..994
+== musl M2, the agent fix (dn_m2_j; rows 863-882): span bf-1021..bf-1062 (42 numbers), 42 attributed, 0 UNCITED, 0 ABSENT
+  SPEC                                       3  1021..1023
+  L2 term + total                            2  1024..1025
+  L2 versions vs v1.1.1                      2  1026..1027
+  x86 S12                                    2  1028..1029
+  x86 S3                                     6  1030..1035
+  X1/X2                                      4  1036..1039
+  M C B R G                                 12  1040..1051
+  main                                       3  1052..1054
+  versions vs v1.1.2 (L2, x86, witness)      8  1055..1062
+== c-ares whole (cares_whole_j; rows 783-811): span bf-696..bf-873 (178 numbers), 146 attributed, 28 UNCITED, 4 ABSENT
+  SPEC                                       3  696..698
+  0A                                         1  699
+  L2 S1                                      3  700..702
+  L2 S2                                      6  703..708
+  L2 S3                                     35  709..718, 722..726, 728..740, 742..746, 752..753
+  L2 S4                                     16  748..751, 754..758, 760..766
+  x86 TOP                                    2  788..789
+  x86 S12                                    4  790..793
+  x86 S3                                    40  794..796, 798, 800..830, 837, 839..842
+  X1/X2                                      7  831..836, 838
+  size + witness                            26  767..768, 843..854, 856..867
+  main                                       3  869, 872..873
+  UNCITED bf-719  attempts/CaresWholeS3cProbe4.lean
+  UNCITED bf-720  attempts/CaresWholeS3c2Lemmas.lean
+  UNCITED bf-721  attempts/CaresWholeS3c2Lemmas.lean
+  UNCITED bf-747  attempts/CaresWholeS3c2dLemmas.lean
+  UNCITED bf-759  attempts/CaresWholeS4bLemmas.lean
+  UNCITED bf-769  Brownfield.S2B.ComposeMemT
+  UNCITED bf-770  attempts/ComposeMemTMutS.lean
+  UNCITED bf-771  Brownfield.S2B.ReadBackT
+  UNCITED bf-772  Brownfield.S2B.X86OutEj
+  UNCITED bf-773  attempts/X86OutEjMutF.lean
+  UNCITED bf-774  Brownfield.S2B.X86OutFj
+  UNCITED bf-775  attempts/X86OutFjMutF.lean
+  UNCITED bf-776  Brownfield.S2B.X86OutUpj
+  UNCITED bf-777  Brownfield.S2B.X86OutBj
+  UNCITED bf-778  attempts/X86OutUpjMutF.lean
+  UNCITED bf-779  attempts/X86OutBjMutF.lean
+  UNCITED bf-780  Brownfield.S2B.X86OutUpj
+  UNCITED bf-781  Brownfield.S2B.X86OutBj
+  UNCITED bf-782  attempts/X86OutUpjMutF.lean
+  UNCITED bf-783  attempts/X86OutBjMutF.lean
+  UNCITED bf-784  Brownfield.S2B.X86OutSvj
+  UNCITED bf-785  Brownfield.S2B.X86OutUj
+  UNCITED bf-786  attempts/X86OutSvjMutF.lean
+  UNCITED bf-787  attempts/X86OutUjMutF.lean
+  UNCITED bf-855  attempts/WholeRunsProbe.lean
+  UNCITED bf-868  Brownfield.S2B.OutGroundEjP,Brownfield.S2B.OutGroundSvj,Brownfield.S2B.OutGroundBj,Brownfield.S2B.OutGroundUnj,Brownfield.S2B.OutGroundFj
+  UNCITED bf-870  attempts/WholeWalkW4Count.lean
+  UNCITED bf-871  attempts/WholeWalkW4Kernel.lean
+  ABSENT  bf-727  (no log; cited by no chain file)
+  ABSENT  bf-741  (no log; cited by a chain file)
+  ABSENT  bf-797  (no log; cited by no chain file)
+  ABSENT  bf-799  (no log; cited by no chain file)
+LIMITS: a citation is not a provenance record; a log two stages cite is counted once, at the earlier; spans are
+  declared (ends checked against their stages' citations); UNCITED logs and ABSENT numbers are counted in no stage;
+  no cost per log is read.

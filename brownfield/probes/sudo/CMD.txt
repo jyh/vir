@@ -1,0 +1,8 @@
+row 542 (PREDICTIONS-T-SUDO): five fixtures for G6a, G7 and G8 over a 16-cell i8 region, compiled 2026-12-01 by the 120th vir head.
+front end: Apple clang version 21.0.0 (clang-2100.4.1.1)
+O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o <f>.O0.ll <f>.c   (PWD = this directory; the frozen object's O0 command, object/CMD.txt)
+g6a_diff: a pointer difference before the region's first access in program order (C: n for n <= 5, else -1)
+g6a_wide: the same difference, the region's only access an i32 store (must stay refused, for i32)
+g7_ret:   a returned pointer (C: p + n)
+g8_null:  NULL or p + n returned through the retval slot
+g8_deref: a nullable pointer dereferenced (must stay refused)

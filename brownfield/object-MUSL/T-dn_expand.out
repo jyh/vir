@@ -1,0 +1,17 @@
+(False, False, False) movechk=False: REJECTED: ptr slot p holds two regions
+(False, False, True) movechk=False: REJECTED: ptr slot p holds two regions
+(False, True, False) movechk=False: REJECTED: ptr slot p holds two regions
+(False, True, True) movechk=False: REJECTED: ptr slot p holds two regions
+(True, False, False) movechk=False: REJECTED: ptr slot p holds two regions
+(True, False, True) movechk=False: REJECTED: ptr slot p holds two regions
+(True, True, False) movechk=False: REJECTED: ptr slot p holds two regions
+(True, True, True) movechk=False: REJECTED: ptr slot p holds two regions
+(False, False, False) movechk=True: REJECTED: ptr slot p holds two regions
+(False, False, True) movechk=True: REJECTED: ptr slot p holds two regions
+(False, True, False) movechk=True: REJECTED: ptr slot p holds two regions
+(False, True, True) movechk=True: REJECTED: ptr slot p holds two regions
+(True, False, False) movechk=True: REJECTED: ptr slot p holds two regions
+(True, False, True) movechk=True: REJECTED: ptr slot p holds two regions
+(True, True, False) movechk=True: REJECTED: ptr slot p holds two regions
+(True, True, True) movechk=True: REJECTED: ptr slot p holds two regions
+t_modes: 0 accepted, 16 rejected of 16

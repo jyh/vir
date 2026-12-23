@@ -1,0 +1,3 @@
+MAX 0.50 GB StepsCheckG.lean
+rounds 9, longest round 0.10 s, poll 0.5 s
+watched 1 processes, stopped 0

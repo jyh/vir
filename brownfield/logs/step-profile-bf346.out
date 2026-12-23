@@ -1,0 +1,23 @@
+LOG bf-346.log: saltbuild EXIT=0; 26 readings
+  k   e_k (y9R t≠0 arm)   Δe_k      d_k (y8R)   Δd_k
+  0         1762                    2304           
+  1        43137      41375        37799      35495
+  2        43582        445        38506        707
+  3        65672      22090        57583      19077
+  4        66114        442        58192        609
+  5        68277       2163        60001       1809
+  6       147386      79109        60790        789
+  7       147781        395       104267      43477
+  8       188857      41076       104742        475
+  9       189177        320       127878      23136
+  10      211699      22522       128483        605
+  11                              128770        287
+  12                              130933       2163
+  full   213720                  141351
+
+== SCORE (PREDICTIONS-STEP-PROFILE)
+  SP1 HOLDS  e9 < 200000 yes; e10 ≥ 200000 yes; efull ≥ 200000 yes; every d_k and dfull < 200000 yes
+  SP2 HOLDS  mean Δe6..10 = 28684.4, mean Δe1..5 = 13303.0, ratio 2.16 (≥ 2 predicted)
+  SP3 FALSE  d12 − d0 = 128629 vs (e10 − e0)/2 = 104968.5
+  SP4 HOLDS  e0 = 1762 (< 100000 predicted)
+  SP5 HOLDS  the largest Δe_k is at k = 6 (Δ 79109); predicted k ∈ [6, 8, 10]

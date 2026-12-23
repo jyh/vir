@@ -1,0 +1,56 @@
+PRICE unesc_w_fixed_j: REGISTERED in cut_planner.EXTRA, NOT SCORED (in none of PREDICTIONS-CUT-PLANNER's sets)
+  T: object-SUDO/unescape_fixed_w.O0.ll --layer --no-default --cap-var --movechk --poison-join --heap-cap --out-tag --gep-chain --in-tag 2 --ret-heap --name unesc_w_fixed_mcvj
+  CP1 subject control: T --lean IDENTICAL to Brownfield/TL_unesc_w_fixed_mcvj.lean (68757 B sha256/12=35efdc326b4e)
+WEIGHTS from logs/bf-346.log (entry 2033, JUMP leaf 10418, ret leaf 2021, θ 200000)
+
+== BLOCKS: PINNED = the pinned rules as written (a joined letE priced at its condition's prims, its bound code unwalked);
+   WALKED = the same rules inside a joined letE's bound code (its ret leaves 0, the binding W(letE,0)); FLAGGED iff COST ≥ θ;
+   decl ≥ ceil(WALKED/θ), a FLOOR on the stage-3 declarations the block needs (each SUMMARY uses its own reading)
+  b0  entry                  PINNED     74461          WALKED     74461          decl ≥ 1  joined 0  p≥4 0
+  b1  for.cond               PINNED     54836          WALKED     54836          decl ≥ 1  joined 0  p≥4 0
+  b2  for.body               PINNED     12451          WALKED     12451          decl ≥ 1  joined 0  p≥4 0
+  b3  while.cond             PINNED     80831          WALKED    162629          decl ≥ 1  joined 2  p≥4 0
+  b4  while.body             PINNED     13148          WALKED     13148          decl ≥ 1  joined 0  p≥4 0
+  b5  while.end              PINNED     13845          WALKED     13845          decl ≥ 1  joined 0  p≥4 0
+  b6  for.inc                PINNED     74461          WALKED     74461          decl ≥ 1  joined 0  p≥4 0
+  b7  for.end                PINNED     25375          WALKED     25375          decl ≥ 1  joined 0  p≥4 0
+  b8  lor.lhs.false          PINNED     24678          WALKED     24678          decl ≥ 1  joined 0  p≥4 0
+  b9  if.then                PINNED     12451          WALKED     12451          decl ≥ 1  joined 0  p≥4 0
+  b10 if.end                 PINNED     74461          WALKED     74461          decl ≥ 1  joined 0  p≥4 0
+  b11 for.cond5              PINNED     54836          WALKED     54836          decl ≥ 1  joined 0  p≥4 0
+  b12 for.body7              PINNED     12451          WALKED     12451          decl ≥ 1  joined 0  p≥4 0
+  b13 while.cond8            PINNED     77865          WALKED    150755          decl ≥ 1  joined 2  p≥4 0
+  b14 while.body10           PINNED     78562          WALKED    160360          decl ≥ 1  joined 2  p≥4 0
+  b15 land.lhs.true          PINNED     78562          WALKED    160360          decl ≥ 1  joined 2  p≥4 0
+  b16 land.lhs.true18        PINNED     78562          WALKED    160360          decl ≥ 1  joined 2  p≥4 0
+  b17 lor.lhs.false23        PINNED     78562          WALKED    160360          decl ≥ 1  joined 2  p≥4 0
+  b18 land.lhs.true28        PINNED     78562          WALKED    160360          decl ≥ 1  joined 2  p≥4 0
+  b19 if.then33              PINNED     63284          WALKED    115037          decl ≥ 1  joined 1  p≥4 0
+  b20 if.end35               PINNED     36789          WALKED     36789          decl ≥ 1  joined 0  p≥4 0
+  b21 if.then38              PINNED     12451          WALKED     12451          decl ≥ 1  joined 0  p≥4 0
+  b22 if.end39               PINNED    181104          WALKED    305746 FLAGGED  decl ≥ 2  joined 5  p≥4 0
+  b23 while.end42            PINNED     36789          WALKED     36789          decl ≥ 1  joined 0  p≥4 0
+  b24 if.then49              PINNED     12451          WALKED     12451          decl ≥ 1  joined 0  p≥4 0
+  b25 if.end50               PINNED     77084          WALKED     77084          decl ≥ 1  joined 0  p≥4 0
+  b26 for.inc52              PINNED     74461          WALKED     74461          decl ≥ 1  joined 0  p≥4 0
+  b27 for.end54              PINNED     86182          WALKED     86182          decl ≥ 1  joined 0  p≥4 0
+  b28 return                 PINNED      7884          WALKED      7884          decl ≥ 1  joined 0  p≥4 0
+SUMMARY unesc_w_fixed_j PINNED: 29 blocks; sum 1587440; max 181104 (b22); flagged 0; declarations ≥ 29
+SUMMARY unesc_w_fixed_j WALKED: 29 blocks; sum 2327510; max 305746 (b22); flagged 1 (b22 if.end39 305746); declarations ≥ 30
+
+  rules used beyond the measured classes:
+  derived   ite       prims 1  W   20057.8  (W(ite,2)·2^(-1))
+  derived   letE      prims 1  W   10717.2  (W(load,1))
+  derived   letE      prims 3  W   41076.0  (W(load,3))
+  derived   load      prims 1  W   10717.2  (W(load,2)·2^(-1))
+  derived   m         prims 1  W   10717.2  (W(load,1))
+  derived   split-ite prims 0  W    1809.0  (W(load,0), assumed)
+  derived   split-ite prims 1  W    1809.0  (W(load,0), assumed)
+  derived   store     prims 1  W   11261.0  (W(store,2)·2^(-1))
+
+== LIMITS (they ride with every figure above)
+LIMIT joined: 20 letE with a non-ret bound code in 9 blocks (row 558's form: select, gep-chain, poison-join and movechk probes); bf-346 measured none; PINNED leaves the bound code unwalked and WALKED is an unmeasured rule. A stage-3 profile of the J stepper measures it.
+LIMIT trip: per BLOCK; a declaration that walks several blocks sums them (RESULTS-WEIGHTED-PLANNER read 1).
+LIMIT p≥4: 0 steps here at ≥ 4 prims, weighted by doubling, which overstated crc32 b4 (RESULTS-WEIGHTED-PLANNER read 2).
+LIMIT stepper: the weights are vstepRSN's (SrcRN) on plain m2; this program has no Src file, so its stepper is unread.
+LIMIT unseen: the kernel, a split's real cost, a guard decided TRUE, and anything a proof does besides walking.

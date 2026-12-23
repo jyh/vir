@@ -1,0 +1,4 @@
+row 837 (PREDICTIONS-T-LIVELOAD): the REFUSAL plant for T's B4 (--live-load), written 2026-12-06 by the 205th vir head.
+ip_st.O0.ll: CONSTRUCTED by python3 -I probes/liveload/mk_plant.py (from brownfield/) from probes/dnrules/ip.O0.ll: one line `store i32 7, ptr %a, align 4` added in cond.true8, so a's load %7 (for.body) is stale at cond.end10's entry on that path only. Never compiled: valid C cannot give clang -O0 this shape for a promoted slot (an unsequenced read and write). B4 must refuse it.
+census prediction on the unchanged T (98272681): python3 -I tools/t_liveload_census.py --predict tools/llvm2s1.py > probes/liveload/predict_before.out
+POST-PIN (RESULTS-T-LIVELOAD LL6): lp.c, B4's POINTER branch (A36's pinned fixtures had only an int slot). python3 -I probes/liveload/run_native_lp.py BUILD_DIR compiles lp.O0.ll (probes/sudo/CMD.txt's O0 command) and writes lp.native.txt (9 rows, lp_native.c + lp.c under ASan + signed-overflow UBSan).

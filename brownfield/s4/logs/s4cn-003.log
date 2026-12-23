@@ -1,0 +1,16 @@
+s4-crc-fn.sh: EmitCrc.lean sha256 ba7ec828eecb8fb7 full log 198876 bytes sha256 92781ff8fd82e364
+S4-CRC instructions 3210 bytes 14117 table 1 needW 13 [13] pairs 324 most-differences 0
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=413 (lake 413 + lean 0; plain 413)
+saltbuild EXIT=0
+the program is the same for every pair
+texts 167 lengths [1, 2, 3, 4, 5, 7, 8, 10]
+P start 0x200000000000 instructions 3210 bytes 14117
+the committed image is this one
+XED COMPARE P: agree 3210 of 3210, decoded 3210, differ 0, ends together True
+image sha256 e1d3c7c5420c1158
+PA7 one image, 14117 bytes, nothing patched: runs 693; not zlib's value: 0; changed the buffer or the table: 0; most room used (ENV, STACK bytes): 1120, 40
+PB4 told one byte less than the buffer has: the CRC-32 of the shorter text on 681 of 681; of the whole buffer on 40
+CRC-FN-END ok
+PT3 runs 693; as many instructions as the program with crc and len in its code: 693; above 3458 + 296 * len: 0; not zlib's value: 0; 435271307 instructions in all
+CRC-FN-COUNT-END ok
+S4-CRC-FN-END s4cn-003 ok

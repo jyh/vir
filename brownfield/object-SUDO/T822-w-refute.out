@@ -1,0 +1,11 @@
+TL_unesc_w_mcvj IDENTICAL (59454 B sha256/12=805e43873b05)
+TL_unesc_w_fixed_mcvj IDENTICAL (68757 B sha256/12=35efdc326b4e)
+W1 (the CVE: s1 ends in a backslash ("a\\")): NewArgv@0=00,01,00, s1@3=61,5c,00, s2@6=78,79,7a,00, call@10=00,00,00; heap size 3
+  p1 unesc_w_mcvj: STUCK at step 502: load index fault p=3 i=3
+  p2 unesc_w_fixed_mcvj: DONE at step 688: ('pair', ('bool', True), ('int', 0))
+W2 (the second CVE input: s1 is a lone backslash, then s2): NewArgv@0=00,01,02,00, s1@4=5c,00, s2@6=78,79,7a,00, call@10=00,00,00,00,00,00; heap size 6
+  p1 unesc_w_mcvj: STUCK at step 513: load index fault p=4 i=2
+  p2 unesc_w_fixed_mcvj: DONE at step 1229: ('pair', ('bool', True), ('int', 0))
+W3 (the control store: no backslash): NewArgv@0=00,01,02,00, s1@4=61,62,00, s2@7=78,79,7a,00, call@11=00,00,00,00,00,00,00; heap size 7
+  p1 unesc_w_mcvj: DONE at step 1125: ('pair', ('bool', True), ('int', 0))
+  p2 unesc_w_fixed_mcvj: DONE at step 1358: ('pair', ('bool', True), ('int', 0))

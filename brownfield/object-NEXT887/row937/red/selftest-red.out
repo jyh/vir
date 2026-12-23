@@ -1,0 +1,2 @@
+SELFTEST FAIL L2: placeholders 'logs/bf-0NN.log, bf-85x and bf-086' read [0, 85, 86], not [86]
+SELFTEST FAIL: 4 of 5 arms

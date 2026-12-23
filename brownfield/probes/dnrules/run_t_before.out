@@ -1,0 +1,25 @@
+T = tools/llvm2s1.py at 90e43f50 (working tree: 0 change(s) to T)
+== or1
+t_modes: 0 accepted, 16 rejected of 16
+(False, False, False) movechk=False: REJECTED: ptr slot p holds two regions
+REJECTED probes/dnrules/or1.O0.ll: ptr slot p holds two regions
+exit 3; first Reject raised at llvm2s1.py:583: ptr slot p holds two regions; s-local: ret i32 %19
+LIMIT: s-local is the nearest frame's `s` variable. It names the instruction only for a raise inside the per-instruction translation; a raise in a pass over all blocks (e.g. the slot pre-pass, :553-:583) shows that pass's last-read line.
+== pe
+t_modes: 0 accepted, 16 rejected of 16
+(False, False, False) movechk=False: REJECTED: a pointer used as a value
+REJECTED probes/dnrules/pe.O0.ll: a pointer used as a value
+exit 3; first Reject raised at llvm2s1.py:693: a pointer used as a value; s-local: %cmp = icmp ne ptr %4, %5
+LIMIT: s-local is the nearest frame's `s` variable. It names the instruction only for a raise inside the per-instruction translation; a raise in a pass over all blocks (e.g. the slot pre-pass, :553-:583) shows that pass's last-read line.
+== pe2
+t_modes: 0 accepted, 16 rejected of 16
+(False, False, False) movechk=False: REJECTED: a pointer used as a value
+REJECTED probes/dnrules/pe2.O0.ll: a pointer used as a value
+exit 3; first Reject raised at llvm2s1.py:693: a pointer used as a value; s-local: %cmp = icmp eq ptr %0, %1
+LIMIT: s-local is the nearest frame's `s` variable. It names the instruction only for a raise inside the per-instruction translation; a raise in a pass over all blocks (e.g. the slot pre-pass, :553-:583) shows that pass's last-read line.
+== ip
+t_modes: 0 accepted, 16 rejected of 16
+(False, False, False) movechk=False: REJECTED: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %1, %cond.false ]
+REJECTED probes/dnrules/ip.O0.ll: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %1, %cond.false ]
+exit 3; first Reject raised at llvm2s1.py:1186: outside the first subset: %cond = phi i32 [ 254, %cond.true ], [ %1, %cond.false ]; s-local: %cond = phi i32 [ 254, %cond.true ], [ %1, %cond.false ]
+LIMIT: s-local is the nearest frame's `s` variable. It names the instruction only for a raise inside the per-instruction translation; a raise in a pass over all blocks (e.g. the slot pre-pass, :553-:583) shows that pass's last-read line.

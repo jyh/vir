@@ -1,0 +1,30 @@
+attempts/WitDnM2RunProbe.lean: namespace Brownfield.WRDnM2K; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB', 'Brownfield.S2BX', 'Brownfield.S2BDnM2']; 3 named opens; import closure 330 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  REDECLARED  Brownfield.WRDnM2K.cfgDnM2 (:18) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 18)]
+  REDECLARED  Brownfield.WRDnM2K.NDnM2 (:21) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 21)]
+  REDECLARED  Brownfield.WRDnM2K.endDnM2 (:26) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 26)]
+  REDECLARED  Brownfield.WRDnM2K.atDnM2 (:28) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 28)]
+  REDECLARED  Brownfield.WRDnM2K.wDnM2 (:29) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 29)]
+  REDECLARED  Brownfield.WRDnM2K.runDnM2_eq (:31) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 31)]
+  REDECLARED  Brownfield.WRDnM2K.evDnM2 (:32) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 32)]
+  REDECLARED  Brownfield.WRDnM2K.stepsDnM2 (:34) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 34)]
+  REDECLARED  Brownfield.WRDnM2K.dnM2_x86j_value_closed_d4 (:41) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 41)]
+  REDECLARED  Brownfield.WRDnM2K.dnM2_x86j_out_closed_d4 (:42) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 42)]
+  named opens 3, declarations 10, findings so far 10
+Brownfield/S2B/X86WitDnM2Run.lean: namespace Brownfield.WRDnM2K; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB', 'Brownfield.S2BX', 'Brownfield.S2BDnM2']; 3 named opens; import closure 330 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 3, declarations 10, findings so far 10
+attempts/X86WitDnM2RunRed.lean: namespace Brownfield.WRDnM2K; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB', 'Brownfield.S2BX', 'Brownfield.S2BDnM2']; 3 named opens; import closure 330 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  REDECLARED  Brownfield.WRDnM2K.cfgDnM2 (:18) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 18)]
+  REDECLARED  Brownfield.WRDnM2K.NDnM2 (:21) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 21)]
+  REDECLARED  Brownfield.WRDnM2K.endDnM2 (:26) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 26)]
+  REDECLARED  Brownfield.WRDnM2K.atDnM2 (:28) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 28)]
+  REDECLARED  Brownfield.WRDnM2K.wDnM2 (:29) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 29)]
+  REDECLARED  Brownfield.WRDnM2K.runDnM2_eq (:31) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 31)]
+  REDECLARED  Brownfield.WRDnM2K.evDnM2 (:32) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 32)]
+  REDECLARED  Brownfield.WRDnM2K.stepsDnM2 (:34) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 34)]
+  REDECLARED  Brownfield.WRDnM2K.dnM2_x86j_value_closed_d4 (:41) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 41)]
+  REDECLARED  Brownfield.WRDnM2K.dnM2_x86j_out_closed_d4 (:42) also at [('brownfield/Brownfield/S2B/X86WitDnM2Run.lean', 42)]
+  named opens 3, declarations 10, findings so far 20
+open_census: 20 finding(s) over 3 file(s); index 7443 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; an `open` not at column 0 is not read; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.

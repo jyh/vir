@@ -1,0 +1,14 @@
+P1 chain 27 reads 5                          MOVED=['CL2'] want=['CL2'] MOVED as named
+P2 bf-115 at value 3 (the pin's split)       MOVED=['CL3', 'CL7'] want=['CL3', 'CL7'] MOVED as named
+P3 strlcpy V1 takes bf-143                   MOVED=['CL4'] want=['CL4'] MOVED as named
+P4 D6 intake takes bf-166                    MOVED=['CL5'] want=['CL5'] MOVED as named
+P5 crc32 native check takes bf-191           MOVED=['CL6'] want=['CL6'] MOVED as named
+P6 every OWNED BY line removed               MOVED=['CL1', 'CL8'] want=['CL1', 'CL8'] MOVED as named
+P7 an old stage line moved                   MOVED=['CL8'] want=['CL8'] MOVED as named
+P8 a headline theorem gains a label          MOVED=['CL11'] want=['CL11'] MOVED as named
+P9 coverage reads 161                        MOVED=['CL12'] want=['CL12'] MOVED as named
+P10 a forms_925 selftest arm lost            MOVED=['CL13'] want=['CL13'] MOVED as named
+P11 the red census read 26 chains            MOVED=['CL10'] want=['CL10'] MOVED as named
+P12 the red uncovered equals the stored one  MOVED=['CL9'] want=['CL9'] MOVED as named
+P13 the red census moved section D           MOVED=['CL10'] want=['CL10'] MOVED as named
+plants_926: 13 of 13 plants move exactly their named predictions

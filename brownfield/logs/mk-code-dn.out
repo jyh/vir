@@ -1,0 +1,3 @@
+Brownfield/S2B/CodeDn.lean: 59 lines
+attempts/CodeDnRed.lean: 48 lines; needTblDn on line(s) [46]; RED-SITE 46:85 (its `decide`)
+needs: main 21, table [39] (n=1)

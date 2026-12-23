@@ -1,0 +1,12 @@
+plant CL1              out/chain-logs-931.out                 flips CL1 as named
+plant CL2              out/chain-logs-931.out                 flips CL2 as named
+plant CL3              out/census-selftest.out                flips CL3 as named
+plant CL4              out/uncovered-931.out                  flips CL4 as named
+plant CL5              out/headline-rows.out                  flips CL5 as named
+plant CL6              out/census-931.out                     flips CL6 as named
+plant CL7              out/late-38.out                        flips CL7 as named
+plant CL8              row931/red/run930-asis/plants-930.out  flips CL8 as named
+plant CL9 CL10 CL11    row931/regen-931.out                   flips CL10,CL11,CL9 as named
+plant CL10 CL11        row931/regen-931.out                   flips CL10,CL11 as named
+plant CL12             out/shim-931.out                       flips CL12 as named
+plants_931: 11 of 11 flip as named

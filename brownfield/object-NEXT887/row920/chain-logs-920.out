@@ -1,0 +1,166 @@
+== musl v1.1.2 (dn_v2_j; rows 838-858): span bf-941..bf-994 (54 numbers), 54 attributed, 0 UNCITED, 0 ABSENT
+  0A                                         1  941
+  R: v1.1.1 refuted by a fault               2  942..943
+  H: v1.1.1 diverges                         4  944..947
+  L2 S1                                      4  948..951
+  L2 S2                                      3  952..954
+  L2 S3                                      5  955..959
+  L2 S4                                      3  960..962
+  x86 S12                                    3  963..965
+  x86 S3                                     8  966..973
+  X1/X2                                      5  974..978
+  M C B R G                                 13  979..991
+  main                                       3  992..994
+== musl M2, the agent fix (dn_m2_j; rows 863-882): span bf-1021..bf-1062 (42 numbers), 42 attributed, 0 UNCITED, 0 ABSENT
+  SPEC                                       3  1021..1023
+  L2 term + total                            2  1024..1025
+  L2 versions vs v1.1.1                      2  1026..1027
+  x86 S12                                    2  1028..1029
+  x86 S3                                     6  1030..1035
+  X1/X2                                      4  1036..1039
+  M C B R G                                 12  1040..1051
+  main                                       3  1052..1054
+  versions vs v1.1.2 (L2, x86, witness)      8  1055..1062
+== c-ares whole (cares_whole_j; rows 783-811): span bf-696..bf-873 (178 numbers), 146 attributed, 28 UNCITED, 4 ABSENT
+  SPEC                                       3  696..698
+  0A                                         1  699
+  L2 S1                                      3  700..702
+  L2 S2                                      6  703..708
+  L2 S3                                     35  709..718, 722..726, 728..740, 742..746, 752..753
+  L2 S4                                     16  748..751, 754..758, 760..766
+  x86 TOP                                    2  788..789
+  x86 S12                                    4  790..793
+  x86 S3                                    40  794..796, 798, 800..830, 837, 839..842
+  X1/X2                                      7  831..836, 838
+  size + witness                            26  767..768, 843..854, 856..867
+  main                                       3  869, 872..873
+  UNCITED bf-719  attempts/CaresWholeS3cProbe4.lean
+  UNCITED bf-720  attempts/CaresWholeS3c2Lemmas.lean
+  UNCITED bf-721  attempts/CaresWholeS3c2Lemmas.lean
+  UNCITED bf-747  attempts/CaresWholeS3c2dLemmas.lean
+  UNCITED bf-759  attempts/CaresWholeS4bLemmas.lean
+  UNCITED bf-769  Brownfield.S2B.ComposeMemT
+  UNCITED bf-770  attempts/ComposeMemTMutS.lean
+  UNCITED bf-771  Brownfield.S2B.ReadBackT
+  UNCITED bf-772  Brownfield.S2B.X86OutEj
+  UNCITED bf-773  attempts/X86OutEjMutF.lean
+  UNCITED bf-774  Brownfield.S2B.X86OutFj
+  UNCITED bf-775  attempts/X86OutFjMutF.lean
+  UNCITED bf-776  Brownfield.S2B.X86OutUpj
+  UNCITED bf-777  Brownfield.S2B.X86OutBj
+  UNCITED bf-778  attempts/X86OutUpjMutF.lean
+  UNCITED bf-779  attempts/X86OutBjMutF.lean
+  UNCITED bf-780  Brownfield.S2B.X86OutUpj
+  UNCITED bf-781  Brownfield.S2B.X86OutBj
+  UNCITED bf-782  attempts/X86OutUpjMutF.lean
+  UNCITED bf-783  attempts/X86OutBjMutF.lean
+  UNCITED bf-784  Brownfield.S2B.X86OutSvj
+  UNCITED bf-785  Brownfield.S2B.X86OutUj
+  UNCITED bf-786  attempts/X86OutSvjMutF.lean
+  UNCITED bf-787  attempts/X86OutUjMutF.lean
+  UNCITED bf-855  attempts/WholeRunsProbe.lean
+  UNCITED bf-868  Brownfield.S2B.OutGroundEjP,Brownfield.S2B.OutGroundSvj,Brownfield.S2B.OutGroundBj,Brownfield.S2B.OutGroundUnj,Brownfield.S2B.OutGroundFj
+  UNCITED bf-870  attempts/WholeWalkW4Count.lean
+  UNCITED bf-871  attempts/WholeWalkW4Kernel.lean
+  ABSENT  bf-727  (no log; cited by no chain file)
+  ABSENT  bf-741  (no log; cited by a chain file)
+  ABSENT  bf-797  (no log; cited by no chain file)
+  ABSENT  bf-799  (no log; cited by no chain file)
+== sudo trio hardened: D6, p1, versions, m2, grounded (row 745): span bf-580..bf-611 (32 numbers), 32 attributed, 0 UNCITED, 0 ABSENT
+  D6 0: term, safety, value                  2  580..581
+  D6 1+2                                     2  582..583
+  D6 3                                       4  584..587
+  D6 4a: x86                                 2  588..589
+  p1 0, 1+2 and 3, 4a                        9  590..598
+  versions at x86                            2  599..600
+  m2 0, 1+2 and 3, 4a                        8  601..608
+  grounded: witness, walk, main              3  609..611
+== strlcpy hardened (row 746): span bf-612..bf-622 (11 numbers), 11 attributed, 0 UNCITED, 0 ABSENT
+  0: term, safety, value                     2  612..613
+  1+2 and 3                                  4  614..617
+  4a: x86                                    2  618..619
+  grounded                                   3  620..622
+== adler hardened (row 748): span bf-623..bf-635 (13 numbers), 13 attributed, 0 UNCITED, 0 ABSENT
+  0: term, safety, value                     3  623..625
+  1+2 and 3                                  4  626..629
+  4a: x86                                    2  630..631
+  grounded                                   4  632..635
+== crc32 hardened (row 750): span bf-636..bf-649 (14 numbers), 14 attributed, 0 UNCITED, 0 ABSENT
+  0: term, safety, value                     4  636..639
+  1+2 and 3                                  4  640..643
+  4a: x86                                    3  644..646
+  grounded                                   3  647..649
+== c-ares A1, the agent-written fix (rows 762-773): span bf-660..bf-690 (31 numbers), 20 attributed, 11 UNCITED, 0 ABSENT
+  L2 REL                                     2  660..661
+  L2 COUNT                                   3  662..664
+  L2 VERSIONS                                2  665..666
+  J: the hardened term                       3  670..672
+  x86 X86J-1                                 2  681..682
+  x86 X86J-2                                 2  683..684
+  x86 X86J-3                                 6  685..690
+  UNCITED bf-667  attempts/UnescB1Probe.lean  OWNED BY sudo B1 / VALUE
+  UNCITED bf-668  Brownfield.GreenUnescD6B1V  OWNED BY sudo B1 / VALUE
+  UNCITED bf-669  attempts/UnescB1RedSpec.lean  OWNED BY sudo B1 / VALUE
+  UNCITED bf-673  attempts/UnescB1JProbe.lean  OWNED BY sudo B1 / J: the hardened term
+  UNCITED bf-674  Brownfield.GreenUnescD6B1J  OWNED BY sudo B1 / J: the hardened term
+  UNCITED bf-675  attempts/UnescB1JRedB5.lean  OWNED BY sudo B1 / J: the hardened term
+  UNCITED bf-676  attempts/UnescB1JRedB5.lean  OWNED BY sudo B1 / J: the hardened term
+  UNCITED bf-677  Brownfield.S2B.SrcTypedBj,Brownfield.S2B.EnvBj  OWNED BY sudo B1 / x86 X86J-1
+  UNCITED bf-678  attempts/SrcBjRedB5.lean  OWNED BY sudo B1 / x86 X86J-1
+  UNCITED bf-679  Brownfield.S2B.Item5X86Bj  OWNED BY sudo B1 / x86 X86J-2
+  UNCITED bf-680  attempts/Item5X86BjRedP1.lean  OWNED BY sudo B1 / x86 X86J-2
+== sudo B1 (rows 766-774): span bf-667..bf-695 (29 numbers), 16 attributed, 13 UNCITED, 0 ABSENT
+  VALUE                                      3  667..669
+  J: the hardened term                       4  673..676
+  x86 X86J-1                                 2  677..678
+  x86 X86J-2                                 2  679..680
+  x86 X86J-3                                 5  691..695
+  UNCITED bf-670  attempts/CaresA1JProbe.lean  OWNED BY c-ares A1, the agent-written fix / J: the hardened term
+  UNCITED bf-671  Brownfield.GreenCaresA1J  OWNED BY c-ares A1, the agent-written fix / J: the hardened term
+  UNCITED bf-672  attempts/CaresA1JRedB7.lean  OWNED BY c-ares A1, the agent-written fix / J: the hardened term
+  UNCITED bf-681  Brownfield.S2B.SrcTypedKA1j,Brownfield.S2B.EnvKA1j  OWNED BY c-ares A1, the agent-written fix / x86 X86J-1
+  UNCITED bf-682  attempts/SrcKA1jRedB8.lean  OWNED BY c-ares A1, the agent-written fix / x86 X86J-1
+  UNCITED bf-683  Brownfield.S2B.Item5X86EA1j  OWNED BY c-ares A1, the agent-written fix / x86 X86J-2
+  UNCITED bf-684  attempts/Item5X86EA1jRedRel.lean  OWNED BY c-ares A1, the agent-written fix / x86 X86J-2
+  UNCITED bf-685  attempts/X86MainKA1jProbe.lean  OWNED BY c-ares A1, the agent-written fix / x86 X86J-3
+  UNCITED bf-686  attempts/X86MainKA1jProbe.lean  OWNED BY c-ares A1, the agent-written fix / x86 X86J-3
+  UNCITED bf-687  Brownfield.S2B.X86MainKA1j,Brownfield.S2B.X86MainEA1j  OWNED BY c-ares A1, the agent-written fix / x86 X86J-3
+  UNCITED bf-688  attempts/X86WitKA1jMutB.lean  OWNED BY c-ares A1, the agent-written fix / x86 X86J-3
+  UNCITED bf-689  attempts/X86MainKA1jMutF.lean  OWNED BY c-ares A1, the agent-written fix / x86 X86J-3
+  UNCITED bf-690  attempts/X86MainEA1jMutF.lean  OWNED BY c-ares A1, the agent-written fix / x86 X86J-3
+== sudo set_cmnd W twin (rows 819-831): span bf-884..bf-940 (57 numbers), 57 attributed, 0 UNCITED, 0 ABSENT
+  0A                                         1  884
+  R                                          2  885..886
+  L2 S1                                      4  887..890
+  L2 S2                                      2  891..892
+  L2 S3                                      8  893..900
+  L2 S4                                      3  901..903
+  x86 S12                                    2  904..905
+  x86 S3                                    14  906..919
+  X1/X2                                      5  920..924
+  witness (M C B R G)                       12  925..936
+  main                                       4  937..940
+== c-ares item 5 hardened (rows 734-740): span bf-473..bf-542 (70 numbers), 70 attributed, 0 UNCITED, 0 ABSENT
+  size (row 734)                            17  473..489
+  StepJ (row 736)                            3  490..492
+  count (row 735)                           13  493..505
+  T move-form (row 737)                      1  506
+  fixed writer 1.12.0 (row 738)             14  507..520
+  writer 1.11.0 (row 738)                   13  521..533
+  versions (row 739)                         6  534..539
+  grounded p1 (row 740)                      3  540..542
+== sum_copy hardened (row 743): span bf-543..bf-552 (10 numbers), 10 attributed, 0 UNCITED, 0 ABSENT
+  SJ-0, SJ-0b                                3  543..545
+  SJ-1                                       2  546..547
+  SJ-2, SJ-2b                                3  548..550
+  SJ-3                                       2  551..552
+== the plain headlines grounded (row 744): span bf-553..bf-579 (27 numbers), 27 attributed, 0 UNCITED, 0 ABSENT
+  GS-1: sum_copy                             5  553..557
+  GS-2, 2b: the S3.B compiler copies         6  558..563
+  GS-3, 4: strlcpy, adler, sudo              8  564..571
+  GS-5..5d: crc32                            8  572..579
+== hardened _of_gen twins (row 754): span bf-650..bf-651 (2 numbers), 2 attributed, 0 UNCITED, 0 ABSENT
+  GJ-1                                       2  650..651
+LIMITS: a citation is not a provenance record; a log two stages cite is counted once, at the earlier; spans are
+  declared (ends checked against their stages' citations); UNCITED logs and ABSENT numbers are counted in no stage;
+  no cost per log is read.

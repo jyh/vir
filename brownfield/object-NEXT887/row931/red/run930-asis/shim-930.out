@@ -1,0 +1,7 @@
+E1 K=37 --chains 37            direct rc=0, shim rc=0, IDENTICAL
+E2 K=37 --late --chains 37     direct rc=0, shim rc=0, IDENTICAL
+L1 K=19 --late rc=0 last=[  4 logs taken in 1 chains; 14 numbers a LIMIT in 4 chains]
+L2 mutant (no LATE filter) K=19 --late rc=5 [REFUSED: LATE names 'adler plain S2B (row 588)', which is no declared chain] REFUSED as named
+R1 K=0 rc=5 [REFUSED: chain_logs_at.py takes K in 1..37 first (usage: chain_logs_at.py K [chain_logs arguments])]
+R2 K=38 rc=5 [REFUSED: chain_logs_at.py takes K in 1..37 first (usage: chain_logs_at.py K [chain_logs arguments])]
+shim_929: 6 of 6 hold

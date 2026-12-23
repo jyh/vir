@@ -1,0 +1,4 @@
+ret_local.c:2:81: warning: address of stack memory associated with local variable 'buf' returned [-Wreturn-stack-address]
+    2 | uint8_t *ret_local(int32_t n) { uint8_t buf[16]; buf[0] = 1; buf[1] = 2; return buf; }
+      |                                                                                 ^~~
+1 warning generated.

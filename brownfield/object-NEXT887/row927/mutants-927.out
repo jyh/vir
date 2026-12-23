@@ -1,0 +1,10 @@
+chain_logs.py  T1 every citation tier 1             rc=1 red=['L4'] want=['L4'] RED as named
+chain_logs.py  T2 tier 2 dropped (an exclusion)     rc=1 red=['L4'] want=['L4'] RED as named
+chain_logs.py  T3 addendum-section pieces lost      rc=1 red=['L2', 'L4'] want=['L2', 'L4'] RED as named
+anchor M4 the `..` range form dropped               occurs 1
+anchor M5 the LATEST citing stage owns a log        occurs 1
+anchor M6 a number with no log counted              occurs 1
+anchor M11 no owner lookup (ownership empty)        occurs 1
+anchor M1 the unpadded log name (bf-%d.log)         occurs 1
+anchor M2 a wide range refuses the run              occurs 1
+row927_mutants: 9 of 9 hold (3 mutants, 6 older anchors)

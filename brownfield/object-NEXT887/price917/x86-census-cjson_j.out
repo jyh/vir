@@ -1,0 +1,100 @@
+DECLARED (row 910): --void-ret reads `ret void` as `ret i32 0`; the term returns 0 where the C returns nothing.
+POPULATION (cut_planner.EXTRA row-790 entries, each CP1 byte-identical to its TL file): 17 terms
+  adler_cvj                    TL    56480 B  sha256/12 5029d164d39e  blocks  31  Γ₀ caps 1
+  cares_count_a1_mcvj          TL     7155 B  sha256/12 b13cd39abd7f  blocks  10  Γ₀ caps 1
+  cares_count_mcvj             TL     8209 B  sha256/12 0a8ab6c4b1cb  blocks  11  Γ₀ caps 1
+  cares_encode_fixed_mcvj      TL    49672 B  sha256/12 2e064959f893  blocks  33  Γ₀ caps 2
+  cares_encode_mcvj            TL    49651 B  sha256/12 129c5ccf4967  blocks  33  Γ₀ caps 2
+  cares_size_fixed_mcvj        TL     2259 B  sha256/12 e703039283b8  blocks   4  Γ₀ caps 1
+  cares_whole_j                TL   323692 B  sha256/12 68019956664c  blocks  56  Γ₀ caps 4
+  crc32_cvj                    TL    23222 B  sha256/12 66a78edb52c6  blocks  10  Γ₀ caps 2
+  dn_m2_j                      TL    65427 B  sha256/12 496706942181  blocks  28  Γ₀ caps 2
+  dn_v2_j                      TL    95549 B  sha256/12 277f67f70f2e  blocks  32  Γ₀ caps 2
+  strlcpy_mcvj                 TL    23285 B  sha256/12 6812f99f413b  blocks  16  Γ₀ caps 2
+  sum_copy_fcvj                TL     8659 B  sha256/12 e5cd00546091  blocks   7  Γ₀ caps 2
+  unesc_m2_mcvj                TL    17861 B  sha256/12 9b50146a215a  blocks  10  Γ₀ caps 2
+  unesc_packed_b1_mcvj         TL    25142 B  sha256/12 a77dbc6ebbbe  blocks  14  Γ₀ caps 2
+  unesc_packed_fixed_mcvj      TL    36326 B  sha256/12 2fd39c854553  blocks  19  Γ₀ caps 2
+  unesc_packed_mcvj            TL    23349 B  sha256/12 11c982b0a11c  blocks  13  Γ₀ caps 2
+  unesc_w_fixed_j              TL    68757 B  sha256/12 35efdc326b4e  blocks  29  Γ₀ caps 4
+SUBJECT cjson_j: TL 67076 B  sha256/12 26a975fdaac7  blocks 49  Γ₀ caps 1  (Γ₀ = ['ARG_json'])
+SIZE: the subject TL is 0.21x the largest population TL (cares_whole_j, 323692 B)
+feature                             subject  pop max  carriers  verdict
+code:app                                 90       96     17/17  
+code:ite                                117      129     17/17  
+code:letE                               127      134     17/17  
+code:letOp:load                          78       70     17/17  MORE
+code:letOp:m.cmp                         18       26     17/17  
+code:letOp:m.ofInt                       28       37     17/17  
+code:letOp:m.sext                        17       13     14/17  MORE
+code:letOp:m.toIntU                      20       22     12/17  
+code:letOp:store                         21       37     12/17  
+code:ret                                156      169     17/17  
+gamma0:1                                  1        1      4/17  
+info:assumed_nonnull                      1        1      4/17  
+info:boolnot                              1        0      0/17  NEW
+info:movechk                              1        1     13/17  
+info:poison_join                          1        1     17/17  
+info:voidret                              1        0      0/17  NEW
+letE<-ite:ret/letE                       28       35     17/17  
+letE<-ret                                99      100     17/17  
+opd:bits:w32                             18       59     15/17  
+opd:bits:w8                               1        3     14/17  
+opd:bool                                  9       11     10/17  
+opd:code:fix                              1        1     17/17  
+opd:fst                                 855     2550     17/17  
+opd:int                                 520      622     17/17  
+opd:pair                                720     2400     17/17  
+opd:prim:add/2                          101      183     17/17  
+opd:prim:and/2                           28       35     17/17  
+opd:prim:eq/2                            70       82     17/17  
+opd:prim:le/2                            56       70     17/17  
+opd:prim:not/1                            7       19     16/17  
+opd:prim:sub/2                           22       28     13/17  
+opd:snd                                2906    32337     17/17  
+opd:var                                1221     2962     17/17  
+VERDICT: 2 NEW feature(s) ['info:boolnot', 'info:voidret']; 2 MORE feature(s) ['code:letOp:load', 'code:letOp:m.sext']
+LIMITS: syntax only. A feature the population carries can be new to the checker in combination (a fourth cap); the typing, statics and stage-3 verdicts are Lean's and are not read here; `.m` ops are folded by head word.
+PARAMETERS (dn_x86_census's reading: an Int parameter is OFINT when its every use is an ofInt letOp's operand, PLAIN
+  otherwise):
+  adler_cvj                    2 parameter(s), PLAIN 0
+  crc32_cvj                    2 parameter(s), PLAIN 0
+  strlcpy_mcvj                 1 parameter(s), PLAIN 0
+  sum_copy_fcvj                1 parameter(s), PLAIN 0
+  unesc_m2_mcvj                1 parameter(s), PLAIN 0
+  unesc_packed_fixed_mcvj      2 parameter(s), PLAIN 0
+  unesc_packed_mcvj            2 parameter(s), PLAIN 0
+  unesc_packed_b1_mcvj         2 parameter(s), PLAIN 0
+  cares_count_mcvj             0 parameter(s), PLAIN 0
+  cares_count_a1_mcvj          0 parameter(s), PLAIN 0
+  cares_encode_mcvj            0 parameter(s), PLAIN 0
+  cares_encode_fixed_mcvj      0 parameter(s), PLAIN 0
+  cares_size_fixed_mcvj        0 parameter(s), PLAIN 0
+  cares_whole_j                5 parameter(s), PLAIN 0
+  unesc_w_fixed_j              0 parameter(s), PLAIN 0
+  dn_v2_j                      3 parameter(s), PLAIN 2
+  dn_m2_j                      3 parameter(s), PLAIN 2
+SUBJECT cjson_j: 0 parameter(s) [], PLAIN 0 []
+PARAMS VERDICT: the subject has 0 PLAIN parameter(s); the population's maximum is 2
+IN PLACE (each DATA load's and each store's cap operand resolved through its letE binding to a state slot x.i or a named operand;
+  a cap both LOADED and STORED is an in-place region):
+  adler_cvj                    loaded ['x.9']                stored []                     both []
+  crc32_cvj                    loaded ['x.7', 'x.8']         stored []                     both []
+  strlcpy_mcvj                 loaded ['x.8']                stored ['x.7']                both []
+  sum_copy_fcvj                loaded ['x.5', 'x.6']         stored ['x.6']                both ['x.6']
+  unesc_m2_mcvj                loaded ['x.6']                stored ['x.5']                both []
+  unesc_packed_fixed_mcvj      loaded ['x.9']                stored ['x.8']                both []
+  unesc_packed_mcvj            loaded ['x.8']                stored ['x.7']                both []
+  unesc_packed_b1_mcvj         loaded ['x.8']                stored ['x.7']                both []
+  cares_count_mcvj             loaded ['x.3']                stored []                     both []
+  cares_count_a1_mcvj          loaded ['x.3']                stored []                     both []
+  cares_encode_mcvj            loaded ['x.7']                stored ['x.6']                both []
+  cares_encode_fixed_mcvj      loaded ['x.7']                stored ['x.6']                both []
+  cares_size_fixed_mcvj        loaded ['x.2']                stored []                     both []
+  cares_whole_j                loaded ['x.19', 'x.22']       stored ['x.20', 'x.21', 'x.22'] both ['x.22']
+  unesc_w_fixed_j              loaded ['x.10', 'x.7', 'x.9'] stored ['x.8']                both []
+  dn_v2_j                      loaded ['x.12']               stored ['x.13']               both []
+  dn_m2_j                      loaded ['x.10']               stored ['x.11']               both []
+SUBJECT cjson_j: loaded ['x.3'] stored ['x.3'] both ['x.3']
+IN-PLACE VERDICT: the subject has 1 in-place cap(s); 2 of 17 population terms have any
+  LIMITS: syntax only, a cap named the same way in two blocks is one cap; Lean's frame reasoning is not read.

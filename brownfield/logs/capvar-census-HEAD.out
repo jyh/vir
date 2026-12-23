@@ -1,0 +1,85 @@
+population: 21 .ll files
+object-ADLER/adler32_z.O0.ll nodefault=0 join=0 capconst=1 nonvar=35 memops=35
+object-ADLER/adler32_z.O0.ll nodefault=0 join=1 capconst=1 nonvar=39 memops=39
+object-ADLER/adler32_z.O0.ll nodefault=1 join=0 capconst=1 nonvar=35 memops=35
+object-ADLER/adler32_z.O0.ll nodefault=1 join=1 capconst=1 nonvar=39 memops=39
+object-ADLER/adler32_z_V1.O0.ll nodefault=0 join=0 capconst=1 nonvar=35 memops=35
+object-ADLER/adler32_z_V1.O0.ll nodefault=0 join=1 capconst=1 nonvar=39 memops=39
+object-ADLER/adler32_z_V1.O0.ll nodefault=1 join=0 capconst=1 nonvar=35 memops=35
+object-ADLER/adler32_z_V1.O0.ll nodefault=1 join=1 capconst=1 nonvar=39 memops=39
+object-ADLER/adler32_z_V2.O0.ll nodefault=0 join=0 capconst=1 nonvar=35 memops=35
+object-ADLER/adler32_z_V2.O0.ll nodefault=0 join=1 capconst=1 nonvar=35 memops=35
+object-ADLER/adler32_z_V2.O0.ll nodefault=1 join=0 capconst=1 nonvar=35 memops=35
+object-ADLER/adler32_z_V2.O0.ll nodefault=1 join=1 capconst=1 nonvar=35 memops=35
+object-ADLER/adler32_z_V2.nonuw.ll nodefault=0 join=0 capconst=1 nonvar=35 memops=35
+object-ADLER/adler32_z_V2.nonuw.ll nodefault=0 join=1 capconst=1 nonvar=35 memops=35
+object-ADLER/adler32_z_V2.nonuw.ll nodefault=1 join=0 capconst=1 nonvar=35 memops=35
+object-ADLER/adler32_z_V2.nonuw.ll nodefault=1 join=1 capconst=1 nonvar=35 memops=35
+object-CRC32/crc32_z.O0.ll nodefault=0 join=0 capconst=2 nonvar=18 memops=18
+object-CRC32/crc32_z.O0.ll nodefault=0 join=1 capconst=2 nonvar=27 memops=27
+object-CRC32/crc32_z.O0.ll nodefault=1 join=0 capconst=2 nonvar=18 memops=18
+object-CRC32/crc32_z.O0.ll nodefault=1 join=1 capconst=2 nonvar=27 memops=27
+object-CRC32/crc32_z_V1.O0.ll nodefault=0 join=0 capconst=2 nonvar=18 memops=18
+object-CRC32/crc32_z_V1.O0.ll nodefault=0 join=1 capconst=2 nonvar=27 memops=27
+object-CRC32/crc32_z_V1.O0.ll nodefault=1 join=0 capconst=2 nonvar=18 memops=18
+object-CRC32/crc32_z_V1.O0.ll nodefault=1 join=1 capconst=2 nonvar=27 memops=27
+object-STRLCPY/strlcpy.O0.ll nodefault=0 join=0 capconst=2 nonvar=4 memops=4
+object-STRLCPY/strlcpy.O0.ll nodefault=0 join=1 capconst=2 nonvar=7 memops=7
+object-STRLCPY/strlcpy.O0.ll nodefault=1 join=0 capconst=2 nonvar=4 memops=4
+object-STRLCPY/strlcpy.O0.ll nodefault=1 join=1 capconst=2 nonvar=7 memops=7
+object-SUDO/unescape.O0.ll nodefault=0 join=0 REJECTED ptr slot av holds add.ptr, which is not a region base
+object-SUDO/unescape.O0.ll nodefault=0 join=1 REJECTED ptr slot av holds add.ptr, which is not a region base
+object-SUDO/unescape.O0.ll nodefault=1 join=0 REJECTED ptr slot av holds add.ptr, which is not a region base
+object-SUDO/unescape.O0.ll nodefault=1 join=1 REJECTED ptr slot av holds add.ptr, which is not a region base
+object-SUDO/unescape_fixed.O0.ll nodefault=0 join=0 REJECTED ptr slot av holds add.ptr, which is not a region base
+object-SUDO/unescape_fixed.O0.ll nodefault=0 join=1 REJECTED ptr slot av holds add.ptr, which is not a region base
+object-SUDO/unescape_fixed.O0.ll nodefault=1 join=0 REJECTED ptr slot av holds add.ptr, which is not a region base
+object-SUDO/unescape_fixed.O0.ll nodefault=1 join=1 REJECTED ptr slot av holds add.ptr, which is not a region base
+object-SUDO/unescape_one.O0.ll nodefault=0 join=0 capconst=2 nonvar=9 memops=9
+object-SUDO/unescape_one.O0.ll nodefault=0 join=1 capconst=2 nonvar=14 memops=14
+object-SUDO/unescape_one.O0.ll nodefault=1 join=0 capconst=2 nonvar=9 memops=9
+object-SUDO/unescape_one.O0.ll nodefault=1 join=1 capconst=2 nonvar=14 memops=14
+object-SUDO/unescape_one_fixed.O0.ll nodefault=0 join=0 capconst=2 nonvar=10 memops=10
+object-SUDO/unescape_one_fixed.O0.ll nodefault=0 join=1 capconst=2 nonvar=15 memops=15
+object-SUDO/unescape_one_fixed.O0.ll nodefault=1 join=0 capconst=2 nonvar=10 memops=10
+object-SUDO/unescape_one_fixed.O0.ll nodefault=1 join=1 capconst=2 nonvar=15 memops=15
+object-SUDO/unescape_one_m1.O0.ll nodefault=0 join=0 capconst=2 nonvar=9 memops=9
+object-SUDO/unescape_one_m1.O0.ll nodefault=0 join=1 capconst=2 nonvar=14 memops=14
+object-SUDO/unescape_one_m1.O0.ll nodefault=1 join=0 capconst=2 nonvar=9 memops=9
+object-SUDO/unescape_one_m1.O0.ll nodefault=1 join=1 capconst=2 nonvar=14 memops=14
+object-SUDO/unescape_one_m2.O0.ll nodefault=0 join=0 capconst=2 nonvar=10 memops=10
+object-SUDO/unescape_one_m2.O0.ll nodefault=0 join=1 capconst=2 nonvar=15 memops=15
+object-SUDO/unescape_one_m2.O0.ll nodefault=1 join=0 capconst=2 nonvar=10 memops=10
+object-SUDO/unescape_one_m2.O0.ll nodefault=1 join=1 capconst=2 nonvar=15 memops=15
+object-SUDO/unescape_packed.O0.ll nodefault=0 join=0 capconst=2 nonvar=9 memops=9
+object-SUDO/unescape_packed.O0.ll nodefault=0 join=1 capconst=2 nonvar=15 memops=15
+object-SUDO/unescape_packed.O0.ll nodefault=1 join=0 capconst=2 nonvar=9 memops=9
+object-SUDO/unescape_packed.O0.ll nodefault=1 join=1 capconst=2 nonvar=15 memops=15
+object-SUDO/unescape_packed_fixed.O0.ll nodefault=0 join=0 capconst=2 nonvar=10 memops=10
+object-SUDO/unescape_packed_fixed.O0.ll nodefault=0 join=1 capconst=2 nonvar=16 memops=16
+object-SUDO/unescape_packed_fixed.O0.ll nodefault=1 join=0 capconst=2 nonvar=10 memops=10
+object-SUDO/unescape_packed_fixed.O0.ll nodefault=1 join=1 capconst=2 nonvar=16 memops=16
+object/plant_R1.O0.ll nodefault=0 join=0 capconst=1 nonvar=4 memops=4
+object/plant_R1.O0.ll nodefault=0 join=1 capconst=1 nonvar=4 memops=4
+object/plant_R1.O0.ll nodefault=1 join=0 capconst=1 nonvar=4 memops=4
+object/plant_R1.O0.ll nodefault=1 join=1 capconst=1 nonvar=4 memops=4
+object/plant_R1.O1.ll nodefault=0 join=0 REJECTED outside the first subset: %spec.store.select = tail call i32 @llvm.smi
+object/plant_R1.O1.ll nodefault=0 join=1 REJECTED outside the first subset: %spec.store.select = tail call i32 @llvm.smi
+object/plant_R1.O1.ll nodefault=1 join=0 REJECTED outside the first subset: %spec.store.select = tail call i32 @llvm.smi
+object/plant_R1.O1.ll nodefault=1 join=1 REJECTED outside the first subset: %spec.store.select = tail call i32 @llvm.smi
+object/plant_R2.O0.ll nodefault=0 join=0 capconst=1 nonvar=4 memops=4
+object/plant_R2.O0.ll nodefault=0 join=1 capconst=1 nonvar=4 memops=4
+object/plant_R2.O0.ll nodefault=1 join=0 capconst=1 nonvar=4 memops=4
+object/plant_R2.O0.ll nodefault=1 join=1 capconst=1 nonvar=4 memops=4
+object/plant_R2.O1.ll nodefault=0 join=0 REJECTED outside the first subset: %spec.store.select = tail call i32 @llvm.smi
+object/plant_R2.O1.ll nodefault=0 join=1 REJECTED outside the first subset: %spec.store.select = tail call i32 @llvm.smi
+object/plant_R2.O1.ll nodefault=1 join=0 REJECTED outside the first subset: %spec.store.select = tail call i32 @llvm.smi
+object/plant_R2.O1.ll nodefault=1 join=1 REJECTED outside the first subset: %spec.store.select = tail call i32 @llvm.smi
+object/sum_copy.O0.ll nodefault=0 join=0 capconst=1 nonvar=4 memops=4
+object/sum_copy.O0.ll nodefault=0 join=1 capconst=1 nonvar=4 memops=4
+object/sum_copy.O0.ll nodefault=1 join=0 capconst=1 nonvar=4 memops=4
+object/sum_copy.O0.ll nodefault=1 join=1 capconst=1 nonvar=4 memops=4
+object/sum_copy.O1.ll nodefault=0 join=0 REJECTED outside the first subset: %spec.store.select = tail call i32 @llvm.smi
+object/sum_copy.O1.ll nodefault=0 join=1 REJECTED outside the first subset: %spec.store.select = tail call i32 @llvm.smi
+object/sum_copy.O1.ll nodefault=1 join=0 REJECTED outside the first subset: %spec.store.select = tail call i32 @llvm.smi
+object/sum_copy.O1.ll nodefault=1 join=1 REJECTED outside the first subset: %spec.store.select = tail call i32 @llvm.smi
