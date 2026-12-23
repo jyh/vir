@@ -4,7 +4,7 @@
 usage: python3 -I -B s4/cares_own.py WORK      (any cwd; WORK must not exist: the runner, the jobs)      a few seconds
 
 The names, the runner, the specification and the reading of a line are cares_short.py's; the room of each call is `cntL` of its name (tools/cares_rel_check.py: 1, then one for each byte, an escape pair as one, then one more unless the name is empty or its last byte is '.'). The code is image/cares-plain.P.bin, and image/cares-chk.P.bin beside it.
-  a name ON the bug (`endsEscL`: the writer accepts it, no empty label and no label over 63 bytes, and its last label ends on an escaped '.'; a refused name that ends so, as `.\\.`, is OFF the bug):
+  a name ON the bug (`endsEscL`: the writer accepts it, no empty label and no label over 63 bytes, and the NAME ends on an escaped '.'; a refused name that ends so, as `.\\.`, is OFF the bug, and so is an accepted one with a closing dot behind the escaped one, as `a\\..`):
     without checks: a normal return, the answer is the room and one, all of the bytes stand from the buffer's start on, so ONE cell behind the buffer is written, with a 0, and no other cell is changed;
     with checks: FAULT, and no cell at or behind the buffer's end is changed.
   a name OFF the bug: both programs end alike, as `wvu_ran` says, and no cell at or behind the buffer's end is changed.
@@ -14,6 +14,8 @@ Controls of row 1122 (the non-author read of row 1115, M2: the three above reach
   K2  on the bug, the unchecked runs said to change no cell at or behind the buffer's end (the clause of the checked judgement, held against the program that does write there);
   K3  on the bug, the checked runs said to end with a normal return;
   K4  off the bug, the checked runs with one byte more said to be written.
+  (Row 1122's read, M2: once the first two lines are full, K1, K3 and K4 are 0 by logic; only K2 uses a judgement that those lines do not.)
+Controls on the DATA (row 1123): the judgements of the first two lines, held against each run with one thing changed in it: the cell behind the buffer not written, or a second one written; FAULT rewritten as a normal return; a cell written at the buffer's end, or in front of it; a cell of the name changed. Each has to accept 0. They show that a judgement REJECTS a run that differs so; they are a test of this script's judgements, and no second measurement of the image.
 LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones; the cells around are the 512 in front of the buffer and those up to the end of its page; the room is the count of the Lean specification, transcribed, and not a run of the library's counting loop. A test of what the theorem SAYS, against the bytes of the image.
 Exit 0 iff every line's claim holds.
 """
@@ -68,7 +70,40 @@ def main(work):
     k3 = sum(C[i][0] == 'DONE' and inside(C[i], i) and not C[i][3] for i in on)
     k4 = sum(says(C[i], i, E[i][0] + [0]) for i in off)
     print('     controls of row 1122: on the bug, cut at the room with the answer not looked at %d of %d pass, the unchecked runs said to change no cell at or behind the end %d, the checked runs said to return normally %d; off the bug, the checked runs with one byte more %d of %d' % (k1, len(on), k2, k3, k4, len(off)))
-    ok = len(P) == 5471 and u_on == c_on == len(on) == 191 and u_off == c_off == len(off) == 5280 and cut == dot == more == 0 and k1 == k2 == k3 == k4 == 0
+    # Controls on the DATA (row 1123; the non-author read of row 1122, M1 and M2): the judgements of the first two lines as functions, held against
+    # each run with ONE thing changed in it. Each has to accept 0; unchanged, they give the first two lines' counts again (the assert).
+    def j_uon(r, i):
+        return says(r, i, E[i][0]) and r[1] == room[i] + 1 and [c for c in sorted(r[2]) if c >= room[i]] == [room[i]] and r[2][room[i]] == 0
+
+    def j_con(r, i):
+        return r[0] == 'FAULT' and inside(r, i) and not r[3]
+
+    def j_off(r, i):
+        return says(r, i, E[i][0]) and inside(r, i)
+
+    assert (sum(j_uon(U[i], i) for i in on), sum(j_con(C[i], i) for i in on), sum(j_off(U[i], i) for i in off), sum(j_off(C[i], i) for i in off)) == (u_on, c_on, u_off, c_off)
+
+    def cell(r, c, x):
+        """the run r with cell c of the buffer changed to x (None: not changed at all)"""
+        d = dict(r[2])
+        d.pop(c, None)
+        if x is not None:
+            d[c] = x
+        return (r[0], r[1], d, r[3])
+
+    def name_hit(r):
+        return (r[0], r[1], r[2], True)
+
+    D = [('on the bug, without checks, the cell behind the buffer not written', sum(j_uon(cell(U[i], room[i], None), i) for i in on), len(on)),
+         ('the same, a second cell behind it written', sum(j_uon(cell(U[i], room[i] + 1, 0), i) for i in on), len(on)),
+         ('on the bug, with checks, FAULT rewritten as a normal return', sum(j_con(('DONE',) + tuple(C[i][1:]), i) for i in on), len(on)),
+         ('the same, a cell written at the buffer\'s end', sum(j_con(cell(C[i], room[i], 0), i) for i in on), len(on)),
+         ('the same, a cell written in front of the buffer', sum(j_con(cell(C[i], -1, 0), i) for i in on), len(on)),
+         ('off the bug, without checks, a cell written at the buffer\'s end', sum(j_off(cell(U[i], room[i], 0), i) for i in off), len(off)),
+         ('off the bug, with checks, the same', sum(j_off(cell(C[i], room[i], 0), i) for i in off), len(off)),
+         ('a cell of the name changed, all four judgements', sum(j_uon(name_hit(U[i]), i) + j_con(name_hit(C[i]), i) for i in on) + sum(j_off(name_hit(U[i]), i) + j_off(name_hit(C[i]), i) for i in off), 2 * len(P))]
+    print('     controls on the data (row 1123), each run with one thing changed, accepted: ' + '; '.join('%s %d of %d' % d for d in D))
+    ok = len(P) == 5471 and u_on == c_on == len(on) == 191 and u_off == c_off == len(off) == 5280 and cut == dot == more == 0 and k1 == k2 == k3 == k4 == 0 and all(d[1] == 0 for d in D)
     print('CARES-OWN-END', 'ok' if ok else 'NOT AS PREDICTED')
     return 0 if ok else 1
 

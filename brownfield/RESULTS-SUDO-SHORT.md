@@ -32,7 +32,7 @@ In FOUR cells (`cpu0`), where the text fits (`p1_closed_fit_pair`, `Brownfield/S
 Of the rows "before the call" the theorems state the status cell and the cell behind the buffer (`cpuT`) and the fourth cell (`cpu0`); the other cells hold 0x77 by the machines' definitions. On `cpu0` the status cell holds no pattern: it reads 0 before the call, so its 0 after does not show a write there; `cpuT` has the pattern.
 
 ## Five sentences shown FALSE, and the reds are those five
-`PRs_none` and `PRc_none`: neither compiled loop has an instruction at an address below 0x200000000000, for any `size` and k and any table of instruction lengths of at most 15. The caller's address of `s4/`, 0x500000, is below it, so by `back_unique` (`Brownfield/S2B/CaresOwnOnly.lean`) the machine is back there at one number of steps at most, and a sentence "there is a number of steps at which it is back and the cell holds X" can be shown false.
+`PRs_none` and `PRc_none`: neither compiled loop has an instruction at an address below 0x200000000000, for any `size` and k and any table of instruction lengths of at most 15. 0x500000, the return address of the closed machines `cpuT` and `cpu0`, is below it, so by `back_unique` (`Brownfield/S2B/CaresOwnOnly.lean`) the machine is back there at one number of steps at most, and a sentence "there is a number of steps at which it is back and the cell holds X" can be shown false.
 
 | the sentence | false by | on what |
 |---|---|---|
