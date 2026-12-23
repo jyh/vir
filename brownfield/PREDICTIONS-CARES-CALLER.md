@@ -27,3 +27,21 @@ What it does NOT claim is in the module's header: no program with the count or a
 ## What a red or a green would NOT show
 
 A green module shows nothing about an image: the closed program holds the caller alone. R1 shows that the proof needs the stack pointer's constant; it does not show that every constant is needed (one mutant, one constant). Read by nobody but its author at the pin.
+
+## Addendum 1 (2026-12-22, the same head): CC1 IS FALSIFIED; the module is mended and pinned again BEFORE its second build
+
+**bf-1541, the first build of the module as pinned above (2df59624d8e93767): `saltbuild EXIT=1`, two errors.** 141:8, `(kernel) deep recursion detected`, at `caller_called` (Lean's elaborator accepted the proof and its kernel did not); 217:131, a timeout at `whnf` after 200,000 heartbeats, at the argument `pC_code` of the closed call. `caller_regs` and `caller_mem` printed their axiom lines (`propext`, `Quot.sound`). The reds were not run. CC1 was wrong; neither of the two places that it named as likely was the place.
+
+**The mend** (the generator, and the two files written again; no statement of `caller_regs`, `caller_mem` or `caller_called` is changed):
+- in `caller_called`: the call's target is canonical by `canonical_of_lt` in place of an evaluation by the kernel; the stack pointer's subtraction is rewritten by `e8` before the closing `rfl` of the memory, with the old `rfl` as the second branch. **Which of the two the kernel refused is NOT known**: the error names the declaration only.
+- in the closed call: the program is placed at `cpuC.rip` and holds the list `LcC`, written with the name's length as the theorem writes it, and the return address has a name, `retC`, so that the three arguments meet the theorem's statement by unfolding one name each. `caller_called_closed` now states `Called … 2 retC …`.
+
+**The second pin.** `Brownfield/S2B/CallerCode.lean`, 235 lines, 51365fbab5717bb3; `attempts/CallerCodeReds.lean`, 449 lines, e0edef134cf16875; two runs of the generator wrote the same bytes; `tools/open_census.py` on the placed module: 0 findings.
+
+- **CC1b.** The mended module builds with `saltbuild EXIT=0`. Not "at its first build": it is the second.
+- **CC2** stands as written (four own axiom lines, no `sorryAx`).
+- **CC4b (R1).** ONE error in namespace `S2BCallR1`, at line 39 of the reds file.
+- **CC5b (R2).** ONE error in namespace `S2BCallR2`, at line 446, a type mismatch.
+- **CC6b.** Two errors in all in the reds file.
+
+The committed log bf-1541 has ONE line changed by hand (4731, lake's trace of its search path on a failed build): the tree's own prefix on this machine is replaced by `<tree>`.

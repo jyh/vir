@@ -116,7 +116,7 @@ theorem caller_called {C : Ctx3} {p : Program} {l : List Nat} (hl2 : l.length �
       (runP p 17 s).mem = callerMem l.length (s.rip + BitVec.ofNat 64 (bytes C ((callerL l.length).map WR.SL.ai)) + 5) s.mem := by
   obtain ⟨r3, st3, rip3⟩ := run_execL (C := C) (p := p) (callerL l.length) s hs (codeAt_left hc)
   have c4 : CodeAt C p (execL C (callerL l.length) s).rip (.callA 0x200000000000 :: tl) := by rw [rip3]; exact codeAt_right hc
-  have e4 := stepP_callA st3 c4 (by decide +kernel)
+  have e4 := stepP_callA st3 c4 (canonical_of_lt (by decide))
   obtain ⟨g14, gbx, g12, gsp⟩ := caller_regs C l.length s
   have m3 := caller_mem C l.length s
   have e8 : (0x200110100000 : BitVec 64) - 8 = 0x2001100FFFF8 := by decide
@@ -130,7 +130,7 @@ theorem caller_called {C : Ctx3} {p : Program} {l : List Nat} (hl2 : l.length �
   have hmem : (runP p 17 s).mem = callerMem l.length (s.rip + BitVec.ofNat 64 (bytes C ((callerL l.length).map WR.SL.ai)) + 5) s.mem := by
     rw [split, e4]
     show (execL C (callerL l.length) s).mem.writeSize .q ((execL C (callerL l.length) s).regs.get .rsp - 8) ((execL C (callerL l.length) s).rip + 5) = _
-    rw [m3, gsp, rip3, mem5_ans] <;> rfl
+    rw [m3, gsp, rip3, mem5_ans] <;> first | (rw [e8] <;> rfl) | rfl
   have hreg : ∀ r : GPR, r ≠ .rsp → (runP p 17 s).regs.get r = (execL C (callerL l.length) s).regs.get r := by
     intro r hr
     rw [split, e4]
@@ -161,14 +161,24 @@ def A0 : W := 0x200060000000
 /-- The context of the closed call: the writer's, at s4/'s table of lengths. Only its table of lengths is used. -/
 def C0 : Ctx3 := S2BRanH.CRu S2BRan.S4.ilen
 
-/-- A program that holds the caller for a name of three cells, and its call, and nothing else. -/
-def pC : Program := { code := asm C0 A0 ((callerL 3).map WR.SL.ai ++ [.callA 0x200000000000]) }
-
-theorem pC_code : CodeAt C0 pC A0 ((callerL 3).map WR.SL.ai ++ [.callA 0x200000000000]) :=
-  codeAt_asm (fun o => (S2BRan.S4.ilen_ok o).1) A0 _ (by decide +kernel)
-
 /-- TwoPass.lean's machine `cpu2` (the name `\.` in three cells; a PATTERN in the fourth argument cell), with `rip` at the caller and a 2 in the answer cell, which is what the count's run leaves there for `\.`. -/
 def cpuC : Cpu := { cpu2 with rip := A0, mem := cpu2.mem.writeN 0x200120000000 2 8 }
+
+/-- The caller for the name of `cpuC` (three cells), and its call. -/
+def LcC : List AI := (callerL ([92, 46] ++ 0 :: [] : List Nat).length).map WR.SL.ai ++ .callA 0x200000000000 :: []
+
+/-- A program that holds that list at `cpuC`'s `rip`, and nothing else. -/
+def pC : Program := { code := asm C0 cpuC.rip LcC }
+
+theorem pC_code : CodeAt C0 pC cpuC.rip LcC :=
+  codeAt_asm (fun o => (S2BRan.S4.ilen_ok o).1) cpuC.rip LcC (by decide +kernel)
+
+/-- The address behind the call in `pC`. -/
+def retC : W := cpuC.rip + BitVec.ofNat 64 (bytes C0 ((callerL ([92, 46] ++ 0 :: [] : List Nat).length).map WR.SL.ai)) + 5
+
+theorem ansC : cpuC.mem.readN 0x200120000000 8 = BitVec.ofNat 64 2 := by
+  show (cpu2.mem.writeN 0x200120000000 2 8).readN 0x200120000000 8 = _
+  exact VIRBridge.readN_writeN _ _ _
 
 theorem cellsC : ∀ i : Nat, i < ([92, 46] ++ 0 :: [] : List Nat).length →
     cpuC.mem.readN (cellAddr 0x200200001000 (BitVec.ofNat 64 i)) 8 = BitVec.ofNat 64 (([92, 46] ++ 0 :: [] : List Nat).getD i 0) := by
@@ -182,10 +192,9 @@ theorem cellsC : ∀ i : Nat, i < ([92, 46] ++ 0 :: [] : List Nat).length →
 
 /-- **The caller on `\.`, run.** Before it the fourth argument cell holds a pattern. After its 17 steps the machine is the writer's machine at its call, with a buffer of 2 cells, and the fourth argument cell holds 2: the word that stood in the answer cell. -/
 theorem caller_called_closed : cpuC.mem.readN 0x2001000FFFF8 8 = 0xA5A5A5A5A5A5A5A5 ∧
-    Called ([92, 46] ++ 0 :: []) 2 (A0 + BitVec.ofNat 64 (bytes C0 ((callerL 3).map WR.SL.ai)) + 5) (runP pC 17 cpuC) ∧
+    Called ([92, 46] ++ 0 :: []) 2 retC (runP pC 17 cpuC) ∧
     (runP pC 17 cpuC).mem.readN 0x2001000FFFF8 8 = 2 := by
-  have h := (caller_called (C := C0) (p := pC) (l := [92, 46] ++ 0 :: []) (by decide) (Lu := 2) (s := cpuC) (tl := []) (by decide) pC_code
-    (VIRBridge.readN_writeN cpu2.mem 0x200120000000 2) cellsC).1
+  have h := (caller_called (C := C0) (p := pC) (l := [92, 46] ++ 0 :: []) (by decide) (Lu := 2) (s := cpuC) (tl := []) (by decide) pC_code ansC cellsC).1
   exact ⟨by decide +kernel, h, h.arg3⟩
 
 end Brownfield.S2BCall
