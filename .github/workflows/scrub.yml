@@ -70,7 +70,7 @@ jobs:
           n=$(git rev-list --count "$base..HEAD")
           if [ "$n" = 0 ]; then echo "no commit here that master did not have"; exit 0; fi
           python3 .githooks/gate_scan.py push --trailers-gate scripts/check_commit_trailers.py \
-            --paths-gate scripts/check_private_paths.py --infra-gate scripts/check_infra_names.py "$base..HEAD"
+            --paths-gate scripts/check_private_paths.py --infra-gate scripts/check_infra_names.py --default master "$base..HEAD"
 
   infra-names:
     name: no infrastructure name in the public tree
