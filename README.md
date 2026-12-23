@@ -94,6 +94,8 @@ cases, and RESULTS-6, RESULTS-8 and RESULTS-10 label the cells concerned INFORME
    router as machine code, tested on an x86-64 processor, and the theorems at the test's own addresses.
 4. `FINDINGS.md`: what each arm found about the object and about itself.
 5. `REVIEW-O95-2026-11.md`: what was open at each review; its last section is of 2026-12-07.
+6. `brownfield/README.md`: C functions from open-source projects (zlib, OpenBSD, musl, c-ares, sudo) through the VIR
+   compiler to x86-64. A separate layer, with its own record.
 
 To re-derive the committed count files from the artifacts, run `SPIKE=<x86lean clone> harness/reproduce.sh DIR`, where DIR
 holds a clone of github.com/jyh/metaprl named `vir-metaprl`. It extracts counts only and does not rebuild. On public
@@ -108,7 +110,7 @@ needs the wrapper `saltbuild.sh`: each `logged-build.sh` looks for it beside the
 stops without it. `--dry-run` lists
 the population without building, and refuses a project that has not exactly one build wrapper, or has no `AuditControl.lean`. It does not ask whether they work: that is
 the real drive's to show, and `axiom_gate.py`'s. `reproduce.sh` and `.github/workflows/harness.yml` run that dry run. It read
-15 projects and 17 audits at 2def5d8, and with `km/` 16 and 18. *(From #172, 2026-12-19, until `km/` got its wrapper and its control on 2026-12-21, the dry run
+15 projects and 17 audits at 2def5d8, with `km/` 16 and 18, and with `brownfield/` 17 and 20. *(From #172, 2026-12-19, until `km/` got its wrapper and its control on 2026-12-21, the dry run
 refused `km/`, so `reproduce.sh` ended rc 1 on that check.)* Use a checkout of its own for the real drive: `km/` rebuilds `k5/`, `k7/`, `l3/` and `deflate/` in place.
 
 ## Limits (each one rides with the verdicts it bounds)
