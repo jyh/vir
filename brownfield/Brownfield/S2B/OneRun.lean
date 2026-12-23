@@ -5,7 +5,7 @@
   after n1 steps of the image the machine is not stopped, at `AH`, with `cntL nm` in the answer cell; after 17 more it is the writer's machine at its call (`Called`), with a buffer of `cntL nm` cells and the return address `retA` (the address behind the caller's call); after n2 more it is not stopped and at `retA`.
   Without checks: the status of a normal return, the answer `cntL nm + 1`, the bytes of the specification in the buffer, a 0 in the ONE cell behind it, and the M cells behind that one (M any number from 1 to 2^20) as they were in s. With checks: the status FAULT, and the cell behind the buffer as it was in s.
   Every clause is about `X86.runP` of the ONE image from s: at n1, at n1 + 17, at n1 + 17 + n2. Neither `glueC` nor `atW` nor `atI` stands in a statement of this file.
-  What it does NOT say: one image for every name (`len` is an immediate of the caller: one image per length of name); that the machine at the count's call is reached by any run (it is a premise, and so is `AH` in its return address cell; the image holds no call of the count: the caller's list is the code BETWEEN the passes); how many steps n1 and n2 are, or that the run is at `AH` or at the writer's base only once;
+  What it does NOT say: one image for every name (`len` is an immediate of the caller: one image per length of name); that the machine at the count's call is reached by any run (it is a premise, and so is `AH` in its return address cell; the caller's list is the code BETWEEN the passes; that no instruction of the image calls the count's base is read from the definitions and is no theorem: the caller's one call goes to the writer's base, and the compiled codes hold calls of their own, into their own lists); how many steps n1 and n2 are, or that the run is at `AH` or at the writer's base only once;
   what the image holds at `retA` (the caller's list ends with its call: nothing here says that an instruction stands behind it, or that none does), so nothing of a step after n1 + 17 + n2; anything of the registers at the end but the stack pointer; that the image is the library's (the caller is written by hand for s4/'s layout, the buffer stands at a constant address and nothing is allocated);
   anything of bytes (a program is a list of (address, instruction) pairs); that the caller's call has bytes at this place (`AH` is 3.5 GiB above the writer's base and a 5-byte call reaches 2 GiB; the model's call asks only a canonical target: row 1155 prices a caller within reach); that any byte ran on a processor; anything of a name that is not on the bug.
 -/
@@ -28,7 +28,7 @@ open Brownfield.S2BCall (callerL callerMem callerMem_over)
 
 /-! ## 1. The address behind the caller's call, and three small facts -/
 
-/-- **The address behind the caller's call in the image**, for a name of `len` cells: `AH`, the bytes of the sixteen, and the 5 bytes of the call. It is where the writer comes back to. (The 5 is the model's length of a call; at this place a call of 5 bytes does not reach the writer's base: see the header.) -/
+/-- **The address behind the caller's call in the image**, for a name of `len` cells: `AH`, the bytes of the sixteen, and the 5 bytes of the call. It is where the writer comes back to. (The 5 is the assembler's length of a call, `S3.AI.size`; at this place a call of 5 bytes does not reach the writer's base: see the header.) -/
 def retA (ilen : X86.Op → Nat) (len : Nat) : W :=
   AH + BitVec.ofNat 64 (S3.bytes (CRu ilen) ((callerL len).map Brownfield.WR.SL.ai)) + 5
 

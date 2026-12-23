@@ -6,6 +6,11 @@ of it, one namespace each, for one elaboration) and OUTDIR/CallerCodeProbe.lean 
 kernel refused twice, one declaration each). OUTDIR must exist; none of the three may exist. The read-back lemmas
 of the caller's seven words are written from the table WRITES below, in the order in which the words are written.
 Prints the two lines of the reds file at which the mutants are pinned to fail.
+
+SINCE ROW 1159 the docstring of `caller_called` says "the assembler gives the call 5 bytes" where it said "the call is
+5 bytes in the model". attempts/CallerCodeReds.lean is the file that bf-1544 audited, its hash is cited by its pin, and
+it is NOT written again: it keeps the older words in two docstring lines (247 and 542). The reds that this tool writes
+now differ from that file in those two lines and in no other; CallerCode.lean and CallerCodeProbe.lean are as it writes them.
 """
 import os, sys
 
@@ -218,7 +223,7 @@ theorem caller_at {C : Ctx3} {p : Program} {l : List Nat} (hl2 : l.length ≤ 2 
 
 set_option maxRecDepth 200000 in
 /-- **`caller_called`: THE CALLER'S SIXTEEN INSTRUCTIONS AND ITS CALL, RUN, GIVE THE WRITER'S MACHINE AT ITS CALL.** p is any program in which the sixteen and a call of 0x200000000000 stand at `rip` (tl is whatever follows); the machine is not stopped, has Lu in the answer cell and l in the name's cells, l of at most 2^20 cells. Nothing else is asked of the machine.
-Then after 17 steps the machine is `Called l Lu R` with R the address behind the call (the call is 5 bytes in the model), and its memory is the first machine's with the seven words of `callerMem` written. -/
+Then after 17 steps the machine is `Called l Lu R` with R the address behind the call (the assembler gives the call 5 bytes), and its memory is the first machine's with the seven words of `callerMem` written. -/
 theorem caller_called {C : Ctx3} {p : Program} {l : List Nat} (hl2 : l.length ≤ 2 ^ 20) {Lu : Nat} {s : Cpu} {tl : List AI}
     (hs : s.stopped = false) (hc : CodeAt C p s.rip ((callerL l.length).map WR.SL.ai ++ .callA 0x200000000000 :: tl))
     (hans : s.mem.readN 0x200120000000 8 = BitVec.ofNat 64 Lu)
