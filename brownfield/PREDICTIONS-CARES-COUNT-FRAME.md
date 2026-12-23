@@ -44,6 +44,6 @@ Pinned 2026-12-22 by the 354th vir head, before the first build of `Brownfield/S
 - **Nothing of a name that is not on the bug** (`endsEscL`) in `two_pass_frame`; `kv_ran_frame` is for every name without a NUL, as `kv_ran`.
 - That the mutants' sentences are false: each red shows that one proof does not give the mutant. (R2's sentence IS false of this machine if `two_pass_frame_closed` is green: one cell cannot hold the pattern and 0.)
 
-## A note after the score (2026-12-22, row 1149): one sentence of this pin is wrong as written; the pin above is as it was
+## A note after the score (2026-12-22, row 1149): two sentences of this pin are wrong as written (this heading said one until row 1152); the pin above is as it was
 
 A non-author read of 2026-12-22 found: "(R2's sentence IS false of this machine if `two_pass_frame_closed` is green: one cell cannot hold the pattern and 0.)" does not follow. Every sentence here is "there is a number of steps at which": the green theorem and the mutant can be met at different numbers of steps. `back_unique` (CaresOwnOnly.lean) is the tool that would join them, and no theorem does. Also, "the pattern one cell further on in both" does not say which two: the closed theorem has that cell before the first pass and after the writer without checks. RESULTS-CARES-COUNT-FRAME has both.

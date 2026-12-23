@@ -40,7 +40,7 @@ The other four steps of that shape (`rip`, the memory, a register, the stack poi
 
 ## What it does not say
 
-As the module's header has it: no program with the count or a writer in it holds this list (the closed program holds the caller alone; an image with the caller is a later row); the count's run is not shown to end at the caller (the machine at the caller is a premise); there is one caller per length of name (the length is an immediate); nothing is said of registers other than r14, rbx, r12 and rsp (rax is used); the instructions are written by hand for s4/'s layout and are not the library's caller; no bytes; no processor.
+As the module's header has it: no program with the count or a writer in it holds this list (the closed program holds the caller alone; an image with the caller is a later row: rows 1150 and 1151 since, RESULTS-CARES-CALLER-IMAGE and RESULTS-CARES-ONE-RUN); the count's run is not shown to end at the caller (the machine at the caller is a premise); there is one caller per length of name (the length is an immediate); nothing is said of registers other than r14, rbx, r12 and rsp (rax is used); the instructions are written by hand for s4/'s layout and are not the library's caller; no bytes; no processor.
 
 Two limits that the header does not have:
 - **The return address R is not shown canonical**, and the closed call's `retC` is never evaluated. The writer's run theorems ask for a canonical return address: a later row that joins this run to the writer's owes it.

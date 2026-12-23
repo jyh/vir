@@ -31,6 +31,6 @@ Pinned 2026-12-22 by the 352nd vir head, before the first build of the two new L
 - `kvo_enough` is no theorem to use: seven facts of its layout are assumed. It is in `attempts/`, built as an audit, to show that the room is the only thing that the short call lacks.
 - That the sentence of the mutant of row 1133 is false; that stays said and not proved.
 
-## A note after the score (2026-12-22, row 1149): one sentence of this pin is wrong as written; the pin above is as it was
+## A note after the score (2026-12-22, row 1149): two sentences of this pin are wrong as written (this heading said one until row 1152); the pin above is as it was
 
 A non-author read of 2026-12-22 found two things. (1) "to show that the room is the only thing that the short call lacks": the red does not show it. Of the seven facts that the red assumes, `DriverCall`'s field `cb16` is false of `cpuZ` for both of the red's layouts, so both calls lack more than room. (2) L1 quotes one sentence for three places; the header had it, the subject of commit 6ddaaa3b has another wording. RESULTS-CARES-COUNT-OUT, Addendum 1, has both corrections.

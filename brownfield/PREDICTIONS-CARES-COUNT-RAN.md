@@ -34,6 +34,6 @@ Pinned 2026-12-22 by the 352nd vir head, before the first build of `Brownfield/S
 - **Nothing of a count of 2^31 or more,** and nothing of what the library does with the count afterwards.
 - That R2's sentence is false: the red shows that this proof does not give it.
 
-## A note after the score (2026-12-22, row 1149): one sentence of this pin is wrong as written; the pin above is as it was
+## A note after the score (2026-12-22, row 1149): two sentences of this pin are wrong as written (this heading said one until row 1152); the pin above is as it was
 
 A non-author read of 2026-12-22 found: "Nothing of a count of 2^31 or more" names a limit that binds nowhere, and "a bound under 2^31" as a thing that would show the pin wrong could be met by no statement that has `hl2`. Under `hl2` (at most 2^20 cells) the count is at most 2^20 + 1, so `hK : cntL nm < 2^31` excludes nothing. The limit that binds is the 2^20 cells. RESULTS-CARES-COUNT-RAN has the arithmetic.
