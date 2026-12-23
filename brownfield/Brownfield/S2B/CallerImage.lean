@@ -14,7 +14,7 @@ open VIRC (W cellAddr)
 open Brownfield.S2BRanH (PRu CRu)
 open Brownfield.S2BRanK (PKr)
 
-/-! ## 1. The caller's list, placed above the count's code -/
+/-! ## 1. The caller's list, placed above the count's code (for a table of lengths of at most 15) -/
 
 /-- The caller's sixteen instructions and its call of the writer's base, as a list to place: the list that `caller_called` asks for, with nothing behind the call. -/
 def callerAI (len : Nat) : List S3.AI := (Brownfield.S2BCall.callerL len).map Brownfield.WR.SL.ai ++ S3.AI.callA 0x200000000000 :: []

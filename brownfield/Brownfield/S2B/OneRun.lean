@@ -28,7 +28,7 @@ open Brownfield.S2BCall (callerL callerMem callerMem_over)
 
 /-! ## 1. The address behind the caller's call, and three small facts -/
 
-/-- **The address behind the caller's call in the image**, for a name of `len` cells: `AH`, the bytes of the sixteen, and the 5 bytes of the call. It is where the writer comes back to. (The 5 is the assembler's length of a call, `S3.AI.size`; at this place a call of 5 bytes does not reach the writer's base: see the header.) -/
+/-- **The address behind the caller's call in the image**, for a name of `len` cells: `AH`, the bytes of the sixteen, and the 5 bytes of the call. It is where the writer comes back to. (The 5 is the assembler's length of a call: `S3.AI.size`, and the `len` that `S3.AI.toInstr` gives the model's instruction; at this place a call of 5 bytes does not reach the writer's base: see the header.) -/
 def retA (ilen : X86.Op → Nat) (len : Nat) : W :=
   AH + BitVec.ofNat 64 (S3.bytes (CRu ilen) ((callerL len).map Brownfield.WR.SL.ai)) + 5
 

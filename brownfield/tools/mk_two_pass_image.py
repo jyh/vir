@@ -204,7 +204,7 @@ theorem code_ge {C : S3.Ctx3} {pc : W} {l : List S3.AI} (hb : S3.bytes C l ≤ 2
     pc.toNat ≤ a.toNat :=
   Brownfield.S2BRanS.asm_at_ge C pc l (by omega) hm
 
-/-- **No pair of the count's code list stands at an address at or under 0x200000000000 + 2^30** (above which no instruction of a writer starts: their `_range` theorems). -/
+/-- **For a table of lengths of at most 15, no pair of the count's code list stands at an address at or under 0x200000000000 + 2^30** (above which, for such a table, no instruction of a writer starts: their `_range` theorems). -/
 theorem count_not_at ''' + count_not_at('2 ^ 30') + '''
 
 /-- Every instruction of the count is one of the image without checks, at the same address. -/
