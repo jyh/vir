@@ -42,3 +42,31 @@ Pinned 2026-12-22 by the 353rd vir head, before the first build of `Brownfield/S
 - **Not what the library does between its two passes.** `ares_create_query` allocates the buffer there. Here the buffer stands at a constant address (0x200300001000) and nothing is allocated; the compiler's fragment has no allocation.
 - **Nothing of a name that is not on the bug** (`endsEscL`), and nothing that `wv_own_size` and `kv_ran` do not say.
 - That the mutants' sentences are false: each red shows that one proof does not give the mutant.
+
+## Addendum 1 (2026-12-22, the 359th vir head; row 1149 (a)): TWO COMMENTS CHANGE AND NO STATEMENT; pinned BEFORE the build of the two files
+
+A non-author read of 2026-12-22 found the headline "the three codes do not meet" false as a headline (RESULTS-CARES-TWO-PASS.md has the correction since d5ecaf39): `codes_apart` is about the count against each writer, and the two writers stand at one base (`PRu_at_base`, `PR_at_base`, TwoPassCodeAt.lean). Two comments in Lean files still said it. They change here, on d5ecaf39:
+- **Brownfield/S2B/TwoPass.lean, line 5 of the header comment.** "that no address has an instruction of two of the three codes is TwoPassCode.lean" becomes: TwoPassCode.lean has the count's code against each writer's (`codes_apart`); it says nothing of the two writers against each other, and they stand at one base. One line changed, inside the `/- -/` before the first `import`. sha256/16 of the file as it will be built: c877114df1c534ca.
+- **Brownfield/S2B/TwoPassCode.lean, line 2, the title (GENERATED: the change is in tools/mk_two_pass_code.py).** "THE THREE CODES OF THE TWO PASSES DO NOT MEET" becomes "THE CODE OF THE COUNT MEETS THE CODE OF NEITHER WRITER; THE TWO WRITERS STAND AT ONE BASE". The generator's output and the file before, each without its line 2, are byte-equal (`cmp`, rc 0; 142 lines each). sha256/16 of the file as it will be built: f939ace368d26bc4.
+- TP7 ("No file that was there is edited") was a prediction of row 1138's own builds and stays scored as it was. This is an edit of one of row 1138's files AFTER its score, and that is why it gets its own pin and its own build.
+
+| | Prediction |
+|---|---|
+| TPc1 | ONE build with two targets, `Brownfield.S2B.CallerCode` and `Brownfield.S2B.TwoPassImageOnly` (between them they import every module that holds or imports the two files: TwoPass, TwoPassCode, TwoPassFrame, TwoPassCodeAt, TwoPassImage, TwoPassImageOnly, CallerCode): `saltbuild EXIT=0`, 0 errors counted in both of Lean's orders. |
+| TPc2 | **The same own axiom lines.** For each of the seven modules, the lines of the new log that begin `info: Brownfield/S2B/<module>.lean:` and print axioms are byte-equal, in order, to those of the module's green log (the table below, 48 lines in all). Byte-equal includes the line numbers: neither edit changes a count of lines. |
+| TPc3 | Lake builds all seven anew (seven `Built` lines, no `Replayed` among the seven): a module's trace is of its text and of its imports' traces. **The less sure one:** if lake compares what an import gives and not its trace, only TwoPass and TwoPassCode are built and five are replayed. TPc2 is measured the same in both cases (a replayed module prints its lines again). |
+
+| module | its green log | own axiom lines | sha256/16 of those lines |
+|---|---|---|---|
+| TwoPass | bf-1529 | 4 | 89e0b5bbc5165280 |
+| TwoPassCode | bf-1530 | 4 | 7f0af01ab6185315 |
+| TwoPassFrame | bf-1533 | 3 | 7eb878436a76ec50 |
+| TwoPassCodeAt | bf-1535 | 12 | 88f13c7e3ffb18cf |
+| TwoPassImage | bf-1537 | 15 | 5afca8551d2f0584 |
+| TwoPassImageOnly | bf-1539 | 6 | 4b43f58c5e1659d4 |
+| CallerCode | bf-1543 | 4 | 1c9ff5b51dcd0f8e |
+
+The table and the comparison are tools/own_axiom_lines_two_pass.py (`python3 -I tools/own_axiom_lines_two_pass.py logs [NEWLOG]`). **Shown able to say DIFFERENT, before the build:** with bf-1529 as the new log (it holds one of the seven) it reads six DIFFERENT; with a copy of bf-1539 in which `sorryAx` is planted in the lines of TwoPassImage it reads TwoPassImage DIFFERENT (and CallerCode, which that log does not hold).
+
+**What would show it wrong:** an error; an axiom line that differs or is missing; a statement changed (`git diff` against d5ecaf39 is one line in each Lean file, each inside the header comment; read before the build, a fact and no prediction).
+**What it will not say:** that the two new sentences are true. No build checks a comment: a green build shows that the seven modules elaborate as before. The sentences rest on the statement of `codes_apart` and on `PRu_at_base` and `PR_at_base`, read by the author and by the non-author reader. There is no red: nothing in a comment can be mutated to an error.
