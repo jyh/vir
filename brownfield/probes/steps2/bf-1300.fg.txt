@@ -1,0 +1,5 @@
+MAX 0.92 GB X86AvSteps.lean
+MAX 0.76 GB K2Baseline.lean
+MAX 0.38 GB StepsCheck2K.lean
+rounds 33, longest round 0.18 s, poll 0.5 s
+watched 3 processes, stopped 0

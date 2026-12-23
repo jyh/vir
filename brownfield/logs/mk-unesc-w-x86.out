@@ -1,0 +1,5 @@
+Brownfield/S2B/X86Uw.lean: 128 lines
+attempts/X86UwRed.lean: 73 lines; the swapped envRel_cap4 on line(s) [65]
+Brownfield/S2B/X86OutUw.lean: 104 lines
+attempts/X86OutUwRed.lean: 97 lines; the old-contents claim on line(s) [61]; readback_cell lines [85, 88, 91, 94]
+caps ['s2', 's1', 'call', 'NewArgv']; driver [scaleLay s2, BitVec.ofNat 64 L2, scaleLay s1, BitVec.ofNat 64 L1, scaleLay call, BitVec.ofNat 64 Lc, scaleLay NewArgv, BitVec.ofNat 64 La]; value ((.pair (.const (.bool true)) (.const (.int 0))) : Atom₂); regions read back: NewArgv (La cells), call (Lc cells), s1 (L1 cells), s2 (L2 cells); changed by the post: ['call']

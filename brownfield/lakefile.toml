@@ -1,0 +1,35 @@
+name = "brownfield"
+defaultTargets = ["Brownfield"]
+
+# BROWNFIELD spike (seat brief of 2026-11-28 for the spike): C → LLVM IR → S1 (T, untrusted) → the lift → L2 triples.
+# A SEPARATE project; compiler/, l1/ and l2/ are IMPORTED by path and never edited (BF2). mathlib at salt's pin (packages
+# APFS-cloned from compiler/, manifest written by edit; never a bare lake update).
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.32.0-rc1"
+
+[[require]]
+name = "compiler"
+path = "../compiler"
+
+# STATUS-vir row 517 stage B (PREDICTIONS-TYPED-PROBE-B): s3, for `S3.compile_x86_proved`. By path, never edited. Its inherited
+# x86lean (s3's pin 6f85116) and bridge are written into the manifest BY HAND; x86lean's package dir and s3's/bridge's builds are
+# APFS clones of the main tree's (the same sources).
+[[require]]
+name = "s3"
+path = "../s3"
+
+[[lean_lib]]
+name = "Brownfield"
+# evidence READ-518 F1 (PREDICTIONS-AUTOIMPLICIT): no name in the library is auto-bound; row 517's `emp` was. A file that
+# needs it says so with a local `set_option autoImplicit true in`, visible at the declaration.
+leanOptions = { autoImplicit = false }
+
+# STATUS-vir row 992: k7/K7/TimeSim.lean (the S3 simulation lemmas with their step counts) is read where it stands, the same file as on
+# s4-router-time; the project k7 itself is not required (it is pinned to the compiler before the fixed-width layer).
+[[lean_lib]]
+name = "K7Steps"
+srcDir = "../k7"
+roots = ["K7.TimeSim"]
+leanOptions = { autoImplicit = false }

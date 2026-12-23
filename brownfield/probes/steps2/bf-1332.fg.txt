@@ -1,0 +1,4 @@
+MAX 0.49 GB X86KvStepsZCtl.lean
+MAX 0.41 GB X86KvStepsZ.lean
+rounds 29, longest round 0.13 s, poll 0.5 s
+watched 2 processes, stopped 0

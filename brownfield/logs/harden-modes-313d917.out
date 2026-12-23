@@ -1,0 +1,26 @@
+object-ADLER/adler32_z_V1.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: outside the first subset: %shr	default+hard=REJECTED: outside the first subset: %shr = lshr i64 %0, 16
+object-ADLER/adler32_z_V2.nonuw.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: outside the first subset: %shr	default+hard=REJECTED: outside the first subset: %shr = lshr i64 %0, 16
+object-ADLER/adler32_z_V2.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: outside the first subset: %shr	default+hard=REJECTED: outside the first subset: %shr = lshr i64 %0, 16
+object-ADLER/adler32_z.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: outside the first subset: %shr	default+hard=REJECTED: outside the first subset: %shr = lshr i64 %0, 16
+object-CARES/cares_count.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=ACCEPTED	default+hard=ACCEPTED
+object-CARES/cares_encode_fixed.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: add without nsw/nuw (wrapping 	default+hard=REJECTED: add without nsw/nuw (wrapping needs a mod L1 lacks): %inc = add i64 %21, 1
+object-CARES/cares_encode.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: outside the first subset: %con	default+hard=REJECTED: outside the first subset: %conv31 = trunc i32 %24 to i8
+object-CARES/cares_size_fixed.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: add without nsw/nuw (wrapping 	default+hard=REJECTED: add without nsw/nuw (wrapping needs a mod L1 lacks): %inc = add i64 %3, 1
+object-CRC32/crc32_z_V1.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: outside the first subset: %not	default+hard=REJECTED: outside the first subset: %not = xor i64 %1, -1
+object-CRC32/crc32_z.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: outside the first subset: %not	default+hard=REJECTED: outside the first subset: %not = xor i64 %1, -1
+object-STRLCPY/strlcpy.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: add without nsw/nuw (wrapping 	default+hard=REJECTED: add without nsw/nuw (wrapping needs a mod L1 lacks): %dec = add i64 %3, -1
+object-SUDO/unescape_fixed.O0.ll	chain=REJECTED: ptr slot user_args holds call2, which is not a reg	chain+hard=REJECTED: ptr slot user_args holds call2, which is not a region base	default=REJECTED: ptr slot user_args holds call2	default+hard=REJECTED: ptr slot user_args holds call2, which is not a region base
+object-SUDO/unescape_one_fixed.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: sub without nsw/nuw (wrapping 	default+hard=REJECTED: sub without nsw/nuw (wrapping needs a mod L1 lacks): %sub = sub i64 %14, %sub.pt
+object-SUDO/unescape_one_m1.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: sub without nsw/nuw (wrapping 	default+hard=REJECTED: sub without nsw/nuw (wrapping needs a mod L1 lacks): %sub = sub i64 %12, %sub.pt
+object-SUDO/unescape_one_m2.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=ACCEPTED	default+hard=ACCEPTED
+object-SUDO/unescape_one.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=ACCEPTED	default+hard=ACCEPTED
+object-SUDO/unescape_packed_fixed.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: sub without nsw/nuw (wrapping 	default+hard=REJECTED: sub without nsw/nuw (wrapping needs a mod L1 lacks): %sub = sub i64 %15, %sub.pt
+object-SUDO/unescape_packed.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=REJECTED: add without nsw/nuw (wrapping 	default+hard=REJECTED: add without nsw/nuw (wrapping needs a mod L1 lacks): %dec = add i64 %17, -1
+object-SUDO/unescape.O0.ll	chain=REJECTED: ptr slot user_args holds call2, which is not a reg	chain+hard=REJECTED: ptr slot user_args holds call2, which is not a region base	default=REJECTED: ptr slot user_args holds call2	default+hard=REJECTED: ptr slot user_args holds call2, which is not a region base
+object/plant_R1.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=ACCEPTED	default+hard=ACCEPTED
+object/plant_R1.O1.ll	chain=REJECTED: outside the first subset: %spec.store.select = tai	chain+hard=REJECTED: outside the first subset: %spec.store.select = tail call i32 @llvm.smin.i32(i32 	default=REJECTED: outside the first subset: %spe	default+hard=REJECTED: outside the first subset: %spec.store.select = tail call i32 @llvm.smin.i32(i32 
+object/plant_R2.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=ACCEPTED	default+hard=ACCEPTED
+object/plant_R2.O1.ll	chain=REJECTED: outside the first subset: %spec.store.select = tai	chain+hard=REJECTED: outside the first subset: %spec.store.select = tail call i32 @llvm.smin.i32(i32 	default=REJECTED: outside the first subset: %spe	default+hard=REJECTED: outside the first subset: %spec.store.select = tail call i32 @llvm.smin.i32(i32 
+object/sum_copy.O0.ll	chain=ACCEPTED	chain+hard=ACCEPTED	default=ACCEPTED	default+hard=ACCEPTED
+object/sum_copy.O1.ll	chain=REJECTED: outside the first subset: %spec.store.select = tai	chain+hard=REJECTED: outside the first subset: %spec.store.select = tail call i32 @llvm.smin.i32(i32 	default=REJECTED: outside the first subset: %spe	default+hard=REJECTED: outside the first subset: %spec.store.select = tail call i32 @llvm.smin.i32(i32 
+files=25

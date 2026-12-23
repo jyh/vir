@@ -1,0 +1,41 @@
+=== mbedtls_psk_hint_v270.O0.ll  defines=1  pointer params=['ssl', 'p', 'end']
+  D16 0/16  REC 0/18  WIDE 0/20
+   53x  REJECTED: gep on a non-pointer  [llvm2s1.py:1189]
+    1x  REJECTED: out-tag: only null or a heap-cap base is written through a pointer parameter: store ptr %add.ptr, ptr %7  [llvm2s1.py:985]
+          REC:unesc_w_fixed_j
+=== mbedtls_psk_hint_v272.O0.ll  defines=1  pointer params=['ssl', 'p', 'end']
+  D16 0/16  REC 0/18  WIDE 0/20
+   39x  REJECTED: a pointer used as a value  [llvm2s1.py:748]
+   15x  REJECTED: GEP scale: i8 on a region of ptr (one element type per region; width and scale must match)  [llvm2s1.py:580]
+=== mbedtls_psk_hint_v270__S1.O0.ll  defines=1  pointer params=['ssl', 'buf', 'pi', 'end']
+  D16 0/16  REC 0/37  WIDE 0/58
+   53x  REJECTED: a pointer used as a value  [llvm2s1.py:748]
+   36x  REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)  [llvm2s1.py:580]
+   14x  REJECTED: a GEP of a GEP (pointer arithmetic is one index from a region base in the first subset): %add.ptr5 = getelementptr inbounds nuw i8, ptr %add.ptr, i64 %14  [llvm2s1.py:1196]
+    8x  REJECTED: outside the first subset: %shl = shl i32 %conv, 8  [llvm2s1.py:1252]
+=== mbedtls_psk_hint_v270__S2.O0.ll  defines=1  pointer params=['ssl', 'buf', 'pi']
+  D16 8/16  REC 13/18  WIDE 10/20
+   31x  ACCEPTED
+          D16:poison=False layer=True nodefault=False movechk=False
+          D16:poison=False layer=True nodefault=True movechk=False
+          D16:poison=True layer=True nodefault=False movechk=False
+          D16:poison=True layer=True nodefault=True movechk=False
+          D16:poison=False layer=True nodefault=False movechk=True
+          D16:poison=False layer=True nodefault=True movechk=True
+   15x  REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)  [llvm2s1.py:580]
+    8x  REJECTED: outside the first subset: %shl = shl i32 %conv, 8  [llvm2s1.py:1252]
+=== mbedtls_psk_hint_v272__S1.O0.ll  defines=1  pointer params=['ssl', 'buf', 'pi', 'end']
+  D16 0/16  REC 0/37  WIDE 0/58
+   60x  REJECTED: a pointer used as a value  [llvm2s1.py:748]
+   51x  REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)  [llvm2s1.py:580]
+=== mbedtls_psk_hint_v272__S2.O0.ll  defines=1  pointer params=['ssl', 'buf', 'pi']
+  D16 8/16  REC 13/18  WIDE 10/20
+   31x  ACCEPTED
+          D16:poison=False layer=True nodefault=False movechk=False
+          D16:poison=False layer=True nodefault=True movechk=False
+          D16:poison=True layer=True nodefault=False movechk=False
+          D16:poison=True layer=True nodefault=True movechk=False
+          D16:poison=False layer=True nodefault=False movechk=True
+          D16:poison=False layer=True nodefault=True movechk=True
+   15x  REJECTED: GEP scale: i8 on a region of i64 (one element type per region; width and scale must match)  [llvm2s1.py:580]
+    8x  REJECTED: outside the first subset: %shl = shl i32 %conv, 8  [llvm2s1.py:1252]

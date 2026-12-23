@@ -1,0 +1,99 @@
+unesc_zk_walk.py on bf-1270.log: labels 0..18 (61 later labels dropped), paths 44; loop [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16]; tail [11, 14, 17, 18]
+MAIN words: x (label 0) w2=4, dst base/len w102/w103, src base/len w100/w101
+edge 16 -> 1 (path, word 4, word 6): [(0, 'w4-1', 'w6+1*'), (1, 'w4-1', 'w6+1*')]
+(A) derived z lows: NO FIXPOINT (they climb)
+(A) derivation round 1: lows {label: low} {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 2, 10: 0, 12: 2, 13: 0, 15: 0, 16: 2}
+(A) derivation round 2: lows {label: low} {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 2, 8: 2, 9: 2, 10: 2, 12: 2, 13: 0, 15: 2, 16: 2}
+(A) derivation round 3: lows {label: low} {1: 0, 2: 0, 3: 0, 4: 2, 5: 2, 6: 2, 7: 2, 8: 2, 9: 3, 10: 2, 12: 2, 13: 2, 15: 2, 16: 2}
+(A) derivation round 4: lows {label: low} {1: 0, 2: 0, 3: 2, 4: 2, 5: 2, 6: 2, 7: 3, 8: 3, 9: 3, 10: 2, 12: 3, 13: 2, 15: 2, 16: 2}
+(A) call 9 -> 10: index +1: Z-CALL (i) asks z low at 9 >= 2 and >= z low at 10 + 1
+(A) call 9 -> 10: index +1: Z-CALL (i) asks z low at 9 >= 2 and >= z low at 10 + 1
+(A) call 12 -> 3: index +1: Z-CALL (i) asks z low at 12 >= 2 and >= z low at 3 + 1
+(A) call 12 -> 3: index +1: Z-CALL (i) asks z low at 12 >= 2 and >= z low at 3 + 1
+(A) call 12 -> 3: index +1: Z-CALL (i) asks z low at 12 >= 2 and >= z low at 3 + 1
+(A) call 12 -> 3: index +1: Z-CALL (i) asks z low at 12 >= 2 and >= z low at 3 + 1
+(A) call 16 -> 1: index +1: Z-CALL (i) asks z low at 16 >= 2 and >= z low at 1 + 1
+(A) call 16 -> 1: index +1: Z-CALL (i) asks z low at 16 >= 2 and >= z low at 1 + 1
+(A) rz with a fixpoint among 1000, 19187, 50000, 10**6: []
+(A) rz 10**6: z lows [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; refused paths at [9, 12, 16]
+    9 path 0: label 9 -> 10: Z-CALL (i): index +1 on the z box 1.., callee box 0.. (needs z low >= 2)
+    9 path 1: label 9 -> 10: Z-CALL (i): index +1 on the z box 1.., callee box 0.. (needs z low >= 2)
+    12 path 0: label 12 -> 3: Z-CALL (i): index +1 on the z box 1.., callee box 0.. (needs z low >= 2)
+    12 path 1: label 12 -> 3: Z-CALL (i): index +1 on the z box 1.., callee box 0.. (needs z low >= 2)
+    12 path 3: label 12 -> 3: Z-CALL (i): index +1 on the z box 1.., callee box 0.. (needs z low >= 2)
+    12 path 4: label 12 -> 3: Z-CALL (i): index +1 on the z box 1.., callee box 0.. (needs z low >= 2)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 0.. (needs z low >= 2)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 0.. (needs z low >= 2)
+(B) the derivation without the edge 16 -> 1, label 1 z low forced 0: z lows [0, 0, 0, 0, 2, 2, 3, 3, 3, 3, 2, 0, 2, 0, 0, 0, 0, 0, 0]; refused paths at [16]
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 0.. (needs z low >= 2)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 0.. (needs z low >= 2)
+(B) the derivation without the edge 16 -> 1, label 1 z low forced 1: z lows [0, 1, 0, 0, 2, 2, 3, 3, 3, 3, 2, 0, 2, 0, 0, 0, 0, 0, 0]; refused paths at [16]
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 1.. (needs z low >= 2)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 1.. (needs z low >= 2)
+(B) the derivation without the edge 16 -> 1, label 1 z low forced 2: z lows [0, 2, 0, 0, 2, 2, 3, 3, 3, 3, 2, 0, 2, 0, 0, 0, 0, 0, 0]; refused paths at [0, 16]
+    0 path 0: label 0 -> 1: Z-CALL (i): index +0 on the z box 1.., callee box 2.. (needs z low >= 2)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 2.. (needs z low >= 3)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 2.. (needs z low >= 3)
+(B) the derivation without the edge 16 -> 1, label 1 z low forced 3: z lows [0, 3, 0, 0, 2, 2, 3, 3, 3, 3, 2, 0, 2, 0, 0, 0, 0, 0, 0]; refused paths at [0, 16]
+    0 path 0: label 0 -> 1: Z-CALL (i): index +0 on the z box 1.., callee box 3.. (needs z low >= 3)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 3.. (needs z low >= 4)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 3.. (needs z low >= 4)
+(B) the derivation without the edge 16 -> 1, label 1 z low forced 4: z lows [0, 4, 0, 0, 2, 2, 3, 3, 3, 3, 2, 0, 2, 0, 0, 0, 0, 0, 0]; refused paths at [0, 16]
+    0 path 0: label 0 -> 1: Z-CALL (i): index +0 on the z box 1.., callee box 4.. (needs z low >= 4)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 4.. (needs z low >= 5)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 4.. (needs z low >= 5)
+(B) the derivation without the edge 16 -> 1, label 1 z low forced 5: z lows [0, 5, 0, 0, 2, 2, 3, 3, 3, 3, 2, 0, 2, 0, 0, 0, 0, 0, 0]; refused paths at [0, 16]
+    0 path 0: label 0 -> 1: Z-CALL (i): index +0 on the z box 1.., callee box 5.. (needs z low >= 5)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 5.. (needs z low >= 6)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 5.. (needs z low >= 6)
+(B) the derivation without the edge 16 -> 1, label 1 z low forced 6: z lows [0, 6, 0, 0, 2, 2, 3, 3, 3, 3, 2, 0, 2, 0, 0, 0, 0, 0, 0]; refused paths at [0, 16]
+    0 path 0: label 0 -> 1: Z-CALL (i): index +0 on the z box 1.., callee box 6.. (needs z low >= 6)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 6.. (needs z low >= 7)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 1.., callee box 6.. (needs z low >= 7)
+(B) summary (L, refused labels): [(0, [16]), (1, [16]), (2, [0, 16]), (3, [0, 16]), (4, [0, 16]), (5, [0, 16]), (6, [0, 16])]
+(D) label 1 z low 0, label 16 z low 2, propagated: z lows [0, 2, 2, 2, 3, 3, 4, 4, 4, 4, 3, 0, 3, 2, 0, 2, 2, 0, 0]; refused paths at [0, 3, 5, 16]
+    0 path 0: label 0 -> 1: Z-CALL (i): index +0 on the z box 1.., callee box 2.. (needs z low >= 2)
+    3 path 0: label 3 -> 4: Z-CALL (i): index +0 on the z box 2.., callee box 3.. (needs z low >= 3)
+    5 path 0: label 5 -> 6: Z-CALL (i): index +0 on the z box 3.., callee box 4.. (needs z low >= 4)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 2.., callee box 2.. (needs z low >= 3)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 2.., callee box 2.. (needs z low >= 3)
+(D) label 1 z low 1, label 16 z low 2, propagated: z lows [0, 2, 2, 2, 3, 3, 4, 4, 4, 4, 3, 0, 3, 2, 0, 2, 2, 0, 0]; refused paths at [0, 3, 5, 16]
+    0 path 0: label 0 -> 1: Z-CALL (i): index +0 on the z box 1.., callee box 2.. (needs z low >= 2)
+    3 path 0: label 3 -> 4: Z-CALL (i): index +0 on the z box 2.., callee box 3.. (needs z low >= 3)
+    5 path 0: label 5 -> 6: Z-CALL (i): index +0 on the z box 3.., callee box 4.. (needs z low >= 4)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 2.., callee box 2.. (needs z low >= 3)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 2.., callee box 2.. (needs z low >= 3)
+(D) label 1 z low 2, label 16 z low 3, propagated: z lows [0, 3, 3, 3, 4, 4, 5, 5, 5, 5, 4, 0, 4, 3, 0, 3, 3, 0, 0]; refused paths at [0, 3, 5, 16]
+    0 path 0: label 0 -> 1: Z-CALL (i): index +0 on the z box 1.., callee box 3.. (needs z low >= 3)
+    3 path 0: label 3 -> 4: Z-CALL (i): index +0 on the z box 3.., callee box 4.. (needs z low >= 4)
+    5 path 0: label 5 -> 6: Z-CALL (i): index +0 on the z box 4.., callee box 5.. (needs z low >= 5)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 3.., callee box 3.. (needs z low >= 4)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 3.., callee box 3.. (needs z low >= 4)
+(D) label 1 z low 3, label 16 z low 4, propagated: z lows [0, 4, 4, 4, 5, 5, 6, 6, 6, 6, 5, 0, 5, 4, 0, 4, 4, 0, 0]; refused paths at [0, 3, 5, 16]
+    0 path 0: label 0 -> 1: Z-CALL (i): index +0 on the z box 1.., callee box 4.. (needs z low >= 4)
+    3 path 0: label 3 -> 4: Z-CALL (i): index +0 on the z box 4.., callee box 5.. (needs z low >= 5)
+    5 path 0: label 5 -> 6: Z-CALL (i): index +0 on the z box 5.., callee box 6.. (needs z low >= 6)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 4.., callee box 4.. (needs z low >= 5)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 4.., callee box 4.. (needs z low >= 5)
+(D) label 1 z low 4, label 16 z low 5, propagated: z lows [0, 5, 5, 5, 6, 6, 7, 7, 7, 7, 6, 0, 6, 5, 0, 5, 5, 0, 0]; refused paths at [0, 3, 5, 16]
+    0 path 0: label 0 -> 1: Z-CALL (i): index +0 on the z box 1.., callee box 5.. (needs z low >= 5)
+    3 path 0: label 3 -> 4: Z-CALL (i): index +0 on the z box 5.., callee box 6.. (needs z low >= 6)
+    5 path 0: label 5 -> 6: Z-CALL (i): index +0 on the z box 6.., callee box 7.. (needs z low >= 7)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 5.., callee box 5.. (needs z low >= 6)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 5.., callee box 5.. (needs z low >= 6)
+(D) label 1 z low 5, label 16 z low 6, propagated: z lows [0, 6, 6, 6, 7, 7, 8, 8, 8, 8, 7, 0, 7, 6, 0, 6, 6, 0, 0]; refused paths at [0, 3, 5, 16]
+    0 path 0: label 0 -> 1: Z-CALL (i): index +0 on the z box 1.., callee box 6.. (needs z low >= 6)
+    3 path 0: label 3 -> 4: Z-CALL (i): index +0 on the z box 6.., callee box 7.. (needs z low >= 7)
+    5 path 0: label 5 -> 6: Z-CALL (i): index +0 on the z box 7.., callee box 8.. (needs z low >= 8)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 6.., callee box 6.. (needs z low >= 7)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 6.., callee box 6.. (needs z low >= 7)
+(D) label 1 z low 6, label 16 z low 7, propagated: z lows [0, 7, 7, 7, 8, 8, 9, 9, 9, 9, 8, 0, 8, 7, 0, 7, 7, 0, 0]; refused paths at [0, 3, 5, 16]
+    0 path 0: label 0 -> 1: Z-CALL (i): index +0 on the z box 1.., callee box 7.. (needs z low >= 7)
+    3 path 0: label 3 -> 4: Z-CALL (i): index +0 on the z box 7.., callee box 8.. (needs z low >= 8)
+    5 path 0: label 5 -> 6: Z-CALL (i): index +0 on the z box 8.., callee box 9.. (needs z low >= 9)
+    16 path 0: label 16 -> 1: Z-CALL (i): index +1 on the z box 7.., callee box 7.. (needs z low >= 8)
+    16 path 1: label 16 -> 1: Z-CALL (i): index +1 on the z box 7.., callee box 7.. (needs z low >= 8)
+(D) summary (L, z low at 1 after propagation, z low at 16, refused labels): [(0, 2, 2, [0, 3, 5, 16]), (1, 2, 2, [0, 3, 5, 16]), (2, 3, 3, [0, 3, 5, 16]), (3, 4, 4, [0, 3, 5, 16]), (4, 5, 5, [0, 3, 5, 16]), (5, 6, 6, [0, 3, 5, 16]), (6, 7, 7, [0, 3, 5, 16])]
+(C) zx -1 on [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16]: z lows [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; refused paths at []
+(C) a fixpoint at rz 10**6 with prices: False
+(C) labels whose least a still grows between rounds 30 and 60: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16]

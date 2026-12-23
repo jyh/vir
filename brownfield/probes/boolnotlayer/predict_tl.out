@@ -1,0 +1,13 @@
+bool_xor(A, true) sites in the stored TL: 1
+  A1 == A2: True; A = (.fst (.snd (.snd (.snd (.snd (.snd (.var 0)))))))
+`(.prim .or ` in the stored TL: 1; in the predicted: 0
+stored    67233 B sha256/12=a2c8acaf6671
+predicted 67076 B sha256/12=26a975fdaac7
+operand deltas inside the replaced text (predicted minus stored):
+  (.prim .or       -1
+  (.prim .and      -2
+  (.prim .not      -1
+  (.const (.bool   -2
+  (.fst            -1
+  (.snd            -5
+  (.var            -1

@@ -1,0 +1,16 @@
+dn_cycle: T = llvm2s1.py (+1 hook line; CONTROL: the hook records NOTHING); mode {layer, nodefault, capvar, movechk, poison_join, heapcap, outtag, gepchain} + one-region base:end,src, ptr-eq, int-phi, live-load; fuel 400000; 611 cases
+  MISMATCH v1 T2 hang: a pointer to itself src=0 space=10: native HANG, T FUEL
+  MISMATCH v1 P056 src=0 space=3: native HANG, T FUEL
+  MISMATCH v1 P109 src=1 space=1: native HANG, T FUEL
+  MISMATCH v1 P149 src=0 space=4: native HANG, T FUEL
+  MISMATCH v1 P208 src=2 space=4: native HANG, T FUEL
+  MISMATCH v1 P211 src=1 space=8: native HANG, T FUEL
+  MISMATCH v1 P212 src=2 space=6: native HANG, T FUEL
+  MISMATCH v1 P229 src=0 space=300: native HANG, T FUEL
+  MISMATCH v1 P301 src=0 space=8: native HANG, T FUEL
+  MISMATCH v1 P317 src=4 space=1: native HANG, T FUEL
+  MISMATCH v1 P429 src=2 space=300: native HANG, T FUEL
+  MISMATCH v1 P458 src=2 space=1: native HANG, T FUEL
+  MISMATCH v1 P522 src=0 space=3: native HANG, T STUCK
+  MISMATCH v1 P538 src=1 space=2: native HANG, T FUEL
+dn_cycle v1 (dn_expand.O0.ll): native/T ASAN/STUCK 3 · HANG/FUEL 13 · HANG/STUCK 1 · RET/DONE 594; mismatches 14; periods (apps, steps): none

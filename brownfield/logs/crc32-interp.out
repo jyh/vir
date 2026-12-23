@@ -1,0 +1,3 @@
+poly (crc_table[128]) = 0xedb88320; reference crc32(0, "123456789") = 0xcbf43926
+CT4: 252 runs, 252 equal to the reference, 0 not
+VERDICT: HOLDS

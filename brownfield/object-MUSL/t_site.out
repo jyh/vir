@@ -1,0 +1,6 @@
+== object-MUSL/dn_expand.O0.ll
+exit 3; first Reject raised at llvm2s1.py:583: ptr slot p holds two regions; s-local: ret i32 %43
+LIMIT: s-local is the nearest frame's `s` variable. It names the instruction only for a raise inside the per-instruction translation; a raise in a pass over all blocks (e.g. the slot pre-pass, :553-:583) shows that pass's last-read line.
+== object-MUSL/inet_pton.O0.ll
+exit 3; first Reject raised at llvm2s1.py:40: need exactly one define, found 2; s-local: None
+LIMIT: s-local is the nearest frame's `s` variable. It names the instruction only for a raise inside the per-instruction translation; a raise in a pass over all blocks (e.g. the slot pre-pass, :553-:583) shows that pass's last-read line.

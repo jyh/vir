@@ -1,0 +1,4 @@
+N1 own family in the population: rc=1, FAIL arms ['D4'], predicted D4 -> RED AS PREDICTED
+    SELFTEST FAIL D4: the population holds 1 term(s) from the subject's object directory object-MUSL: ['dn_v1_j']
+N2 a parameter is PLAIN only when never wrapped: rc=1, FAIL arms ['D5'], predicted D5 -> RED AS PREDICTED
+    SELFTEST FAIL D5: the fixture read PLAIN ['ARG_b'], not [ARG_b, ARG_c]

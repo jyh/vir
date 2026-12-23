@@ -1,0 +1,22 @@
+build p2 from object-SUDO/unescape_packed_fixed.c: rc=0, 0 warning line(s)
+build p1 from object-SUDO/unescape_packed.c: rc=0, 0 warning line(s)
+population: N = 40403 cases
+  last byte of an argument, per alphabet byte: 97:2211, 92:2211, 32:2211, 9:2211, 13:2211, 8:2211, 14:2211, 128:2211, 255:2211
+  size choices (before dedup): 0:10101, S-1:10101, S:10101, S+1:10101
+  per (k, spec result): k1 NULL:1639, k1 UA:1640, k2 NULL:16562, k2 UA:16562, k3 NULL:2000, k3 UA:2000
+p2 batch: rc=0, 40403 result lines, 0 ASan report(s)
+DN1 spec: 0 mismatch(es) of 40403
+DN2 spec mutant nonul: 20202 mismatch(es) of 40403
+    case 1: k=1 D=1 from=[0] native=('UA', [0]) spec=('UA', [32])
+DN2 spec mutant split: 10101 mismatch(es) of 40403
+    case 1: k=1 D=1 from=[0] native=('UA', [0]) spec=('NULL', [32])
+DN2 spec mutant unesc: 3397 mismatch(es) of 40403
+    case 76: k=1 D=1 from=[92, 97, 0] native=('NULL', [97]) spec=('NULL', [92])
+DN3 p1 V1 rc=-6 READ 1 from+4
+DN3 p1 V2 rc=-6 WRITE 1 user_args+4
+DN3 p1 V3 rc=0 RESULT UA [97, 32, 98, 0] (spec EQUAL)
+DN3 p2 V1 rc=0 RESULT UA [92, 32, 120, 0] (spec EQUAL)
+DN3 p2 V2 rc=0 RESULT UA [92, 32, 120, 0] (spec EQUAL)
+DN3 p2 V3 rc=0 RESULT UA [97, 32, 98, 0] (spec EQUAL)
+peak RSS 56 MB (cap 2048 MB)
+VERDICT: ALL HOLD

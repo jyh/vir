@@ -1,0 +1,17 @@
+population: 125 .ll files (find, outside .lake) x 64 modes = 8000 runs per config
+CONFIG off      same 8000 · REJ->ACC 0 · REJ->REJ' 0 · ACC MOVED 0 · files differing 0
+CONFIG voidret  same 7936 · REJ->ACC 64 · REJ->REJ' 0 · ACC MOVED 0 · files differing 2
+    object-NEXT887/obj/cjson_minify_v1710.O0.ll             REJ->ACC  32  REJ->REJ'   0  ACC MOVED 0  (layer modes 32, non-layer 0)
+    probes/voidnot/vn.O0.ll                                 REJ->ACC  32  REJ->REJ'   0  ACC MOVED 0  (layer modes 32, non-layer 0)
+CONFIG boolnot  same 7840 · REJ->ACC 32 · REJ->REJ' 64 · ACC MOVED 64 · files differing 4
+    object-NEXT887/obj/cjson_minify_v1710.O0.ll             REJ->ACC   0  REJ->REJ'  32  ACC MOVED 0  (layer modes 0, non-layer 32)
+    object-NEXT887/obj/cjson_minify_v1710__S1.O0.ll         REJ->ACC  32  REJ->REJ'   0  ACC MOVED 32  (layer modes 32, non-layer 32)
+    probes/int/bool_logic.O0.ll                             REJ->ACC   0  REJ->REJ'   0  ACC MOVED 32  (layer modes 32, non-layer 0)
+    probes/voidnot/vn.O0.ll                                 REJ->ACC   0  REJ->REJ'  32  ACC MOVED 0  (layer modes 0, non-layer 32)
+CONFIG both     same 7776 · REJ->ACC 160 · REJ->REJ' 0 · ACC MOVED 64 · files differing 4
+    object-NEXT887/obj/cjson_minify_v1710.O0.ll             REJ->ACC  64  REJ->REJ'   0  ACC MOVED 0  (layer modes 32, non-layer 32)
+    object-NEXT887/obj/cjson_minify_v1710__S1.O0.ll         REJ->ACC  32  REJ->REJ'   0  ACC MOVED 32  (layer modes 32, non-layer 32)
+    probes/int/bool_logic.O0.ll                             REJ->ACC   0  REJ->REJ'   0  ACC MOVED 32  (layer modes 32, non-layer 0)
+    probes/voidnot/vn.O0.ll                                 REJ->ACC  64  REJ->REJ'   0  ACC MOVED 0  (layer modes 32, non-layer 32)
+t_voidnot_census: FAIL (off differs or an ACC moved)
+t_voidnot_census rc=1

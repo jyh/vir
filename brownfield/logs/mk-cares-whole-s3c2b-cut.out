@@ -1,0 +1,16 @@
+statements of w51R, w46R, w46F byte-identical to a8f8ad0
+Brownfield/S2B/SrcWj4.lean: 231 lines, 13 theorems, 10 tails
+attempts/SrcWj4CutRed.lean: 95 lines, 5 theorems, 4 tails
+red: the mutated guard on line(s) [26]; c51b's bridge `exact` on line [68]
+reading c51d    117,548  logs/bf-839.log
+reading c51c     85,882  logs/bf-839.log
+reading c51b    126,381  logs/bf-839.log
+reading c51a    153,328  logs/bf-839.log
+reading w51R    128,610  logs/bf-839.log
+reading c46f    146,862  logs/bf-840.log
+reading c46e     47,392  logs/bf-840.log
+reading c46d     87,039  logs/bf-840.log
+reading c46c    128,501  logs/bf-840.log
+reading c46b    155,536  logs/bf-840.log
+reading c46a     74,564  logs/bf-840.log
+reading w46R    100,502  logs/bf-840.log

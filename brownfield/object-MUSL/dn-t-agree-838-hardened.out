@@ -1,0 +1,8 @@
+dn_t_agree: HARDENED intake = cut_planner EXTRA cares_whole_j: layer, nodefault, capvar, movechk, poison_join, heapcap, outtag, gepchain
+dn_t_agree: T = tools/llvm2s1.py (sha256/16 2733de6f8015a0d3); mode {layer, nodefault, capvar, movechk, poison_join, heapcap, outtag, gepchain} + one-region base:end,src, ptr-eq, int-phi, live-load; fuel 400000; 611 cases
+  fault v1 T1 overflow: two labels, 8 bytes out, space 4: native WRITE DEST+4, T load DEST+4
+  fault v1 P051: native WRITE DEST+6, T load DEST+6
+  fault v1 P259: native WRITE DEST+2, T load DEST+2
+  fault v1 P522: native WRITE DEST+3, T load DEST+3
+dn_t_agree v1 (dn_expand.O0.ll): ASAN 4 · HANG 13 · RET 594; disagreements 0; most steps of a finishing run 17541 (fuel 400000)
+dn_t_agree v2 (dn_expand_fixed.O0.ll): RET 611; disagreements 0; most steps of a finishing run 18707 (fuel 400000)

@@ -1,0 +1,36 @@
+== object-MUSL/dn_expand.O0.ll
+(False, False, False) movechk=False: REJECTED: outside the first subset: %and = and i32 %conv, 192
+(False, False, True) movechk=False: REJECTED: outside the first subset: %and = and i32 %conv, 192
+(False, True, False) movechk=False: ACCEPTED
+(False, True, True) movechk=False: ACCEPTED
+(True, False, False) movechk=False: REJECTED: outside the first subset: %and = and i32 %conv, 192
+(True, False, True) movechk=False: REJECTED: outside the first subset: %and = and i32 %conv, 192
+(True, True, False) movechk=False: ACCEPTED
+(True, True, True) movechk=False: ACCEPTED
+(False, False, False) movechk=True: REJECTED: outside the first subset: %and = and i32 %conv, 192
+(False, False, True) movechk=True: REJECTED: outside the first subset: %and = and i32 %conv, 192
+(False, True, False) movechk=True: ACCEPTED
+(False, True, True) movechk=True: ACCEPTED
+(True, False, False) movechk=True: REJECTED: outside the first subset: %and = and i32 %conv, 192
+(True, False, True) movechk=True: REJECTED: outside the first subset: %and = and i32 %conv, 192
+(True, True, False) movechk=True: ACCEPTED
+(True, True, True) movechk=True: ACCEPTED
+t_modes_836: 8 accepted, 8 rejected of 16
+== object-MUSL/dn_expand_fixed.O0.ll
+(False, False, False) movechk=False: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(False, False, True) movechk=False: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(False, True, False) movechk=False: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(False, True, True) movechk=False: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(True, False, False) movechk=False: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(True, False, True) movechk=False: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(True, True, False) movechk=False: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(True, True, True) movechk=False: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(False, False, False) movechk=True: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(False, False, True) movechk=True: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(False, True, False) movechk=True: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(False, True, True) movechk=True: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(True, False, False) movechk=True: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(True, False, True) movechk=True: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(True, True, False) movechk=True: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+(True, True, True) movechk=True: REJECTED: use of %1 with no value in this block (an SSA value live across blocks is outside the subset)
+t_modes_836: 0 accepted, 16 rejected of 16

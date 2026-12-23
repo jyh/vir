@@ -1,0 +1,11 @@
+REFUSED: --tiers takes a comma list of next and add; 'slash' is not a tier (COMMA and SLASH are NOT READ: a LIMIT, CENSUS-CHAIN-FORMS-925)
+[--tiers slash] rc=5
+REFUSED: --tiers takes a comma list of next and add; 'comma' is not a tier (COMMA and SLASH are NOT READ: a LIMIT, CENSUS-CHAIN-FORMS-925)
+[--tiers comma] rc=5
+REFUSED: --tiers names a tier twice (next,next)
+[--tiers next,next] rc=5
+REFUSED: --tiers takes a value
+[--tiers] rc=5
+REFUSED: unknown argument '--tier' (usage: --selftest | --help | [--chains K] [--tiers T])
+[--tier next] rc=5
+[--help] rc=0

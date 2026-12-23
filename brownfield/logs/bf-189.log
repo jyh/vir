@@ -1,0 +1,12 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/CrcSpecMutA.lean file_sha256=3eb40e650132899a imports=- extimports=- prints=5 src=9c20e2597cc3ce37 srcfiles=378 start=1796152310325
+saltqueue: ticket P2 seat=root pid=86151
+attempts/CrcSpecMutA.lean:166:86: error: [Error pretty printing: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information]
+'Brownfield.CRS.crcBit_xor' depends on axioms: [propext, Quot.sound]
+'Brownfield.CRS.crc8_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.CRS.round' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.CRS.table_ok' depends on axioms: [propext, sorryAx, Quot.sound]
+'Brownfield.CRS.tab_read' depends on axioms: [propext, sorryAx, Quot.sound]
+saltbuild EXIT=1
+logged-build: end=1796152311499

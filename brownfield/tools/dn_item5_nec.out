@@ -1,0 +1,19 @@
+$ python3 -I tools/dn_item5_nec.py   (rc 0)
+D1 (T1) |msg| 9 end 9 src 0 space 4 bound 5: ends True fits False fitsS1@bound False fitsS1@end False v1@bound 9 v1@end 9 v2 -1; native OVERFLOW; expected OVERFLOW: OK
+D5 (T4) |msg| 256 end 256 src 0 space 300 bound 128: ends True fits False fitsS1@bound True fitsS1@end True v1@bound 256 v1@end 256 v2 -1; native CLAMP; expected CLAMP: OK
+D6 (T11) |msg| 4 end 4 src 0 space 10 bound 2: ends False fits True fitsS1@bound True fitsS1@end True v1@bound None v1@end 2 v2 -1; native BOUND; expected BOUND: OK
+D3 (T2) |msg| 2 end 2 src 0 space 10 bound 1: ends False fits True fitsS1@bound True fitsS1@end True v1@bound None v1@end None v2 -1; native HANG; expected HANG: OK
+dn_item5_nec: 4 witnesses; 0 failures
+rc=0
+
+$ python3 -I tools/dn_item5_nec.py --mutant swap   (rc 1)
+D1 (T1) |msg| 9 end 9 src 0 space 4 bound 5: ends True fits False fitsS1@bound False fitsS1@end False v1@bound 9 v1@end 9 v2 -1; native OVERFLOW; expected OVERFLOW: OK
+D5 (T4) |msg| 256 end 256 src 0 space 300 bound 128: ends True fits False fitsS1@bound True fitsS1@end True v1@bound 256 v1@end 256 v2 -1; native CLAMP; expected BOUND: FAIL
+D6 (T11) |msg| 4 end 4 src 0 space 10 bound 2: ends False fits True fitsS1@bound True fitsS1@end True v1@bound None v1@end 2 v2 -1; native BOUND; expected CLAMP: FAIL
+D3 (T2) |msg| 2 end 2 src 0 space 10 bound 1: ends False fits True fitsS1@bound True fitsS1@end True v1@bound None v1@end None v2 -1; native HANG; expected HANG: OK
+dn_item5_nec --mutant swap: 4 witnesses; 4 failures
+  FAIL D5: native class CLAMP, expected BOUND
+  FAIL D5: the facts do not meet BOUND's pattern
+  FAIL D6: native class BOUND, expected CLAMP
+  FAIL D6: the facts do not meet CLAMP's pattern
+rc=1

@@ -1,0 +1,50 @@
+== adler_cvj (Src SrcAvj): 31 blocks; cut 2; raised budget 2; no own walk 0; joined letE 35
+  b18 do.body              PINNED   893110 AGREE       WALKED  1545302 AGREE       joined 16  proof z18p3@400000, z18p2@400000, z18p1@400000, z18@400000
+  b24 while.body109        PINNED   893807 AGREE       WALKED  1545999 AGREE       joined 16  proof z24p3@400000, z24p2@400000, z24p1@400000, z24@400000
+== crc32_cvj (Src SrcCvj): 10 blocks; cut 1; raised budget 1; no own walk 5; joined letE 9
+  b1  if.then              PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b2  if.end               PINNED    13845 NONE        WALKED    13845 NONE        joined 0  proof NONE
+  b4  while.body           PINNED  1846134 AGREE       WALKED  2172230 AGREE       joined 8  proof s4b@400000, s4@400000
+  b5  while.end            PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b7  while.body62         PINNED    73943 NONE        WALKED   114705 NONE        joined 1  proof NONE
+  b9  return               PINNED     4054 NONE        WALKED     4054 NONE        joined 0  proof NONE
+== strlcpy_mcvj (Src SrcSvj): 16 blocks; cut 1; raised budget 1; no own walk 9; joined letE 4
+  b1  if.then              PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b2  while.cond           PINNED    26072 UNDER       WALKED    26072 UNDER       joined 0  proof s2R0@200000, s2R@200000
+  b3  while.body           PINNED   197454 UNDER       WALKED   238216 AGREE       joined 2  proof s3R@400000
+  b4  if.then5             PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b6  while.end.loopexit   PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b7  while.end            PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b9  if.then9             PINNED    25375 NONE        WALKED    25375 NONE        joined 0  proof NONE
+  b10 if.then12            PINNED    15074 NONE        WALKED    15074 NONE        joined 0  proof NONE
+  b11 if.end13             PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b13 while.body16         PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b14 while.end17          PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+== sum_copy_fcvj (Src SrcSfj): 7 blocks; cut 0; raised budget 0; no own walk 5; joined letE 2
+  b1  if.then              PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b2  if.end               PINNED    12451 NONE        WALKED    12451 NONE        joined 0  proof NONE
+  b3  for.cond             PINNED    25375 NONE        WALKED    25375 NONE        joined 0  proof NONE
+  b4  for.body             PINNED   136345 AGREE       WALKED   217869 OVER        joined 2  proof y4R@200000
+  b5  for.inc              PINNED    13148 NONE        WALKED    13148 NONE        joined 0  proof NONE
+  b6  for.end              PINNED     4054 NONE        WALKED     4054 NONE        joined 0  proof NONE
+== unesc_m2_mcvj (Src SrcMj): 10 blocks; cut 1; raised budget 0; no own walk 0; joined letE 8
+  b8  if.end               PINNED   183833 AGREE       WALKED   224595 OVER        joined 2  proof y8R@200000
+  b9  while.end            PINNED   212314 AGREE       WALKED   212314 AGREE       joined 0  proof y9t@200000, y9R@200000
+== unesc_packed_fixed_mcvj (Src SrcUj): 19 blocks; cut 0; raised budget 1; no own walk 0; joined letE 8
+  b12 if.end24             PINNED   183833 UNDER       WALKED   224595 AGREE       joined 2  proof y12R@400000
+== unesc_packed_mcvj (Src SrcUpj): 13 blocks; cut 0; raised budget 1; no own walk 0; joined letE 7
+  b9  if.end               PINNED   183833 UNDER       WALKED   224595 AGREE       joined 2  proof y9R@400000
+== unesc_packed_b1_mcvj (Src SrcBj): 14 blocks; cut 0; raised budget 1; no own walk 0; joined letE 8
+  b10 if.end               PINNED   183833 UNDER       WALKED   224595 AGREE       joined 2  proof y10R@400000
+== cares_count_mcvj (Src SrcKj): 11 blocks; cut 0; raised budget 0; no own walk 0; joined letE 5
+== cares_count_a1_mcvj (Src SrcKA1j): 10 blocks; cut 0; raised budget 0; no own walk 0; joined letE 4
+== cares_encode_mcvj (Src SrcEj): 33 blocks; cut 0; raised budget 0; no own walk 0; joined letE 14
+== cares_encode_fixed_mcvj (Src SrcFj): 33 blocks; cut 0; raised budget 0; no own walk 0; joined letE 14
+== cares_size_fixed_mcvj (Src SrcZj): 4 blocks; cut 0; raised budget 0; no own walk 0; joined letE 1
+
+== SUMMARY over 13 programs (blocks per verdict; NONE is reported, not scored)
+  PINNED  AGREE 187  NONE 19  UNDER 5
+  WALKED  AGREE 189  NONE 19  OVER 2  UNDER 1
+LIMIT inherited: each Src*j file was DERIVED from its plain one by renames; a cut or a raised budget may be inherited.
+LIMIT trip: a declaration may walk past its tag's block; a block with NONE is spent in some other declaration.
+LIMIT model: bf-346's weights (vstepRSN, plain m2); the hardened files step with the J steppers; the kernel is unseen.

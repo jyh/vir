@@ -1,0 +1,15 @@
+build v1710 rc=0
+build S2 rc=0
+DIFFER-BUILD 09220920 | v1710 HANG | S2 ASAN:heap-buffer-overflow READ at 5 of a 5-byte region
+DIFFER-BUILD 09220909 | v1710 HANG | S2 ASAN:heap-buffer-overflow READ at 5 of a 5-byte region
+DIFFER-BUILD 0922090d | v1710 HANG | S2 ASAN:heap-buffer-overflow READ at 5 of a 5-byte region
+DIFFER-BUILD 0922090a | v1710 HANG | S2 ASAN:heap-buffer-overflow READ at 5 of a 5-byte region
+DIFFER-BUILD 0922092f | v1710 HANG | S2 ASAN:heap-buffer-overflow READ at 5 of a 5-byte region
+DIFFER-BUILD 0922092a | v1710 HANG | S2 ASAN:heap-buffer-overflow READ at 5 of a 5-byte region
+DIFFER-BUILD 0922095c | v1710 HANG | S2 ASAN:heap-buffer-overflow READ at 5 of a 5-byte region
+DIFFER-BUILD 09220961 | v1710 HANG | S2 ASAN:heap-buffer-overflow READ at 5 of a 5-byte region
+run_native_888: cases 11111 (cases_888.size() 11111), builds differ on 8
+  ASAN:heap-buffer-overflow READ offset=n+0        3181
+  ASAN:heap-buffer-overflow READ offset=n+1        251
+  HANG                                             8
+  OK                                               7671

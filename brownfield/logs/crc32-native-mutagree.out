@@ -1,0 +1,4 @@
+agree: ff crc=0x0 len=1 c0=0xffffffff value=0xff000000
+agree: ff crc=0x0 len=2 c0=0xffffffff value=0xffff0000
+agree: ff crc=0x0 len=3 c0=0xffffffff value=0xffffff00
+agree: ff crc=0x0 len=4 c0=0xffffffff value=0xffffffff

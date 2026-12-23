@@ -1,0 +1,13 @@
+shapes_937 axis 1: 360 declared chain files (42 chains) + 58 RESULTS pages not among them = 418 files
+  tokens by shape: digits 3497 · digits, then a letter 3 · a letter first 4 · no digit, no letter 6
+  digits, then a letter: 3 (in a declared chain file: 1)
+  PREDICTIONS-T-LAYER.md:66 bf-0NN -> 0 READ; chains 42
+  RESULTS-CHAIN-LOGS-935.md:26 bf-0NN -> 0 READ; chains -
+  RESULTS-CHAIN-LOGS-935.md:49 bf-0NN -> 0 READ; chains -
+shapes_937 axis 2: 890 *.md pages; the needle bf-\d+[A-Za-z_]: 5 hits (in a declared chain file: 1)
+  PREDICTIONS-CHAIN-LOGS-924.md:20 bf-0… -> 0 READ; chains -
+  PREDICTIONS-T-LAYER.md:66 bf-0… -> 0 READ; chains 42
+  PRICE-CARES-WHOLE-X86-WITNESS-REST.md:55 bf-85… -> 85 READ; chains -
+  RESULTS-CHAIN-LOGS-935.md:26 bf-0… -> 0 READ; chains -
+  RESULTS-CHAIN-LOGS-935.md:49 bf-0… -> 0 READ; chains -
+shapes_937: rc 0

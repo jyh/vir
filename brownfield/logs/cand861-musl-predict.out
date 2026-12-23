@@ -1,0 +1,47 @@
+K1 (model p1/p2 vs object-MUSL/dn-census.out): 30 of 30 lines equal; REPRODUCED
+K2 (model p2 vs tools/dn_spec.py spec): 0 of 616 cases differ
+population: dn_census 611 + EXTRA 5 = 616 cases
+== p1: v1.1.1, the control
+  diff: -0 +0 lines
+  model outcomes: ASAN 5, HANG 14, RET-1 574, RET>=0 23
+  vs p2: AGREE/EQ 591, BOUND/ACCEPTS 1, CLAMP/ACCEPTS 2, HANG/HANG 13, OVERFLOW/FAULT 4, X1/FAULT 1, X2/HANG 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+  vs p1: AGREE/EQ 591, BOUND/EQ 1, CLAMP/EQ 2, HANG/HANG 13, OVERFLOW/FAULT 4, X1/FAULT 1, X2/HANG 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+== p2: v1.1.2 (upstream), the control
+  diff: -4 +6 lines
+  model outcomes: RET-1 596, RET>=0 20
+  vs p2: AGREE/EQ 591, BOUND/EQ 1, CLAMP/EQ 2, HANG/EQ 13, OVERFLOW/EQ 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+  vs p1: AGREE/EQ 591, BOUND/REFUSES 1, CLAMP/REFUSES 2, HANG/RET-1/HANG 13, OVERFLOW/RET-1/ASAN 4, X1/RET-1/ASAN 1, X2/RET-1/HANG 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+== M1: the room shrinks as dest fills, and the walk stops after (end - base) / 2 steps (upstream's counter, without its clamp)
+  diff: -2 +4 lines
+  model outcomes: RET-1 594, RET>=0 22
+  vs p2: AGREE/EQ 591, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/EQ 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+  vs p1: AGREE/EQ 591, BOUND/REFUSES 1, CLAMP/EQ 2, HANG/RET-1/HANG 13, OVERFLOW/RET-1/ASAN 4, X1/RET-1/ASAN 1, X2/RET-1/HANG 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+  noroom-sensitive: 4
+== M2: the room shrinks as dest fills, and a pointer must point before itself, so a cycle must copy a label each turn and the room runs out
+  diff: -1 +2 lines
+  model outcomes: RET-1 598, RET>=0 18
+  vs p2: AGREE/EQ 588, AGREE/REFUSES 3, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/EQ 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/REFUSES 1, X5/EQ 1
+  vs p1: AGREE/EQ 588, AGREE/REFUSES 3, BOUND/REFUSES 1, CLAMP/EQ 2, HANG/RET-1/HANG 13, OVERFLOW/RET-1/ASAN 4, X1/RET-1/ASAN 1, X2/RET-1/HANG 1, X3/EQ 1, X4/REFUSES 1, X5/EQ 1
+  noroom-sensitive: 5
+== M3: the room shrinks as dest fills, and each pointer must point before the one followed last (before src for the first)
+  diff: -3 +4 lines
+  model outcomes: RET-1 599, RET>=0 17
+  vs p2: AGREE/EQ 588, AGREE/REFUSES 3, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/EQ 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/REFUSES 1, X5/REFUSES 1
+  vs p1: AGREE/EQ 588, AGREE/REFUSES 3, BOUND/REFUSES 1, CLAMP/EQ 2, HANG/RET-1/HANG 13, OVERFLOW/RET-1/ASAN 4, X1/RET-1/ASAN 1, X2/RET-1/HANG 1, X3/EQ 1, X4/REFUSES 1, X5/REFUSES 1
+  noroom-sensitive: 4
+== K-room: CONTROL: the room alone (a cycle of pointers only, with no label, still never stops)
+  diff: -0 +1 lines
+  model outcomes: HANG 14, RET-1 579, RET>=0 23
+  vs p2: AGREE/EQ 591, BOUND/ACCEPTS 1, CLAMP/ACCEPTS 2, HANG/HANG 13, OVERFLOW/EQ 4, X1/EQ 1, X2/HANG 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+  vs p1: AGREE/EQ 591, BOUND/EQ 1, CLAMP/EQ 2, HANG/HANG 13, OVERFLOW/RET-1/ASAN 4, X1/RET-1/ASAN 1, X2/HANG 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+  noroom-sensitive: 5
+== K-barrier: CONTROL: the barrier alone (labels still write past dest)
+  diff: -3 +3 lines
+  model outcomes: ASAN 4, RET-1 595, RET>=0 17
+  vs p2: AGREE/EQ 588, AGREE/REFUSES 3, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/FAULT 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/REFUSES 1, X5/REFUSES 1
+  vs p1: AGREE/EQ 588, AGREE/REFUSES 3, BOUND/REFUSES 1, CLAMP/EQ 2, HANG/RET-1/HANG 13, OVERFLOW/FAULT 4, X1/RET-1/ASAN 1, X2/RET-1/HANG 1, X3/EQ 1, X4/REFUSES 1, X5/REFUSES 1
+== K-self: CONTROL: backward pointers alone (the bank's note: [1,'a',192,0] loops through a label; labels write past dest)
+  diff: -1 +1 lines
+  model outcomes: ASAN 5, RET-1 593, RET>=0 18
+  vs p2: AGREE/EQ 588, AGREE/REFUSES 3, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/FAULT 4, X1/FAULT 1, X2/EQ 1, X3/EQ 1, X4/REFUSES 1, X5/EQ 1
+  vs p1: AGREE/EQ 588, AGREE/REFUSES 3, BOUND/REFUSES 1, CLAMP/EQ 2, HANG/RET-1/HANG 13, OVERFLOW/FAULT 4, X1/FAULT 1, X2/RET-1/HANG 1, X3/EQ 1, X4/REFUSES 1, X5/EQ 1

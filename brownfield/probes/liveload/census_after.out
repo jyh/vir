@@ -1,0 +1,12 @@
+DIFFERS {} object-MUSL/dn_expand_fixed_a.O0.ll: REJ: use of %5 with no value in this block (an SSA value live across blocks is outside the subset) -> REJ: outside the first subset: %and = and i32 %conv8, 192
+DIFFERS {} object-MUSL/dn_expand_fixed_a2.O0.ll: REJ: use of %5 with no value in this block (an SSA value live across blocks is outside the subset) -> REJ: outside the first subset: %and = and i32 %conv13, 192
+DIFFERS {} probes/dnrules/ip.O0.ll: REJ: use of %7 with no value in this block (an SSA value live across blocks is outside the subset) -> ACC
+DIFFERS {} probes/liveload/ip_st.O0.ll: REJ: use of %7 with no value in this block (an SSA value live across blocks is outside the subset) -> REJ: live-load: %7 (a load of %a in for.body) is read in cond.end10, and a store to %a may come between: 
+DIFFERS {} probes/liveload/lp.O0.ll: REJ: use of %2 with no value in this block (an SSA value live across blocks is outside the subset) -> ACC
+CENSUS {} +ptreq+intphi, liveload: files 102, differ 5: object-MUSL/dn_expand_fixed_a.O0.ll, object-MUSL/dn_expand_fixed_a2.O0.ll, probes/dnrules/ip.O0.ll, probes/liveload/ip_st.O0.ll, probes/liveload/lp.O0.ll
+DIFFERS {layer,nodefault,capvar} object-MUSL/dn_expand_fixed_a.O0.ll: REJ: use of %5 with no value in this block (an SSA value live across blocks is outside the subset) -> ACC
+DIFFERS {layer,nodefault,capvar} object-MUSL/dn_expand_fixed_a2.O0.ll: REJ: use of %5 with no value in this block (an SSA value live across blocks is outside the subset) -> ACC
+DIFFERS {layer,nodefault,capvar} probes/dnrules/ip.O0.ll: REJ: use of %7 with no value in this block (an SSA value live across blocks is outside the subset) -> ACC
+DIFFERS {layer,nodefault,capvar} probes/liveload/ip_st.O0.ll: REJ: use of %7 with no value in this block (an SSA value live across blocks is outside the subset) -> REJ: live-load: %7 (a load of %a in for.body) is read in cond.end10, and a store to %a may come between: 
+DIFFERS {layer,nodefault,capvar} probes/liveload/lp.O0.ll: REJ: use of %2 with no value in this block (an SSA value live across blocks is outside the subset) -> ACC
+CENSUS {layer,nodefault,capvar} +ptreq+intphi, liveload: files 102, differ 5: object-MUSL/dn_expand_fixed_a.O0.ll, object-MUSL/dn_expand_fixed_a2.O0.ll, probes/dnrules/ip.O0.ll, probes/liveload/ip_st.O0.ll, probes/liveload/lp.O0.ll

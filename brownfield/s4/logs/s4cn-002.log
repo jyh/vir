@@ -1,0 +1,2 @@
+PT3 runs 693; as many instructions as the program with crc and len in its code: 693; above 3458 + 296 * len: 0; not zlib's value: 0; 435271307 instructions in all
+CRC-FN-COUNT-END ok

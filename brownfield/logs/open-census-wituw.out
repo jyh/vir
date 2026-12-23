@@ -1,0 +1,4 @@
+Brownfield/S2B/X86WitUw.lean: namespace Brownfield.S2BUw; opened whole ['Brownfield.S2BX', 'Brownfield.STU', 'Brownfield.BB', 'Brownfield.BBU', 'VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB']; 3 named opens; import closure 231 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 3, declarations 73, findings so far 0
+open_census: 0 finding(s) over 1 file(s); index 6579 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.

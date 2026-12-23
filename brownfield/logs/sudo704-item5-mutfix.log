@@ -1,0 +1,46 @@
+populations: A N=40403, B N=20202
+model p2 = row 552 spec on A: 0 mismatch(es) of 40403
+MODEL A (mutant-fix):
+  model: IN/DIFF 8191, IN/EQ 8191, OUT/FIX 24021
+  model: OUT with a hitsBug argument 7640; OUT/DIFF with a hitsBug argument 0
+  model IN-domain cases not EQ: 8191
+  model p2 faults: 0
+  RED A: FIRES
+MODEL B (mutant-fix):
+  model: IN/DIFF 8191, IN/EQ 8191, OUT/DIFF 1801, OUT/FIX 2019
+  model: OUT with a hitsBug argument 3820; OUT/DIFF with a hitsBug argument 1801
+  model IN-domain cases not EQ: 8191
+  model p2 faults: 0
+  RED B: FIRES
+build p1: rc=0, 0 warning line(s)
+mutant-fix IR: rc=0
+build p2: rc=0, 0 warning line(s)
+native A-p1: rc=0, 40403 case block(s) of 40403, 24021 ASan report(s)
+native A-p2: rc=0, 40403 case block(s) of 40403, 0 ASan report(s)
+NATIVE A:
+  native: IN/DIFF 8191, IN/EQ 8191, OUT/FIX 24021
+  native: OUT with a hitsBug argument 7640; OUT/DIFF with a hitsBug argument 0
+  native cases run 40403; disagree with the model: 0
+  native IN-domain cases not EQ: 8191
+  RED NATIVE A: FIRES
+T A:
+  t: IN/DIFF 8191, IN/EQ 8191, OUT/FIX 13920
+  t: OUT with a hitsBug argument 5730; OUT/DIFF with a hitsBug argument 0
+  t cases run 30302; disagree with the model: 0
+  t IN-domain cases not EQ: 8191
+  RED T A: FIRES
+native B-p1: rc=0, 20202 case block(s) of 20202, 2019 ASan report(s)
+native B-p2: rc=0, 20202 case block(s) of 20202, 0 ASan report(s)
+NATIVE B:
+  native: IN/DIFF 8191, IN/EQ 8191, OUT/DIFF 1801, OUT/FIX 2019
+  native: OUT with a hitsBug argument 3820; OUT/DIFF with a hitsBug argument 1801
+  native cases run 20202; disagree with the model: 0
+  native IN-domain cases not EQ: 8191
+  RED NATIVE B: FIRES
+T B:
+  t: IN/DIFF 8191, IN/EQ 8191, OUT/DIFF 1801, OUT/FIX 2019
+  t: OUT with a hitsBug argument 3820; OUT/DIFF with a hitsBug argument 1801
+  t cases run 20202; disagree with the model: 0
+  t IN-domain cases not EQ: 8191
+  RED T B: FIRES
+VERDICT: ALL HOLD

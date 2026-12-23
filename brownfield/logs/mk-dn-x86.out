@@ -1,0 +1,7 @@
+Brownfield/S2B/X86Dn.lean: 98 lines
+attempts/X86DnRed.lean: 52 lines
+Brownfield/S2B/X86OutDn.lean: 72 lines
+attempts/X86OutDnRed.lean: 66 lines
+RED-SITE attempts/X86DnRed.lean 44:38 ((envRel_cap2 hbR hdR))
+RED-SITE attempts/X86OutDnRed.lean 63:57 (dest's readback_cell)
+caps ['dest', 'base']; driver [scaleLay dest, BitVec.ofNat 64 Ld, scaleLay base, BitVec.ofNat 64 Lb]; value (.const (.bits .w32 (BitVec.ofInt 32 (DNS.dnSpec (msgOf base fb en) en src space).1)) : Atom₂); regions read back: base (Lb cells), dest (Ld cells); changed by the post: ['dest']

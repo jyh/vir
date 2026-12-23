@@ -1,0 +1,12 @@
+build v1710 rc=0
+build v1711 rc=0
+v1710  control: {"a" : 1}                 rc=0 OUT[{"a":1}]
+run_minify.sh: line 11: 80859 Abort trap: 6           "./minify_$v" "$input" > "run.out" 2>&1
+v1710  string ending in a backslash       rc=134 ==80859==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602000000973 at pc 0x0
+run_minify.sh: line 11: 81029 Abort trap: 6           "./minify_$v" "$input" > "run.out" 2>&1
+v1710  unterminated /* comment            rc=134 ==81029==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602000000974 at pc 0x0
+v1710  a lone / then a letter             rc=0 OUT[/a]
+v1711  control: {"a" : 1}                 rc=0 OUT[{"a":1}]
+v1711  string ending in a backslash       rc=0 OUT["\]
+v1711  unterminated /* comment            rc=0 OUT[]
+v1711  a lone / then a letter             HANG (alive after 3 s, killed)

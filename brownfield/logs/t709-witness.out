@@ -1,0 +1,11 @@
+population: 5471 names; names with endsEsc: 191
+witness: '\\.' (bytes [92, 46]); bug names of its length: 1
+count (p1 size): done ('bits', 32, 2) at step 101
+size (p2 size): done ('bits', 64, 4) at step 41
+p1 writer in p1 room (Lq = 2): stuck (load index fault p=3 i=2) at step 622
+p2 writer in p2 room (Lp = 4): done ('bits', 32, 3) at step 659
+p1 writer in a room of the writer's need (3): done ('bits', 32, 3) at step 659
+p2 writer in p1 room (Lq = 2): stuck (load index fault p=3 i=2) at step 622
+model (cares_xm_native): p1 room ('FAULT', 'WRITE', 'out', 2); p2 room ('DONE', 3, [1, 46, 0, 170])
+steps: max over the six runs = 659
+wrote Brownfield/CaresWit.lean

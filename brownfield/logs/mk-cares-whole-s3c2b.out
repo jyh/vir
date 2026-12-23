@@ -1,0 +1,4 @@
+jumps of blocks 46 and 51 match T's term (q + 1 + 4 and q + 1 + 10)
+Brownfield/S2B/SrcWj4.lean: 57 lines, 3 theorems
+attempts/SrcWj4RedBudget.lean: 25 lines, 1 theorems
+attempts/SrcWj4Red.lean: 32 lines, 1 theorems; the mutated H52 argument on line(s) [28]

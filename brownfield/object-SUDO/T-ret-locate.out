@@ -1,0 +1,8 @@
+unescape_one.O0.ll control {'REJECTED: a pointer used as a value': 16}
+unescape_one.O0.ll ret-mutant (1 ret, 1 define) {'ACCEPTED': 16}
+unescape_one_m2.O0.ll control {'REJECTED: a pointer used as a value': 16}
+unescape_one_m2.O0.ll ret-mutant (1 ret, 1 define) {'ACCEPTED': 16}
+unescape_one_fixed.O0.ll control {'REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast': 16}
+unescape_one_fixed.O0.ll ret-mutant (1 ret, 1 define) {'REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast': 16}
+unescape_one_m1.O0.ll control {'REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast': 16}
+unescape_one_m1.O0.ll ret-mutant (1 ret, 1 define) {'REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast': 16}

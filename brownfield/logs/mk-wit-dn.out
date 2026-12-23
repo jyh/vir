@@ -1,0 +1,7 @@
+Brownfield/S2B/X86WitDn.lean: 269 lines
+attempts/X86WitDnRedL.lean: 269 lines
+attempts/X86WitDnRedS.lean: 269 lines
+RED-SITE attempts/X86WitDnRedL.lean 230:11 (driverCallDn's hi, its decide)
+RED-SITE attempts/X86WitDnRedS.lean 66:34 (hSpDn's decide)
+RED-SITE attempts/X86WitDnRedS.lean 248:61 (hSpDn in an application)
+RED-SITE attempts/X86WitDnRedS.lean 255:59 (hSpDn in an application)

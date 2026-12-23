@@ -1,0 +1,19 @@
+MODE D16 poison=0 layer=0 nodefault=0 movechk=0 ACCEPTED
+MODE D16 poison=0 layer=0 nodefault=1 movechk=0 ACCEPTED
+MODE D16 poison=0 layer=1 nodefault=0 movechk=0 ACCEPTED
+MODE D16 poison=0 layer=1 nodefault=1 movechk=0 ACCEPTED
+MODE D16 poison=1 layer=0 nodefault=0 movechk=0 ACCEPTED
+MODE D16 poison=1 layer=0 nodefault=1 movechk=0 ACCEPTED
+MODE D16 poison=1 layer=1 nodefault=0 movechk=0 ACCEPTED
+MODE D16 poison=1 layer=1 nodefault=1 movechk=0 ACCEPTED
+MODE D16 poison=0 layer=0 nodefault=0 movechk=1 ACCEPTED
+MODE D16 poison=0 layer=0 nodefault=1 movechk=1 ACCEPTED
+MODE D16 poison=0 layer=1 nodefault=0 movechk=1 ACCEPTED
+MODE D16 poison=0 layer=1 nodefault=1 movechk=1 ACCEPTED
+MODE D16 poison=1 layer=0 nodefault=0 movechk=1 ACCEPTED
+MODE D16 poison=1 layer=0 nodefault=1 movechk=1 ACCEPTED
+MODE D16 poison=1 layer=1 nodefault=0 movechk=1 ACCEPTED
+MODE D16 poison=1 layer=1 nodefault=1 movechk=1 ACCEPTED
+MODE C layer nodefault capvar                 ACCEPTED
+MODE H layer nodefault capvar +hardened       ACCEPTED
+population: 11111 cases (cases_888.size())

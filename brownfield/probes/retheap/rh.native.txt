@@ -1,0 +1,8 @@
+4 0 -> BYTE 10
+4 1 -> BYTE 11
+4 3 -> BYTE 13
+4 4 -> END
+1 0 -> BYTE 10
+1 1 -> END
+0 0 -> NULL
+-3 0 -> NULL

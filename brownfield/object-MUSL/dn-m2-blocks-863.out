@@ -1,0 +1,31 @@
+TL: Brownfield/TL_dn_expand_mcvj.lean 65304 B, 18 lines; Brownfield/TL_dn_expand_m2_mcvj.lean 65427 B, 18 lines; lines differing with the name aligned: 1
+blocks: 28 and 28; labels equal: True; layout equal: True; entry prelude equal: True
+  block 11 if.end19: nodes 304 -> 306; 2 differing leaf positions, 2 distinct pairs:
+    v1 'var'
+    m2 'snd'
+    v1 'x'
+    m2 x.1+
+  block 18 if.end42: nodes 135 -> 147; 1 differing leaf positions, 1 distinct pairs:
+    v1 (('var', 'self'), ('pair', ('i
+    m2 (('m', ('chk', 'subNsw', 32)),
+  block 20 while.body: nodes 998 -> 998; 18 differing leaf positions, 4 distinct pairs:
+    v1 '33'
+    m2 '35'
+    v1 '33_raw'
+    m2 '35_raw'
+    v1 'pzj_33_raw'
+    m2 'pzj_35_raw'
+    v1 'pzl_33_raw'
+    m2 'pzl_35_raw'
+  block 21 while.end: nodes 1066 -> 1066; 18 differing leaf positions, 5 distinct pairs:
+    v1 '36'
+    m2 '38'
+    v1 '36_raw'
+    m2 '38_raw'
+    v1 '37'
+    m2 '39'
+    v1 'pzj_36_raw'
+    m2 'pzj_38_raw'
+    v1 'pzl_36_raw'
+    m2 'pzl_38_raw'
+blocks differing: 4 of 28

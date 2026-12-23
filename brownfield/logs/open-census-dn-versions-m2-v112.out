@@ -1,0 +1,10 @@
+Brownfield/DnVersionsM2V112.lean: namespace Brownfield.DNS; opened whole ['VIRC', 'VIRL1', 'VIRL2']; 4 named opens; import closure 166 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 4, declarations 13, findings so far 0
+attempts/DnVersionsM2V112Red.lean: namespace Brownfield.DNV.M2V.RedV; opened whole []; 1 named opens; import closure 167 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 1, declarations 0, findings so far 0
+attempts/DnBack2Probe.lean: namespace Brownfield.DNSB2P; opened whole ['Brownfield.DNSB2P']; 0 named opens; import closure 3 indexed files (+ external: none)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 19, findings so far 0
+open_census: 0 finding(s) over 3 file(s); index 7460 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; an `open` not at column 0 is not read; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.

@@ -1,0 +1,5 @@
+P1 PASS: rc=0 uname -m under arch -x86_64 = 'x86_64' (native: 'arm64')
+P2 PASS: cc rc=0; file: Mach-O 64-bit executable x86_64; run rc=0 prints 'arch=x86_64 wrap=1'
+P3 PASS: cc rc=0; run rc=0 prints 'arch=x86_64 wrap=1'; ASan lines 0
+P4 PASS: cc rc=0; run rc=-6; "WRITE of size 1" True; "0 bytes after 4-byte region" True; "not reached" printed False
+VERDICT: HOLDS (0 of 4 arms fail)

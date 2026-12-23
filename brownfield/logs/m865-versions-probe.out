@@ -1,0 +1,19 @@
+CLAMP1 = 256
+census+EXTRA cases: 616
+W-THEOREM census+EXTRA room=cap: (case, fuel) pairs where spec1 returns 1199; inside the domain 1156; exceptions 0; first None
+W-THEOREM random-200000 room=cap: (case, fuel) pairs where spec1 returns 394433; inside the domain 385963; exceptions 0; first None
+W-THEOREM clamp-case room=cap: (case, fuel) pairs where spec1 returns 2; inside the domain 0; exceptions 0; first None
+W-THEOREM clamp-case room=space: (case, fuel) pairs where spec1 returns 2; inside the domain 2; exceptions 2; first ('C', 0, 300, 133)
+--- closed facts (fuel named per fact)
+D1 end 9 src 0 space 4 dnBound=5: spec1 (9, 8); specM2 (-1, 4); back1 False; back1(room=space) False; fitsS1 False; max byte 102
+D1 end 9 src 0 space 4 dnBoundM2=9: spec1 (9, 8); specM2 (-1, 4); back1 False; back1(room=space) False; fitsS1 False; max byte 102
+D2 end 3 src 0 space 10 dnBound=2: spec1 (3, 2); specM2 (3, 2); back1 True; back1(room=space) True; fitsS1 True; max byte 97
+D2 end 3 src 0 space 10 dnBoundM2=21: spec1 (3, 2); specM2 (3, 2); back1 True; back1(room=space) True; fitsS1 True; max byte 97
+D3 end 2 src 0 space 10 dnBound=1: spec1 None; specM2 (-1, 0); back1 False; back1(room=space) False; fitsS1 True; max byte 192
+D3 end 2 src 0 space 10 dnBoundM2=21: spec1 None; specM2 (-1, 0); back1 False; back1(room=space) False; fitsS1 True; max byte 192
+D4 end 11 src 4 space 2 dnBound=6: spec1 (3, 2); specM2 (3, 2); back1 True; back1(room=space) True; fitsS1 True; max byte 192
+D4 end 11 src 4 space 2 dnBoundM2=9: spec1 (3, 2); specM2 (3, 2); back1 True; back1(room=space) True; fitsS1 True; max byte 192
+X4 end 5 src 0 space 10 dnBound=3: spec1 (2, 2); specM2 (-1, 0); back1 False; back1(room=space) False; fitsS1 True; max byte 192
+X4 end 5 src 0 space 10 dnBoundM2=21: spec1 (2, 2); specM2 (-1, 0); back1 False; back1(room=space) False; fitsS1 True; max byte 192
+C end 266 src 0 space 300 dnBound=133: spec1 (266, 265); specM2 (-1, 256); back1 False; back1(room=space) True; fitsS1 True; max byte 97
+C end 266 src 0 space 300 dnBoundM2=513: spec1 (266, 265); specM2 (-1, 256); back1 False; back1(room=space) True; fitsS1 True; max byte 97

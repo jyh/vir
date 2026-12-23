@@ -1,0 +1,9 @@
+T1 fence    PASS  STOPPED=A A=gone B=alive guard rc=0
+T2 control  PASS  STOPPED lines=0 MAX footprint_kb=1120 guard rc=0
+T3 tb       PASS  UNREADABLE lines=3 REFUSED lines=1 MAX footprint_kb=0 fake=alive guard rc=3
+T3b empty   PASS  UNREADABLE lines=3 REFUSED lines=1 MAX footprint_kb=0 fake=alive guard rc=3
+T4 default  (reported)  STOPPED=B A=alive B=gone guard rc=0
+T5 root     PASS  STOPPED=P O=alive P=gone guard rc=0 SKIPPED(O)=1
+T6 opt-out  (reported)  STOPPED=O O=gone P=alive guard rc=0 SKIPPED(O)=0
+T7 no root  PASS  REFUSED lines=1 guard rc=4
+footprint_guard_test: 6 of 6 pass

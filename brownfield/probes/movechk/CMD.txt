@@ -1,0 +1,6 @@
+row 536 (PREDICTIONS-T-MOVECHK): three moving-pointer fixtures over a 16-cell region, compiled 2026-12-01 by the 118th vir head.
+front end: Apple clang version 21.0.0 (clang-2100.4.1.1)
+O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o <f>.O0.ll <f>.c   (PWD = this directory; the frozen object's O0 command, object/CMD.txt)
+mc_out:  p += 20; p -= 19; return *p;   UB in C (the first move leaves [0, 16]); T at 17114e9 reads cell 1
+mc_neg:  p -= 1; p += 1; return *p;     UB in C (the first move leaves [0, 16]); T at 17114e9 reads cell 0
+mc_edge: p += 16; p -= 1; return *p;    defined in C (one past the end, then back): cell 15 — the boundary control

@@ -1,0 +1,16 @@
+Brownfield/S2B/OutGroundEjP.lean: namespace Brownfield.S2BXJ; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB', 'Brownfield.WRD', 'Brownfield.S2BX']; 0 named opens; import closure 259 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 0, findings so far 0
+Brownfield/S2B/OutGroundSvj.lean: namespace Brownfield.S2BXJ; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB', 'Brownfield.WRD', 'Brownfield.S2BX']; 0 named opens; import closure 287 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 0, findings so far 0
+Brownfield/S2B/OutGroundBj.lean: namespace Brownfield.S2BXJ; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB', 'Brownfield.WRD', 'Brownfield.S2BX']; 3 named opens; import closure 360 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 3, declarations 0, findings so far 0
+Brownfield/S2B/OutGroundUnj.lean: namespace Brownfield.S2BXJ; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB', 'Brownfield.WRD', 'Brownfield.S2BX']; 4 named opens; import closure 345 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 4, declarations 0, findings so far 0
+Brownfield/S2B/OutGroundFj.lean: namespace Brownfield.S2BXJ; opened whole ['Brownfield.S2BX', 'VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB']; 6 named opens; import closure 253 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 6, declarations 0, findings so far 0
+open_census: 0 finding(s) over 5 file(s); index 6219 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.

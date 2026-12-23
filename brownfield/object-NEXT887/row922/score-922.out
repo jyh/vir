@@ -1,0 +1,12 @@
+CP1   HOLDS
+CP2   HOLDS
+CP3   PART FALSE
+CP4   HOLDS
+CP5   HOLDS
+CP6   PART FALSE
+CP7   HOLDS
+CP8   HOLDS
+CP10  HOLDS
+CP11  HOLDS
+score_922: 8 of 10 scored predictions HOLD; not HOLDS: CP3 PART FALSE CP6 PART FALSE (CP9 is read by the stored runs' own diff -r)
+score_922: the run REPRODUCES the recorded verdicts

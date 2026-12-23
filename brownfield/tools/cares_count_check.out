@@ -1,0 +1,3 @@
+(1) population 5471: cntS against cares_native.count_p1: 0 disagreements; mutant C1 4008, mutant C2 4101
+(2) scaled B in 2..11: the model overflows iff cntS s >= B: 0 disagreements; mutant D1 (1 + lc s >= B) 4097
+VERDICT: EXACT (0 disagreements; all three mutants fire)

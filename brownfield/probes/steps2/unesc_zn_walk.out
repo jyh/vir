@@ -1,0 +1,12 @@
+unesc_zn_walk.py on bf-1270.log: labels 0..18, paths 44; loop [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 16]; tail [11, 14, 17, 18]
+nz derived: {1: 0, 2: 0, 3: 0, 4: 1, 5: 1, 6: 2, 7: 2, 8: 2, 9: 2, 10: 1, 12: 1, 13: 0, 15: 0, 16: 0}
+refused: none
+least rate: 19187
+a: {0: 19178, 1: 18451, 2: 16806, 3: 15265, 4: 13197, 5: 11071, 6: 8900, 7: 6696, 8: 4447, 9: 0, 10: 2157, 11: 2850, 12: 0, 13: 7249, 14: 2973, 15: 4969, 16: 1978, 17: 3854, 18: 1130}
+the bound: MAIN price 90 + a(0) 19178 + 19187 Z = 19268 + 19187 Z, where Z = the last NUL + 1
+at rate 19186: no fixpoint
+control no N-TEST (no memory of a nonzero cell): refused at [9, 12] (want [9, 12]); -> 10: N-CALL: index +1 may leave 1 zero behind, x goes down by 0
+control 16 -> 1 without x less 1: refused at [16] (want [16]); -> 1: N-CALL: index +1 may leave 1 zero behind, x goes down by 0
+control 12 -> 3 with the index plus 2: refused at [12] (want [12]); -> 3: N-CALL: index +2 may leave 1 zero behind, x goes down by 0
+control label 5's zero test with its outcomes exchanged: refused at [12] (want [12]); -> 3: N-CALL: index +1 may leave 1 zero behind, x goes down by 0
+UNESC-ZN-END ok

@@ -1,0 +1,2 @@
+llvm2s1 selftest: 1 arms failed
+  FAIL A26 raised TypeError("translate() got an unexpected keyword argument 'movechk_formed'")

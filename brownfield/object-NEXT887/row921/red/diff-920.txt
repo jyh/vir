@@ -1,0 +1,84 @@
+diff -r stored-920/chain-logs-920.out run-920/chain-logs-920.out
+42,60c42,60
+<   UNCITED bf-769  Brownfield.S2B.ComposeMemT
+<   UNCITED bf-770  attempts/ComposeMemTMutS.lean
+<   UNCITED bf-771  Brownfield.S2B.ReadBackT
+<   UNCITED bf-772  Brownfield.S2B.X86OutEj
+<   UNCITED bf-773  attempts/X86OutEjMutF.lean
+<   UNCITED bf-774  Brownfield.S2B.X86OutFj
+<   UNCITED bf-775  attempts/X86OutFjMutF.lean
+<   UNCITED bf-776  Brownfield.S2B.X86OutUpj
+<   UNCITED bf-777  Brownfield.S2B.X86OutBj
+<   UNCITED bf-778  attempts/X86OutUpjMutF.lean
+<   UNCITED bf-779  attempts/X86OutBjMutF.lean
+<   UNCITED bf-780  Brownfield.S2B.X86OutUpj
+<   UNCITED bf-781  Brownfield.S2B.X86OutBj
+<   UNCITED bf-782  attempts/X86OutUpjMutF.lean
+<   UNCITED bf-783  attempts/X86OutBjMutF.lean
+<   UNCITED bf-784  Brownfield.S2B.X86OutSvj
+<   UNCITED bf-785  Brownfield.S2B.X86OutUj
+<   UNCITED bf-786  attempts/X86OutSvjMutF.lean
+<   UNCITED bf-787  attempts/X86OutUjMutF.lean
+---
+>   UNCITED bf-769  Brownfield.S2B.ComposeMemT  OWNED BY G_mem, the generic memory composition / G_mem
+>   UNCITED bf-770  attempts/ComposeMemTMutS.lean  OWNED BY G_mem, the generic memory composition / G_mem
+>   UNCITED bf-771  Brownfield.S2B.ReadBackT  OWNED BY hardened _out twins / c-ares 1.11.0 writer (row 803)
+>   UNCITED bf-772  Brownfield.S2B.X86OutEj  OWNED BY hardened _out twins / c-ares 1.11.0 writer (row 803)
+>   UNCITED bf-773  attempts/X86OutEjMutF.lean  OWNED BY hardened _out twins / c-ares 1.11.0 writer (row 803)
+>   UNCITED bf-774  Brownfield.S2B.X86OutFj  OWNED BY hardened _out twins / c-ares 1.12.0 writer (row 804)
+>   UNCITED bf-775  attempts/X86OutFjMutF.lean  OWNED BY hardened _out twins / c-ares 1.12.0 writer (row 804)
+>   UNCITED bf-776  Brownfield.S2B.X86OutUpj  OWNED BY hardened _out twins / sudo p1 and B1 (row 804)
+>   UNCITED bf-777  Brownfield.S2B.X86OutBj  OWNED BY hardened _out twins / sudo p1 and B1 (row 804)
+>   UNCITED bf-778  attempts/X86OutUpjMutF.lean  OWNED BY hardened _out twins / sudo p1 and B1 (row 804)
+>   UNCITED bf-779  attempts/X86OutBjMutF.lean  OWNED BY hardened _out twins / sudo p1 and B1 (row 804)
+>   UNCITED bf-780  Brownfield.S2B.X86OutUpj  OWNED BY hardened _out twins / sudo p1 and B1 (row 804)
+>   UNCITED bf-781  Brownfield.S2B.X86OutBj  OWNED BY hardened _out twins / sudo p1 and B1 (row 804)
+>   UNCITED bf-782  attempts/X86OutUpjMutF.lean  OWNED BY hardened _out twins / sudo p1 and B1 (row 804)
+>   UNCITED bf-783  attempts/X86OutBjMutF.lean  OWNED BY hardened _out twins / sudo p1 and B1 (row 804)
+>   UNCITED bf-784  Brownfield.S2B.X86OutSvj  OWNED BY hardened _out twins / strlcpy and D6 (row 804)
+>   UNCITED bf-785  Brownfield.S2B.X86OutUj  OWNED BY hardened _out twins / strlcpy and D6 (row 804)
+>   UNCITED bf-786  attempts/X86OutSvjMutF.lean  OWNED BY hardened _out twins / strlcpy and D6 (row 804)
+>   UNCITED bf-787  attempts/X86OutUjMutF.lean  OWNED BY hardened _out twins / strlcpy and D6 (row 804)
+62c62
+<   UNCITED bf-868  Brownfield.S2B.OutGroundEjP,Brownfield.S2B.OutGroundSvj,Brownfield.S2B.OutGroundBj,Brownfield.S2B.OutGroundUnj,Brownfield.S2B.OutGroundFj
+---
+>   UNCITED bf-868  Brownfield.S2B.OutGroundEjP,Brownfield.S2B.OutGroundSvj,Brownfield.S2B.OutGroundBj,Brownfield.S2B.OutGroundUnj,Brownfield.S2B.OutGroundFj  OWNED BY hardened _out twins / the six grounded (row 810)
+Only in stored-920: headline-rows-pre.out
+diff -r stored-920/headline-rows.out run-920/headline-rows.out
+36c36
+< HARDENED    cares_fixed_x86j_out             row 804   b63ae3b2  MEASURED BY c-ares whole
+---
+> HARDENED    cares_fixed_x86j_out             row 804   b63ae3b2  MEASURED BY c-ares whole; hardened _out twins
+38c38
+< HARDENED    cares_p1_x86j_out                row 803   76be9cc0  MEASURED BY c-ares whole
+---
+> HARDENED    cares_p1_x86j_out                row 803   76be9cc0  MEASURED BY c-ares whole; hardened _out twins
+55c55
+< HARDENED    strlcpy_x86j_out                 row 804   4f2f370d  MEASURED BY c-ares whole
+---
+> HARDENED    strlcpy_x86j_out                 row 804   4f2f370d  MEASURED BY c-ares whole; hardened _out twins
+57,58c57,58
+< HARDENED    sumcopy_x86j_out                 row 813   b7c6b606  UNMEASURED
+< HARDENED    unesc_b1_x86j_out                row 804   e31b9e2d  MEASURED BY c-ares whole
+---
+> HARDENED    sumcopy_x86j_out                 row 813   b7c6b606  MEASURED BY hardened _out twins
+> HARDENED    unesc_b1_x86j_out                row 804   e31b9e2d  MEASURED BY c-ares whole; hardened _out twins
+62c62
+< HARDENED    unesc_m2_x86j_out                row 812   060f1f50  UNMEASURED
+---
+> HARDENED    unesc_m2_x86j_out                row 812   060f1f50  MEASURED BY hardened _out twins
+64c64
+< HARDENED    unesc_p1_x86j_out                row 804   e31b9e2d  MEASURED BY c-ares whole
+---
+> HARDENED    unesc_p1_x86j_out                row 804   e31b9e2d  MEASURED BY c-ares whole; hardened _out twins
+73c73
+< HARDENED    unesc_x86j_out                   row 804   4f2f370d  MEASURED BY c-ares whole
+---
+> HARDENED    unesc_x86j_out                   row 804   4f2f370d  MEASURED BY c-ares whole; hardened _out twins
+75,76c75,76
+< POPULATION 74 theorems (HEADLINES-BROWNFIELD-X86.tsv + HEADLINES-BROWNFIELD-X86-HARDENED.tsv); MEASURED 40; UNMEASURED 34
+< UNMEASURED by adding row: 517 1 · 518 1 · 520 2 · 521 3 · 526 1 · 527 2 · 579 2 · 580 1 · 583 4 · 585 1 · 586 1 · 588 1 · 596 1 · 600 1 · 607 1 · 705 3 · 722 6 · 812 1 · 813 1
+---
+> POPULATION 74 theorems (HEADLINES-BROWNFIELD-X86.tsv + HEADLINES-BROWNFIELD-X86-HARDENED.tsv); MEASURED 42; UNMEASURED 32
+> UNMEASURED by adding row: 517 1 · 518 1 · 520 2 · 521 3 · 526 1 · 527 2 · 579 2 · 580 1 · 583 4 · 585 1 · 586 1 · 588 1 · 596 1 · 600 1 · 607 1 · 705 3 · 722 6
+Only in stored-920: run_920.sh

@@ -1,0 +1,5 @@
+source: madler/zlib commit a28e8d5acad5, crc32.c blob d8e452c77967 and crc32.h blob 3170de900b78 (*.upstream here; crc32_z.c's header names both); zlib licence (LICENSE.zlib)
+extract: python3 -I extract.py   (its docstring names each change; SHA256SUMS holds the sums)
+front end: Apple clang version 21.0.0 (clang-2100.4.1.1), read from the .ll files' ident lines
+O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o <f>.O0.ll <f>.c   (PWD = this directory; object/CMD.txt's O0 command)
+written 2026-12-21 by the 312th vir head: this folder had no CMD.txt. The command is not a record from the intake. It was found again: under clang-2100.5.3.3 it gives both committed .ll files, the version stamps apart (../tools/ir_again.py)

@@ -1,0 +1,6 @@
+L0 rc=0 failing checks=0 arms=[] first=None
+L1 rc=1 failing checks=4 arms=['A36'] first='  FAIL A36 {} ip_st must be refused under liveload'
+L2 rc=1 failing checks=28 arms=['A36'] first="  FAIL A36 {} ip 100 5 returns native 305: ('done', ('int', 100))"
+L3 rc=1 failing checks=1 arms=['A36'] first="  FAIL A36 raised Reject('live-load: %7 (a load of %a in for.body) is read in cond.end10, and a store to %a may come between: store i32 %add12, ptr %a')"
+L4 rc=1 failing checks=36 arms=['A36'] first="  FAIL A36 {} lp 0a,0b,0c,0d -1 returns native 10: ('stuck', 'load index fault p=100 i=-1')"
+L5 rc=1 failing checks=36 arms=['A36'] first="  FAIL A36 {} lp 0a,0b,0c,0d -1 returns native 10: ('done', ('int', 11))"

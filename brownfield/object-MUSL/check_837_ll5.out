@@ -1,0 +1,4 @@
+v1.1.2 liveload bindings: [('1', 'dest.addr', 'cond.end')]
+v1.1.2 Lean text: 72401 bytes, sha256/16 c7cd393d92764ba6
+v1.1.1 with vs without liveload: term EQUAL, info EQUAL, table EQUAL, Lean text EQUAL
+v1.1.1 Lean text: 49001 bytes, sha256/16 b63b3568bdd49196

@@ -1,0 +1,7 @@
+BINDERS unesc_p1_x86j_value vs unesc_p1_x86j_out: IDENTICAL (1700 chars)
+CONTROL (one binder planted): DIFFERS
+CONCLUSION, the lines that differ (A -> B):
+  -          VIRC.B.VRel (lower2T Γpj (eTyUpj size k) []).2 scaleLay σ' upjTr (valOf vT) ws) ∨
+  +          VIRC.B.VRel (lower2T Γpj (eTyUpj size k) []).2 scaleLay σ' upjTr (valOf vT) ws ∧
+  +          ∀ i : Nat, i < Lu → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay ua) (BitVec.ofNat 64 i)) 8 =
+  +            BitVec.ofInt 64 ((put ua ((joinS fr ff 0 zs).dropLast ++ [0]) fu) (ua + (i : Int)))) ∨

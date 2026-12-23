@@ -1,0 +1,19 @@
+TIE adlerVal 1 wikiCells 0 9 = 300286872: transcription 300286872, holds
+TIE adlerVal 4294967280 (fun _ => 0) 0 1 ≠ 4294901744: transcription 917488, holds
+TIE adlerVal 65535 (fun _ => 255) 0 1 = 17629453: transcription 17629453, holds
+TIE adlerVal 4293984240 (fun _ => 255) 0 1 = 16580862: transcription 16580862, holds
+TIE: 4 example line(s) parsed from AdlerSpec.lean; ALL HOLD
+census: 1025 cases; in the domain 1020; off it 5
+OD1 N build (-O0): rc=0, 0 warning line(s); file: Mach-O 64-bit executable arm64
+OD2 N: 1020 of 1020 in-domain cases equal to the proved value (adlerVal); ASan reports 0; rc 0
+OD3 N: off the domain (len 1, b0 >= 65521), 4 of 5 equal adlerVal (reported, not compared)
+OD4 N: the spec mutant (BASE 65519) differs from this run on 678 of 1020 in-domain cases
+OD1 A build (-arch x86_64 -fsanitize=address -O0 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+OD2 A: 1020 of 1020 in-domain cases equal to the proved value (adlerVal); ASan reports 0; rc 0
+OD3 A: off the domain (len 1, b0 >= 65521), 4 of 5 equal adlerVal (reported, not compared)
+OD4 A: the spec mutant (BASE 65519) differs from this run on 678 of 1020 in-domain cases
+OD1 B build (-arch x86_64 -fsanitize=address -O2 -g): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+OD2 B: 1020 of 1020 in-domain cases equal to the proved value (adlerVal); ASan reports 0; rc 0
+OD3 B: off the domain (len 1, b0 >= 65521), 4 of 5 equal adlerVal (reported, not compared)
+OD4 B: the spec mutant (BASE 65519) differs from this run on 678 of 1020 in-domain cases
+VERDICT: HOLDS

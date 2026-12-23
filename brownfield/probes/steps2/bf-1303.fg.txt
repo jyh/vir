@@ -1,0 +1,3 @@
+MAX 1.06 GB X86AvjStepsCtl.lean
+rounds 45, longest round 1.23 s, poll 0.5 s
+watched 1 processes, stopped 0

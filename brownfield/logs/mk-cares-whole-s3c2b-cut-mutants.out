@@ -1,0 +1,5 @@
+REACHABILITY E,10 (aimed at the join arm): rc=2, refused by the LIVE arm (not counted) mk_cares_whole_s3c2b_cut: REFUSED, block 51 at E,10: LIVE is '1:binding8[letOp:(.m (.trunc .p8_32))] 10:state 11:fixatom', not the state and the fix atom
+RED-AS-PREDICTED LIVE not the state and fix atom: rc=2 mk_cares_whole_s3c2b_cut: REFUSED, block 51 at E,9: LIVE is '0:binding8[letOp:(.m (.trunc .p8_32))] 9:state 10:fixatom', not the state and the fix atom
+AS-PREDICTED join 1 binding before the cut: rc=2 mk_cares_whole_s3c2b_cut: REFUSED, block 51 →E,3: the join at stretch binding 1 leaves its side goal open at the cut
+AS-PREDICTED join 3 bindings before the last (control): rc=0 
+mutants: 3 of 3 as predicted

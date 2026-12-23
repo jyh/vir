@@ -1,0 +1,3 @@
+ptrtoint   rc=1 llvm2s1 selftest: 8 arms failed | FAIL lines 8 | arms ['A26'] | fixtures named ['mc_fdiff']
+icmp-null  rc=1 llvm2s1 selftest: 16 arms failed | FAIL lines 16 | arms ['A26'] | fixtures named ['mc_fnull']
+ret        rc=1 llvm2s1 selftest: 16 arms failed | FAIL lines 16 | arms ['A26'] | fixtures named ['mc_fret']

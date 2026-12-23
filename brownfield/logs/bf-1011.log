@@ -1,0 +1,14 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.DnRel1 src=860fc8e10a81ce18 srcfiles=925 start=1796642810204
+saltqueue: ticket P1 seat=root pid=34635
+ℹ [73/73] Built Brownfield.DnRel1 (1.7s)
+info: Brownfield/DnRel1.lean:133:0: 'Brownfield.DNS.room254_le_cap256' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:134:0: 'Brownfield.DNS.walk1_eq_walk' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:135:0: 'Brownfield.DNS.dnSpec1_dom' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:136:0: 'Brownfield.DNS.dnOut1_dom' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:137:0: 'Brownfield.DNS.walk1_mono' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:138:0: 'Brownfield.DNS.dnSpec1_mono' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:139:0: 'Brownfield.DNS.dnSpec1_dom_ge' depends on axioms: [propext, Quot.sound]
+info: Brownfield/DnRel1.lean:140:0: 'Brownfield.DNS.dnSpec1_dom_unique' depends on axioms: [propext, Quot.sound]
+Build completed successfully (73 jobs).
+saltbuild EXIT=0
+logged-build: end=1796642815494

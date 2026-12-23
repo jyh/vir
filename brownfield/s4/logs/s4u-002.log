@@ -1,0 +1,41 @@
+s4-sudo.sh: EmitSudo.lean sha256 04aafe04f973841d full log 214463 bytes sha256 deaaa9765d25f0be
+S4-SUDO fixed instructions 58477 bytes 272458 table 1 needW 15 [27] pairs 90 most-differences 2
+S4-SUDO fixedj instructions 60757 bytes 282445 table 1 needW 15 [27] pairs 90 most-differences 2
+S4-SUDO orig instructions 28886 bytes 124736 table 1 needW 13 [22] pairs 90 most-differences 2
+S4-SUDO origchk instructions 28974 bytes 125132 table 1 needW 13 [22] pairs 90 most-differences 2
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=385 (lake 385 + lean 0; plain 385)
+saltbuild EXIT=0
+fixed: SD2 90 programs; each differs from the first one only in the fields size and k, at 35184372088913 and 35184372088958
+fixed: texts 187 lengths [1, 2, 3, 4, 5, 7, 8, 10]
+fixed: P start 0x200000000000 instructions 58477 bytes 272458
+fixed: the committed image and fields are these
+fixed: SD1 COMPARE P: agree 58477 of 58477, decoded 58477, differ 0, ends together True
+fixedj: SD2 90 programs; each differs from the first one only in the fields size and k, at 35184372088913 and 35184372088958
+fixedj: texts 193 lengths [1, 2, 3, 4, 5, 7, 8, 10]
+fixedj: P start 0x200000000000 instructions 60757 bytes 282445
+fixedj: the committed image and fields are these
+fixedj: SD1 COMPARE P: agree 60757 of 60757, decoded 60757, differ 0, ends together True
+orig: SD2 90 programs; each differs from the first one only in the fields size and k, at 35184372088913 and 35184372088958
+orig: texts 165 lengths [1, 2, 3, 4, 5, 7, 8, 10]
+orig: P start 0x200000000000 instructions 28886 bytes 124736
+orig: the committed image and fields are these
+orig: SD1 COMPARE P: agree 28886 of 28886, decoded 28886, differ 0, ends together True
+origchk: SD2 90 programs; each differs from the first one only in the fields size and k, at 35184372088913 and 35184372088958
+origchk: texts 167 lengths [1, 2, 3, 4, 5, 7, 8, 10]
+origchk: P start 0x200000000000 instructions 28974 bytes 125132
+origchk: the committed image and fields are these
+origchk: SD1 COMPARE P: agree 28974 of 28974, decoded 28974, differ 0, ends together True
+inputs 1003: 371 with the bug, 632 without
+SD3 and SD8, as the fixed C function, and nothing outside user_args changes: fixed 1003, fixedj 1003 of 1003
+SD9 the fixed C function returns NULL on 180 inputs; fixed does so on 180 of them, fixedj on 180
+SD10 runs that end DONE with two words, the second 0: {'fixed': 1003, 'fixedj': 1003, 'orig': 1003, 'origchk': 562} of {'fixed': 1003, 'fixedj': 1003, 'orig': 1003, 'origchk': 562}
+SD11 the C compiled by clang and the Python copy agree: the original on 1003 of 1003, the fixed one on 1003
+SD4 original, no bug in the input and the caller's size: the same answer and memory as the fixed one: 503 of 503
+SD5 original: the C function writes behind the buffer on 422 inputs; the compiled one writes the same cells there on 422; V2: {4: 65, 5: 65, 6: 65, 7: 0}; the most cells behind: 28
+    original, every input: the same as the C function on 1003 of 1003
+SD6 original, checked: the C function leaves its memory on 441 inputs; the checked program ends in FAULT, with nothing outside user_args changed, on 441; on the other 562 it is the C function on 562
+    verdicts: {'fixed': {'DONE': 1003}, 'fixedj': {'DONE': 1003}, 'orig': {'DONE': 1003}, 'origchk': {'FAULT': 441, 'DONE': 562}}
+SDX1 the fixed program in the place of the original: as the original C function on 0 of those 422; SDX2 the fixed C function without its test: 664 of 1003; SDX3 without a look at the cells behind the buffer, the original ends DONE on 422 of 422
+SDX4 a wrong constant in the fixed program: the second word is not 0 in 803 of 1003 runs; SDX5 the fixed C function without its tests of the room: 823 of 1003
+S4-SUDO-RUN-END ok
+S4-SUDO-END s4u-002 ok

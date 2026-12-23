@@ -1,0 +1,9 @@
+M1 no NEW verdict: rc=1, FAIL arms ['X1'], predicted X1 -> RED AS PREDICTED
+    SELFTEST FAIL X1: a planted prim was not read NEW ([])
+M2 carriers off by one: rc=1, FAIL arms ['X1', 'X2'], predicted X1+X2 -> RED AS PREDICTED
+    SELFTEST FAIL X1: a planted prim was not read NEW ([])
+    SELFTEST FAIL X2: crc32_cvj read NEW against its own population
+M3 CP1 refusal dropped: rc=1, FAIL arms ['X3'], predicted X3 -> RED AS PREDICTED
+    SELFTEST FAIL X3: a TL mismatch was not refused
+M4 letOp not counted: rc=1, FAIL arms ['X4'], predicted X4 -> RED AS PREDICTED
+    SELFTEST FAIL X4: one planted store moved the count by 0

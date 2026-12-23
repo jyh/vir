@@ -1,0 +1,4 @@
+front end: Apple clang version 21.0.0 (clang-2100.4.1.1) (Target: arm64-apple-darwin27.2.0)
+O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o <f>.O0.ll <f>.c   (PWD = this directory)
+O1: clang -O1 -g -S -emit-llvm -fno-discard-value-names -fdebug-prefix-map=PWD=. -o <f>.O1.ll <f>.c
+frozen 2026-11-28 by the vir seat, 97th head, before any prediction or proof

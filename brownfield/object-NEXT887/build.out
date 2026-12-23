@@ -1,0 +1,16 @@
+Apple clang version 21.0.0 (clang-2100.4.1.1)
+cares_inet_net_pton_ipv6_v1190     clang rc=0 warning-lines=0 defines=1
+cjson_minify_v1710__S1             clang rc=0 warning-lines=0 defines=1
+cjson_minify_v1710__S2             clang rc=0 warning-lines=0 defines=1
+cjson_minify_v1710                 clang rc=0 warning-lines=0 defines=1
+cjson_minify_v1711                 clang rc=0 warning-lines=0 defines=4
+mbedtls_psk_hint_v270              clang rc=0 warning-lines=0 defines=1
+mbedtls_psk_hint_v272              clang rc=0 warning-lines=0 defines=1
+musl_inet_pton_v117__S1            clang rc=0 warning-lines=0 defines=1
+musl_inet_pton_v117__S2            clang rc=0 warning-lines=0 defines=1
+musl_inet_pton_v117__S3            clang rc=0 warning-lines=0 defines=1
+musl_inet_pton_v117__S4            clang rc=0 warning-lines=0 defines=1
+musl_inet_pton_v117__S5            clang rc=0 warning-lines=0 defines=1
+musl_inet_pton_v117__S6            clang rc=0 warning-lines=0 defines=1
+musl_inet_pton_v117                clang rc=0 warning-lines=0 defines=2
+musl_inet_pton_v118                clang rc=0 warning-lines=0 defines=2

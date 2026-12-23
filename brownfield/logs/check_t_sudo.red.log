@@ -1,0 +1,81 @@
+g6a_diff (False, False, False) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (False, False, True) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (False, True, False) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (False, True, True) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (True, False, False) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (True, False, True) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (True, True, False) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (True, True, True) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (False, False, False) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (False, False, True) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (False, True, False) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (False, True, True) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (True, False, False) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (True, False, True) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (True, True, False) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_diff (True, True, True) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (False, False, False) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (False, False, True) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (False, True, False) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (False, True, True) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (True, False, False) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (True, False, True) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (True, True, False) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (True, True, True) movechk=False: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (False, False, False) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (False, False, True) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (False, True, False) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (False, True, True) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (True, False, False) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (True, False, True) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (True, True, False) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g6a_wide (True, True, True) movechk=True: REJECTED: pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast DIFFER
+g7_ret (False, False, False) movechk=False: REJECTED: a pointer used as a value DIFFER
+g7_ret (False, False, True) movechk=False: REJECTED: a pointer used as a value DIFFER
+g7_ret (False, True, False) movechk=False: REJECTED: a pointer used as a value DIFFER
+g7_ret (False, True, True) movechk=False: REJECTED: a pointer used as a value DIFFER
+g7_ret (True, False, False) movechk=False: REJECTED: a pointer used as a value DIFFER
+g7_ret (True, False, True) movechk=False: REJECTED: a pointer used as a value DIFFER
+g7_ret (True, True, False) movechk=False: REJECTED: a pointer used as a value DIFFER
+g7_ret (True, True, True) movechk=False: REJECTED: a pointer used as a value DIFFER
+g7_ret (False, False, False) movechk=True: REJECTED: a pointer used as a value DIFFER
+g7_ret (False, False, True) movechk=True: REJECTED: a pointer used as a value DIFFER
+g7_ret (False, True, False) movechk=True: REJECTED: a pointer used as a value DIFFER
+g7_ret (False, True, True) movechk=True: REJECTED: a pointer used as a value DIFFER
+g7_ret (True, False, False) movechk=True: REJECTED: a pointer used as a value DIFFER
+g7_ret (True, False, True) movechk=True: REJECTED: a pointer used as a value DIFFER
+g7_ret (True, True, False) movechk=True: REJECTED: a pointer used as a value DIFFER
+g7_ret (True, True, True) movechk=True: REJECTED: a pointer used as a value DIFFER
+g8_null (False, False, False) movechk=False: REJECTED: operand 'null' DIFFER
+g8_null (False, False, True) movechk=False: REJECTED: operand 'null' DIFFER
+g8_null (False, True, False) movechk=False: REJECTED: operand 'null' DIFFER
+g8_null (False, True, True) movechk=False: REJECTED: operand 'null' DIFFER
+g8_null (True, False, False) movechk=False: REJECTED: operand 'null' DIFFER
+g8_null (True, False, True) movechk=False: REJECTED: operand 'null' DIFFER
+g8_null (True, True, False) movechk=False: REJECTED: operand 'null' DIFFER
+g8_null (True, True, True) movechk=False: REJECTED: operand 'null' DIFFER
+g8_null (False, False, False) movechk=True: REJECTED: operand 'null' DIFFER
+g8_null (False, False, True) movechk=True: REJECTED: operand 'null' DIFFER
+g8_null (False, True, False) movechk=True: REJECTED: operand 'null' DIFFER
+g8_null (False, True, True) movechk=True: REJECTED: operand 'null' DIFFER
+g8_null (True, False, False) movechk=True: REJECTED: operand 'null' DIFFER
+g8_null (True, False, True) movechk=True: REJECTED: operand 'null' DIFFER
+g8_null (True, True, False) movechk=True: REJECTED: operand 'null' DIFFER
+g8_null (True, True, True) movechk=True: REJECTED: operand 'null' DIFFER
+g8_deref (False, False, False) movechk=False: REJECTED: operand 'null' DIFFER
+g8_deref (False, False, True) movechk=False: REJECTED: operand 'null' DIFFER
+g8_deref (False, True, False) movechk=False: REJECTED: operand 'null' DIFFER
+g8_deref (False, True, True) movechk=False: REJECTED: operand 'null' DIFFER
+g8_deref (True, False, False) movechk=False: REJECTED: operand 'null' DIFFER
+g8_deref (True, False, True) movechk=False: REJECTED: operand 'null' DIFFER
+g8_deref (True, True, False) movechk=False: REJECTED: operand 'null' DIFFER
+g8_deref (True, True, True) movechk=False: REJECTED: operand 'null' DIFFER
+g8_deref (False, False, False) movechk=True: REJECTED: operand 'null' DIFFER
+g8_deref (False, False, True) movechk=True: REJECTED: operand 'null' DIFFER
+g8_deref (False, True, False) movechk=True: REJECTED: operand 'null' DIFFER
+g8_deref (False, True, True) movechk=True: REJECTED: operand 'null' DIFFER
+g8_deref (True, False, False) movechk=True: REJECTED: operand 'null' DIFFER
+g8_deref (True, False, True) movechk=True: REJECTED: operand 'null' DIFFER
+g8_deref (True, True, False) movechk=True: REJECTED: operand 'null' DIFFER
+g8_deref (True, True, True) movechk=True: REJECTED: operand 'null' DIFFER
+check_t_sudo: 80 DIFFER

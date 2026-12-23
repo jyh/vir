@@ -1,0 +1,21 @@
+dn_census: v1 = v1.1.1 (dn_expand.c), v2 = v1.1.2 (dn_expand_fixed.c)
+  T1 overflow: two labels, 8 bytes out, space 4  src=0   space=4   v1: ASAN:heap-buffer-overflow WRITE DEST+4 v2: RET -1 #14447e12           OVERFLOW
+  T2 hang: a pointer to itself                   src=0   space=10  v1: HANG                               v2: RET -1 #c9ea66b9           HANG
+  T3 clamp: 256 bytes out, space 300             src=0   space=300 v1: RET 257 #0cb01519                  v2: RET -1 #a5536966           CLAMP
+  T4 clamp: 255 bytes out, space 300             src=0   space=300 v1: RET 256 #11191d5e                  v2: RET -1 #a5536966           CLAMP
+  T5 control: 254 bytes out, space 300           src=0   space=300 v1: RET 255 #ea8df413                  v2: RET 255 #ea8df413          AGREE
+  T6 plain name "a"                              src=0   space=10  v1: RET 3 #48c03f2c                    v2: RET 3 #48c03f2c            AGREE
+  T7 a pointer back to "a"                       src=3   space=10  v1: RET 2 #48c03f2c                    v2: RET 2 #48c03f2c            AGREE
+  T8 the empty name                              src=0   space=10  v1: RET -1 #c9ea66b9                   v2: RET -1 #c9ea66b9           AGREE
+  T9 src at end                                  src=3   space=10  v1: RET -1 #c9ea66b9                   v2: RET -1 #c9ea66b9           AGREE
+Traceback (most recent call last):
+  File "object-MUSL/dn_census.py", line 145, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "object-MUSL/dn_census.py", line 133, in main
+    a, b = run('v1', msg, src, space), run('v2', msg, src, space)
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "object-MUSL/dn_census.py", line 58, in run
+    return ('RET', int(m.group(1)), m.group(2))
+                       ^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'group'

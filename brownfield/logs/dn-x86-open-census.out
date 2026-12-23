@@ -1,0 +1,19 @@
+Brownfield/S2B/X86Dn.lean: namespace Brownfield.S2BX; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB']; 7 named opens; import closure 207 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 7, declarations 3, findings so far 0
+Brownfield/S2B/X86OutDn.lean: namespace Brownfield.S2BX; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB']; 7 named opens; import closure 211 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 7, declarations 1, findings so far 0
+attempts/X86DnRed.lean: namespace Brownfield.S2BX.RX; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB', 'Brownfield.S2BX']; 7 named opens; import closure 208 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 7, declarations 1, findings so far 0
+attempts/X86OutDnRed.lean: namespace Brownfield.S2BX.RO; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB', 'Brownfield.S2BX']; 7 named opens; import closure 212 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 7, declarations 1, findings so far 0
+attempts/X86DnProbe.lean: namespace Brownfield.S2BX.P; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.S2BE', 'Brownfield.LoaderB']; 7 named opens; import closure 210 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 7, declarations 4, findings so far 0
+Brownfield/S2B/SrcDnT.lean: namespace Brownfield.SRCDN; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield', 'Brownfield.SR', 'Brownfield.SRS', 'Brownfield.SRN', 'VIRC', 'VIRL1', 'VIRL2', 'VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.LoaderB']; 2 named opens; import closure 169 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 2, declarations 3, findings so far 0
+open_census: 0 finding(s) over 6 file(s); index 6923 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; an `open` not at column 0 is not read; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.

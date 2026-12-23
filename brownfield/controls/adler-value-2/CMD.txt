@@ -1,0 +1,8 @@
+PREDICTIONS-ADLER-VALUE-2 VB6: the native C's adler32_z at two INVALID-halves inputs, run from brownfield/ (2026-12-01, the 117th
+vir head), with the same binary as controls/adler-value-1/CMD.txt:
+  clang -O0 -o <scratch>/adler_native tools/diff/main_adler.c object-ADLER/adler32_z.c
+  <scratch>/adler_native < controls/adler-value-2/in.txt > controls/adler-value-2/out.txt     (rc 0)
+in.txt was written by a python one-liner (stdin form of main_adler.c: "adler len b0 ... b(len-1)"):
+  (v)  a0 = b0 = 65535 (adler = 65535 * 65536 + 65535), len = 0
+  (vi) a0 = b0 = 65535, len = 15, every byte 255
+out.txt is one unsigned decimal per line. GreenAdlerV2.lean's VB6 checks transcribe these two numbers.

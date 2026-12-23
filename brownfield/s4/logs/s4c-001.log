@@ -1,0 +1,17 @@
+s4-crc.sh: EmitCrc.lean sha256 ba7ec828eecb8fb7 full log 134163 bytes sha256 e5432ec64fecb78b
+S4-CRC instructions 16302 bytes 70541 table 1 needW 13 [22] pairs 324 most-differences 2
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=340 (lake 340 + lean 0; plain 340)
+saltbuild EXIT=0
+CB2 324 programs; each differs from the first one only at crc: 35184372088913 (282 times), len: 35184372088958 (321 times)
+texts 259 lengths [1, 2, 3, 4, 5, 7, 8, 10]
+P start 0x200000000000 instructions 16302 bytes 70541
+the committed image and fields are these
+CB1 COMPARE P: agree 16302 of 16302, decoded 16302, differ 0, ends together True
+CBX1 COMPARE P: agree 16301 of 16302, decoded 16302, differ 1, ends together True   first differences: (26, (35184372088943, 6, 'JB', ['d:-54']), (35184372088943, 6, 'JNB', ['d:-54'])) 
+CB3 runs 693, 1512461 bytes; verdicts {'DONE': 693}; not zlib's value: 0; zlib 1.2.12
+CB4 room used (ENV, STACK bytes): lengths 152, 24: 0..0 (1); 264, 40: 1..7 (7); 1104, 40: 8..1000000 (232) ; 3 different
+CB5 runs that changed the buffer or the table: 0
+CB6 1000000 bytes: 0.112 s, the system's zlib 24 microseconds, 4645 times
+CBX2 one byte of the code changed: wrong on 99 of 99; CBX3 table entry 255 wrong: 53; CBX4 len + 1 in the code: 92
+S4-CRC-RUN-END ok 
+S4-CRC-END s4c-001 ok

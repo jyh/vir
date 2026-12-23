@@ -1,0 +1,18 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/DnSpec1Red.lean file_sha256=a691a616013d3fd7 imports=Brownfield.DnSpec1 extimports=- prints=0 src=dc485c8bb2898989 srcfiles=924 start=1796641421642
+saltqueue: ticket P1 seat=root pid=25520
+saltbuild: audit: building the imports first: Brownfield.DnSpec1
+Build completed successfully (5 jobs).
+attempts/DnSpec1Red.lean:13:121: error: Tactic `decide` proved that the proposition
+  dnOut1 msgD2 endD2 srcD2 spaceD2 endD2.toNat = some (4, [97, 0, 170, 170, 170, 170, 170, 170, 170, 170])
+is false
+attempts/DnSpec1Red.lean:16:46: error: Tactic `decide` proved that the proposition
+  dnDom1 [192, 1, 97, 0] 4 0 10
+is false
+attempts/DnSpec1Red.lean:19:49: error: Tactic `decide` proved that the proposition
+  dnDom1 msgD1 endD1 srcD1 spaceD1
+is false
+attempts/DnSpec1Red.lean:22:88: error: Tactic `decide` proved that the proposition
+  dnSpec1 [192, 1, 97, 0] 4 0 10 4 = some (dnSpec [192, 1, 97, 0] 4 0 10)
+is false
+saltbuild EXIT=1
+logged-build: end=1796641423539

@@ -1,0 +1,5 @@
+red: hWDn's decide at (line, Lean's 0-based codepoint column): [(20, 67)]
+red: lines applying hWDn (its two uses): [24, 40]
+wrote Brownfield/S2B/X86VersionsDnM2Wit.lean: 50 lines
+wrote attempts/X86VersionsDnM2WitRed.lean: 50 lines
+M2 layout arguments qualified: rfl rfl (fun _ => (by decide : 1 ≤ 15)) hbytesDnM2 Brownfield.S2BDnM2.needMainLDnM2 Brownfield.S2BDnM2.needTblLDnM2 Brownfield.S2BDnM2.layDnM2_ok hcanonDnM2 Brownfield.S2BDnM2.retcDnM2 Brownfield.S2BDnM2.stubDnM2 Brownfield.S2BDnM2.driverCallDnM2 rfl Brownfield.S2BDnM2.hliveDnM2

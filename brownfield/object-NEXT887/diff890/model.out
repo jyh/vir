@@ -1,0 +1,10 @@
+model_890: population 15759 (cases_890), excluded need_v4 132 of 15891 candidates
+  OK        af=0  ret=-1               7
+  OK        af=10 ret=-1               7
+  OK        af=2  ret=0                7331
+  OK        af=2  ret=1                81
+  OK        af=30 ret=0                8164
+  OK        af=30 ret=1                157
+  WRITE ip  af=30 element=8            12
+mutant FIX6: the model predicts it differs from S6 on 12 cases: WRITE ip 8 -> OK 0 x12
+mutant SHR0: the model predicts it differs from S6 on 148 cases: OK 1 -> OK 1 x148

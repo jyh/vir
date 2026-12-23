@@ -1,0 +1,3 @@
+SELFTEST FAIL X5: a planted later EXTRA entry entered the population
+SELFTEST FAIL X5: population() holds 3 entries that are not row-790 entries: ['unesc_w_fixed_j', 'dn_v1_j', 'dn_v2_j']
+SELFTEST FAIL: 4 of 5 arms

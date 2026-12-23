@@ -1,0 +1,237 @@
+$ block_armdiff.py dn_v2_j:21 strlcpy_mcvj:2
+== dn_v2_j:21 (b21 while.cond) vs strlcpy_mcvj:2 (b2 while.cond)
+SLOT MAP (derived from 0 slot pairs): (none)
+ARMS: A 2, B 2
+-- A arm 0 (4 steps) ~ B arm 0 (4 steps): 1 equal, 3 differ
+     - letOp v0 m : ( 'chk' , 'addNsw' , 32 ) [ x.6 , ( 32 , 4294967295 ) ]
+     - letOp v1 m : ( 'cmp' , 'eq' , 32 ) [ v0 , ( 32 , 0 ) ]
+     + letOp v0 m : ( 'bin' , 'add' , 64 ) [ x.3 , ( 64 , 18446744073709551615 ) ]
+     + letOp v1 m : ( 'cmp' , 'eq' , 64 ) [ v0 , ( 64 , 0 ) ]
+     - JUMP tag=22 { x.6 : = v0 }
+     + JUMP tag=3 { x.3 : = v0 }
+-- A arm 1 (4 steps) ~ B arm 1 (4 steps): 1 equal, 3 differ
+     - letOp v0 m : ( 'chk' , 'addNsw' , 32 ) [ x.6 , ( 32 , 4294967295 ) ]
+     - letOp v1 m : ( 'cmp' , 'eq' , 32 ) [ v0 , ( 32 , 0 ) ]
+     + letOp v0 m : ( 'bin' , 'add' , 64 ) [ x.3 , ( 64 , 18446744073709551615 ) ]
+     + letOp v1 m : ( 'cmp' , 'eq' , 64 ) [ v0 , ( 64 , 0 ) ]
+     - JUMP tag=23 { x.6 : = v0 }
+     + JUMP tag=6 { x.3 : = v0 }
+DIFFERING A STEPS: 6 over 2 arms
+LIMITS: arms are paired by similarity, not a proof of correspondence; the slot map covers only slots on shape-equal lines; an equal step is equal TEXT under the map (syntactic), not an equivalence.
+rc=0
+$ block_armdiff.py dn_v2_j:22 strlcpy_mcvj:3
+== dn_v2_j:22 (b22 while.body) vs strlcpy_mcvj:3 (b3 while.body)
+SLOT MAP (derived from 18 slot pairs): x.9->x.5, x.11->x.6, x.12->x.8, x.13->x.7
+ARMS: A 4, B 8
+-- A arm 0 (10 steps) ~ B arm 0 (13 steps): 8 equal, 2 differ
+     - letOp v1 load [ v0 , add [ x.5 , ( 1 , ) ] ]
+     + letOp v1 load [ v0 , x.5 ]
+     - JUMP tag=21 { x.5 : = add [ x.5 , ( 1 , ) ] x.6 : = add [ x.6 , ( 1 , ) ] }
+     + letOp v9 m : ( 'sext' , 8 , 32 ) [ v5 ]
+     + letOp v10 m : ( 'cmp' , 'eq' , 32 ) [ v9 , ( 32 , 0 ) ]
+     + ite v10 then
+     + JUMP tag=4 { x.5 : = add [ x.5 , ( 1 , ) ] x.6 : = add [ x.6 , ( 1 , ) ] }
+-- A arm 1 (12 steps) ~ B arm 2 (15 steps): 10 equal, 2 differ
+     - letOp v1 load [ v0 , add [ x.5 , ( 1 , ) ] ]
+     + letOp v1 load [ v0 , x.5 ]
+     - JUMP tag=21 { x.5 : = add [ x.5 , ( 1 , ) ] x.6 : = add [ x.6 , ( 1 , ) ] }
+     + letOp v11 m : ( 'sext' , 8 , 32 ) [ v5 ]
+     + letOp v12 m : ( 'cmp' , 'eq' , 32 ) [ v11 , ( 32 , 0 ) ]
+     + ite v12 then
+     + JUMP tag=4 { x.5 : = add [ x.5 , ( 1 , ) ] x.6 : = add [ x.6 , ( 1 , ) ] }
+-- A arm 2 (12 steps) ~ B arm 4 (15 steps): 10 equal, 2 differ
+     - letOp v3 load [ v2 , add [ x.5 , ( 1 , ) ] ]
+     + letOp v3 load [ v2 , x.5 ]
+     - JUMP tag=21 { x.5 : = add [ x.5 , ( 1 , ) ] x.6 : = add [ x.6 , ( 1 , ) ] }
+     + letOp v11 m : ( 'sext' , 8 , 32 ) [ v7 ]
+     + letOp v12 m : ( 'cmp' , 'eq' , 32 ) [ v11 , ( 32 , 0 ) ]
+     + ite v12 then
+     + JUMP tag=4 { x.5 : = add [ x.5 , ( 1 , ) ] x.6 : = add [ x.6 , ( 1 , ) ] }
+-- A arm 3 (14 steps) ~ B arm 6 (17 steps): 12 equal, 2 differ
+     - letOp v3 load [ v2 , add [ x.5 , ( 1 , ) ] ]
+     + letOp v3 load [ v2 , x.5 ]
+     - JUMP tag=21 { x.5 : = add [ x.5 , ( 1 , ) ] x.6 : = add [ x.6 , ( 1 , ) ] }
+     + letOp v13 m : ( 'sext' , 8 , 32 ) [ v7 ]
+     + letOp v14 m : ( 'cmp' , 'eq' , 32 ) [ v13 , ( 32 , 0 ) ]
+     + ite v14 then
+     + JUMP tag=4 { x.5 : = add [ x.5 , ( 1 , ) ] x.6 : = add [ x.6 , ( 1 , ) ] }
+DIFFERING A STEPS: 8 over 4 arms
+LIMITS: arms are paired by similarity, not a proof of correspondence; the slot map covers only slots on shape-equal lines; an equal step is equal TEXT under the map (syntactic), not an equivalence.
+rc=0
+$ block_armdiff.py dn_v2_j:23 dn_v2_j:22
+REFUSE: a slot pairs two ways: [('x.12', 'x.12', 'x.13')]
+rc=2
+$ block_armdiff.py dn_v2_j:22 cares_encode_fixed_mcvj:25
+== dn_v2_j:22 (b22 while.body) vs cares_encode_fixed_mcvj:25 (b25 if.end52)
+SLOT MAP (derived from 12 slot pairs): x.11->x.3, x.12->x.7, x.13->x.6
+ARMS: A 4, B 2
+-- A arm 0 (10 steps) ~ B arm 0 (9 steps): 7 equal, 3 differ
+     - ite eq [ add [ x.9 , ( 1 , ) ] , ( 0 , ) ] then
+     - letOp v1 load [ v0 , add [ x.9 , ( 1 , ) ] ]
+     + letOp v1 load [ v0 , x.5 ]
+     - JUMP tag=21 { x.9 : = add [ x.9 , ( 1 , ) ] x.3 : = add [ x.3 , ( 1 , ) ] }
+     + JUMP tag=26 { x.3 : = add [ x.3 , ( 1 , ) ] }
+-- A arm 1 (12 steps) ~ B arm 1 (11 steps): 9 equal, 3 differ
+     - ite eq [ add [ x.9 , ( 1 , ) ] , ( 0 , ) ] then
+     - letOp v1 load [ v0 , add [ x.9 , ( 1 , ) ] ]
+     + letOp v1 load [ v0 , x.5 ]
+     - JUMP tag=21 { x.9 : = add [ x.9 , ( 1 , ) ] x.3 : = add [ x.3 , ( 1 , ) ] }
+     + JUMP tag=26 { x.3 : = add [ x.3 , ( 1 , ) ] }
+-- A arm 2 (12 steps) ~ B arm 1 (11 steps): 3 equal, 9 differ
+     - ite eq [ add [ x.9 , ( 1 , ) ] , ( 0 , ) ] else
+     - letOp v1 load [ v0 , sub [ add [ x.9 , ( 1 , ) ] , ( 1 , ) ] ]
+     - letE v2 : = { ret x.7 }
+     - letOp v3 load [ v2 , add [ x.9 , ( 1 , ) ] ]
+     - letE v4 : = { ite and [ le [ ( 0 , ) , v3 ] , le [ v3 , ( 255 , ) ] ] { ret ( 0 , ) } { letE v5 : = { ret x.7 } ; letOp v6 load [ v5 , ( -1 , ) ] ; ret ( 0 , ) } }
+     - letOp v7 m : ( 'ofInt' , 8 ) [ v3 ]
+     - ite eq [ add [ x.3 , ( 1 , ) ] , ( 0 , ) ] then
+     - letOp v8 m : ( 'toIntU' , 8 ) [ v7 ]
+     + letOp v1 load [ v0 , x.5 ]
+     + letE v2 : = { ite and [ le [ ( 0 , ) , v1 ] , le [ v1 , ( 255 , ) ] ] { ret ( 0 , ) } { letE v3 : = { ret x.7 } ; letOp v4 load [ v3 , ( -1 , ) ] ; ret ( 0 , ) } }
+     + letOp v5 m : ( 'ofInt' , 8 ) [ v1 ]
+     + ite eq [ add [ x.3 , ( 1 , ) ] , ( 0 , ) ] else
+     + letE v6 : = { ret x.6 }
+     + letOp v7 load [ v6 , sub [ add [ x.3 , ( 1 , ) ] , ( 1 , ) ] ]
+     + letOp v8 m : ( 'toIntU' , 8 ) [ v5 ]
+     - JUMP tag=21 { x.9 : = add [ x.9 , ( 1 , ) ] x.3 : = add [ x.3 , ( 1 , ) ] }
+     + JUMP tag=26 { x.3 : = add [ x.3 , ( 1 , ) ] }
+-- A arm 3 (14 steps) ~ B arm 1 (11 steps): 2 equal, 12 differ
+     - ite eq [ add [ x.9 , ( 1 , ) ] , ( 0 , ) ] else
+     - letOp v1 load [ v0 , sub [ add [ x.9 , ( 1 , ) ] , ( 1 , ) ] ]
+     - letE v2 : = { ret x.7 }
+     - letOp v3 load [ v2 , add [ x.9 , ( 1 , ) ] ]
+     - letE v4 : = { ite and [ le [ ( 0 , ) , v3 ] , le [ v3 , ( 255 , ) ] ] { ret ( 0 , ) } { letE v5 : = { ret x.7 } ; letOp v6 load [ v5 , ( -1 , ) ] ; ret ( 0 , ) } }
+     - letOp v7 m : ( 'ofInt' , 8 ) [ v3 ]
+     + letOp v1 load [ v0 , x.5 ]
+     + letE v2 : = { ite and [ le [ ( 0 , ) , v1 ] , le [ v1 , ( 255 , ) ] ] { ret ( 0 , ) } { letE v3 : = { ret x.7 } ; letOp v4 load [ v3 , ( -1 , ) ] ; ret ( 0 , ) } }
+     + letOp v5 m : ( 'ofInt' , 8 ) [ v1 ]
+     - letE v8 : = { ret x.6 }
+     - letOp v9 load [ v8 , sub [ add [ x.3 , ( 1 , ) ] , ( 1 , ) ] ]
+     - letOp v10 m : ( 'toIntU' , 8 ) [ v7 ]
+     - letE v11 : = { ret x.6 }
+     - letOp v12 store [ v11 , x.3 , v10 ]
+     - JUMP tag=21 { x.9 : = add [ x.9 , ( 1 , ) ] x.3 : = add [ x.3 , ( 1 , ) ] }
+     + letE v6 : = { ret x.6 }
+     + letOp v7 load [ v6 , sub [ add [ x.3 , ( 1 , ) ] , ( 1 , ) ] ]
+     + letOp v8 m : ( 'toIntU' , 8 ) [ v5 ]
+     + letE v9 : = { ret x.6 }
+     + letOp v10 store [ v9 , x.3 , v8 ]
+     + JUMP tag=26 { x.3 : = add [ x.3 , ( 1 , ) ] }
+DIFFERING A STEPS: 27 over 4 arms
+LIMITS: arms are paired by similarity, not a proof of correspondence; the slot map covers only slots on shape-equal lines; an equal step is equal TEXT under the map (syntactic), not an equivalence.
+rc=0
+$ block_armdiff.py dn_v1_j:20 dn_v2_j:22
+== dn_v1_j:20 (b20 while.body) vs dn_v2_j:22 (b22 while.body)
+SLOT MAP (derived from 36 slot pairs): x.8->x.9, x.9->x.11, x.10->x.12, x.11->x.13
+ARMS: A 4, B 4
+-- A arm 0 (10 steps) ~ B arm 0 (10 steps): 9 equal, 1 differ
+     - JUMP tag=19 { x.9 : = add [ x.9 , ( 1 , ) ] x.11 : = add [ x.11 , ( 1 , ) ] }
+     + JUMP tag=21 { x.9 : = add [ x.9 , ( 1 , ) ] x.11 : = add [ x.11 , ( 1 , ) ] }
+-- A arm 1 (12 steps) ~ B arm 1 (12 steps): 11 equal, 1 differ
+     - JUMP tag=19 { x.9 : = add [ x.9 , ( 1 , ) ] x.11 : = add [ x.11 , ( 1 , ) ] }
+     + JUMP tag=21 { x.9 : = add [ x.9 , ( 1 , ) ] x.11 : = add [ x.11 , ( 1 , ) ] }
+-- A arm 2 (12 steps) ~ B arm 2 (12 steps): 11 equal, 1 differ
+     - JUMP tag=19 { x.9 : = add [ x.9 , ( 1 , ) ] x.11 : = add [ x.11 , ( 1 , ) ] }
+     + JUMP tag=21 { x.9 : = add [ x.9 , ( 1 , ) ] x.11 : = add [ x.11 , ( 1 , ) ] }
+-- A arm 3 (14 steps) ~ B arm 3 (14 steps): 13 equal, 1 differ
+     - JUMP tag=19 { x.9 : = add [ x.9 , ( 1 , ) ] x.11 : = add [ x.11 , ( 1 , ) ] }
+     + JUMP tag=21 { x.9 : = add [ x.9 , ( 1 , ) ] x.11 : = add [ x.11 , ( 1 , ) ] }
+DIFFERING A STEPS: 4 over 4 arms
+LIMITS: arms are paired by similarity, not a proof of correspondence; the slot map covers only slots on shape-equal lines; an equal step is equal TEXT under the map (syntactic), not an equivalence.
+rc=0
+$ block_armdiff.py --labels dn_v2_j strlcpy_mcvj cares_encode_fixed_mcvj
+== dn_v2_j (Brownfield/TL_dn_expand_fixed_mcvj.lean sha256/12 277f67f70f2e)
+  b0   entry                  tokens   1165  loads  0 stores  0
+  b1   cond.true              tokens    555  loads  0 stores  0
+  b2   cond.false             tokens    559  loads  0 stores  0
+  b3   cond.end               tokens   2813  loads  1 stores  0
+  b4   lor.lhs.false          tokens   1475  loads  2 stores  0
+  b5   if.then                tokens    591  loads  0 stores  0
+  b6   if.end                 tokens    582  loads  0 stores  0
+  b7   for.cond               tokens   1301  loads  0 stores  0
+  b8   for.body               tokens   1521  loads  2 stores  0
+  b9   if.then6               tokens   1270  loads  0 stores  0
+  b10  if.then10              tokens    591  loads  0 stores  0
+  b11  if.end11               tokens   1832  loads  4 stores  0
+  b12  if.then18              tokens    691  loads  0 stores  0
+  b13  if.end24               tokens   1304  loads  0 stores  0
+  b14  if.then31              tokens    591  loads  0 stores  0
+  b15  if.end32               tokens   1332  loads  1 stores  0
+  b16  if.else                tokens   1475  loads  2 stores  0
+  b17  if.then36              tokens   1562  loads  2 stores  0
+  b18  lor.lhs.false44        tokens   1346  loads  0 stores  0
+  b19  if.then51              tokens    591  loads  0 stores  0
+  b20  if.end52               tokens    592  loads  0 stores  0
+  b21  while.cond             tokens   1236  loads  0 stores  0
+  b22  while.body             tokens   4091  loads  7 stores  4
+  b23  while.end              tokens   4399  loads  7 stores  4
+  b24  if.else61              tokens   1236  loads  0 stores  0
+  b25  if.then64              tokens    691  loads  0 stores  0
+  b26  if.end70               tokens    598  loads  0 stores  0
+  b27  if.end71               tokens    592  loads  0 stores  0
+  b28  if.end72               tokens    592  loads  0 stores  0
+  b29  for.inc                tokens    622  loads  0 stores  0
+  b30  for.end                tokens    591  loads  0 stores  0
+  b31  return                 tokens     16  loads  0 stores  0
+== strlcpy_mcvj (Brownfield/TL_strlcpy_mcvj.lean sha256/12 6812f99f413b)
+  b0   entry                  tokens    365  loads  0 stores  0
+  b1   if.then                tokens    212  loads  0 stores  0
+  b2   while.cond             tokens    485  loads  0 stores  0
+  b3   while.body             tokens   3379  loads  7 stores  4
+  b4   if.then5               tokens    212  loads  0 stores  0
+  b5   if.end                 tokens    212  loads  0 stores  0
+  b6   while.end.loopexit     tokens    212  loads  0 stores  0
+  b7   while.end              tokens    212  loads  0 stores  0
+  b8   if.end6                tokens    473  loads  0 stores  0
+  b9   if.then9               tokens    476  loads  0 stores  0
+  b10  if.then12              tokens    290  loads  0 stores  1
+  b11  if.end13               tokens    212  loads  0 stores  0
+  b12  while.cond14           tokens   1565  loads  5 stores  0
+  b13  while.body16           tokens    212  loads  0 stores  0
+  b14  while.end17            tokens    212  loads  0 stores  0
+  b15  if.end18               tokens     97  loads  0 stores  0
+== cares_encode_fixed_mcvj (Brownfield/TL_cares_encode_fixed_mcvj.lean sha256/12 2e064959f893)
+  b0   entry                  tokens    686  loads  2 stores  0
+  b1   land.lhs.true          tokens    768  loads  2 stores  0
+  b2   if.then                tokens    668  loads  1 stores  0
+  b3   if.end                 tokens    249  loads  0 stores  0
+  b4   while.cond             tokens    744  loads  2 stores  0
+  b5   while.body             tokens    754  loads  2 stores  0
+  b6   if.then9               tokens    251  loads  0 stores  0
+  b7   if.end10               tokens    245  loads  0 stores  0
+  b8   for.cond               tokens    739  loads  2 stores  0
+  b9   land.rhs               tokens    480  loads  2 stores  0
+  b10  land.end               tokens    532  loads  0 stores  0
+  b11  for.body               tokens    757  loads  2 stores  0
+  b12  land.lhs.true19        tokens    777  loads  2 stores  0
+  b13  if.then23              tokens    674  loads  1 stores  0
+  b14  if.end25               tokens    279  loads  0 stores  0
+  b15  for.inc                tokens    674  loads  1 stores  0
+  b16  for.end                tokens    544  loads  0 stores  0
+  b17  if.then29              tokens    251  loads  0 stores  0
+  b18  if.end30               tokens    836  loads  1 stores  2
+  b19  for.cond33             tokens    736  loads  2 stores  0
+  b20  land.rhs36             tokens    477  loads  2 stores  0
+  b21  land.end40             tokens    535  loads  0 stores  0
+  b22  for.body41             tokens    757  loads  2 stores  0
+  b23  land.lhs.true45        tokens    777  loads  2 stores  0
+  b24  if.then50              tokens    674  loads  1 stores  0
+  b25  if.end52               tokens   1023  loads  3 stores  2
+  b26  for.inc54              tokens    674  loads  1 stores  0
+  b27  for.end56              tokens    747  loads  2 stores  0
+  b28  if.then58              tokens    249  loads  0 stores  0
+  b29  if.end59               tokens    680  loads  1 stores  0
+  b30  while.end.loopexit     tokens    249  loads  0 stores  0
+  b31  while.end              tokens    923  loads  1 stores  2
+  b32  return                 tokens     13  loads  0 stores  0
+rc=0
+$ block_armdiff.py --selftest
+  ok   A1 self-comparison: identity map, every arm paired with itself, 0 differing steps
+  ok   A2 musl b22 vs strlcpy b3: a non-identity map is derived
+  ok   A2 every musl arm has a differing step against strlcpy
+  ok   A3 withholding the derived map raises the differing steps (40 > 8)
+  ok   A4 a slot that pairs two ways refuses
+  ok   A5 dn v1 b20 vs v2 b22: each arm differs in ONE step, its jump, and only in the target tag
+  ok   A6 a binder named 0 leaves the constant 0 alone
+selftest: PASS (7 of 7)
+rc=0

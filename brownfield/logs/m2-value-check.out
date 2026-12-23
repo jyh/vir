@@ -1,0 +1,5 @@
+IN  (L + 1 <= Lu): runs=25516 match=25516 mismatch=0
+OUT (L + 1 > Lu):  runs=5634 done=261 (claim matches 261) not-done=5373
+OUT by the unescaped length U: not-done {'U < Lu': 0, 'U >= Lu': 5373}; done {'U < Lu': 261, 'U >= Lu': 0}
+positive control (spec mutant nodrop): 861 mismatches
+positive control (spec mutant nonul): 25516 mismatches

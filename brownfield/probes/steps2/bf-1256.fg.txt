@@ -1,0 +1,4 @@
+MAX 1.63 GB X86DnStepsCtl.lean
+MAX 1.42 GB X86DnSteps.lean
+rounds 47, longest round 0.11 s, poll 0.5 s
+watched 2 processes, stopped 0

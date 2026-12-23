@@ -1,0 +1,14 @@
+$ dn_spec.py --native1 BUILD
+TARGETED: 11 cases; native AGREE 6 · BOUND 1 · CLAMP 2 · HANG 1 · OVERFLOW 1 (= dn-census.out run 3)
+POPULATION: 600 cases; native AGREE 585 · HANG 12 · OVERFLOW 3 (= dn-census.out run 3)
+dn_spec --native1: C1 over 611 cases; C2 over 594 native v1 returns; C3 over 591 in the domain and 3 off it with a v1 return; native v1 HANG cases with no end at fuel end: 13 of 13; 0 failures
+rc=0
+$ dn_spec.py --native1 BUILD --mutant v1room
+TARGETED: 11 cases; native AGREE 6 · BOUND 1 · CLAMP 2 · HANG 1 · OVERFLOW 1 (= dn-census.out run 3)
+POPULATION: 600 cases; native AGREE 585 · HANG 12 · OVERFLOW 3 (= dn-census.out run 3)
+dn_spec --native1 --mutant v1room: C1 over 611 cases; C2 over 594 native v1 returns; C3 over 591 in the domain and 3 off it with a v1 return; native v1 HANG cases with no end at fuel end: 13 of 13; 4 failures
+  FAIL T1 overflow: two labels, 8 bytes out, space 4: C1: domain True, native class OVERFLOW
+  FAIL P051: C1: domain True, native class OVERFLOW
+  FAIL P259: C1: domain True, native class OVERFLOW
+  FAIL P522: C1: domain True, native class OVERFLOW
+rc=1
