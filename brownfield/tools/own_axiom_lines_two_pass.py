@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""axlines.py LOGDIR [NEWLOG] : the own axiom lines of the seven two-pass modules, each from its green log.
+"""own_axiom_lines_two_pass.py LOGDIR [NEWLOG] : the own axiom lines of the nine modules of the two passes (the seven of rows 1138 to 1147, CallerImage, OneRun), each from its green log.
 Without NEWLOG: prints, per module, its green log, the number of its own axiom lines there and the sha256/16 of those lines joined.
 With NEWLOG: the same from NEWLOG, and EQUAL or DIFFERENT per module against the green log (byte for byte, in order)."""
 import hashlib
@@ -8,7 +8,7 @@ import re
 import sys
 
 GREEN = [('TwoPass', 'bf-1529'), ('TwoPassCode', 'bf-1530'), ('TwoPassFrame', 'bf-1533'), ('TwoPassCodeAt', 'bf-1535'),
-         ('TwoPassImage', 'bf-1537'), ('TwoPassImageOnly', 'bf-1539'), ('CallerCode', 'bf-1543')]
+         ('TwoPassImage', 'bf-1537'), ('TwoPassImageOnly', 'bf-1539'), ('CallerCode', 'bf-1543'), ('CallerImage', 'bf-1547'), ('OneRun', 'bf-1549')]
 
 
 def own(log, mod):

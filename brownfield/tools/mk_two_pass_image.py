@@ -165,7 +165,7 @@ def count_not_at(bound):
 AX = ['runP_sub', 'at?_app_left', 'at?_app_right', 'code_ge', 'count_not_at', 'count_in_imgU', 'count_in_imgC', 'writer_in_imgU', 'writer_in_imgC',
       'two_pass_image_u', 'two_pass_image_c', 'imgU_at', 'imgC_at', 'two_pass_image_u_closed', 'two_pass_image_c_closed']
 mod = ('''/-
-  Row 1143 (PREDICTIONS-CARES-ONE-IMAGE): THE TWO PASSES OF `ares_create_query` IN c-ares 1.11.0 (CVE-2016-5180) AS RUNS OF ONE PROGRAM THAT HOLDS TWO CODES.
+  Row 1143 (PREDICTIONS-CARES-ONE-IMAGE): THE TWO PASSES OF `ares_create_query` IN c-ares 1.11.0 (CVE-2016-5180) AS RUNS OF ONE PROGRAM THAT HOLDS TWO CODES, ON THE PREMISES OF `two_pass_frame` (a name on the bug; a table of instruction lengths from 1 to 15).
   `two_pass_frame` (TwoPassFrame.lean) has each run as a run of ITS OWN `X86.Program`: the count's (`PKr`), the writer's without checks (`PRu`), the writer's with checks (`PR`).
   Here `imgU ilen` is ONE program whose code list is the count's and then the writer's without checks, and `imgC ilen` the count's and then the writer's with checks (the two
   writers stand at the same base, so no one program of this shape holds both). `two_pass_image_u` and `two_pass_image_c` are `two_pass_frame`, one writer each, with every run a run of the image.

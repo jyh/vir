@@ -2,9 +2,9 @@
   Row 1150 (PREDICTIONS-CARES-CALLER-IMAGE): THE CALLER'S INSTRUCTIONS OF ROW 1147 FOUND IN ONE PROGRAM WITH THE COUNT'S CODE AND A NAME WRITER'S (c-ares 1.11.0, CVE-2016-5180). Written by hand; nothing is cut from another file.
   `img3 ilen len q` is ONE program: the caller's sixteen instructions and its call (CallerCode.lean's `callerL len`, for a name of `len` cells), placed at `AH` = 0x2000E0000000, and then the code list of q. `img3U` and `img3C` take for q the two images of row 1143 (the count's code, then one name writer's).
   ON ITS PREMISE (a table of instruction lengths from 1 to 15): `caller_in_img3`: the caller's list stands at `AH` in `img3 ilen len q`, for EVERY q (`CodeAt`, the premise of `caller_called`). `under_in_img3`: at an address under `AH` the image fetches what q fetches. `count_in_img3U`, `writer_in_img3U`, `count_in_img3C`, `writer_in_img3C`: every instruction of the count and of the writer is one of the image, at the same address.
-  `ret_canonical`: the address behind the call is canonical. `caller_called_img`: `caller_called` at the image: a machine at `AH` that is not stopped, with Lu in the answer cell and l in the name's cells, is after 17 steps OF THE IMAGE the writer's machine at its call. `caller_called_img_closed`: one closed call, on the name `\.`.
+  `ret_canonical` (lengths of at most 15): the address behind the call is canonical. `caller_called_img` (lengths from 1 to 15; l of at most 2^20 cells): `caller_called` at the image: a machine at `AH` that is not stopped, with Lu in the answer cell and l in the name's cells, is after 17 steps OF THE IMAGE the writer's machine at its call. `caller_called_img_closed`: one closed call, on the name `\.`.
   What it does NOT say: that the count's run ends at `AH` or that anything runs from the count through the caller into the writer (ONE RUN of the image is a later row: here the machine at `AH` is a premise, and the writer's run from its call is row 1143's); one image for every name (the name's number of cells is an immediate of the caller: `img3` takes it, so there is one image per length);
-  that the image holds NOTHING BUT the three lists (the containments go one way); that the image is the library's (the addresses are this layer's own, and `AH` is this file's choice: above the count's code, under the data of s4/); anything of bytes (a program here is a list of (address, instruction) pairs; the size of the caller is bounded by 255 and not computed); that any byte of it ran on a processor.
+  that the image holds NOTHING BUT the three lists (the containments go one way); that the image is the library's (the addresses are this layer's own, and `AH` is this file's choice: above the count's code, under the data of s4/; it is 3.5 GiB above the writer's base and a 5-byte call reaches 2 GiB: the model's call asks only a canonical target, so at this place the caller's call is no call that has bytes); anything of bytes (a program here is a list of (address, instruction) pairs; the size of the caller is bounded by 255 and not computed); that any byte of it ran on a processor.
 -/
 import Brownfield.S2B.TwoPassImage
 import Brownfield.S2B.CallerCode
@@ -19,7 +19,7 @@ open Brownfield.S2BRanK (PKr)
 /-- The caller's sixteen instructions and its call of the writer's base, as a list to place: the list that `caller_called` asks for, with nothing behind the call. -/
 def callerAI (len : Nat) : List S3.AI := (Brownfield.S2BCall.callerL len).map Brownfield.WR.SL.ai ++ S3.AI.callA 0x200000000000 :: []
 
-/-- Where the images put the caller: above the count's code (which ends at most 2^30 above 0x200080000000) and under the data of s4/ (from 0x200100000000). -/
+/-- Where the images put the caller: above the count's code (no instruction of which starts more than 2^30 above 0x200080000000) and under the data of s4/ (from 0x200100000000). -/
 def AH : W := 0x2000E0000000
 
 /-- A program that holds the caller's list at `AH` and nothing else. The context is the writer's; only its table of lengths is used. -/
