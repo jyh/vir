@@ -15,7 +15,7 @@ Controls of row 1122 (the non-author read of row 1115, M2: the three above reach
   K3  on the bug, the checked runs said to end with a normal return;
   K4  off the bug, the checked runs with one byte more said to be written.
   (Row 1122's read, M2: once the first two lines are full, K1, K3 and K4 are 0 by logic; only K2 uses a judgement that those lines do not.)
-Controls on the DATA (row 1123): the judgements of the first two lines, held against each run with one thing changed in it: the cell behind the buffer not written, or a second one written; FAULT rewritten as a normal return; a cell written at the buffer's end, or in front of it; a cell of the name changed. Each has to accept 0. They show that a judgement REJECTS a run that differs so; they are a test of this script's judgements, and no second measurement of the image.
+Controls on the DATA (row 1123): the judgements of the first two lines, held against each run with one thing changed in it: the cell behind the buffer not written, or a second one written; FAULT rewritten as a normal return; a cell written at the buffer's end, or in front of it; a cell of the name changed. Each has to accept 0. Row 1130 (the non-author read of row 1123, M1: no control changed a verdict or an answer of the unchecked runs or of a run off the bug): four more, the unchecked run on the bug rewritten as FAULT, its answer one less (the room), a run off the bug rewritten as FAULT, its answer one more. Covered only TOGETHER with another clause, so that no control shows one of them alone: on the bug the answer (asked twice, as the bytes' number and as the room and one, which are equal there) and the two clauses on the cell behind the buffer (they follow from the cells being the bytes); off the bug "no cell at or behind the end" (it follows the same way). They show that a judgement REJECTS a run that differs so; they are a test of this script's judgements, and no second measurement of the image.
 LIMITS: Rosetta 2, not an x86-64 processor; the names are up to 6 bytes over four values, and ten long ones; the cells around are the 512 in front of the buffer and those up to the end of its page; the room is the count of the Lean specification, transcribed, and not a run of the library's counting loop. A test of what the theorem SAYS, against the bytes of the image.
 Exit 0 iff every line's claim holds.
 """
@@ -94,6 +94,12 @@ def main(work):
     def name_hit(r):
         return (r[0], r[1], r[2], True)
 
+    def fault(r):
+        return ('FAULT',) + tuple(r[1:])
+
+    def answer(r, d):
+        return (r[0], r[1] + d, r[2], r[3])
+
     D = [('on the bug, without checks, the cell behind the buffer not written', sum(j_uon(cell(U[i], room[i], None), i) for i in on), len(on)),
          ('the same, a second cell behind it written', sum(j_uon(cell(U[i], room[i] + 1, 0), i) for i in on), len(on)),
          ('on the bug, with checks, FAULT rewritten as a normal return', sum(j_con(('DONE',) + tuple(C[i][1:]), i) for i in on), len(on)),
@@ -101,7 +107,12 @@ def main(work):
          ('the same, a cell written in front of the buffer', sum(j_con(cell(C[i], -1, 0), i) for i in on), len(on)),
          ('off the bug, without checks, a cell written at the buffer\'s end', sum(j_off(cell(U[i], room[i], 0), i) for i in off), len(off)),
          ('off the bug, with checks, the same', sum(j_off(cell(C[i], room[i], 0), i) for i in off), len(off)),
-         ('a cell of the name changed, all four judgements', sum(j_uon(name_hit(U[i]), i) + j_con(name_hit(C[i]), i) for i in on) + sum(j_off(name_hit(U[i]), i) + j_off(name_hit(C[i]), i) for i in off), 2 * len(P))]
+         ('a cell of the name changed, all four judgements', sum(j_uon(name_hit(U[i]), i) + j_con(name_hit(C[i]), i) for i in on) + sum(j_off(name_hit(U[i]), i) + j_off(name_hit(C[i]), i) for i in off), 2 * len(P)),
+         # row 1130 (the read of row 1123, M1): the verdict and the answer, which no control above changes
+         ('on the bug, without checks, the return rewritten as FAULT', sum(j_uon(fault(U[i]), i) for i in on), len(on)),
+         ('the same, the answer one less, the room', sum(j_uon(answer(U[i], -1), i) for i in on), len(on)),
+         ('off the bug, the return rewritten as FAULT, both programs', sum(j_off(fault(U[i]), i) + j_off(fault(C[i]), i) for i in off), 2 * len(off)),
+         ('off the bug, the answer one more, both programs', sum(j_off(answer(U[i], 1), i) + j_off(answer(C[i], 1), i) for i in off), 2 * len(off))]
     print('     controls on the data (row 1123), each run with one thing changed, accepted: ' + '; '.join('%s %d of %d' % d for d in D))
     ok = len(P) == 5471 and u_on == c_on == len(on) == 191 and u_off == c_off == len(off) == 5280 and cut == dot == more == 0 and k1 == k2 == k3 == k4 == 0 and all(d[1] == 0 for d in D)
     print('CARES-OWN-END', 'ok' if ok else 'NOT AS PREDICTED')

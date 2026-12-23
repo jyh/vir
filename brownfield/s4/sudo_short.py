@@ -8,8 +8,9 @@ The inputs and the reading of a line are sudo_test.py's; the text S is `p1out` o
 Covered (the premises of both theorems): `size` at least 1, k not 0, and one pass over `from` has a text S for k arguments. For every covered call:
   without checks: a normal return with the answer 1, 0; S with its last byte made a NUL stands in the cells from the buffer's start on, behind its end too where S is longer than `size`; no other cell of the 512 in front, of the cells behind up to the end of the page, or of `from` is changed;
   with checks, where S is longer than `size`: FAULT, no cell at or behind the buffer's end is changed, and none in front or in `from`.
-Controls: the judgement of the unchecked runs has to fail (a) with S cut at `size`, on every call whose text does not fit; (b) with one cell more said to be written, on every call; (c) with the last byte left as it is in S, on every call. And two for the judgement of the checked runs, each on every call whose text does not fit: (d) the checked run said to return normally; (e) the clause "no cell at or behind the buffer's end is changed" held against the UNCHECKED run, which does write there. Once the two first lines are full, (a) to (e) are 0 by logic; they read the judgement's text. Controls on the DATA (row 1123): both judgements held against each run with one thing changed in it (the first cell behind the buffer not written; one cell more; the verdict rewritten; a cell written at the buffer's end or in front of it; a cell in front or of `from` changed): each has to accept 0. They show that a judgement REJECTS a run that differs so, and are no second measurement of the images.
+Controls: the judgement of the unchecked runs has to fail (a) with S cut at `size`, on every call whose text does not fit; (b) with one cell more said to be written, on every call; (c) with the last byte left as it is in S, on every call. And two for the judgement of the checked runs, each on every call whose text does not fit: (d) the checked run said to return normally; (e) the clause "no cell at or behind the buffer's end is changed" held against the UNCHECKED run, which does write there. Once the two first lines are full, (a) to (e) are 0 by logic; they read the judgement's text. Controls on the DATA (row 1123): both judgements held against each run with one thing changed in it (the first cell behind the buffer not written; one cell more; the verdict rewritten; a cell written at the buffer's end or in front of it; a cell in front of `from`, or of `from`, changed): each has to accept 0. Row 1130 (the non-author read of row 1123, M1: no control changed the answer): two more, the answer 0 for 1, and the second answer word 1 for 0. They show that a judgement REJECTS a run that differs so, and are no second measurement of the images.
 The closed call of SudoShort.lean (`cpuT`): `\\` NUL `a` NUL, one argument, `size` 2. It is run beside the inputs and is not counted with them.
+The closed call of SudoOwnFit.lean (`cpuF`, row 1129; run here since row 1130): `\\` NUL NUL NUL, one argument, `size` 2, a hit whose text fits. `p1_own_fit_pair`: BOTH images return normally with the answer 1, NUL and NUL in the buffer's two cells, and no other cell changed. Its two runs are held against the unchecked judgement, and each with the cell behind the buffer written, and each rewritten as FAULT, has to be refused. Not counted with the inputs either.
 LIMITS: Rosetta 2, not an x86-64 processor; the inputs are sudo_test.py's 1,003, texts of at most some tens of bytes; the cells around are the 512 in front of the buffer and those up to the end of its page; a write of the value that was there does not show; `--count` runs no machine code. A test of what the theorems SAY, against the bytes of the two images: it does not check a proof.
 Exit 0 iff every line's claim holds (`--count`: always 0, it predicts nothing).
 """
@@ -23,6 +24,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
 
 CLOSED = (2, 1, b'\\\0a\0')
+FIT = (2, 1, b'\\\0\0\0')      # row 1129: SudoOwnFit.lean's `cpuF`
 
 
 def population():
@@ -59,9 +61,10 @@ def main(work):
     arch = ['-arch', 'x86_64'] if sys.platform == 'darwin' else []
     subprocess.run(['cc', *arch, '-O1', '-Wall', os.path.join(work, 'run_sudo.c'), '-o', os.path.join(work, 'run_sudo')], check=True)
     images = os.path.join(here, 'image')
-    J = X + [CLOSED]
+    J = X + [CLOSED, FIT]
     U = st.call(work, images, 'orig', J)
     K = st.call(work, images, 'origchk', J)
+    uf, kf = U.pop(), K.pop()
     ut, kt = U.pop(), K.pop()
 
     def says(r, cells):
@@ -103,11 +106,17 @@ def main(work):
          ('with checks, FAULT rewritten as a normal return', sum(held(('DONE',) + K[i][1:], X[i][0]) for i in long_), len(long_)),
          ('with checks, a cell written at the buffer\'s end', sum(held(cell(K[i], X[i][0], 0), X[i][0]) for i in long_), len(long_)),
          ('with checks, a cell written in front of the buffer', sum(held(cell(K[i], -1, 0), X[i][0]) for i in long_), len(long_)),
-         ('a cell in front or of `from` changed, both judgements', sum(says(other(U[i]), nul[i]) for i in cov) + sum(held(other(K[i]), X[i][0]) for i in long_), len(cov) + len(long_))]
+         ('a cell in front of `from`, or of `from`, changed, both judgements', sum(says(other(U[i]), nul[i]) for i in cov) + sum(held(other(K[i]), X[i][0]) for i in long_), len(cov) + len(long_)),
+         # row 1130 (the read of row 1123, M1): the answer and the answer words, which no control above changes
+         ('without checks, the answer 0 for 1', sum(says(U[i][:1] + (0,) + U[i][2:], nul[i]) for i in cov), len(cov)),
+         ('without checks, the second answer word 1 for 0', sum(says(U[i][:4] + (('2', '1'),), nul[i]) for i in cov), len(cov))]
     print('     controls on the data (row 1123), each run with one thing changed, accepted: ' + '; '.join('%s %d of %d' % d for d in D))
     closed = says(ut, [0, 97, 0]) and held(kt, 2) and C.dom.p1out(1, list(CLOSED[2])) == [0, 97, 32]
     print('     the closed call: without checks NUL, `a` in the buffer and a NUL behind it, a normal return; with checks FAULT and the cell behind as it was: %s' % closed)
-    ok = PREDICTED == (len(X), len(cov), len(long_), len(own)) and sum(good.values()) == len(cov) and pair == len(long_) and cut == more == blank == 0 and kok == ukept == 0 and all(d[1] == 0 for d in D) and closed
+    fit = says(uf, [0, 0]) and says(kf, [0, 0]) and C.dom.p1out(1, list(FIT[2])) == [0, 32] and st.callers_size(FIT) and st.has_bug(FIT)
+    unfit = sum(says(cell(r, 2, 0), [0, 0]) + says(('FAULT',) + r[1:], [0, 0]) for r in (uf, kf))
+    print('     the closed call of row 1129, a hit that fits: without checks AND with checks a normal return, NUL and NUL in the buffer, no other cell changed: %s; its two runs with the cell behind written, and rewritten as FAULT, accepted: %d of 4' % (fit, unfit))
+    ok = PREDICTED == (len(X), len(cov), len(long_), len(own)) and sum(good.values()) == len(cov) and pair == len(long_) and cut == more == blank == 0 and kok == ukept == 0 and all(d[1] == 0 for d in D) and closed and fit and unfit == 0
     print('SUDO-SHORT-END', 'ok' if ok else 'NOT AS PREDICTED')
     return 0 if ok else 1
 
