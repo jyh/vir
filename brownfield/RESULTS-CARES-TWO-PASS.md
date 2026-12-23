@@ -22,7 +22,7 @@ It is a theorem of the Lean model of the processor, for every name on its premis
 - **The size is no longer written by the author of the statement.** `wv_own_size` has a machine whose fourth argument cell holds `cntL nm`. `two_pass` has a machine at the COUNT's call, of whose fourth argument cell nothing is asked; the closed call has a pattern there. The number reaches the writer through the count's run and one read of the answer cell.
 - **What the caller's moves need of the count's run:** that the machine is not stopped, the answer cell, and the name's cells (`glue_called`). Everything else that the writer's call wants is written again: `rip`, four registers and six words.
 - **The premise `cntL nm < 2^31` of the count's theorem is gone:** on the bug it follows from the length.
-- **The count's code meets neither writer's code; THE TWO WRITERS STAND AT THE SAME BASE.** `codes_apart` is about the count against each writer and says nothing of one writer against the other: TwoPassCodeAt.lean (row 1140) proves that both writers have an instruction at 0x200000000000, and no program here holds both. *(This headline read "The three codes do not meet" until a non-author read of 2026-12-22 found it false as a headline. Two comments still say it: line 5 of TwoPass.lean's header ("no address has an instruction of two of the three codes") and the title line of TwoPassCode.lean. No clause of `two_pass` depends on either; their correction changes two modules and waits for a build, row 1149.)* (`codes_apart`, `TwoPassCode.lean`): for a table of lengths of at most 15, every address with an instruction of the count is from 0x200080000000 to at most 2^30 above it; of either writer, from 0x200000000000 to at most 2^30 above it. All end under 0x200100000000, where the data begins. The bound of `BytesBound.lean` evaluates under 2^30 for each of the three.
+- **The count's code meets neither writer's code; THE TWO WRITERS STAND AT THE SAME BASE.** `codes_apart` is about the count against each writer and says nothing of one writer against the other: TwoPassCodeAt.lean (row 1140) proves that both writers have an instruction at 0x200000000000, and no program here holds both. *(This headline read "The three codes do not meet" until a non-author read of 2026-12-22 found it false as a headline. Two comments said it too: line 5 of TwoPass.lean's header ("no address has an instruction of two of the three codes") and the title line of TwoPassCode.lean. No clause of `two_pass` depended on either. Both are corrected and built: Addendum 1 below, bf-1546.)* (`codes_apart`, `TwoPassCode.lean`): for a table of lengths of at most 15, every address with an instruction of the count is from 0x200080000000 to at most 2^30 above it; of either writer, from 0x200000000000 to at most 2^30 above it. All end under 0x200100000000, where the data begins. The bound of `BytesBound.lean` evaluates under 2^30 for each of the three.
 
 ## What it does not say
 - **Not that any instruction performs the caller's moves.** `glueC` is a function in Lean, no compiled code and no step of the model. A caller in x86 instructions is not written, and the sentence is not about one run of one program: it is two runs with a function applied between them.
@@ -38,3 +38,23 @@ It is a theorem of the Lean model of the processor, for every name on its premis
 
 ## The files
 New: `Brownfield/S2B/TwoPass.lean`; `Brownfield/S2B/TwoPassCode.lean` (written by `python3 -I tools/mk_two_pass_code.py . OUT`); `attempts/TwoPassReds.lean` (`python3 -I tools/mk_two_pass_reds.py . OUT`); `tools/mk_two_pass_mem.py`, which prints the block between the module's two marker comments; PREDICTIONS- and RESULTS-CARES-TWO-PASS; `logs/bf-1529.log`, `logs/bf-1530.log`, `logs/bf-1531.log`.
+
+## Addendum 1 (row 1149 (a), 2026-12-22, the 359th vir head): the two comments corrected and built, scored against PREDICTIONS-CARES-TWO-PASS Addendum 1
+
+**What changed, and nothing else:** line 5 of `TwoPass.lean`'s header and line 2 of `TwoPassCode.lean` (its title; generated, the change is in `tools/mk_two_pass_code.py`). Each now says what `codes_apart` says: the count's code against each writer's, nothing of the two writers against each other, which stand at one base. One line in each Lean file, each inside the header comment; no statement, no proof. The pin is commit 2c764521 (22:31:50); bf-1546 starts 19 seconds later (22:32:09) and builds the two files at the hashes that the pin names.
+
+| | Predicted | Measured (bf-1546) | |
+|---|---|---|---|
+| TPc1 | one build of the two top modules: `saltbuild EXIT=0`, 0 errors in both of Lean's orders | `saltbuild EXIT=0`; `COUNTS err=0`; 0 and 0 | **HOLDS** |
+| TPc2 | the 48 own axiom lines of the seven modules byte-equal, in order, to those of their green logs | seven of seven EQUAL, 48 lines (`python3 -I tools/own_axiom_lines_two_pass.py logs logs/bf-1546.log`: "modules DIFFERENT: 0") | **HOLDS** |
+| TPc3 | lake builds all seven anew | **two** `Built` (TwoPass 14 s, TwoPassCode 183 s), **five** `Replayed` (CallerCode, TwoPassFrame, TwoPassCodeAt, TwoPassImage, TwoPassImageOnly) | **FALSIFIED**; the pin's "less sure" arm is what happened |
+
+**TPc3, said plainly:** I predicted seven built and named the other outcome as the less sure one. The other outcome is the fact: this lake did not build a module again when the text of an import changed in a comment and what the import gives did not. So the five modules that import the two files were NOT elaborated again in bf-1546: their green is still that of their own logs (bf-1533, bf-1535, bf-1537, bf-1539, bf-1543), and bf-1546 shows it only as far as lake's own comparison is right. I did not force them.
+
+## What Addendum 1 does not say
+- **Not that the two new sentences are true.** No build checks a comment. They rest on the statement of `codes_apart` and on `PRu_at_base` and `PR_at_base` (TwoPassCodeAt.lean), read by the author and by the non-author reader of 2026-12-22.
+- **Not a second green of the five importers** (above).
+- **No red.** Nothing in a comment can be mutated to an error. The comparison of axiom lines was shown able to say DIFFERENT on two planted logs before the build (the pin has them).
+- The title of `TwoPassImage.lean` has no premise (RESULTS-CARES-ONE-IMAGE says so); it is not changed here.
+
+**The files of Addendum 1.** Changed: `Brownfield/S2B/TwoPass.lean`, `Brownfield/S2B/TwoPassCode.lean`, `tools/mk_two_pass_code.py`, PREDICTIONS-CARES-TWO-PASS, this page. New: `tools/own_axiom_lines_two_pass.py`, `logs/bf-1546.log`. One Lean run.
