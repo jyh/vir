@@ -5,7 +5,7 @@ The two passes are those of `ares_create_query` in c-ares 1.11.0 (CVE-2016-5180)
 
 **In one sentence** (`imgU_only`, `imgC_only`, `imgU_one`, `imgC_one`, `Brownfield/S2B/TwoPassImageOnly.lean`): an instruction that an image of row 1143 has at an address is the count's at that address or the name writer's, with no premise; and for a table with every length at most 15 exactly one of the two has it, the other having NO instruction there.
 
-It is a theorem of the Lean model about the answer of a program at an address (a list of (address, instruction) pairs, searched from its front); no machine code was run for it and nothing in it is about a run. With row 1143's containments, an image answers at every address as the count where the count has an instruction, as its writer where the writer has one, and has no instruction elsewhere.
+It is a theorem of the Lean model about the answer of a program at an address (a list of (address, instruction) pairs, searched from its front); no machine code was run for it and nothing in it is about a run. With row 1143's containments, an image answers at every address as the count where the count has an instruction, and it has no instruction where neither code has one; FOR A TABLE WITH EVERY LENGTH AT MOST 15 it answers as its writer where the writer has one (without that premise the count's answer comes first, and nothing here says the two do not meet). No one theorem states the three parts together. *(The sentence stood without the premise until a non-author read of 2026-12-22 found it.)*
 
 | id | prediction | outcome |
 |---|---|---|
