@@ -233,6 +233,7 @@ two = edit(two, '8 = (X86.runP (PKr ilen) n1 s).mem.readN (cellAddr 0x2003000010
            '8 = s.mem.readN (cellAddr 0x200300001000 (BitVec.ofNat 64 (cntL nm))) 8 := by')
 two = edit(two, 'obtain ⟨n1, a1, a2, -, -, a5, a6⟩ := kv_ran hlen nm r h0 hr (Nat.le_of_lt hl2) hK hret0 h',
            'obtain ⟨n1, a1, a2, -, -, a5, a6, a7⟩ := kv_ran_frame hlen nm r h0 hr (Nat.le_of_lt hl2) hK (cntL nm + M + 1) (by omega) (by omega) hret0 h')
+two = edit(two, '  have hC : Called (nm ++ 0 :: r)', '  have hC : S2BRan.Called (nm ++ 0 :: r)')
 two = edit(two, 'fun i h1 h2 => Eq.trans (b6 i h1 h2) (glueC_over', 'fun i h1 h2 => Eq.trans (Eq.trans (b6 i h1 h2) (glueC_over')
 two = edit(two, '(by have := buf_cell (i := i) (by omega); omega) (by have := buf_cell (i := i) (by omega); omega))⟩,',
            '(by have := buf_cell (i := i) (by omega); omega) (by have := buf_cell (i := i) (by omega); omega))) (a7 i (by omega))⟩,')

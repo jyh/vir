@@ -39,7 +39,7 @@ theorem two_pass_frame {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ i
   have hll : (nm ++ 0 :: r).length = nm.length + (r.length + 1) := by rw [List.length_append, List.length_cons]
   have hK : cntL nm < 2 ^ 31 := by omega
   obtain ⟨n1, a1, a2, -, -, a5, a6, a7⟩ := kv_ran_frame hlen nm r h0 hr (Nat.le_of_lt hl2) hK (cntL nm + M + 1) (by omega) (by omega) hret0 h
-  have hC : Called (nm ++ 0 :: r) (cntL nm) ret1 (atW ilen (nm ++ 0 :: r).length ret1 n1 s) := glue_called (Nat.le_of_lt hl2) ret1 a1 a5 a6
+  have hC : S2BRan.Called (nm ++ 0 :: r) (cntL nm) ret1 (atW ilen (nm ++ 0 :: r).length ret1 n1 s) := glue_called (Nat.le_of_lt hl2) ret1 a1 a5 a6
   obtain ⟨⟨n2, b1, b2, b3, b4, b5, b6⟩, n3, c1, c2, c3⟩ := wv_own_size hlen nm r h0 hr hl2 hon M hM hM2 hret1 hC
   exact ⟨n1, ⟨a1, a2⟩, a5,
     ⟨n2, b1, b2, b3, b4, b5, fun i h1 h2 => Eq.trans (Eq.trans (b6 i h1 h2) (glueC_over (nm ++ 0 :: r).length ret1 (X86.runP (PKr ilen) n1 s) (by have := buf_cell (i := i) (by omega); omega) (by have := buf_cell (i := i) (by omega); omega))) (a7 i (by omega))⟩,
