@@ -1,7 +1,6 @@
 /-
   Row 1115 (PREDICTIONS-CARES-OWN, OW2): the relation ON THE BUG, over the spec (no T term), the other half of GreenCaresRel.lean.
-  ON THE BUG is `endsEscL`: the writer accepts the name (no empty label, no label over 63 bytes) and its last label ends on an
-  escaped '.'. The acceptance is part of the definition, which follows `encW`'s two refusals; it is no result (row 1118's read).
+  ON THE BUG is `endsEscL`: the writer accepts the name (no empty label, no label over 63 bytes) and the name ends on an escaped '.' (no closing dot behind it). The acceptance is part of the definition, which follows `encW`'s two refusals; it is no result (row 1118's read).
   For such a name the specification of the writer accepts the name (by the definition), its bytes are ONE more
   than the count of c-ares 1.11.0, and the last of them is a 0: `enc_on`. With `enc_le`, for every name: the bytes are more than
   the count exactly on the bug (`enc_gt_iff`). The definitions were asked first, by tools/cares_own_check.py.

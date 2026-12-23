@@ -2,7 +2,7 @@
 """sudo_short_pin_check.py ROOT: row 1113, asked BEFORE the pin of PREDICTIONS-SUDO-SHORT and again at the close. It reads text and builds nothing.
 (1) Each of the five mutants of attempts/SudoShortReds.lean states, token for token, the sentence that its green theorem in
     Brownfield/S2B/SudoShortOnly.lean denies (`theorem X_false : ¬ SENTENCE := by` against `theorem X : SENTENCE := by`).
-    Control: with one token of the mutant changed the two differ.
+    Plant: a copy of the reds text with one token of the mutant's statement changed, read by the same pattern, differs.
 (2) The line of each mutant's `exact`, where its error is predicted: printed as RED-LINES, for the pin to quote.
 usage: python3 -I tools/sudo_short_pin_check.py ROOT     (ROOT is the brownfield directory; any cwd)
 Exit 0 iff the five pairs are equal, each control differs, and the file has five theorems in five namespaces.
@@ -24,8 +24,12 @@ for red, green in PAIRS:
     assert len(g) == 1 and len(r) == 1, (red, len(g), len(r))
     gt, rt = g[0].split(), r[0].split()
     same = gt == rt
-    ctl = gt != rt[:-1] + [rt[-1] + "'"]
-    print('(1) %-12s states what %-18s denies: %s (%d tokens); control (one token changed) differs %s' % (red, green, same, len(rt), ctl))
+    # the plant (row 1123; the read of row 1113, M3: the first form compared two lists in memory and could not fail): a COPY OF THE REDS TEXT with
+    # one token of this statement changed is read again by the same pattern, and the comparison has to come out False on it
+    assert R.count(r[0]) == 1, red
+    r2 = re.findall(r'^theorem %s : (.*?) := by$' % red, R.replace(r[0], ' '.join(rt[:-1] + [rt[-1] + "'"])), flags=re.S | re.M)
+    ctl = len(r2) == 1 and gt != r2[0].split()
+    print('(1) %-12s states what %-18s denies: %s (%d tokens); on a copy of the reds text with one token changed the reading differs %s' % (red, green, same, len(rt), ctl))
     ok = ok and same and ctl
 
 L = R.split('\n')

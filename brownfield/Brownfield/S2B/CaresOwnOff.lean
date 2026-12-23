@@ -4,7 +4,7 @@
   - `wv_own_off`: both programs, with and without checks, come back with a normal return; the bytes of the specification stand in the buffer, and every cell from their end to M cells behind the buffer is as it was. So no cell behind the buffer is changed, among the M that the theorem names.
   - `wv_own_off_closed`: a closed call: the name `a` in the THREE cells that the count gives it, on a machine whose status cell and buffer hold a pattern.
   - Three sentences of the specification that are FALSE, each with its proof: the statements of the first three mutants of attempts/CaresOwnOffReds.lean.
-  ON THE BUG means `endsEscL nm`: the writer ACCEPTS the name (no empty label, no label over 63 bytes) and its last label ends on an escaped '.'. A name that ends on an escaped '.' and is refused, as `.\.`, is OFF the bug, and this file speaks of it.
+  ON THE BUG means `endsEscL nm`: the writer ACCEPTS the name (no empty label, no label over 63 bytes) and the name ends on an escaped '.' (no closing dot behind it). A name that ends on an escaped '.' and is refused, as `.\.`, is OFF the bug, and this file speaks of it.
   What it does NOT say: what `wv_own_size` does not say, and less than `wvu_ran` and `wvc_ran` in one thing: the name's own cells and the 512 cells in front of the buffer are left out here (they are in those two theorems). Nothing of a cell further than M behind the buffer, with M at most 2^20; nothing of the program's own stack and work cells.
 -/
 import Brownfield.S2B.CaresOwn
@@ -60,7 +60,7 @@ theorem fits_false : ¬ ∀ s : List Nat, endsEscL s → (enc s).1.length = cntL
   rw [Brownfield.S2BRanE.encDot, cnt_dot] at e
   exact absurd e (by decide)
 
-/-- **FALSE: "on the bug the last byte is a '.'."** The last byte of `\.` is 0. -/
+/-- **FALSE: "on the bug the last of the WRITTEN bytes is a '.'."** The last byte written for `\.` is 0 (the name's own last byte is a '.'). -/
 theorem last_dot_false : ¬ ∀ s : List Nat, endsEscL s → lastB (enc s).1 = some 46 := fun h => by
   have e := h [92, 46] on_dot
   rw [Brownfield.S2BRanE.encDot] at e
@@ -82,7 +82,7 @@ open Brownfield.S2BRan (Called)
 open Brownfield.S2BRanH (PRu)
 open Brownfield
 
-/-- **`wv_own_off`: THE NAME WRITER OF c-ares 1.11.0 IN A BUFFER OF THE SIZE THAT THE LIBRARY'S OWN COUNT GIVES, FOR EVERY NAME OFF THE BUG OF CVE-2016-5180.** nm is any list of bytes without a NUL that is not `endsEscL` (the writer refuses it, or its last label does not end on an escaped '.'), r any bytes behind its NUL; the call says that the buffer has `cntL nm` cells.
+/-- **`wv_own_off`: THE NAME WRITER OF c-ares 1.11.0 IN A BUFFER OF THE SIZE THAT THE LIBRARY'S OWN COUNT GIVES, FOR EVERY NAME OFF THE BUG OF CVE-2016-5180.** nm is any list of bytes without a NUL that is not `endsEscL` (the writer refuses it, or the name does not end on an escaped '.'), r any bytes behind its NUL; the call says that the buffer has `cntL nm` cells.
 The bytes of the specification are at most `cntL nm`. Compiled without checks, and compiled with checks, the program comes back with the status of a normal return and the answer of `wvu_ran` (the number of the bytes, or 4294967295 where the name is refused); the bytes stand in the cells from the buffer's start, and every cell from their end to M cells behind the buffer's end is as it was. "Comes back" is what it is in `wvu_ran`: not stopped, at the caller's address, the stack pointer above the return address.
 It says LESS than `wvu_ran` and `wvc_ran`, from which it is taken, in this: the name's cells and the 512 cells in front of the buffer are not named here. -/
 theorem wv_own_off {ilen : X86.Op → Nat} (hlen : ∀ o, 1 ≤ ilen o ∧ ilen o ≤ 15) (nm r : List Nat) (h0 : ∀ b ∈ nm, b ≠ 0 ∧ b < 256) (hr : ∀ b ∈ r, b < 256)

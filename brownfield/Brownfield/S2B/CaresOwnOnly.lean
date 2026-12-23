@@ -2,9 +2,9 @@
   Row 1122 (PREDICTIONS-CARES-OWN-2, OX5 and OX6): THE MACHINE IS BACK AT ITS CALLER AT ONE NUMBER OF STEPS AND AT NO OTHER, so a sentence "there is a number of steps at which it is back and the cell holds X" can be shown FALSE.
   Every theorem of CaresOwn.lean and CaresOwnOff.lean says "for some n the machine is back, and at that n ...". Until this file nothing said that a second n with another memory does not exist, so no changed sentence of that form was shown false: the reds of row 1115 on the machine (R4, R5) showed that one proof term did not fit, and no more (the non-author read of row 1115, M1).
   - `back_unique`: for any program and any start: two numbers of steps at which the machine is not stopped and stands at an address where the program has no instruction are equal. (A machine that stands there stops at its next step, and a stopped machine stays stopped: `runP_stuck`, copied from StepsMop.lean, which this file's imports do not hold.)
-  - `PRu_none`, `PR_none`: the two compiled name writers have no instruction below their base 0x200000000000. The caller's address of s4/, 0x500000, is below it.
+  - `PRu_none`, `PR_none`: the two compiled name writers have no instruction below their base 0x200000000000. 0x500000, the return address of the closed machines `cpuO` and `cpuN` and of s4/'s step interpreters, is below it (s4/run_cares.c returns into its own code).
   - Four sentences of the machine that are FALSE, each with its proof: the statements of the last four mutants of attempts/CaresOwnOffReds.lean.
-  What it does NOT say: anything of a caller whose address lies inside the program (then the program runs on, and `back_unique` has no premise); anything of a state that is STOPPED at the caller's address, which is no return.
+  What it does NOT say: anything of a caller whose address lies inside the program (then the program runs on, and `back_unique` has no premise), or above its end (the two `_none` lemmas are for addresses below its base); anything of a state that is STOPPED at the caller's address, which is no return.
 -/
 import Brownfield.S2B.CaresOwnOff
 

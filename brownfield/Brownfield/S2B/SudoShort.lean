@@ -1,5 +1,5 @@
 /-
-  Row 1113 (PREDICTIONS-SUDO-SHORT, SS2 to SS5; part 4 of PRICE-OVERFLOW.md): WHAT THE PACKED LOOP OF sudo 1.9.5p1 (CVE-2021-3156), COMPILED WITHOUT BOUNDS CHECKS, WRITES, FOR EVERY INPUT THAT HAS A TEXT AND EVERY SIZE OF `user_args`: all of the text that the specification `p1Out` gives, from the buffer's start on, whether it fits or not. The twin of CaresShort.lean.
+  Row 1113 (PREDICTIONS-SUDO-SHORT, SS2 to SS5; part 4 of PRICE-OVERFLOW.md): WHAT THE PACKED LOOP OF sudo 1.9.5p1 (CVE-2021-3156), COMPILED WITHOUT BOUNDS CHECKS, WRITES, FOR EVERY INPUT THAT HAS A TEXT (k not 0) AND EVERY SIZE OF `user_args` FROM ONE CELL ON: all of the text that the specification `p1Out` gives, from the buffer's start on, whether it fits or not. The twin of CaresShort.lean.
   - Part 0: `p1Out_le`: a text is no longer than the cells it was read from.
   - Part 1: `p1u_short`, in the source's stores: X86UpAny.lean's `p1_x86_any_out_reaches`, with a store whose buffer has Lq cells, enough for the text, and a call that says Ls.
   - Part 2: `p1u_ran`, in raw cells, at the addresses of s4/: RanUp.lean's `p1_ran` with the store's buffer as long as it has to be.
@@ -261,13 +261,13 @@ theorem calledT : Called [92, 0, 97, 0] 2 0x500000 cpuT where
 
 theorem textT : p1Out [92, 0, 97, 0] (BitVec.ofInt 64 1).toNat = some [0, 97, 32] := by decide
 
-/-- **`\` NUL `a` NUL, one argument, in two cells, without checks:** the status cell and the cells of the buffer and behind it held a pattern; the machine is back with a normal return and the answer 1; the two cells of the buffer hold NUL and `a`, the ONE cell behind them a NUL, and the next its pattern. -/
+/-- **`\` NUL `a` NUL, one argument, in two cells, without checks:** the status cell and the cells of the buffer and behind it held a pattern; the machine is back (not stopped, at the caller's address, the stack pointer above the return address: said so since row 1123, the non-author read of row 1113) with a normal return and the answer 1; the two cells of the buffer hold NUL and `a`, the ONE cell behind them a NUL, and the next its pattern. -/
 theorem p1u_closed_short : (cpuT.mem.readN 0x200130000000 8 = 0xA5A5A5A5A5A5A5A5 ∧ cpuT.mem.readN 0x200300001010 8 = 0x77) ∧
-    ∃ n, (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuT).rip = 0x500000 ∧ (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuT).mem.readN 0x200130000000 8 = 0 ∧ (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuT).mem.readN 0x200120000000 8 = 1 ∧
+    ∃ n, ((X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuT).stopped = false ∧ (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuT).rip = 0x500000 ∧ (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuT).regs.get .rsp = 0x200110100000) ∧ (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuT).mem.readN 0x200130000000 8 = 0 ∧ (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuT).mem.readN 0x200120000000 8 = 1 ∧
       (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuT).mem.readN 0x200300001000 8 = 0 ∧ (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuT).mem.readN 0x200300001008 8 = 97 ∧
       (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuT).mem.readN 0x200300001010 8 = 0 ∧ (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuT).mem.readN 0x200300001018 8 = 0x77 := by
   refine ⟨⟨by decide +kernel, by decide +kernel⟩, ?_⟩
-  obtain ⟨n, ⟨-, h2, -⟩, h4, h5, -, hc, hB, -, -⟩ := p1u_ran S2BRan.S4.ilen_ok 2 1 (by decide) (by decide) (by decide) [92, 0, 97, 0] (by decide) (by decide) 2 (by decide) (by decide) 1 (by decide) (by decide) [0, 97, 32] textT (by decide) calledT
+  obtain ⟨n, h2, h4, h5, -, hc, hB, -, -⟩ := p1u_ran S2BRan.S4.ilen_ok 2 1 (by decide) (by decide) (by decide) [92, 0, 97, 0] (by decide) (by decide) 2 (by decide) (by decide) 1 (by decide) (by decide) [0, 97, 32] textT (by decide) calledT
   exact ⟨n, h2, h4, h5, hc 0 (by decide), hc 1 (by decide), hc 2 (by decide), (hB 3 (by decide) (by decide)).trans (by decide +kernel)⟩
 
 /-- **The same call with and without checks, on the one machine `cpuT`.** Without checks the machine is back with the status of a normal return and the cell behind the buffer holds a NUL; with checks it is back with the status FAULT and that cell holds its pattern. -/
