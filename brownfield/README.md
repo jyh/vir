@@ -43,7 +43,9 @@ the scalar arguments (`RESULTS-PARAMS.md`). Neither kind is in a list.
 
 Then the pages:
 - `HARDENED-SUMMARY.md`: the hardened programs of its rows, and the premise each theorem gained (one, or none for `sum_copy`).
-- `CARES-WHOLE-SUMMARY.md`: the whole of c-ares `ares_create_query` 1.12.0 against its specification.
+- `CARES-WHOLE-SUMMARY.md`: the whole of c-ares `ares_create_query` 1.12.0 against its specification; and, copied from
+  six result pages, the count and the name writer of c-ares 1.11.0 on one machine: each page's own sentence with its
+  premises, and its own list of what it does not say.
 - `AGENT-FIX-SUMMARY.md`: a fix written by an agent and chosen by measurement, carried through the same chain as the
   shipped fix, down to [`cares_count_a1_x86j_value`](Brownfield/S2B/X86KA1j.lean).
 - `RESULTS-STEPS-*.md`: the step bounds. Where a page's name ends in `-Z`, the bound is in the length of the string that is there, not in
