@@ -40,3 +40,7 @@ Pinned 2026-12-22 by the 355th vir head, before the first build of `Brownfield/S
 - **Nothing of the two writers against each other:** they stand at the same base and have the same first instruction; they are two compilations of one program.
 - **Not one image with both codes** (row 1141 prices that).
 - **R1's mutant is proved false by a theorem of the module** (`PKr_under_base`), and R2's by another (`PKr_at_base_closed`: s4/'s table is one with lengths of at most 15); each red shows only that its proof text does not prove the mutant.
+
+## A note after the score (2026-12-22, row 1149): one sentence of this pin is wrong as written; the pin above is as it was
+
+A non-author read of 2026-12-22 found: "under 2^30" is "at most 2^30". `bytesK_le30`, `bytesU_le30` and `bytesR_le30` conclude `≤ 2 ^ 30`; no theorem says "under". RESULTS-CARES-CODE-AT is corrected.
