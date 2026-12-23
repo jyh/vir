@@ -40,6 +40,31 @@ jobs:
       - name: History (what each commit introduced)
         run: python3 scripts/check_private_paths.py --history
 
+  hooks:
+    name: the pre-push hook refuses what the other jobs can only report
+    runs-on: ubuntu-latest
+    # The jobs beside this one read a push after it is public. .githooks/pre-push asks the same questions before it (a clone
+    # arms it once: git config core.hooksPath .githooks). CI never runs a hook; here it proves that the hook still refuses.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: prove the pre-push hook, by real pushes to scratch remotes
+        run: sh .githooks/prove_pre_push.sh
+      - name: prove what a pushed commit can carry past it
+        run: python3 scripts/push_shapes_test.py
+      - name: prove the commit-msg hook
+        run: sh .githooks/prove_commit_msg.sh
+      # What this branch adds to master, one commit at a time, read from git's objects: the --history arms read what `git diff`
+      # prints, and a clone without the hook, or a push with --no-verify, brings here what a diff does not show. Not the whole history:
+      # its objects are large, and this scan reads every one.
+      - name: Each commit that master does not have, by its objects
+        run: |
+          n=$(git rev-list --count origin/master..HEAD)
+          if [ "$n" = 0 ]; then echo "no commit here that master does not have"; exit 0; fi
+          python3 .githooks/gate_scan.py push --trailers-gate scripts/check_commit_trailers.py \
+            --paths-gate scripts/check_private_paths.py --infra-gate scripts/check_infra_names.py origin/master..HEAD
+
   infra-names:
     name: no infrastructure name in the public tree
     runs-on: ubuntu-latest
