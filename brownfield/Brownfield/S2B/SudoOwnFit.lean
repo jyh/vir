@@ -1,7 +1,7 @@
 /-
   Row 1129 (PREDICTIONS-SUDO-OWN-FIT): A HIT THAT FITS, AT THE SIZE THAT sudo's CALLER COMPUTES, ON THE MACHINE. The packed loop of sudo 1.9.5p1 (CVE-2021-3156) is called on the one argument `\`, with two NULs behind its own, and a `user_args` of TWO cells, the argument's byte and its NUL. The argument is hit (it ends in a backslash that nothing escapes), one pass has the text NUL, space, and that text fits the two cells.
   - `own_fit_input`: the four facts of the input, of the specification alone.
-  - `p1_own_fit_pair`: on the one machine `cpuF`, compiled without checks and compiled with them, the program is back with the status of a normal return and the answer 1; the two cells of the buffer hold NUL and NUL, where the right text is `\` and NUL; the cell behind the buffer holds its pattern. The checks see nothing, for no access leaves a buffer.
+  - `p1_own_fit_pair`: on the one machine `cpuF`, compiled without checks and compiled with them, the program is back with the status of a normal return and the answer 1; the two cells of the buffer hold NUL and NUL, where the right text is `\` and NUL; the cell behind the buffer holds its pattern. The checks do not fire (in the line-by-line model of the pin check no access leaves a buffer; no theorem states the accesses of this run).
   - Three sentences of the machine shown FALSE (the statements of attempts/SudoOwnFitReds.lean).
   What it does NOT say: anything "for every input" (one closed call; row 1124 asks the general sentence); that a hit at the caller's size fits in general (it does not: `p1_closed_short_pair` is a hit at the same size that does not fit, and the difference is the byte behind the argument's NUL, 0 here and `a` there); anything of an input whose two cells behind the argument are not NULs; anything of the whole of `set_cmnd`; anything of a machine that is STOPPED at the caller's address, which is no return.
 -/
@@ -72,7 +72,7 @@ theorem p1_own_fit_pair :
 
 /-! ## 3. Three false sentences of the machine (the statements of R1 to R3 in attempts/SudoOwnFitReds.lean) -/
 
-/-- **FALSE: "`\` NUL NUL NUL in two cells, without checks: the machine is back and the cell behind the buffer holds a NUL."** It is back at one number of steps, and there the cell holds its pattern: nothing is written behind the buffer. -/
+/-- **FALSE: "`\` NUL NUL NUL in two cells, without checks: the machine is back and the cell behind the buffer holds a NUL."** It is back at one number of steps, and there the cell holds its pattern. (Of the 2^20 cells behind the buffer each holds what it held: `p1_own_fit_wide`, SudoOwnFitWide.lean.) -/
 theorem own_fit_cell_false : ¬ ∃ n, ((X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuF).stopped = false ∧ (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuF).rip = 0x500000) ∧
     (X86.runP (S2BRan.PR S2BRan.S4.ilen 2 1) n cpuF).mem.readN 0x200300001010 8 = 0 := by
   rintro ⟨m, hb, hc⟩
