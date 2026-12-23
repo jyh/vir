@@ -6,18 +6,28 @@ the line) and string literals (so that a `--` inside a string opens nothing). Ev
 file is EQUAL when the two remainders are byte-equal, DIFFERENT otherwise. Also printed: the number of lines of each text (a moved line moves every
 `#print axioms` line behind it in a log), and the changed lines by number.
 
-Rc 0 iff every file is EQUAL with the same number of lines. `--selftest` plants three changes in a scratch text and wants DIFFERENT, DIFFERENT, EQUAL.
+NOT JUDGED: the scanner is not Lean's lexer, and a non-author read (row 1156) found shapes of text that it misreads, so that a change OUTSIDE a
+comment came out EQUAL. A file is refused, with no verdict, when either text holds one of them anywhere: a name in guillemets, a raw string
+(`r"`, `r#"`), an interpolated string (`s!"`, `m!"`, `f!"`), `guard_msgs` (Lean TESTS the docstring before it), a character literal of a quote.
 
-LIMITS: the scanner knows no character literal: a `'"'` in code would open a string for it (it counts the `"` characters outside comments and says so
-when the count is odd). It reads text, not Lean: EQUAL says that the characters outside comments are the same, not that Lean elaborates the same;
-a docstring is a comment here, and Lean stores it in the module's output."""
+Rc 0 iff every file is EQUAL with the same number of lines. `--selftest`: three plants want DIFFERENT, DIFFERENT, EQUAL; five want NOT JUDGED.
+
+LIMITS: it reads text, not Lean: EQUAL says that the characters outside comments are the same, not that Lean elaborates the same. A comment
+removed between two tokens joins them and reads EQUAL; a docstring made a block comment reads EQUAL; a comment that changes its length on a line
+that also holds code moves that code's column and reads EQUAL. A docstring is a comment here, and Lean stores it in the module's output. The
+list of refused shapes is the list that one reader found, not a proof that there is no other."""
+import re
 import subprocess
 import sys
+
+REFUSE = [('a name in guillemets', re.compile('«')), ('a raw string', re.compile(r'''(?<![A-Za-z0-9_'.])r#*"''')),
+          ('an interpolated string', re.compile(r'[a-z]!"')), ('guard_msgs', re.compile('guard_msgs')),
+          ('a character literal of a quote', re.compile(r"""'\\?"'"""))]
 
 
 def strip(t):
     out = []
-    i, n, depth, quotes = 0, len(t), 0, 0
+    i, n, depth = 0, len(t), 0
     while i < n:
         two = t[i:i + 2]
         if depth:
@@ -38,43 +48,46 @@ def strip(t):
             while i < n and t[i] != '\n':
                 i += 1
         elif t[i] == '"':
-            quotes += 1
             j = i + 1
             while j < n and t[j] != '"':
                 j += 2 if t[j] == '\\' else 1
-            quotes += j < n
             out.append(t[i:j + 1])
             i = j + 1
         else:
             out.append(t[i])
             i += 1
-    return ''.join(out), depth, quotes
+    return ''.join(out), depth
 
 
 def judge(old, new):
-    a, da, qa = strip(old)
-    b, db, qb = strip(new)
+    a, da = strip(old)
+    b, db = strip(new)
     la, lb = old.split('\n'), new.split('\n')
     ch = [k + 1 for k in range(min(len(la), len(lb))) if la[k] != lb[k]]
-    notes = []
+    ref = [name for name, r in REFUSE if r.search(old) or r.search(new)]
     if da or db:
-        notes.append('a comment is not closed')
-    if qa % 2 or qb % 2:
-        notes.append('an odd number of string quotes')
-    return (a == b and not da and not db), len(la) - 1, len(lb) - 1, ch, notes
+        ref.append('a comment that is not closed')
+    verdict = 'NOT JUDGED' if ref else ('EQUAL' if a == b else 'DIFFERENT')
+    return verdict, len(la) - 1, len(lb) - 1, ch, ref
 
 
 def selftest():
     base = '/-\n  A header. -/\nimport X\n\n/-- A docstring\nof two lines. -/\ntheorem t (h : a ≤ 15) : s = "--" := by\n  omega -- a note\n'
-    plants = [('statement', base.replace('a ≤ 15', 'a < 15'), False), ('string', base.replace('"--"', '"-+"'), False),
-              ('comments', base.replace('A header', 'Another header').replace('of two lines', 'of 2 lines').replace('a note', 'one note'), True)]
-    ok = True
-    for name, t, want in plants:
-        eq = judge(base, t)[0]
-        ok = ok and (eq == want)
-        print('selftest %-9s %s (wanted %s)' % (name, 'EQUAL' if eq else 'DIFFERENT', 'EQUAL' if want else 'DIFFERENT'))
-    print('selftest: %s' % ('3 of 3 as wanted' if ok else 'FAILED'))
-    return 0 if ok else 1
+    plants = [('statement', base, base.replace('a ≤ 15', 'a < 15'), 'DIFFERENT'), ('string', base, base.replace('"--"', '"-+"'), 'DIFFERENT'),
+              ('comments', base, base.replace('A header', 'Another header').replace('of two lines', 'of 2 lines').replace('a note', 'one note'), 'EQUAL')]
+    for name, x, y in [('guillemets', 'theorem «a--b» : 1 = 1 := rfl\n', 'theorem «a--b» : 1 = 2 := rfl\n'),
+                       ('raw string', 'def a := r"\\" ++ "x--y 1"\n', 'def a := r"\\" ++ "x--y 2"\n'),
+                       ('interpolated', 'def a := s!"p {"--"} q 1"\n', 'def a := s!"p {"--"} q 2"\n'),
+                       ('guard_msgs', '/-- info: 2 -/\n#guard_msgs in\n#eval 2\n', '/-- info: 3 -/\n#guard_msgs in\n#eval 2\n'),
+                       ('quote char', 'def c := \'"\'\ndef d := "a" -- 1\n', 'def c := \'"\'\ndef d := "b" -- 1\n')]:
+        plants.append((name, x, y, 'NOT JUDGED'))
+    ok = 0
+    for name, x, y, want in plants:
+        got = judge(x, y)[0]
+        ok += got == want
+        print('selftest %-12s %s (wanted %s)' % (name, got, want))
+    print('selftest: %d of %d as wanted' % (ok, len(plants)))
+    return 0 if ok == len(plants) else 1
 
 
 if sys.argv[1:2] == ['--selftest']:
@@ -85,9 +98,9 @@ bad = 0
 for f in files:
     old = subprocess.run(['git', 'show', '%s:%s%s' % (rev, top, f)], capture_output=True, check=True).stdout.decode('utf-8')
     new = open(f, encoding='utf-8').read()
-    eq, na, nb, ch, notes = judge(old, new)
-    good = eq and na == nb
+    verdict, na, nb, ch, ref = judge(old, new)
+    good = verdict == 'EQUAL' and na == nb
     bad += not good
-    print('%-40s %s lines %d -> %d, changed lines %s%s' % (f, 'EQUAL' if eq else 'DIFFERENT', na, nb, ch, (' :: ' + '; '.join(notes)) if notes else ''))
+    print('%-40s %s lines %d -> %d, changed lines %s%s' % (f, verdict, na, nb, ch, (' :: holds ' + '; '.join(ref)) if ref else ''))
 print('files: %d, not EQUAL or with another number of lines: %d' % (len(files), bad))
 sys.exit(1 if bad else 0)

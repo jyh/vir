@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """own_axiom_lines_two_pass.py LOGDIR [NEWLOG] : the own axiom lines of the nine modules of the two passes (the seven of rows 1138 to 1147, CallerImage, OneRun), each from its green log.
 Without NEWLOG: prints, per module, its green log, the number of its own axiom lines there and the sha256/16 of those lines joined.
-With NEWLOG: the same from NEWLOG, and EQUAL or DIFFERENT per module against the green log (byte for byte, in order)."""
+With NEWLOG: the same from NEWLOG, and EQUAL or DIFFERENT per module against the green log (byte for byte, in order);
+rc 1 when a module is DIFFERENT, when the new log holds an error, or when its EXIT line is not 0 (until row 1159 the rc was 0 whatever it found)."""
 import hashlib
 import os
 import re
@@ -51,3 +52,4 @@ if new:
         m = re.findall(r'(?m)^(\S+) \[[0-9]+/[0-9]+\] (\w+) Brownfield\.S2B\.%s(?: \(([^)]*)\))?$' % mod, t)
         print('  %-17s lake line(s): %s' % (mod, m))
     print('new log: errors %d (file:line:col: error) + %d (error: file:line:col), %s; modules DIFFERENT: %d' % (a, b, e[0], bad))
+    sys.exit(1 if (bad or a or b or e[0] != 'saltbuild EXIT=0') else 0)
