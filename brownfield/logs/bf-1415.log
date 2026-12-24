@@ -1,0 +1,3 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.SudoP2Exact,Brownfield.S2B.ClosedBugUp src=ad279f968bddf8ca srcfiles=1201 start=1797925005920
+saltqueue: ticket P1 seat=vir pid=83001
+Terminated: 15

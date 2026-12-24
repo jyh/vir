@@ -1,0 +1,4 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.S2B.RanUp src=ae534fdb32d0b538 srcfiles=1202 start=1797925234603
+saltqueue: ticket P1 seat=vir pid=66075
+saltqueue: QUEUED behind 1 ticket(s) — waiting (no timeout, by ruling)
+Terminated: 15

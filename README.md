@@ -153,6 +153,8 @@ originals. Prose in the tree cites shas from before this rewrite, which `PREREGI
 
 Eight later branches were rewritten before their own first push, to take out home paths, build-host names and internal
 references. `DEFLATE-SHA-MAP.tsv` (three branches), `L4-SHA-MAP.tsv`, `RESULTS17-SHA-MAP.tsv`,
-`ERRATA-COMPILER-SHA-MAP.tsv`, `HEADLINE-APPS-SHA-MAP.tsv` and `BROWNFIELD-SHA-MAP.tsv` (the brownfield layer, 1,863 commits) map their old shas, which some prose still cites.
+`ERRATA-COMPILER-SHA-MAP.tsv`, `HEADLINE-APPS-SHA-MAP.tsv` and `BROWNFIELD-SHA-MAP.tsv` (the brownfield layer, 2,134 commits, landed in two parts) map their old shas, which some prose still cites.
+
+The mechanisations and the harness were written by Claude models of Anthropic under Jason Hickey's direction; the co-author lines of the commits name them.
 
 Licence: Apache-2.0. The C taken from other projects, under `brownfield/object-*/`, is under those projects' own licences; each licence is beside its source or in the file (`brownfield/README.md` says where).

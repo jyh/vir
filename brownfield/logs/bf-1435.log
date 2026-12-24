@@ -1,0 +1,3 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.S2B.CheckedEnd src=56d1a069f82a3aaa srcfiles=1210 start=1797934850188
+saltqueue: ticket P1 seat=vir pid=46313
+Terminated: 15

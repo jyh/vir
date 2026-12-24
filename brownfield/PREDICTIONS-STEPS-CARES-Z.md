@@ -1,4 +1,4 @@
-# PREDICTIONS-STEPS-CARES-Z: how soon c-ares's hardened count returns, in z (STATUS-vir row 1024, route step 3)
+# PREDICTIONS-STEPS-CARES-Z: how soon c-ares's hardened count returns, in z (row 1024, route step 3)
 
 Written 2026-12-20 by the 310th vir head, after StepsCheckZK reached items 1 to 3 (e856092e) and before any line of the generator
 or of the instance. Every number below is read from `probes/steps2/cares_zk_claims.out` (cares_zk_claims.py on logs/bf-1280.log,
@@ -58,3 +58,11 @@ start other than (38, 0, 0).
 - **Effect on the pin.** NZ1's second sentence is refuted (StepsCheckZK.lean is edited); its first is unchanged. NZ2 is then
   measured on the new checker. These builds count against NZ7's 8: SZ1, SZ2 (with ZKStart), SZ3 (ZKBaseline) are 3, and the
   instance is built as one module with its imports (KjZeroStart, X86KjStepsZ, X86KjStepsZCtl).
+
+## Addendum (2026-12-21, the 314th head, row 1042; before the Lean below is built): closed calls where the name is shorter than its buffer, for all three counts
+The closed calls of the three bounds in z (this page's, and PREDICTIONS-STEPS-CARES-PA-Z.md's two) have z + 1 = Ln: they do not show the case that a bound in z is for.
+`Brownfield/S2B/ClosedKStepsZ2.lean`, by hand, on X86WitSf's machine as it is: name is its 16 zero cells (z = 0, Ln = 16), its other region the frame, and a call with one capability reads the
+first two of its four argument words.
+- **NZ8.** No premise is left, and both bounds stand in the statements: hardened **3,680** against **34,462**; agent A1's text, hardened, **3,680** against **33,845**; not hardened **3,338**
+  against **31,555**.
+- **NZ9.** The three standard axioms at most; green within 3 builds.

@@ -1,0 +1,6 @@
+inputs 1003, 371 with the bug; the theorem covers 562: 515 without the bug, 47 with it
+covered exactly where the C original stays inside of its memory: 1003 of 1003
+of the covered, the machine code returns `user_args`, leaves the theorem's text and changes no other cell on 562 of 562
+of the 47 with the bug, what it leaves is not the right text on 47
+control: on the 441 that are not covered the same test passes on 0; with one byte of the text changed, on 0 of the covered
+SUDO-P1-COVERED-END ok

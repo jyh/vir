@@ -1,4 +1,4 @@
-# RESULTS-STEPS-CARES-Z: c-ares's hardened count, its step bound in z (STATUS-vir row 1024, route step 3)
+# RESULTS-STEPS-CARES-Z: c-ares's hardened count, its step bound in z (row 1024, route step 3)
 
 Scored 2026-12-20 by the 311th vir head against PREDICTIONS-STEPS-CARES-Z.md, pinned at 2d70fba1 (08:53:30 -0800), and its
 addendum 1 at ec30185e (09:01:53), written before any build after the pin. The first build after the pin, bf-1325, began at
@@ -63,7 +63,7 @@ checked each control as one change, and planted a one-character premise change t
   NZ2 as pinned are refuted, both by the one fact addendum 1 found.
 - F2: e856092e's message says "The start needs nothing new." 8fd3b5a3's and 0be11c4a's subjects say "NZ2 to NZ7 hold". 028b546c's
   says cheap_mainZ changes "at those two premises only" (F3a: the obtain changed too). These messages are kept as history on
-  this unpushed branch. They are named here as copies, and the landing's rewrite (STATUS-vir row 1015) rewords them.
+  this unpushed branch. They are named here as copies, and the landing's rewrite (row 1015) rewords them.
 - F3b: addendum 1 calls `ws.length = P.n` "the conjunct before" the dst pair; it is the 2nd of 7 (`isBase` is just before it).
 - F4: the footprint line above now lists every file. F7a: the comparison's wording above.
 - F5: the checker now has two "no dst" tests. startZ asks that BOTH dst positions be past the call's words; Z-CALL (i) (modeI)
@@ -79,3 +79,14 @@ or c + 1 ≤ the Z low), so at c = 0 the model is stricter. With Z-KNOWN off, th
 (its Z-TEST at c = 0) and the call to the tail (its price at the Z = 0 corner). The model with c = 0 matched to the checker refuses it on the second path alone.
 The list is the same, [1]. The model, corrected in that one condition (row 1030), gives every CZ list of rows 1024 and 1029 unchanged
 and A1's CZ3 as [], which is the list measured for A1 (bf-1336).
+
+## Closed calls where the name is shorter than its buffer, for all three counts (row 1042, 2026-12-21; the last addendum of the predictions)
+In the closed calls of the three bounds in z the name fills its buffer (z + 1 = Ln). `ClosedKStepsZ2.lean` has an empty name in a buffer of 16, on X86WitSf's machine as it is.
+
+| count | by its bound in z | by its bound in Ln, at the same call |
+|---|---|---|
+| c-ares, hardened | `kj_z_short_at`, at most 3,680 | `kj_short_at`, at most 34,462 |
+| agent A1's text, hardened | `ka1j_z_short_at`, at most 3,680 | `ka1j_short_at`, at most 33,845 |
+| c-ares, not hardened | `kv_z_short_at`, at most 3,338 | `kv_short_at`, at most 31,555 |
+
+NZ8 and NZ9 **HOLD**: no premise is left; propext, Classical.choice, Quot.sound; the first build (bf-1367). The name is empty. *[The same day: "a" in a buffer of 16, all three counts, RESULTS-STEPS-Z-PACKED.md, its last section.]*

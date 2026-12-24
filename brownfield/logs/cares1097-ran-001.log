@@ -1,0 +1,7 @@
+the specification, written again from the Lean text, as in tools/: 5471 of 5471 names
+cases 35291, 5471 with no cell; the theorem covers 29820: the bytes fit in 9576, they do not in 20244
+the first end is as the theorem says on 9576 of 9576, the second on 20244 of 20244
+in the second end: at a FAULT the name was untouched on 20244, and the buffer full with the first bytes on 20244
+control: the split one cell lower: 0 of the 4105 calls with an exact fit pass; one cell higher: 0 of the 4103 that miss one cell
+control, row 1097: at a FAULT the buffer full but for its last cell: 0 of 20244; and one cell further: 0
+CARES-RAN-END ok

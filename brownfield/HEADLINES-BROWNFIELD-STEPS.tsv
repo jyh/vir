@@ -1,6 +1,7 @@
 # the step-count theorems of the x86 programs (rows 992 to 1034): how many machine steps a compiled call takes, at most (tools/mk_headlines_steps.py)
 layer	name	decl	search	bound
 brownfield	crc32_x86_fn_steps	brownfield/Brownfield/S2B/FnCvSteps.lean:14	brownfield	3458 + 296 * (BitVec.ofInt 64 len).toNat
+brownfield	compile_x86_mem_steps	brownfield/Brownfield/S2B/MemSteps.lean:14	brownfield	B + 3
 brownfield	adler32_x86_steps	brownfield/Brownfield/S2B/X86AvSteps.lean:67	brownfield	242729 + 620 * len
 brownfield	adler32_x86j_steps	brownfield/Brownfield/S2B/X86AvjSteps.lean:67	brownfield	242729 + 677 * len
 brownfield	crc32_x86_fast	brownfield/Brownfield/S2B/X86CvFast.lean:54	brownfield	3458 + 296 * (BitVec.ofInt 64 len).toNat
@@ -15,5 +16,6 @@ brownfield	cares_count_x86_steps	brownfield/Brownfield/S2B/X86KvSteps.lean:70	br
 brownfield	cares_count_x86_steps_z	brownfield/Brownfield/S2B/X86KvStepsZ.lean:88	brownfield	3338 + 1840 * z.toNat
 brownfield	strlcpy_x86_steps	brownfield/Brownfield/S2B/X86SvSteps.lean:76	brownfield	10083 + 1192 * dsize.toNat + 3513 * Ls
 brownfield	strlcpy_x86_steps_z	brownfield/Brownfield/S2B/X86SvStepsZ.lean:88	brownfield	13518 + 1192 * dsize.toNat + 3513 * L.toNat
+brownfield	p2_x86j_any_out_steps	brownfield/Brownfield/S2B/X86UjAnySteps.lean:18	brownfield	22121 + 19187 * Lf
 brownfield	unesc_x86j_steps	brownfield/Brownfield/S2B/X86UjSteps.lean:72	brownfield	22121 + 19187 * Lf
 brownfield	unesc_x86j_steps_z	brownfield/Brownfield/S2B/X86UjStepsZT.lean:89	brownfield	19271 + 19187 * ((zs.getLast hne).toNat + 1)
