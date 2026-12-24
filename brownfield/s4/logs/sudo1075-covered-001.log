@@ -1,0 +1,11 @@
+inputs 1003; the theorems cover 974; `size` is 0 on 29; of the covered 823 return `user_args` and 151 NULL; 366 have the bug's input, 58 of them among the NULLs
+short: 1003 inputs with one argument more than there is and `size` one less than the text; the theorems cover 1003, NULL on 1003
+fixed        user_args full of 0x77: the answer and the cells of the theorem, and no other change, on 974 of 974; controls: with the other answer on 0, with the last byte not written on 0 of the 974 where it shows
+fixed        user_args full of 0x00: the answer and the cells of the theorem, and no other change, on 974 of 974; controls: with the other answer on 0, with the last byte not written on 0 of the 151 where it shows
+fixedj       user_args full of 0x77: the answer and the cells of the theorem, and no other change, on 974 of 974; controls: with the other answer on 0, with the last byte not written on 0 of the 974 where it shows
+fixedj       user_args full of 0x00: the answer and the cells of the theorem, and no other change, on 974 of 974; controls: with the other answer on 0, with the last byte not written on 0 of the 151 where it shows
+fixed-short  user_args full of 0x77: the answer and the cells of the theorem, and no other change, on 1003 of 1003; controls: with the other answer on 0, with the last byte not written on 0 of the 1003 where it shows
+fixed-short  user_args full of 0x00: the answer and the cells of the theorem, and no other change, on 1003 of 1003; controls: with the other answer on 0, with the last byte not written on 0 of the 1003 where it shows
+fixedj-short user_args full of 0x77: the answer and the cells of the theorem, and no other change, on 1003 of 1003; controls: with the other answer on 0, with the last byte not written on 0 of the 1003 where it shows
+fixedj-short user_args full of 0x00: the answer and the cells of the theorem, and no other change, on 1003 of 1003; controls: with the other answer on 0, with the last byte not written on 0 of the 1003 where it shows
+SUDO-P2-COVERED-END ok

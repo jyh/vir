@@ -1,0 +1,4 @@
+SY7  without checks: 29820 of 29820 calls end as `wvu_ran` says; on 20244 of them the bytes do not fit (20244 of these end so), and 72448 bytes stand behind the buffer, 66 at most on one call
+     with checks: on 20244 of the 20244 the end is FAULT and no cell at or behind the buffer's end is changed
+     controls: with the bytes cut at the room 0 of 20244 pass; with one byte more 0 of 29820
+CARES-SHORT-END ok

@@ -1,4 +1,4 @@
-# STATUS-vir row 709 step 6, S6d: RESULTS — the relation off the bug PROVED (5 of 5 HOLD)
+# row 709 step 6, S6d: RESULTS — the relation off the bug PROVED (5 of 5 HOLD)
 
 Scored 2026-12-04 by the 167th vir head against PREDICTIONS-CARES-RELATION.md (pin 93b5b26). **`Brownfield.CR.cares_rel` is
 PROVED** (Brownfield/GreenCaresRel.lean, bf-396 `saltbuild EXIT=0`, 0 errors in both orders): for any name, fn and z, if the
@@ -22,3 +22,5 @@ each is in its log.
 - p1: `cares_count_value` (room cntK), with this file's bound and `cares_p1_value_tight` in a room of cntK;
 - p2: `cares_size_value` (z + 2), with `cares_fixed_value_tight`.
 - Both state ONE post, off the bug.
+
+*Row 1115 (2026-12-22): the other half, ON the bug, is `enc_on` in `Brownfield/GreenCaresOn.lean`: the specification accepts the name, its bytes are one more than the count, and the last is a 0 (`RESULTS-CARES-OWN.md`).*

@@ -1,0 +1,9 @@
+inputs 1003: a text that fits on 562, none on 441; covered: the first end 562, the second 412; not covered (`size` 0) 29
+the first end: `user_args` returned with the theorem's text, nothing around it changed: 562 of 562
+the second end: FAULT, nothing around `user_args` changed: 412 of 412; on 412 of them the loop had written in `user_args` before
+row 1098, `user_args` at a FAULT holds what the loop writes from its start, and nothing behind it: 412 of 412; full on 392 of them; controls: one byte fewer 19, moved by one cell 0
+row 1099, the same with `user_args` starting at 0x7700, so that each written cell shows: 412 of 412; controls: one byte fewer 0, moved by one cell 0
+with the `size` that the caller computes: 803 calls; the right text on 503, a wrong one and a normal return on 46 (the machine's, 46), FAULT on 254
+row 1100, of these the calls with the bug: 300, FAULT on 254; the first cell that is not the right text's holds a NUL where the right text has a backslash: 300; control, the cell behind it: 0
+control, the code without checks on those 412: a cell around `user_args` changed, or the process died, on 393; a normal return on 412; FAULT on 0
+SUDO-P1-CHECKED-END ok

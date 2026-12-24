@@ -1,0 +1,25 @@
+s4-cares.sh: EmitCares.lean sha256 b198d1edead73dda full log 161893 bytes sha256 4dc467c87e6f58b7
+S4-CARES plain instructions 71596 bytes 327426 table 1 needW 14 [25]
+S4-CARES chk instructions 71712 bytes 327948 table 1 needW 14 [25]
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=391 (lake 391 + lean 0; plain 391)
+saltbuild EXIT=0
+plain: texts 199 lengths [1, 2, 3, 4, 5, 7, 8, 10]
+plain: P start 0x200000000000 instructions 71596 bytes 327426
+plain: the image is new: put into image/
+plain: CB1 COMPARE P: agree 71596 of 71596, decoded 71596, differ 0, ends together True
+chk: texts 200 lengths [1, 2, 3, 4, 5, 7, 8, 10]
+chk: P start 0x200000000000 instructions 71712 bytes 327948
+chk: the image is new: put into image/
+chk: CB1 COMPARE P: agree 71712 of 71712, decoded 71712, differ 0, ends together True
+CB2 the C function and the specification: the same answer and the same bytes on 5471 of 5471 names; -1 on 1957
+cases 35291: `out` fits in 10942, it does not in 24349 (of these 4105 with no cell at all)
+CB3 plain: DONE in every room, the answer of C, the bytes of `out` from the buffer's start and no other cell: 35291 of 35291
+CB4 chk, `out` fits: the same: 10942 of 10942
+CB5 chk, it does not fit: FAULT, the room full with the first bytes of `out`, no cell behind it and no other cell: 24349 of 24349
+CB6 plain writes behind the buffer in 24349 cases
+CB7 the room that 1.11.0 computes: too short for 191 names; plain writes behind it on 191, chk ends in FAULT on 191; the others are right in both on 5280 of 5280. `\.`, room 2: plain DONE [('u0', 1), ('u1', 46), ('u2', 0)], chk FAULT [('u0', 1), ('u1', 46)]
+CB8 the most bytes of ENV and of STACK that a run changed: {'plain': 240, 'chk': 240} {'plain': 40, 'chk': 40}; the theorems ask for 368 and 32 for the arguments, and for 56
+    verdicts: {'plain': {'DONE': 35291}, 'chk': {'FAULT': 24349, 'DONE': 10942}}
+CBX1 plain judged as chk, where `out` does not fit: 0 of 24349; CBX2 the room one cell less than full: 0; CBX3 the label limit 63 as 64, at 1 places in the code: a wrong answer at 1 of them
+S4-CARES-RUN-END ok
+S4-CARES-END s4cw-001 ok

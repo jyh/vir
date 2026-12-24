@@ -1,0 +1,7 @@
+NM8  unchecked, the name in front of the buffer: 29820 of 29820 calls leave the name as it was; 20244 of them write behind the buffer
+NM9  checked, the name right behind the buffer: 9576 calls end as they should where the bytes fit, 20244 where they do not; the name is changed on 0
+     row 1096: at the FAULT the buffer is full with the first of the bytes on 20244
+     row 1096, control: the runner changes the name's first cell behind the call: seen on 29820
+     row 1096, control: the runner changes the name's NUL behind the call: seen on 29820
+NM10 unchecked, the name right behind the buffer, in the room that 1.11.0 computes: too short on 191 names, and on 191 of these the first byte of the name is a 0 afterwards; the other 5280 calls are right
+CARES-NAME-BEHIND-END ok

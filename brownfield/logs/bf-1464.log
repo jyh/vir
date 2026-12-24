@@ -1,0 +1,9 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/Read1096Spelt.lean file_sha256=629e2ce5513356fe imports=- extimports=Lean prints=0 src=83d1b8cbefa8c2ff srcfiles=1223 start=1797950805997
+saltqueue: ticket P1 seat=vir pid=78568
+READ1096 spelt: #[A.B, C.D] errors false
+READ1096 spelt: #[A.B, C.D] errors false
+READ1096 spelt: #[A.B, C.D] errors false
+READ1096 spelt: #[A.B, C.D] errors false
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 4) warn=0 (lake 0 + lean 0; plain 0)
+saltbuild EXIT=0
+logged-build: end=1797950811332

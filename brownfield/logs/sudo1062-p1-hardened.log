@@ -1,0 +1,14 @@
+native closed: 1 lines for 1 cases
+1. native    ('UA', [0, 97, 0, 170])
+1. plain     ('UA', [0, 97, 0, 170], True)
+1. hardened  ('UA', [0, 97, 0, 170], True)
+1. p1out     [0, 97, 32]  right text [92, 32]
+2. 19871 cases, 0 differ from p1out in the value, the cells of `from` or the place of the fault
+   faults in from         hits the bug                     1164
+   faults in from         no hit, or fewer than k NULs     5156
+   faults in user_args    hits the bug                      804
+   faults in user_args    no hit, or fewer than k NULs     5894
+   returns                hits the bug                      405
+   returns                no hit, or fewer than k NULs     6448
+3. of the 405 that hit the bug and return: 0 have the right text in the first cells, 0 hold the right C string
+   control: the wrong spec "end" differs from p1out on 277 of every seventh case

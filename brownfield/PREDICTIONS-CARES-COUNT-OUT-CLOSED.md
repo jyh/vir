@@ -1,0 +1,36 @@
+# PREDICTIONS-CARES-COUNT-OUT-CLOSED: the premises of `cares_count_x86_out_reaches` can be met together, at one closed call; and the premise in the header of its file (row 1136)
+
+Pinned 2026-12-22 by the 352nd vir head, before the first build of the two new Lean files. It takes the two LOW findings of a non-author read of row 1133 (CONCUR, 0 HIGH, 0 MEDIUM, 2 LOW, 5 NOTE; the reader was another model than this author's, and it ran no Lean).
+
+**NOTHING HERE WAS ELABORATED BEFORE THE PIN.** `Brownfield/S2B/ClosedKvOut.lean` and `attempts/ClosedKvOutRed.lean` are written by `tools/mk_x86_out_one.py`; no line of either has been seen by Lean. `Brownfield/S2B/X86KvOut.lean` is written again by the same tool with another header comment and has not been built since.
+
+**The two findings.**
+- L1. The header of `X86KvOut.lean` (and the subject of commit 6ddaaa3b, and the first sentence of my bus post about row 1133) said "the compiled count returns its value and leaves each cell of the name holding the number that it held at the call" with no premise. The theorems say less: `cares_count_x86_out` and `_total` have the cells only in the done branch of a disjunction whose other branch is a resource exit, and all three stand on the premises of the value theorem. Only `_reaches` drops the resource exit, on room in the environment and on the stack.
+- L2. None of the three theorems had a closed instance. That their premises can be met rested on an argument (the binders are those of `cares_count_x86_value_reaches`, which `S2B/ClosedKv.lean` meets), not on the kernel.
+
+**Asked before this pin, so a record and no prediction (KC1).**
+- `python3 -I -B tools/mk_x86_out_one.py . A B C D` into a scratch directory outside the tree, then into the tree: the four files of the two runs are byte-equal (`cmp` rc 0, four times). 24 edits are printed (16 as at row 1133, 8 for the closed red: seven facts about the layout replaced by `sorry`, and the layout's name).
+- `X86KvOut.lean`: 143 lines as before; `diff` against the file of 6ddaaa3b names lines 2, 3, 5 and 6, all inside the header comment. `attempts/X86KvOutMut.lean` is byte-equal to the committed one (`cmp` rc 0). The tool with three paths still writes those two files (`cmp` rc 0 on the module).
+- `ClosedKvOut.lean`: 26 lines, the call at line 17. The closed arguments are READ from `S2B/ClosedKv.lean` (327 characters, printed by the tool), not typed: a name of 2 cells with its first NUL at cell 1. `ClosedKvOutRed.lean`: 31 lines by `wc -l`, the short call at line 19, the exact one at line 25; the room that the theorem asks, read from its `hEnv`, is 20 words.
+- `tools/open_census.py --dry` on the three dry outputs: 0 findings on the two new files; 4 lines on `X86KvOut.lean`, each one of its four theorems against its own committed copy and the dry run's second copy (the file is in the tree already), no other name. The five names that the two commands and the red make (`cares_count_x86_out_reaches_at`, `kvo_short`, `kvo_enough`, `kvShort`, `kvEnough`) occur in 0 Lean files of the tree before this pin (`git grep -F -l`).
+- `tools/check_generated.py` before and after the files were written: the same output, "modes 55 + diffs 3: 0 not rc 0".
+- The wording of KC3's error and of the two `CLOSED` lines is taken from two older logs: bf-1121 (row 993's reds, the same shape with another program: "closed_call: the kernel does not find this true", then the inequality) and bf-1122 (`ClosedKv.lean`'s own two lines).
+
+| id | prediction |
+|---|---|
+| KC2 | `Brownfield.S2B.ClosedKvOut` is green in at most two builds: `saltbuild EXIT=0`, 0 errors. `X86KvOut` is built again in that run (its header changed) with its four own axiom lines at 140 to 143, each on propext, Classical.choice and Quot.sound at most. One line `Brownfield/S2B/ClosedKvOut.lean:17:0: CLOSED Brownfield.S2BX.cares_count_x86_out_reaches_at: the program's facts evaluated; decided: [hEnv, hStk]`. Its own axiom line, at 25: the same three at most. The `#check` at line 26 prints a statement with NO premise: the name, then `: ∃ σ' mm,`, and the cells' clause with `i < 2`. (The exact print of that statement is the less sure part.) |
+| KC3 | The red, `attempts/ClosedKvOutRed.lean`: `saltbuild EXIT=1`, ONE error, at line 19, column 0: "closed_call: the kernel does not find this true", then `8 * 20 ≤ BitVec.toNat kvShort.env0 - BitVec.toNat kvShort.envLo`. The call at line 25 is made: `CLOSED Brownfield.S2BX.kvo_enough: the program's facts evaluated; decided: [hEnv, hStk]`, with one warning at 25:0 that the declaration uses `sorry`. The `#eval` prints three numbers, the last two 152 and 160. No timeout. |
+| KC4 | No Lean file that was there is edited but `X86KvOut.lean`, in comment lines only. `S2B/ClosedKv.lean`, `tools/mk_closed.py` and `tools/mk_x86_out_gen.py` are not edited. |
+
+**Price:** 1 to 2 Lean runs for the green, one for the red; a stop at 4. Under the hold on large writes: one run at a time under the build lock, started only with 20 GiB or more free, stopped under 15. The red of row 1133 (bf-1522) is NOT run again: its file is byte-equal and the statements that it imports are unchanged.
+**What would show it wrong:** the closed call refused (then a premise of `_reaches` is not met by `ClosedKv.lean`'s arguments, and the argument from equal binders failed where only Lean could say); the short call made; the exact call refused; an axiom beyond the three; a statement of `X86KvOut.lean` that has to change.
+**What it will not say:**
+- That `cares_count_x86_out` or `_total` has a closed call of its own. `_reaches` is proved from `_total` at the same arguments, and `_total` from `cares_count_x86_out` with a source run that `kv_typed_halts` gives; so their premises are met where those of `_reaches` are. That is an argument from the proof texts, not a closed call.
+- Anything of a name of interest. The closed name has 2 cells and its first NUL at cell 1: the smallest that the older file had. A cell that holds 0 would read 0 in an empty memory too; cell 0 of this name is before the first NUL, so its number is not 0, by the premise `hnz` (`NoZ`: the low byte of every cell before z is not 0).
+- That the machine of the closed call is one that an operating system would make. It is the Lean model's, at the layout and the processor state of the older witness file; no machine code was run.
+- `kvo_enough` is no theorem to use: seven facts of its layout are assumed. It is in `attempts/`, built as an audit, to show that the room is the only thing that the short call lacks.
+- That the sentence of the mutant of row 1133 is false; that stays said and not proved.
+
+## A note after the score (2026-12-22, row 1149): two sentences of this pin are wrong as written (this heading said one until row 1152); the pin above is as it was
+
+A non-author read of 2026-12-22 found two things. (1) "to show that the room is the only thing that the short call lacks": the red does not show it. Of the seven facts that the red assumes, `DriverCall`'s field `cb16` is false of `cpuZ` for both of the red's layouts, so both calls lack more than room. (2) L1 quotes one sentence for three places; the header had it, the subject of commit 6ddaaa3b has another wording. RESULTS-CARES-COUNT-OUT, Addendum 1, has both corrections.

@@ -14,7 +14,7 @@ spike and grew into a layer.
    self-test, a reference interpreter, differential runs against the native binary), and no theorem covers it. Every result trusts it.
 4. **The compiler** (`../compiler`, `../s3`) lowers S1 to x86-64 in the x86lean model, at the sha in this folder's `lake-manifest.json` (6f85116).
    The programs here are compiled WITHOUT index checks (`lower3u`): each theorem shows that its program does not fault on the inputs that the theorem
-   admits. For a vulnerable version those are only the inputs that do not trigger its bug; on the others no theorem speaks. The compiler's theorem for that is
+   admits. For a vulnerable version those are most often only the inputs that do not trigger its bug. On the others the theorems about a program without checks cover three cases: the name writer of c-ares 1.11.0 (CVE-2016-5180), cut out of its function, for every name below 2^20 bytes and every buffer of 1 to 2^20 cells, with the name in front of the buffer: it returns as if all were well, and the bytes that do not fit stand in the caller's cells behind it (`wv_overflow_pair`, `RESULTS-CARES-SHORT.md`), and in a buffer of the library's own count, for every name that the writer accepts and that ends on an escaped dot, that is ONE cell, written with a 0 (`wv_own_size`, `RESULTS-CARES-OWN.md`), and for every other name below 2^20 bytes it is none of the cells behind the buffer that the theorem names, up to 2^20 of them (`wv_own_off`, the same page); sudo's old loop where the bug is hit and the text still fits its buffer (`p1_x86_any_out_reaches`, `RESULTS-SUDO-P1-EXACT-UP.md`, and its hardened twin, `RESULTS-SUDO-P1-EXACT-J.md`), and, for every input of at most 2^20 bytes for which one pass has a text, where the text does NOT fit a `user_args` of one cell at least: all of it is written, the rest in the caller's cells behind the buffer (`p1u_ran`, `p1_overflow_pair`, `RESULTS-SUDO-SHORT.md`), and closed calls, two of that loop and one of the name writer of c-ares 1.11.0, where the overflow itself is what the theorem says: two bytes behind the buffer (`cve_2021_3156_pair`, `RESULTS-SUDO-HARM.md`, and on a second call, on which sudo's own loop header writes the same bytes in a test, `cve_2021_3156_pair_last`), and a 0 on the first byte of the name behind it (`cve_2016_5180_pair`, `RESULTS-CARES-HARM.md`; that writer is cut out of its function and has a buffer of its own, and the byte that the library's function writes behind its allocation is another one). Two vulnerable loops, sudo's and the name writer of c-ares 1.11.0 (CVE-2016-5180), were compiled WITH the checks too, and there the theorems speak of the inputs with the bug as well: `p1c_ran_full` (below) and `wvc_ran_full` (`RESULTS-CARES-BUFFER.md`), and for the name right behind the buffer, where the overflow of that writer reaches it, `wvc_ran_behind` (`RESULTS-CARES-BEHIND.md`). The compiler's theorem for that is
    `compile_x86_proved`: `../s3/S3/Proved.lean`, and for this layer a generated copy, [`Brownfield/S3T/Proved.lean`](Brownfield/S3T/Proved.lean).
 5. **Lean's kernel** checks every theorem. For the theorems in the three lists below, `tools/axioms_census.py` reads the axioms from the
    build logs: propext, Classical.choice and Quot.sound at most. With `-v` it names the log for each.
@@ -26,7 +26,11 @@ Three lists name x86 theorems, each with its file and line (`python3 -I tools/ax
   of c-ares and the agent-written fixes are only here.
 - `HEADLINES-BROWNFIELD-STEPS.tsv`: how many x86 steps a compiled call takes, at most, with the bound.
 
-Four to read first:
+Six to read first:
+- [`p2j_ran_args`](Brownfield/S2B/RanArgs.lean): sudo's fixed unescape loop, compiled, at fixed addresses and in terms of registers and 64-bit words alone: for any arguments, packed as sudo's caller sizes them, the machine returns with the
+  arguments unescaped and joined in its buffer (`RESULTS-S4-SUDO-RAN-FIXED.md`; axioms: `logs/bf-1433.log`). [`p2j_ran_args_steps`](Brownfield/S2B/RanUjSteps.lean) says in how many steps, at most.
+- [`p1c_ran_full`](Brownfield/S2B/RanUcFull.lean): the old loop, that of CVE-2021-3156, compiled with bounds checks, on every input of 1 to 2^20 cells: it returns, or it stops with the status FAULT; the cells in front of its buffer and behind it are as they were, and
+  what the buffer holds is said at both ends. The checks stop the overflow and do not mend the bug (`RESULTS-SUDO-P1-CHECKED.md`, `RESULTS-SUDO-BUFFER.md`; axioms: `logs/bf-1474.log`).
 - [`unesc_x86j_out_reaches`](Brownfield/S2B/TotalUj.lean): sudo's fixed unescape loop, compiled, reaches a state that holds the value it returns and the cells of its
   output buffer (axioms: `logs/bf-1275.log`). The lists have an older form, [`unesc_x86j`](Brownfield/S2B/X86Uj.lean), which gives the value only, assumes a finished run
   of the source, and lets the program stop out of room.
@@ -39,14 +43,17 @@ the scalar arguments (`RESULTS-PARAMS.md`). Neither kind is in a list.
 
 Then the pages:
 - `HARDENED-SUMMARY.md`: the hardened programs of its rows, and the premise each theorem gained (one, or none for `sum_copy`).
-- `CARES-WHOLE-SUMMARY.md`: the whole of c-ares `ares_create_query` 1.12.0 against its specification.
+- `CARES-WHOLE-SUMMARY.md`: the whole of c-ares `ares_create_query` 1.12.0 against its specification; and, copied from
+  six result pages, the count and the name writer of c-ares 1.11.0 on one machine: each page's own sentence with its
+  premises, and its own list of what it does not say.
 - `AGENT-FIX-SUMMARY.md`: a fix written by an agent and chosen by measurement, carried through the same chain as the
   shipped fix, down to [`cares_count_a1_x86j_value`](Brownfield/S2B/X86KA1j.lean).
 - `RESULTS-STEPS-*.md`: the step bounds. Where a page's name ends in `-Z`, the bound is in the length of the string that is there, not in
   the length of its buffer. sudo's loop has two: `RESULTS-STEPS-UNESC.md` in the buffer's length, and `RESULTS-STEPS-Z-PACKED.md` in the bytes that its
   arguments occupy, by a checker that counts NULs (`WHYNOT-STEPS-UNESC-Z.md` says why the one before it could not).
 - `s4/RESULTS-S4-*.md`: the machine code itself, run under Rosetta 2 and NOT on an x86-64 processor: crc32_z against zlib on 693 inputs, and sudo's loop, old and fixed,
-  on 1,003 made inputs, 371 of them with the bug.
+  on 1,003 made inputs, 371 of them with the bug. `RESULTS-S4-SUDO-STEPS.md`: the instructions of the fixed loop counted,
+  against the bound proved in [`unesc_x86j_steps_z`](Brownfield/S2B/X86UjStepsZT.lean).
 
 For the premises, read the theorem and not a page's summary of it.
 

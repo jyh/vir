@@ -1,0 +1,9 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.CjsonSpec src=0e561a3d626bf16d srcfiles=1180 start=1797908834608
+saltqueue: ticket P1 seat=vir pid=23903
+ℹ [2/2] Built Brownfield.CjsonSpec (1.5s)
+info: Brownfield/CjsonSpec.lean:112:0: 'Brownfield.CJM.mini_length' depends on axioms: [propext, Quot.sound]
+info: Brownfield/CjsonSpec.lean:113:0: 'Brownfield.CJM.region_length' depends on axioms: [propext, Quot.sound]
+Build completed successfully (2 jobs).
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=0 (lake 0 + lean 0; plain 0)
+saltbuild EXIT=0
+logged-build: end=1797908840262

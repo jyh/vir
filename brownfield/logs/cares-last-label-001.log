@@ -1,0 +1,3 @@
+names 5471; `endsEscL` 191 (the count short on 191 of them); the old sentence 240; old and not `endsEscL` 49 (the count short on 0 of them), the first: ['\\..', 'a\\..', '®\\..', 'aa\\..']; `endsEscL` and not old 0
+control, the closing dot not set aside: 191 names, `endsEscL` 191, differing on 0
+CARES-LAST-LABEL-END ok

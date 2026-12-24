@@ -1,4 +1,4 @@
-# RESULTS-STEPS-Z-PACKED (STATUS-vir row 1034; predictions pinned at a9d1f090)
+# RESULTS-STEPS-Z-PACKED (row 1034; predictions pinned at a9d1f090)
 
 ## Part (1): the count of NULs (`Brownfield/ZeroCount.lean`), 2026-12-21
 | | predicted | measured | |
@@ -56,7 +56,7 @@ Row 1017's bound has the same rate in the length of the buffer that holds them, 
 
 **Limits.**
 - A bound, not the count. Row 1017's page has 65 runs of a word-level Python model at Lf 16, the largest 0.717 of ITS bound; 24 of them end in a fault, which the
-  premises exclude. No run was compared with this bound, and nothing is measured on the compiled code.
+  premises exclude. *[Later on 2026-12-21, row 1043: the machine code counted on 980 calls, none above this bound, the largest share 0.7633; RESULTS-S4-SUDO-STEPS.md.]*
 - It says when the value is there, and nothing of the bytes that the loop writes.
 - Z is the last NUL's index and one more from the start of `from`; the arguments lie back to back from there, by the premise `Seg`.
 - The hardened loop only (`uj`), as row 1017. Read by a non-author on 2026-12-21: the last section.
@@ -81,4 +81,24 @@ texts of chkZ, chkLetZ and their soundness proofs are StepsCheckZK's, ran the ge
 `ClosedUjStepsZ2.lean` and the corrections were read by a non-author the same day (row 1044): they hold. The four generated files came out byte-equal again, and with
 comments taken out they are the texts of before the corrections.
 
-**What the new call is not.** Its two arguments are empty. A call with longer arguments packed in a longer from is not among the closed terms.
+**What the new call is not.** Its two arguments are empty. *[The same day, row 1042: a call with "a" and "b" packed in a from of 16 is below.]*
+
+## Closed calls whose strings are not empty (row 1042, Addendum 6; bf-1373 to bf-1375), 2026-12-21
+One store and one machine for five programs (`Brownfield/S2B/ClosedPacked.lean`): 16 cells that hold "a", NUL, "b", NUL and 12 times "x", and 4 zero cells beside them. No premise is left in any of the six.
+
+| program | the call | by its bound in the string's length | the buffer's length would give |
+|---|---|---|---|
+| sudo's fixed loop | "a" and "b" packed, size 4: Z = 4, Lf = 16 | `unesc_packed_z_at`, at most **96,019** | 329,113, `unesc_packed_at`, a theorem at the same call |
+| strlcpy | "a", dsize 4: L = 1, Ls = 16 | `strlcpy_packed_z_at`, at most **21,799** | 71,059 |
+| c-ares's count, hardened | "a": z = 1, Ln = 16 | `kj_packed_z_at`, at most **5,691** | 34,462 |
+| agent A1's count, hardened | the same | `ka1j_packed_z_at`, at most **5,691** | 33,845 |
+| c-ares's count, not hardened | the same | `kv_packed_z_at`, at most **5,178** | 31,555 |
+
+| | predicted | measured | |
+|---|---|---|---|
+| PZ21 | six calls, no premise left, the bounds as pinned | as pinned; the last column's figures but for the first are arithmetic on the older bounds, not theorems at these calls | HOLDS |
+| PZ22 | sudo's loop answers that the text fits; each count of "a" is 3 | `packed_values` | HOLDS |
+| PZ23 | the three standard axioms at most; within 4 builds; a failure would be at the store or at `packed_values` | the three axioms; the third build; the first failed at two places of notation, `segP` and `packed_values`, and the second at `packed_values` alone | HOLDS but for the place |
+
+**What they are not.** Strings of one byte, in one store. They show that the premises can be met where the buffer is longer than the strings and what lies behind them is not zero.
+Read by a non-author the same day (row 1047): the ten figures of the table are the general theorems' formulas at these lengths, recomputed; the store, the machine and the six statements are as said.
