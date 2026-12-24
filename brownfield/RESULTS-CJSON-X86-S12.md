@@ -28,6 +28,7 @@ PRICE-CJSON Addendum 5 priced this stage at 2 to 4 builds. One is spent; the red
 
 ## Limits
 - **No red in this build.** The checker's four controls are in TypedCj (`false` for the unannotated term, for another result type, for crc32's checker; `true` with the mask off). Nothing in bf-1563 shows that `cj_value_typed` would fail with another post.
+  **Since build 6 (bf-1564) there is one:** RESULTS-CJSON-X86-S12-REDS, two false posts red and the theorem's own text green.
 - **`ownCj_untracked` says that the mask is never read.** The typing derivation says nothing about who owns the buffer.
 - `tools/prebuild.py` was REFUSED at `generated` before the build, by five modes that are about later stages' files (the predictions page has them). Until those files exist that check reads "5 not rc 0" on this branch.
 - The tool has no mode that compares a written file with what it writes.
