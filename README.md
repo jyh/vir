@@ -131,8 +131,19 @@ refused `km/`, so `reproduce.sh` ended rc 1 on that check.)* Use a checkout of i
   (for a message of 24 bytes or more) and a buffer that does not overlap the sender's bucket cell.
 - **The MetaPRL logic that `mojave/vir-arm` is built on was inconsistent** (FINDINGS M-F6 and M-F7). One rule and one
   definition of its core each led to a proof of a false statement. Both were repaired in `jyh/metaprl` on 2026-11-03,
-  after this branch. No record here says that the three programs or their typing amendment B′ were checked again over the repaired logic. The later
+  after this branch. Before this note, no record here said that the three programs or their typing amendment B′ were checked again over the repaired logic. The later
   MetaPRL layers are scored on a base that has the repairs.
+  *(2026-12-24: on 2026-12-23 the MetaPRL arm checked the three programs again over the repaired logic, in style B and in B′: `jyh/metaprl` at `914442dc`,
+  which has both repairs, with `theories/vir` of `81e0317b0` (B) and of `93ff6b7c0` (B′), both on `mojave/vir-arm`. By its outputs each of `router_fuse`,
+  `router2_fuse` and `route_acl_safe` reads "a complete grounded proof" in both styles, with the rule boxes and primitive steps that `SUMMARY-first-act.md` gives for
+  the first check, and neither repaired item is among the axioms and definitions that MetaPRL lists under them, on the old base or on the new one. The files of
+  that check are not published; the author of this page read its outputs and did not run it. To run it: clone `jyh/metaprl` at `914442dc` with
+  `jyh/libmojave` at `ce274606` beside it, linked as `metaprl/libmojave`; `git checkout 81e0317b0 -- theories/vir` (or `93ff6b7c0`); run `omake` once, set `THEORIES = vir`
+  in `mk/config`, run `omake` again; then in `editor/ml/mp -batch`: `cd "/vir/vir";; check_all ();;`, and the same for `vir2` and `vir3`. That run gives the number of
+  dependencies, not their names: the list of axioms and definitions was read from a shell in which two print lines of `check` (`support/shell/shell_core.ml`) were changed, on the old base
+  with `jyh/metaprl` commit `131f73bf4` applied as well (that change is public); the change to the two print lines is not published. "Repaired" means that the two known
+  faults are gone, not that the logic is proved consistent. The check ran on one machine with one OCaml version (5.4.1), and it replayed the proofs: no statement was
+  judged again.)*
 
 ## The typing amendment B → B′
 `predictions/PREDICTIONS-amend-10.md` (14efadc) declares a second scoring in a new typing style: the VIR's
