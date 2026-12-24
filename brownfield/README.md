@@ -23,7 +23,8 @@ spike and grew into a layer.
 Three lists name x86 theorems, each with its file and line (`python3 -I tools/axioms_census.py` prints how many):
 - `HEADLINES-BROWNFIELD-X86.tsv`: the plain translations, three theorems of the compiler, and two small probes (`u32_add`, `land`).
 - `HEADLINES-BROWNFIELD-X86-HARDENED.tsv`: programs translated so that a read of a cell that may not hold a byte stops them. musl, the whole
-  of c-ares and the agent-written fixes are only here.
+  of c-ares and the agent-written fixes have their value theorems only here; the list of steps has bounds for two of these programs (`dn_x86j_steps` for musl,
+  `cares_count_a1_x86j_steps` and its `_z` for an agent-written fix).
 - `HEADLINES-BROWNFIELD-STEPS.tsv`: how many x86 steps a compiled call takes, at most, with the bound.
 
 Six to read first:
@@ -35,11 +36,13 @@ Six to read first:
   output buffer (axioms: `logs/bf-1275.log`). The lists have an older form, [`unesc_x86j`](Brownfield/S2B/X86Uj.lean), which gives the value only, assumes a finished run
   of the source, and lets the program stop out of room.
 - [`cares_versions_x86j`](Brownfield/S2B/Item5X86Ej.lean): of the older form too. Every run that finishes, and does not stop out of room, returns the same
-  value in two versions of the c-ares writer, for names that do NOT trigger CVE-2016-5180 and are shorter than 2^31.
+  value in two versions of the c-ares writer, each in the room its own version sizes, for names that do NOT trigger CVE-2016-5180, whose cells hold bytes, whose
+  length is below 2^63, and for which the size that 1.11.0 counts (`cntK`; for a name that is not empty and has no escape and no final dot, its length and 2) and every label that the
+  writer's scan reaches are below 2^31. So it says nothing of such a plain name of 2^31 - 2 bytes or more.
 - [`adler32_x86_steps`](Brownfield/S2B/X86AvSteps.lean) and [`strlcpy_x86_steps_z`](Brownfield/S2B/X86SvStepsZ.lean): how soon the compiled call returns.
 
 Theorems named `…_reaches` assume no run and, given room for two small numbers, leave no other way to stop (`RESULTS-TOTAL-OF.md`). Theorems named `…_fn` are about ONE program for all values of
-the scalar arguments (`RESULTS-PARAMS.md`). Neither kind is in a list.
+the scalar arguments (`RESULTS-PARAMS.md`). No theorem of either name is in a list; the list of steps has `crc32_x86_fn_steps`, which is `crc32_x86_fn`'s statement with the number of steps in it.
 
 Then the pages:
 - `HARDENED-SUMMARY.md`: the hardened programs of its rows, and the premise each theorem gained (one, or none for `sum_copy`).
@@ -51,7 +54,7 @@ Then the pages:
 - `RESULTS-STEPS-*.md`: the step bounds. Where a page's name ends in `-Z`, the bound is in the length of the string that is there, not in
   the length of its buffer. sudo's loop has two: `RESULTS-STEPS-UNESC.md` in the buffer's length, and `RESULTS-STEPS-Z-PACKED.md` in the bytes that its
   arguments occupy, by a checker that counts NULs (`WHYNOT-STEPS-UNESC-Z.md` says why the one before it could not).
-- `s4/RESULTS-S4-*.md`: the machine code itself, run under Rosetta 2 and NOT on an x86-64 processor: crc32_z against zlib on 693 inputs, and sudo's loop, old and fixed,
+- `s4/RESULTS-S4-*.md`: the machine code itself, run under Rosetta 2 and NOT on an x86-64 processor: crc32_z against zlib in 693 runs (362 different buffers, 684 different pairs of a starting value and a buffer), and sudo's loop, old and fixed,
   on 1,003 made inputs, 371 of them with the bug. `RESULTS-S4-SUDO-STEPS.md`: the instructions of the fixed loop counted,
   against the bound proved in [`unesc_x86j_steps_z`](Brownfield/S2B/X86UjStepsZT.lean).
 
@@ -60,7 +63,8 @@ For the premises, read the theorem and not a page's summary of it.
 ## Checking it
 - `lake build Brownfield.S2B.TotalUj` in this folder builds that file and all it imports (mathlib first); `lean-toolchain` and `lake-manifest.json` pin the rest. The record's builds ran the
   same through `logged-build.sh`, whose queue wrapper, `saltbuild.sh`, is not in the repository. No fresh clone was built for this page.
-- `Audit.lean` and `Audit2.lean` print the axioms of the listed theorems in one build each. `logs/bf-1362.log` and `logs/bf-1363.log` are those builds, of the two files as the first part
+- `Audit.lean` and `Audit2.lean` print the axioms of the listed theorems, and of two that are in no list (`unesc_x86j_reaches` and `unesc_x86j_out_reaches` of
+  `Brownfield/S2B/TotalUj.lean`, which `tools/mk_audit.py` names itself: 95 as the files stand, 93 of them listed), in one build each. `logs/bf-1362.log` and `logs/bf-1363.log` are those builds, of the two files as the first part
   of the history left them. The second part listed two more theorems, `compile_x86_mem_steps` and `p2_x86j_any_out_steps`, and changed both files: the axiom lines
   of the two are in `logs/bf-1461.log`, printed by `Brownfield/S2B/MemSteps.lean` and `Brownfield/S2B/X86UjAnySteps.lean`, and no log in this folder
   is a build of `Audit.lean` or of `Audit2.lean` as they stand now. They are two files because two modules declare one name.

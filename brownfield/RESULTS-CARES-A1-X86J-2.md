@@ -6,7 +6,9 @@ commit with this file).
 
 **A1, hardened, is proved through x86, and so is its version theorem.** `cares_count_a1_x86j_value` (S2B/X86KA1j): G at A1's
 count's instance; the compiled code does not fault and returns cntA1 (`bits 32`) or takes the resource exit; its statement is G's,
-IDENTICAL by `#stmt_id`. `cares_versions_a1_x86j` (S2B/Item5X86EA1j): on EVERY name (no off-bug hypothesis), A1's compiled count
+IDENTICAL by `#stmt_id`. `cares_versions_a1_x86j` (S2B/Item5X86EA1j): on EVERY name (no off-bug hypothesis; *2026-12-24, after a non-author read:* the statement
+has `hK : cntA1 name fn z < 2 ^ 31`, `hlab`, `hz63` and `hbyte`, so EVERY is of the bug alone; the comment above the theorem says "on EVERY name, with
+name's cells bytes" and is not changed, its file being generated and built as it stands), A1's compiled count
 returns cntA1 and the hardened 1.11.0 writer in a room of exactly that count returns retC (enc s); the hardened 1.12.0 size and
 writer return z + 2 and the same retC (enc s); each through G at its own layout, or the resource exit.
 
