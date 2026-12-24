@@ -37,7 +37,7 @@ the HARDENED term, as rows 735–756 carried the upstream fixes.
 
 | row | what | the record | builds | the red |
 |---|---|---|---|---|
-| 763 | B1 measured natively and through T over sudo_item5's two populations; chosen with its sizing hypothesis stated | DESIGN-SUDO-AGENT-FIX; logs/cand763-sudo-fix.out: population B (every case sized) B1 "FAULT 0 of 20202", against p2 "BUG/EQ 3820, IN/EQ 16382"; population A B1 "FAULT 20201 of 40403" (the caller under-sizes); T "disagrees with native on 0" in both | none (no Lean) | — |
+| 763 | B1 measured natively and through T over sudo_item5's two populations; chosen with its sizing hypothesis stated | DESIGN-SUDO-AGENT-FIX; logs/cand763-sudo-fix.out: population B (every case sized) B1 "FAULT 0 of 20202", against p2 "BUG/EQ 3820, IN/EQ 16382"; population A B1 "FAULT 20201 of 40403" (the caller under-sizes); T "disagrees with native on 0" in both *(2026-12-24: in population A, T "ran 30302 (D = 0 skipped)" of the 40403; in population B, 20202 of 20202)* | none (no Lean) | — |
 | 766.1 | B1's objects and its ONE-line diff against the pinned 1.9.5p1 blob; its T blocks | tools/mk_sudo_b1.py; packets/HUNK-LOCS.md (B1's section: "mapped 2, UNMAPPED 0") | none | — |
 | 766.2–3 | `unesc_packed_b1_value` (no domain clause), `unesc_versions_b1` (B1 and 1.9.5p2, one post on every caller-sized input, the bug's included), `b1_removes_domain` (p1's no-domain statement: false for p1, true for B1) | RESULTS-SUDO-B1-VALUE, "4 of 4 HOLD" | 3 (probe bf-667, bf-668, bf-669) | "EXACTLY THREE errors, at 305:11, 318:10 and 334:3" |
 | 765 | `cares_count_a1_cvj_value`, `cares_versions_a1_j`: A1 over its hardened term, each its plain twin + `hbyte` last | RESULTS-CARES-A1-J, "5 of 5 HOLD" | 3 (probe bf-670, bf-671, bf-672) | "ONE error, at :87:23" |
@@ -55,13 +55,15 @@ and two legitimate name mentions the survivor checks had to be narrowed for. Aft
 lowercase-only name class and missed `d3V`/`d1V`; re-read with the full class (clean, as pinned).
 **Not done:** B1 over its hardened term (row 768); x86 for either agent fix (row 769, a price first). Nothing is pushed.
 *(All DONE since, with A1's x86 theorems grounded at a concrete name: ADDENDUM 2 below. B1's x86 theorems are not yet grounded.)*
+*(2026-12-24: they are grounded since, by row 774: the note that ends ADDENDUM 2.)*
 
 ## ADDENDUM 2 — rows 768–771 (STATUS-vir row 773; 183rd head, at 8aecec4)
 
 Written for the same Monday read; it adds no measurement. **What is new:** B1 over its hardened term; x86 priced; BOTH
 agent-written fixes, hardened, proved THROUGH x86 by G, each with its version theorem against the shipped fix and no domain or
 off-bug hypothesis *(2026-12-08, O111: B1's x86 value theorem still carries `hSD`, the sizing hypothesis ADDENDUM 1 states for
-row 763, which p2's `unesc_x86j` does not; it is neither a domain nor an off-bug clause)*; and A1's two x86 theorems grounded at the name "a" with no resource exit. Every figure below is quoted from the
+row 763, which p2's `unesc_x86j` does not; it is neither a domain nor an off-bug clause; 2026-12-24: B1's x86 version theorem
+`unesc_versions_b1_x86j` carries `hSD` too)*; and A1's two x86 theorems grounded at the name "a" with no resource exit. Every figure below is quoted from the
 file beside it.
 
 | row | what | the record | builds | the red |
@@ -71,7 +73,7 @@ file beside it.
 | 770.1 | B1's hardened x86 stages 1–3: six S2B/*Bj files | RESULTS-SUDO-B1-X86J-1, "5 of 5 HOLD." | 2 (bf-677, bf-678) | "ONE error, at :113:19" |
 | 770.2 | `unesc_b1_x86j_value` (G's statement) and `unesc_versions_b1_x86j` (B1 and p2 at x86) | RESULTS-SUDO-B1-X86J-2, "4 of 5 HOLD; Y4 PART FALSE." | 2 (bf-679, bf-680) | "TWO errors", not one: ":62:76" as pinned and a whnf timeout at ":17:0" |
 | 771.1 | A1's hardened x86 stages 1–3: six S2B/*KA1j files, block 8 dropped | RESULTS-CARES-A1-X86J-1, "4 of 5 HOLD; Z4 PART FALSE (its column)." | 2 (bf-681, bf-682) | "exactly ONE error", at ":57:23" (pinned :57:19) |
-| 771.2a | `cares_count_a1_x86j_value` (G's statement) and `cares_versions_a1_x86j` (A1 and 1.12.0 at x86, every name) | RESULTS-CARES-A1-X86J-2, "5 of 5 HOLD." | 2 (bf-683, bf-684) | "ONE error, at :122:4" |
+| 771.2a | `cares_count_a1_x86j_value` (G's statement) and `cares_versions_a1_x86j` (A1 and 1.12.0 at x86, every name *(2026-12-24: "every" drops the off-bug hypothesis alone; the statement has `hK` (A1's count below 2^31), `hlab` and `hz63`, the caps that the note of 12-08 under this page's first table names for rows 762.2 and 762.4, and `hbyte`)*) | RESULTS-CARES-A1-X86J-2, "5 of 5 HOLD." | 2 (bf-683, bf-684) | "ONE error, at :122:4" |
 | 771.2b | A1's two x86 theorems grounded at "a": closed witnesses and main sides | RESULTS-CARES-A1-X86J-3, "9 of 9 HOLD." | 6 (probes bf-685, bf-686; bf-687; reds bf-688..690) | "3 errors" (R1); "ONE error, at :19:81" (R2); "ONE error, at :24:77" (R3) |
 
 **Read first (generators before their outputs):** the two places proof text is composed, both B1's block 5:
