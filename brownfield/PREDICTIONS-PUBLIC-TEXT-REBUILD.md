@@ -33,3 +33,25 @@ It does **not** reach the 68 reworded files under `attempts/` and the one under 
 **What a failure would mean.** RB1 or RB3 red: a published Lean file does not elaborate as its old text did, and the tree says something of a theorem that no build supports; that would be reported at once. RB0, RB0b or RB2 red with RB1 and RB3 green: the rule about header comments is narrower than rows 1154 and 1159 took it to be, and the cost of a reworded comment is more builds, not a wrong theorem.
 
 All three builds run at the second priority of the build queue.
+
+## THE SECOND PIN (the same day and head, after the three builds and before a fourth)
+
+The three builds ran. Everything above is the first pin, unchanged; this section is written with their logs in hand, and its predictions are for one more build, `bf-1558`, which has not run.
+
+**What the three logs read** (the results page will score them; here only what the second pin rests on). `bf-1555`: EXIT=0, no `Built` line. `bf-1556`: EXIT=0, one `Built` line, `K7.TimeSim`; `Brownfield.StepsMop` Replayed. `bf-1557`: **EXIT=1**, 9 error lines, 73 `Built` lines.
+
+**The defect is in the first pin's list of targets, and it is mine.** "Every module that imports a changed one" is a list made by exclusion, and it took in files that nobody builds as part of the library:
+- **Three files that are reds by design**: `Brownfield.S2B.X86SvStepsZCtl` (two controls), `Brownfield.WrapWitReds` and `Brownfield.WrapReds`. All 9 errors are theirs, at the sites of their own earlier logs (`bf-1314`, `bf-1190`, `bf-1191`: the same lines and columns, 2, 3 and 4).
+- **Ten files that had never been built as modules** (closed calls and controls that were run one file at a time; no earlier log has a `Built` line for any of them). They were built here for the first time, without an error. They are the 10 `Built` lines beyond the 63.
+
+So RB1 is false as pinned (EXIT=1) and RB2 is false as pinned (73, not 63), and neither says anything against the published text: all 63 changed modules were built without an error, no module that an earlier log had built was built again beyond them, and the tool reads 227 modules EQUAL in 872 own axiom lines, 0 DIFFERENT. RB3's last clause ("the 24 others print no axiom line") is false too: 7 of the ten new modules print axiom lines, which no earlier green log could hold.
+
+**Why a fourth build.** `bf-1557` ends EXIT=1, and the tools of this tree that read axioms take them from logs that end EXIT=0. The fourth build asks for the same targets without the three reds: its log is the green log of the published text.
+
+| | Prediction (second pin) |
+|---|---|
+| RB5 | `bf-1558`, 248 targets (the 251 without the three modules that `bf-1557` names as failed; `tools/public_text_rebuild.py targets2 logs/bf-1557.log`): `saltbuild EXIT=0`, 0 errors counted in both orders, the build completes. |
+| RB6 | **No `Built` line in the whole log**: every module is current since `bf-1557`. |
+| RB7 | The own axiom lines of the 227 modules, which lake now copies from what it stored at `bf-1557`, are byte-equal to those of the last green logs BEFORE `bf-1557`, the logs of the old text: 872 lines, 227 EQUAL, 0 DIFFERENT. `python3 -I -B tools/public_text_rebuild.py score2 logs logs/bf-1557.log logs/bf-1558.log` ends rc 0. Before the build that mode says NOT ok of `bf-1557` itself and of `bf-1556` (rc 1 each). |
+
+**Not done, and said here before the score:** the `selftest` mode of the first pin makes wrong copies of a log that scores ok; `bf-1557` does not, so it did not run on it (it stops at its own assertion). RB7 is a comparison of copies with copies of a build that this page has already read: it can fail only if lake stored something else than it printed. The red of this pin is RB6: if a module is built again with nothing changed, the `Built` counts above mean less than they seem to.

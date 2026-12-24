@@ -10,6 +10,8 @@ usage (from brownfield/):
   python3 -I -B tools/public_text_rebuild.py canary2 NEWLOG     rc 0: EXIT=0, no error, the ONLY `Built` lines are EXTRA's, its importers Replayed
   python3 -I -B tools/public_text_rebuild.py score LOGDIR NEWLOG   rc 0 only if RB1, RB2 and RB3 hold
   python3 -I -B tools/public_text_rebuild.py selftest LOGDIR NEWLOG   five wrong copies of NEWLOG, each must score rc 1
+  python3 -I -B tools/public_text_rebuild.py targets2 FIRSTLOG  (the second pin) the targets without the modules that FIRSTLOG names as failed
+  python3 -I -B tools/public_text_rebuild.py score2 LOGDIR FIRSTLOG NEWLOG   rc 0 only if RB5, RB6 and RB7 hold; the green logs are those before FIRSTLOG
 WHAT IS READ AND WHAT IS TYPED. The changed modules are READ: the paths of SHA256-MAP-2.tsv under Brownfield/, and for each
 the file in this tree must have the `new sha256` of one of its rows (else refused: this tree is not the published text).
 ONE name is typed, EXTRA: `K7.TimeSim` (../k7, a root of this project's second library) was reworded by an earlier
@@ -222,6 +224,35 @@ def main(a):
         return 0 if ok else 1
     if a[:1] == ['score'] and len(a) == 3:
         return score(a[1], a[2])
+    # THE SECOND PIN: the first list of targets was "everything that imports a changed module", and that took in files that
+    # are reds by design. The second list is the first without the modules that the first build's log names as failed.
+    if a[:1] in (['targets2'], ['score2']) and len(a) in (2, 4):
+        ch, deps, _, _, mods = plan(); first = text(a[-2] if a[0] == 'score2' else a[1])
+        failed = sorted(set(re.findall(r'^- (\S+)$', first, re.M)))
+        assert failed and all(f in deps for f in failed), ('the failed modules of the first build are not importing modules', failed)
+        t2 = sorted(set(ch + deps) - set(failed))
+        if a[0] == 'targets2':
+            print(' '.join(t2)); return 0
+        t = text(a[3]); bad = []; b = BUILT.findall(t); ne = len(ERR.findall(t))
+        if exit_of(t) != 0 or ne or 'Build completed successfully' not in t:
+            bad.append(f'RB5: EXIT {exit_of(t)}, {ne} error lines, or the build did not complete')
+        if asked(t) != set(t2):
+            bad.append(f'RB5: the targets asked are not the {len(t2)}')
+        if b:
+            bad.append(f'RB6: {len(b)} Built lines {b[:4]}')
+        paths = [mods[m] for m in t2]; g = green(a[1], num(a[2]), paths); eq = lines = diff = 0
+        for p in paths:
+            if g[p] is not None:
+                if own(t, p) == g[p][1]:
+                    eq += 1; lines += len(g[p][1])
+                else:
+                    diff += 1; bad.append(f'RB7: {p} DIFFERENT from {g[p][0]}')
+        print(f'targets {len(t2)} (without {" ".join(failed)}); EXIT {exit_of(t)}; error lines {ne}; Built {len(b)}; '
+              f'own axiom lines against the green logs before {os.path.basename(a[2])}: {eq} modules EQUAL ({lines} lines), {diff} DIFFERENT')
+        for x in bad:
+            print('NOT OK:', x)
+        print(f'PUBLIC-TEXT-REBUILD-2 {"ok" if not bad else "NOT ok"} {os.path.basename(a[3])}')
+        return 1 if bad else 0
     if a[:1] == ['selftest'] and len(a) == 3:
         t = text(a[2]); ch, deps, _, _, mods = plan(); red = 0; arms = []
         b = BUILT.search(t); first = next((l for l in t.split('\n') if l.startswith('info: Brownfield/') and 'depends on axioms: [' in l), None)
