@@ -130,17 +130,17 @@ theorem b%(n)d (k : Nat) (w j : Int) (b1 b2 b3 b4 : Bool) (H : ∀ (n : Nat) (w 
 
 ALT = '    | exact jS (H %d %s %s _ _ _ _ (by omega) (by omega) (by omega) (by omega) _ (by assumption)) rfl rfl'
 
-TAIL_A = '''/-- The induction over the count: every block, at every state with 0 ≤ into ≤ json ≤ L, for every k. -/
-theorem kAll : ∀ (k n : Nat) (w j : Int) (b1 b2 b3 b4 : Bool), n ≤ 48 → KI R p L k n w j b1 b2 b3 b4 := by
+TAIL_A = '''/-- The induction over the count: every block, at every state with 0 ≤ into ≤ json ≤ L, for every k. The flags are c1 to c4 here: as b1 to b4 they hid the block lemmas of those names (bf-1560). -/
+theorem kAll : ∀ (k n : Nat) (w j : Int) (c1 c2 c3 c4 : Bool), n ≤ 48 → KI R p L k n w j c1 c2 c3 c4 := by
   intro k
   induction k with
-  | zero => exact fun n w j b1 b2 b3 b4 _ _ _ _ σ _ i hi => absurd hi (Nat.not_lt_zero i)
+  | zero => exact fun n w j c1 c2 c3 c4 _ _ _ _ σ _ i hi => absurd hi (Nat.not_lt_zero i)
   | succ k ih =>
-    intro n w j b1 b2 b3 b4 hn
+    intro n w j c1 c2 c3 c4 hn
     match n, hn with
 '''
 
-TAIL_B = '''    | 48, _ => exact fun _ _ _ => k48 R p L hf hL k w j b1 b2 b3 b4
+TAIL_B = '''    | 48, _ => exact fun _ _ _ => k48 R p L hf hL k w j c1 c2 c3 c4
     | n + 49, h => exact absurd h (by omega)
 
 end
@@ -177,7 +177,7 @@ def main(argv):
         print('b%-2d %s' % (n, '  '.join('%d %s %s' % j for j in js)))
     parts.append(TAIL_A)
     for n in range(48):
-        parts.append('    | %d, _ => exact b%d R p L hf hL k w j b1 b2 b3 b4 ih\n' % (n, n))
+        parts.append('    | %d, _ => exact b%d R p L hf hL k w j c1 c2 c3 c4 ih\n' % (n, n))
     parts.append(TAIL_B)
     text = ''.join(parts)
     with open(argv[1], 'x', encoding='utf-8') as f:

@@ -473,63 +473,63 @@ theorem b47 (k : Nat) (w j : Int) (b1 b2 b3 b4 : Bool) (H : ∀ (n : Nat) (w j :
   all_goals first
     | exact jS (H 48 w j _ _ _ _ (by omega) (by omega) (by omega) (by omega) _ (by assumption)) rfl rfl
 
-/-- The induction over the count: every block, at every state with 0 ≤ into ≤ json ≤ L, for every k. -/
-theorem kAll : ∀ (k n : Nat) (w j : Int) (b1 b2 b3 b4 : Bool), n ≤ 48 → KI R p L k n w j b1 b2 b3 b4 := by
+/-- The induction over the count: every block, at every state with 0 ≤ into ≤ json ≤ L, for every k. The flags are c1 to c4 here: as b1 to b4 they hid the block lemmas of those names (bf-1560). -/
+theorem kAll : ∀ (k n : Nat) (w j : Int) (c1 c2 c3 c4 : Bool), n ≤ 48 → KI R p L k n w j c1 c2 c3 c4 := by
   intro k
   induction k with
-  | zero => exact fun n w j b1 b2 b3 b4 _ _ _ _ σ _ i hi => absurd hi (Nat.not_lt_zero i)
+  | zero => exact fun n w j c1 c2 c3 c4 _ _ _ _ σ _ i hi => absurd hi (Nat.not_lt_zero i)
   | succ k ih =>
-    intro n w j b1 b2 b3 b4 hn
+    intro n w j c1 c2 c3 c4 hn
     match n, hn with
-    | 0, _ => exact b0 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 1, _ => exact b1 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 2, _ => exact b2 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 3, _ => exact b3 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 4, _ => exact b4 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 5, _ => exact b5 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 6, _ => exact b6 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 7, _ => exact b7 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 8, _ => exact b8 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 9, _ => exact b9 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 10, _ => exact b10 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 11, _ => exact b11 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 12, _ => exact b12 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 13, _ => exact b13 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 14, _ => exact b14 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 15, _ => exact b15 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 16, _ => exact b16 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 17, _ => exact b17 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 18, _ => exact b18 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 19, _ => exact b19 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 20, _ => exact b20 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 21, _ => exact b21 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 22, _ => exact b22 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 23, _ => exact b23 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 24, _ => exact b24 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 25, _ => exact b25 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 26, _ => exact b26 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 27, _ => exact b27 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 28, _ => exact b28 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 29, _ => exact b29 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 30, _ => exact b30 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 31, _ => exact b31 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 32, _ => exact b32 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 33, _ => exact b33 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 34, _ => exact b34 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 35, _ => exact b35 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 36, _ => exact b36 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 37, _ => exact b37 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 38, _ => exact b38 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 39, _ => exact b39 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 40, _ => exact b40 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 41, _ => exact b41 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 42, _ => exact b42 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 43, _ => exact b43 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 44, _ => exact b44 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 45, _ => exact b45 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 46, _ => exact b46 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 47, _ => exact b47 R p L hf hL k w j b1 b2 b3 b4 ih
-    | 48, _ => exact fun _ _ _ => k48 R p L hf hL k w j b1 b2 b3 b4
+    | 0, _ => exact b0 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 1, _ => exact b1 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 2, _ => exact b2 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 3, _ => exact b3 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 4, _ => exact b4 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 5, _ => exact b5 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 6, _ => exact b6 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 7, _ => exact b7 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 8, _ => exact b8 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 9, _ => exact b9 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 10, _ => exact b10 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 11, _ => exact b11 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 12, _ => exact b12 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 13, _ => exact b13 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 14, _ => exact b14 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 15, _ => exact b15 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 16, _ => exact b16 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 17, _ => exact b17 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 18, _ => exact b18 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 19, _ => exact b19 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 20, _ => exact b20 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 21, _ => exact b21 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 22, _ => exact b22 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 23, _ => exact b23 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 24, _ => exact b24 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 25, _ => exact b25 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 26, _ => exact b26 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 27, _ => exact b27 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 28, _ => exact b28 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 29, _ => exact b29 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 30, _ => exact b30 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 31, _ => exact b31 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 32, _ => exact b32 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 33, _ => exact b33 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 34, _ => exact b34 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 35, _ => exact b35 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 36, _ => exact b36 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 37, _ => exact b37 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 38, _ => exact b38 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 39, _ => exact b39 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 40, _ => exact b40 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 41, _ => exact b41 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 42, _ => exact b42 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 43, _ => exact b43 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 44, _ => exact b44 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 45, _ => exact b45 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 46, _ => exact b46 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 47, _ => exact b47 R p L hf hL k w j c1 c2 c3 c4 ih
+    | 48, _ => exact fun _ _ _ => k48 R p L hf hL k w j c1 c2 c3 c4
     | n + 49, h => exact absurd h (by omega)
 
 end
