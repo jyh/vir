@@ -934,7 +934,7 @@ def _self_test_inner() -> int:
     #     bound. Under a tenth of a second the ratio says nothing. A red line keeps the root to itself: this output is a public CI log.
     ref1b = re.compile(rf"(?:(?:~|\.\.?|{_PSEG}:~?)(?:{_SEP}{_PSEG})*|{_PSEG}{_SEP}{_PSEG}|(?<![A-Za-z0-9_.>~$:-])(?:{_SEP}{_PSEG})+)"
                        rf"{_SEP}(?:{_ROOT_ALT}){_END_NAME}(?!{_SEP}[A-Za-z0-9_.-])|(?<=[A-Za-z0-9>_-]):(?:{_ROOT_ALT}){_END_NAME}")
-    new1b, rnd1b = re.compile(_END_ROOT), random.Random(407)
+    new1b, rnd1b = FORBIDDEN[1][0], random.Random(407)      # the entry that a scan asks, with the quick test in front of it
     root1b = next(r for r in _ROOT_ALT.split("|") if re.fullmatch(r"[a-z0-9-]+", r))
     bits1b = ["/", "/", "/", "\\", "~", ".", "..", ":", "a", "b1", "$", ">", "-", " ", "(", "_", ",", root1b, "/" + root1b, "/" + root1b]
     said1b = [0, 0]
