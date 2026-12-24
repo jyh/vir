@@ -8,6 +8,7 @@ import Lean.Elab.Command
 import Brownfield.S2B.FastAv
 import Brownfield.S2B.FastAvj
 import Brownfield.S2B.FastBj
+import Brownfield.S2B.FastCj
 import Brownfield.S2B.FastCvj
 import Brownfield.S2B.FastDn
 import Brownfield.S2B.FastDnM2
@@ -65,6 +66,10 @@ end Brownfield.FR
 #pass_out Brownfield.S2BX.unesc_b1_x86j_value_fast Brownfield.S2BX.unesc_b1_x86j_value_reaches
 #pass_in Brownfield.S2BX.unesc_b1_x86j_out_fast Brownfield.S2BX.unesc_b1_x86j_out_reaches
 #pass_out Brownfield.S2BX.unesc_b1_x86j_out_fast Brownfield.S2BX.unesc_b1_x86j_out_reaches
+#pass_in Brownfield.S2BX.cjson_minify_x86_value_fast Brownfield.S2BX.cjson_minify_x86_value_reaches
+#pass_out Brownfield.S2BX.cjson_minify_x86_value_fast Brownfield.S2BX.cjson_minify_x86_value_reaches
+#pass_in Brownfield.S2BX.cjson_minify_x86_out_fast Brownfield.S2BX.cjson_minify_x86_out_reaches
+#pass_out Brownfield.S2BX.cjson_minify_x86_out_fast Brownfield.S2BX.cjson_minify_x86_out_reaches
 #pass_in Brownfield.S2BX.crc32_x86j_fast Brownfield.S2BX.crc32_x86j_reaches
 #pass_out Brownfield.S2BX.crc32_x86j_fast Brownfield.S2BX.crc32_x86j_reaches
 #pass_in Brownfield.S2BX.dn_x86j_value_fast Brownfield.S2BX.dn_x86j_value_reaches
