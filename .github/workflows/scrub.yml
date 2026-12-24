@@ -71,6 +71,9 @@ jobs:
           if [ "$n" = 0 ]; then echo "no commit here that master did not have"; exit 0; fi
           python3 .githooks/gate_scan.py push --trailers-gate scripts/check_commit_trailers.py \
             --paths-gate scripts/check_private_paths.py --infra-gate scripts/check_infra_names.py --default "${{ github.event.repository.default_branch }}" "$base..HEAD"
+          # Their subjects too: --history above believes the list as it stands in this very tree, so a branch could bring a subject and its row.
+          # A row of the list accepts a subject in a commit that the default branch has, never in one that this push brings.
+          python3 scripts/check_pr_descriptions.py --range "$base..HEAD" --default "${{ github.event.repository.default_branch }}"
 
   infra-names:
     name: no infrastructure name in the public tree
