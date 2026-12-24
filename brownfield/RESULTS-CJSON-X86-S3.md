@@ -1,6 +1,7 @@
 # RESULTS-CJSON-X86-S3: every state that cJSON_Minify's term reaches has its numbers in range; stage 3 in three builds, its red file still owed (row 1053)
 
 2026-12-24, the 369th vir head, local branch `row1053`. Predictions pinned at ff87bb65 (PREDICTIONS-CJSON-X86-S3) before build 2. **Builds 2 and 3 of at most 28: bf-1560 `EXIT=1` (a name), bf-1561 `EXIT=0`.**
+*Note of 2026-12-24, before this branch was published: `ff87bb65` is commit `959053b94377` of this history; `18b8f0a9` is commit `cf82686a5817` of this history (each the same change to the same files, equal by `git patch-id --stable`, with the same message). The page wrote the name that the commit had before the branch was carried onto a later base; that name is in no published history. In this history too, each pin is committed before the results that score it.*
 **DECLARED** (row 910): the term returns 0 where the C returns nothing.
 
 **What is proved.** `cj_srcInRange (p : Int) (L : Nat) (σ : Store) (hf : σ.R.lookup p = some L) (hL : L ≤ 2 ^ 60) : SrcInRange (eCl p, σ)`. In words: take T's hardened term of cJSON_Minify v1.7.10 at json's capability,

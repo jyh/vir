@@ -1,6 +1,7 @@
 # RESULTS-CJSON-X86-S12: cJSON_Minify's term is typed, meets the compiler's static premises, and L2's claim holds of the typed instance; one build (row 1053)
 
 2026-12-24, the 371st vir head, local branch `row1053`. Predictions pinned at 658ad2a4 (PREDICTIONS-CJSON-X86-S12) before the build. **Build 5 of at most 28: bf-1563, `saltbuild EXIT=0`.**
+*Note of 2026-12-24, before this branch was published: `658ad2a4` is commit `ba23d89a8d9e` of this history (the same change to the same files, equal by `git patch-id --stable`, with the same message). The page wrote the name that the commit had before the branch was carried onto a later base; that name is in no published history. In this history too, each pin is committed before the results that score it.*
 **DECLARED** (row 910): the term returns 0 where the C returns nothing.
 
 **What is proved,** each for T's hardened term of cJSON_Minify v1.7.10 with its binders annotated again (`eTyCj`):

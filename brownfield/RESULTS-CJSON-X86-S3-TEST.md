@@ -1,6 +1,7 @@
 # RESULTS-CJSON-X86-S3-TEST: the first build of cJSON's x86 half holds; stage 3 goes on by the number of steps (row 1053)
 
 2026-12-24, the 369th vir head, local branch `row1053`. Predictions pinned at dab1a262 (PREDICTIONS-CJSON-X86-S3-TEST) before the build. **One build, bf-1559, `saltbuild EXIT=0` at the first try. It is build 1 of at most 28.**
+*Note of 2026-12-24, before this branch was published: `dab1a262` is commit `79cbf3a3269f` of this history (the same change to the same files, equal by `git patch-id --stable`, with the same message). The page wrote the name that the commit had before the branch was carried onto a later base; that name is in no published history. In this history too, each pin is committed before the results that score it.*
 **DECLARED** (row 910): the term returns 0 where the C returns nothing.
 
 **What is proved, and of what.** For T's hardened term of cJSON_Minify v1.7.10, on every store with the region map R, where R has the region at p with L ≤ 2^60 cells, at every 0 ≤ into ≤ json ≤ L and any four flags:

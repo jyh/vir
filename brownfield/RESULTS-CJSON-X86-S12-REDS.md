@@ -1,6 +1,7 @@
 # RESULTS-CJSON-X86-S12-REDS: `cj_value_typed` is red with either false post and green as it is (row 1053)
 
 2026-12-24, the 371st vir head, local branch `row1053`. Predictions pinned at d5430a4c (PREDICTIONS-CJSON-X86-S12-REDS) before the build. **Build 6 of at most 28: bf-1564, `saltbuild EXIT=1`, as a red file must.**
+*Note of 2026-12-24, before this branch was published: `d5430a4c` is commit `4fa500505105` of this history (the same change to the same files, equal by `git patch-id --stable`, with the same message). The page wrote the name that the commit had before the branch was carried onto a later base; that name is in no published history. In this history too, each pin is committed before the results that score it.*
 
 | id | verdict | measured |
 |---|---|---|
