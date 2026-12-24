@@ -29,6 +29,7 @@ The file took 152 s in bf-1560 and 49 s in bf-1561; the logs do not say why the 
 
 ## Limits
 - **No red yet.** Nothing here shows that the statement would fail for a term that leaves the range. The red file is the next build: a block's lemma with one bound taken away, and the count.
+  **Since build 4 (bf-1562) there is one:** RESULTS-CJSON-X86-S3-REDS, for block 39's lemma alone; T's term is not changed there.
 - The premises are not shown to hold of a store; the witness stage has that.
 - The heartbeats of the block lemmas were not measured; every lemma of the two files builds under the default limit.
 - The generator has no compare mode. That the committed file is what it writes was seen once, by the diff after the mend.
