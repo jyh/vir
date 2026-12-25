@@ -1,0 +1,11 @@
+Q1 strlcpy stage 3 reads 6   MOVED=['CP2'] want=['CP2'] MOVED as named
+Q2 D6 total 9                MOVED=['CP3'] want=['CP3'] MOVED as named
+Q3 an owner stage moved      MOVED=['CP4'] want=['CP4'] MOVED as named
+Q4 adler 0b reads 6          MOVED=['CP5'] want=['CP5'] MOVED as named
+Q5 sum_copy total 16         MOVED=['CP6'] want=['CP6'] MOVED as named
+Q6 m2 value L2 short         MOVED=['CP7'] want=['CP7'] MOVED as named
+Q7 a REFUSED line            MOVED=['CP1', 'CP8'] want=['CP1', 'CP8'] MOVED as named
+Q8 an old section moved      MOVED=['CP8'] want=['CP8'] MOVED as named
+Q9 a new label lost          MOVED=['CP10'] want=['CP10'] MOVED as named
+Q10 a selftest arm lost      MOVED=['CP11'] want=['CP11'] MOVED as named
+plants_922: 10 of 10 plants move exactly their named predictions

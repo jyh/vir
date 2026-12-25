@@ -1,0 +1,8 @@
+dn_spec --nativeM2: object object-MUSL/dn_expand_m2.c; 616 cases (dn_census 611 + musl_fix_candidates EXTRA 5)
+CM1 (specM2 at boundM2 = native return and dest cells): 0 of 616 differ
+most iterations any case used: 11; cases where boundM2 - 1 ends nothing: 19
+  T10 src=0 space=0 bound=1 msg=[1, 97, 0]
+  P041 src=0 space=0 bound=1 msg=[1, 0, 192, 3]
+  P069 src=0 space=0 bound=1 msg=[128, 192]
+  P073 src=0 space=0 bound=1 msg=[2]
+  P076 src=0 space=0 bound=1 msg=[1, 5, 64, 1, 2, 64, 2, 1, 192, 3]

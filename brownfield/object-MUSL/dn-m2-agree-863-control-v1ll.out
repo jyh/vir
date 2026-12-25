@@ -1,0 +1,20 @@
+population: dn_census 611 + EXTRA 5 = 616 cases
+model M2 outcomes: RET-1 598, RET>=0 18
+predicted for the control (model p1 != model M2): 29 of 616
+native (object object-MUSL/dn_expand_m2.c) outcomes: RET-1 598, RET>=0 18
+model vs native: 0 mismatches of 616
+T: tools/llvm2s1.py sha256/16 2733de6f8015a0d3 on object-MUSL/dn_expand.O0.ll; mode = cut_planner EXTRA dn_m2_j {layer, nodefault, capvar, movechk, poison_join, heapcap, outtag, gepchain, oneregion=base:end,src, ptreq, intphi, liveload}; fuel 400000
+  T DISAGREES T1 overflow: two labels, 8 bytes out, sp native=RET -1 #14447e12 T=('FAULT', 'load', 'DEST', 4)
+  T DISAGREES T2 hang: a pointer to itself native=RET -1 #c9ea66b9 T=('HANG',)
+  T DISAGREES T11 BOUND by hand: pointer into itself,  native=RET -1 #c9ea66b9 T=('RET', 2)
+  T DISAGREES P051 native=RET -1 #607caea1 T=('FAULT', 'load', 'DEST', 6)
+  T DISAGREES P056 native=RET -1 #23734b37 T=('HANG',)
+  T DISAGREES P074 native=RET -1 #dff4a256 T=('RET', 2)
+  T DISAGREES P109 native=RET -1 #961b6dd3 T=('HANG',)
+  T DISAGREES P149 native=RET -1 #6bb178d6 T=('HANG',)
+  T DISAGREES P208 native=RET -1 #6952ca52 T=('HANG',)
+  T DISAGREES P211 native=RET -1 #8197e2ff T=('HANG',)
+  T DISAGREES P212 native=RET -1 #e200a093 T=('HANG',)
+  T DISAGREES P229 native=RET -1 #1fd22a9a T=('HANG',)
+T intake: ACCEPTED; T outcomes: FAULT 5, HANG 14, RET-1 574, RET>=0 23; T disagrees with native on 29 of 616
+DONE: rc 1

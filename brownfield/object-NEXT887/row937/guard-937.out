@@ -1,0 +1,3 @@
+chain_guard --lines: 360 declared stage files, 0 changed since the scored sha 26ff899f (it stored object-NEXT887/row937/regen-937.out)
+chain_guard --regen: regen_937 rc 0, stdout EQUALS object-NEXT887/row937/regen-937.out (5837 bytes)
+chain_guard: rc 0

@@ -1,0 +1,25 @@
+=== cjson_minify_v1710.O0.ll  defines=1  pointer params=['json']
+  D16 0/16  REC 0/10  WIDE 0/2
+   20x  REJECTED: outside the first subset: ret void  [llvm2s1.py:1252]
+    8x  REJECTED: outside the first subset: %lnot = xor i1 %36, true  [llvm2s1.py:1252]
+=== cjson_minify_v1711.O0.ll  defines=4  pointer params=['json']
+  D16 0/16  REC 0/10  WIDE 0/2
+   28x  REJECTED: need exactly one define, found 4  [llvm2s1.py:40]
+=== mbedtls_psk_hint_v270.O0.ll  defines=1  pointer params=['ssl', 'p', 'end']
+  D16 0/16  REC 0/18  WIDE 0/20
+   53x  REJECTED: gep on a non-pointer  [llvm2s1.py:1189]
+    1x  REJECTED: out-tag: only null or a heap-cap base is written through a pointer parameter: store ptr %add.ptr, ptr %7  [llvm2s1.py:985]
+          REC:unesc_w_fixed_j
+=== mbedtls_psk_hint_v272.O0.ll  defines=1  pointer params=['ssl', 'p', 'end']
+  D16 0/16  REC 0/18  WIDE 0/20
+   39x  REJECTED: a pointer used as a value  [llvm2s1.py:748]
+   15x  REJECTED: GEP scale: i8 on a region of ptr (one element type per region; width and scale must match)  [llvm2s1.py:580]
+=== cares_inet_net_pton_ipv6_v1190.O0.ll  defines=1  pointer params=['src', 'dst']
+  D16 0/16  REC 0/11  WIDE 0/6
+   33x  REJECTED: scalar slot %bits escapes in: %call55 = call i32 @getv4(ptr noundef %32, ptr noundef %33, ptr noundef %bits)  [llvm2s1.py:438]
+=== musl_inet_pton_v117.O0.ll  defines=2  pointer params=['s', 'a0']
+  D16 0/16  REC 0/11  WIDE 0/6
+   33x  REJECTED: need exactly one define, found 2  [llvm2s1.py:40]
+=== musl_inet_pton_v118.O0.ll  defines=2  pointer params=['s', 'a0']
+  D16 0/16  REC 0/11  WIDE 0/6
+   33x  REJECTED: need exactly one define, found 2  [llvm2s1.py:40]

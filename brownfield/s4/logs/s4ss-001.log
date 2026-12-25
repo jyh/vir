@@ -1,0 +1,16 @@
+S4-SUDO-START SST2 inputs 1003: 1003 equal; 11 fields, the word at rsp0 and 30367 cells compared
+S4-SUDO-START SST3 the premises on the input hold on 974 of 1003; they fail on 29, of which 29 have size 0 (inputs with size 0: 29)
+S4-SUDO-START SST4 as predicted  'W(CB + 16) = 0;': differs in ['[CB+16]'] on V1
+S4-SUDO-START SST4 as predicted  'W(CB + 24) = 0;': differs in ['[CB+24]'] on V1
+S4-SUDO-START SST4 as predicted  '"r"(ENV0 - 8)': differs in ['r12'] on V1
+S4-SUDO-START SST4 as predicted  '"r"(RSP0)': differs in ['rsp', '[rsp0]'] on V1
+S4-SUDO-START SST4 as predicted  '"r"(BUF + 8)': differs in ['r14'] on V1
+S4-SUDO-START SST4 as predicted  '"r"(CB + 8)': differs in ['rbx'] on V1
+S4-SUDO-START SST4 as predicted  'W(ENV0) = ARGS + 8;': differs in ['[env0]'] on V1
+S4-SUDO-START SST4 as predicted  'W(ENV0 + 8) = n - 1;': differs in ['[env0+8]'] on V1
+S4-SUDO-START SST4 as predicted  'W(ENV0 + 16) = USER + 8;': differs in ['[env0+16]'] on V1
+S4-SUDO-START SST4 as predicted  'W(ENV0 + 24) = size + 1;': differs in ['[env0+24]'] on V1
+S4-SUDO-START SST4 as predicted  'j < (int)n ? in[j] + (j == 0) : 0;': differs in ['a0'] on V1
+S4-SUDO-START SST4 as predicted  'j < (int)size ? (uint64_t)(j == 0) : PAT;': differs in ['u0'] on V1
+S4-SUDO-START SST4 as predicted  'memcpy((void *)(BASE + 4096), img, np);': differs in ['rip'] on V1
+S4-SUDO-START-END ok

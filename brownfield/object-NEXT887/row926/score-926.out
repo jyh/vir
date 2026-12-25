@@ -1,0 +1,18 @@
+CL1   FALSE
+CL2   HOLDS
+CL3   FALSE
+CL4   HOLDS
+CL5   HOLDS
+CL6   HOLDS
+CL7   FALSE
+CL8   HOLDS
+CL9   FALSE
+CL10  HOLDS
+CL11  HOLDS
+CL12  HOLDS
+CL13  HOLDS
+  note CL1: OWNED BY lines in the run 141, in chains 27-31 0
+  note CL3: value 1, len 1 (row 534) 6 (106..110, 115) · value 3, the NMAX loops (row 534) 2 (116..117)
+  note CL7: 534: 17 = 5 + 4 + 3 + 5 read [6, 4, 2, 5]
+score_926: 9 of 13 scored predictions HOLD; not HOLDS: CL1 FALSE CL3 FALSE CL7 FALSE CL9 FALSE (CL9' and CL10' are read by the stored runs' own diff -r)
+score_926: the run REPRODUCES the recorded verdicts

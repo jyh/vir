@@ -1,0 +1,33 @@
+$ python3 -I tools/dn_item5_domain.py   (rc 0)
+TARGETED: 11 cases; predicted AGREE 6 · BOUND 1 · CLAMP 2 · HANG 1 · OVERFLOW 1
+POPULATION: 600 cases; predicted AGREE 585 · HANG 12 · OVERFLOW 3
+dn_item5_domain: C1 over 611 census cases; C2 over 9 printed v1 returns; C3 over 591 in the domain and 3 off it with a v1 return; 0 failures
+
+$ python3 -I tools/dn_item5_domain.py --mutant nobound   (rc 1)
+TARGETED: 11 cases; predicted AGREE 7 · CLAMP 2 · HANG 1 · OVERFLOW 1
+POPULATION: 600 cases; predicted AGREE 585 · HANG 12 · OVERFLOW 3
+dn_item5_domain --mutant nobound: C1 over 611 census cases; C2 over 9 printed v1 returns; C3 over 592 in the domain and 2 off it with a v1 return; 3 failures
+  FAIL T11 BOUND by hand: pointer into itself, "a": C1: predicted AGREE, census BOUND
+  FAIL T11 BOUND by hand: pointer into itself, "a": C3: in the domain, walk1 (2, 2 cells) != spec (-1, 2 cells)
+  FAIL TARGETED: C1: census counts (11, {'AGREE': 6, 'BOUND': 1, 'CLAMP': 2, 'HANG': 1, 'OVERFLOW': 1}), predicted 11 cases {'OVERFLOW': 1, 'HANG': 1, 'CLAMP': 2, 'AGREE': 7}
+
+$ python3 -I tools/dn_item5_domain.py --mutant clamp256   (rc 1)
+TARGETED: 11 cases; predicted AGREE 8 · BOUND 1 · HANG 1 · OVERFLOW 1
+POPULATION: 600 cases; predicted AGREE 585 · HANG 12 · OVERFLOW 3
+dn_item5_domain --mutant clamp256: C1 over 611 census cases; C2 over 9 printed v1 returns; C3 over 593 in the domain and 1 off it with a v1 return; 5 failures
+  FAIL T3 clamp: 256 bytes out, space 300: C1: predicted AGREE, census CLAMP
+  FAIL T3 clamp: 256 bytes out, space 300: C3: in the domain, walk1 (257, 256 cells) != spec (-1, 192 cells)
+  FAIL T4 clamp: 255 bytes out, space 300: C1: predicted AGREE, census CLAMP
+  FAIL T4 clamp: 255 bytes out, space 300: C3: in the domain, walk1 (256, 255 cells) != spec (-1, 192 cells)
+  FAIL TARGETED: C1: census counts (11, {'AGREE': 6, 'BOUND': 1, 'CLAMP': 2, 'HANG': 1, 'OVERFLOW': 1}), predicted 11 cases {'OVERFLOW': 1, 'HANG': 1, 'AGREE': 8, 'BOUND': 1}
+
+$ python3 -I tools/dn_item5_domain.py --mutant v1room   (rc 1)
+TARGETED: 11 cases; predicted AGREE 7 · BOUND 1 · CLAMP 2 · HANG 1
+POPULATION: 600 cases; predicted AGREE 588 · HANG 12
+dn_item5_domain --mutant v1room: C1 over 611 census cases; C2 over 9 printed v1 returns; C3 over 595 in the domain and 3 off it with a v1 return; 6 failures
+  FAIL T1 overflow: two labels, 8 bytes out, space 4: C1: predicted AGREE, census OVERFLOW
+  FAIL TARGETED: C1: census counts (11, {'AGREE': 6, 'BOUND': 1, 'CLAMP': 2, 'HANG': 1, 'OVERFLOW': 1}), predicted 11 cases {'AGREE': 7, 'HANG': 1, 'CLAMP': 2, 'BOUND': 1}
+  FAIL P051: C1: predicted AGREE, census OVERFLOW
+  FAIL P259: C1: predicted AGREE, census OVERFLOW
+  FAIL P522: C1: predicted AGREE, census OVERFLOW
+  FAIL POPULATION: C1: census counts (600, {'AGREE': 585, 'HANG': 12, 'OVERFLOW': 3}), predicted 600 cases {'AGREE': 588, 'HANG': 12}

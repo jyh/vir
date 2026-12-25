@@ -1,0 +1,28 @@
+COUNTS: 5477 names (longest 255 bytes), 21908 cases; in the domain (first zero < 2^31, the parameters i32): 21908
+COUNTS: the controls must disagree on exactly: M1 7034 · M2 7034 · M3 8
+N-V FILE (cares_create_query_whole.c): Mach-O 64-bit executable arm64 -> OK
+N-V OC1: 21908 of 21908 cases equal the mirror (rc, *buflenp, *bufp, every byte)
+N-V OC2 M1: disagrees on 7034 -> EXACTLY the predicted set
+N-V OC2 M2: disagrees on 7034 -> EXACTLY the predicted set
+N-V OC2 M3: disagrees on 8 -> EXACTLY the predicted set
+A-W FILE (cares_create_query_w.c): Mach-O 64-bit executable x86_64 -> OK
+A-W OC1: 21908 of 21908 cases equal the mirror (rc, *buflenp, *bufp, every byte)
+A-W OC2 M1: disagrees on 7034 -> EXACTLY the predicted set
+A-W OC2 M2: disagrees on 7034 -> EXACTLY the predicted set
+A-W OC2 M3: disagrees on 8 -> EXACTLY the predicted set
+A-V FILE (cares_create_query_whole.c): Mach-O 64-bit executable x86_64 -> OK
+A-V OC1: 21908 of 21908 cases equal the mirror (rc, *buflenp, *bufp, every byte)
+A-V OC2 M1: disagrees on 7034 -> EXACTLY the predicted set
+A-V OC2 M2: disagrees on 7034 -> EXACTLY the predicted set
+A-V OC2 M3: disagrees on 8 -> EXACTLY the predicted set
+B-W FILE (cares_create_query_w.c): Mach-O 64-bit executable x86_64 -> OK
+B-W OC1: 21908 of 21908 cases equal the mirror (rc, *buflenp, *bufp, every byte)
+B-W OC2 M1: disagrees on 7034 -> EXACTLY the predicted set
+B-W OC2 M2: disagrees on 7034 -> EXACTLY the predicted set
+B-W OC2 M3: disagrees on 8 -> EXACTLY the predicted set
+B-V FILE (cares_create_query_whole.c): Mach-O 64-bit executable x86_64 -> OK
+B-V OC1: 21908 of 21908 cases equal the mirror (rc, *buflenp, *bufp, every byte)
+B-V OC2 M1: disagrees on 7034 -> EXACTLY the predicted set
+B-V OC2 M2: disagrees on 7034 -> EXACTLY the predicted set
+B-V OC2 M3: disagrees on 8 -> EXACTLY the predicted set
+VERDICT: HOLDS

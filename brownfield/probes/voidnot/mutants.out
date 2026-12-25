@@ -1,0 +1,12 @@
+== M-RV1
+llvm2s1 selftest: 484 arms failed
+  FAIL A37 {} vn - returns native OK 00: ('done', ('int', 1))
+  FAIL A37 {} vn 61 returns native OK 6100: ('done', ('int', 1))
+  FAIL A37 {} vn 62 returns native OK 6200: ('done', ('int', 1))
+== M-BN
+llvm2s1 selftest: 90 arms failed
+  FAIL A37 {} vn 63 returns native OK 0000: ('done', ('int', 0))
+  FAIL A37 {} vn 6163 returns native OK 610000: ('done', ('int', 0))
+  FAIL A37 {} vn 6263 returns native OK 620000: ('done', ('int', 0))
+M-RV1 FAIL lines 484, naming A37 484
+M-BN FAIL lines 90, naming A37 90

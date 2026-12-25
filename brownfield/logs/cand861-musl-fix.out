@@ -1,0 +1,43 @@
+T: tools/llvm2s1.py sha256/16 2733de6f8015a0d3; mode {layer, nodefault, capvar, movechk, poison_join, heapcap, outtag, gepchain} + one-region base:end,src, ptr-eq, int-phi, live-load; fuel 400000
+population: dn_census 611 + EXTRA 5 = 616 cases
+== p1
+  native outcomes: ASAN 5, HANG 14, RET-1 574, RET>=0 23
+  native vs p2 (the model's p2): AGREE/EQ 591, BOUND/ACCEPTS 1, CLAMP/ACCEPTS 2, HANG/HANG 13, OVERFLOW/FAULT 4, X1/FAULT 1, X2/HANG 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+  model vs native: 0 mismatches of 616
+  T intake: ACCEPTED; T outcomes: FAULT 5, HANG 14, RET-1 574, RET>=0 23; T disagrees with native on 0 of 616
+== p2
+  native outcomes: RET-1 596, RET>=0 20
+  native vs p2 (the model's p2): AGREE/EQ 591, BOUND/EQ 1, CLAMP/EQ 2, HANG/EQ 13, OVERFLOW/EQ 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+  model vs native: 0 mismatches of 616
+  T intake: ACCEPTED; T outcomes: RET-1 596, RET>=0 20; T disagrees with native on 0 of 616
+== M1
+  native outcomes: RET-1 594, RET>=0 22
+  native vs p2 (the model's p2): AGREE/EQ 591, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/EQ 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+  model vs native: 0 mismatches of 616
+  T intake: ACCEPTED; T outcomes: RET-1 594, RET>=0 22; T disagrees with native on 0 of 616
+== M2
+  native outcomes: RET-1 598, RET>=0 18
+  native vs p2 (the model's p2): AGREE/EQ 588, AGREE/REFUSES 3, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/EQ 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/REFUSES 1, X5/EQ 1
+  model vs native: 0 mismatches of 616
+  T intake: ACCEPTED; T outcomes: RET-1 598, RET>=0 18; T disagrees with native on 0 of 616
+== M3
+  native outcomes: RET-1 599, RET>=0 17
+  native vs p2 (the model's p2): AGREE/EQ 588, AGREE/REFUSES 3, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/EQ 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/REFUSES 1, X5/REFUSES 1
+  model vs native: 0 mismatches of 616
+  T intake: ACCEPTED; T outcomes: RET-1 599, RET>=0 17; T disagrees with native on 0 of 616
+== K-room
+  native outcomes: HANG 14, RET-1 579, RET>=0 23
+  native vs p2 (the model's p2): AGREE/EQ 591, BOUND/ACCEPTS 1, CLAMP/ACCEPTS 2, HANG/HANG 13, OVERFLOW/EQ 4, X1/EQ 1, X2/HANG 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+  model vs native: 0 mismatches of 616
+  T intake: ACCEPTED; T outcomes: HANG 14, RET-1 579, RET>=0 23; T disagrees with native on 0 of 616
+== K-barrier
+  native outcomes: ASAN 4, RET-1 595, RET>=0 17
+  native vs p2 (the model's p2): AGREE/EQ 588, AGREE/REFUSES 3, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/FAULT 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/REFUSES 1, X5/REFUSES 1
+  model vs native: 0 mismatches of 616
+  T intake: ACCEPTED; T outcomes: FAULT 4, RET-1 595, RET>=0 17; T disagrees with native on 0 of 616
+== K-self
+  native outcomes: ASAN 5, RET-1 593, RET>=0 18
+  native vs p2 (the model's p2): AGREE/EQ 588, AGREE/REFUSES 3, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/FAULT 4, X1/FAULT 1, X2/EQ 1, X3/EQ 1, X4/REFUSES 1, X5/EQ 1
+  model vs native: 0 mismatches of 616
+  T intake: ACCEPTED; T outcomes: FAULT 5, RET-1 593, RET>=0 18; T disagrees with native on 0 of 616
+DONE: rc 0

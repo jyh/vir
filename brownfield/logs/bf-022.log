@@ -1,0 +1,719 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=Brownfield/GreenP.lean file_sha256=4a1fea2c18cd50b1 imports=Brownfield.NoStick,Brownfield.T_sum_copy_P extimports=- prints=3 src=131d83588a70a70d srcfiles=289 start=1795899804189
+saltqueue: ticket P2 seat=root pid=57435
+saltbuild: audit: building the imports first: Brownfield.NoStick Brownfield.T_sum_copy_P
+⚠ [5/715] Replayed VIRL1.Semantics
+warning: VIRL1/Semantics.lean:61:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [621/715] Replayed VIRL1.L1
+warning: VIRL1/L1.lean:71:83: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [625/715] Replayed VIRL2.Sig2
+warning: VIRL2/Sig2.lean:94:46: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [730/766] Replayed VIRL2.Step2
+warning: VIRL2/Step2.lean:30:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [733/766] Replayed VIRL2.Axioms
+warning: VIRL2/Axioms.lean:78:76: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [736/766] Replayed VIRL2.Denot2
+warning: VIRL2/Denot2.lean:43:58: This simp argument is unused:
+  hvs
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵v̵s̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Denot2.lean:45:65: This simp argument is unused:
+  hop
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵o̵p̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [738/766] Replayed VIRL2.Triples
+warning: VIRL2/Triples.lean:26:23: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Triples.lean:93:33: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Triples.lean:96:33: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [740/766] Replayed VIRL2.Adequacy2
+warning: VIRL2/Adequacy2.lean:62:10: 'simp [head] at hh' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/Adequacy2.lean:62:10: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [741/766] Replayed VIRL2.Conservative
+warning: VIRL2/Conservative.lean:114:19: This simp argument is unused:
+  Option.map_some
+
+Hint: Omit it from the simp argument list.
+  simp only [Option.m̵a̵p̵_̵s̵o̵m̵e̵,̵ ̵O̵p̵t̵i̵o̵n̵.̵bind_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Conservative.lean:383:63: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [743/766] Replayed VIRL2.SemBase
+warning: VIRL2/SemBase.lean:37:53: '(rename_i h; simp at h)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/SemBase.lean:37:53: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [744/766] Replayed VIRL2.MaskLemmas
+warning: VIRL2/MaskLemmas.lean:18:63: This simp argument is unused:
+  show Δ₁.length + 1 + m - 1 - Δ₁.length = m by omega
+
+Hint: Omit it from the simp argument list.
+  simp [show Δ₁.length + 1 + m - Δ₁.length = m + 1 by omega,̵ ̵s̵h̵o̵w̵ ̵Δ̵₁̵.̵l̵e̵n̵g̵t̵h̵ ̵+̵ ̵1̵ ̵+̵ ̵m̵ ̵-̵ ̵1̵ ̵-̵ ̵Δ̵₁̵.̵l̵e̵n̵g̵t̵h̵ ̵=̵ ̵m̵ ̵b̵y̵ ̵o̵m̵e̵g̵a̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/MaskLemmas.lean:25:60: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/MaskLemmas.lean:25:60: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/MaskLemmas.lean:94:95: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRL2/MaskLemmas.lean:107:97: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [745/766] Replayed VIRL2.Subst2
+warning: VIRL2/Subst2.lean:14:63: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/Subst2.lean:14:63: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/Subst2.lean:29:90: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRL2/Subst2.lean:100:66: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Subst2.lean:110:68: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [748/766] Replayed VIRL2.RTSubst
+warning: VIRL2/RTSubst.lean:44:69: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:56:71: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:181:73: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:202:75: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ℹ [760/766] Replayed Brownfield.Lift
+info: Brownfield/Lift.lean:58:0: 'Brownfield.lift_sum' depends on axioms: [propext]
+info: Brownfield/Lift.lean:59:0: 'Brownfield.frag_sum' depends on axioms: [propext]
+info: Brownfield/Lift.lean:60:0: 'Brownfield.s1_sum' depends on axioms: [propext]
+⚠ [761/766] Replayed VIRC.Sim
+warning: VIRC/Sim.lean:22:41: '(simp only [Atom.var.injEq]; omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRC/Sim.lean:22:41: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRC/Sim.lean:197:87: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRC/Sim.lean:345:28: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRC/Sim.lean:346:31: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [762/766] Replayed VIRC.S1
+warning: VIRC/S1.lean:146:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/S1.lean:151:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [763/766] Replayed Brownfield.Green
+warning: Brownfield/Green.lean:143:40: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, stA, hge]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:143:70: This simp argument is unused:
+  stA
+
+Hint: Omit it from the simp argument list.
+  simp [S₂, Const.toBool, Const.ofL1, s̵t̵A̵,̵ ̵hge]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:37: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:50: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:77: This simp argument is unused:
+  Nat.reduceLT
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵L̵T̵,̵ ̵Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:170:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, stA, hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:170:69: This simp argument is unused:
+  stA
+
+Hint: Omit it from the simp argument list.
+  simp [S₂, Const.toBool, Const.ofL1, s̵t̵A̵,̵ ̵hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:181:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:181:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:183:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:183:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:185:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff,
+  ̵  ̵ ̵ ̵ ̵ ̵Function.update_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:185:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceSub, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵,̵Function.update_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:188:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:188:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:188:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:189:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:201:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:201:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:201:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:202:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:189:69: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/Green.lean:202:69: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/Green.lean:221:60: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:221:89: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:221:104: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:223:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:239:40: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/Green.lean:267:0: 'Brownfield.loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Green.lean:268:0: 'Brownfield.green' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Green.lean:269:0: 'Brownfield.green_s1' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [765/766] Replayed Brownfield.NoStick
+info: Brownfield/NoStick.lean:52:0: 'Brownfield.s1_nostick' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/NoStick.lean:53:0: 'Brownfield.green_nostick' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (766 jobs).
+Brownfield/GreenP.lean:58:40: warning: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, stA, hge]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:58:70: warning: This simp argument is unused:
+  stA
+
+Hint: Omit it from the simp argument list.
+  simp [S₂, Const.toBool, Const.ofL1, s̵t̵A̵,̵ ̵hge]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:70:37: warning: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:70:50: warning: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:70:62: warning: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:70:77: warning: This simp argument is unused:
+  Nat.reduceLT
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵L̵T̵,̵ ̵Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:70:91: warning: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:70:106: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:85:39: warning: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, stA, hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:85:69: warning: This simp argument is unused:
+  stA
+
+Hint: Omit it from the simp argument list.
+  simp [S₂, Const.toBool, Const.ofL1, s̵t̵A̵,̵ ̵hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:96:91: warning: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:96:106: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:97:39: warning: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:99:91: warning: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:99:106: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:101:91: warning: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff,
+  ̵  ̵ ̵ ̵ ̵ ̵Function.update_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:101:106: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceSub, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵,̵Function.update_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:103:39: warning: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:105:62: warning: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:105:91: warning: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:105:106: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:106:39: warning: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:118:62: warning: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:118:91: warning: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:118:106: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:119:39: warning: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:97:69: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Brownfield/GreenP.lean:103:69: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Brownfield/GreenP.lean:106:69: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Brownfield/GreenP.lean:119:69: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Brownfield/GreenP.lean:138:89: warning: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:138:104: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:142:48: warning: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff,
+  ̵  ̵ ̵ ̵FatP_subst]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:142:75: warning: This simp argument is unused:
+  Nat.reduceLT
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceL̵T̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵Sub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff,
+  ̵  ̵ ̵ ̵FatP_subst]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:142:89: warning: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲Nat.reduceEqDiff,
+  ̵  ̵ ̵ ̵FatP_subst]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:142:104: warning: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲Nat.reduceSub, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵,̵FatP_subst]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:145:39: warning: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Brownfield/GreenP.lean:161:40: warning: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Brownfield.greenP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.greenP_s1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.greenP_nostick' depends on axioms: [propext, Classical.choice, Quot.sound]
+saltbuild EXIT=0
+logged-build: end=1795899846162

@@ -1,0 +1,52 @@
+MODE WIDE framecap=0 one-region=None                              ACCEPTED
+MODE WIDE framecap=0 one-region=s:a0                              ACCEPTED
+MODE WIDE framecap=0 one-region=a0:s                              ACCEPTED
+MODE WIDE framecap=1 one-region=None                              ACCEPTED
+MODE WIDE framecap=1 one-region=s:a0                              ACCEPTED
+MODE WIDE framecap=1 one-region=a0:s                              ACCEPTED
+MODE REC dn_v1_j+dn_v2_j+dn_m2_j one-region=s:a0                  ACCEPTED
+MODE REC dn_v1_j+dn_v2_j+dn_m2_j one-region=a0:s                  ACCEPTED
+population: 15759 cases (cases_890.size()); object FIX6.O0.ll
+table: 15759 rows
+DIFFER WIDE framecap=0 one-region=None                              agree 15747 of 15759
+    differ kind: ASAN:stack-buffer-overflow WRITE vs T done 0                 x12
+    DIFFER 30 313a313a313a313a313a313a313a3a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+DIFFER WIDE framecap=0 one-region=s:a0                              agree 15747 of 15759
+    differ kind: ASAN:stack-buffer-overflow WRITE vs T done 0                 x12
+    DIFFER 30 313a313a313a313a313a313a313a3a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+DIFFER WIDE framecap=0 one-region=a0:s                              agree 15747 of 15759
+    differ kind: ASAN:stack-buffer-overflow WRITE vs T done 0                 x12
+    DIFFER 30 313a313a313a313a313a313a313a3a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+DIFFER WIDE framecap=1 one-region=None                              agree 15747 of 15759
+    differ kind: ASAN:stack-buffer-overflow WRITE vs T done 0                 x12
+    DIFFER 30 313a313a313a313a313a313a313a3a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+DIFFER WIDE framecap=1 one-region=s:a0                              agree 15747 of 15759
+    differ kind: ASAN:stack-buffer-overflow WRITE vs T done 0                 x12
+    DIFFER 30 313a313a313a313a313a313a313a3a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+DIFFER WIDE framecap=1 one-region=a0:s                              agree 15747 of 15759
+    differ kind: ASAN:stack-buffer-overflow WRITE vs T done 0                 x12
+    DIFFER 30 313a313a313a313a313a313a313a3a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+DIFFER REC dn_v1_j+dn_v2_j+dn_m2_j one-region=s:a0                  agree 15747 of 15759
+    differ kind: ASAN:stack-buffer-overflow WRITE vs T done 0                 x12
+    DIFFER 30 313a313a313a313a313a313a313a3a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+DIFFER REC dn_v1_j+dn_v2_j+dn_m2_j one-region=a0:s                  agree 15747 of 15759
+    differ kind: ASAN:stack-buffer-overflow WRITE vs T done 0                 x12
+    DIFFER 30 313a313a313a313a313a313a313a3a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+    DIFFER 30 313a313a313a313a313a313a313a3a313a31 | native ASAN:stack-buffer-overflow WRITE at 16 of a 16-byte 'ip' | T ('done', ('bits', 32, 0), 'a0', [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170])
+inet_pton_diff: modes 8, runs 126072, agree 125976, differ 96
+inet_pton_diff FIX6 rc=1

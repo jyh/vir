@@ -1,0 +1,19 @@
+Brownfield/S2B/CodeDn.lean: namespace Brownfield.BBD; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield', 'Brownfield.S2BS', 'Brownfield.S2BX', 'Brownfield.BB']; 0 named opens; import closure 221 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 9, findings so far 0
+attempts/CodeDnRed.lean: namespace Brownfield.BBD.R; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield', 'Brownfield.S2BS', 'Brownfield.S2BX', 'Brownfield.BB']; 0 named opens; import closure 221 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 9, findings so far 0
+attempts/CodeDnProbe.lean: namespace Brownfield.BBD; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield', 'Brownfield.S2BS', 'Brownfield.S2BX', 'Brownfield.BB', 'Brownfield.BBD', 'VIRC', 'Brownfield.S2BS']; 0 named opens; import closure 221 indexed files (+ external: Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  REDECLARED  Brownfield.BBD.CDn (:15) also at [('brownfield/Brownfield/S2B/CodeDn.lean', 15)]
+  REDECLARED  Brownfield.BBD.hCDn (:18) also at [('brownfield/Brownfield/S2B/CodeDn.lean', 18)]
+  REDECLARED  Brownfield.BBD.boundDn_lt (:22) also at [('brownfield/Brownfield/S2B/CodeDn.lean', 22)]
+  REDECLARED  Brownfield.BBD.bytesDn_lt (:28) also at [('brownfield/Brownfield/S2B/CodeDn.lean', 28)]
+  REDECLARED  Brownfield.BBD.hbytesDn (:31) also at [('brownfield/Brownfield/S2B/CodeDn.lean', 31)]
+  REDECLARED  Brownfield.BBD.PDn (:34) also at [('brownfield/Brownfield/S2B/CodeDn.lean', 34)]
+  REDECLARED  Brownfield.BBD.hcanonDn (:37) also at [('brownfield/Brownfield/S2B/CodeDn.lean', 37)]
+  REDECLARED  Brownfield.BBD.needMainDn (:47) also at [('brownfield/Brownfield/S2B/CodeDn.lean', 47)]
+  REDECLARED  Brownfield.BBD.needTblDn (:50) also at [('brownfield/Brownfield/S2B/CodeDn.lean', 50)]
+  named opens 0, declarations 9, findings so far 9
+open_census: 9 finding(s) over 3 file(s); index 6932 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; an `open` not at column 0 is not read; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.

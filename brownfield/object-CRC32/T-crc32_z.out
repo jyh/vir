@@ -1,0 +1,17 @@
+(False, False, False) movechk=False: REJECTED: outside the first subset: %not = xor i64 %1, -1
+(False, False, True) movechk=False: REJECTED: outside the first subset: %not = xor i64 %1, -1
+(False, True, False) movechk=False: REJECTED: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+(False, True, True) movechk=False: REJECTED: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+(True, False, False) movechk=False: REJECTED: outside the first subset: %not = xor i64 %1, -1
+(True, False, True) movechk=False: REJECTED: outside the first subset: %not = xor i64 %1, -1
+(True, True, False) movechk=False: REJECTED: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+(True, True, True) movechk=False: REJECTED: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+(False, False, False) movechk=True: REJECTED: outside the first subset: %not = xor i64 %1, -1
+(False, False, True) movechk=True: REJECTED: outside the first subset: %not = xor i64 %1, -1
+(False, True, False) movechk=True: REJECTED: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+(False, True, True) movechk=True: REJECTED: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+(True, False, False) movechk=True: REJECTED: outside the first subset: %not = xor i64 %1, -1
+(True, False, True) movechk=True: REJECTED: outside the first subset: %not = xor i64 %1, -1
+(True, True, False) movechk=True: REJECTED: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+(True, True, True) movechk=True: REJECTED: outside the first subset: %arrayidx = getelementptr inbounds nuw [256 x i32], ptr @crc_table, i64 0, i64 %and2
+t_modes: 0 accepted, 16 rejected of 16

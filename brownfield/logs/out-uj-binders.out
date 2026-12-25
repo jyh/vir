@@ -1,0 +1,7 @@
+BINDERS unesc_x86j_of_gen vs unesc_x86j_out: IDENTICAL (1598 chars)
+CONTROL (one binder planted): DIFFERS
+CONCLUSION, the lines that differ (A -> B):
+  -            (valOf (vOfP (joinS fr ff 0 zs) (BitVec.ofInt 64 size).toNat)) ws) ∨
+  +            (valOf (vOfP (joinS fr ff 0 zs) (BitVec.ofInt 64 size).toNat)) ws ∧
+  +          ∀ i : Nat, i < Lu → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay ua) (BitVec.ofNat 64 i)) 8 =
+  +            BitVec.ofInt 64 ((hOfP ua fu (joinS fr ff 0 zs) (BitVec.ofInt 64 size).toNat) (ua + (i : Int)))) ∨

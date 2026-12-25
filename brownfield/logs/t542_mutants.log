@@ -1,0 +1,61 @@
+== M-G6a: one line: if False:
+-- M-G6a g6a_diff: t_modes: 0 accepted, 16 rejected of 16
+  16 pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast
+-- M-G6a g6a_wide: t_modes: 0 accepted, 16 rejected of 16
+  16 pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast
+-- M-G6a g7_ret: t_modes: 16 accepted, 0 rejected of 16
+-- M-G6a g8_null: t_modes: 16 accepted, 0 rejected of 16
+-- M-G6a g8_deref: t_modes: 0 accepted, 16 rejected of 16
+  16 load through a non-pointer
+-- M-G6a unescape_one: t_modes: 16 accepted, 0 rejected of 16
+-- M-G6a unescape_one_fixed: t_modes: 0 accepted, 16 rejected of 16
+  16 pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast
+-- M-G6a unescape_one_m1: t_modes: 0 accepted, 16 rejected of 16
+  16 pointer difference on a region of None (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast
+-- M-G6a unescape_one_m2: t_modes: 16 accepted, 0 rejected of 16
+== M-G7: one line: if False:
+-- M-G7 g6a_diff: t_modes: 16 accepted, 0 rejected of 16
+-- M-G7 g6a_wide: t_modes: 0 accepted, 16 rejected of 16
+  16 pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast
+-- M-G7 g7_ret: t_modes: 0 accepted, 16 rejected of 16
+  16 a pointer used as a value
+-- M-G7 g8_null: t_modes: 0 accepted, 16 rejected of 16
+  16 a pointer used as a value
+-- M-G7 g8_deref: t_modes: 0 accepted, 16 rejected of 16
+  16 load through a non-pointer
+-- M-G7 unescape_one: t_modes: 0 accepted, 16 rejected of 16
+  16 a pointer used as a value
+-- M-G7 unescape_one_fixed: t_modes: 0 accepted, 16 rejected of 16
+   8 a pointer used as a value
+   8 sub without nsw/nuw (wrapping needs a mod L1 lacks): %sub = sub i64 %14, %sub.ptr.sub
+-- M-G7 unescape_one_m1: t_modes: 0 accepted, 16 rejected of 16
+   8 a pointer used as a value
+   8 sub without nsw/nuw (wrapping needs a mod L1 lacks): %sub = sub i64 %12, %sub.ptr.sub
+-- M-G7 unescape_one_m2: t_modes: 0 accepted, 16 rejected of 16
+  16 a pointer used as a value
+== M-G8: one line: pass
+-- M-G8 g6a_diff: t_modes: 16 accepted, 0 rejected of 16
+-- M-G8 g6a_wide: t_modes: 0 accepted, 16 rejected of 16
+  16 pointer difference on a region of i32 (only i8 cells, where a byte is an element): %sub.ptr.sub = sub i64 %sub.ptr.lhs.cast, %sub.ptr.rhs.cast
+-- M-G8 g7_ret: t_modes: 16 accepted, 0 rejected of 16
+-- M-G8 g8_null: t_modes: 0 accepted, 16 rejected of 16
+  16 operand 'null'
+-- M-G8 g8_deref: t_modes: 0 accepted, 16 rejected of 16
+  16 operand 'null'
+-- M-G8 unescape_one: t_modes: 16 accepted, 0 rejected of 16
+-- M-G8 unescape_one_fixed: t_modes: 0 accepted, 16 rejected of 16
+   8 operand 'null'
+   8 sub without nsw/nuw (wrapping needs a mod L1 lacks): %sub = sub i64 %14, %sub.ptr.sub
+-- M-G8 unescape_one_m1: t_modes: 0 accepted, 16 rejected of 16
+   8 operand 'null'
+   8 sub without nsw/nuw (wrapping needs a mod L1 lacks): %sub = sub i64 %12, %sub.ptr.sub
+-- M-G8 unescape_one_m2: t_modes: 16 accepted, 0 rejected of 16
+M-G6a rc=1 check_t_sudo: 32 DIFFER
+   1 check_t_sudo:   16 g6a_diff   16 g6a_wide 
+  96 g7_ret   16 g8_deref   96 g8_null 
+M-G7 rc=1 check_t_sudo: 32 DIFFER
+   1 check_t_sudo:   16 g7_ret   16 g8_null 
+  96 g6a_diff   16 g6a_wide   16 g8_deref 
+M-G8 rc=1 check_t_sudo: 32 DIFFER
+   1 check_t_sudo:   16 g8_deref   16 g8_null 
+  96 g6a_diff   16 g6a_wide   96 g7_ret 

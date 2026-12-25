@@ -1,0 +1,8 @@
+poly read from CrcSpec.lean: 0xedb88320
+CN1 build: rc=0, 0 warning line(s)
+CN2: 1025 cases, 1025 equal to the spec, 0 not; ASan reports 0; native rc 0
+CN3: native crc32_z_V1(0, "123456789", 9) = 0xcbf43926
+CN4 (i) spec mutant (poly ^ 1): differs on 916 of 1000 non-empty cases; agrees on 80 of 80 zero-register cases
+CN4 (ii) native table mutant (crc_table[1] ^ 1): differs from the spec on 199 of 1025 cases; ASan reports 0; rc 0
+peak RSS 37 MB (cap 2048 MB)
+VERDICT: HOLDS

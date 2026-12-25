@@ -1,0 +1,15 @@
+lib changed lines vs probe = 1 ; lines 374
+   -  STATUS-vir row 830 step B (declared probe, NOT of record): sudo set_cmnd's FIXED W twin at the instance of
+   +  STATUS-vir row 830 step B (copied from attempts/WitUwProbe.lean, green at bf-929): sudo set_cmnd's FIXED W twin at the instance of
+redL changed lines vs lib = 2 ; lines 374
+   -  STATUS-vir row 830 step B (copied from attempts/WitUwProbe.lean, green at bf-929): sudo set_cmnd's FIXED W twin at the instance of
+   +  STATUS-vir row 830 step B RED L (the layout's): X86WitUw with ONE change, env0 one word higher, so the eight words end past envTop: sudo 
+   -  env0 := 0x1000FFC0
+   +  env0 := 0x1000FFC8
+redS changed lines vs lib = 2 ; lines 374
+   -  STATUS-vir row 830 step B (copied from attempts/WitUwProbe.lean, green at bf-929): sudo set_cmnd's FIXED W twin at the instance of
+   +  STATUS-vir row 830 step B RED S (the store's): X86WitUw with ONE change, the heap region one cell short of sizeW 1 1 [1, 2] = 4: sudo set
+   -def LcUw : Nat := 4
+   +def LcUw : Nat := 3
+redL hi line/col: [(315, 11)]
+redS hLc lines/cols: [(335, 20), (343, 20), (351, 20), (358, 20)]

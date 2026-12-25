@@ -1,0 +1,17 @@
+unescape_one W0 rc=0 RESULT 78 79 7a 00
+unescape_one W1 rc=-6 READ 1 from+2
+unescape_one W2 rc=-6 WRITE 1 user_args+2
+unescape_one W3 rc=-6 WRITE 1 user_args+1
+unescape_one_fixed W0 rc=0 RESULT 78 79 7a 00
+unescape_one_fixed W1 rc=0 RESULT 5c 00
+unescape_one_fixed W2 rc=0 RESULT 5c 00
+unescape_one_fixed W3 rc=0 RESULT NULL
+unescape_one_m1 W0 rc=0 RESULT 78 79 7a 00
+unescape_one_m1 W1 rc=-6 READ 1 from+2
+unescape_one_m1 W2 rc=0 RESULT NULL
+unescape_one_m1 W3 rc=0 RESULT NULL
+unescape_one_m2 W0 rc=0 RESULT 78 79 7a 00
+unescape_one_m2 W1 rc=0 RESULT 5c 00
+unescape_one_m2 W2 rc=0 RESULT 5c 00
+unescape_one_m2 W3 rc=-6 WRITE 1 user_args+1
+run_asan_sudo: 16 runs, 0 unclassified or unbuilt

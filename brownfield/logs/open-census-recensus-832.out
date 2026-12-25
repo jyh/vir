@@ -1,0 +1,19 @@
+MUTANT join-every-indented-line: selftest rc 1; FAIL arms ['S7']
+population: 1034 .lean files under Brownfield/ and attempts/
+files whose opens differ (row 759 vs row 832): 6
+  Brownfield/S2B/X86WitW4Main.lean  +whole ['Brownfield.WRD', 'Brownfield.WR4K']  -whole []  named +0
+  attempts/WalkUwCount.lean  +whole []  -whole []  named +0
+  attempts/WholeRunsProbe.lean  +whole ['Brownfield.S2BXJ']  -whole []  named +0
+  attempts/WholeWalkW4Count.lean  +whole []  -whole []  named +0
+  attempts/WholeWalkW4Kernel.lean  +whole ['Brownfield.WRD', 'Brownfield.WR4K']  -whole []  named +0
+  attempts/X86WitW4MainRed.lean  +whole ['Brownfield.WRD', 'Brownfield.WR4K']  -whole []  named +0
+  REDECLARED  Brownfield.WW4K.s0W4 (:13) also at [('brownfield/Brownfield/S2B/X86WitW4Main.lean', 13)]
+  REDECLARED  Brownfield.WW4K.okW4 (:21) also at [('brownfield/Brownfield/S2B/X86WitW4Main.lean', 21)]
+  REDECLARED  Brownfield.WW4K.cares_whole_x86j_value_main4 (:25) also at [('brownfield/Brownfield/S2B/X86WitW4Main.lean', 25)]
+  REDECLARED  Brownfield.WW4K.cares_whole_x86j_out_main4 (:28) also at [('brownfield/Brownfield/S2B/X86WitW4Main.lean', 28)]
+  REDECLARED  Brownfield.WW4K.s0W4 (:13) also at [('brownfield/Brownfield/S2B/X86WitW4Main.lean', 13)]
+  REDECLARED  Brownfield.WW4K.okW4 (:21) also at [('brownfield/Brownfield/S2B/X86WitW4Main.lean', 21)]
+  REDECLARED  Brownfield.WW4K.cares_whole_x86j_value_main4 (:25) also at [('brownfield/Brownfield/S2B/X86WitW4Main.lean', 25)]
+  REDECLARED  Brownfield.WW4K.cares_whole_x86j_out_main4 (:28) also at [('brownfield/Brownfield/S2B/X86WitW4Main.lean', 28)]
+  open_census: 8 finding(s) over 6 file(s); index 6597 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; an `open` not at column 0 is not read; the index is compiler/, l1/, l2/, s3/, brownfield/Br
+census over the changed files: rc 1

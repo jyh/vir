@@ -1,0 +1,422 @@
+unesc_w_fixed_j: T object-SUDO/unescape_fixed_w.O0.ll --layer --no-default --cap-var --movechk --poison-join --heap-cap --out-tag --gep-chain --in-tag 2 --ret-heap; CP1 IDENTICAL to Brownfield/TL_unesc_w_fixed_mcvj.lean (68757 B sha256/12=35efdc326b4e); 29 blocks
+=== block 0 (entry)
+  ite eq[add[(0,), (1,)], (0,)]
+    JUMP ((1,), (64, 0), (64, 0), add[(0,), (1,)], (0,), (0,), (0,), x.7, x.8, x.9, x.10, (False,), (0,), (0,))
+  else
+    letE cv0 := x.7
+    letOp mc12_entry load [cv0, sub[add[(0,), (1,)], (1,)]]
+    JUMP ((1,), (64, 0), (64, 0), add[(0,), (1,)], (0,), (0,), (0,), x.7, x.8, x.9, x.10, (False,), (0,), (0,))
+=== block 1 (for.cond)
+  letE cv1 := x.7
+  letOp 2 load [cv1, x.3]
+  ite not[eq[2, (0,)]]
+    JUMP ((2,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    JUMP ((7,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 2 (for.body)
+  JUMP ((3,), x.1, (64, 0), x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 3 (while.cond)
+  letE cv6 := x.7
+  letOp 4 load [cv6, x.3]
+  letOp arrayidx_ix m:(('toIntS', 64),) [x.2]
+  letE 6_raw :=
+      ite eq[4, (1,)]
+        letE cv2 := x.9
+        letOp 6_raw_1 load [cv2, add[(0,), arrayidx_ix]]
+        ret 6_raw_1
+      else
+        ite eq[4, (2,)]
+          letE cv3 := x.10
+          letOp 6_raw_2 load [cv3, add[(0,), arrayidx_ix]]
+          ret 6_raw_2
+        else
+          letE cv4 := x.9
+          letOp 6_raw_f load [cv4, (-1,)]
+          ret 6_raw_f
+  letE pzj_6_raw :=
+      ite and[le[(0,), 6_raw], le[6_raw, (255,)]]
+        ret (0,)
+      else
+        letE cv5 := x.9
+        letOp pzl_6_raw load [cv5, (-1,)]
+        ret (0,)
+  letOp 6 m:(('ofInt', 8),) [6_raw]
+  letOp tobool1_eq m:(('cmp', 'eq', 8),) [6, (8, 0)]
+  ite not[tobool1_eq]
+    JUMP ((4,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    JUMP ((5,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 4 (while.body)
+  letOp inc m:(('bin', 'add', 64),) [x.2, (64, 1)]
+  JUMP ((3,), x.1, inc, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 5 (while.end)
+  letOp add m:(('bin', 'add', 64),) [x.2, (64, 1)]
+  letOp add2 m:(('bin', 'add', 64),) [x.1, add]
+  JUMP ((6,), add2, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 6 (for.inc)
+  ite eq[add[x.3, (1,)], (0,)]
+    JUMP ((1,), x.1, x.2, add[x.3, (1,)], x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    letE cv7 := x.7
+    letOp mc2_for_inc load [cv7, sub[add[x.3, (1,)], (1,)]]
+    JUMP ((1,), x.1, x.2, add[x.3, (1,)], x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 7 (for.end)
+  letOp cmp m:(('cmp', 'eq', 64),) [x.1, (64, 0)]
+  ite cmp
+    JUMP ((9,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    JUMP ((8,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 8 (lor.lhs.false)
+  ite (False,)
+    JUMP ((9,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    JUMP ((10,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 9 (if.then)
+  JUMP ((28,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, (True,), x.12, (0,))
+=== block 10 (if.end)
+  ite eq[add[(0,), (1,)], (0,)]
+    JUMP ((11,), x.1, x.2, add[(0,), (1,)], (0,), x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    letE cv8 := x.7
+    letOp mc4_if_end load [cv8, sub[add[(0,), (1,)], (1,)]]
+    JUMP ((11,), x.1, x.2, add[(0,), (1,)], (0,), x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 11 (for.cond5)
+  letE cv9 := x.7
+  letOp 16 load [cv9, x.3]
+  ite not[eq[16, (0,)]]
+    JUMP ((12,), x.1, x.2, x.3, x.4, (0,), x.6, x.7, x.8, x.9, x.10, x.11, 16, (0,))
+  else
+    JUMP ((27,), x.1, x.2, x.3, x.4, (0,), x.6, x.7, x.8, x.9, x.10, x.11, 16, (0,))
+=== block 12 (for.body7)
+  JUMP ((13,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 13 (while.cond8)
+  letE 18_raw :=
+      ite eq[x.12, (1,)]
+        letE cv10 := x.9
+        letOp 18_raw_1 load [cv10, x.5]
+        ret 18_raw_1
+      else
+        ite eq[x.12, (2,)]
+          letE cv11 := x.10
+          letOp 18_raw_2 load [cv11, x.5]
+          ret 18_raw_2
+        else
+          letE cv12 := x.9
+          letOp 18_raw_f load [cv12, (-1,)]
+          ret 18_raw_f
+  letE pzj_18_raw :=
+      ite and[le[(0,), 18_raw], le[18_raw, (255,)]]
+        ret (0,)
+      else
+        letE cv13 := x.9
+        letOp pzl_18_raw load [cv13, (-1,)]
+        ret (0,)
+  letOp 18 m:(('ofInt', 8),) [18_raw]
+  letOp tobool9_eq m:(('cmp', 'eq', 8),) [18, (8, 0)]
+  ite not[tobool9_eq]
+    JUMP ((14,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    JUMP ((23,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 14 (while.body10)
+  letE 20_raw :=
+      ite eq[x.12, (1,)]
+        letE cv14 := x.9
+        letOp 20_raw_1 load [cv14, add[x.5, (0,)]]
+        ret 20_raw_1
+      else
+        ite eq[x.12, (2,)]
+          letE cv15 := x.10
+          letOp 20_raw_2 load [cv15, add[x.5, (0,)]]
+          ret 20_raw_2
+        else
+          letE cv16 := x.9
+          letOp 20_raw_f load [cv16, (-1,)]
+          ret 20_raw_f
+  letE pzj_20_raw :=
+      ite and[le[(0,), 20_raw], le[20_raw, (255,)]]
+        ret (0,)
+      else
+        letE cv17 := x.9
+        letOp pzl_20_raw load [cv17, (-1,)]
+        ret (0,)
+  letOp 20 m:(('ofInt', 8),) [20_raw]
+  letOp conv m:(('sext', 8, 32),) [20]
+  letOp cmp12 m:(('cmp', 'eq', 32),) [conv, (32, 92)]
+  ite cmp12
+    JUMP ((15,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    JUMP ((20,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 15 (land.lhs.true)
+  letE 22_raw :=
+      ite eq[x.12, (1,)]
+        letE cv18 := x.9
+        letOp 22_raw_1 load [cv18, add[x.5, (1,)]]
+        ret 22_raw_1
+      else
+        ite eq[x.12, (2,)]
+          letE cv19 := x.10
+          letOp 22_raw_2 load [cv19, add[x.5, (1,)]]
+          ret 22_raw_2
+        else
+          letE cv20 := x.9
+          letOp 22_raw_f load [cv20, (-1,)]
+          ret 22_raw_f
+  letE pzj_22_raw :=
+      ite and[le[(0,), 22_raw], le[22_raw, (255,)]]
+        ret (0,)
+      else
+        letE cv21 := x.9
+        letOp pzl_22_raw load [cv21, (-1,)]
+        ret (0,)
+  letOp 22 m:(('ofInt', 8),) [22_raw]
+  letOp conv15 m:(('sext', 8, 32),) [22]
+  letOp cmp16_eq m:(('cmp', 'eq', 32),) [conv15, (32, 0)]
+  ite not[cmp16_eq]
+    JUMP ((16,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    JUMP ((20,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 16 (land.lhs.true18)
+  letE 24_raw :=
+      ite eq[x.12, (1,)]
+        letE cv22 := x.9
+        letOp 24_raw_1 load [cv22, add[x.5, (1,)]]
+        ret 24_raw_1
+      else
+        ite eq[x.12, (2,)]
+          letE cv23 := x.10
+          letOp 24_raw_2 load [cv23, add[x.5, (1,)]]
+          ret 24_raw_2
+        else
+          letE cv24 := x.9
+          letOp 24_raw_f load [cv24, (-1,)]
+          ret 24_raw_f
+  letE pzj_24_raw :=
+      ite and[le[(0,), 24_raw], le[24_raw, (255,)]]
+        ret (0,)
+      else
+        letE cv25 := x.9
+        letOp pzl_24_raw load [cv25, (-1,)]
+        ret (0,)
+  letOp 24 m:(('ofInt', 8),) [24_raw]
+  letOp conv20 m:(('zext', 8, 32),) [24]
+  letOp cmp21 m:(('cmp', 'eq', 32),) [conv20, (32, 32)]
+  ite cmp21
+    JUMP ((20,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    JUMP ((17,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 17 (lor.lhs.false23)
+  letE 26_raw :=
+      ite eq[x.12, (1,)]
+        letE cv26 := x.9
+        letOp 26_raw_1 load [cv26, add[x.5, (1,)]]
+        ret 26_raw_1
+      else
+        ite eq[x.12, (2,)]
+          letE cv27 := x.10
+          letOp 26_raw_2 load [cv27, add[x.5, (1,)]]
+          ret 26_raw_2
+        else
+          letE cv28 := x.9
+          letOp 26_raw_f load [cv28, (-1,)]
+          ret 26_raw_f
+  letE pzj_26_raw :=
+      ite and[le[(0,), 26_raw], le[26_raw, (255,)]]
+        ret (0,)
+      else
+        letE cv29 := x.9
+        letOp pzl_26_raw load [cv29, (-1,)]
+        ret (0,)
+  letOp 26 m:(('ofInt', 8),) [26_raw]
+  letOp conv25 m:(('zext', 8, 32),) [26]
+  letOp cmp26 m:(('cmp', 'sle', 32),) [(32, 9), conv25]
+  ite cmp26
+    JUMP ((18,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    JUMP ((19,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 18 (land.lhs.true28)
+  letE 28_raw :=
+      ite eq[x.12, (1,)]
+        letE cv30 := x.9
+        letOp 28_raw_1 load [cv30, add[x.5, (1,)]]
+        ret 28_raw_1
+      else
+        ite eq[x.12, (2,)]
+          letE cv31 := x.10
+          letOp 28_raw_2 load [cv31, add[x.5, (1,)]]
+          ret 28_raw_2
+        else
+          letE cv32 := x.9
+          letOp 28_raw_f load [cv32, (-1,)]
+          ret 28_raw_f
+  letE pzj_28_raw :=
+      ite and[le[(0,), 28_raw], le[28_raw, (255,)]]
+        ret (0,)
+      else
+        letE cv33 := x.9
+        letOp pzl_28_raw load [cv33, (-1,)]
+        ret (0,)
+  letOp 28 m:(('ofInt', 8),) [28_raw]
+  letOp conv30 m:(('zext', 8, 32),) [28]
+  letOp cmp31 m:(('cmp', 'sle', 32),) [conv30, (32, 13)]
+  ite cmp31
+    JUMP ((20,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    JUMP ((19,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 19 (if.then33)
+  ite eq[add[x.5, (1,)], (0,)]
+    JUMP ((20,), x.1, x.2, x.3, x.4, add[x.5, (1,)], x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    letE mc2_if_then33 :=
+        ite eq[x.12, (1,)]
+          letE cv34 := x.9
+          letOp mc2_if_then33_1 load [cv34, sub[add[x.5, (1,)], (1,)]]
+          ret mc2_if_then33_1
+        else
+          ite eq[x.12, (2,)]
+            letE cv35 := x.10
+            letOp mc2_if_then33_2 load [cv35, sub[add[x.5, (1,)], (1,)]]
+            ret mc2_if_then33_2
+          else
+            letE cv36 := x.9
+            letOp mc2_if_then33_f load [cv36, (-1,)]
+            ret mc2_if_then33_f
+    JUMP ((20,), x.1, x.2, x.3, x.4, add[x.5, (1,)], x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 20 (if.end35)
+  letOp sub.ptr.sub m:(('ofInt', 64),) [sub[x.4, (0,)]]
+  letOp sub m:(('bin', 'sub', 64),) [x.1, sub.ptr.sub]
+  letOp cmp36 m:(('cmp', 'ult', 64),) [sub, (64, 1)]
+  ite cmp36
+    JUMP ((21,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    JUMP ((22,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 21 (if.then38)
+  JUMP ((28,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, (True,), x.12, (0,))
+=== block 22 (if.end39)
+  ite eq[add[x.5, (1,)], (0,)]
+    letE 34_raw :=
+        ite eq[x.12, (1,)]
+          letE cv37 := x.9
+          letOp 34_raw_1 load [cv37, x.5]
+          ret 34_raw_1
+        else
+          ite eq[x.12, (2,)]
+            letE cv38 := x.10
+            letOp 34_raw_2 load [cv38, x.5]
+            ret 34_raw_2
+          else
+            letE cv39 := x.9
+            letOp 34_raw_f load [cv39, (-1,)]
+            ret 34_raw_f
+    letE pzj_34_raw :=
+        ite and[le[(0,), 34_raw], le[34_raw, (255,)]]
+          ret (0,)
+        else
+          letE cv40 := x.9
+          letOp pzl_34_raw load [cv40, (-1,)]
+          ret (0,)
+    letOp 34 m:(('ofInt', 8),) [34_raw]
+    ite eq[add[x.4, (1,)], (0,)]
+      letOp st7_if_end39_c m:(('toIntU', 8),) [34]
+      letE cv41 := x.8
+      letOp st7_if_end39 store [cv41, x.4, st7_if_end39_c]
+      JUMP ((13,), x.1, x.2, x.3, add[x.4, (1,)], add[x.5, (1,)], x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+    else
+      letE cv43 := x.8
+      letOp mc6_if_end39 load [cv43, sub[add[x.4, (1,)], (1,)]]
+      letOp st7_if_end39_c m:(('toIntU', 8),) [34]
+      letE cv42 := x.8
+      letOp st7_if_end39 store [cv42, x.4, st7_if_end39_c]
+      JUMP ((13,), x.1, x.2, x.3, add[x.4, (1,)], add[x.5, (1,)], x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    letE mc2_if_end39 :=
+        ite eq[x.12, (1,)]
+          letE cv44 := x.9
+          letOp mc2_if_end39_1 load [cv44, sub[add[x.5, (1,)], (1,)]]
+          ret mc2_if_end39_1
+        else
+          ite eq[x.12, (2,)]
+            letE cv45 := x.10
+            letOp mc2_if_end39_2 load [cv45, sub[add[x.5, (1,)], (1,)]]
+            ret mc2_if_end39_2
+          else
+            letE cv46 := x.9
+            letOp mc2_if_end39_f load [cv46, (-1,)]
+            ret mc2_if_end39_f
+    letE 34_raw :=
+        ite eq[x.12, (1,)]
+          letE cv47 := x.9
+          letOp 34_raw_1 load [cv47, x.5]
+          ret 34_raw_1
+        else
+          ite eq[x.12, (2,)]
+            letE cv48 := x.10
+            letOp 34_raw_2 load [cv48, x.5]
+            ret 34_raw_2
+          else
+            letE cv49 := x.9
+            letOp 34_raw_f load [cv49, (-1,)]
+            ret 34_raw_f
+    letE pzj_34_raw :=
+        ite and[le[(0,), 34_raw], le[34_raw, (255,)]]
+          ret (0,)
+        else
+          letE cv50 := x.9
+          letOp pzl_34_raw load [cv50, (-1,)]
+          ret (0,)
+    letOp 34 m:(('ofInt', 8),) [34_raw]
+    ite eq[add[x.4, (1,)], (0,)]
+      letOp st7_if_end39_c m:(('toIntU', 8),) [34]
+      letE cv51 := x.8
+      letOp st7_if_end39 store [cv51, x.4, st7_if_end39_c]
+      JUMP ((13,), x.1, x.2, x.3, add[x.4, (1,)], add[x.5, (1,)], x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+    else
+      letE cv53 := x.8
+      letOp mc6_if_end39 load [cv53, sub[add[x.4, (1,)], (1,)]]
+      letOp st7_if_end39_c m:(('toIntU', 8),) [34]
+      letE cv52 := x.8
+      letOp st7_if_end39 store [cv52, x.4, st7_if_end39_c]
+      JUMP ((13,), x.1, x.2, x.3, add[x.4, (1,)], add[x.5, (1,)], x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 23 (while.end42)
+  letOp sub.ptr.sub45 m:(('ofInt', 64),) [sub[x.4, (0,)]]
+  letOp sub46 m:(('bin', 'sub', 64),) [x.1, sub.ptr.sub45]
+  letOp cmp47 m:(('cmp', 'ult', 64),) [sub46, (64, 1)]
+  ite cmp47
+    JUMP ((24,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    JUMP ((25,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 24 (if.then49)
+  JUMP ((28,), x.1, x.2, x.3, x.4, x.5, x.6, x.7, x.8, x.9, x.10, (True,), x.12, (0,))
+=== block 25 (if.end50)
+  ite eq[add[x.4, (1,)], (0,)]
+    letE cv54 := x.8
+    letOp st3_if_end50 store [cv54, x.4, (32,)]
+    JUMP ((26,), x.1, x.2, x.3, add[x.4, (1,)], x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    letE cv56 := x.8
+    letOp mc2_if_end50 load [cv56, sub[add[x.4, (1,)], (1,)]]
+    letE cv55 := x.8
+    letOp st3_if_end50 store [cv55, x.4, (32,)]
+    JUMP ((26,), x.1, x.2, x.3, add[x.4, (1,)], x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 26 (for.inc52)
+  ite eq[add[x.3, (1,)], (0,)]
+    JUMP ((11,), x.1, x.2, add[x.3, (1,)], x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+  else
+    letE cv57 := x.7
+    letOp mc2_for_inc52 load [cv57, sub[add[x.3, (1,)], (1,)]]
+    JUMP ((11,), x.1, x.2, add[x.3, (1,)], x.4, x.5, x.6, x.7, x.8, x.9, x.10, x.11, x.12, (0,))
+=== block 27 (for.end54)
+  ite eq[add[x.4, (-1,)], (0,)]
+    letE cv58 := x.8
+    letOp st3_for_end54 store [cv58, add[x.4, (-1,)], (0,)]
+    JUMP ((28,), x.1, x.2, x.3, add[x.4, (-1,)], x.5, (0,), x.7, x.8, x.9, x.10, (False,), x.12, (0,))
+  else
+    letE cv60 := x.8
+    letOp mc2_for_end54 load [cv60, sub[add[x.4, (-1,)], (1,)]]
+    letE cv59 := x.8
+    letOp st3_for_end54 store [cv59, add[x.4, (-1,)], (0,)]
+    JUMP ((28,), x.1, x.2, x.3, add[x.4, (-1,)], x.5, (0,), x.7, x.8, x.9, x.10, (False,), x.12, (0,))
+=== block 28 (return)
+  ite x.11
+    ret ((False,), (0,))
+  else
+    ret ((True,), x.6)

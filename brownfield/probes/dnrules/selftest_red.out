@@ -1,0 +1,4 @@
+llvm2s1 selftest: 3 arms failed
+  FAIL A33 raised TypeError("translate() got an unexpected keyword argument 'oneregion'")
+  FAIL A34 raised TypeError("translate() got an unexpected keyword argument 'ptreq'")
+  FAIL A35 raised TypeError("translate() got an unexpected keyword argument 'intphi'")

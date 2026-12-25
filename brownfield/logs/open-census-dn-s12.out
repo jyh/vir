@@ -1,0 +1,22 @@
+Brownfield/S2B/ConstIrr.lean: namespace Brownfield.S2BL; opened whole ['VIRC', 'VIRL1', 'VIRL2']; 0 named opens; import closure 74 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 24, findings so far 0
+Brownfield/S2B/TypedDn.lean: namespace Brownfield.S2BS; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BL']; 2 named opens; import closure 152 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 2, declarations 24, findings so far 0
+Brownfield/S2B/StaticsDn.lean: namespace Brownfield.S2BS; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BL']; 0 named opens; import closure 158 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 14, findings so far 0
+Brownfield/S2B/EnvDn.lean: namespace Brownfield.S2BE; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.LoaderB']; 0 named opens; import closure 162 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 1, findings so far 0
+Brownfield/S2B/TransferDn.lean: namespace Brownfield.S2BS; opened whole ['VIRC', 'VIRL1', 'VIRL2']; 7 named opens; import closure 159 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 7, declarations 9, findings so far 0
+attempts/DnS12Probe.lean: namespace Brownfield.S2BS.DnP; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BL']; 2 named opens; import closure 152 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 2, declarations 16, findings so far 0
+attempts/S12DnReds.lean: namespace Brownfield.S2BS.RD; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BL']; 7 named opens; import closure 160 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 7, declarations 3, findings so far 0
+open_census: 0 finding(s) over 7 file(s); index 6872 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; an `open` not at column 0 is not read; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.

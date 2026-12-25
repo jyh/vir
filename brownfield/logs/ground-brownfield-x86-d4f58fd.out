@@ -1,0 +1,42 @@
+headline_apps at d4f58fd: 32 headlines (m1 = code lines using the name; m2 = raw occurrences)
+layer	name	lib m1	lib m2	wit m1	wit cl	red m1	ground
+brownfield	cares_versions_x86	2	6	0	0	2	GROUNDED
+brownfield	unesc_x86_vT	1	1	0	0	0	UNGROUNDED
+brownfield	unesc_item5_x86	0	1	0	0	0	UNGROUNDED
+brownfield	adler_x86	0	3	0	0	0	UNGROUNDED
+brownfield	crc32_x86	0	5	0	0	0	UNGROUNDED
+brownfield	cares_p1_x86_value	0	2	0	0	0	UNGROUNDED
+brownfield	cares_fixed_x86_value	1	3	0	0	1	GROUNDED
+brownfield	compile_x86_noovf	13	24	0	0	10	GROUNDED
+brownfield	unesc_x86_of_gen	0	3	0	0	0	UNGROUNDED
+brownfield	crc32_x86_of_gen	0	0	0	0	0	UNGROUNDED
+brownfield	strlcpy_x86_of_gen	0	0	0	0	0	UNGROUNDED
+brownfield	cares_count_x86_value	1	3	0	0	1	GROUNDED
+brownfield	unesc_m2_x86	0	2	0	0	0	UNGROUNDED
+brownfield	unesc_m2_x86_value	0	2	0	0	0	UNGROUNDED
+brownfield	sumcopy_x86	0	2	0	0	0	UNGROUNDED
+brownfield	strlcpy_x86	0	5	0	0	0	UNGROUNDED
+brownfield	cares_p1_x86_value_tight	1	3	0	0	1	GROUNDED
+brownfield	unesc_p1_x86_value	1	4	0	0	1	UNGROUNDED
+brownfield	unesc_x86	1	7	0	0	1	UNGROUNDED
+brownfield	cares_size_x86_value	3	10	0	0	3	GROUNDED
+brownfield	compile_x86	0	4	0	0	0	UNGROUNDED
+brownfield	compile_x86_proved	2	9	0	0	2	UNGROUNDED
+brownfield	land_x86_proved	1	4	0	0	0	UNGROUNDED
+brownfield	u32_add_x86_proved	1	5	0	0	0	UNGROUNDED
+brownfield	u32_add_x86_concrete5	0	2	0	0	0	UNGROUNDED
+brownfield	u32_add_x86_concrete	1	5	0	0	0	UNGROUNDED
+brownfield	land_x86_run11	0	1	0	0	0	UNGROUNDED
+brownfield	land_x86_concrete	1	3	0	0	0	UNGROUNDED
+brownfield	land_x86_run	0	1	0	0	0	UNGROUNDED
+brownfield	u32_add_x86_proved'	2	6	0	0	3	UNGROUNDED
+brownfield	land_x86_proved'	2	4	0	0	2	UNGROUNDED
+brownfield	u32_add_x86_run	0	2	0	0	0	UNGROUNDED
+VERDICT: no library application: 16 ['brownfield.unesc_item5_x86', 'brownfield.adler_x86', 'brownfield.crc32_x86', 'brownfield.cares_p1_x86_value', 'brownfield.unesc_x86_of_gen', 'brownfield.crc32_x86_of_gen', 'brownfield.strlcpy_x86_of_gen', 'brownfield.unesc_m2_x86', 'brownfield.unesc_m2_x86_value', 'brownfield.sumcopy_x86', 'brownfield.strlcpy_x86', 'brownfield.compile_x86', 'brownfield.u32_add_x86_concrete5', 'brownfield.land_x86_run11', 'brownfield.land_x86_run', 'brownfield.u32_add_x86_run']
+VERDICT: no application at all (library or probes): 16 ['brownfield.unesc_item5_x86', 'brownfield.adler_x86', 'brownfield.crc32_x86', 'brownfield.cares_p1_x86_value', 'brownfield.unesc_x86_of_gen', 'brownfield.crc32_x86_of_gen', 'brownfield.strlcpy_x86_of_gen', 'brownfield.unesc_m2_x86', 'brownfield.unesc_m2_x86_value', 'brownfield.sumcopy_x86', 'brownfield.strlcpy_x86', 'brownfield.compile_x86', 'brownfield.u32_add_x86_concrete5', 'brownfield.land_x86_run11', 'brownfield.land_x86_run', 'brownfield.u32_add_x86_run']
+VERDICT: named only in library comments or docstrings: 14 ['brownfield.unesc_item5_x86', 'brownfield.adler_x86', 'brownfield.crc32_x86', 'brownfield.cares_p1_x86_value', 'brownfield.unesc_x86_of_gen', 'brownfield.unesc_m2_x86', 'brownfield.unesc_m2_x86_value', 'brownfield.sumcopy_x86', 'brownfield.strlcpy_x86', 'brownfield.compile_x86', 'brownfield.u32_add_x86_concrete5', 'brownfield.land_x86_run11', 'brownfield.land_x86_run', 'brownfield.u32_add_x86_run']
+VERDICT: UNGROUNDED (no chain of applications, through this list, reaches a probe or an example): 26 ['brownfield.unesc_x86_vT', 'brownfield.unesc_item5_x86', 'brownfield.adler_x86', 'brownfield.crc32_x86', 'brownfield.cares_p1_x86_value', 'brownfield.unesc_x86_of_gen', 'brownfield.crc32_x86_of_gen', 'brownfield.strlcpy_x86_of_gen', 'brownfield.unesc_m2_x86', 'brownfield.unesc_m2_x86_value', 'brownfield.sumcopy_x86', 'brownfield.strlcpy_x86', 'brownfield.unesc_p1_x86_value', 'brownfield.unesc_x86', 'brownfield.compile_x86', 'brownfield.compile_x86_proved', 'brownfield.land_x86_proved', 'brownfield.u32_add_x86_proved', 'brownfield.u32_add_x86_concrete5', 'brownfield.u32_add_x86_concrete', 'brownfield.land_x86_run11', 'brownfield.land_x86_concrete', 'brownfield.land_x86_run', "brownfield.u32_add_x86_proved'", "brownfield.land_x86_proved'", 'brownfield.u32_add_x86_run']
+VERDICT: GROUNDED-UNLOGGED (a closed probe application, or a chain to one, but no committed log of that probe blob reads EXIT=0 without sorryAx, or its code writes sorry): 0 []
+VERDICT: OPEN (a chain leaves this list, so the list cannot decide it): 0 []
+SKIPPED (a file that declares its own same-named copy; its unqualified mentions are of the copy; a qualified mention X.name, counted per file, could be of the original and is read by hand): 19 {'brownfield.cares_versions_x86': ['brownfield/attempts/Item5X86EvMutR.lean (qualified mentions 1)'], 'brownfield.unesc_x86_vT': ['brownfield/attempts/Item5X86UpMutH.lean (qualified mentions 1)'], 'brownfield.unesc_item5_x86': ['brownfield/attempts/Item5X86UpMutH.lean (qualified mentions 1)'], 'brownfield.adler_x86': ['brownfield/attempts/X86AvMutV.lean (qualified mentions 1)'], 'brownfield.crc32_x86': ['brownfield/attempts/X86CvMutC5.lean (qualified mentions 2)'], 'brownfield.cares_p1_x86_value': ['brownfield/attempts/X86EvMutV.lean (qualified mentions 2)'], 'brownfield.cares_fixed_x86_value': ['brownfield/attempts/X86FvMutV.lean (qualified mentions 2)'], 'brownfield.cares_count_x86_value': ['brownfield/attempts/X86KvMutV.lean (qualified mentions 2)'], 'brownfield.unesc_m2_x86': ['brownfield/attempts/X86MvMutZ.lean (qualified mentions 2)'], 'brownfield.unesc_m2_x86_value': ['brownfield/attempts/X86MvVMutX.lean (qualified mentions 2)'], 'brownfield.sumcopy_x86': ['brownfield/attempts/X86SfMutV.lean (qualified mentions 2)'], 'brownfield.strlcpy_x86': ['brownfield/attempts/X86SvMutE.lean (qualified mentions 2)'], 'brownfield.cares_p1_x86_value_tight': ['brownfield/attempts/X86TightEvMutV.lean (qualified mentions 2)'], 'brownfield.unesc_p1_x86_value': ['brownfield/attempts/X86UpMutE.lean (qualified mentions 2)'], 'brownfield.unesc_x86': ['brownfield/attempts/X86UvMutE.lean (qualified mentions 2)'], 'brownfield.cares_size_x86_value': ['brownfield/attempts/X86ZvMutV.lean (qualified mentions 2)'], 'brownfield.u32_add_x86_concrete': ['brownfield/attempts/ConcreteEveryA.lean (qualified mentions 1)', 'brownfield/attempts/ConcreteEveryA2.lean (qualified mentions 2)', 'brownfield/attempts/ConcreteEveryA3.lean (qualified mentions 2)'], 'brownfield.land_x86_concrete': ['brownfield/attempts/LandAllMut.lean (qualified mentions 0)', 'brownfield/attempts/LandConcrete.lean (qualified mentions 2)'], 'brownfield.land_x86_run': ['brownfield/attempts/LandAllMut.lean (qualified mentions 0)', 'brownfield/attempts/LandConcrete.lean (qualified mentions 2)']}
+LIMITS: text, not elaborated terms (a same-named binder counts; a name never written is not seen); the population is the search directories only; the list is a snapshot; a `macro "tok"` body counts for tok's invokers, other macro forms are not followed (row 690).

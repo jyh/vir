@@ -1,0 +1,34 @@
+== y9R t≠0 arm (e): 10 steps, walk 209937 (e10 − e0)
+   1 ite   prims 2  Δ  41375  ite eq[add[x.3, (1,)], (0,)]
+   2 letE  prims 0  Δ    445  letE cv24 := x.5
+   3 load  prims 2  Δ  22090  letOp mc2_while_end load [cv24, sub[add[x.3, (1,)], (1,)]]
+   4 letE  prims 0  Δ    442  letE cv23 := x.5
+   5 store prims 0  Δ   2163  letOp st3_while_end store [cv23, x.3, (32,)]
+   6 ite   prims 3  Δ  79109  ite eq[add[add[x.3, (1,)], (-1,)], (0,)]
+   7 letE  prims 0  Δ    395  letE cv22 := x.5
+   8 load  prims 3  Δ  41076  letOp mc6_while_end load [cv22, sub[add[add[x.3, (1,)], (-1,)], (1,)]]
+   9 letE  prims 0  Δ    320  letE cv21 := x.5
+  10 store prims 2  Δ  22522  letOp st7_while_end store [cv21, add[add[x.3, (1,)], (-1,)], (0,)]
+== y8R (d): 12 steps, walk 128629 (d12 − d0)
+   1 ite   prims 2  Δ  35495  ite eq[add[x.4, (1,)], (0,)]
+   2 letE  prims 0  Δ    707  letE cv15 := x.6
+   3 load  prims 2  Δ  19077  letOp mc2_if_end load [cv15, sub[add[x.4, (1,)], (1,)]]
+   4 letE  prims 0  Δ    609  letE cv14 := x.6
+   5 load  prims 0  Δ   1809  letOp 15_raw load [cv14, x.4]
+   6 m     prims 0  Δ    789  letOp 15 m:(('ofInt', 8),)
+   7 ite   prims 2  Δ  43477  ite eq[add[x.3, (1,)], (0,)]
+   8 letE  prims 0  Δ    475  letE cv13 := x.5
+   9 load  prims 2  Δ  23136  letOp mc6_if_end load [cv13, sub[add[x.3, (1,)], (1,)]]
+  10 m     prims 0  Δ    605  letOp st7_if_end_c m:(('toIntU', 8),)
+  11 letE  prims 0  Δ    287  letE cv12 := x.5
+  12 store prims 0  Δ   2163  letOp st7_if_end store [cv12, x.3, st7_if_end_c]
+== by kind and prim count (both series)
+  ite   prims 2  n 3  Δ 41375, 35495, 43477
+  ite   prims 3  n 1  Δ 79109
+  letE  prims 0  n 8  Δ 445, 442, 395, 320, 707, 609, 475, 287
+  load  prims 0  n 1  Δ 1809
+  load  prims 2  n 3  Δ 22090, 19077, 23136
+  load  prims 3  n 1  Δ 41076
+  m     prims 0  n 2  Δ 789, 605
+  store prims 0  n 2  Δ 2163, 2163
+  store prims 2  n 1  Δ 22522

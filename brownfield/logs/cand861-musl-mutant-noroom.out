@@ -1,0 +1,45 @@
+T: tools/llvm2s1.py sha256/16 2733de6f8015a0d3; mode {layer, nodefault, capvar, movechk, poison_join, heapcap, outtag, gepchain} + one-region base:end,src, ptr-eq, int-phi, live-load; fuel 400000
+population: dn_census 611 + EXTRA 5 = 616 cases; MUTANT noroom (native without the room line)
+== M1
+  MISMATCH T1 overflow: two labels, 8 bytes out, sp src=0 space=4 native=ASAN:heap-buffer-overflow WRITE DEST+4 model=RET -1 #14447e12
+  MISMATCH P051 src=1 space=6 native=ASAN:heap-buffer-overflow WRITE DEST+6 model=RET -1 #607caea1
+  MISMATCH P259 src=3 space=2 native=ASAN:heap-buffer-overflow WRITE DEST+2 model=RET -1 #051a98f3
+  MISMATCH P522 src=0 space=3 native=ASAN:heap-buffer-overflow WRITE DEST+3 model=RET -1 #49c31d31
+  native outcomes: ASAN 4, RET-1 590, RET>=0 22
+  native vs p2 (the model's p2): AGREE/EQ 591, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/FAULT 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+  model vs native: 4 mismatches of 616
+== M2
+  MISMATCH T1 overflow: two labels, 8 bytes out, sp src=0 space=4 native=ASAN:heap-buffer-overflow WRITE DEST+4 model=RET -1 #14447e12
+  MISMATCH P051 src=1 space=6 native=ASAN:heap-buffer-overflow WRITE DEST+6 model=RET -1 #607caea1
+  MISMATCH P259 src=3 space=2 native=ASAN:heap-buffer-overflow WRITE DEST+2 model=RET -1 #051a98f3
+  MISMATCH P522 src=0 space=3 native=ASAN:heap-buffer-overflow WRITE DEST+3 model=RET -1 #49c31d31
+  MISMATCH X1 label loop: "a" then a pointer back t src=0 space=10 native=ASAN:heap-buffer-overflow WRITE DEST+10 model=RET -1 #a38afaf4
+  native outcomes: ASAN 5, RET-1 593, RET>=0 18
+  native vs p2 (the model's p2): AGREE/EQ 588, AGREE/REFUSES 3, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/FAULT 4, X1/FAULT 1, X2/EQ 1, X3/EQ 1, X4/REFUSES 1, X5/EQ 1
+  model vs native: 5 mismatches of 616
+== M3
+  MISMATCH T1 overflow: two labels, 8 bytes out, sp src=0 space=4 native=ASAN:heap-buffer-overflow WRITE DEST+4 model=RET -1 #14447e12
+  MISMATCH P051 src=1 space=6 native=ASAN:heap-buffer-overflow WRITE DEST+6 model=RET -1 #607caea1
+  MISMATCH P259 src=3 space=2 native=ASAN:heap-buffer-overflow WRITE DEST+2 model=RET -1 #051a98f3
+  MISMATCH P522 src=0 space=3 native=ASAN:heap-buffer-overflow WRITE DEST+3 model=RET -1 #49c31d31
+  native outcomes: ASAN 4, RET-1 595, RET>=0 17
+  native vs p2 (the model's p2): AGREE/EQ 588, AGREE/REFUSES 3, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/FAULT 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/REFUSES 1, X5/REFUSES 1
+  model vs native: 4 mismatches of 616
+== K-room
+  MISMATCH T1 overflow: two labels, 8 bytes out, sp src=0 space=4 native=ASAN:heap-buffer-overflow WRITE DEST+4 model=RET -1 #14447e12
+  MISMATCH P051 src=1 space=6 native=ASAN:heap-buffer-overflow WRITE DEST+6 model=RET -1 #607caea1
+  MISMATCH P259 src=3 space=2 native=ASAN:heap-buffer-overflow WRITE DEST+2 model=RET -1 #051a98f3
+  MISMATCH P522 src=0 space=3 native=ASAN:heap-buffer-overflow WRITE DEST+3 model=RET -1 #49c31d31
+  MISMATCH X1 label loop: "a" then a pointer back t src=0 space=10 native=ASAN:heap-buffer-overflow WRITE DEST+10 model=RET -1 #a38afaf4
+  native outcomes: ASAN 5, HANG 14, RET-1 574, RET>=0 23
+  native vs p2 (the model's p2): AGREE/EQ 591, BOUND/ACCEPTS 1, CLAMP/ACCEPTS 2, HANG/HANG 13, OVERFLOW/FAULT 4, X1/FAULT 1, X2/HANG 1, X3/EQ 1, X4/EQ 1, X5/EQ 1
+  model vs native: 5 mismatches of 616
+== K-barrier
+  native outcomes: ASAN 4, RET-1 595, RET>=0 17
+  native vs p2 (the model's p2): AGREE/EQ 588, AGREE/REFUSES 3, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/FAULT 4, X1/EQ 1, X2/EQ 1, X3/EQ 1, X4/REFUSES 1, X5/REFUSES 1
+  model vs native: 0 mismatches of 616
+== K-self
+  native outcomes: ASAN 5, RET-1 593, RET>=0 18
+  native vs p2 (the model's p2): AGREE/EQ 588, AGREE/REFUSES 3, BOUND/EQ 1, CLAMP/ACCEPTS 2, HANG/EQ 13, OVERFLOW/FAULT 4, X1/FAULT 1, X2/EQ 1, X3/EQ 1, X4/REFUSES 1, X5/EQ 1
+  model vs native: 0 mismatches of 616
+DONE: rc 0

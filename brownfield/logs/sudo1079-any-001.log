@@ -1,0 +1,4 @@
+inputs 1003; the same record as the processor on 1003; a normal return with NULL on 1003
+above 22121 + 19187 * the length of from: 0; with half the rate: 593
+the share of the bound: largest 0.5856 (215197 instructions, from has 18 cells), median 0.5361, least 0.4337
+S4-SUDO-STEPS-ANY-END ok

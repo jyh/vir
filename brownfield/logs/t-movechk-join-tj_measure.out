@@ -1,0 +1,36 @@
+== TJ2 sizes (bytes of the Lean file; layer + no-default)
+crc32_z_V1 plain: 16592 B
+crc32_z_V1 --movechk: 857047 B
+crc32_z_V1 --movechk-join: 22348 B
+crc32_z plain: 19906 B
+crc32_z --movechk: 860361 B
+crc32_z --movechk-join: 25662 B
+== TJ3 CT4 under movechk_join (a scratch copy of crc32_interp_check.py, movechk=True -> movechk_join=True)
+1
+poly (crc_table[128]) = 0xedb88320; reference crc32(0, "123456789") = 0xcbf43926
+CT4: 252 runs, 252 equal to the reference, 0 not
+VERDICT: HOLDS
+rc=0
+== TJ4 old T (HEAD) vs new T, --wide, and plants
+diff_t_versions: 41 files x 16 modes = 656 runs (424 accepted by the old T); 0 differ
+rc=0
+object-CRC32/crc32_z.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (432 accepted by the old T); 0 differ
+object-CRC32/crc32_z_V1.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (432 accepted by the old T); 0 differ
+object-SUDO/unescape.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (424 accepted by the old T); 0 differ
+object-SUDO/unescape_fixed.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (424 accepted by the old T); 0 differ
+object-SUDO/unescape_one.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (440 accepted by the old T); 0 differ
+object-SUDO/unescape_one_fixed.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (432 accepted by the old T); 0 differ
+object-SUDO/unescape_one_m1.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (432 accepted by the old T); 0 differ
+object-SUDO/unescape_one_m2.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (440 accepted by the old T); 0 differ
+object-SUDO/unescape_packed.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (432 accepted by the old T); 0 differ
+object-SUDO/unescape_packed_fixed.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (432 accepted by the old T); 0 differ
+probes/sudo/g6a_diff.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (440 accepted by the old T); 0 differ
+probes/sudo/g6a_wide.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (424 accepted by the old T); 0 differ
+probes/sudo/g7_ret.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (440 accepted by the old T); 0 differ
+probes/sudo/g8_deref.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (424 accepted by the old T); 0 differ
+probes/sudo/g8_null.O0.ll: diff_t_versions: 42 files x 16 modes = 672 runs (440 accepted by the old T); 0 differ
+== backward red: the join with its probe DROPPED must red A21
+mutant T: the join probe dropped (319 chars removed)
+mutant selftest rc=1
+llvm2s1 selftest: 16 arms failed
+A21 failures: 16; other failures: 0

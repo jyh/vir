@@ -1,0 +1,27 @@
+s4-wrap.sh: EmitWrap.lean sha256 e7960be67634a03e lengths-wrap.tsv sha256 fb3ad568a9c68936
+S4-WRAP variant wrap instructions 49 bytes 238 A 35184372023296 H 35184372023444 E 35184372023471 X 35184372023494 base 35184372088832
+S4-WRAP variant wx1 instructions 50 bytes 242 A 35184372023296 H 35184372023448 E 35184372023475 X 35184372023498 base 35184372088832
+S4-WRAP variant wx2 instructions 49 bytes 238 A 35184372023296 H 35184372023444 E 35184372023471 X 35184372023494 base 35184372088832
+S4-WRAP variant wx3 instructions 49 bytes 238 A 35184372023296 H 35184372023444 E 35184372023471 X 35184372023494 base 35184372088832
+S4-WRAP program-bytes 14117
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=454 (lake 454 + lean 0; plain 454)
+saltbuild EXIT=0
+P start 0x1fffffff0000 instructions 49 bytes 238
+XED wrap COMPARE P: agree 49 of 49, decoded 49, differ 0, ends together True
+P start 0x1fffffff0000 instructions 50 bytes 242
+XED wx1 COMPARE P: agree 50 of 50, decoded 50, differ 0, ends together True
+P start 0x1fffffff0000 instructions 49 bytes 238
+XED wx2 COMPARE P: agree 49 of 49, decoded 49, differ 0, ends together True
+P start 0x1fffffff0000 instructions 49 bytes 238
+XED wx3 COMPARE P: agree 49 of 49, decoded 49, differ 0, ends together True
+the image is new
+wrapper image sha256 13109df754770793 238 bytes; program image sha256 e1d3c7c5420c1158 14117 bytes
+WB3 HOLDS: (a), through the C prototype: zlib's value on 693 of 693
+WB4 HOLDS: (b): rbx, rbp, r12 to r15 and rsp kept, with (a)'s value, on 693 of 693
+WB5 HOLDS: the buffer and the table unchanged on 693 of 693
+WB6 HOLDS: returned on 693 of 693; most microseconds 88015 (the million: 88015)
+WBX1 HOLDS: length 0 ended by a signal on 12 of 12 (['DIED10']); crc32(buf[:-1] + 0) on 681 of 681; not zlib's on 558 (pinned 558)
+WBX2 HOLDS: movsx: zlib's value, registers and buffer kept, on 693 of 693 (pinned 693: the bytes cannot see WX2)
+WBX3 FALSIFIED: zlib's value on 12 of 693; r12 not kept and the other five and rsp kept on 12 of 693
+WBX4 HOLDS: buf over the cells: crc32(buf[:1] + zeros) on 693 of 693; not zlib's on 552; buffer changed on 552 (pinned 552, 552)
+WRAP-BYTES-END NOT AS PREDICTED

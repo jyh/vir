@@ -1,0 +1,24 @@
+off      object-NEXT887/obj/cjson_minify_v1710__S1.O0.ll    ACC layer 32 nonlayer  0
+            REJ 32  nonlayer outside the first subset: %lnot = xor i1 %36, true
+off      object-NEXT887/obj/cjson_minify_v1710.O0.ll        ACC layer  0 nonlayer  0
+            REJ 32  layer    outside the first subset: ret void
+            REJ 32  nonlayer outside the first subset: %lnot = xor i1 %36, true
+off      probes/int/bool_logic.O0.ll                        ACC layer 32 nonlayer  0
+            REJ 32  nonlayer outside the first subset: %loadedv = trunc i8 %3 to i1
+off      probes/voidnot/vn.O0.ll                            ACC layer  0 nonlayer  0
+            REJ 32  layer    outside the first subset: ret void
+            REJ 32  nonlayer outside the first subset: %lnot = xor i1 %13, true
+boolnot  object-NEXT887/obj/cjson_minify_v1710__S1.O0.ll    ACC layer 32 nonlayer 32
+boolnot  object-NEXT887/obj/cjson_minify_v1710.O0.ll        ACC layer  0 nonlayer  0
+            REJ 32  layer    outside the first subset: ret void
+            REJ 32  nonlayer outside the first subset: ret void
+boolnot  probes/int/bool_logic.O0.ll                        ACC layer 32 nonlayer  0
+            REJ 32  nonlayer outside the first subset: %loadedv = trunc i8 %3 to i1
+boolnot  probes/voidnot/vn.O0.ll                            ACC layer  0 nonlayer  0
+            REJ 32  layer    outside the first subset: ret void
+            REJ 32  nonlayer outside the first subset: ret void
+both     object-NEXT887/obj/cjson_minify_v1710__S1.O0.ll    ACC layer 32 nonlayer 32
+both     object-NEXT887/obj/cjson_minify_v1710.O0.ll        ACC layer 32 nonlayer 32
+both     probes/int/bool_logic.O0.ll                        ACC layer 32 nonlayer  0
+            REJ 32  nonlayer outside the first subset: %loadedv = trunc i8 %3 to i1
+both     probes/voidnot/vn.O0.ll                            ACC layer 32 nonlayer 32

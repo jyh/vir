@@ -1,0 +1,48 @@
+== M-BN2 the layer rule binds A, not `not A` (anchor occurrences 1)
+selftest rc 1; llvm2s1 selftest: 273 arms failed
+FAIL lines 273; by arm {'A37': 270, 'A38': 3}; lines naming mode {} 0
+  A37 {'layer': True} vn 63 returns native OK 0000: ('done', ('bits', 32, 0))
+  A37 {'layer': True} vn 6163 returns native OK 610000: ('done', ('bits', 32, 0))
+  A37 {'layer': True} vn 6263 returns native OK 620000: ('done', ('bits', 32, 0))
+  A37 {'layer': True} vn 6361 returns native OK 006100: ('done', ('bits', 32, 0))
+  A37 {'layer': True} vn 6362 returns native OK 006200: ('done', ('bits', 32, 0))
+  A37 {'layer': True} vn 6363 returns native OK 006300: ('done', ('bits', 32, 0))
+  A37 {'layer': True} vn 616163 returns native OK 61610000: ('done', ('bits', 32, 0))
+  A37 {'layer': True} vn 616263 returns native OK 61620000: ('done', ('bits', 32, 0))
+  A37 {'layer': True} vn 616361 returns native OK 61006100: ('done', ('bits', 32, 0))
+  A37 {'layer': True} vn 616362 returns native OK 61006200: ('done', ('bits', 32, 0))
+  A37 {'layer': True} vn 616363 returns native OK 61006300: ('done', ('bits', 32, 0))
+  A37 {'layer': True} vn 626163 returns native OK 62610000: ('done', ('bits', 32, 0))
+t_boolnot_layer rc 1
+  population: 125 .ll files (find, outside .lake) x 64 modes = 8000 runs per config
+  CONFIG off      same 8000 · REWRITE-EXACT 0 · OTHER 0 · differing: layer 0, non-layer 0 · files differing 0
+  CONFIG voidret  same 8000 · REWRITE-EXACT 0 · OTHER 0 · differing: layer 0, non-layer 0 · files differing 0
+  CONFIG boolnot  same 7936 · REWRITE-EXACT 0 · OTHER 64 · differing: layer 64, non-layer 0 · files differing 2
+      object-NEXT887/obj/cjson_minify_v1710__S1.O0.ll         REWRITE-EXACT   0  OTHER  32  (layer 32, non-layer 0)
+      probes/int/bool_logic.O0.ll                             REWRITE-EXACT   0  OTHER  32  (layer 32, non-layer 0)
+  CONFIG both     same 7872 · REWRITE-EXACT 0 · OTHER 128 · differing: layer 128, non-layer 0 · files differing 4
+      object-NEXT887/obj/cjson_minify_v1710.O0.ll             REWRITE-EXACT   0  OTHER  32  (layer 32, non-layer 0)
+      object-NEXT887/obj/cjson_minify_v1710__S1.O0.ll         REWRITE-EXACT   0  OTHER  32  (layer 32, non-layer 0)
+      probes/int/bool_logic.O0.ll                             REWRITE-EXACT   0  OTHER  32  (layer 32, non-layer 0)
+      probes/voidnot/vn.O0.ll                                 REWRITE-EXACT   0  OTHER  32  (layer 32, non-layer 0)
+  t_boolnot_layer: FAIL (an OTHER, a non-layer move, or a move without the flag)
+== M-FL the layer rule fires without the flag (anchor occurrences 1)
+selftest rc 1; llvm2s1 selftest: 3 arms failed
+FAIL lines 3; by arm {'A38': 3}; lines naming mode {} 0
+  A38 {'layer': True} vn flag absent: bool_xor(A, true) sites 0, not 1
+  A38 {'layer': True, 'nodefault': True, 'capvar': True} vn flag absent: bool_xor(A, true) sites 0, not 1
+  A38 {'layer': True, 'nodefault': True, 'capvar': True, 'movechk_join': True, 'poison_join': True, 'movechk_formed': True} vn flag absent: bool_xor(A, true) sites 0, not 1
+t_unchanged rc 1
+  t_unchanged: files 104, runs 6656 (old: 3104 accepted, 3552 rejected), differ 32
+  t_unchanged: files that differ: probes/int/bool_logic.O0.ll
+== M-CNT the count kept outside layer mode only (anchor occurrences 1)
+selftest rc 1; llvm2s1 selftest: 6 arms failed
+FAIL lines 6; by arm {'A37': 3, 'A38': 3}; lines naming mode {} 0
+  A37 {'layer': True} vn info voidret=1 boolnot=None
+  A37 {'layer': True, 'nodefault': True, 'capvar': True} vn info voidret=1 boolnot=None
+  A37 {'layer': True, 'nodefault': True, 'capvar': True, 'movechk_join': True, 'poison_join': True, 'movechk_formed': True} vn info voidret=1 boolnot=None
+  A38 {'layer': True} vn info boolnot=None (flag absent None)
+  A38 {'layer': True, 'nodefault': True, 'capvar': True} vn info boolnot=None (flag absent None)
+  A38 {'layer': True, 'nodefault': True, 'capvar': True, 'movechk_join': True, 'poison_join': True, 'movechk_formed': True} vn info boolnot=None (flag absent None)
+mutants: every mutant red
+mutants rc=0

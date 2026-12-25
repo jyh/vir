@@ -1,0 +1,4 @@
+start state: (.run (lower2T ΓdnM2 (eTyDnM2 11 4 2) []).1 [scaleLay aDd, BitVec.ofNat 64 2, scaleLay aBd, BitVec.ofNat 64 11] [], scaleMem (σd ⊎ Store.empty))
+table: (lower2T ΓdnM2 (eTyDnM2 11 4 2) []).2 · layout: layDnM2 · map: Lb := 11, Ld := 2, base := aBd, dest := aDd, en := 11, space := 2, src := 4, σ := σd, σf := Store.empty
+fuel: Wc 493 x 1000 / 872 = 565.4, up to 600 (control: 468 x 900 / 805 up to 550 = NDnM2)
+wrote attempts/WalkDnM2Count.lean: 34 lines

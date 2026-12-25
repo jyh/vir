@@ -1,0 +1,7 @@
+llvm2s1 selftest: 6 arms failed
+  FAIL A38 {'layer': True} vn --bool-not: the prog is not the flag-absent prog with its site read as `not A`
+  FAIL A38 {'layer': True} vn info boolnot=None (flag absent None)
+  FAIL A38 {'layer': True, 'nodefault': True, 'capvar': True} vn --bool-not: the prog is not the flag-absent prog with its site read as `not A`
+  FAIL A38 {'layer': True, 'nodefault': True, 'capvar': True} vn info boolnot=None (flag absent None)
+  FAIL A38 {'layer': True, 'nodefault': True, 'capvar': True, 'movechk_join': True, 'poison_join': True, 'movechk_formed': True} vn --bool-not: the prog is not the flag-absent prog with its site read as `not A`
+  FAIL A38 {'layer': True, 'nodefault': True, 'capvar': True, 'movechk_join': True, 'poison_join': True, 'movechk_formed': True} vn info boolnot=None (flag absent None)

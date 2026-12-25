@@ -1,0 +1,30 @@
+=== mbedtls_psk_hint_v270__S1.O0.ll
+  D16 layer                            REJECTED: a GEP of a GEP (pointer arithmetic is one index from a region base in the first subset): %add.ptr5 = getelemen
+                                         at: add.ptr
+  D16 layer nodefault movechk          REJECTED: a GEP of a GEP (pointer arithmetic is one index from a region base in the first subset): %add.ptr5 = getelemen
+                                         at: add.ptr
+  WIDE framecap=0 one-region=None      REJECTED: a pointer used as a value
+                                         at: %cmp = icmp ugt ptr %add.ptr5, %15
+  WIDE + one-region buf:end            REJECTED: a pointer used as a value
+                                         at: %cmp = icmp ugt ptr %add.ptr5, %15
+=== mbedtls_psk_hint_v272__S1.O0.ll
+  D16 layer                            REJECTED: a pointer used as a value
+                                         at: %cmp = icmp ugt ptr %add.ptr, %add.ptr1
+  D16 layer nodefault movechk          REJECTED: a pointer used as a value
+                                         at: %cmp = icmp ugt ptr %add.ptr, %add.ptr1
+  WIDE framecap=0 one-region=None      REJECTED: a pointer used as a value
+                                         at: %cmp = icmp ugt ptr %add.ptr, %add.ptr1
+  WIDE + one-region buf:end            REJECTED: a pointer used as a value
+                                         at: %cmp = icmp ugt ptr %add.ptr, %add.ptr1
+=== mbedtls_psk_hint_v270__S2.O0.ll
+  D16 layer                            ACCEPTED
+  D16 layer nodefault movechk          ACCEPTED
+  WIDE framecap=0 one-region=None      ACCEPTED
+  WIDE + one-region buf:end            REJECTED: one-region: 'buf:end' names a shared pointer that is not a pointer parameter
+                                         at: None
+=== mbedtls_psk_hint_v272__S2.O0.ll
+  D16 layer                            ACCEPTED
+  D16 layer nodefault movechk          ACCEPTED
+  WIDE framecap=0 one-region=None      ACCEPTED
+  WIDE + one-region buf:end            REJECTED: one-region: 'buf:end' names a shared pointer that is not a pointer parameter
+                                         at: None

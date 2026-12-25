@@ -1,0 +1,4 @@
+PREDICT {} ptreq (refused AT a two-pointer icmp eq|ne): 3: object-MUSL/dn_expand_a.O0.ll, probes/dnrules/pe.O0.ll, probes/dnrules/pe2.O0.ll
+PREDICT {} intphi (refused AT an iN phi): 3: object-MUSL/dn_expand_fixed_a.O0.ll, object-MUSL/dn_expand_fixed_a2.O0.ll, probes/dnrules/ip.O0.ll
+PREDICT {layer,nodefault,capvar} ptreq (refused AT a two-pointer icmp eq|ne): 3: object-MUSL/dn_expand_a.O0.ll, probes/dnrules/pe.O0.ll, probes/dnrules/pe2.O0.ll
+PREDICT {layer,nodefault,capvar} intphi (refused AT an iN phi): 3: object-MUSL/dn_expand_fixed_a.O0.ll, object-MUSL/dn_expand_fixed_a2.O0.ll, probes/dnrules/ip.O0.ll

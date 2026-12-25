@@ -1,0 +1,14 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.AdlerSpec src=b0711141aaf8ab91 srcfiles=1282 start=1798103901875
+saltqueue: ticket P2 seat=vir pid=84184
+saltqueue: QUEUED behind 3 ticket(s) — waiting (no timeout, by ruling)
+saltqueue: still queued (300s) —
+  CLASS  AGE        SEAT         PID
+  P2     1020s      root         97885
+  P2     1001s      root         4897
+  P2     507s       root         95450
+  P2     308s       vir          84184
+saltqueue: HEAD OF QUEUE after 460s — attempting acquisition
+Build completed successfully (2 jobs).
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=0 (lake 0 + lean 0; plain 0)
+saltbuild EXIT=0
+logged-build: end=1798104377009

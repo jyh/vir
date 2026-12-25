@@ -1,0 +1,10 @@
+R1 a REFUSED line              MOVED=['CR1', 'CR7'] want=['CR1', 'CR7'] MOVED as named
+R2 the predicted header        MOVED=['CR2'] want=['CR2'] MOVED as named
+R3 CV safety reads 2           MOVED=['CR3'] want=['CR3'] MOVED as named
+R4 compile_x86 runs moved      MOVED=['CR5'] want=['CR5'] MOVED as named
+R5 an old section moved        MOVED=['CR7'] want=['CR7'] MOVED as named
+R6 inst reads +4 (sum 34)      MOVED=['CR4', 'CR6'] want=['CR4', 'CR6'] MOVED as named
+R7 thin reads +4 (S6..S17 51)  MOVED=['CR5', 'CR6'] want=['CR5', 'CR6'] MOVED as named
+R8 a new label lost            MOVED=['CR9'] want=['CR9'] MOVED as named
+R9 a selftest arm lost         MOVED=['CR10'] want=['CR10'] MOVED as named
+plants_923: 9 of 9 plants move exactly their named predictions

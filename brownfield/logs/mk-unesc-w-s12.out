@@ -1,0 +1,13 @@
+Γ₀ (index 0 first): ['s2', 's1', 'call', 'NewArgv'] ; parameters: none (the entry IS the app into the dispatcher)
+unesc_w_cvj_value: line 87; 21 binder groups, 31 names ['NewArgv', 'call', 's1', 's2', 'La', 'Lc', 'L1', 'L2', 'fa', 'f1', 'f2', 'fu', 'ts', 'z1', 'z2', 'hT', 'hne', 'hbyte1', 'hbyte2', 'hz1', 'hz1L', 'hz1_63', 'hzz1', 'hnz1', 'hz2', 'hz2L', 'hz2_63', 'hzz2', 'hnz2', 'hNlt', 'hLc']
+precondition (RegionAt NewArgv La fa ∗ RegionAt call Lc fu ∗ RegionAt s1 L1 f1 ∗ RegionAt s2 L2 f2); instance (eWv' NewArgv call s1 s2)
+result (.pair (.const (.bool true)) (.const (.int 0))); call after (put call ((joinW s1 s2 f1 f2 z1 z2 ts).dropLast ++ [0]) fu)
+the final store's regions (PostWv's, filled): (RegionAt NewArgv La fa ∗ RegionAt call Lc (put call ((joinW s1 s2 f1 f2 z1 z2 ts).dropLast ++ [0]) fu) ∗ RegionAt s1 L1 f1 ∗ RegionAt s2 L2 f2)
+result type .prod tbool tint (the first post value; sWv's retval Int + Bool flag; dRetWv's two pair rets)
+uwState 390 characters (open), the closed instance 437 (byte-equal to eWv'_eq's right-hand side)
+the Transfer's opens: ['open Brownfield.SU (put)', 'open Brownfield.SD (NoZr)', 'open Brownfield.WV (TagsW joinW sizeW)']
+Brownfield/S2B/TypedUw.lean: 105 lines
+Brownfield/S2B/StaticsUw.lean: 71 lines
+Brownfield/S2B/EnvUw.lean: 33 lines
+Brownfield/S2B/TransferUw.lean: 92 lines
+attempts/S12UwReds.lean: 66 lines; marks [(21, 'theorem uw_value_typed_oldC '), (58, 'exact ⟨hv.symm, σq, hq, hσ, '), (61, 'theorem uw_link_swap12 (NewA'), (62, 'raiseT (lowerT (instL 0 [.co'), (66, 'end Brownfield.S2BS.RT')]

@@ -1,0 +1,6 @@
+dn_v2_j: T object-MUSL/dn_expand_fixed.O0.ll --layer --no-default --cap-var --movechk --poison-join --heap-cap --out-tag --gep-chain --one-region base:end,src --ptr-eq --int-phi --live-load; CP1 IDENTICAL to Brownfield/TL_dn_expand_fixed_mcvj.lean (95549 B sha256/12=277f67f70f2e); 32 blocks, 53 jump leaves
+BACK EDGES 2: b22 while.body -> b21 while.cond, b29 for.inc -> b7 for.cond
+LOOP HEADERS 2: b7 for.cond, b21 while.cond
+  b22 -> b21 changes x.9 := add[x.9, (1,)], x.11 := add[x.11, (1,)]
+  b29 -> b7 changes x.5 := add73
+LIMITS: back edge = a jump to a tag <= its own (clang -O0 block order); read only, no Lean.

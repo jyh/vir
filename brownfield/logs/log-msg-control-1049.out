@@ -1,0 +1,30 @@
+messages at Brownfield/S2B/X86WitDnM2Run.lean:46: 1
+info: Brownfield/S2B/X86WitDnM2Run.lean:46:0: Brownfield.WRDnM2K.dnM2_x86j_value_closed_d4 : ∃ mm,
+  (∃ ws m',
+      S3.R3 Brownfield.BBDM2.CDnM2 Brownfield.BBDM2.PDnM2 Brownfield.S2BDnM2.layDnM2 (VIRC.WSt.done ws, m')
+          (X86.runP Brownfield.BBDM2.PDnM2 mm Brownfield.S2BDnM2.cpuDnM2) ∧
+        VIRC.B.VRel (VIRC.lower2T Brownfield.S2BS.ΓdnM2 (Brownfield.S2BS.eTyDnM2 11 4 2) []).2
+          Brownfield.LoaderB.scaleLay (VIRL2.run₂ Brownfield.WRDnM2K.NDnM2 Brownfield.WRDnM2K.cfgDnM2).2
+          Brownfield.S2BS.dnM2Tr
+          (VIRC.valOf
+            (VIRL1.Atom.const (VIRL2.Const.bits VIRL2.Width.w32 (BitVec.ofInt 32 Brownfield.S2BDnM2.rDnM2.1))))
+          ws) ∨
+    ∃ j Wr,
+      VIRC.WN (VIRC.lower2T Brownfield.S2BS.ΓdnM2 (Brownfield.S2BS.eTyDnM2 11 4 2) []).2 j
+          (VIRC.WSt.run (VIRC.lower2T Brownfield.S2BS.ΓdnM2 (Brownfield.S2BS.eTyDnM2 11 4 2) []).1
+              [Brownfield.LoaderB.scaleLay Brownfield.S2BDnM2.aDd, 2#64,
+                Brownfield.LoaderB.scaleLay Brownfield.S2BDnM2.aBd, 11#64]
+              [],
+            Brownfield.LoaderB.scaleMem (Brownfield.S2BDnM2.σd ⊎ VIRL2.Store.empty))
+          Wr ∧
+        S3.ResWhy Brownfield.S2BDnM2.layDnM2 Wr.1 ∧
+          S3.ResExit Brownfield.S2BDnM2.layDnM2 (X86.runP Brownfield.BBDM2.PDnM2 mm Brownfield.S2BDnM2.cpuDnM2)
+needle 'ResWhy': 1
+needle 'ResExit': 1
+needle '∃ mm': 1
+rc=0
+messages at Brownfield/S2B/X86WitDnM2Run.lean:99: 0
+needle 'ResWhy': 0
+needle 'ResExit': 0
+needle '∃ mm': 0
+rc=1

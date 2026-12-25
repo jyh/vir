@@ -1,0 +1,14 @@
+plant PH1       row937/red/selftest-red.out        flips PH1 as named
+plant PH2       out/selftest.out                   flips PH2 as named
+plant PH3       row937/shapes-after.out            flips PH3 as named
+plant PH4       out/chain-logs-937.out             flips PH4 as named
+plant PH5       out/census-937.out                 flips PH5 as named
+plant PH6       out/late-42.out                    flips PH6 as named
+plant PH7       out/uncovered-937.out              flips PH7 as named
+plant PH8 PH13  row937/regen-937.out               flips PH13,PH8 as named
+plant PH9       row937/red/guard-at-rule.out       flips PH9 as named
+plant PH10      row937/regen-937.out               flips PH10 as named
+plant PH11      row937/guard-937.out               flips PH11 as named
+plant PH12      row937/red/guard-plant-old-one.out flips PH12 as named
+plant PH13      row937/red/guard-rule-only.out     flips PH13 as named
+plants_937: 13 of 13 flip as named

@@ -1,0 +1,5 @@
+unesc_w_x86j_value_code: from Brownfield/S2B/X86Uw.lean; X86.runP rewritten 1 time(s) beside R3
+unesc_w_x86j_out_code: from Brownfield/S2B/X86OutUw.lean; X86.runP rewritten 5 time(s) beside R3
+Brownfield/S2B/CodeUw.lean: 170 lines
+attempts/CodeUwRed.lean: 48 lines; needTblUw on line(s) [46]
+needs: main 19, table [35] (n=1); hbuf 35

@@ -1,0 +1,15 @@
+dn_cycle: T = llvm2s1.py (+1 hook line); mode {layer, nodefault, capvar, movechk, poison_join, heapcap, outtag, gepchain} + one-region base:end,src, ptr-eq, int-phi, live-load; fuel 400000; 611 cases
+  CYCLE v1 T2 hang: a pointer to itself src=0 space=10: first visit at step 106, repeated at step 230; period 6 apps, 124 steps
+  CYCLE v1 P056 src=0 space=3: first visit at step 106, repeated at step 230; period 6 apps, 124 steps
+  CYCLE v1 P109 src=1 space=1: first visit at step 106, repeated at step 233; period 6 apps, 127 steps
+  CYCLE v1 P149 src=0 space=4: first visit at step 144, repeated at step 271; period 6 apps, 127 steps
+  CYCLE v1 P208 src=2 space=4: first visit at step 480, repeated at step 607; period 6 apps, 127 steps
+  CYCLE v1 P211 src=1 space=8: first visit at step 415, repeated at step 542; period 6 apps, 127 steps
+  CYCLE v1 P212 src=2 space=6: first visit at step 106, repeated at step 233; period 6 apps, 127 steps
+  CYCLE v1 P229 src=0 space=300: first visit at step 109, repeated at step 233; period 6 apps, 124 steps
+  CYCLE v1 P301 src=0 space=8: first visit at step 106, repeated at step 230; period 6 apps, 124 steps
+  CYCLE v1 P317 src=4 space=1: first visit at step 144, repeated at step 271; period 6 apps, 127 steps
+  CYCLE v1 P429 src=2 space=300: first visit at step 109, repeated at step 236; period 6 apps, 127 steps
+  CYCLE v1 P458 src=2 space=1: first visit at step 106, repeated at step 233; period 6 apps, 127 steps
+  CYCLE v1 P538 src=1 space=2: first visit at step 106, repeated at step 233; period 6 apps, 127 steps
+dn_cycle v1 (dn_expand.O0.ll): native/T ASAN/STUCK 4 · HANG/CYCLE 13 · RET/DONE 594; mismatches 0; periods (apps, steps): (6, 124) x4, (6, 127) x9

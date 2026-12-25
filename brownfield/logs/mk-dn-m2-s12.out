@@ -1,0 +1,10 @@
+Γ₀ (index 0 first): ['dest', 'base'] ; parameters: ['end', 'src', 'space'] ; ofInt-wrapped (width, name): [('32', 'space')] ; PLAIN: ['end', 'src']
+DnClaimM2H: binders ['base', 'dest', 'Lb', 'Ld', 'fb', 'gd', 'en', 'src', 'space', 'n', 'r']; hypotheses ['B1 Lb en src', 'SpaceOK Ld space', 'MsgLen en', 'Bytes base Lb fb', 'DNS.dnSpecM2 (msgOf base fb en) en src space n = some r'] (named ['hB1', 'hSpaceOK', 'hMsgLen', 'hBytes', 'hSpec']); fuel n, result r; result bits 32
+DnTotalM2H: the same statement at fuel (DNS.dnBoundM2 src space) (checked line by line)
+opened from Brownfield.DNV: ['B1', 'Bytes', 'MsgLen', 'PostDn', 'SpaceOK', 'dnPut', 'msgOf']
+eTyDnM2: 1 letOp annotation(s); the core cut out of the open entry (state 489 characters) and the closed one (513)
+Brownfield/S2B/TypedDnM2.lean: 125 lines
+Brownfield/S2B/StaticsDnM2.lean: 91 lines
+Brownfield/S2B/EnvDnM2.lean: 32 lines
+Brownfield/S2B/TransferDnM2.lean: 100 lines
+attempts/S12DnM2Reds.lean: 54 lines; marks [(20, 'theorem dnM2_value_typed_oldD '), (38, 'exact ⟨hv.symm, σq, hq, hσ, hR'), (42, 'theorem dnM2_link_capswap (en '), (49, 'theorem dnM2_link_v112 (en src'), (54, 'end Brownfield.S2BS.RDM2')]

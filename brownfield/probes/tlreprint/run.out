@@ -1,0 +1,4 @@
+population: 71 generated TL files (git ls-files + header); table: 70 rows + 1 EXEMPT
+cut_planner names 25 TL files; not rows: 0
+TL-REPRINT 70/70 IDENTICAL
+tl_reprint: rc 0

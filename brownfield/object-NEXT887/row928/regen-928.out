@@ -1,0 +1,37 @@
+run_916 (against price917): rc=0 last=[run_916: rc 0] files=7 same=7 differ=0 extra=0
+run_918 (against row918): rc=0 last=[run_918: rc 0] files=3 same=3 differ=0 extra=0
+run_920 (against row920): rc=0 last=[run_920: rc 0] files=5 same=5 differ=0 extra=0
+run_921 (against row921): rc=0 last=[run_921: rc 0] files=7 same=7 differ=0 extra=0
+run_922 (against row922): rc=0 last=[run_922: rc 0] files=7 same=7 differ=0 extra=0
+run_923 (against row923): rc=0 last=[run_923: rc 0] files=7 same=7 differ=0 extra=0
+run_924 (against row924): rc=0 last=[run_924: rc 0] files=9 same=9 differ=0 extra=0
+run_925 (against row925): rc=0 last=[run_925: rc 0] files=7 same=7 differ=0 extra=0
+run_926 (against row926): rc=0 last=[run_926: rc 0] files=8 same=8 differ=0 extra=0
+  DIFFERS row927/help.out
+    5c5
+    < usage: python3 -I tools/chain_logs.py [--selftest | --help | [--chains K] [--tiers T]]     (any cwd)
+    ---
+    > usage: python3 -I tools/chain_logs.py [--selftest | --help | [--chains K] [--tiers T] [--late]]     (any cwd)
+    10a11
+    >   --late (row 928, opt-in, no value) adds each chain's LATE logs (below) to it and appends a LATE block; the default is unchanged.
+    31a33,37
+    > - LATE (row 928, PREDICTIONS-CHAIN-LOGS-928 Add. 1; only under --late): a log PAST a chain's span end that the chain's own files
+    >   cite and no declared span holds is the chain's later work (an addendum's build): each is declared in LATE, walked by the one
+    >   loop after the span, and owned by the earliest stage citing it. A number in no span cited BEFORE a chain's span start is an
+    >   earlier log it refers to (a span starts at the chain's first log): printed a LIMIT. A LATE number not past its end, in a
+    >   declared span, with no log or cited by no file of its chain is REFUSED; a past-end number not in LATE prints UNDECLARED.
+    42,43c48,51
+    < the attributed, UNCITED and ABSENT logs as the default reads them; L5 (row 918) a log uncited in one chain and cited by a
+    < second reads OWNED BY the second. (Row 927's clauses sit inside L2 and L4: five stored scores read `5 of 5 arms` by text.)
+    ---
+    > the attributed, UNCITED and ABSENT logs as the default reads them, and (row 928) a late log is walked after the span: 2·1 with it,
+    > 2·0 without; L5 (row 918) a log uncited in one chain and cited by a second reads OWNED BY the second, and (row 928) a fixture's
+    > late population reads past and before apart and its check refuses a number in another span. (Rows 927-928's clauses sit inside L2, L4 and L5: five
+    > stored scores read `5 of 5 arms` by text.)
+  DIFFERS row927/refusals.out
+    9c9
+    < REFUSED: unknown argument '--tier' (usage: --selftest | --help | [--chains K] [--tiers T])
+    ---
+    > REFUSED: unknown argument '--tier' (usage: --selftest | --help | [--chains K] [--tiers T] [--late])
+run_927 (against row927): rc=0 last=[run_927: rc 0] files=15 same=13 differ=2 extra=0
+regen_928: rc 0

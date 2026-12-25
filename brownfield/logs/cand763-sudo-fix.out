@@ -1,0 +1,33 @@
+population A: 40403 cases; BUG 7640, IN 16382, SHORT 16381
+population B: 20202 cases; BUG 3820, IN 16382
+B1: a backslash escapes the next byte only when there is one (upstream's escape test alone, no room checks)
+  diff: -1 +1 lines
+== population A
+build p1: rc=0, 0 warning line(s)
+native p1: rc=0, 40403 case block(s) of 40403, 24021 ASan report(s)
+  p1: native FAULT 24021 of 40403
+build p2: rc=0, 0 warning line(s)
+native p2: rc=0, 40403 case block(s) of 40403, 0 ASan report(s)
+  p2: native FAULT 0 of 40403
+build B1: rc=0, 0 warning line(s)
+native B1: rc=0, 40403 case block(s) of 40403, 20201 ASan report(s)
+  B1: native FAULT 20201 of 40403
+    B1 vs p2: BUG/BREAK 3820, BUG/EQ 3820, IN/EQ 16382, SHORT/BREAK 16381
+    B1 vs p1: BUG/BOTH 3820, BUG/FIX 3820, IN/EQ 16382, SHORT/BOTH 16381
+    B1 T: ACCEPTED; ran 30302 (D = 0 skipped); FAULT 10100; disagrees with native on 0
+    p1 vs p2: BUG/BREAK 7640, IN/EQ 16382, SHORT/BREAK 16381
+== population B
+build p1: rc=0, 0 warning line(s)
+native p1: rc=0, 20202 case block(s) of 20202, 2019 ASan report(s)
+  p1: native FAULT 2019 of 20202
+build p2: rc=0, 0 warning line(s)
+native p2: rc=0, 20202 case block(s) of 20202, 0 ASan report(s)
+  p2: native FAULT 0 of 20202
+build B1: rc=0, 0 warning line(s)
+native B1: rc=0, 20202 case block(s) of 20202, 0 ASan report(s)
+  B1: native FAULT 0 of 20202
+    B1 vs p2: BUG/EQ 3820, IN/EQ 16382
+    B1 vs p1: BUG/DIFF 1801, BUG/FIX 2019, IN/EQ 16382
+    B1 T: ACCEPTED; ran 20202 (D = 0 skipped); FAULT 0; disagrees with native on 0
+    p1 vs p2: BUG/BREAK 2019, BUG/DIFF 1801, IN/EQ 16382
+DONE

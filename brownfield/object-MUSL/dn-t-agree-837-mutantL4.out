@@ -1,0 +1,2 @@
+dn_t_agree: T = a copy outside the tree (sha256/16 0d705b6edde3346d); mode {layer, nodefault, capvar} + one-region base:end,src, ptr-eq, int-phi, live-load; fuel 400000; 611 cases
+dn_t_agree v2 (dn_expand_fixed.O0.ll): RET 611; disagreements 0; most steps of a finishing run 15864 (fuel 400000)

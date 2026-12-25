@@ -1,0 +1,10 @@
+DRY/Brownfield/S2B/BytesBound.lean: namespace Brownfield.BB; opened whole ['VIRC', 'S3']; 0 named opens; import closure 98 indexed files (+ external: Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 19, findings so far 0
+DRY/Brownfield/S2B/CodeWj.lean: namespace Brownfield.BBW; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield', 'Brownfield.S2BS', 'Brownfield.S2BX', 'Brownfield.BB']; 0 named opens; import closure 204 indexed files (+ external: Brownfield Lean Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 9, findings so far 0
+DRY/attempts/BytesBoundRed.lean: namespace Brownfield.BBR; opened whole ['VIRC', 'S3']; 0 named opens; import closure 98 indexed files (+ external: Mathlib VIRBridge X86)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 19, findings so far 0
+open_census: 0 finding(s) over 3 file(s); index 6139 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.

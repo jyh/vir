@@ -1,0 +1,3343 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/SizesCj.lean file_sha256=132f9912a50842a8 imports=Brownfield.FieldReads,Brownfield.S2B.X86Cj extimports=- prints=0 src=8ef1ce2c3a63801a srcfiles=1295 start=1798140569907
+saltqueue: ticket P2 seat=vir pid=59519
+saltqueue: QUEUED behind 1 ticket(s) — waiting (no timeout, by ruling)
+saltqueue: HEAD OF QUEUE after 5s — attempting acquisition
+saltbuild: audit: building the imports first: Brownfield.FieldReads Brownfield.S2B.X86Cj
+⚠ [6/232] Replayed VIRL1.Semantics
+warning: VIRL1/Semantics.lean:61:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [622/746] Replayed VIRL1.L1
+warning: VIRL1/L1.lean:71:83: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [627/746] Replayed VIRL2.Sig2
+warning: VIRL2/Sig2.lean:136:46: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [628/746] Replayed VIRL2.ModIntFacts
+warning: VIRL2/ModIntFacts.lean:96:41: '(try omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/ModIntFacts.lean:97:55: 'exact or_iff_not_imp_left.symm' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/ModIntFacts.lean:97:88: 'tauto' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/ModIntFacts.lean:97:55: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/ModIntFacts.lean:97:88: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [733/962] Replayed VIRL2.Step2
+warning: VIRL2/Step2.lean:30:10: Variable name `τ` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [736/962] Replayed VIRL2.Axioms
+warning: VIRL2/Axioms.lean:78:76: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+⚠ [739/962] Replayed VIRL2.Denot2
+warning: VIRL2/Denot2.lean:43:58: This simp argument is unused:
+  hvs
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵v̵s̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Denot2.lean:45:65: This simp argument is unused:
+  hop
+
+Hint: Omit it from the simp argument list.
+  simp only ̵[̵h̵o̵p̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [741/962] Replayed VIRL2.Triples
+warning: VIRL2/Triples.lean:26:23: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Triples.lean:93:33: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Triples.lean:96:33: This simp argument is unused:
+  Atom.subst
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst,̵ ̵A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [743/962] Replayed VIRL2.Adequacy2
+warning: VIRL2/Adequacy2.lean:62:10: 'simp [head] at hh' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/Adequacy2.lean:62:10: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [744/962] Replayed VIRL2.Conservative
+warning: VIRL2/Conservative.lean:114:19: This simp argument is unused:
+  Option.map_some
+
+Hint: Omit it from the simp argument list.
+  simp only [Option.m̵a̵p̵_̵s̵o̵m̵e̵,̵ ̵O̵p̵t̵i̵o̵n̵.̵bind_some]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Conservative.lean:383:63: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [746/962] Replayed VIRL2.SemBase
+warning: VIRL2/SemBase.lean:39:96: '(rename_i h; simp at h)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/SemBase.lean:39:96: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [747/962] Replayed VIRL2.MaskLemmas
+warning: VIRL2/MaskLemmas.lean:18:63: This simp argument is unused:
+  show Δ₁.length + 1 + m - 1 - Δ₁.length = m by omega
+
+Hint: Omit it from the simp argument list.
+  simp [show Δ₁.length + 1 + m - Δ₁.length = m + 1 by omega,̵ ̵s̵h̵o̵w̵ ̵Δ̵₁̵.̵l̵e̵n̵g̵t̵h̵ ̵+̵ ̵1̵ ̵+̵ ̵m̵ ̵-̵ ̵1̵ ̵-̵ ̵Δ̵₁̵.̵l̵e̵n̵g̵t̵h̵ ̵=̵ ̵m̵ ̵b̵y̵ ̵o̵m̵e̵g̵a̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/MaskLemmas.lean:25:60: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/MaskLemmas.lean:25:60: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/MaskLemmas.lean:94:95: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRL2/MaskLemmas.lean:107:97: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [748/962] Replayed VIRL2.Subst2
+warning: VIRL2/Subst2.lean:14:63: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRL2/Subst2.lean:14:63: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRL2/Subst2.lean:29:90: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRL2/Subst2.lean:103:66: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/Subst2.lean:113:68: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [751/962] Replayed VIRL2.RTSubst
+warning: VIRL2/RTSubst.lean:46:69: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:58:71: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:186:73: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRL2/RTSubst.lean:207:75: This simp argument is unused:
+  List.length_set
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵L̵i̵s̵t̵.̵l̵e̵n̵g̵t̵h̵_̵s̵e̵t̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [755/962] Replayed VIRL2.ModIntM3
+warning: VIRL2/ModIntM3.lean:166:31: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [764/962] Replayed X86.Value
+warning: X86/Value.lean:266:10: This simp argument is unused:
+  writeView_getLsbD_b
+
+Hint: Omit it from the simp argument list.
+  simp [̵w̵r̵i̵t̵e̵V̵i̵e̵w̵_̵g̵e̵t̵L̵s̵b̵D̵_̵b̵,̵ ̵w̵r̵i̵t̵e̵V̵i̵e̵w̵_̵g̵e̵t̵L̵s̵b̵D̵_̵w̵,̵[̲w̲r̲i̲t̲e̲V̲i̲e̲w̲_̲g̲e̲t̲L̲s̲b̲D̲_̲w̲,̲ writeView_q, hi, hj, hk, writeView, Nat.not_lt.mpr]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Value.lean:266:31: This simp argument is unused:
+  writeView_getLsbD_w
+
+Hint: Omit it from the simp argument list.
+  simp [writeView_getLsbD_b, w̵r̵i̵t̵e̵V̵i̵e̵w̵_̵g̵e̵t̵L̵s̵b̵D̵_̵w̵,̵ ̵writeView_q, hi, hj, hk, writeView, Nat.not_lt.mpr]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Value.lean:266:52: This simp argument is unused:
+  writeView_q
+
+Hint: Omit it from the simp argument list.
+  simp [writeView_getLsbD_b, writeView_getLsbD_w, w̵r̵i̵t̵e̵V̵i̵e̵w̵_̵q̵,̵ ̵hi, hj, hk, writeView, Nat.not_lt.mpr]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [769/962] Replayed X86.Syntax
+warning: X86/Syntax.lean:1408:12: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Syntax.lean:1409:13: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Syntax.lean:1410:15: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Syntax.lean:1411:16: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Syntax.lean:1521:12: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Syntax.lean:1521:28: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Syntax.lean:1521:46: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Syntax.lean:1521:65: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Syntax.lean:1929:10: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Syntax.lean:1930:11: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Syntax.lean:3014:42: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3018:42: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3022:42: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3026:42: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3030:42: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3034:42: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3038:42: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3042:42: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3046:42: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3050:43: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3054:42: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3058:42: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3063:42: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp_all [Operand.locked,̵ ̵o̵p̵O̵p̵e̵r̵a̵n̵d̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Syntax.lean:3073:10: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Syntax.lean:3073:24: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+⚠ [772/962] Replayed X86.Semantics
+warning: X86/Semantics.lean:403:15: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Semantics.lean:1338:12: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Semantics.lean:1339:13: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Semantics.lean:1340:15: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Semantics.lean:1342:16: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Semantics.lean:1415:10: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+warning: X86/Semantics.lean:1416:11: Local variable 'w' resembles constructor 'X86.VAbsW.w' - write '.w' (with a dot) or 'X86.VAbsW.w' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+⚠ [773/962] Replayed X86.Theorems
+warning: X86/Theorems.lean:630:12: This simp argument is unused:
+  Cpu.halt
+
+Hint: Omit it from the simp argument list.
+  simp [hc, C̵p̵u̵.̵h̵a̵l̵t̵,̵ ̵h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:630:22: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  simp [hc, Cpu.halt,̵ ̵h̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:673:12: This simp argument is unused:
+  Cpu.halt
+
+Hint: Omit it from the simp argument list.
+  simp [hc, C̵p̵u̵.̵h̵a̵l̵t̵,̵ ̵h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:673:22: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  simp [hc, Cpu.halt,̵ ̵h̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1036:75: This simp argument is unused:
+  Cpu.getReg
+
+Hint: Omit it from the simp argument list.
+  simp [step, h, hlk, Cpu.setReg, Cpu.setRip, Cpu.readOperand, C̵p̵u̵.̵g̵e̵t̵R̵e̵g̵,̵
+  ̵ ̵ ̵ ̵ ̵Operand.locked]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1160:63: This simp argument is unused:
+  Cpu.setRip
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵C̵p̵u̵.̵s̵e̵t̵R̵i̵p̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1165:63: This simp argument is unused:
+  Cpu.setRip
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵C̵p̵u̵.̵s̵e̵t̵R̵i̵p̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1170:63: This simp argument is unused:
+  Cpu.setRip
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵C̵p̵u̵.̵s̵e̵t̵R̵i̵p̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1183:20: This simp argument is unused:
+  Cpu.setRip
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵C̵p̵u̵.̵s̵e̵t̵R̵i̵p̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1216:5: Variable name `h'` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: X86/Theorems.lean:1218:17: This simp argument is unused:
+  h'
+
+Hint: Omit it from the simp argument list.
+  simp [step, h, h̵'̵,̵ ̵Cpu.setFlags, Cpu.setRip]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1250:42: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  simp_all [step, h̵,̵ ̵Cpu.setRip]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1316:42: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  simp_all [step, h̵,̵ ̵Cpu.setRip]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1371:18: This simp argument is unused:
+  Flags.bitScan
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵F̵l̵a̵g̵s̵.̵b̵i̵t̵S̵c̵a̵n̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1381:48: This simp argument is unused:
+  Op.eas
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, O̵p̵.̵e̵a̵s̵,̵ ̵opOperands, Op.lockable,
+  ̵  ̵ ̵ ̵List.filterMap_cons,
+  ̲  ̲ ̲ ̲List.filterMap_nil, List.any_nil, List.any_cons, List.append_nil,
+  ̵  ̵ ̵ ̵Bool.or_false, Bool.false_and,
+  ̲  ̲ ̲ ̲Bool.and_false, Bool.not_false,
+  ̵  ̵ ̵ ̵Bool.false_eq_true, if_false, h, Option.isSome_none,
+  ̲  ̲ ̲ ̲Bool.false_eq_true, if_false, he,
+  ̵  ̵ ̵ ̵Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1381:56: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, o̵p̵Ope̵r̵a̵n̵d̵s̵,̵ ̵O̵p̵.lockable,
+  ̵  ̵ ̵ ̵List.filterMap_cons,
+  ̲  ̲ ̲ ̲List.filterMap_nil, List.any_nil, List.any_cons, List.append_nil,
+  ̵  ̵ ̵ ̵Bool.or_false, Bool.false_and,
+  ̲  ̲ ̲ ̲Bool.and_false, Bool.not_false,
+  ̵  ̵ ̵ ̵Bool.false_eq_true, if_false, h, Option.isSome_none,
+  ̲  ̲ ̲ ̲Bool.false_eq_true, if_false, he,
+  ̵  ̵ ̵ ̵Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1382:4: This simp argument is unused:
+  List.filterMap_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable, L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵M̵a̵p̵_̵c̵o̵n̵s̵,̵ ̵List.filterMap_nil,
+  ̲  ̲ ̲ ̲List.any_nil, List.any_cons, List.append_nil, Bool.or_false, Bool.false_and, Bool.and_false,
+  ̲  ̲ ̲ ̲Bool.not_false, Bool.false_eq_true, if_false, h, Option.isSome_none, Bool.false_eq_true,
+  ̲  ̲ ̲ ̲if_false, he, Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1382:25: This simp argument is unused:
+  List.filterMap_nil
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵M̵a̵p̵_̵n̵i̵l̵,̵ ̵List.any_nil, List.any_cons, List.append_nil, Bool.or_false,
+  ̲  ̲ ̲ ̲Bool.false_and, Bool.and_false, Bool.not_false, Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he, Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1382:45: This simp argument is unused:
+  List.any_nil
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, L̵i̵s̵t̵.̵a̵n̵y̵_̵n̵i̵l̵,̵ ̵List.any_cons, List.append_nil, Bool.or_false,
+  ̲  ̲ ̲ ̲Bool.false_and, Bool.and_false, Bool.not_false, Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he, Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1382:59: This simp argument is unused:
+  List.any_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, List.any_nil, L̵i̵s̵t̵.̵a̵n̵y̵_̵c̵o̵n̵s̵,̵ ̵List.append_nil, Bool.or_false,
+  ̲  ̲ ̲ ̲Bool.false_and, Bool.and_false, Bool.not_false, Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he, Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1382:74: This simp argument is unused:
+  List.append_nil
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, List.any_nil, List.any_cons, L̵i̵s̵t̵.̵a̵p̵p̵e̵n̵d̵_̵n̵i̵l̵,̵Bool.or_false,
+      Bool.false_and, Bool.and_false, Bool.not_false, Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he, Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1383:4: This simp argument is unused:
+  Bool.or_false
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, List.any_nil, List.any_cons, List.append_nil,
+      Bool.o̵r̵_̵false,̵ ̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_and, Bool.and_false, Bool.not_false,
+  ̵  ̵ ̵ ̵Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he,
+  ̵  ̵ ̵ ̵Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1383:19: This simp argument is unused:
+  Bool.false_and
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, List.any_nil, List.any_cons, List.append_nil,
+      Bool.or_false, Bool.f̵al̵s̵e̵_̵a̵nd,̵ ̵B̵o̵o̵l̵.̵a̵n̵d̵_false, Bool.not_false,
+  ̵  ̵ ̵ ̵Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he,
+  ̵  ̵ ̵ ̵Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1383:35: This simp argument is unused:
+  Bool.and_false
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, List.any_nil, List.any_cons, List.append_nil,
+      Bool.or_false, Bool.false_and, Bool.a̵nd̵_̵f̵a̵l̵s̵e̵,̵ ̵B̵oo̵l̵.̵n̵o̵t_false,
+  ̵  ̵ ̵ ̵Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he,
+  ̵  ̵ ̵ ̵Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1385:29: This simp argument is unused:
+  bitScanStep_zf
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, List.any_nil, List.any_cons, List.append_nil,
+      Bool.or_false, Bool.false_and, Bool.and_false, Bool.not_false,
+  ̵  ̵ ̵ ̵Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he,
+  ̵  ̵ ̵ ̵Bool.not_true, if_false,̵ ̵b̵i̵t̵S̵c̵a̵n̵S̵t̵e̵p̵_̵z̵f̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1392:48: This simp argument is unused:
+  Op.eas
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, O̵p̵.̵e̵a̵s̵,̵ ̵opOperands, Op.lockable,
+  ̵  ̵ ̵ ̵List.filterMap_cons,
+  ̲  ̲ ̲ ̲List.filterMap_nil, List.any_nil, List.any_cons, List.append_nil,
+  ̵  ̵ ̵ ̵Bool.or_false, Bool.false_and,
+  ̲  ̲ ̲ ̲Bool.and_false, Bool.not_false,
+  ̵  ̵ ̵ ̵Bool.false_eq_true, if_false, h, Option.isSome_none,
+  ̲  ̲ ̲ ̲Bool.false_eq_true, if_false, he,
+  ̵  ̵ ̵ ̵Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1392:56: This simp argument is unused:
+  opOperands
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, o̵p̵Ope̵r̵a̵n̵d̵s̵,̵ ̵O̵p̵.lockable,
+  ̵  ̵ ̵ ̵List.filterMap_cons,
+  ̲  ̲ ̲ ̲List.filterMap_nil, List.any_nil, List.any_cons, List.append_nil,
+  ̵  ̵ ̵ ̵Bool.or_false, Bool.false_and,
+  ̲  ̲ ̲ ̲Bool.and_false, Bool.not_false,
+  ̵  ̵ ̵ ̵Bool.false_eq_true, if_false, h, Option.isSome_none,
+  ̲  ̲ ̲ ̲Bool.false_eq_true, if_false, he,
+  ̵  ̵ ̵ ̵Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1393:4: This simp argument is unused:
+  List.filterMap_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable, L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵M̵a̵p̵_̵c̵o̵n̵s̵,̵ ̵List.filterMap_nil,
+  ̲  ̲ ̲ ̲List.any_nil, List.any_cons, List.append_nil, Bool.or_false, Bool.false_and, Bool.and_false,
+  ̲  ̲ ̲ ̲Bool.not_false, Bool.false_eq_true, if_false, h, Option.isSome_none, Bool.false_eq_true,
+  ̲  ̲ ̲ ̲if_false, he, Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1393:25: This simp argument is unused:
+  List.filterMap_nil
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵M̵a̵p̵_̵n̵i̵l̵,̵ ̵List.any_nil, List.any_cons, List.append_nil, Bool.or_false,
+  ̲  ̲ ̲ ̲Bool.false_and, Bool.and_false, Bool.not_false, Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he, Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1393:45: This simp argument is unused:
+  List.any_nil
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, L̵i̵s̵t̵.̵a̵n̵y̵_̵n̵i̵l̵,̵ ̵List.any_cons, List.append_nil, Bool.or_false,
+  ̲  ̲ ̲ ̲Bool.false_and, Bool.and_false, Bool.not_false, Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he, Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1393:59: This simp argument is unused:
+  List.any_cons
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, List.any_nil, L̵i̵s̵t̵.̵a̵n̵y̵_̵c̵o̵n̵s̵,̵ ̵List.append_nil, Bool.or_false,
+  ̲  ̲ ̲ ̲Bool.false_and, Bool.and_false, Bool.not_false, Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he, Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1393:74: This simp argument is unused:
+  List.append_nil
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, List.any_nil, List.any_cons, L̵i̵s̵t̵.̵a̵p̵p̵e̵n̵d̵_̵n̵i̵l̵,̵Bool.or_false,
+      Bool.false_and, Bool.and_false, Bool.not_false, Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he, Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1394:4: This simp argument is unused:
+  Bool.or_false
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, List.any_nil, List.any_cons, List.append_nil,
+      Bool.o̵r̵_̵false,̵ ̵B̵o̵o̵l̵.̵f̵a̵l̵s̵e̵_and, Bool.and_false, Bool.not_false,
+  ̵  ̵ ̵ ̵Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he,
+  ̵  ̵ ̵ ̵Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1394:19: This simp argument is unused:
+  Bool.false_and
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, List.any_nil, List.any_cons, List.append_nil,
+      Bool.or_false, Bool.f̵al̵s̵e̵_̵a̵nd,̵ ̵B̵o̵o̵l̵.̵a̵n̵d̵_false, Bool.not_false,
+  ̵  ̵ ̵ ̵Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he,
+  ̵  ̵ ̵ ̵Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1394:35: This simp argument is unused:
+  Bool.and_false
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, List.any_nil, List.any_cons, List.append_nil,
+      Bool.or_false, Bool.false_and, Bool.a̵nd̵_̵f̵a̵l̵s̵e̵,̵ ̵B̵oo̵l̵.̵n̵o̵t_false,
+  ̵  ̵ ̵ ̵Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he,
+  ̵  ̵ ̵ ̵Bool.not_true, if_false, bitScanStep_zf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1396:29: This simp argument is unused:
+  bitScanStep_zf
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, Op.lockIllegal, Op.eas, opOperands, Op.lockable,
+      List.filterMap_cons, List.filterMap_nil, List.any_nil, List.any_cons, List.append_nil,
+      Bool.or_false, Bool.false_and, Bool.and_false, Bool.not_false,
+  ̵  ̵ ̵ ̵Bool.false_eq_true, if_false, h,
+  ̲  ̲ ̲ ̲Option.isSome_none, Bool.false_eq_true, if_false, he,
+  ̵  ̵ ̵ ̵Bool.not_true, if_false,̵ ̵b̵i̵t̵S̵c̵a̵n̵S̵t̵e̵p̵_̵z̵f̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1408:32: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  simp_all [step, h,̵ ̵h̵e, Flags.bitCount]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1408:35: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  simp_all [step, h, h̵e̵,̵ ̵Flags.bitCount]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1416:32: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  simp_all [step, h,̵ ̵h̵e, Flags.bitCount]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1416:35: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  simp_all [step, h, h̵e̵,̵ ̵Flags.bitCount]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1423:32: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  simp_all [step, h,̵ ̵h̵e, Flags.bitCount]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1423:35: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  simp_all [step, h, h̵e̵,̵ ̵Flags.bitCount]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1433:32: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  simp_all [step, h,̵ ̵h̵e, Flags.blsi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1433:35: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  simp_all [step, h, h̵e̵,̵ ̵Flags.blsi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1444:64: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  simp_all [step, h,̵ ̵h̵e, Flags.popcnt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1444:67: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  simp_all [step, h, h̵e̵,̵ ̵Flags.popcnt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1634:40: This simp argument is unused:
+  if_false
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, h, hlk, i̵f̵_̵f̵a̵l̵s̵e̵,̵ ̵Bool.not_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1634:50: This simp argument is unused:
+  Bool.not_true
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, h, hlk, if_false,̵ ̵B̵o̵o̵l̵.̵n̵o̵t̵_̵t̵r̵u̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1648:40: This simp argument is unused:
+  if_false
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, h, hlk, i̵f̵_̵f̵a̵l̵s̵e̵,̵ ̵Bool.not_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1648:50: This simp argument is unused:
+  Bool.not_true
+
+Hint: Omit it from the simp argument list.
+  simp only [step, Cpu.stopped, h, hlk, if_false,̵ ̵B̵o̵o̵l̵.̵n̵o̵t̵_̵t̵r̵u̵e̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: X86/Theorems.lean:1751:54: Variable name `hne` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: X86/Theorems.lean:1759:41: Variable name `hne` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [774/962] Replayed X86.Program
+warning: X86/Program.lean:971:10: This simp argument is unused:
+  BitVec.toNat_sub
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵B̵i̵t̵V̵e̵c̵.̵t̵o̵N̵a̵t̵_̵s̵u̵b̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [775/962] Replayed S3.Lower3
+warning: S3/Lower3.lean:545:29: Variable name `hC` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: S3/Lower3.lean:624:77: This simp argument is unused:
+  BitVec.add_assoc
+
+Hint: Omit it from the simp argument list.
+  simp only [addrAt, List.take_length_add_append, bytes_append, ofNat_add64,̵ ̵B̵i̵t̵V̵e̵c̵.̵a̵d̵d̵_̵a̵s̵s̵o̵c̵] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [784/962] Replayed S3.Sim3
+warning: S3/Sim3.lean:182:9: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: S3/Sim3.lean:185:11: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: S3/Sim3.lean:187:11: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: S3/Sim3.lean:496:56: This simp argument is unused:
+  r14_2
+
+Hint: Omit it from the simp argument list.
+  simp [r̵1̵4̵_̵2̵,̵ ̵e2, e1, hy]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Sim3.lean:583:56: This simp argument is unused:
+  r14_1
+
+Hint: Omit it from the simp argument list.
+  simp [r̵1̵4̵_̵1̵,̵ ̵e1, hy]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Sim3.lean:1102:21: This simp argument is unused:
+  WRes.bind
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵W̵R̵e̵s̵.̵b̵i̵n̵d̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Sim3.lean:1104:23: This simp argument is unused:
+  WRes.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hb,̵ ̵W̵R̵e̵s̵.̵b̵i̵n̵d̵] at IHb ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Sim3.lean:1108:23: This simp argument is unused:
+  WRes.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hb,̵ ̵W̵R̵e̵s̵.̵b̵i̵n̵d̵] at IHb ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Sim3.lean:1197:21: This simp argument is unused:
+  WRes.bind
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵W̵R̵e̵s̵.̵b̵i̵n̵d̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Sim3.lean:1199:23: This simp argument is unused:
+  WRes.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hb,̵ ̵W̵R̵e̵s̵.̵b̵i̵n̵d̵] at IHb ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Sim3.lean:1203:23: This simp argument is unused:
+  WRes.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hb,̵ ̵W̵R̵e̵s̵.̵b̵i̵n̵d̵] at IHb ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Sim3.lean:1284:21: This simp argument is unused:
+  List.getElem_cons_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [L̵i̵s̵t̵.̵g̵e̵t̵E̵l̵e̵m̵_̵c̵o̵n̵s̵_̵z̵e̵r̵o̵,̵ ̵Nat.add_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Sim3.lean:1582:110: This simp argument is unused:
+  List.singleton_append
+
+Hint: Omit it from the simp argument list.
+  simp only [bytes_cons, bytes_nil, AI.size, Nat.add_zero, BitVec.add_assoc, ← ofNat_add64,
+  ̲  ̲ ̲ ̲ ̲ ̲L̵i̵s̵t̵.̵a̵p̵p̵e̵n̵d̵_̵e̵q̵,̵ ̵L̵i̵s̵t̵.̵s̵i̵n̵g̵l̵e̵t̵o̵n̵_̵a̵p̵p̵e̵n̵d̵]̵L̲i̲s̲t̲.̲a̲p̲p̲e̲n̲d̲_̲e̲q̲]̲ at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Sim3.lean:1713:66: This simp argument is unused:
+  Regs.get_set_ne _ _ _ _ (show GPR.rcx ≠ GPR.rbx by decide)
+
+Hint: Omit it from the simp argument list.
+  simp only [Regs.get_set_same,
+  ̲  ̲ ̲ ̲ ̲ ̲Regs.get_set_ne _ _ _ _ (show GPR.rax ≠ GPR.rcx by decide),
+        Regs.get_set_ne _ _ _ _ (show GPR.rcx ≠ GPR.r12 by d̵e̵c̵i̵d̵e̵)̵,̵ ̵R̵e̵g̵s̵.̵g̵e̵t̵_̵s̵e̵t̵_̵n̵e̵ ̵_̵ ̵_̵ ̵_̵ ̵_̵ ̵(̵s̵h̵o̵w̵ ̵G̵P̵R̵.̵r̵c̵x̵ ̵≠̵ ̵G̵P̵R̵.̵r̵b̵x̵ ̵b̵y̵ ̵decide)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Sim3.lean:2111:110: This simp argument is unused:
+  List.singleton_append
+
+Hint: Omit it from the simp argument list.
+  simp only [bytes_cons, bytes_nil, AI.size, Nat.add_zero, BitVec.add_assoc, ← ofNat_add64,
+  ̲  ̲ ̲ ̲ ̲ ̲L̵i̵s̵t̵.̵a̵p̵p̵e̵n̵d̵_̵e̵q̵,̵ ̵L̵i̵s̵t̵.̵s̵i̵n̵g̵l̵e̵t̵o̵n̵_̵a̵p̵p̵e̵n̵d̵]̵L̲i̲s̲t̲.̲a̲p̲p̲e̲n̲d̲_̲e̲q̲]̲ at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Sim3.lean:2495:18: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Sim3.lean:2610:14: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Sim3.lean:2614:14: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Sim3.lean:2495:28: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/Sim3.lean:2610:24: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/Sim3.lean:2614:24: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/Sim3.lean:2675:8: '(match is, hstep with
+  | [_], hstep => simp at hstep
+  | [], hstep => simp at hstep
+  | _ :: _ :: _, hstep => simp at hstep)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Sim3.lean:2681:38: '(match is, hstep with
+  | [_], hstep => simp at hstep; exact hstep.symm
+  | [], hstep => simp at hstep; exact hstep.symm
+  | _ :: _ :: _, hstep => simp at hstep; exact hstep.symm)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Sim3.lean:2942:16: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Sim3.lean:3129:16: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Sim3.lean:3133:16: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Sim3.lean:2675:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/Sim3.lean:2681:38: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/Sim3.lean:2942:26: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/Sim3.lean:3129:26: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/Sim3.lean:3133:26: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [785/962] Replayed S3.SimRet
+warning: S3/SimRet.lean:249:61: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: S3/SimRet.lean:263:12: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [786/962] Replayed S3.SimLet
+warning: S3/SimLet.lean:57:66: This simp argument is unused:
+  Regs.get_set_ne _ _ _ _ (show GPR.rcx ≠ GPR.rbx by decide)
+
+Hint: Omit it from the simp argument list.
+  simp only [Regs.get_set_same,
+  ̲  ̲ ̲ ̲ ̲ ̲Regs.get_set_ne _ _ _ _ (show GPR.rax ≠ GPR.rcx by decide),
+        Regs.get_set_ne _ _ _ _ (show GPR.rcx ≠ GPR.rsp by d̵e̵c̵i̵d̵e̵)̵,̵ ̵R̵e̵g̵s̵.̵g̵e̵t̵_̵s̵e̵t̵_̵n̵e̵ ̵_̵ ̵_̵ ̵_̵ ̵_̵ ̵(̵s̵h̵o̵w̵ ̵G̵P̵R̵.̵r̵c̵x̵ ̵≠̵ ̵G̵P̵R̵.̵r̵b̵x̵ ̵b̵y̵ ̵decide)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/SimLet.lean:156:8: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/SimLet.lean:163:8: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/SimLet.lean:156:18: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/SimLet.lean:163:18: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [787/962] Replayed S3.SimApp
+warning: S3/SimApp.lean:170:22: This simp argument is unused:
+  List.nil_append
+
+Hint: Omit it from the simp argument list.
+  simp only [hfx,̵ ̵L̵i̵s̵t̵.̵n̵i̵l̵_̵a̵p̵p̵e̵n̵d̵] at c3
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/SimApp.lean:181:22: This simp argument is unused:
+  List.singleton_append
+
+Hint: Omit it from the simp argument list.
+  simp only [hfx,̵ ̵L̵i̵s̵t̵.̵s̵i̵n̵g̵l̵e̵t̵o̵n̵_̵a̵p̵p̵e̵n̵d̵] at c3
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [791/962] Replayed S3.Step3
+warning: S3/Step3.lean:73:88: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [793/962] Replayed S3.Place3
+warning: S3/Place3.lean:81:39: This simp argument is unused:
+  List.append_assoc
+
+Hint: Omit it from the simp argument list.
+  simp only [gen, List.map_append,̵ ̵L̵i̵s̵t̵.̵a̵p̵p̵e̵n̵d̵_̵a̵s̵s̵o̵c̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:84:15: This simp argument is unused:
+  stackRoom
+
+Hint: Omit it from the simp argument list.
+  simp [s̵t̵a̵c̵k̵R̵o̵o̵m̵,̵ ̵envRoom, ld, st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:84:26: This simp argument is unused:
+  envRoom
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, e̵n̵v̵R̵o̵o̵m̵,̵ ̵ld, st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:84:35: This simp argument is unused:
+  ld
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, l̵d̵,̵ ̵st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:84:39: This simp argument is unused:
+  st
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, ld, s̵t̵,̵ ̵movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:89:26: This simp argument is unused:
+  envRoom
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, e̵n̵v̵R̵o̵o̵m̵,̵ ̵ld, st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:89:39: This simp argument is unused:
+  st
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, ld, s̵t̵,̵ ̵movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:89:43: This simp argument is unused:
+  movi
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, ld, st,̵ ̵m̵o̵v̵i̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:94:15: This simp argument is unused:
+  stackRoom
+
+Hint: Omit it from the simp argument list.
+  simp [s̵t̵a̵c̵k̵R̵o̵o̵m̵,̵ ̵envRoom, ld, st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:94:43: This simp argument is unused:
+  movi
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, ld, st,̵ ̵m̵o̵v̵i̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:99:15: This simp argument is unused:
+  stackRoom
+
+Hint: Omit it from the simp argument list.
+  simp [s̵t̵a̵c̵k̵R̵o̵o̵m̵,̵ ̵envRoom, ld, st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:99:43: This simp argument is unused:
+  movi
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, ld, st,̵ ̵m̵o̵v̵i̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:104:15: This simp argument is unused:
+  stackRoom
+
+Hint: Omit it from the simp argument list.
+  simp [s̵t̵a̵c̵k̵R̵o̵o̵m̵,̵ ̵envRoom, ld, st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:104:26: This simp argument is unused:
+  envRoom
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, e̵n̵v̵R̵o̵o̵m̵,̵ ̵ld, st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:104:39: This simp argument is unused:
+  st
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, ld, s̵t̵,̵ ̵movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:104:43: This simp argument is unused:
+  movi
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, ld, st,̵ ̵m̵o̵v̵i̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:109:15: This simp argument is unused:
+  stackRoom
+
+Hint: Omit it from the simp argument list.
+  simp [s̵t̵a̵c̵k̵R̵o̵o̵m̵,̵ ̵envRoom, ld, st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:109:26: This simp argument is unused:
+  envRoom
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, e̵n̵v̵R̵o̵o̵m̵,̵ ̵ld, st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:109:39: This simp argument is unused:
+  st
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, ld, s̵t̵,̵ ̵movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:109:43: This simp argument is unused:
+  movi
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, ld, st,̵ ̵m̵o̵v̵i̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:114:15: This simp argument is unused:
+  stackRoom
+
+Hint: Omit it from the simp argument list.
+  simp [s̵t̵a̵c̵k̵R̵o̵o̵m̵,̵ ̵envRoom, ld, st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:114:26: This simp argument is unused:
+  envRoom
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, e̵n̵v̵R̵o̵o̵m̵,̵ ̵ld, st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:114:39: This simp argument is unused:
+  st
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, ld, s̵t̵,̵ ̵movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:114:43: This simp argument is unused:
+  movi
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, ld, st,̵ ̵m̵o̵v̵i̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:118:36: This simp argument is unused:
+  stackRoom
+
+Hint: Omit it from the simp argument list.
+  simp [s̵t̵a̵c̵k̵R̵o̵o̵m̵,̵ ̵envRoom, ld, st, movi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:118:64: This simp argument is unused:
+  movi
+
+Hint: Omit it from the simp argument list.
+  simp [stackRoom, envRoom, ld, st,̵ ̵m̵o̵v̵i̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: S3/Place3.lean:83:62: 'rw [ht]' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:83:71: 'exact dispatch_er hf _ _ _ _ _' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:84:50: 'done' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:88:62: 'rw [ht]' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:88:71: 'exact dispatch_er hf _ _ _ _ _' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:89:50: 'done' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:93:62: 'rw [ht]' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:93:71: 'exact dispatch_er hf _ _ _ _ _' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:94:50: 'done' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:98:62: 'rw [ht]' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:98:71: 'exact dispatch_er hf _ _ _ _ _' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:99:50: 'done' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:104:50: 'done' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:108:62: 'rw [ht]' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:108:71: 'exact dispatch_er hf _ _ _ _ _' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:109:50: 'done' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:113:62: 'rw [ht]' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:113:71: 'exact dispatch_er hf _ _ _ _ _' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:114:50: 'done' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:118:71: 'done' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: S3/Place3.lean:83:71: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/Place3.lean:88:71: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/Place3.lean:93:71: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/Place3.lean:98:71: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/Place3.lean:108:71: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: S3/Place3.lean:113:71: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [794/962] Replayed K7.TimeSim
+warning: ../k7/K7/TimeSim.lean:208:21: This simp argument is unused:
+  WRes.bind
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵W̵R̵e̵s̵.̵b̵i̵n̵d̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ../k7/K7/TimeSim.lean:210:23: This simp argument is unused:
+  WRes.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hb,̵ ̵W̵R̵e̵s̵.̵b̵i̵n̵d̵] at IHb ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ../k7/K7/TimeSim.lean:214:23: This simp argument is unused:
+  WRes.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hb,̵ ̵W̵R̵e̵s̵.̵b̵i̵n̵d̵] at IHb ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ../k7/K7/TimeSim.lean:303:21: This simp argument is unused:
+  WRes.bind
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵W̵R̵e̵s̵.̵b̵i̵n̵d̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ../k7/K7/TimeSim.lean:305:23: This simp argument is unused:
+  WRes.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hb,̵ ̵W̵R̵e̵s̵.̵b̵i̵n̵d̵] at IHb ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ../k7/K7/TimeSim.lean:309:23: This simp argument is unused:
+  WRes.bind
+
+Hint: Omit it from the simp argument list.
+  simp only [hb,̵ ̵W̵R̵e̵s̵.̵b̵i̵n̵d̵] at IHb ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ../k7/K7/TimeSim.lean:390:21: This simp argument is unused:
+  List.getElem_cons_zero
+
+Hint: Omit it from the simp argument list.
+  simp only [L̵i̵s̵t̵.̵g̵e̵t̵E̵l̵e̵m̵_̵c̵o̵n̵s̵_̵z̵e̵r̵o̵,̵ ̵Nat.add_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ../k7/K7/TimeSim.lean:183:87: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:199:82: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:212:77: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:233:102: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:239:104: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:263:87: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:274:77: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:293:89: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:307:77: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:312:78: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:333:87: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:345:89: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:368:47: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:383:96: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: ../k7/K7/TimeSim.lean:434:110: This simp argument is unused:
+  List.singleton_append
+
+Hint: Omit it from the simp argument list.
+  simp only [bytes_cons, bytes_nil, AI.size, Nat.add_zero, BitVec.add_assoc, ← ofNat_add64,
+  ̲  ̲ ̲ ̲ ̲ ̲L̵i̵s̵t̵.̵a̵p̵p̵e̵n̵d̵_̵e̵q̵,̵ ̵L̵i̵s̵t̵.̵s̵i̵n̵g̵l̵e̵t̵o̵n̵_̵a̵p̵p̵e̵n̵d̵]̵L̲i̲s̲t̲.̲a̲p̲p̲e̲n̲d̲_̲e̲q̲]̲ at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ../k7/K7/TimeSim.lean:596:110: This simp argument is unused:
+  List.singleton_append
+
+Hint: Omit it from the simp argument list.
+  simp only [bytes_cons, bytes_nil, AI.size, Nat.add_zero, BitVec.add_assoc, ← ofNat_add64,
+  ̲  ̲ ̲ ̲ ̲ ̲L̵i̵s̵t̵.̵a̵p̵p̵e̵n̵d̵_̵e̵q̵,̵ ̵L̵i̵s̵t̵.̵s̵i̵n̵g̵l̵e̵t̵o̵n̵_̵a̵p̵p̵e̵n̵d̵]̵L̲i̲s̲t̲.̲a̲p̲p̲e̲n̲d̲_̲e̲q̲]̲ at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ../k7/K7/TimeSim.lean:933:18: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: ../k7/K7/TimeSim.lean:1048:14: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: ../k7/K7/TimeSim.lean:1052:14: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: ../k7/K7/TimeSim.lean:933:28: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: ../k7/K7/TimeSim.lean:1048:24: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: ../k7/K7/TimeSim.lean:1052:24: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: ../k7/K7/TimeSim.lean:1109:8: '(match is, hstep with
+  | [_], hstep => simp at hstep
+  | [], hstep => simp at hstep
+  | _ :: _ :: _, hstep => simp at hstep)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: ../k7/K7/TimeSim.lean:1115:38: '(match is, hstep with
+  | [_], hstep => simp at hstep; exact hstep.symm
+  | [], hstep => simp at hstep; exact hstep.symm
+  | _ :: _ :: _, hstep => simp at hstep; exact hstep.symm)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: ../k7/K7/TimeSim.lean:1376:16: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: ../k7/K7/TimeSim.lean:1563:16: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: ../k7/K7/TimeSim.lean:1567:16: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: ../k7/K7/TimeSim.lean:1109:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: ../k7/K7/TimeSim.lean:1115:38: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: ../k7/K7/TimeSim.lean:1376:26: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: ../k7/K7/TimeSim.lean:1563:26: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: ../k7/K7/TimeSim.lean:1567:26: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: ../k7/K7/TimeSim.lean:1701:22: This simp argument is unused:
+  List.nil_append
+
+Hint: Omit it from the simp argument list.
+  simp only [hfx,̵ ̵L̵i̵s̵t̵.̵n̵i̵l̵_̵a̵p̵p̵e̵n̵d̵] at c3
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ../k7/K7/TimeSim.lean:1712:22: This simp argument is unused:
+  List.singleton_append
+
+Hint: Omit it from the simp argument list.
+  simp only [hfx,̵ ̵L̵i̵s̵t̵.̵s̵i̵n̵g̵l̵e̵t̵o̵n̵_̵a̵p̵p̵e̵n̵d̵] at c3
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: ../k7/K7/TimeSim.lean:1997:8: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: ../k7/K7/TimeSim.lean:2004:8: 'all_goals rfl' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: ../k7/K7/TimeSim.lean:1997:18: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: ../k7/K7/TimeSim.lean:2004:18: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: ../k7/K7/TimeSim.lean:2239:12: Variable name `h` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: ../k7/K7/TimeSim.lean:2565:0: 'K7.sim_step_t' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [795/962] Replayed Brownfield.StepsMop
+info: Brownfield/StepsMop.lean:302:0: 'Brownfield.NS.block_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/StepsMop.lean:303:0: 'Brownfield.NS.opSimN_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [801/962] Replayed VIRC.Sim
+warning: VIRC/Sim.lean:22:41: '(simp only [Atom.var.injEq]; omega)' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRC/Sim.lean:22:41: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: VIRC/Sim.lean:197:87: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRC/Sim.lean:359:28: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: VIRC/Sim.lean:360:31: 'exact ⟨_, h1.symm⟩' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [802/962] Replayed VIRC.S1
+warning: VIRC/S1.lean:146:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/S1.lean:151:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [804/962] Replayed VIRC.Sim2
+warning: VIRC/Sim2.lean:66:59: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRC/Sim2.lean:208:12: This simp argument is unused:
+  List.take_append_of_le_length
+
+Hint: Omit it from the simp argument list.
+  s̵i̵m̵p̵ ̵[̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵a̵p̵p̵e̵n̵d̵_̵o̵f̵_̵l̵e̵_̵l̵e̵n̵g̵t̵h̵,̵ ̵h̵l̵]̵s̲i̲m̲p̲ ̲[̲h̲l̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/Sim2.lean:599:8: This simp argument is unused:
+  List.getElem?_take
+
+Hint: Omit it from the simp argument list.
+  simp [List.getElem?_t̵a̵k̵e̵,̵ ̵L̵i̵s̵t̵.̵g̵e̵t̵E̵l̵e̵m̵?̵_̵drop] at h0 h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/Sim2.lean:838:73: Variable name `i` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: VIRC/Sim2.lean:974:50: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [MOp.args, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false, or_self] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [813/962] Replayed Brownfield.S2B.Sim2T
+warning: Brownfield/S2B/Sim2T.lean:70:12: This simp argument is unused:
+  List.take_append_of_le_length
+
+Hint: Omit it from the simp argument list.
+  s̵i̵m̵p̵ ̵[̵L̵i̵s̵t̵.̵t̵a̵k̵e̵_̵a̵p̵p̵e̵n̵d̵_̵o̵f̵_̵l̵e̵_̵l̵e̵n̵g̵t̵h̵,̵ ̵h̵l̵]̵s̲i̲m̲p̲ ̲[̲h̲l̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ℹ [814/962] Replayed Brownfield.S2B.S2T
+info: Brownfield/S2B/S2T.lean:132:0: 'VIRC.B.s2_converse' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [815/962] Replayed Brownfield.S2B.ComposeT
+info: Brownfield/S2B/ComposeT.lean:77:0: 'VIRC.B.compile_converse' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [820/962] Replayed Brownfield.StepsRun
+info: Brownfield/StepsRun.lean:334:0: 'Brownfield.NS.sim_step_n' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/StepsRun.lean:335:0: 'Brownfield.NS.s3_refines_n' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [821/962] Replayed Brownfield.FieldReads
+info: Brownfield/FieldReads.lean:344:0: 'Brownfield.FR.optO_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/FieldReads.lean:345:0: 'Brownfield.FR.opt_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/FieldReads.lean:346:0: 'Brownfield.FR.s3_refines_opt' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [822/962] Replayed VIRC.NoOvf
+warning: VIRC/NoOvf.lean:83:43: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, List.m̵e̵m̵_̵s̵i̵ng̵l̵e̵t̵on̵,̵ ̵L̵i̵s̵t.̵n̵o̵t̵_mem_nil, or_false, forall_eq_or_imp,
+        forall_eq] at hn
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/NoOvf.lean:84:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRC/NoOvf.lean:85:27: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: VIRC/NoOvf.lean:252:53: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false] at ho
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/NoOvf.lean:266:53: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false] at ho
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [823/962] Replayed VIRC.NoOvfSrc
+warning: VIRC/NoOvfSrc.lean:154:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: VIRC/NoOvfSrc.lean:159:29: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool] at hb
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [824/962] Replayed Brownfield.S2B.NoOvfT
+warning: Brownfield/S2B/NoOvfT.lean:179:53: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false] at ho
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/NoOvfT.lean:193:53: This simp argument is unused:
+  List.mem_singleton
+
+Hint: Omit it from the simp argument list.
+  simp only [WCode.heads, List.mem_cons, L̵i̵s̵t̵.̵m̵e̵m̵_̵s̵i̵n̵g̵l̵e̵t̵o̵n̵,̵ ̵List.not_mem_nil, or_false] at ho
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/S2B/NoOvfT.lean:316:0: 'VIRC.B.s2_refines_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [825/962] Replayed Brownfield.S2B.NoOvfSrcT
+info: Brownfield/S2B/NoOvfSrcT.lean:57:0: 'VIRC.B.compile_refines_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [829/962] Replayed Brownfield.Lift
+info: Brownfield/Lift.lean:58:0: 'Brownfield.lift_sum' depends on axioms: [propext]
+info: Brownfield/Lift.lean:59:0: 'Brownfield.frag_sum' depends on axioms: [propext]
+info: Brownfield/Lift.lean:60:0: 'Brownfield.s1_sum' depends on axioms: [propext]
+⚠ [830/962] Replayed Brownfield.Green
+warning: Brownfield/Green.lean:143:40: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, stA, hge]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:143:70: This simp argument is unused:
+  stA
+
+Hint: Omit it from the simp argument list.
+  simp [S₂, Const.toBool, Const.ofL1, s̵t̵A̵,̵ ̵hge]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:37: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:50: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:77: This simp argument is unused:
+  Nat.reduceLT
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵L̵T̵,̵ ̵Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:155:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:170:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, stA, hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:170:69: This simp argument is unused:
+  stA
+
+Hint: Omit it from the simp argument list.
+  simp [S₂, Const.toBool, Const.ofL1, s̵t̵A̵,̵ ̵hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:181:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:181:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:183:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:183:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:185:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff,
+  ̵  ̵ ̵ ̵ ̵ ̵Function.update_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:185:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceSub, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵,̵Function.update_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:188:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:188:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:188:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:189:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:201:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:201:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:201:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:202:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:189:69: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/Green.lean:202:69: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/Green.lean:221:60: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:221:89: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:221:104: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:223:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Green.lean:239:40: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, hn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/Green.lean:267:0: 'Brownfield.loop' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Green.lean:268:0: 'Brownfield.green' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Green.lean:269:0: 'Brownfield.green_s1' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [831/962] Replayed Brownfield.Mop
+info: Brownfield/Mop.lean:21:0: 'Brownfield.mop_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [832/962] Replayed Brownfield.TLOps
+info: Brownfield/TLOps.lean:88:0: 'Brownfield.cmp_slt32' depends on axioms: [propext, Quot.sound]
+info: Brownfield/TLOps.lean:89:0: 'Brownfield.addNsw32' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TLOps.lean:90:0: 'Brownfield.sext32_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TLOps.lean:91:0: 'Brownfield.toIntS64' depends on axioms: [propext, Quot.sound]
+info: Brownfield/TLOps.lean:92:0: 'Brownfield.zext8_32' depends on axioms: [propext, Quot.sound]
+info: Brownfield/TLOps.lean:93:0: 'Brownfield.toIntU8' depends on axioms: [propext, Quot.sound]
+ℹ [842/962] Replayed Brownfield.TLLift
+info: Brownfield/TLLift.lean:69:0: 'Brownfield.tl_s1_bool_logic' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:70:0: 'Brownfield.tl_s1_sum_copy' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:71:0: 'Brownfield.tl_s1_plant_R1' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:72:0: 'Brownfield.tl_s1_plant_R2' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:73:0: 'Brownfield.tl_s1_u32_add' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:74:0: 'Brownfield.tl_s1_trunc8' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:75:0: 'Brownfield.tl_s1_shl32' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:76:0: 'Brownfield.tl_s1_udiv32' depends on axioms: [propext]
+info: Brownfield/TLLift.lean:77:0: 'Brownfield.tl_s1_and64' depends on axioms: [propext]
+⚠ [843/962] Replayed Brownfield.TLGreen
+warning: Brownfield/TLGreen.lean:47:79: Variable name `hs0` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Brownfield/TLGreen.lean:47:93: Variable name `hs1` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Brownfield/TLGreen.lean:59:35: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:59:60: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:59:89: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:59:104: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:60:38: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, hge]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:60:56: This simp argument is unused:
+  Const.ofL1
+
+Hint: Omit it from the simp argument list.
+  simp [S₂, Const.toBool, C̵o̵n̵s̵t̵.̵o̵f̵L̵1̵,̵ ̵hge]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:72:35: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:72:48: This simp argument is unused:
+  ↓reduceIte
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓̵r̵e̵d̵u̵c̵e̵I̵t̵e̵,̵ ̵Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:72:60: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:72:75: This simp argument is unused:
+  Nat.reduceLT
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵L̵T̵,̵ ̵Nat.reduceSub,
+  ̲  ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:72:89: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:72:104: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:104:37: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:104:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:104:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:104:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:105:39: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool, Const.ofL1, hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:105:57: This simp argument is unused:
+  Const.ofL1
+
+Hint: Omit it from the simp argument list.
+  simp [S₂, Const.toBool, C̵o̵n̵s̵t̵.̵o̵f̵L̵1̵,̵ ̵hlt]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:117:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:117:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:120:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:120:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:122:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:122:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:125:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:125:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:128:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:128:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:131:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:131:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:134:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:134:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:136:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:136:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:139:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:139:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:142:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:142:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:144:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff,
+  ̵  ̵ ̵ ̵ ̵ ̵Function.update_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:144:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceSub, N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵,̵Function.update_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:148:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:148:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:152:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:152:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:157:37: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:157:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:157:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:157:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:171:37: This simp argument is unused:
+  Atom.substL
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, A̵t̵o̵m̵.̵s̵u̵b̵s̵t̵L̵,̵ ̵↓reduceIte, Nat.reduceAdd, Nat.reduceLT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:171:62: This simp argument is unused:
+  Nat.reduceAdd
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceA̵d̵d̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵LT, Nat.reduceSub,
+  ̲  ̲ ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:171:91: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲ N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵  ̲ ̲ ̲ ̲Nat.reduceEqDiff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TLGreen.lean:171:106: This simp argument is unused:
+  Nat.reduceEqDiff
+
+Hint: Omit it from the simp argument list.
+  simp only [Tm.subst, Atom.subst, Atom.substL, ↓reduceIte, Nat.reduceAdd, Nat.reduceLT,
+  ̲  ̲ ̲ ̲ ̲ ̲N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵S̵u̵b̵,̵ ̵N̵a̵t̵.̵r̵e̵d̵u̵c̵e̵E̵q̵D̵i̵f̵f̵]̵N̲a̲t̲.̲r̲e̲d̲u̲c̲e̲S̲u̲b̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/TLGreen.lean:179:0: 'Brownfield.mopR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TLGreen.lean:180:0: 'Brownfield.loopL_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TLGreen.lean:181:0: 'Brownfield.loopL' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [844/962] Replayed Brownfield.Stepper
+warning: Brownfield/Stepper.lean:66:52: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Stepper.lean:69:53: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/Stepper.lean:85:51: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/Stepper.lean:178:0: 'Brownfield.dispatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Stepper.lean:179:0: 'Brownfield.dispatch_default' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Stepper.lean:180:0: 'Brownfield.enter' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Stepper.lean:181:0: 'Brownfield.enter_default' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Stepper.lean:182:0: 'Brownfield.jump_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [846/962] Replayed Brownfield.GreenCrc32
+info: Brownfield/GreenCrc32.lean:153:0: 'Brownfield.CR.and255' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCrc32.lean:154:0: 'Brownfield.CR.c3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCrc32.lean:155:0: 'Brownfield.CR.crc32_v1_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [848/962] Replayed Brownfield.GreenCrc32Cv
+info: Brownfield/GreenCrc32Cv.lean:131:0: 'Brownfield.CVS.eCv'_eq' depends on axioms: [propext]
+info: Brownfield/GreenCrc32Cv.lean:132:0: 'Brownfield.CVS.v3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCrc32Cv.lean:133:0: 'Brownfield.CVS.crc32_cv_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [849/962] Replayed Brownfield.S2B.TypedCv
+info: Brownfield/S2B/TypedCv.lean:247:0: 'Brownfield.S2BT.checkT_sound' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCv.lean:248:0: 'Brownfield.S2BT.lift_ty' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCv.lean:249:0: 'Brownfield.S2BT.cv_typedB' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCv.lean:250:0: 'Brownfield.S2BT.ctl_untyped' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCv.lean:251:0: 'Brownfield.S2BT.ctl_tint' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCv.lean:252:0: 'Brownfield.S2BT.own_untracked' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCv.lean:253:0: 'Brownfield.S2BT.cv_wfB' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCv.lean:254:0: 'Brownfield.S2BT.cv_fnOk' depends on axioms: [propext]
+ℹ [850/962] Replayed Brownfield.S2B.StaticsCv
+info: Brownfield/S2B/StaticsCv.lean:57:0: 'Brownfield.S2BT.cv_ok2' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsCv.lean:58:0: 'Brownfield.S2BT.ctl_ok2_big' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsCv.lean:59:0: 'Brownfield.S2BT.cv_hT' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsCv.lean:60:0: 'Brownfield.S2BT.cv_good' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsCv.lean:61:0: 'Brownfield.S2BT.cv_hlen' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsCv.lean:62:0: 'Brownfield.S2BT.cv_link' depends on axioms: [propext]
+ℹ [851/962] Replayed Brownfield.S2B.LoaderB
+info: Brownfield/S2B/LoaderB.lean:80:0: 'Brownfield.LoaderB.loader_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [852/962] Replayed Brownfield.S2B.EnvCv
+info: Brownfield/S2B/EnvCv.lean:41:0: 'Brownfield.S2BE.envRel_cap2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/EnvCv.lean:42:0: 'Brownfield.S2BE.cv_compile_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [853/962] Replayed Brownfield.S2B.TypedS
+info: Brownfield/S2B/TypedS.lean:179:0: 'Brownfield.S2BS.checkA_sound' depends on axioms: [propext]
+info: Brownfield/S2B/TypedS.lean:180:0: 'Brownfield.S2BS.checkL_sound' depends on axioms: [propext]
+info: Brownfield/S2B/TypedS.lean:181:0: 'Brownfield.S2BS.checkT_sound' depends on axioms: [propext]
+ℹ [855/962] Replayed Brownfield.UnescD6CvProbe
+info: Brownfield/UnescD6CvProbe.lean:26:0: 'Brownfield.UV.wf_uv' depends on axioms: [propext]
+info: Brownfield/UnescD6CvProbe.lean:27:0: 'Brownfield.UV.fn_uv' depends on axioms: [propext]
+info: Brownfield/UnescD6CvProbe.lean:28:0: 'Brownfield.UV.ok2_uv' depends on axioms: [propext]
+info: Brownfield/UnescD6CvProbe.lean:29:0: 'Brownfield.UV.wf_uv_short' depends on axioms: [propext]
+ℹ [856/962] Replayed Brownfield.S2B.TypedUv
+info: Brownfield/S2B/TypedUv.lean:64:0: 'Brownfield.S2BS.lift_tyU' depends on axioms: [propext]
+info: Brownfield/S2B/TypedUv.lean:65:0: 'Brownfield.S2BS.uv_typedB' depends on axioms: [propext]
+info: Brownfield/S2B/TypedUv.lean:66:0: 'Brownfield.S2BS.ctlU_untyped' depends on axioms: [propext]
+info: Brownfield/S2B/TypedUv.lean:67:0: 'Brownfield.S2BS.ctlU_bits' depends on axioms: [propext]
+info: Brownfield/S2B/TypedUv.lean:68:0: 'Brownfield.S2BS.ctlU_nostore' depends on axioms: [propext]
+info: Brownfield/S2B/TypedUv.lean:69:0: 'Brownfield.S2BS.ownU_untracked' depends on axioms: [propext]
+info: Brownfield/S2B/TypedUv.lean:70:0: 'Brownfield.S2BS.uv_wfB' depends on axioms: [propext]
+info: Brownfield/S2B/TypedUv.lean:71:0: 'Brownfield.S2BS.uv_fnOk' depends on axioms: [propext]
+⚠ [857/962] Replayed Brownfield.StepperV
+warning: Brownfield/StepperV.lean:31:2: 'all_goals simp only [Nat.reducePow]' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Brownfield/StepperV.lean:31:12: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Brownfield/StepperV.lean:40:4: 'all_goals simp only [Nat.reducePow]' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Brownfield/StepperV.lean:40:14: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+info: Brownfield/StepperV.lean:83:0: 'Brownfield.ite_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/StepperV.lean:84:0: 'Brownfield.toNat_hi16' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/StepperV.lean:85:0: 'Brownfield.pack16' depends on axioms: [propext, Quot.sound]
+info: Brownfield/StepperV.lean:86:0: 'Brownfield.toNat_add64' depends on axioms: [propext]
+info: Brownfield/StepperV.lean:87:0: 'Brownfield.toNat_add_zext8' depends on axioms: [propext, Quot.sound]
+ℹ [859/962] Replayed Brownfield.GreenStrlcpy1
+info: Brownfield/GreenStrlcpy1.lean:174:0: 'Brownfield.SL.s2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenStrlcpy1.lean:175:0: 'Brownfield.SL.strlcpy_of_b8' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [860/962] Replayed Brownfield.GreenStrlcpy2
+info: Brownfield/GreenStrlcpy2.lean:115:0: 'Brownfield.SL.y12' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenStrlcpy2.lean:116:0: 'Brownfield.SL.y8' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenStrlcpy2.lean:117:0: 'Brownfield.SL.strlcpy_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [862/962] Replayed Brownfield.GreenUnesc1
+info: Brownfield/GreenUnesc1.lean:219:0: 'Brownfield.SU.u1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnesc1.lean:220:0: 'Brownfield.SU.unesc_fixed_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [864/962] Replayed Brownfield.GreenUnescD6
+info: Brownfield/GreenUnescD6.lean:249:0: 'Brownfield.SD.d1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescD6.lean:250:0: 'Brownfield.SD.unesc_packed_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [865/962] Replayed Brownfield.GreenUnescD6Cv
+info: Brownfield/GreenUnescD6Cv.lean:226:0: 'Brownfield.UV.eUv'_eq' depends on axioms: [propext]
+info: Brownfield/GreenUnescD6Cv.lean:227:0: 'Brownfield.UV.d1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescD6Cv.lean:228:0: 'Brownfield.UV.unesc_packed_cv_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [866/962] Replayed Brownfield.S2B.StaticsUv
+info: Brownfield/S2B/StaticsUv.lean:58:0: 'Brownfield.S2BS.uv_ok2' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsUv.lean:59:0: 'Brownfield.S2BS.ctlU_ok2_big' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsUv.lean:60:0: 'Brownfield.S2BS.uv_hT' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsUv.lean:61:0: 'Brownfield.S2BS.uv_good' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsUv.lean:62:0: 'Brownfield.S2BS.uv_hlen' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsUv.lean:63:0: 'Brownfield.S2BS.uv_link' depends on axioms: [propext]
+ℹ [867/962] Replayed Brownfield.S2B.EnvUv
+info: Brownfield/S2B/EnvUv.lean:31:0: 'Brownfield.S2BE.uv_compile_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [868/962] Replayed Brownfield.S2B.SrcTransfer
+info: Brownfield/S2B/SrcTransfer.lean:151:0: 'Brownfield.ST.eval_isV' depends on axioms: [propext, Quot.sound]
+info: Brownfield/S2B/SrcTransfer.lean:152:0: 'Brownfield.ST.ARel.inR_conv' depends on axioms: [propext, Quot.sound]
+info: Brownfield/S2B/SrcTransfer.lean:153:0: 'Brownfield.ST.src_of_irRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcTransfer.lean:154:0: 'Brownfield.ST.srcInRange_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [869/962] Replayed Brownfield.S2B.SrcR
+warning: Brownfield/S2B/SrcR.lean:140:52: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/SrcR.lean:143:53: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/SrcR.lean:159:51: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/S2B/SrcR.lean:416:0: 'Brownfield.SR.srcR_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:417:0: 'Brownfield.SR.srcR_ret' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:418:0: 'Brownfield.SR.srcR_mop' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:419:0: 'Brownfield.SR.srcR_ld' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:420:0: 'Brownfield.SR.jumpR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:421:0: 'Brownfield.SR.dispatchR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:422:0: 'Brownfield.SR.dispatch_defaultR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:423:0: 'Brownfield.SR.enterR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:424:0: 'Brownfield.SR.enter_defaultR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:425:0: 'Brownfield.SR.inR_toIntW' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:426:0: 'Brownfield.SR.ctl_not_inR' depends on axioms: [propext, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:427:0: 'Brownfield.SR.inR_addN' depends on axioms: [propext, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:428:0: 'Brownfield.SR.inR_chainE8' depends on axioms: [propext, Quot.sound]
+info: Brownfield/S2B/SrcR.lean:429:0: 'Brownfield.SR.inR_zadd_toInt' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [870/962] Replayed Brownfield.S2B.SrcRS
+info: Brownfield/S2B/SrcRS.lean:137:0: 'Brownfield.SRS.load_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcRS.lean:138:0: 'Brownfield.SRS.store_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcRS.lean:139:0: 'Brownfield.SRS.srcR_ldR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcRS.lean:140:0: 'Brownfield.SRS.srcR_stR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcRS.lean:141:0: 'Brownfield.SRS.srcR_iteB' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [871/962] Replayed Brownfield.S2B.SrcRN
+warning: Brownfield/S2B/SrcRN.lean:20:21: This simp argument is unused:
+  Atom.inR₂
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵A̵t̵o̵m̵.̵i̵n̵R̵₂̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/SrcRN.lean:19:121: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+info: Brownfield/S2B/SrcRN.lean:48:0: 'Brownfield.SRN.inR_not_const' depends on axioms: [propext, Quot.sound]
+⚠ [872/962] Replayed Brownfield.S2B.SrcUv
+warning: Brownfield/S2B/SrcUv.lean:50:0: automatically included section variable(s) unused in theorem `Brownfield.SRCU.y18R`:
+  hf
+  hLf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf hLf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcUv.lean:53:57: 'exact srcR_ret (by hinr[raiseA, FatUv_subst])' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Brownfield/S2B/SrcUv.lean:53:57: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Brownfield/S2B/SrcUv.lean:79:0: automatically included section variable(s) unused in theorem `Brownfield.SRCU.y16R`:
+  hLf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hLf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcUv.lean:86:0: automatically included section variable(s) unused in theorem `Brownfield.SRCU.y15R`:
+  hf
+  hLf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf hLf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcUv.lean:176:0: automatically included section variable(s) unused in theorem `Brownfield.SRCU.y3B`:
+  hLf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hLf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcUv.lean:176:56: Variable name `h0` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Brownfield/S2B/SrcUv.lean:176:69: Variable name `hoL` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Brownfield/S2B/SrcUv.lean:209:0: automatically included section variable(s) unused in theorem `Brownfield.SRCU.y2R`:
+  hf
+  hLf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf hLf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+info: Brownfield/S2B/SrcUv.lean:263:0: 'Brownfield.SRCU.y18R' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcUv.lean:264:0: 'Brownfield.SRCU.y17R' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcUv.lean:265:0: 'Brownfield.SRCU.y12R' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcUv.lean:266:0: 'Brownfield.SRCU.y3B' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcUv.lean:267:0: 'Brownfield.SRCU.y3R' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcUv.lean:268:0: 'Brownfield.SRCU.y1R' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcUv.lean:269:0: 'Brownfield.SRCU.unesc_cv_srcInRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [873/962] Replayed Brownfield.GreenStrlcpyV1
+warning: Brownfield/GreenStrlcpyV1.lean:52:22: Variable name `Ls` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: Brownfield/GreenStrlcpyV1.lean:141:0: 'Brownfield.SL.cpyAt_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenStrlcpyV1.lean:142:0: 'Brownfield.SL.s2V' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenStrlcpyV1.lean:143:0: 'Brownfield.SL.strlcpy_v1' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [874/962] Replayed Brownfield.GreenUnescV1
+info: Brownfield/GreenUnescV1.lean:270:0: 'Brownfield.SU.put_snoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescV1.lean:271:0: 'Brownfield.SU.u8V' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescV1.lean:272:0: 'Brownfield.SU.u1V' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [875/962] Replayed Brownfield.GreenUnescV2
+warning: Brownfield/GreenUnescV2.lean:76:76: Variable name `h0` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+info: Brownfield/GreenUnescV2.lean:135:0: 'Brownfield.SU.u13T' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescV2.lean:136:0: 'Brownfield.SU.unesc_fixed_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [876/962] Replayed Brownfield.GreenUnescD6V1
+info: Brownfield/GreenUnescD6V1.lean:165:0: 'Brownfield.SD.d10V' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescD6V1.lean:166:0: 'Brownfield.SD.d3V' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [877/962] Replayed Brownfield.GreenUnescD6V2
+warning: Brownfield/GreenUnescD6V2.lean:119:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/GreenUnescD6V2.lean:125:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+info: Brownfield/GreenUnescD6V2.lean:201:0: 'Brownfield.SD.d1V' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescD6V2.lean:202:0: 'Brownfield.SD.unesc_packed_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [878/962] Replayed Brownfield.GreenUnescD6CvV1
+info: Brownfield/GreenUnescD6CvV1.lean:160:0: 'Brownfield.UV.d10V' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescD6CvV1.lean:161:0: 'Brownfield.UV.d3V' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [879/962] Replayed Brownfield.GreenUnescD6CvV2
+warning: Brownfield/GreenUnescD6CvV2.lean:88:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/GreenUnescD6CvV2.lean:94:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+info: Brownfield/GreenUnescD6CvV2.lean:170:0: 'Brownfield.UV.d1V' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescD6CvV2.lean:171:0: 'Brownfield.UV.unesc_packed_cv_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [880/962] Replayed Brownfield.S2B.TransferUv
+info: Brownfield/S2B/TransferUv.lean:54:0: 'Brownfield.S2BS.uv_lowerT_link' depends on axioms: [propext]
+info: Brownfield/S2B/TransferUv.lean:55:0: 'Brownfield.S2BS.uv_frag_typed' depends on axioms: [propext]
+info: Brownfield/S2B/TransferUv.lean:56:0: 'Brownfield.S2BS.uv_frag_eUv'' depends on axioms: [propext]
+info: Brownfield/S2B/TransferUv.lean:57:0: 'Brownfield.S2BS.uv_value_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [881/962] Replayed Brownfield.S2B.SrcTypedUv
+info: Brownfield/S2B/SrcTypedUv.lean:20:0: 'Brownfield.S2BS.uv_srcInRange_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [882/962] Replayed Brownfield.S2B.InstUv
+info: Brownfield/S2B/InstUv.lean:38:0: Brownfield.S2BI.unesc_cv_compiled : ∀ (ua fr size k : ℤ) (Lu Lf : ℕ) (fu ff : ℤ → ℤ) (zs : List ℤ),
+  VIRC.inRange size = true →
+    VIRC.inRange k = true →
+      (BitVec.ofInt 64 size).toNat ≤ Lu →
+        (BitVec.ofInt 64 k).toNat = zs.length →
+          zs ≠ [] →
+            Brownfield.SD.Seg fr Lf ff 0 zs →
+              ∀ (σ σf : VIRL2.Store),
+                (VIRL2.RegionAt fr Lf ff ∗ VIRL2.RegionAt ua Lu fu) σ →
+                  σ.Disj σf →
+                    (σ ⊎ σf).WF →
+                      Brownfield.LoaderB.Placed (σ ⊎ σf) →
+                        Brownfield.LoaderB.CellsInR (σ ⊎ σf) →
+                          Finmap.lookup fr (σ ⊎ σf).R = some Lf →
+                            Finmap.lookup ua (σ ⊎ σf).R = some Lu →
+                              ∀ (a : VIRL1.Atom VIRL2.S₂) (σ' : VIRL2.Store) (w : VIRL1.Atom VIRL2.S₂),
+                                VIRL2.Steps₂
+                                    (VIRC.instL 0
+                                        [VIRL1.Atom.const (VIRL2.Const.cap fr), VIRL1.Atom.const (VIRL2.Const.cap ua)]
+                                        (Brownfield.S2BS.eTyU size k),
+                                      σ ⊎ σf)
+                                    (VIRL1.Tm.ret a, σ') →
+                                  a.eval = some w →
+                                    ∃ n ws m',
+                                      VIRC.WN (VIRC.lower2T Brownfield.S2BS.Γu (Brownfield.S2BS.eTyU size k) []).2 n
+                                          (VIRC.WSt.run
+                                              (VIRC.lower2T Brownfield.S2BS.Γu (Brownfield.S2BS.eTyU size k) []).1
+                                              [Brownfield.LoaderB.scaleLay fr, BitVec.ofNat 64 Lf,
+                                                Brownfield.LoaderB.scaleLay ua, BitVec.ofNat 64 Lu]
+                                              [],
+                                            Brownfield.LoaderB.scaleMem (σ ⊎ σf))
+                                          (VIRC.WSt.done ws, m') ∧
+                                        VIRC.B.VRel (VIRC.lower2T Brownfield.S2BS.Γu (Brownfield.S2BS.eTyU size k) []).2
+                                          Brownfield.LoaderB.scaleLay σ' Brownfield.S2BS.uvTr
+                                          (VIRC.valOf
+                                            (Brownfield.SD.vOfP (Brownfield.SD.joinS fr ff 0 zs)
+                                              (BitVec.ofInt 64 size).toNat))
+                                          ws
+info: Brownfield/S2B/InstUv.lean:39:0: 'Brownfield.S2BI.unesc_cv_compiled' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [883/962] Replayed Brownfield.NoStick
+info: Brownfield/NoStick.lean:52:0: 'Brownfield.s1_nostick' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/NoStick.lean:53:0: 'Brownfield.green_nostick' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [884/962] Replayed Brownfield.S2B.X86Uv
+info: Brownfield/S2B/X86Uv.lean:99:0: Brownfield.S2BX.unesc_x86 : ∀ (ua fr size k : ℤ) (Lu Lf : ℕ) (fu ff : ℤ → ℤ) (zs : List ℤ),
+  VIRC.inRange size = true →
+    VIRC.inRange k = true →
+      (BitVec.ofInt 64 size).toNat ≤ Lu →
+        (BitVec.ofInt 64 k).toNat = zs.length →
+          zs ≠ [] →
+            Brownfield.SD.Seg fr Lf ff 0 zs →
+              ∀ (σ σf : VIRL2.Store),
+                (VIRL2.RegionAt fr Lf ff ∗ VIRL2.RegionAt ua Lu fu) σ →
+                  σ.Disj σf →
+                    (σ ⊎ σf).WF →
+                      Brownfield.LoaderB.Placed (σ ⊎ σf) →
+                        Brownfield.LoaderB.CellsInR (σ ⊎ σf) →
+                          Finmap.lookup fr (σ ⊎ σf).R = some Lf →
+                            Finmap.lookup ua (σ ⊎ σf).R = some Lu →
+                              ∀ {ilen : X86.Op → ℕ} {base : VIRC.W} {C : S3.Ctx3} {p : X86.Program} {Ly : S3.Lay3},
+                                C =
+                                    S3.ctxOfU ilen (VIRC.lower2T Brownfield.S2BS.Γu (Brownfield.S2BS.eTyU size k) []).2
+                                      (VIRC.lower2T Brownfield.S2BS.Γu (Brownfield.S2BS.eTyU size k) []).1 base →
+                                  p =
+                                      S3.lower3u ilen
+                                        (VIRC.lower2T Brownfield.S2BS.Γu (Brownfield.S2BS.eTyU size k) []).2
+                                        (VIRC.lower2T Brownfield.S2BS.Γu (Brownfield.S2BS.eTyU size k) []).1 base →
+                                    (∀ (o : X86.Op), 1 ≤ ilen o) →
+                                      S3.bytes C
+                                            (S3.allCode C
+                                              (VIRC.lower2T Brownfield.S2BS.Γu (Brownfield.S2BS.eTyU size k) []).2
+                                              (VIRC.lower2T Brownfield.S2BS.Γu (Brownfield.S2BS.eTyU size k) []).1) <
+                                          2 ^ 64 →
+                                        S3.needW (VIRC.lower2T Brownfield.S2BS.Γu (Brownfield.S2BS.eTyU size k) []).1 ≤
+                                            Ly.bufN →
+                                          (∀ x ∈ (VIRC.lower2T Brownfield.S2BS.Γu (Brownfield.S2BS.eTyU size k) []).2,
+                                              S3.needW x.2 ≤ Ly.bufN) →
+                                            Ly.Ok →
+                                              (∀ (a : BitVec 64) (i : X86.Instr),
+                                                  p.at? a = some i → X86.canonical a = true) →
+                                                X86.canonical Ly.ret0 = true →
+                                                  Ly.stubRet = base + BitVec.ofNat 64 (S3.bytes C (S3.stubHead C)) →
+                                                    ∀ {cpu : X86.Cpu},
+                                                      S3.DriverCall Ly
+                                                          [Brownfield.LoaderB.scaleLay fr, BitVec.ofNat 64 Lf,
+                                                            Brownfield.LoaderB.scaleLay ua, BitVec.ofNat 64 Lu]
+                                                          (Brownfield.LoaderB.scaleMem (σ ⊎ σf)) cpu →
+                                                        cpu.rip = base →
+                                                          (∀ (a : VIRC.W),
+                                                              VIRBridge.Live (σ ⊎ σf) Brownfield.LoaderB.scaleLay a →
+                                                                Ly.live a) →
+                                                            ∀ (a : VIRL1.Atom VIRL2.S₂) (σ' : VIRL2.Store)
+                                                              (w : VIRL1.Atom VIRL2.S₂),
+                                                              VIRL2.Steps₂
+                                                                  (VIRC.instL 0
+                                                                      [VIRL1.Atom.const (VIRL2.Const.cap fr),
+                                                                        VIRL1.Atom.const (VIRL2.Const.cap ua)]
+                                                                      (Brownfield.S2BS.eTyU size k),
+                                                                    σ ⊎ σf)
+                                                                  (VIRL1.Tm.ret a, σ') →
+                                                                a.eval = some w →
+                                                                  ∃ mm,
+                                                                    (∃ ws m',
+                                                                        S3.R3 C p Ly (VIRC.WSt.done ws, m')
+                                                                            (X86.runP p mm cpu) ∧
+                                                                          VIRC.B.VRel
+                                                                            (VIRC.lower2T Brownfield.S2BS.Γu
+                                                                                (Brownfield.S2BS.eTyU size k) []).2
+                                                                            Brownfield.LoaderB.scaleLay σ'
+                                                                            Brownfield.S2BS.uvTr
+                                                                            (VIRC.valOf
+                                                                              (Brownfield.SD.vOfP
+                                                                                (Brownfield.SD.joinS fr ff 0 zs)
+                                                                                (BitVec.ofInt 64 size).toNat))
+                                                                            ws) ∨
+                                                                      ∃ j Wr,
+                                                                        VIRC.WN
+                                                                            (VIRC.lower2T Brownfield.S2BS.Γu
+                                                                                (Brownfield.S2BS.eTyU size k) []).2
+                                                                            j
+                                                                            (VIRC.WSt.run
+                                                                                (VIRC.lower2T Brownfield.S2BS.Γu
+                                                                                    (Brownfield.S2BS.eTyU size k) []).1
+                                                                                [Brownfield.LoaderB.scaleLay fr,
+                                                                                  BitVec.ofNat 64 Lf,
+                                                                                  Brownfield.LoaderB.scaleLay ua,
+                                                                                  BitVec.ofNat 64 Lu]
+                                                                                [],
+                                                                              Brownfield.LoaderB.scaleMem (σ ⊎ σf))
+                                                                            Wr ∧
+                                                                          S3.ResWhy Ly Wr.1 ∧
+                                                                            S3.ResExit Ly (X86.runP p mm cpu)
+info: Brownfield/S2B/X86Uv.lean:100:0: 'Brownfield.S2BX.args_of_seg' depends on axioms: [propext]
+info: Brownfield/S2B/X86Uv.lean:101:0: 'Brownfield.S2BX.uv_noFaultP' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/X86Uv.lean:102:0: 'Brownfield.S2BX.unesc_x86' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [885/962] Replayed Brownfield.S2B.X86Gen
+info: Brownfield/S2B/X86Gen.lean:91:0: 'S3.B.G.compile_x86_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/X86Gen.lean:92:0: 'Brownfield.S2BX.unesc_x86_of_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [886/962] Replayed Brownfield.S2B.StoreUnion
+info: Brownfield/S2B/StoreUnion.lean:185:0: 'Brownfield.STU.wf_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/StoreUnion.lean:186:0: 'Brownfield.STU.placed_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/StoreUnion.lean:187:0: 'Brownfield.STU.cells_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/StoreUnion.lean:188:0: 'Brownfield.STU.disj_of_apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/StoreUnion.lean:189:0: 'Brownfield.STU.wf_region' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/StoreUnion.lean:190:0: 'Brownfield.STU.apart_region' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/StoreUnion.lean:191:0: 'Brownfield.STU.region_fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [888/962] Replayed Brownfield.AdlerCvProbe
+info: Brownfield/AdlerCvProbe.lean:25:0: 'Brownfield.AV.wf_av' depends on axioms: [propext]
+info: Brownfield/AdlerCvProbe.lean:26:0: 'Brownfield.AV.fn_av' depends on axioms: [propext]
+info: Brownfield/AdlerCvProbe.lean:27:0: 'Brownfield.AV.ok2_av' depends on axioms: [propext]
+info: Brownfield/AdlerCvProbe.lean:28:0: 'Brownfield.AV.wf_av_short' depends on axioms: [propext]
+ℹ [889/962] Replayed Brownfield.S2B.TypedAv
+info: Brownfield/S2B/TypedAv.lean:65:0: 'Brownfield.S2BS.lift_tyA' depends on axioms: [propext]
+info: Brownfield/S2B/TypedAv.lean:66:0: 'Brownfield.S2BS.av_typedB' depends on axioms: [propext]
+info: Brownfield/S2B/TypedAv.lean:67:0: 'Brownfield.S2BS.ctlA_untyped' depends on axioms: [propext]
+info: Brownfield/S2B/TypedAv.lean:68:0: 'Brownfield.S2BS.ctlA_pair' depends on axioms: [propext]
+info: Brownfield/S2B/TypedAv.lean:69:0: 'Brownfield.S2BS.ctlA_nostore' depends on axioms: [propext]
+info: Brownfield/S2B/TypedAv.lean:70:0: 'Brownfield.S2BS.ownA_untracked' depends on axioms: [propext]
+info: Brownfield/S2B/TypedAv.lean:71:0: 'Brownfield.S2BS.av_wfB' depends on axioms: [propext]
+info: Brownfield/S2B/TypedAv.lean:72:0: 'Brownfield.S2BS.av_fnOk' depends on axioms: [propext]
+ℹ [891/962] Replayed Brownfield.GreenAdlerMC
+info: Brownfield/GreenAdlerMC.lean:286:0: 'Brownfield.MC.b16' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenAdlerMC.lean:287:0: 'Brownfield.MC.adler_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [892/962] Replayed Brownfield.GreenAdlerCv
+info: Brownfield/GreenAdlerCv.lean:274:0: 'Brownfield.AV.eAv'_eq' depends on axioms: [propext]
+info: Brownfield/GreenAdlerCv.lean:275:0: 'Brownfield.AV.b16' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenAdlerCv.lean:276:0: 'Brownfield.AV.adler_cv_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [893/962] Replayed Brownfield.S2B.StaticsAv
+warning: Brownfield/S2B/StaticsAv.lean:47:21: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+info: Brownfield/S2B/StaticsAv.lean:58:0: 'Brownfield.S2BS.av_ok2' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsAv.lean:59:0: 'Brownfield.S2BS.ctlA_ok2_big' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsAv.lean:60:0: 'Brownfield.S2BS.av_hT' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsAv.lean:61:0: 'Brownfield.S2BS.av_good' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsAv.lean:62:0: 'Brownfield.S2BS.av_hlen' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsAv.lean:63:0: 'Brownfield.S2BS.av_link' depends on axioms: [propext]
+ℹ [894/962] Replayed Brownfield.S2B.EnvAv
+info: Brownfield/S2B/EnvAv.lean:37:0: 'Brownfield.S2BE.envRel_cap1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/EnvAv.lean:38:0: 'Brownfield.S2BE.av_compile_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [896/962] Replayed Brownfield.CjsonJProbe
+info: Brownfield/CjsonJProbe.lean:25:0: 'Brownfield.CJ.wf_cj' depends on axioms: [propext]
+info: Brownfield/CjsonJProbe.lean:26:0: 'Brownfield.CJ.fn_cj' depends on axioms: [propext]
+info: Brownfield/CjsonJProbe.lean:27:0: 'Brownfield.CJ.ok2_cj' depends on axioms: [propext]
+info: Brownfield/CjsonJProbe.lean:28:0: 'Brownfield.CJ.wf_cj_short' depends on axioms: [propext]
+ℹ [897/962] Replayed Brownfield.S2B.TypedCj
+info: Brownfield/S2B/TypedCj.lean:67:0: 'Brownfield.S2BS.lift_tyCj' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCj.lean:68:0: 'Brownfield.S2BS.cj_typedB' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCj.lean:69:0: 'Brownfield.S2BS.ctlCj_untyped' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCj.lean:70:0: 'Brownfield.S2BS.ctlCj_pair' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCj.lean:71:0: 'Brownfield.S2BS.ctlCj_nostore' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCj.lean:72:0: 'Brownfield.S2BS.ownCj_untracked' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCj.lean:73:0: 'Brownfield.S2BS.cj_wfB' depends on axioms: [propext]
+info: Brownfield/S2B/TypedCj.lean:74:0: 'Brownfield.S2BS.cj_fnOk' depends on axioms: [propext]
+ℹ [899/962] Replayed Brownfield.GreenCaresSafe
+info: Brownfield/GreenCaresSafe.lean:305:0: 'Brownfield.CS.d4' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCaresSafe.lean:306:0: 'Brownfield.CS.cares_fixed_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [900/962] Replayed Brownfield.GreenCaresV1
+info: Brownfield/GreenCaresV1.lean:245:0: 'Brownfield.CS.c8V' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCaresV1.lean:246:0: 'Brownfield.CS.c19V' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [903/962] Replayed Brownfield.GreenCaresP1V1
+info: Brownfield/GreenCaresP1V1.lean:224:0: 'Brownfield.CP.c8V' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCaresP1V1.lean:225:0: 'Brownfield.CP.c19V' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [905/962] Replayed Brownfield.Witness
+info: Brownfield/Witness.lean:84:0: 'Brownfield.r1_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Witness.lean:85:0: 'Brownfield.green_same_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Witness.lean:86:0: 'Brownfield.r2_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/Witness.lean:87:0: 'Brownfield.green_r2_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [906/962] Replayed Brownfield.Refute
+info: Brownfield/Refute.lean:65:0: 'Brownfield.r1_refuted' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [908/962] Replayed Brownfield.GreenUnesc2
+info: Brownfield/GreenUnesc2.lean:159:0: 'Brownfield.SM.w1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnesc2.lean:160:0: 'Brownfield.SM.unesc_m2_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [912/962] Replayed Brownfield.RefuteUnesc
+info: Brownfield/RefuteUnesc.lean:280:0: 'Brownfield.SR.p1W1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnesc.lean:281:0: 'Brownfield.SR.p1W2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnesc.lean:282:0: 'Brownfield.SR.m1W1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnesc.lean:283:0: 'Brownfield.SR.m2W3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnesc.lean:284:0: 'Brownfield.SR.p2_controls' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnesc.lean:285:0: 'Brownfield.SR.p1_refuted_W1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnesc.lean:286:0: 'Brownfield.SR.p1_refuted_W2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnesc.lean:287:0: 'Brownfield.SR.m1_refuted_W1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnesc.lean:288:0: 'Brownfield.SR.m2_refuted_W3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnesc.lean:289:0: 'Brownfield.SR.stage1_false_p1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnesc.lean:290:0: 'Brownfield.SR.stage1_false_m1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnesc.lean:291:0: 'Brownfield.SR.stage2_false_p1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnesc.lean:292:0: 'Brownfield.SR.stage1_false_m2' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [914/962] Replayed Brownfield.GreenCaresCountV
+info: Brownfield/GreenCaresCountV.lean:268:0: 'Brownfield.CK.k1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCaresCountV.lean:269:0: 'Brownfield.CK.cares_count_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [916/962] Replayed Brownfield.CaresCountCvjProbe
+info: Brownfield/CaresCountCvjProbe.lean:25:0: 'Brownfield.KJ.wf_kj' depends on axioms: [propext]
+info: Brownfield/CaresCountCvjProbe.lean:26:0: 'Brownfield.KJ.fn_kj' depends on axioms: [propext]
+info: Brownfield/CaresCountCvjProbe.lean:27:0: 'Brownfield.KJ.ok2_kj' depends on axioms: [propext]
+info: Brownfield/CaresCountCvjProbe.lean:28:0: 'Brownfield.KJ.wf_kj_short' depends on axioms: [propext]
+ℹ [917/962] Replayed Brownfield.S2B.SrcRJ
+info: Brownfield/S2B/SrcRJ.lean:77:0: 'Brownfield.SR.srcR_letE' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcRJ.lean:78:0: 'Brownfield.SR.pj_head_ret' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [918/962] Replayed Brownfield.S2B.StepJ
+info: Brownfield/S2B/StepJ.lean:63:0: 'Brownfield.SJ.letIteT_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/StepJ.lean:64:0: 'Brownfield.SR.srcR_pj' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [919/962] Replayed Brownfield.GreenCaresCountCvJ
+info: Brownfield/GreenCaresCountCvJ.lean:254:0: 'Brownfield.KJ.eKj'_eq' depends on axioms: [propext]
+info: Brownfield/GreenCaresCountCvJ.lean:255:0: 'Brownfield.KJ.k1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCaresCountCvJ.lean:256:0: 'Brownfield.KJ.cares_count_cvj_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [922/962] Replayed Brownfield.RefuteUnescD6
+info: Brownfield/RefuteUnescD6.lean:117:0: 'Brownfield.SRD.p1V2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescD6.lean:118:0: 'Brownfield.SRD.p1V1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescD6.lean:119:0: 'Brownfield.SRD.controls' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescD6.lean:120:0: 'Brownfield.SRD.p1_refuted_V2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescD6.lean:121:0: 'Brownfield.SRD.p1_refuted_V1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescD6.lean:122:0: 'Brownfield.SRD.d6safe_false_p1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescD6.lean:123:0: 'Brownfield.SRD.d6value_false_p1' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [923/962] Replayed Brownfield.GreenUnescD6P1V
+warning: Brownfield/GreenUnescD6P1V.lean:118:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/GreenUnescD6P1V.lean:124:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+info: Brownfield/GreenUnescD6P1V.lean:369:0: 'Brownfield.SP1.d3V' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescD6P1V.lean:370:0: 'Brownfield.SP1.d1V' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescD6P1V.lean:371:0: 'Brownfield.SP1.unesc_packed_p1_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescD6P1V.lean:372:0: 'Brownfield.SP1.unesc_item5' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescD6P1V.lean:373:0: 'Brownfield.SP1.p1_value_needs_domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [925/962] Replayed Brownfield.UnescD6P1CvjProbe
+info: Brownfield/UnescD6P1CvjProbe.lean:27:0: 'Brownfield.UPJ.wf_upj' depends on axioms: [propext]
+info: Brownfield/UnescD6P1CvjProbe.lean:28:0: 'Brownfield.UPJ.fn_upj' depends on axioms: [propext]
+info: Brownfield/UnescD6P1CvjProbe.lean:29:0: 'Brownfield.UPJ.ok2_upj' depends on axioms: [propext]
+info: Brownfield/UnescD6P1CvjProbe.lean:30:0: 'Brownfield.UPJ.wf_upj_short' depends on axioms: [propext]
+⚠ [926/962] Replayed Brownfield.GreenUnescD6P1CvJV
+warning: Brownfield/GreenUnescD6P1CvJV.lean:79:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Brownfield/GreenUnescD6P1CvJV.lean:85:23: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+info: Brownfield/GreenUnescD6P1CvJV.lean:311:0: 'Brownfield.UPJ.eUpj'_eq' depends on axioms: [propext]
+info: Brownfield/GreenUnescD6P1CvJV.lean:312:0: 'Brownfield.UPJ.d3V' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescD6P1CvJV.lean:313:0: 'Brownfield.UPJ.d1V' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenUnescD6P1CvJV.lean:314:0: 'Brownfield.UPJ.unesc_packed_p1_cvj_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [927/962] Replayed Brownfield.TLRefute
+info: Brownfield/TLRefute.lean:63:0: 'Brownfield.r1w0L' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TLRefute.lean:64:0: 'Brownfield.greenW0L' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TLRefute.lean:65:0: 'Brownfield.r1_refutedL' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TLRefute.lean:66:0: 'Brownfield.greenL_false_R1' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [929/962] Replayed Brownfield.RefuteCares
+info: Brownfield/RefuteCares.lean:107:0: 'Brownfield.CR.p1C' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCares.lean:108:0: 'Brownfield.CR.roomsC' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCares.lean:109:0: 'Brownfield.CR.controlsC' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCares.lean:110:0: 'Brownfield.CR.p2C' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCares.lean:111:0: 'Brownfield.CR.p1_refuted' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCares.lean:112:0: 'Brownfield.CR.p2_refuted_p1room' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCares.lean:113:0: 'Brownfield.CR.room0_false_p1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCares.lean:114:0: 'Brownfield.CR.room0_false_p2' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [932/962] Replayed Brownfield.RefuteJ
+info: Brownfield/RefuteJ.lean:88:0: 'Brownfield.CR.p1Cj' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteJ.lean:89:0: 'Brownfield.CR.controlsCj' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteJ.lean:90:0: 'Brownfield.CR.p1_refuted_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteJ.lean:91:0: 'Brownfield.SRD.controlsj' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteJ.lean:92:0: 'Brownfield.SRD.p1_refuted_V2j' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteJ.lean:93:0: 'Brownfield.SRD.p1_refuted_V1j' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [933/962] Replayed Brownfield.NeedsDomainJ
+info: Brownfield/NeedsDomainJ.lean:97:0: 'Brownfield.NDJ.refute_of_stuck_e' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/NeedsDomainJ.lean:98:0: 'Brownfield.NDJ.p1V2cvj' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/NeedsDomainJ.lean:99:0: 'Brownfield.NDJ.p1_refuted_V2cvj' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/NeedsDomainJ.lean:100:0: 'Brownfield.NDJ.p1_value_needs_domain_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [936/962] Replayed Brownfield.UnescWWjProbe
+info: Brownfield/UnescWWjProbe.lean:38:0: 'Brownfield.UWJ.wf_fx' depends on axioms: [propext]
+info: Brownfield/UnescWWjProbe.lean:39:0: 'Brownfield.UWJ.fn_fx' depends on axioms: [propext]
+info: Brownfield/UnescWWjProbe.lean:40:0: 'Brownfield.UWJ.ok2_fx' depends on axioms: [propext]
+info: Brownfield/UnescWWjProbe.lean:41:0: 'Brownfield.UWJ.wf_vu' depends on axioms: [propext]
+info: Brownfield/UnescWWjProbe.lean:42:0: 'Brownfield.UWJ.fn_vu' depends on axioms: [propext]
+info: Brownfield/UnescWWjProbe.lean:43:0: 'Brownfield.UWJ.ok2_vu' depends on axioms: [propext]
+info: Brownfield/UnescWWjProbe.lean:44:0: 'Brownfield.UWJ.wf_fx_short' depends on axioms: [propext]
+info: Brownfield/UnescWWjProbe.lean:45:0: 'Brownfield.UWJ.wf_vu_short' depends on axioms: [propext]
+ℹ [938/962] Replayed Brownfield.RefuteUnescW
+info: Brownfield/RefuteUnescW.lean:221:0: 'Brownfield.SRW.preW1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescW.lean:222:0: 'Brownfield.SRW.preW2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescW.lean:223:0: 'Brownfield.SRW.frag_vuW1' depends on axioms: [propext]
+info: Brownfield/RefuteUnescW.lean:224:0: 'Brownfield.SRW.frag_vuW2' depends on axioms: [propext]
+info: Brownfield/RefuteUnescW.lean:225:0: 'Brownfield.SRW.vuW1_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescW.lean:226:0: 'Brownfield.SRW.vuW2_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescW.lean:227:0: 'Brownfield.SRW.vuW3_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescW.lean:228:0: 'Brownfield.SRW.fxW1_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescW.lean:229:0: 'Brownfield.SRW.fxW2_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescW.lean:230:0: 'Brownfield.SRW.fxW3_v' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescW.lean:231:0: 'Brownfield.SRW.vu_refuted_W1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteUnescW.lean:232:0: 'Brownfield.SRW.vu_refuted_W2' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [940/962] Replayed Brownfield.CjsonSpec
+info: Brownfield/CjsonSpec.lean:112:0: 'Brownfield.CJM.mini_length' depends on axioms: [propext, Quot.sound]
+info: Brownfield/CjsonSpec.lean:113:0: 'Brownfield.CJM.region_length' depends on axioms: [propext, Quot.sound]
+ℹ [941/962] Replayed Brownfield.RefuteCjson
+info: Brownfield/RefuteCjson.lean:98:0: 'Brownfield.CJR.preD1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCjson.lean:99:0: 'Brownfield.CJR.preD2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCjson.lean:100:0: 'Brownfield.CJR.json_of' does not depend on any axioms
+info: Brownfield/RefuteCjson.lean:101:0: 'Brownfield.CJR.spec_none' does not depend on any axioms
+info: Brownfield/RefuteCjson.lean:102:0: 'Brownfield.CJR.frag_J' depends on axioms: [propext]
+info: Brownfield/RefuteCjson.lean:103:0: 'Brownfield.CJR.v_D1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCjson.lean:104:0: 'Brownfield.CJR.v_D2' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCjson.lean:105:0: 'Brownfield.CJR.v_D3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCjson.lean:106:0: 'Brownfield.CJR.v_D4' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCjson.lean:107:0: 'Brownfield.CJR.refuted_D1' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/RefuteCjson.lean:108:0: 'Brownfield.CJR.refuted_D2' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [942/962] Replayed Brownfield.GreenCjJ
+info: Brownfield/GreenCjJ.lean:228:0: 'Brownfield.CJV.cj_chain' depends on axioms: [propext]
+info: Brownfield/GreenCjJ.lean:229:0: 'Brownfield.CJV.eCl_eq' depends on axioms: [propext]
+info: Brownfield/GreenCjJ.lean:230:0: 'Brownfield.CJV.cur_read' depends on axioms: [propext, Quot.sound]
+info: Brownfield/GreenCjJ.lean:231:0: 'Brownfield.CJV.cur_store' depends on axioms: [propext, Quot.sound]
+info: Brownfield/GreenCjJ.lean:232:0: 'Brownfield.CJV.cur_end' depends on axioms: [propext]
+info: Brownfield/GreenCjJ.lean:233:0: 'Brownfield.CJV.c3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ.lean:234:0: 'Brownfield.CJV.c0' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ.lean:235:0: 'Brownfield.CJV.claim_of_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ.lean:236:0: 'Brownfield.CJV.top_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ.lean:237:0: 'Brownfield.CJV.text_D3' does not depend on any axioms
+info: Brownfield/GreenCjJ.lean:238:0: 'Brownfield.CJV.pre_D3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ.lean:239:0: 'Brownfield.CJV.post_D3' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [943/962] Replayed Brownfield.S2B.StaticsCj
+warning: Brownfield/S2B/StaticsCj.lean:28:21: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+info: Brownfield/S2B/StaticsCj.lean:39:0: 'Brownfield.S2BS.cj_ok2' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsCj.lean:40:0: 'Brownfield.S2BS.cj_hT' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsCj.lean:41:0: 'Brownfield.S2BS.cj_good' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsCj.lean:42:0: 'Brownfield.S2BS.cj_hlen' depends on axioms: [propext]
+info: Brownfield/S2B/StaticsCj.lean:43:0: 'Brownfield.S2BS.cj_link' depends on axioms: [propext]
+ℹ [944/962] Replayed Brownfield.S2B.EnvCj
+info: Brownfield/S2B/EnvCj.lean:32:0: 'Brownfield.S2BE.cj_compile_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [946/962] Replayed Brownfield.S2B.SrcRK
+warning: Brownfield/S2B/SrcRK.lean:177:50: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/SrcRK.lean:180:51: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/S2B/SrcRK.lean:202:49: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/S2B/SrcRK.lean:299:0: 'Brownfield.RNK.rn_letE' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcRK.lean:300:0: 'Brownfield.RNK.jumpRN' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcRK.lean:301:0: 'Brownfield.RNK.rn_stR' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcRK.lean:302:0: 'Brownfield.RNK.rn_pj' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcRK.lean:303:0: 'Brownfield.RNK.enterRN' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcRK.lean:304:0: 'Brownfield.RNK.enter_defaultRN' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcRK.lean:305:0: 'Brownfield.RNK.srcR_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [947/962] Replayed Brownfield.S2B.SrcCjK
+warning: Brownfield/S2B/SrcCjK.lean:53:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.k48`:
+  hf
+  hL
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf hL in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+info: Brownfield/S2B/SrcCjK.lean:80:0: 'Brownfield.SRCCJ.k48' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcCjK.lean:81:0: 'Brownfield.SRCCJ.k39' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcCjK.lean:82:0: 'Brownfield.SRCCJ.k13' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [948/962] Replayed Brownfield.S2B.SrcCj
+warning: Brownfield/S2B/SrcCj.lean:26:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b0`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:36:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b1`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:45:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b2`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:160:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b14`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:188:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b17`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:207:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b19`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:236:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b22`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:274:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b26`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:283:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b27`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:349:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b34`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:405:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b40`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:414:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b41`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:423:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b42`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:432:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b43`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:441:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b44`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:450:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b45`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:459:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b46`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Brownfield/S2B/SrcCj.lean:468:0: automatically included section variable(s) unused in theorem `Brownfield.SRCCJ.b47`:
+  hf
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hf in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+info: Brownfield/S2B/SrcCj.lean:545:0: 'Brownfield.SRCCJ.kAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SrcCj.lean:546:0: 'Brownfield.SRCCJ.cj_srcInRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [949/962] Replayed Brownfield.GreenCjJ2
+info: Brownfield/GreenCjJ2.lean:338:0: 'Brownfield.CJV.line_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ2.lean:339:0: 'Brownfield.CJV.line_nl' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ2.lean:340:0: 'Brownfield.CJV.line_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ2.lean:341:0: 'Brownfield.CJV.block_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ2.lean:342:0: 'Brownfield.CJV.block_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ2.lean:343:0: 'Brownfield.CJV.block_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ2.lean:344:0: 'Brownfield.CJV.str_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ2.lean:345:0: 'Brownfield.CJV.str_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ2.lean:346:0: 'Brownfield.CJV.str_esc' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [950/962] Replayed Brownfield.GreenCjJ3
+info: Brownfield/GreenCjJ3.lean:289:0: 'Brownfield.CJV.whiteB' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ3.lean:290:0: 'Brownfield.CJV.lineB' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ3.lean:291:0: 'Brownfield.CJV.blockB' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ3.lean:292:0: 'Brownfield.CJV.quoteB' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ3.lean:293:0: 'Brownfield.CJV.plainB' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ3.lean:294:0: 'Brownfield.CJV.top_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ3.lean:295:0: 'Brownfield.CJV.top_white' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ3.lean:296:0: 'Brownfield.CJV.top_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ3.lean:297:0: 'Brownfield.CJV.top_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ3.lean:298:0: 'Brownfield.CJV.top_quote' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ3.lean:299:0: 'Brownfield.CJV.top_plain' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [953/962] Replayed Brownfield.TripleH
+warning: Brownfield/TripleH.lean:199:53: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TripleH.lean:202:54: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Brownfield/TripleH.lean:218:52: This simp argument is unused:
+  S₂
+
+Hint: Omit it from the simp argument list.
+  simp [S̵₂̵,̵ ̵Const.toBool]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+info: Brownfield/TripleH.lean:299:0: 'Brownfield.TH.halts_not_diverges' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:300:0: 'Brownfield.TH.pre_conseqH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:301:0: 'Brownfield.TH.pre_pureH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:302:0: 'Brownfield.TH.letE_ruleH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:303:0: 'Brownfield.TH.pure_step_ruleH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:304:0: 'Brownfield.TH.letOp_ruleH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:305:0: 'Brownfield.TH.ldRH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:306:0: 'Brownfield.TH.ld1H' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:307:0: 'Brownfield.TH.ret_rule'H' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:308:0: 'Brownfield.TH.step_backH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:309:0: 'Brownfield.TH.letRet_ruleH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:310:0: 'Brownfield.TH.ite_true_ruleH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:311:0: 'Brownfield.TH.ite_false_ruleH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:312:0: 'Brownfield.TH.ldLH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:313:0: 'Brownfield.TH.stRH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:314:0: 'Brownfield.TH.freeRH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:315:0: 'Brownfield.TH.mopRH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:316:0: 'Brownfield.TH.ite_bothH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:317:0: 'Brownfield.TH.ite_casesH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:318:0: 'Brownfield.TH.letIte_true_ruleH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:319:0: 'Brownfield.TH.letIte_false_ruleH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:320:0: 'Brownfield.TH.dispatchH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:321:0: 'Brownfield.TH.dispatch_defaultH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:322:0: 'Brownfield.TH.enterH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:323:0: 'Brownfield.TH.enter_defaultH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:324:0: 'Brownfield.TH.jump_congrH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:325:0: 'Brownfield.TH.letIteT_ruleH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:326:0: 'Brownfield.TH.witness_ret' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleH.lean:327:0: 'Brownfield.TH.witness_vrunVJH' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [956/962] Replayed Brownfield.TripleHMore
+info: Brownfield/TripleHMore.lean:36:0: 'Brownfield.TH.letE_valH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleHMore.lean:37:0: 'Brownfield.TH.letSelT_ruleH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleHMore.lean:38:0: 'Brownfield.TH.letSelF_ruleH' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/TripleHMore.lean:39:0: 'Brownfield.TH.letIteF_ruleH' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [957/962] Replayed Brownfield.TotalOf
+info: Brownfield/TotalOf.lean:122:0: 30 constants have a twin of the same type: [Brownfield.letIteF_rule,
+ Brownfield.SJ.letIteT_rule,
+ Brownfield.jump_congr,
+ Brownfield.letIte_true_rule,
+ VIRL2.ret_rule',
+ Brownfield.freeR,
+ VIRL2.pure_step_rule,
+ Brownfield.enter,
+ Brownfield.letSelT_rule,
+ VIRL2.Triple,
+ VIRL2.letE_rule,
+ Brownfield.ite_cases,
+ Brownfield.ldL,
+ Brownfield.ite_both,
+ Brownfield.letRet_rule,
+ Brownfield.dispatch,
+ Brownfield.dispatch_default,
+ VIRL2.letOp_rule,
+ Brownfield.ite_false_rule,
+ Brownfield.mopR,
+ Brownfield.ld1,
+ Brownfield.letE_val,
+ VIRL2.pre_conseq,
+ VIRL2.pre_pure,
+ Brownfield.letIte_false_rule,
+ Brownfield.ite_true_rule,
+ Brownfield.stR,
+ Brownfield.letSelF_rule,
+ Brownfield.ldR,
+ Brownfield.enter_default]; not so: [Brownfield.TH.step_backH, Brownfield.TH.witness_vrunVJH]
+ℹ [958/962] Replayed Brownfield.GreenCjJ4
+info: Brownfield/GreenCjJ4.lean:113:0: totalise: Brownfield.CJV.cj_claim.tot, with 84 declarations rewritten: [Brownfield.CJV.CjClaim,
+ Brownfield.CJV.TC,
+ Brownfield.CJV.Hdr,
+ Brownfield.CJV.goC,
+ Brownfield.CJV.jC,
+ Brownfield.CJV.c0,
+ Brownfield.CJV.claim_of_top,
+ Brownfield.CJV.At,
+ Brownfield.CJV.hdr_of_at,
+ Brownfield.CJV.All,
+ Brownfield.CJV.at_top.match_1_1,
+ Brownfield.CJV.c3,
+ Brownfield.CJV.st1,
+ Brownfield.CJV.c47,
+ Brownfield.CJV.goRC,
+ Brownfield.CJV.c48,
+ Brownfield.CJV.top_nil,
+ Brownfield.CJV.top_end,
+ Brownfield.CJV.c4,
+ Brownfield.CJV.c46,
+ Brownfield.CJV.c5,
+ Brownfield.CJV.c6,
+ Brownfield.CJV.c45,
+ Brownfield.CJV.c7,
+ Brownfield.CJV.c8,
+ Brownfield.CJV.c44,
+ Brownfield.CJV.c9,
+ Brownfield.CJV.c10,
+ Brownfield.CJV.c43,
+ Brownfield.CJV.c11,
+ Brownfield.CJV.whiteB,
+ Brownfield.CJV.top_white,
+ Brownfield.CJV.inkB,
+ Brownfield.CJV.c12,
+ Brownfield.CJV.c20,
+ Brownfield.CJV.c30,
+ Brownfield.CJV.c31,
+ Brownfield.CJV.quoteB,
+ Brownfield.CJV.TC_congr,
+ Brownfield.CJV.keep,
+ Brownfield.CJV.top_quote,
+ Brownfield.CJV.c13,
+ Brownfield.CJV.c14,
+ Brownfield.CJV.lineB,
+ Brownfield.CJV.top_line,
+ Brownfield.CJV.lineStepB,
+ Brownfield.CJV.line_step,
+ Brownfield.CJV.c21,
+ Brownfield.CJV.c22,
+ Brownfield.CJV.blockB,
+ Brownfield.CJV.top_block,
+ Brownfield.CJV.blockStepB,
+ Brownfield.CJV.block_step,
+ Brownfield.CJV.c42,
+ Brownfield.CJV.c40,
+ Brownfield.CJV.c39,
+ Brownfield.CJV.plainB,
+ Brownfield.CJV.top_plain,
+ Brownfield.CJV.at_top,
+ Brownfield.CJV.lineNilB,
+ Brownfield.CJV.line_nil,
+ Brownfield.CJV.lineNlB,
+ Brownfield.CJV.line_nl,
+ Brownfield.CJV.at_line,
+ Brownfield.CJV.at_block.match_1_1,
+ Brownfield.CJV.at_none,
+ Brownfield.CJV.c41,
+ Brownfield.CJV.blockEndB,
+ Brownfield.CJV.block_end,
+ Brownfield.CJV.blockStarB,
+ Brownfield.CJV.block_star,
+ Brownfield.CJV.at_block,
+ Brownfield.CJV.at_str.match_1_1,
+ Brownfield.CJV.strEndB,
+ Brownfield.CJV.str_end,
+ Brownfield.CJV.c37,
+ Brownfield.CJV.strEscB,
+ Brownfield.CJV.str_esc,
+ Brownfield.CJV.strStepB,
+ Brownfield.CJV.str_step,
+ Brownfield.CJV.at_str,
+ Brownfield.CJV.all._f,
+ Brownfield.CJV.all,
+ Brownfield.CJV.cj_claim]
+info: Brownfield/GreenCjJ4.lean:144:0: 'Brownfield.CJV.all' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ4.lean:145:0: 'Brownfield.CJV.cj_claim' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ4.lean:146:0: 'Brownfield.CJV.cj_claim.tot' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ4.lean:147:0: 'Brownfield.CJV.cj_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ4.lean:148:0: 'Brownfield.CJV.cj_runs' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/GreenCjJ4.lean:149:0: 'Brownfield.CJV.cj_D3' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [959/962] Replayed Brownfield.S2B.TransferCj
+info: Brownfield/S2B/TransferCj.lean:51:0: 'Brownfield.S2BS.cj_lowerT_link' depends on axioms: [propext]
+info: Brownfield/S2B/TransferCj.lean:52:0: 'Brownfield.S2BS.cj_frag_typed' depends on axioms: [propext]
+info: Brownfield/S2B/TransferCj.lean:53:0: 'Brownfield.S2BS.cj_frag_eCl' depends on axioms: [propext]
+info: Brownfield/S2B/TransferCj.lean:54:0: 'Brownfield.S2BS.cj_value_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [960/962] Replayed Brownfield.S2B.SrcTypedCj
+info: Brownfield/S2B/SrcTypedCj.lean:21:0: 'Brownfield.S2BS.cj_srcInRange_typed' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [962/962] Replayed Brownfield.S2B.X86Cj
+info: Brownfield/S2B/X86Cj.lean:88:0: 'Brownfield.S2BX.cj_noFaultPV' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/X86Cj.lean:89:0: 'Brownfield.S2BX.cjson_minify_x86_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/X86Cj.lean:90:0: STMT-ID S3.B.G.compile_x86_noovf ⊒ Brownfield.S2BX.cjson_minify_x86_value: IDENTICAL (the allowance fired 1 time(s))
+Build completed successfully (962 jobs).
+SIZES Cj A=10 before=69047 after=14043 pieces-before=[19, 55, 68973] pieces-after=[19, 55, 13969]
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=430 (lake 430 + lean 0; plain 430)
+saltbuild EXIT=0
+logged-build: end=1798140582629

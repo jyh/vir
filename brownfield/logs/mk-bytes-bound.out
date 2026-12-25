@@ -1,0 +1,4 @@
+Brownfield/S2B/BytesBound.lean: 176 lines
+Brownfield/S2B/CodeWj.lean: 70 lines
+attempts/BytesBoundRed.lean: 165 lines
+red: the mutated line [97]; gsz_le's .ret case closes on line [110]

@@ -1,0 +1,24 @@
+chain_guard --lines: 360 declared stage files, 0 changed since the scored sha 4a9626a6 (it stored object-NEXT887/row935/regen-935.out)
+--- stored regen-935.out
++++ fresh regen_935 stdout
+@@ -14,13 +14,16 @@
+     > usage: python3 -I tools/chain_logs.py [--selftest | --help | [--chains K] [--tiers T] [--late]]     (any cwd)
+     10a11
+     >   --late (row 928, opt-in, no value) adds each chain's LATE logs (below) to it and appends a LATE block; the default is unchanged.
+-    31a33,37
++    16a18,19
++    > - A PLACEHOLDER cites nothing (row 937): `bf-` digits that run straight into a letter or `_` (`logs/bf-0NN.log`, `bf-85x`) name no
++    >   log. Until row 937 the digits were read: PREDICTIONS-T-LAYER:66's `bf-0NN` cited bf-0. Selftest L2 holds a fixture.
++    31a35,39
+     > - LATE (row 928, PREDICTIONS-CHAIN-LOGS-928 Add. 1; only under --late): a log PAST a chain's span end that the chain's own files
+     >   cite and no declared span holds is the chain's later work (an addendum's build): each is declared in LATE, walked by the one
+     >   loop after the span, and owned by the earliest stage citing it. A number in no span cited BEFORE a chain's span start is an
+     >   earlier log it refers to (a span starts at the chain's first log): printed a LIMIT. A LATE number not past its end, in a
+     >   declared span, with no log or cited by no file of its chain is REFUSED; a past-end number not in LATE prints UNDECLARED.
+-    42,43c48,51
++    42,43c50,53
+     < the attributed, UNCITED and ABSENT logs as the default reads them; L5 (row 918) a log uncited in one chain and cited by a
+     < second reads OWNED BY the second. (Row 927's clauses sit inside L2 and L4: five stored scores read `5 of 5 arms` by text.)
+     ---
+chain_guard --regen: regen_935 rc 0, stdout DIFFERS from object-NEXT887/row935/regen-935.out: a stored run moved (DIFFERS lines above)
+chain_guard: rc 1

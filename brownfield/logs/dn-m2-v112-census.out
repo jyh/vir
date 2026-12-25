@@ -1,0 +1,42 @@
+== census+EXTRA: 616 cases; specM2 at boundM2 ended on all but 0
+   IN        580 cases: agree     580, differ      0
+   FWD        33 cases: agree      23, differ     10   first differing ('T11 BOUND by hand: pointer into itself, "a"', 0, 10, (-1, 2), (-1, 0))
+   BOUND       1 cases: agree       0, differ      1   first differing ('X1 label loop: "a" then a pointer back to it', 0, 10, (-1, 2), (-1, 10))
+   CLAMP       2 cases: agree       0, differ      2   first differing ('T3 clamp: 256 bytes out, space 300', 0, 300, (-1, 192), (257, 256))
+     BOUND v1.1.2 RET-1  M2 RET-1  DIFFER       1
+     CLAMP v1.1.2 RET-1  M2 RET>=0 DIFFER       2
+     FWD   v1.1.2 RET-1  M2 RET-1  DIFFER       6
+     FWD   v1.1.2 RET-1  M2 RET-1  AGREE       23
+     FWD   v1.1.2 RET>=0 M2 RET-1  DIFFER       4
+     IN    v1.1.2 RET-1  M2 RET-1  AGREE      564
+     IN    v1.1.2 RET>=0 M2 RET>=0 AGREE       16
+== random 200000 (seed 861): 200000 cases; specM2 at boundM2 ended on all but 0
+   IN     194714 cases: agree  194714, differ      0
+   FWD      4651 cases: agree    3290, differ   1361   first differing ('R68', 0, 4, (2, 2), (-1, 0))
+   BOUND     635 cases: agree      33, differ    602   first differing ('R4', 5, 256, (-1, 8), (-1, 256))
+   CLAMP       0 cases: agree       0, differ      0
+     BOUND v1.1.2 RET-1  M2 RET-1  DIFFER     597
+     BOUND v1.1.2 RET-1  M2 RET-1  AGREE       33
+     BOUND v1.1.2 RET-1  M2 RET>=0 DIFFER       5
+     FWD   v1.1.2 RET-1  M2 RET-1  DIFFER    1034
+     FWD   v1.1.2 RET-1  M2 RET-1  AGREE     3290
+     FWD   v1.1.2 RET>=0 M2 RET-1  DIFFER     327
+     IN    v1.1.2 RET-1  M2 RET-1  AGREE   188736
+     IN    v1.1.2 RET>=0 M2 RET>=0 AGREE     5978
+== constructed (one per clause): 3 cases; specM2 at boundM2 ended on all but 0
+   IN          0 cases: agree       0, differ      0
+   FWD         1 cases: agree       0, differ      1   first differing ('K-FWD (census EXTRA X4: a pointer forward to "a")', 0, 10, (2, 2), (-1, 0))
+   BOUND       1 cases: agree       0, differ      1   first differing ('K-BOUND (label "a", then a pointer back to it)', 0, 10, (-1, 2), (-1, 10))
+   CLAMP       1 cases: agree       0, differ      1   first differing ('K-CLAMP (four 63-byte labels, 256 cells, space 300)', 0, 300, (-1, 192), (257, 256))
+     BOUND v1.1.2 RET-1  M2 RET-1  DIFFER       1
+     CLAMP v1.1.2 RET-1  M2 RET>=0 DIFFER       1
+     FWD   v1.1.2 RET>=0 M2 RET-1  DIFFER       1
+== per constructed case:
+   K-FWD (census EXTRA X4: a pointer forward to "a"): back2 FWD; v1.1.2 (2, 2 cells); M2 (-1, 0 cells)
+   K-BOUND (label "a", then a pointer back to it): back2 BOUND; v1.1.2 (-1, 2 cells); M2 (-1, 10 cells)
+   K-CLAMP (four 63-byte labels, 256 cells, space 300): back2 CLAMP; v1.1.2 (-1, 192 cells); M2 (257, 256 cells)
+== THEOREM (inside BACK2, M2 = v1.1.2): exceptions 0
+== MUTANT drop-FWD (its class read as inside): exceptions 1372 -> RED
+== MUTANT drop-BOUND (its class read as inside): exceptions 604 -> RED
+== MUTANT drop-CLAMP (its class read as inside): exceptions 3 -> RED
+VERDICT: OK (0 inside; every mutant red)

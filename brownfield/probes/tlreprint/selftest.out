@@ -1,0 +1,6 @@
+  ok   a one-byte change        rc 1 (want 1)
+  ok   a dropped row            rc 2 (want 2)
+  ok   an extra generated path  rc 2 (want 2)
+  ok   a missing .ll            rc 2 (want 2)
+  ok   the clean run            rc 0 (want 0)
+tl_reprint selftest: 5 of 5 arms hold

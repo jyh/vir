@@ -1,0 +1,16 @@
+Brownfield/S2B/TypedDnM2.lean: namespace Brownfield.S2BS; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BL']; 2 named opens; import closure 165 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 2, declarations 24, findings so far 0
+Brownfield/S2B/StaticsDnM2.lean: namespace Brownfield.S2BS; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BL']; 0 named opens; import closure 170 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 14, findings so far 0
+Brownfield/S2B/EnvDnM2.lean: namespace Brownfield.S2BE; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BS', 'Brownfield.LoaderB']; 0 named opens; import closure 174 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 0, declarations 1, findings so far 0
+Brownfield/S2B/TransferDnM2.lean: namespace Brownfield.S2BS; opened whole ['VIRC', 'VIRL1', 'VIRL2']; 7 named opens; import closure 171 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 7, declarations 10, findings so far 0
+attempts/S12DnM2Reds.lean: namespace Brownfield.S2BS.RDM2; opened whole ['VIRC', 'VIRL1', 'VIRL2', 'Brownfield.S2BL']; 7 named opens; import closure 172 indexed files (+ external: Mathlib)
+  0 same-named declaration(s) outside the import closure (not in scope, not findings)
+  named opens 7, declarations 3, findings so far 0
+open_census: 0 finding(s) over 5 file(s); index 7329 declarations. LIMITS: Lean core and mathlib are not indexed; constructors, fields, `where` auxiliaries, `mutual` inner names and `export` are not followed; an `open` not at column 0 is not read; the index is compiler/, l1/, l2/, s3/, brownfield/Brownfield/.

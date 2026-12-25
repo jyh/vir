@@ -1,0 +1,8 @@
+FAIL H1 v1 T1, first run 1 ms: HANG
+FAIL H2 v2 T1, first run 1 ms: HANG
+PASS H3 v1 T2, first run 1 ms: HANG
+FAIL H4 v1 T1, every run times out mid-report (plant): HANG
+dn_census_rule_check: 3 arm(s) failed
+  H1 v1 T1, first run 1 ms
+  H2 v2 T1, first run 1 ms
+  H4 v1 T1, every run times out mid-report (plant)

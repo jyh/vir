@@ -1,0 +1,125 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/Read1096Pairs.lean file_sha256=5100890d23412e8e imports=- extimports=Lean prints=0 src=83d1b8cbefa8c2ff srcfiles=1223 start=1797950586667
+saltqueue: ticket P1 seat=vir pid=71819
+READ1096: 48 pairs, Lean refuses 36, 0 not as the tool says
+attempts/Read1096Pairs.lean:81:22: error(lean.unknownIdentifier): Unknown identifier `parseImports`
+attempts/Read1096Pairs.lean:82:16: error(lean.invalidField): Invalid field notation: Type of
+  is
+is not known; cannot resolve field `map`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `Array.map`
+  • `BaseIO.map`
+  • `EIO.map`
+  • `EStateM.map`
+  • `Except.map`
+  • `ExceptT.map`
+  • `Functor.map`
+  • `List.map`
+  • `Option.map`
+  • `Prod.map`
+  • `StateT.map`
+  • `String.map`
+  • `Sum.map`
+  • `Task.map`
+  • `Thunk.map`
+  • `Vector.map`
+  • `Array.mapFinIdxM.map`
+  • `AttributeExtensionState.map`
+  • `ClosedTermCache.map`
+  • `PersistentArray.map`
+  • `PersistentHashMap.map`
+  • `RBNode.map`
+  • `List.IsInfix.map`
+  • `List.IsPrefix.map`
+  • `List.IsSuffix.map`
+  • `List.Pairwise.map`
+  • `List.Perm.map`
+  • `List.Sublist.map`
+  • `Std.DHashMap.map`
+  • `Std.DTreeMap.map`
+  • `Std.ExtDHashMap.map`
+  • `Std.ExtDTreeMap.map`
+  • `Std.ExtHashMap.map`
+  • `Std.ExtTreeMap.map`
+  • `Std.HashMap.map`
+  • `Std.Iter.map`
+  • `Std.IterM.map`
+  • `Std.TreeMap.map`
+  • `Vector.mapFinIdxM.map`
+  • `Language.SnapshotTask.map`
+  • `Meta.CustomEliminators.map`
+  • `Meta.FVarSubst.map`
+  • `Meta.KExprMap.map`
+  • `Meta.MVarRenaming.map`
+  • `Omega.Coeffs.map`
+  • `Omega.Constraint.map`
+  • `ScopedEnvExtension.ScopedEntries.map`
+  • `Widget.TaggedText.map`
+  • `Std.Async.AsyncTask.map`
+  • `Std.Async.BaseAsync.map`
+  • `Std.Async.EAsync.map`
+  • `Std.Async.ETask.map`
+  • `Std.Async.MaybeTask.map`
+  • `Std.DHashMap.Equiv.map`
+  • `Std.DHashMap.Raw.map`
+  • `Std.DTreeMap.Equiv.map`
+  • `Std.DTreeMap.Raw.map`
+  • `Std.Do.Spec.map`
+  • `Std.Do.WP.map`
+  • `Std.HashMap.Equiv.map`
+  • `Std.HashMap.Raw.map`
+  • `Std.Http.Headers.map`
+  • `Std.Internal.Small.map`
+  • `Std.IterM.Equiv.map`
+  • `Std.IterM.InternalCombinators.map`
+  • `Std.Iterators.HetT.map`
+  • `Std.Iterators.PostconditionT.map`
+  • `Std.TreeMap.Equiv.map`
+  • `Std.TreeMap.Raw.map`
+  • `Compiler.CSimp.State.map`
+  • `Compiler.LCNF.Probe.map`
+  • `Meta.Grind.SymbolPriorities.map`
+  • `Meta.Grind.VarRename.map`
+  • `Meta.Match.MatchEqnsExtState.map`
+  • `Meta.Match.Overlaps.map`
+  • `Meta.Simp.UsedSimps.map`
+  • `Std.DHashMap.Internal.AssocList.map`
+  • `Std.DHashMap.Internal.Raw₀.map`
+  • `Std.DHashMap.Raw.Equiv.map`
+  • `Std.DHashMap.Raw.WF.map`
+  • `Std.DTreeMap.Internal.Impl.map`
+  • `Std.DTreeMap.Raw.Equiv.map`
+  • `Std.HashMap.Raw.Equiv.map`
+  • `Std.HashMap.Raw.WF.map`
+  • `Std.Internal.Do.Spec.map`
+  • `Std.Internal.Do.Triple.map`
+  • `Std.Internal.List.DistinctKeys.map`
+  • `Std.Sat.AIG.RefVec.map`
+  • `Std.TreeMap.Raw.Equiv.map`
+  • `Compiler.LCNF.CSE.State.map`
+  • `Compiler.LCNF.NormLevelParam.State.map`
+  • `Compiler.LCNF.Simp.FunDeclInfoMap.map`
+  • `Meta.Grind.UnitLike.State.map`
+  • `Meta.Match.Extension.State.map`
+  • `Std.DTreeMap.Internal.Impl.Balanced.map`
+  • `Std.DTreeMap.Internal.Impl.Equiv.map`
+  • `Std.DTreeMap.Internal.Impl.WF.map`
+  • `Std.Sat.AIG.RelabelNat.State.map`
+  • `Std.Tactic.BVDecide.BVExpr.Cache.map`
+attempts/Read1096Pairs.lean:83:48: error(lean.invalidField): Invalid field notation: Type of
+  ms
+is not known; cannot resolve field `hasErrors`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `MessageLog.hasErrors`
+  • `MonadLog.hasErrors`
+attempts/Read1096Pairs.lean:84:36: error(lean.invalidField): Invalid field notation: Type of
+  ms
+is not known; cannot resolve field `hasErrors`
+
+Hint: Consider replacing the field projection with a call to one of the following:
+  • `MessageLog.hasErrors`
+  • `MonadLog.hasErrors`
+saltbuild COUNTS err=4 (lake 0 + lean 4; plain 4) warn=0 (lake 0 + lean 0; plain 0)
+saltbuild EXIT=1
+logged-build: end=1797950741478

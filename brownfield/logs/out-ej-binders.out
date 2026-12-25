@@ -1,0 +1,7 @@
+BINDERS cares_p1_x86j_value vs cares_p1_x86j_out: IDENTICAL (1509 chars)
+CONTROL (one binder planted): DIFFERS
+CONCLUSION, the lines that differ (A -> B):
+  -            (valOf (bv32 (retC (enc (bsR name fn z 0))))) ws) ∨
+  +            (valOf (bv32 (retC (enc (bsR name fn z 0))))) ws ∧
+  +          ∀ i : Nat, i < Lq → (X86.runP p mm cpu).mem.readN (cellAddr (scaleLay q0) (BitVec.ofNat 64 i)) 8 =
+  +            BitVec.ofInt 64 (put q0 (enc (bsR name fn z 0)).1 fq (q0 + (i : Int)))) ∨

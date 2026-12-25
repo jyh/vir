@@ -1,0 +1,14 @@
+logged-build: mode=build project=brownfield root=eae461189ffa targets=Brownfield.CrcSpec src=7002d7191773d54f srcfiles=376 start=1796151549848
+saltqueue: ticket P2 seat=root pid=61400
+saltqueue: QUEUED behind 1 ticket(s) — waiting (no timeout, by ruling)
+saltqueue: HEAD OF QUEUE after 50s — attempting acquisition
+✔ [2/3] Built Brownfield.Crc32Table (323ms)
+ℹ [3/3] Built Brownfield.CrcSpec (1.4s)
+info: Brownfield/CrcSpec.lean:135:0: 'Brownfield.CRS.crcBit_xor' depends on axioms: [propext, Quot.sound]
+info: Brownfield/CrcSpec.lean:136:0: 'Brownfield.CRS.crc8_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/CrcSpec.lean:137:0: 'Brownfield.CRS.round' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/CrcSpec.lean:138:0: 'Brownfield.CRS.table_ok' depends on axioms: [propext, Quot.sound]
+info: Brownfield/CrcSpec.lean:139:0: 'Brownfield.CRS.tab_read' depends on axioms: [propext, Quot.sound]
+Build completed successfully (3 jobs).
+saltbuild EXIT=0
+logged-build: end=1796151606141

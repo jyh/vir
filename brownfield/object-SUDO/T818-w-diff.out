@@ -1,0 +1,43 @@
+AGREE  p2 plain    61,62,00 78,79,7a,00 0,1,2,0 | native STR 61,62,20,78,79,7a,00 | T STR 61,62,20,78,79,7a,00
+AGREE  p2 hardened 61,62,00 78,79,7a,00 0,1,2,0 | native STR 61,62,20,78,79,7a,00 | T STR 61,62,20,78,79,7a,00
+AGREE  p2 plain    61,62,00 78,79,7a,00 0,2,1,0 | native STR 78,79,7a,20,61,62,00 | T STR 78,79,7a,20,61,62,00
+AGREE  p2 hardened 61,62,00 78,79,7a,00 0,2,1,0 | native STR 78,79,7a,20,61,62,00 | T STR 78,79,7a,20,61,62,00
+AGREE  p2 plain    61,62,00 78,79,7a,00 0,1,1,0 | native STR 61,62,20,61,62,00 | T STR 61,62,20,61,62,00
+AGREE  p2 hardened 61,62,00 78,79,7a,00 0,1,1,0 | native STR 61,62,20,61,62,00 | T STR 61,62,20,61,62,00
+AGREE  p2 plain    61,62,00 78,79,7a,00 0,0 | native NULL | T NULL
+AGREE  p2 hardened 61,62,00 78,79,7a,00 0,0 | native NULL | T NULL
+AGREE  p2 plain    00 78,79,7a,00 0,1,0 | native STR 00 | T STR 00
+AGREE  p2 hardened 00 78,79,7a,00 0,1,0 | native STR 00 | T STR 00
+AGREE  p2 plain    61,5c,62,00 78,79,7a,00 0,1,0 | native STR 61,62,00 | T STR 61,62,00
+AGREE  p2 hardened 61,5c,62,00 78,79,7a,00 0,1,0 | native STR 61,62,00 | T STR 61,62,00
+AGREE  p2 plain    61,5c,20,62,00 78,79,7a,00 0,1,0 | native STR 61,5c,20,62,00 | T STR 61,5c,20,62,00
+AGREE  p2 hardened 61,5c,20,62,00 78,79,7a,00 0,1,0 | native STR 61,5c,20,62,00 | T STR 61,5c,20,62,00
+AGREE  p2 plain    5c,5c,00 78,79,7a,00 0,1,2,0 | native STR 5c,20,78,79,7a,00 | T STR 5c,20,78,79,7a,00
+AGREE  p2 hardened 5c,5c,00 78,79,7a,00 0,1,2,0 | native STR 5c,20,78,79,7a,00 | T STR 5c,20,78,79,7a,00
+AGREE  p2 plain    61,5c,00 78,79,7a,00 0,1,0 | native STR 61,5c,00 | T STR 61,5c,00
+AGREE  p2 hardened 61,5c,00 78,79,7a,00 0,1,0 | native STR 61,5c,00 | T STR 61,5c,00
+AGREE  p2 plain    5c,00 78,79,7a,00 0,1,2,0 | native STR 5c,20,78,79,7a,00 | T STR 5c,20,78,79,7a,00
+AGREE  p2 hardened 5c,00 78,79,7a,00 0,1,2,0 | native STR 5c,20,78,79,7a,00 | T STR 5c,20,78,79,7a,00
+AGREE  p2 plain    61,62 78,79,7a,00 0,1,0 | native ASAN:heap-buffer-overflow READ at 2 of a 2-byte region | T load index fault p=100 i=2
+AGREE  p2 hardened 61,62 78,79,7a,00 0,1,0 | native ASAN:heap-buffer-overflow READ at 2 of a 2-byte region | T load index fault p=100 i=2
+AGREE  p2 plain    61,62,00 78,79,7a,00 0,1,2 | native ASAN:heap-buffer-overflow READ at 24 of a 24-byte region | T load index fault p=0 i=3
+AGREE  p2 hardened 61,62,00 78,79,7a,00 0,1,2 | native ASAN:heap-buffer-overflow READ at 24 of a 24-byte region | T load index fault p=0 i=3
+AGREE  p2 plain    61,62,00 78,79,7a,00 0,3,0 | native T-ONLY | T load index fault p=100 i=-1
+AGREE  p2 hardened 61,62,00 78,79,7a,00 0,3,0 | native T-ONLY | T load index fault p=100 i=-1
+AGREE  p1 plain    61,62,00 78,79,7a,00 0,1,2,0 | native STR 61,62,20,78,79,7a,00 | T STR 61,62,20,78,79,7a,00
+AGREE  p1 hardened 61,62,00 78,79,7a,00 0,1,2,0 | native STR 61,62,20,78,79,7a,00 | T STR 61,62,20,78,79,7a,00
+AGREE  p1 plain    61,62,00 78,79,7a,00 0,0 | native NULL | T NULL
+AGREE  p1 hardened 61,62,00 78,79,7a,00 0,0 | native NULL | T NULL
+AGREE  p1 plain    61,5c,62,00 78,79,7a,00 0,1,0 | native STR 61,62,00 | T STR 61,62,00
+AGREE  p1 hardened 61,5c,62,00 78,79,7a,00 0,1,0 | native STR 61,62,00 | T STR 61,62,00
+AGREE  p1 plain    61,5c,20,62,00 78,79,7a,00 0,1,0 | native STR 61,5c,20,62,00 | T STR 61,5c,20,62,00
+AGREE  p1 hardened 61,5c,20,62,00 78,79,7a,00 0,1,0 | native STR 61,5c,20,62,00 | T STR 61,5c,20,62,00
+AGREE  p1 plain    5c,5c,00 78,79,7a,00 0,1,2,0 | native STR 5c,20,78,79,7a,00 | T STR 5c,20,78,79,7a,00
+AGREE  p1 hardened 5c,5c,00 78,79,7a,00 0,1,2,0 | native STR 5c,20,78,79,7a,00 | T STR 5c,20,78,79,7a,00
+AGREE  p1 plain    61,5c,00 78,79,7a,00 0,1,0 | native ASAN:heap-buffer-overflow READ at 3 of a 3-byte region | T load index fault p=100 i=3
+AGREE  p1 hardened 61,5c,00 78,79,7a,00 0,1,0 | native ASAN:heap-buffer-overflow READ at 3 of a 3-byte region | T load index fault p=100 i=3
+AGREE  p1 plain    5c,00 78,79,7a,00 0,1,2,0 | native ASAN:heap-buffer-overflow READ at 2 of a 2-byte region | T load index fault p=100 i=2
+AGREE  p1 hardened 5c,00 78,79,7a,00 0,1,2,0 | native ASAN:heap-buffer-overflow READ at 2 of a 2-byte region | T load index fault p=100 i=2
+AGREE  p1 plain    61,62,00 78,79,7a,00 0,3,0 | native T-ONLY | T load index fault p=100 i=-1
+AGREE  p1 hardened 61,62,00 78,79,7a,00 0,3,0 | native T-ONLY | T load index fault p=100 i=-1
+sudo_w_diff: rows 21, runs 42, agree 42, differ 0

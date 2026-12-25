@@ -1,0 +1,3 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=attempts/SrcSvHB.lean file_sha256=3e57beb0ea9f9473 imports=Brownfield.S2B.SrcRS,Brownfield.GreenStrlcpyCv2 extimports=Mathlib.Util.CountHeartbeats prints=6 src=30da49488486dad2 srcfiles=434 start=1796213213250
+saltqueue: ticket P2 seat=root pid=2581
+saltqueue: QUEUED behind 3 ticket(s) — waiting (no timeout, by ruling)

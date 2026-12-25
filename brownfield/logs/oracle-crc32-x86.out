@@ -1,0 +1,13 @@
+poly read from CrcSpec.lean: 0xedb88320
+OC1 A build (-arch x86_64 -fsanitize=address -O0 -g -Wall): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+OC2 A: 1025 cases, 1025 equal to the proved value (crc32Val), 0 not; ASan reports 0; rc 0
+OC3 A: crc32_z_V1(0, "123456789", 9) = 0xcbf43926
+OC4 A: table mutant (crc_table[1] ^ 1): differs from the proved value on 199 of 1025 cases; ASan reports 0; rc 0
+OC5 A: spec mutant (poly ^ 1) against this run: differs on 916 of 1000 non-empty cases; agrees on 80 of 80 zero-register cases
+OC1 B build (-arch x86_64 -O2 -Wall): rc=0, 0 warning line(s); file: Mach-O 64-bit executable x86_64
+OC2 B: 1025 cases, 1025 equal to the proved value (crc32Val), 0 not; ASan reports 0; rc 0
+OC3 B: crc32_z_V1(0, "123456789", 9) = 0xcbf43926
+OC4 B: table mutant (crc_table[1] ^ 1): differs from the proved value on 199 of 1025 cases; ASan reports 0; rc 0
+OC5 B: spec mutant (poly ^ 1) against this run: differs on 916 of 1000 non-empty cases; agrees on 80 of 80 zero-register cases
+peak RSS 37 MB (cap 2048 MB)
+VERDICT: HOLDS

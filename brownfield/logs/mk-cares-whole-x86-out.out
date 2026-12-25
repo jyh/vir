@@ -1,0 +1,3 @@
+Brownfield/S2B/X86OutWj.lean: 80 lines
+attempts/X86OutWjRed.lean: 76 lines; the old-contents claim on line(s) [43]
+regions read back: call (Lc cells), bufp (1 cells), buflenp (1 cells)

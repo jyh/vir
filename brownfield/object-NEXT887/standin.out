@@ -1,0 +1,8 @@
+cjson_minify_v1710__S1.c  S1 ret void -> ret i32 0 (the result ignored)
+cjson_minify_v1710__S2.c  S2 C `!` on a conjunction -> `== 0` (clang -O0 writes `!` as xor i1 true)
+musl_inet_pton_v117__S1.c  S1 the static helper hexval inlined as an expression (its unsigned arithmetic kept)
+musl_inet_pton_v117__S2.c  S2 d initialised at its declaration (T's definedness reads the short-circuit `j<4 && (d=…)` path as undefined)
+musl_inet_pton_v117__S3.c  S3 isdigit -> musl's own macro form ((unsigned)(a)-'0') < 10
+musl_inet_pton_v117__S4.c  S4 the errno store dropped
+musl_inet_pton_v117__S5.c  S5 memmove -> a backward element loop (dest above src: the same result on overlap)
+musl_inet_pton_v117__S6.c  S6 the recursive IPv4-tail call dropped (need_v4 returns 1 unparsed: a MEASUREMENT stand-in only)

@@ -1,0 +1,4 @@
+MAX 0.77 GB K2Baseline.lean
+MAX 0.35 GB StepsCheck2K.lean
+rounds 32, longest round 0.19 s, poll 0.5 s
+watched 2 processes, stopped 0

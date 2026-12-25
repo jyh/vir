@@ -1,0 +1,17 @@
+(False, False, False) movechk=False: REJECTED: need exactly one define, found 2
+(False, False, True) movechk=False: REJECTED: need exactly one define, found 2
+(False, True, False) movechk=False: REJECTED: need exactly one define, found 2
+(False, True, True) movechk=False: REJECTED: need exactly one define, found 2
+(True, False, False) movechk=False: REJECTED: need exactly one define, found 2
+(True, False, True) movechk=False: REJECTED: need exactly one define, found 2
+(True, True, False) movechk=False: REJECTED: need exactly one define, found 2
+(True, True, True) movechk=False: REJECTED: need exactly one define, found 2
+(False, False, False) movechk=True: REJECTED: need exactly one define, found 2
+(False, False, True) movechk=True: REJECTED: need exactly one define, found 2
+(False, True, False) movechk=True: REJECTED: need exactly one define, found 2
+(False, True, True) movechk=True: REJECTED: need exactly one define, found 2
+(True, False, False) movechk=True: REJECTED: need exactly one define, found 2
+(True, False, True) movechk=True: REJECTED: need exactly one define, found 2
+(True, True, False) movechk=True: REJECTED: need exactly one define, found 2
+(True, True, True) movechk=True: REJECTED: need exactly one define, found 2
+t_modes: 0 accepted, 16 rejected of 16

@@ -1,0 +1,20 @@
+MAIN: table length nt=1; MAIN: price 38 f=0 words(6) 0:0 1:0 2:0 3:w100 4:w101 5:0
+labels printed 80; real (the default arm repeats from 11 dropped) 11: 0..10
+paths 18: by kind {'CALL': 17, 'RET': 1}; let-blocks on paths 0; FAULT leaves 0
+loads by capability (base, len): {('w3', 'w4'): 12}
+stores by capability (base, len): {}
+tests by form (each printed test on a path, both arms counted): {'byte test (a loaded cell)': 10, 'index test (w2)': 4}
+word 1 changes on: 0->1: 1, 5->6: <VIRL2.MOp.chk (VIRL2.Chk.addNsw) (VIRL2.Width.w32) w1, 1>, 9->10: <VIRL2.MOp.chk (VIRL2.Chk.addNsw) (VIRL2.Width.w32) w1, 1>
+word 2 changes on: 0->1: 0, 4->5: w2+1*, 6->1: w2+1*
+word 5 changes on: 0->1: 0, 1->2: 0, 1->7: 0, 2->3: 0, 2->5: 0, 3->4: 0, 3->5: 0, 4->5: 0, 5->6: 0, 6->1: 0, 7->10: 0, 7->8: 0, 8->10: 0, 8->9: 0, 9->10: 0
+strongly connected classes (size > 1): [[1, 2, 3, 4, 5, 6]]
+elementary cycles 8 (an edge whose word 2 is not w2 plus a constant is not followed)
+  price   1840 decrements 1  per decrement    1840.0  1->2->3->5->6->1
+  price   1712 decrements 1  per decrement    1712.0  1->2->3->5->6->1
+  price   1448 decrements 1  per decrement    1448.0  1->2->5->6->1
+  price   1320 decrements 1  per decrement    1320.0  1->2->5->6->1
+  price   2268 decrements 2  per decrement    1134.0  1->2->3->4->5->6->1
+  price   2140 decrements 2  per decrement    1070.0  1->2->3->4->5->6->1
+  price   2140 decrements 2  per decrement    1070.0  1->2->3->4->5->6->1
+  price   2012 decrements 2  per decrement    1006.0  1->2->3->4->5->6->1
+cycles that do NOT advance word 2: 0 []

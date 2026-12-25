@@ -1,0 +1,5 @@
+MAX 0.62 GB X86SvStepsZ.lean
+MAX 0.55 GB StepsCheckZ.lean
+MAX 0.18 GB SvZeroStart.lean
+rounds 20, longest round 0.16 s, poll 0.5 s
+watched 3 processes, stopped 0

@@ -1,0 +1,12 @@
+PASS walks E then 2 bindings
+PASS LIVE is binding 0 and the state
+PASS renumbers 1->0, 2->1
+PASS T arm reads index 1 = fix atom
+PASS a join's arms are walked for free indices
+PASS refuses past the spine
+PASS refuses N at an .ite
+PASS refuses T at a letOp
+PASS refuses bad segment
+PASS refuses a missing block
+PASS refuses .lam in the suffix
+selftest: 11 of 11 arms pass

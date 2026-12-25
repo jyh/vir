@@ -1,0 +1,4 @@
+MAX 0.36 GB StepsCheckK.lean
+MAX 0.25 GB KProbe.lean
+rounds 12, longest round 0.17 s, poll 0.5 s
+watched 2 processes, stopped 0

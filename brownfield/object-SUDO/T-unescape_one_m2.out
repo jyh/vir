@@ -1,0 +1,17 @@
+(False, False, False) movechk=False: REJECTED: a pointer used as a value
+(False, False, True) movechk=False: REJECTED: a pointer used as a value
+(False, True, False) movechk=False: REJECTED: a pointer used as a value
+(False, True, True) movechk=False: REJECTED: a pointer used as a value
+(True, False, False) movechk=False: REJECTED: a pointer used as a value
+(True, False, True) movechk=False: REJECTED: a pointer used as a value
+(True, True, False) movechk=False: REJECTED: a pointer used as a value
+(True, True, True) movechk=False: REJECTED: a pointer used as a value
+(False, False, False) movechk=True: REJECTED: a pointer used as a value
+(False, False, True) movechk=True: REJECTED: a pointer used as a value
+(False, True, False) movechk=True: REJECTED: a pointer used as a value
+(False, True, True) movechk=True: REJECTED: a pointer used as a value
+(True, False, False) movechk=True: REJECTED: a pointer used as a value
+(True, False, True) movechk=True: REJECTED: a pointer used as a value
+(True, True, False) movechk=True: REJECTED: a pointer used as a value
+(True, True, True) movechk=True: REJECTED: a pointer used as a value
+t_modes: 0 accepted, 16 rejected of 16

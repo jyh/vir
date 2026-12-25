@@ -1,0 +1,72 @@
+# unesc_claims.py on logs/bf-1270.log (StepsCheckK.lean's chkK modelled; each rule's line in the docstring)
+# parser control: 200 of 200 printed item lists and word lists read back byte-equal from the parsed values
+# MAIN: price 90, f=0, 14 words: 0:0 1:16 2:4 3:0 4:0 5:0 6:0 7:0 8:w102 9:w103 10:w100 11:w101 12:0 13:0
+# labels reached from 0: 0..18 (19); paths 44: {'call': 34, 'fault': 8, 'ret': 2}; non-tail 0; let-blocks on paths 24
+# the measure: d = toNat (w11 - w6): 37 of 41 loads have length word w11 (the most loaded capability), every one indexed by w6 plus a constant, or by the constants ['-1'] (the FAULT leaves); EXEC-CLAIMS names word 11 and word 6: the same
+# the term (Brownfield/TL_unesc_packed_fixed_mcvj.lean, read): 64-bit mop add/subs 3; AOp adds 37, subs 9; so a `*` word is an AOp chain (arithL's idx), and the mop chains are the `wI+c` (no *) words
+# the log shows 2 mop bin(s) [(10, '<VIRL2.MOp.bin (VIRL2.Bin.sub) (VIRL2.Width.w64) w3, <VIRL2.MOp.ofInt (VIRL2.Width.w64) w5*>>'), (13, '<VIRL2.MOp.bin (VIRL2.Bin.sub) (VIRL2.Width.w64) w3, <VIRL2.MOp.ofInt (VIRL2.Width.w64) w5*>>')] and 1 unstarred offset word(s) [(16, 'w4-1')]: 3 of the term's 3
+# the x word (rx = 0 everywhere, full x boxes): words that pass X-CALL at every call and that MAIN passes as a constant: [1, 2, 7, 12, 13]; px = 1 (MAIN passes 16)
+#   word 3 not: refused at label 0 path 0 (CALL to 1 price 727): xOk at the call to 1: its x word 3 reads top; caller x in [0, M], callee x in [0, M]
+#   word 4 not: refused at label 0 path 0 (CALL to 1 price 727): xOk at the call to 1: its x word 4 reads top; caller x in [0, M], callee x in [0, M]
+# box: label 9 d in [1, M]: path 0 (CALL to 10 price 2009) reaches its call with d low end 0, and D-CALL (dOk, StepsCheckL.lean:170) needs 1 (its cut) + 0 (label 10's low end) = 1; no load on the path gives it
+# box: label 13 d in [1, M]: path 1 (CALL to 15 price 2280) reaches its call with d low end 0, and D-CALL (dOk, StepsCheckL.lean:170) needs 0 (its cut) + 1 (label 15's low end) = 1; no load on the path gives it
+# box: label 15 d in [1, M]: path 0 (CALL to 16 price 2611) reaches its call with d low end 0, and D-CALL (dOk, StepsCheckL.lean:170) needs 0 (its cut) + 1 (label 16's low end) = 1; no load on the path gives it
+# box: label 16 d in [1, M]: path 0 (CALL to 1 price 2310) reaches its call with d low end 0, and D-CALL (dOk, StepsCheckL.lean:170) needs 1 (its cut) + 0 (label 1's low end) = 1; no load on the path gives it
+# every other box FULL: x in [0, M], d in [0, M]
+# rd = 19187: the least rd with a fixpoint (binary search; rd - 1 has none, C1 below); the fixpoint in 13 rounds
+# the return label(s) [18]: rd 0 gives a [1130], rd 19187 gives a [1130]; every other a the same: True; so rd 0 there
+# PRICE-STEPS-UNESC.md says rd = 19,187: EQUAL to the derived rd; the page gives no a
+CLAIM 0 1 6 11 true 22028 0 19187 0 M 0 M
+CLAIM 1 1 6 11 false 21301 0 19187 0 M 0 M
+CLAIM 2 1 6 11 false 19656 0 19187 0 M 0 M
+CLAIM 3 1 6 11 false 18115 0 19187 0 M 0 M
+CLAIM 4 1 6 11 false 16047 0 19187 0 M 0 M
+CLAIM 5 1 6 11 false 13921 0 19187 0 M 0 M
+CLAIM 6 1 6 11 false 11750 0 19187 0 M 0 M
+CLAIM 7 1 6 11 false 9546 0 19187 0 M 0 M
+CLAIM 8 1 6 11 false 7297 0 19187 0 M 0 M
+CLAIM 9 1 6 11 false 0 0 19187 0 M 1 M
+CLAIM 10 1 6 11 false 5007 0 19187 0 M 0 M
+CLAIM 11 1 6 11 false 2850 0 19187 0 M 0 M
+CLAIM 12 1 6 11 false 2850 0 19187 0 M 0 M
+CLAIM 13 1 6 11 false 10099 0 19187 0 M 1 M
+CLAIM 14 1 6 11 false 2973 0 19187 0 M 0 M
+CLAIM 15 1 6 11 false 7819 0 19187 0 M 1 M
+CLAIM 16 1 6 11 false 4828 0 19187 0 M 1 M
+CLAIM 17 1 6 11 false 3854 0 19187 0 M 0 M
+CLAIM 18 1 6 11 false 1130 0 0 0 M 0 M
+#   a of label 0 = 22028: set by path 0 (CALL to 1 price 727), its end (fitsL at the call)
+#   a of label 1 = 21301: set by path 0 (CALL to 2 price 1645), its end (fitsL at the call)
+#   a of label 2 = 19656: set by path 0 (CALL to 3 price 1541), its end (fitsL at the call)
+#   a of label 3 = 18115: set by path 0 (CALL to 4 price 2068), its end (fitsL at the call)
+#   a of label 4 = 16047: set by path 0 (CALL to 5 price 2126), its end (fitsL at the call)
+#   a of label 5 = 13921: set by path 0 (CALL to 6 price 2171), its end (fitsL at the call)
+#   a of label 6 = 11750: set by path 1 (CALL to 7 price 2204), its end (fitsL at the call)
+#   a of label 7 = 9546: set by path 0 (CALL to 8 price 2249), its end (fitsL at the call)
+#   a of label 8 = 7297: set by path 0 (CALL to 10 price 2290), its end (fitsL at the call)
+#   a of label 9 = 0: set by path 0 (CALL to 10 price 2009), a CHECK on it
+#   a of label 10 = 5007: set by path 0 (CALL to 11 price 2157), its end (fitsL at the call)
+#   a of label 11 = 2850: set by path 0 (CALL to 18 price 1720), its end (fitsL at the call)
+#   a of label 12 = 2850: set by path 4 (CALL to 3 price 3922), its end (fitsL at the call)
+#   a of label 13 = 10099: set by path 1 (CALL to 15 price 2280), its end (fitsL at the call)
+#   a of label 14 = 2973: set by path 0 (CALL to 18 price 1843), its end (fitsL at the call)
+#   a of label 15 = 7819: set by path 1 (CALL to 16 price 2991), its end (fitsL at the call)
+#   a of label 16 = 4828: set by path 1 (CALL to 1 price 2714), its end (fitsL at the call)
+#   a of label 17 = 3854: set by path 1 (CALL to 18 price 2724), its end (fitsL at the call)
+#   a of label 18 = 1130: set by path 1 (RET price 1130), a CHECK on it
+START 90 0 1
+# startL (StepsCheckL.lean:903): n0 = 4 (the main code's words w100..w103), lj = 1 (label 0's length word w11 is MAIN's w101), its x word w1 = 16; accepted: True
+BOUND 90 + 22028 + 19187 * Lf = 22118 + 19187 * Lf
+# (Lf = the from capability's length word, MAIN's word 1: d at label 0 is toNat Lf.toInt, the index 0 by D-ZERO)
+CHECKED paths=44 failing=0
+C1 rd 19187 -> 19186 at every label with rd > 0: no fixpoint (least_a still moving after 42 rounds); with the table's a: FAIL label 12: path 4 (CALL to 3 price 3922): fitsL at corner (x 0, d 1) of the call to 3: 22037 > 22036 ; FAIL label 16: path 1 (CALL to 1 price 2714): fitsL at corner (x 0, d 1) of the call to 1: 24015 > 24014
+C2 label 0 (the largest a) a 22028 -> 22027: FAIL label 0: path 0 (CALL to 1 price 727): fitsL at corner (x 0, d 0) of the call to 1: 22028 > 22027
+C3 dload off (D-LOAD and D-STORE off, ParL.dload false): FAIL label 3: path 1 (CALL to 13 price 2068): refused: dOk at the call to 13: its index word 6 reads idx 0 (ioff 0), its length word 11 reads len; caller d in [0, M], callee d in [1, M] ; FAIL label 7: path 1 (CALL to 9 price 2249): refused: dOk at the call to 9: its index word 6 reads idx 0 (ioff 0), its length word 11 reads len; caller d in [0, M], callee d in [1, M] ; FAIL label 8: path 1 (CALL to 9 price 2290): refused: dOk at the call to 9: its index word 6 reads idx 0 (ioff 0), its length word 11 reads len; caller d in [0, M], callee d in [1, M] ; FAIL label 12: path 0 (CALL to 3 price 3138): CHECK at CALL price 3138: price 3138 > low 2850 (d box [0, M])
+# model control, not a Lean field: D-STORE alone off (D-LOAD kept): OK (no store is into the from capability)
+C4 the 8 FAULT leaves walked on as ordinary loads (no negIdx; 16 walked-on paths, each the leaf's `ret 0` into its let-block's continuation): FAIL label 3: path 2 (CALL to 4 price 2306): fitsL at corner (x 0, d 1) of the call to 4: 37540 > 37302 ; FAIL label 4: path 2 (CALL to 5 price 2364): fitsL at corner (x 0, d 1) of the call to 5: 35472 > 35234 ; FAIL label 5: path 2 (CALL to 6 price 2409): fitsL at corner (x 0, d 2) of the call to 6: 52533 > 52295 ; FAIL label 6: path 3 (CALL to 7 price 2442): fitsL at corner (x 0, d 2) of the call to 7: 50362 > 50124 ; FAIL label 7: path 2 (CALL to 8 price 2487): fitsL at corner (x 0, d 2) of the call to 8: 48158 > 47920 ; FAIL label 8: path 2 (CALL to 10 price 2528): fitsL at corner (x 0, d 2) of the call to 10: 45909 > 45671 ; FAIL label 12: path 7 (CALL to 3 price 4160): fitsL at corner (x 0, d 1) of the call to 3: 22275 > 22037
+# C4's reading of the code after a FAULT load, from the term: `load (-1)` then `ret (.const (.int 0))`, 8 times (the let-blocks' true arms return the same `.const (.int 0)`); its cost is the true arm's `}@` less its test's price
+C5 runs=65 at size 16, k 4 (user_args length = size; from = the string, Lf its length): ends {'fault': 24, 'ret NULL': 11, 'ret ptr': 30}; the C model agrees on 65 of 65; over the BOUND 0; largest total / bound = 236032 / 329110 = 0.717183 (Lf 16): OK
+# C5 strings with a backslash 52, a space 32, a byte 9..13 43, a NUL 56, a cell outside 0..255 2; the largest total 257632; the largest ratio's string b'\\\t\\\t\\\t\\\t\\\t\\\t\x00\x00\x00\x00'
+# C5 the runs' own rate: the least r with total <= 22118 + r * Lf for every run with Lf > 0: 13370 (rd 19187); runs with Lf 0: [4557, 4557] (a0 + s = 22118)
+# ParL for Lean: nt 1, idx 0, n 14, xoff true, dload true; startL n0 4, lj 1
+# verdict: every path passes; start accepted; controls as controls should

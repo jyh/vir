@@ -1,0 +1,4 @@
+population: 21 .ll files; 64 layer cases accepted, 20 rejected by the default T (capvar is not attempted on those)
+memops in all: 1118; letE inserted in all: 1118
+cases holding (1)-(3): 64 of 64
+CONTROL (crc32_z, the first inserted letE bound to int 0): strip(mutant) == P is False -> the check FIRES (red, as it must)

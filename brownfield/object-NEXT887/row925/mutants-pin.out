@@ -1,0 +1,10 @@
+MUTANT M1 (comma items dropped)
+SELFTEST FAIL S1: the comma list read [213] (R1) / [213] (R0)
+SELFTEST FAIL: 3 of 4 arms
+MUTANT M1: RED (rc 1)
+M1 rc=0
+MUTANT M2 (every piece tier 1)
+SELFTEST FAIL S4: the plant read R0 [3, 2, 0], R4 [3, 2, 0], R3 [3, 2, 0], not [3,2,0] [2,3,0] [3,1,1]
+SELFTEST FAIL: 3 of 4 arms
+MUTANT M2: RED (rc 1)
+M2 rc=0

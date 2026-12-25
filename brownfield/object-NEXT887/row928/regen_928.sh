@@ -1,0 +1,40 @@
+#!/bin/bash
+# regen_928.sh — STATUS-vir row 928 LT8: every older stored run regenerates after the `--late` change. regen_927's loop, plus
+# run_927, with run_916 read against price917 (row 927's TL9: price916 predates row 917's `--bool-not`). Each run script writes
+# into a fresh directory under SCRATCH; every file it writes is compared (cmp) with the stored file of the same name, and a
+# differing file's diff is printed. From brownfield/.
+# usage: bash object-NEXT887/row928/regen_928.sh SCRATCH > object-NEXT887/row928/regen-928.out   (SCRATCH must not exist)
+set -u
+s=${1:?usage: regen_928.sh SCRATCH}
+[ -e "$s" ] && { echo "regen_928: SCRATCH exists" >&2; exit 2; }
+mkdir -p "$s" || exit 2
+rc=0
+for triple in price916:run_916:price917 row918:run_918:row918 row920:run_920:row920 row921:run_921:row921 \
+              row922:run_922:row922 row923:run_923:row923 row924:run_924:row924 row925:run_925:row925 \
+              row926:run_926:row926 row927:run_927:row927; do
+  dir=${triple%%:*}
+  rest=${triple#*:}
+  run=${rest%%:*}
+  ref=${rest##*:}
+  o="$s/$dir"
+  bash "object-NEXT887/$dir/$run.sh" "$o" > "$s/$run.stdout" 2>&1
+  r=$?
+  last=$(tail -n 1 "$s/$run.stdout")
+  n=0; same=0; differ=0; extra=0
+  for f in "$o"/*; do
+    b=${f##*/}
+    n=$((n + 1))
+    if [ ! -f "object-NEXT887/$ref/$b" ] || [ -d "$f" ]; then
+      extra=$((extra + 1)); echo "  EXTRA   $ref/$b"
+    elif cmp -s "$f" "object-NEXT887/$ref/$b"; then
+      same=$((same + 1))
+    else
+      differ=$((differ + 1)); echo "  DIFFERS $ref/$b"
+      diff "object-NEXT887/$ref/$b" "$f" | sed 's/^/    /'
+    fi
+  done
+  echo "$run (against $ref): rc=$r last=[$last] files=$n same=$same differ=$differ extra=$extra"
+  { [ "$r" = 0 ] && [ "$extra" = 0 ] && [ "$last" = "$run: rc 0" ]; } || rc=1
+done
+echo "regen_928: rc $rc"
+exit $rc

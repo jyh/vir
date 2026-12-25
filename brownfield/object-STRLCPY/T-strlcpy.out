@@ -1,0 +1,1 @@
+REJECTED strlcpy.O0.ll: ptr slot osrc holds 0, which is not a region base

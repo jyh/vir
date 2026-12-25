@@ -1,0 +1,6 @@
+llvm2s1 selftest: 4 arms failed
+  FAIL A22 crc32_z_V1 join=False: 2 cap constants, 18 non-variable cap operands
+  FAIL A22 crc32_z_V1 join=True: 2 cap constants, 27 non-variable cap operands
+  FAIL A22 crc32_z join=False: 2 cap constants, 18 non-variable cap operands
+  FAIL A22 crc32_z join=True: 2 cap constants, 27 non-variable cap operands
+rc=1

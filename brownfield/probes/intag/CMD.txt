@@ -1,0 +1,6 @@
+row 816 (PREDICTIONS-T-INTAG): two fixtures for T's --in-tag (a pointer loaded from data), compiled 2026-12-06 by the 195th vir head.
+front end: Apple clang version 21.0.0 (clang-2100.4.1.1)
+O0: clang -O0 -g -S -emit-llvm -fno-discard-value-names -Xclang -disable-O0-optnone -fdebug-prefix-map=PWD=. -o <f>.O0.ll <f>.c   (PWD = this directory; probes/sudo/CMD.txt's command)
+it_walk:  for (; (from = *av); av++) while (*from) { n++; from++; }   sudo's copy-loop shape: from stored before its NULL test
+it_index: return av[0][k];   one pointer loaded from data, then indexed (D7's read)
+native oracle (A31's expected column): python3 -I run_native.py BUILD_DIR   (clang -O0 -g -fsanitize=address it_native.c it_walk.c it_index.c; BUILD_DIR outside the tree) writes it.native.txt from cases.txt

@@ -1,0 +1,29 @@
+dn_census --mutant nobound: v1 = v1.1.1 (dn_expand.c), v2 = a MUTANT of v1.1.2 (nobound)
+  T1 overflow: two labels, 8 bytes out, space 4  src=0   space=4   v1: ASAN:heap-buffer-overflow WRITE DEST+4 v2: RET -1 #14447e12           OVERFLOW
+  T2 hang: a pointer to itself                   src=0   space=10  v1: HANG                               v2: HANG                       UNEXPLAINED
+  T3 clamp: 256 bytes out, space 300             src=0   space=300 v1: RET 257 #0cb01519                  v2: RET -1 #a5536966           CLAMP
+  T4 clamp: 255 bytes out, space 300             src=0   space=300 v1: RET 256 #11191d5e                  v2: RET -1 #a5536966           CLAMP
+  T5 control: 254 bytes out, space 300           src=0   space=300 v1: RET 255 #ea8df413                  v2: RET 255 #ea8df413          AGREE
+  T6 plain name "a"                              src=0   space=10  v1: RET 3 #48c03f2c                    v2: RET 3 #48c03f2c            AGREE
+  T7 a pointer back to "a"                       src=3   space=10  v1: RET 2 #48c03f2c                    v2: RET 2 #48c03f2c            AGREE
+  T8 the empty name                              src=0   space=10  v1: RET -1 #c9ea66b9                   v2: RET -1 #c9ea66b9           AGREE
+  T9 src at end                                  src=3   space=10  v1: RET -1 #c9ea66b9                   v2: RET -1 #c9ea66b9           AGREE
+  T10 space 0                                    src=0   space=0   v1: RET -1 #e3b0c442                   v2: RET -1 #e3b0c442           AGREE
+TARGETED: 10 cases; AGREE 6 · CLAMP 2 · OVERFLOW 1 · UNEXPLAINED 1
+  P051                                           src=1   space=6   v1: ASAN:heap-buffer-overflow WRITE DEST+6 v2: RET -1 #607caea1           OVERFLOW
+  P056                                           src=0   space=3   v1: HANG                               v2: HANG                       UNEXPLAINED
+  P109                                           src=1   space=1   v1: HANG                               v2: HANG                       UNEXPLAINED
+  P149                                           src=0   space=4   v1: HANG                               v2: HANG                       UNEXPLAINED
+  P208                                           src=2   space=4   v1: HANG                               v2: HANG                       UNEXPLAINED
+  P211                                           src=1   space=8   v1: HANG                               v2: HANG                       UNEXPLAINED
+  P212                                           src=2   space=6   v1: HANG                               v2: HANG                       UNEXPLAINED
+  P229                                           src=0   space=300 v1: HANG                               v2: HANG                       UNEXPLAINED
+  P259                                           src=3   space=2   v1: ASAN:heap-buffer-overflow WRITE DEST+2 v2: RET -1 #051a98f3           OVERFLOW
+  P301                                           src=0   space=8   v1: HANG                               v2: HANG                       UNEXPLAINED
+  P317                                           src=4   space=1   v1: HANG                               v2: HANG                       UNEXPLAINED
+  P429                                           src=2   space=300 v1: HANG                               v2: HANG                       UNEXPLAINED
+  P458                                           src=2   space=1   v1: HANG                               v2: HANG                       UNEXPLAINED
+  P522                                           src=0   space=3   v1: ASAN:heap-buffer-overflow WRITE DEST+3 v2: RET -1 #49c31d31           OVERFLOW
+  P538                                           src=1   space=2   v1: HANG                               v2: HANG                       UNEXPLAINED
+POPULATION: 600 cases; AGREE 585 · OVERFLOW 3 · UNEXPLAINED 12
+dn_census: UNEXPLAINED or OTHER: 13

@@ -1,0 +1,26 @@
+object-ADLER/adler32_z.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-ADLER/adler32_z_V1.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-ADLER/adler32_z_V2.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-ADLER/adler32_z_V2.nonuw.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-CARES/cares_count.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-CARES/cares_encode.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-CARES/cares_encode_fixed.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-CARES/cares_size_fixed.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-CRC32/crc32_z.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-CRC32/crc32_z_V1.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-STRLCPY/strlcpy.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-SUDO/unescape.O0.ll	movechk: REJ both	movechk_join: REJ both
+object-SUDO/unescape_fixed.O0.ll	movechk: REJ both	movechk_join: REJ both
+object-SUDO/unescape_one.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-SUDO/unescape_one_fixed.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-SUDO/unescape_one_m1.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-SUDO/unescape_one_m2.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-SUDO/unescape_packed.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object-SUDO/unescape_packed_fixed.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object/plant_R1.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object/plant_R1.O1.ll	movechk: REJ both	movechk_join: REJ both
+object/plant_R2.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object/plant_R2.O1.ll	movechk: REJ both	movechk_join: REJ both
+object/sum_copy.O0.ll	movechk: ACC both, identical	movechk_join: ACC both, identical
+object/sum_copy.O1.ll	movechk: REJ both	movechk_join: REJ both
+t_moveform_accept: files 25, pairs 50 (accepted 40, rejected 10), accepted pairs identical 40, bad 0

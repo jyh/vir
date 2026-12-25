@@ -1,0 +1,23 @@
+s4-sudo-fast.sh: EmitSudo.lean sha256 04aafe04f973841d full log 225211 bytes sha256 123ac4ee5481e0da
+S4-SUDO fixedfast instructions 4737 bytes 21609 table 1 needW 15 [15] pairs 90 most-differences 2
+S4-SUDO fixedjfast instructions 5545 bytes 25189 table 1 needW 15 [15] pairs 90 most-differences 2
+saltbuild COUNTS err=0 (lake 0 + lean 0; plain 0) warn=431 (lake 431 + lean 0; plain 431)
+saltbuild EXIT=0
+fixedfast: SD2 90 programs; each differs from the first one only in the fields size and k, at 35184372088913 and 35184372088958
+fixedfast: texts 160 lengths [1, 2, 3, 4, 5, 7, 8, 10]
+fixedfast: P start 0x200000000000 instructions 4737 bytes 21609
+fixedfast: the image is new
+fixedfast: the committed image and fields are these
+fixedfast: XED COMPARE P: agree 4737 of 4737, decoded 4737, differ 0, ends together True
+fixedjfast: SD2 90 programs; each differs from the first one only in the fields size and k, at 35184372088913 and 35184372088958
+fixedjfast: texts 166 lengths [1, 2, 3, 4, 5, 7, 8, 10]
+fixedjfast: P start 0x200000000000 instructions 5545 bytes 25189
+fixedjfast: the image is new
+fixedjfast: the committed image and fields are these
+fixedjfast: XED COMPARE P: agree 5545 of 5545, decoded 5545, differ 0, ends together True
+FA12 fixedfast: the record of fixed on 1003 of 1003 inputs; as the fixed C function on 1003; bytes of code 272458 and 21609
+FA12 fixedjfast: the record of fixedj on 1003 of 1003 inputs; as the fixed C function on 1003; bytes of code 282445 and 25189
+FA12 one call on 425 bytes, microseconds, the middle of 5: fixed 444.7 (441.9 to 450.8), fixedfast 38.6 (38.4 to 39.4); 11.53 times
+FA12 one call on 425 bytes, microseconds, the middle of 5: fixedj 453.5 (448.4 to 470.1), fixedjfast 43.9 (43.2 to 44.8); 10.32 times
+SUDO-FAST-END ok
+S4-SUDO-FAST-END s4sf-001 ok

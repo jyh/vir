@@ -1,0 +1,9 @@
+rows: A 42, B 42; compared 41 (excluded ['dn_versions_m2_v112_x86j'])
+EXCLUDED: ('brownfield', 'dn_versions_m2_v112_x86j'): UNGROUNDED -> GROUNDED
+verdict: 0 differ, 0 in one reading only
+rc=0
+--- control, no exclusion:
+rows: A 42, B 42; compared 42 (excluded [])
+DIFFERS: ('brownfield', 'dn_versions_m2_v112_x86j'): UNGROUNDED -> GROUNDED
+verdict: 1 differ, 0 in one reading only
+rc=1

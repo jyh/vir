@@ -1,0 +1,16 @@
+TIE: cpy's definition 1 time(s) in GreenStrlcpyV2.lean, cpyAt's 1 in GreenStrlcpyV1.lean, the conclusion's cpy term 1 in X86OutSvj.lean
+COUNTS: 1008 cases, in the domain 1008
+COUNTS: the controls must disagree on exactly: NONUL 832 · TRUNC 360
+N FILE: rc=0; Mach-O 64-bit executable arm64 -> OK
+N OS1: 1008 of 1008 cases return L and leave every dst cell as cpy states
+N OS2 NONUL: disagrees on 832 -> EXACTLY the predicted set
+N OS2 TRUNC: disagrees on 360 -> EXACTLY the predicted set
+A FILE: rc=0; Mach-O 64-bit executable x86_64 -> OK
+A OS1: 1008 of 1008 cases return L and leave every dst cell as cpy states
+A OS2 NONUL: disagrees on 832 -> EXACTLY the predicted set
+A OS2 TRUNC: disagrees on 360 -> EXACTLY the predicted set
+B FILE: rc=0; Mach-O 64-bit executable x86_64 -> OK
+B OS1: 1008 of 1008 cases return L and leave every dst cell as cpy states
+B OS2 NONUL: disagrees on 832 -> EXACTLY the predicted set
+B OS2 TRUNC: disagrees on 360 -> EXACTLY the predicted set
+VERDICT: HOLDS

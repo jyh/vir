@@ -1,0 +1,4 @@
+logged-build: mode=audit project=brownfield root=eae461189ffa file=probes/steps2/CaresPaths.lean file_sha256=b27e19b32fef0e9c imports=Brownfield.StepsCheck,Brownfield.FieldReads,Brownfield.S2B.TypedKj,VIRC.Lower2 extimports=- prints=0 src=4405c4c4d4317474 srcfiles=1142 start=1797767561065
+saltqueue: ticket P1 seat=vir pid=18589
+saltbuild EXIT=75 (LOCK-WAIT ABORT: the build NEVER STARTED - this is NOT a build failure; RETRY the same command)
+logged-build: end=1797772961535

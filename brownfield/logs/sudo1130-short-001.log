@@ -1,0 +1,11 @@
+inputs 1003: `size` 0 on 29, no text on 118 (of them 2 with `size` 0); covered 858: the text fits on 562 and does not on 296
+of the 296: 1897 bytes of the texts lie behind `size`, 26 at most on one call; 153 are calls with the `size` that the caller computes, each of them with the bug: True
+the last byte of a text is a blank (32) on 858 of the 858 covered; the longest text has 35 bytes
+SS7  without checks: 858 of 858 covered calls end as `p1u_ran` says; on 296 of them the text does not fit (296 of these end so)
+     with checks: on 296 of the 296 the end is FAULT and no cell at or behind the buffer's end is changed; of the 153 with the caller's `size`: 153 without checks, 153 with
+     controls: with the text cut at `size` 0 of 296 pass; with one cell more 0 of 858; with the last byte not made a NUL 0 of 858
+     controls of the checked judgement: the checked runs said to return normally 0 of 296; the unchecked runs said to change no cell at or behind the buffer's end 0 of 296
+     controls on the data (row 1123), each run with one thing changed, accepted: without checks, the first cell behind the buffer not written 0 of 296; without checks, one cell more behind the text written 0 of 858; without checks, the return rewritten as FAULT 0 of 858; with checks, FAULT rewritten as a normal return 0 of 296; with checks, a cell written at the buffer's end 0 of 296; with checks, a cell written in front of the buffer 0 of 296; a cell in front of `from`, or of `from`, changed, both judgements 0 of 1154; without checks, the answer 0 for 1 0 of 858; without checks, the second answer word 1 for 0 0 of 858
+     the closed call: without checks NUL, `a` in the buffer and a NUL behind it, a normal return; with checks FAULT and the cell behind as it was: True
+     the closed call of row 1129, a hit that fits: without checks AND with checks a normal return, NUL and NUL in the buffer, no other cell changed: True; its two runs with the cell behind written, and rewritten as FAULT, accepted: 0 of 4
+SUDO-SHORT-END ok

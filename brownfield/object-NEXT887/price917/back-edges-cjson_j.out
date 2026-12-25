@@ -1,0 +1,8 @@
+cjson_j: T object-NEXT887/obj/cjson_minify_v1710.O0.ll --layer --no-default --cap-var --movechk --poison-join --void-ret --bool-not; CP1 IDENTICAL to Brownfield/TL_cjson_minify_mcvj.lean (67076 B sha256/12=26a975fdaac7); 49 blocks, 89 jump leaves
+BACK EDGES 4: b18 while.body35 -> b15 while.cond29, b28 while.body61 -> b23 while.cond47, b37 if.end86 -> b32 while.cond71, b46 if.end101 -> b3 while.cond
+LOOP HEADERS 4: b3 while.cond, b15 while.cond29, b23 while.cond47, b32 while.cond71
+  b18 -> b15 changes x.2 := add[x.2, (1,)]
+  b28 -> b23 changes x.2 := add[x.2, (1,)]
+  b37 -> b32 changes x.1 := add[x.1, (1,)], x.2 := add[x.2, (1,)]
+  b46 -> b3 changes nothing
+LIMITS: back edge = a jump to a tag <= its own (clang -O0 block order); read only, no Lean.

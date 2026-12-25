@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""STATUS-vir row 1026 (PREDICTIONS-STEPS-CRC32-J, pinned at 3d19a6e4 before this file): write Brownfield/S2B/X86CvjSteps.lean (the
+instance and crc32_x86j_steps) and Brownfield/S2B/X86CvjStepsCtl.lean (the controls CJX1, CJX2, CJX6). Typed here (the read of
+row 1026, F7): the `+ 3` (s3_refines_n's), the Par2 literal, the 4 entry words and the header's sentences; the kernel checks all
+but the `+ 3`. Read, not typed:
+  - the claims and the controls' lists from probes/steps2/crcj_claims.out (one word each; in Lean a two-word Ent2 with the second word
+    free, py = px, rate 0, every word: row 996's NA4 form);
+  - the theorem's statement from TotalCvj.lean's `crc32_x86j_reaches` (its text, the name changed and the bound put into the
+    conclusion), so its premises are that theorem's by construction (premises_same.py's `crc-j` pair checks it);
+  - the proof from X86CvSteps.lean's `crc32_x86_steps` (row 992), its names mapped by the counted list PROOF_MAP.
+The files refuse to be written over (open 'x').
+usage (from brownfield/): python3 -I -B probes/steps2/mk_cvj_steps.py probes/steps2/crcj_claims.out"""
+import re, sys
+
+M64 = 2 ** 64
+
+
+def num(v):
+    return '2 ^ 64' if v == M64 else str(v)
+
+
+def read_out(path):
+    rows, ctl, price, on = {}, {}, None, False
+    for ln in open(path, encoding='utf-8'):
+        ln = ln.rstrip('\n')
+        m = re.match(r'TERM hardened: main price (\d+), ', ln)
+        if m:
+            price = int(m.group(1))
+        m = re.match(r'CX([126]) .*: fails at \{(.*)\}$', ln)
+        if m:
+            ctl[int(m.group(1))] = '[' + ', '.join(re.findall(r"(?:^|, )(\d+): '", m.group(2))) + ']'
+        if ln.startswith('claims table for Lean'):
+            on = True; continue
+        if on:
+            m = re.match(r'\s+(\d+): (\d+), -, (\d+), (\d+), 0, (\d+), (\d+), -, -$', ln)
+            if not m:
+                break
+            k, px, a, rx, xl, xh = map(int, m.groups())
+            rows[k] = dict(px=px, a=a, rx=rx, xl=xl, xh=xh)
+    assert price is not None and sorted(ctl) == [1, 2, 6] and sorted(rows) == list(range(len(rows))), (price, ctl, sorted(rows))
+    return price, rows, ctl
+
+
+def ent2(r, rx=None):
+    rx = r['rx'] if rx is None else rx
+    return f"⟨{r['px']}, {r['px']}, {r['a']}, {rx}, 0, ⟨{num(r['xl'])}, {num(r['xh'])}, 0, 2 ^ 64⟩⟩"
+
+
+def lean_list(items, per=3):
+    return '[' + ',\n    '.join(', '.join(items[i:i + per]) for i in range(0, len(items), per)) + ']'
+
+
+def rep(t, old, new, n, name):
+    c = t.count(old)
+    if c != n:
+        sys.exit(f'REFUSED {name}: {old[:70]!r} occurs {c} times, expected {n}')
+    return t.replace(old, new)
+
+
+PROOF_MAP = [
+    ('cv_typed_halts crc len b g Lb fb fg hlen', 'cvj_typed_halts crc len b g Lb fb fg hbyte hlen', 1),
+    ('cv_noFaultP crc len g b Lb fb fg hlen', 'cvj_noFaultP crc len g b Lb fb fg hbyte hlen', 1),
+    ('Brownfield.S2BI.crc32_cv_compiled crc len g b Lb fb fg hcrc', 'Brownfield.S2BI.crc32_cvj_compiled crc len g b Lb fb fg hbyte hcrc', 1),
+    ('cv_cheap', 'cvj_cheap', 1), ('Γc ', 'Γcj ', 2), ('(eTy crc len)', '(eTyj crc len)', 3), ('cvTr', 'cvjTr', 2),
+    ('cv_typedB', 'cvj_typedB', 2), ('cv_wfB', 'cvj_wfB', 2), ('cv_fnOk', 'cvj_fnOk', 2), ('cv_ok2', 'cvj_ok2', 2),
+    ('cv_hT', 'cvj_hT', 2), ('cv_hlen', 'cvj_hlen', 1), ('cv_good', 'cvj_good', 1), ('cv_roomy', 'cvj_roomy', 1),
+]
+
+
+def main():
+    price, rows, ctl = read_out(sys.argv[1])
+    n = len(rows)
+    r0 = rows[0]
+    rates = sorted({r['rx'] for r in rows.values() if r['rx']}, reverse=True)
+    T = lean_list([ent2(rows[k]) for k in range(n)])
+    T_cx1 = lean_list([ent2(rows[k], rx=rows[k]['rx'] - 1) if rows[k]['rx'] == r0['rx'] else ent2(rows[k]) for k in range(n)])
+    r1 = [r for r in rates if r != r0['rx']][0]
+    T_cx2 = lean_list([ent2(rows[k], rx=r1 - 1) if rows[k]['rx'] == r1 else ent2(rows[k]) for k in range(n)])
+    bound, rate = price + r0['a'] + 3, r0['rx']
+    # the statement, from TotalCvj.lean's crc32_x86j_reaches
+    tot = open('Brownfield/S2B/TotalCvj.lean', encoding='utf-8').read()
+    i = tot.index('theorem crc32_x86j_reaches ')
+    stmt = tot[i:tot.index(' := by\n', i)]
+    stmt = rep(stmt, 'theorem crc32_x86j_reaches ', 'theorem crc32_x86j_steps ', 1, 'name')
+    stmt = rep(stmt, "    ∃ σ' mm, (∃ ws m',", f"    ∃ σ' mm, mm ≤ {bound} + {rate} * (BitVec.ofInt 64 len).toNat ∧ (∃ ws m',", 1, 'bound')
+    # the proof, from X86CvSteps.lean's crc32_x86_steps
+    cv = open('Brownfield/S2B/X86CvSteps.lean', encoding='utf-8').read()
+    j = cv.index("  obtain ⟨a, w, σ', hs, hwv⟩ := cv_typed_halts")
+    k = cv.index('\nend Brownfield.S2BX', j)
+    proof = cv[j:k + 1]
+    for old, new, c in PROOF_MAP:
+        proof = rep(proof, old, new, c, 'proof ' + old)
+    left = [w for w in ('cv_', 'Γc ', '(eTy ', 'cvTr') if w in proof]
+    if left:
+        sys.exit(f'REFUSED: plain names left in the proof: {left}')
+    inst = f'''/-
+  GENERATED by probes/steps2/mk_cvj_steps.py from probes/steps2/crcj_claims.out (STATUS-vir row 1026, PREDICTIONS-STEPS-CRC32-J). Do
+  not edit; regenerate. HOW SOON zlib's crc32_z, compiled from its HARDENED (`--poison-join`) term, reaches the CRC-32 of its buffer:
+  within `{bound} + {rate} * len` steps of the x86 model. The premises are those of `crc32_x86j_reaches` (its text, copied); none is added.
+  - `cvjT2`: a claim for each of the dispatcher's {n} labels, on one word (the second free: rate 0, every word), for StepsCheck2K
+    (StepsCheck2 with let-blocks and FAULT leaves): label 4's 8 tested bytes and label 7's one are let-blocks.
+  - `cvj_labels`: StepsCheck2K accepts them; the kernel evaluates it on the compiled code, with crc and len left as variables.
+  - the proof is row 992's `crc32_x86_steps`'s, its names mapped to the hardened term's.
+-/
+import Brownfield.StepsCheck2K
+import Brownfield.S2B.TotalCvj
+
+namespace Brownfield.S2BX
+open VIRC VIRL1 VIRL2 Brownfield.S2BT Brownfield.S2BE Brownfield.LoaderB
+open Brownfield.CRS (crc32Val)
+
+/-- The claims, label by label (crcj_claims.out): the words, a, the two rates, the box. -/
+def cvjT2 : List NS2.Ent2 :=
+  {T}
+
+/-- One function in the table, the dispatcher, with 12 words of argument; both of StepsCheck2's forms on. -/
+def cvjP2 : NS2.Par2 := ⟨1, 0, 12, cvjT2, true, true⟩
+
+/-- The dispatcher's code. -/
+def cvjWBody (crc len : Int) : WCode :=
+  match (lower2T Γcj (eTyj crc len) []).2 with
+  | (_, b) :: _ => b
+  | [] => .ret (.imm [])
+
+set_option maxRecDepth 200000 in
+theorem cvj_len2 (crc len : Int) : (lower2T Γcj (eTyj crc len) []).2.length = cvjP2.nt := by by_kernel
+
+set_option maxRecDepth 200000 in
+theorem cvj_body2 (crc len : Int) : (lower2T Γcj (eTyj crc len) []).2[cvjP2.idx]? = some (true, cvjWBody crc len) := by by_kernel
+
+set_option maxRecDepth 200000 in
+/-- The checker accepts all {n} claims. -/
+theorem cvj_labels (crc len : Int) : NS2K.labelsK2 cvjP2 (cvjWBody crc len) cvjP2.T 0 = true := by by_kernel
+
+set_option maxRecDepth 200000 in
+/-- The main code goes to label 0 with len (word 2), at a price of {price}. -/
+theorem cvj_start (crc len : Int) :
+    NS2.start2 cvjP2 (lower2T Γcj (eTyj crc len) []).1 4 = some ({price}, 0, BitVec.ofInt 64 len, BitVec.ofInt 64 len) := by by_kernel
+
+/-- Every run of the word program costs at most {price + r0['a']} + {rate} * len. -/
+theorem cvj_cheap (crc len : Int) (ρ₀ : List W) (hn : ρ₀.length = 4) (m : WMem) :
+    NS.Cheap (lower2T Γcj (eTyj crc len) []).2 ({price + r0['a']} + {rate} * (BitVec.ofInt 64 len).toNat)
+      (.run (lower2T Γcj (eTyj crc len) []).1 ρ₀ [], m) := by
+  have h := NS2K.cheap_mainK2 (cvj_len2 crc len) (cvj_body2 crc len) (cvj_labels crc len) (cvj_start crc len)
+    (e := {ent2(r0)}) rfl
+    ⟨Nat.zero_le _, Nat.le_of_lt (BitVec.ofInt 64 len).isLt, Nat.zero_le _, Nat.le_of_lt (BitVec.ofInt 64 len).isLt⟩ hn m
+  intro n W₁ hr
+  obtain ⟨t, h1, h2⟩ := h n W₁ hr
+  exact ⟨t, by simp only at h1; omega, h2⟩
+
+/-- **crc32_x86j_steps.** From any buffer and any length within it, the compiled crc32_z (its hardened term) reaches, after at most
+    {bound} + {rate} * len steps of the x86 model, a state that holds the CRC-32 of the buffer as its answer. It says nothing of the
+    machine's memory besides. -/
+{stmt} := by
+{proof}end Brownfield.S2BX
+
+#print axioms Brownfield.S2BX.cvj_labels
+#print axioms Brownfield.S2BX.cvj_start
+#print axioms Brownfield.S2BX.crc32_x86j_steps
+'''
+    ctlf = f'''/-
+  GENERATED by probes/steps2/mk_cvj_steps.py from probes/steps2/crcj_claims.out (STATUS-vir row 1026, PREDICTIONS-STEPS-CRC32-J). Do
+  not edit; regenerate. The controls, named before they were run, each evaluated label by label so that a red names its labels:
+  CJX1 the rate {rate} one less wherever it is; CJX2 the rate {r1} one less wherever it is; CJX6 StepsCheck2's own checker (no
+  let-block, no FAULT leaf) on the same table.
+-/
+import Brownfield.S2B.X86CvjSteps
+
+namespace Brownfield.S2BX
+open VIRC VIRL1 VIRL2 Brownfield.S2BT
+
+def cvjT2_cx1 : List NS2.Ent2 :=
+  {T_cx1}
+
+def cvjT2_cx2 : List NS2.Ent2 :=
+  {T_cx2}
+
+set_option maxRecDepth 200000 in
+/-- CJX1 (the pin's list: {ctl[1]}). -/
+theorem cvj_cx1 (crc len : Int) :
+    NS2K.refusedK2 ⟨1, 0, 12, cvjT2_cx1, true, true⟩ (cvjWBody crc len) cvjT2_cx1 0 = {ctl[1]} := by by_kernel
+
+set_option maxRecDepth 200000 in
+/-- CJX2 (the pin's list: {ctl[2]}). -/
+theorem cvj_cx2 (crc len : Int) :
+    NS2K.refusedK2 ⟨1, 0, 12, cvjT2_cx2, true, true⟩ (cvjWBody crc len) cvjT2_cx2 0 = {ctl[2]} := by by_kernel
+
+set_option maxRecDepth 200000 in
+/-- CJX6 (the pin's list: {ctl[6]}): StepsCheck2's own checker refuses the labels with a let-block. -/
+theorem cvj_cx6 (crc len : Int) : NS2.refused2 cvjP2 (cvjWBody crc len) cvjT2 0 = {ctl[6]} := by by_kernel
+
+end Brownfield.S2BX
+'''
+    open('Brownfield/S2B/X86CvjSteps.lean', 'x', encoding='utf-8').write(inst)
+    open('Brownfield/S2B/X86CvjStepsCtl.lean', 'x', encoding='utf-8').write(ctlf)
+    print(f'wrote 2 files: {n} claims; bound {bound} + {rate} len; controls {ctl}')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,50 @@
+=== cjson_minify_v1710__S1.O0.ll  defines=1  pointer params=['json']
+  D16 8/16  REC 10/10  WIDE 2/2
+   20x  ACCEPTED
+          D16:poison=False layer=True nodefault=False movechk=False
+          D16:poison=False layer=True nodefault=True movechk=False
+          D16:poison=True layer=True nodefault=False movechk=False
+          D16:poison=True layer=True nodefault=True movechk=False
+          D16:poison=False layer=True nodefault=False movechk=True
+          D16:poison=False layer=True nodefault=True movechk=True
+    8x  REJECTED: outside the first subset: %lnot = xor i1 %36, true  [llvm2s1.py:1252]
+=== cjson_minify_v1710__S2.O0.ll  defines=1  pointer params=['json']
+  D16 16/16  REC 10/10  WIDE 2/2
+   28x  ACCEPTED
+          D16:poison=False layer=False nodefault=False movechk=False
+          D16:poison=False layer=False nodefault=True movechk=False
+          D16:poison=False layer=True nodefault=False movechk=False
+          D16:poison=False layer=True nodefault=True movechk=False
+          D16:poison=True layer=False nodefault=False movechk=False
+          D16:poison=True layer=False nodefault=True movechk=False
+=== musl_inet_pton_v117__S1.O0.ll  defines=1  pointer params=['s', 'a0']
+  D16 0/16  REC 0/11  WIDE 0/6
+   33x  REJECTED: read of slot %d in block for.body108, which is undefined on some path into it  [llvm2s1.py:480]
+=== musl_inet_pton_v117__S2.O0.ll  defines=1  pointer params=['s', 'a0']
+  D16 0/16  REC 0/11  WIDE 0/6
+   33x  REJECTED: outside the first subset: %call = call i32 @isdigit(i32 noundef %conv) #5  [llvm2s1.py:1252]
+=== musl_inet_pton_v117__S3.O0.ll  defines=1  pointer params=['s', 'a0']
+  D16 0/16  REC 0/11  WIDE 0/6
+   25x  REJECTED: outside the first subset: %call = call ptr @__error()  [llvm2s1.py:1252]
+    8x  REJECTED: sub without nsw/nuw (wrapping needs a mod L1 lacks): %sub = sub i32 %conv, 48  [llvm2s1.py:1144]
+=== musl_inet_pton_v117__S4.O0.ll  defines=1  pointer params=['s', 'a0']
+  D16 0/16  REC 0/11  WIDE 0/6
+   17x  REJECTED: outside the first subset: %cond = phi i32 [ %add102, %cond.true96 ], [ -1, %cond.false103 ]  [llvm2s1.py:1252]
+    8x  REJECTED: sub without nsw/nuw (wrapping needs a mod L1 lacks): %sub = sub i32 %conv, 48  [llvm2s1.py:1144]
+    8x  REJECTED: outside the first subset: %89 = call i64 @llvm.objectsize.i64.p0(ptr %add.ptr185, i1 false, i1 true, i1 false)  [llvm2s1.py:1252]
+=== musl_inet_pton_v117__S5.O0.ll  defines=1  pointer params=['s', 'a0']
+  D16 0/16  REC 0/11  WIDE 0/6
+   17x  REJECTED: outside the first subset: %cond = phi i32 [ %add102, %cond.true96 ], [ -1, %cond.false103 ]  [llvm2s1.py:1252]
+    8x  REJECTED: sub without nsw/nuw (wrapping needs a mod L1 lacks): %sub = sub i32 %conv, 48  [llvm2s1.py:1144]
+    8x  REJECTED: outside the first subset: %call = call i32 @inet_pton(i32 noundef 2, ptr noundef %106, ptr noundef %add.ptr212)  [llvm2s1.py:1252]
+=== musl_inet_pton_v117__S6.O0.ll  defines=1  pointer params=['s', 'a0']
+  D16 0/16  REC 2/11  WIDE 6/6
+   17x  REJECTED: outside the first subset: %cond = phi i32 [ %add102, %cond.true96 ], [ -1, %cond.false103 ]  [llvm2s1.py:1252]
+    8x  REJECTED: sub without nsw/nuw (wrapping needs a mod L1 lacks): %sub = sub i32 %conv, 48  [llvm2s1.py:1144]
+    8x  ACCEPTED
+          REC:dn_v1_j+dn_v2_j+dn_m2_j one-region s:a0
+          REC:dn_v1_j+dn_v2_j+dn_m2_j one-region a0:s
+          WIDE:framecap=False one-region=None
+          WIDE:framecap=False one-region=s:a0
+          WIDE:framecap=False one-region=a0:s
+          WIDE:framecap=True one-region=None

@@ -1,0 +1,166 @@
+PIN PREDICTIONS-CUT-PLANNER.md sha256/12=2be851c9898c: POSITIVES crc32 b4, strlcpy b3, adler b18, adler b24; CALIBRATION m2 default; REPORTED sum_copy b4; NEGATIVES every other block
+
+== SUBJECT (CP1): T --lean vs the committed TL file, byte for byte
+  crc32    IDENTICAL  --layer --no-default --cap-var --name tl_crc32_cv  (Brownfield/TL_crc32_cv.lean 20549 B sha256/12=a6f8dc0e1c99)
+  strlcpy  IDENTICAL  --layer --no-default --cap-var --movechk --name tl_strlcpy_mcv  (Brownfield/TL_strlcpy_mcv.lean 22070 B sha256/12=b7c10f2bb871)
+  D6       IDENTICAL  --layer --no-default --cap-var --movechk --name tl_unesc_packed_fixed_mcv  (Brownfield/TL_unesc_packed_fixed_mcv.lean 33847 B sha256/12=7945d197871a)
+  adler    IDENTICAL  --layer --no-default --cap-var --name tl_adler_cv  (Brownfield/TL_adler_cv.lean 45607 B sha256/12=2d78831e1d21)
+  sum_copy IDENTICAL  --layer --no-default --cap-var --frame-cap --name tl_sum_copy_fcv  (Brownfield/TL_sum_copy_fcv.lean 5801 B sha256/12=d4f24c1ee09a)
+  m2       IDENTICAL  --layer --no-default --cap-var --movechk --name tl_unesc_m2_mcv  (Brownfield/TL_unesc_m2_mcv.lean 15550 B sha256/12=f380d07b2698)
+  CP1 subject control: 6/6 IDENTICAL
+
+== block_map vs T: dispatcher blocks
+  crc32    T 10 blocks, block_map 10 headers
+  strlcpy  T 16 blocks, block_map 16 headers
+  D6       T 19 blocks, block_map 19 headers
+  adler    T 31 blocks, block_map 31 headers
+  sum_copy T  7 blocks, block_map  7 headers
+  m2       T 10 blocks, block_map 11 headers  (SPLIT: block_map prints tag 9 (while.end) as "block 9" + "default (block 10)", the arms of ite eq[add[x.3, (1,)], (0,)])
+
+== CALIBRATION: bf-330 (attempts/SrcMvY9Probe.lean at the log's sha), error sites → theorem: 161→c10, 167→cfull
+  first failing cut c10; the probe's cuts c1..c10
+  m2 default = tag 9 (while.end); t = x.3 (layout 'to'); the arm decided at t = 1 (the probe's 0 ≤ t, t ≠ 0):
+     1 FREE else ite eq[add[x.3, (1,)], (0,)]
+     2           letE cv24 := x.5
+     3 FREE      letOp mc2_while_end load [cv24, sub[add[x.3, (1,)], (1,)]]
+     4           letE cv23 := x.5
+     5 FREE      letOp st3_while_end store [cv23, x.3, (32,)]
+     6 FREE else ite eq[add[add[x.3, (1,)], (-1,)], (0,)]
+     7           letE cv22 := x.5
+     8 FREE      letOp mc6_while_end load [cv22, sub[add[add[x.3, (1,)], (-1,)], (1,)]]
+     9           letE cv21 := x.5
+    10 FREE      letOp st7_while_end store [cv21, add[add[x.3, (1,)], (-1,)], (0,)]   <- the crossing
+       leaf (ret)
+  CONTROL: the decided arm has 10 steps = the probe's largest cut c10 (same step notion)
+  the t = 0 arm (cz, green): 8 steps, 5 free
+  θ = free steps among the first 10 = 6;  RAW threshold (CP4) = k = 10
+
+== BLOCKS: score = most FREE steps on one arm; raw = most steps on one arm; flagged iff score ≥ θ=6
+  crc32    b0  entry                  NEG  score  0  raw  1  arms  2         
+  crc32    b1  if.then                NEG  score  0  raw  0  arms  1         
+  crc32    b2  if.end                 NEG  score  0  raw  2  arms  1         
+  crc32    b3  while.cond             NEG  score  0  raw  2  arms  2         
+  crc32    b4  while.body             POS  score  8  raw 105  arms  1  FLAGGED  RAW≥10
+  crc32    b5  while.end              NEG  score  0  raw  0  arms  1         
+  crc32    b6  while.cond61           NEG  score  0  raw  2  arms  2         
+  crc32    b7  while.body62           NEG  score  1  raw 14  arms  1           RAW≥10
+  crc32    b8  while.end71            NEG  score  0  raw  1  arms  1         
+  crc32    b9  return                 NEG  score  0  raw  0  arms  1         
+  strlcpy  b0  entry                  NEG  score  0  raw  2  arms  2         
+  strlcpy  b1  if.then                NEG  score  0  raw  0  arms  1         
+  strlcpy  b2  while.cond             NEG  score  0  raw  3  arms  2         
+  strlcpy  b3  while.body             POS  score  6  raw 15  arms  8  FLAGGED  RAW≥10
+  strlcpy  b4  if.then5               NEG  score  0  raw  0  arms  1         
+  strlcpy  b5  if.end                 NEG  score  0  raw  0  arms  1         
+  strlcpy  b6  while.end.loopexit     NEG  score  0  raw  0  arms  1         
+  strlcpy  b7  while.end              NEG  score  0  raw  0  arms  1         
+  strlcpy  b8  if.end6                NEG  score  0  raw  2  arms  2         
+  strlcpy  b9  if.then9               NEG  score  0  raw  2  arms  2         
+  strlcpy  b10 if.then12              NEG  score  1  raw  2  arms  1         
+  strlcpy  b11 if.end13               NEG  score  0  raw  0  arms  1         
+  strlcpy  b12 while.cond14           NEG  score  3  raw  8  arms  4         
+  strlcpy  b13 while.body16           NEG  score  0  raw  0  arms  1         
+  strlcpy  b14 while.end17            NEG  score  0  raw  0  arms  1         
+  strlcpy  b15 if.end18               NEG  score  0  raw  2  arms  1         
+  D6       b0  entry                  NEG  score  0  raw  0  arms  1         
+  D6       b1  for.cond               NEG  score  0  raw  2  arms  2         
+  D6       b2  for.body               NEG  score  0  raw  0  arms  1         
+  D6       b3  while.cond             NEG  score  1  raw  5  arms  2         
+  D6       b4  while.body             NEG  score  1  raw  6  arms  2         
+  D6       b5  land.lhs.true          NEG  score  1  raw  6  arms  2         
+  D6       b6  land.lhs.true7         NEG  score  1  raw  6  arms  2         
+  D6       b7  lor.lhs.false          NEG  score  1  raw  6  arms  2         
+  D6       b8  land.lhs.true16        NEG  score  1  raw  6  arms  2         
+  D6       b9  if.then                NEG  score  2  raw  3  arms  2         
+  D6       b10 if.end                 NEG  score  0  raw  4  arms  2         
+  D6       b11 if.then23              NEG  score  0  raw  0  arms  1         
+  D6       b12 if.end24               NEG  score  6  raw 12  arms  4  FLAGGED  RAW≥10
+     1 FREE else ite eq[add[x.6, (1,)], (0,)]
+     2           letE cv15 := x.9
+     3 FREE      letOp mc2_if_end24 load [cv15, sub[add[x.6, (1,)], (1,)]]
+     4           letE cv14 := x.9
+     5 FREE      letOp 19_raw load [cv14, x.6]
+     6           letOp 19 m:(('ofInt', 8),)
+     7 FREE else ite eq[add[x.5, (1,)], (0,)]
+     8           letE cv13 := x.8
+     9 FREE      letOp mc6_if_end24 load [cv13, sub[add[x.5, (1,)], (1,)]]
+    10           letOp st7_if_end24_c m:(('toIntU', 8),)
+    11           letE cv12 := x.8
+    12 FREE      letOp st7_if_end24 store [cv12, x.5, st7_if_end24_c]
+       leaf JUMP ((3,), x.1, x.2, x.3, x.4, add[x.5, (1,)], add[x.6, (1,)], x.7, x.8, x.9, x.10, (0,))
+  D6       b13 while.end              NEG  score  0  raw  4  arms  2         
+  D6       b14 if.then33              NEG  score  0  raw  0  arms  1         
+  D6       b15 if.end34               NEG  score  3  raw  5  arms  2         
+  D6       b16 for.inc                NEG  score  2  raw  4  arms  2         
+  D6       b17 for.end                NEG  score  3  raw  5  arms  2         
+  D6       b18 return                 NEG  score  1  raw  1  arms  2         
+  adler    b0  entry                  NEG  score  0  raw  5  arms  2         
+  adler    b1  if.then                NEG  score  1  raw  7  arms  2         
+  adler    b2  if.then4               NEG  score  0  raw  1  arms  1         
+  adler    b3  if.end                 NEG  score  0  raw  3  arms  2         
+  adler    b4  if.then8               NEG  score  0  raw  1  arms  1         
+  adler    b5  if.end10               NEG  score  0  raw  2  arms  1         
+  adler    b6  if.end11               NEG  score  0  raw  1  arms  2         
+  adler    b7  if.then14              NEG  score  0  raw  0  arms  1         
+  adler    b8  if.end15               NEG  score  0  raw  2  arms  2         
+  adler    b9  if.then18              NEG  score  0  raw  0  arms  1         
+  adler    b10 while.cond             NEG  score  0  raw  3  arms  2         
+  adler    b11 while.body             NEG  score  1  raw  6  arms  1         
+  adler    b12 while.end              NEG  score  0  raw  2  arms  2         
+  adler    b13 if.then24              NEG  score  0  raw  1  arms  1         
+  adler    b14 if.end26               NEG  score  0  raw  3  arms  1         
+  adler    b15 if.end29               NEG  score  0  raw  0  arms  1         
+  adler    b16 while.cond30           NEG  score  0  raw  2  arms  2         
+  adler    b17 while.body33           NEG  score  0  raw  1  arms  1         
+  adler    b18 do.body                POS  score 16  raw 96  arms  1  FLAGGED  RAW≥10
+  adler    b19 do.cond                NEG  score  0  raw  3  arms  2         
+  adler    b20 do.end                 NEG  score  0  raw  2  arms  1         
+  adler    b21 while.end103           NEG  score  0  raw  2  arms  2         
+  adler    b22 if.then105             NEG  score  0  raw  0  arms  1         
+  adler    b23 while.cond106          NEG  score  0  raw  2  arms  2         
+  adler    b24 while.body109          POS  score 16  raw 97  arms  1  FLAGGED  RAW≥10
+  adler    b25 while.end176           NEG  score  0  raw  0  arms  1         
+  adler    b26 while.cond177          NEG  score  0  raw  3  arms  2         
+  adler    b27 while.body180          NEG  score  1  raw  6  arms  1         
+  adler    b28 while.end185           NEG  score  0  raw  2  arms  1         
+  adler    b29 if.end188              NEG  score  0  raw  2  arms  1         
+  adler    b30 return                 NEG  score  0  raw  0  arms  1         
+  sum_copy b0  entry                  NEG  score  0  raw  2  arms  2         
+  sum_copy b1  if.then                NEG  score  0  raw  0  arms  1         
+  sum_copy b2  if.end                 NEG  score  0  raw  0  arms  1         
+  sum_copy b3  for.cond               NEG  score  0  raw  2  arms  2         
+  sum_copy b4  for.body               REP  score  0  raw 17  arms  1           RAW≥10
+  sum_copy b5  for.inc                NEG  score  0  raw  1  arms  1         
+  sum_copy b6  for.end                NEG  score  0  raw  0  arms  1         
+  m2       b0  entry                  NEG  score  0  raw  0  arms  1         
+  m2       b1  while.cond             NEG  score  1  raw  5  arms  2         
+  m2       b2  while.body             NEG  score  1  raw  6  arms  2         
+  m2       b3  land.lhs.true          NEG  score  1  raw  6  arms  2         
+  m2       b4  land.lhs.true6         NEG  score  1  raw  6  arms  2         
+  m2       b5  lor.lhs.false          NEG  score  1  raw  6  arms  2         
+  m2       b6  land.lhs.true15        NEG  score  1  raw  6  arms  2         
+  m2       b7  if.then                NEG  score  2  raw  3  arms  2         
+  m2       b8  if.end                 NEG  score  6  raw 12  arms  4  FLAGGED  RAW≥10
+     1 FREE else ite eq[add[x.4, (1,)], (0,)]
+     2           letE cv15 := x.6
+     3 FREE      letOp mc2_if_end load [cv15, sub[add[x.4, (1,)], (1,)]]
+     4           letE cv14 := x.6
+     5 FREE      letOp 15_raw load [cv14, x.4]
+     6           letOp 15 m:(('ofInt', 8),)
+     7 FREE else ite eq[add[x.3, (1,)], (0,)]
+     8           letE cv13 := x.5
+     9 FREE      letOp mc6_if_end load [cv13, sub[add[x.3, (1,)], (1,)]]
+    10           letOp st7_if_end_c m:(('toIntU', 8),)
+    11           letE cv12 := x.5
+    12 FREE      letOp st7_if_end store [cv12, x.3, st7_if_end_c]
+       leaf JUMP ((1,), x.1, x.2, add[x.3, (1,)], add[x.4, (1,)], x.5, x.6, (0,))
+  m2       b9  while.end              CAL  score  6  raw 10  arms  4  FLAGGED  RAW≥10
+
+== SCORE (the pin's rows; a flagged NEGATIVE is owed a read of its Src file before CP3 is final)
+  CP1 HOLDS  6/6 IDENTICAL
+  CP2 HOLDS  θ = 6 (≥ 4 predicted)
+  CP3 FALSE AT THE TOOL  positives flagged 4/4; negatives flagged 2 of 87
+      flagged negatives (each to be read against its Src file): D6 b12 (score 6), m2 b8 (score 6)
+  CP4 HOLDS  the raw count at k = 10 flags 3 negative(s): crc32 b7 (raw 14), D6 b12 (raw 12), m2 b8 (raw 12)
+  CP5 profile: positives crc32 b4=8, strlcpy b3=6, adler b18=16, adler b24=16; highest negative D6 b12 score 6; overlap YES (min positive 6 ≤ max negative 6)
+  REPORTED sum_copy b4: score 0, raw 17 (not scored)

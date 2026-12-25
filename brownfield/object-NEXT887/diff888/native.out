@@ -1,0 +1,8 @@
+build v1710 rc=0
+build S2 rc=0
+HANG re-driven alone (30 s bound): 0, still HANG: 0
+run_native_888: cases 11111 (cases_888.size() 11111), builds differ on 0
+  ASAN:heap-buffer-overflow READ offset=n+0        3189
+  ASAN:heap-buffer-overflow READ offset=n+1        251
+  OK                                               7671
+table written: 11111 lines

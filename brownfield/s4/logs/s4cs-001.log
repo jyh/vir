@@ -1,0 +1,17 @@
+S4-CRC-START SCT2 jobs 693: 693 equal; 11 fields, the word at rsp0 and 1689881 cells compared
+S4-CRC-START SCT3 the premises on the job hold on 693 of 693
+S4-CRC-START SCT4 as predicted  'W(CB + 16) = 0;': differs in ['[CB+16]'] on job 25; the premises with the measured length word 2: hold
+S4-CRC-START SCT4 as predicted  'W(CB + 24) = 0;': differs in ['[CB+24]'] on job 25; the premises with the measured length word 2: hold
+S4-CRC-START SCT4 as predicted  '"r"(ENV0 - 8)': differs in ['r12'] on job 25; the premises with the measured length word 2: hold
+S4-CRC-START SCT4 as predicted  '"r"(RSP0)': differs in ['rsp', '[rsp0]'] on job 25; the premises with the measured length word 2: hold
+S4-CRC-START SCT4 as predicted  '"r"(BUF + 8)': differs in ['r14'] on job 25; the premises with the measured length word 2: hold
+S4-CRC-START SCT4 as predicted  '"r"(CB + 8)': differs in ['rbx'] on job 25; the premises with the measured length word 2: hold
+S4-CRC-START SCT4 as predicted  'W(ENV0) = TAB + 8;': differs in ['[env0]'] on job 25; the premises with the measured length word 2: hold
+S4-CRC-START SCT4 as predicted  'W(ENV0 + 8) = 255;': differs in ['[env0+8]'] on job 25; the premises with the measured length word 2: hold
+S4-CRC-START SCT4 as predicted  'W(ENV0 + 16) = DATA + 8;': differs in ['[env0+16]'] on job 25; the premises with the measured length word 2: hold
+S4-CRC-START SCT4 as predicted  'W(ENV0 + 24) = len + 1;': differs in ['[env0+24]'] on job 25; the premises with the measured length word 3: hold
+S4-CRC-START SCT4 as predicted  'W(DATA + 8 * i) = in[i] + (i == 0);': differs in ['d0'] on job 25; the premises with the measured length word 2: hold
+S4-CRC-START SCT4 as predicted  'W(TAB + 8 * i) = tab[i] + (i == 7);': differs in ['t7'] on job 25; the premises with the measured length word 2: hold
+S4-CRC-START SCT4 as predicted  'memcpy((void *)(BASE + 4096), img, np);': differs in ['rip'] on job 25; the premises with the measured length word 2: hold
+S4-CRC-START SCT4 as predicted  'W(ENV0 + 24) = len;': differs in ['[env0+24]'] on job 0; the premises with the measured length word 0: fail
+S4-CRC-START-END ok

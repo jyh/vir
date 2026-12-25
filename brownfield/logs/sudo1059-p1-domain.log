@@ -1,0 +1,40 @@
+A: 40403 cases, 7640 hit the bug
+  SX1 the spec against the model: 0 differ
+native A: 40403 lines for 40403 cases
+  SX2 the native C against the model: 0 differ; faults {'WRITE user_args': 18291, 'READ from': 5730}
+  hits the bug  S does not fit  faults                    3820
+  hits the bug  S fits          faults                    3820
+  no hit        S does not fit  faults                   16381
+  no hit        S fits          returns the right text   16382
+  SX3, SX4 cases that hit the bug: 0 return, and 0 of those return the right text
+  SX5 T's term against the model: 0 differ; 10101 not run (D = 0); its faults:
+      block  3  load index fault from at its end                5730
+      block 10  load index fault user_args at its end           8190
+  SX6 the wrong specs differ on: {'W1': 3820, 'W2': 0, 'W3': 8191, 'W4': 3820}
+B: 20202 cases, 3820 hit the bug
+  SX1 the spec against the model: 0 differ
+  hits the bug  S fits          faults                    2019
+  hits the bug  S fits          returns another text      1801
+  no hit        S fits          returns the right text   16382
+  SX3, SX4 cases that hit the bug: 1801 return, and 0 of those return the right text
+  SX5 T's term against the model: 0 differ; 0 not run (D = 0); its faults:
+      block  3  load index fault from at its end                 218
+      block 10  load index fault user_args at its end           1801
+  SX6 the wrong specs differ on: {'W1': 3820, 'W2': 3602, 'W3': 8191, 'W4': 3820}
+C: 32526 cases, 5010 hit the bug
+  SX1 the spec against the model: 0 differ
+native C: 32526 lines for 32526 cases
+  SX2 the native C against the model: 0 differ; faults {'WRITE user_args': 11925, 'READ from': 259}
+  hits the bug  S does not fit  faults                    1109
+  hits the bug  S fits          faults                    1903
+  hits the bug  S fits          returns another text      1998
+  no hit        S does not fit  faults                    9172
+  no hit        S fits          returns the right text   18344
+  SX3, SX4 cases that hit the bug: 1998 return, and 0 of those return the right text
+  SX5 T's term against the model: 0 differ; 191 not run (D = 0); its faults:
+      block  3  load index fault from at its end                 259
+      block  9  load index fault user_args at its end           1746
+      block 10  load index fault user_args at its end           9988
+  SX6 the wrong specs differ on: {'W1': 3841, 'W2': 3006, 'W3': 10171, 'W4': 3901}
+SX6 each wrong spec fails somewhere: {'W1': 11481, 'W2': 6608, 'W3': 26553, 'W4': 11541}
+VERDICT: ALL HOLD

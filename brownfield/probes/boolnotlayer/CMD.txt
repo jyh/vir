@@ -1,0 +1,17 @@
+row 917 (PREDICTIONS-T-BOOLNOT-LAYER, RESULTS-T-BOOLNOT-LAYER): `--bool-not` in LAYER mode. Every command from brownfield/.
+T_OLD = `git show f9dc064b:brownfield/tools/llvm2s1.py` (T before row 917), written outside the tree.
+baseline.out: python3 -I probes/boolnotlayer/baseline.py   (on T at f9dc064b, before the pin; the four files carrying the form)
+predict_tl.out, TL_cjson_minify_mcvj.predicted.txt: python3 -I probes/boolnotlayer/predict_tl.py OUT   (from the STORED TL file,
+  before the pin; .txt so that tl_reprint's population, tracked *.lean carrying T's header, does not take it)
+selftest_red.out: python3 -I tools/llvm2s1.py --selftest at 841534b8 (A38 written, the rule not yet)
+selftest_rule_a37old.out: the same with the rule and A37's layer-mode info expectation not yet moved
+selftest_green.out: the same with A37's expectation moved (boolnot 1 in every mode)
+tl_reprint_bl1.out: python3 -I tools/tl_reprint.py with the rule, before PRICED and the TL file changed
+tl_reprint_bl6.out: the same after PRICED, Brownfield/TL_cjson_minify_mcvj.lean and its TL-REPRINT.tsv row changed
+t_unchanged.out: python3 -I tools/t_unchanged.py T_OLD tools/llvm2s1.py
+t_boolnot_layer.out: python3 -I tools/t_boolnot_layer.py T_OLD tools/llvm2s1.py
+census910.out: python3 -I tools/t_voidnot_census.py T_OLD tools/llvm2s1.py   (row 910's census, unchanged)
+diff_v1710.out: python3 -I tools/cjson_minify_diff.py tools/llvm2s1.py --ll object-NEXT887/obj/cjson_minify_v1710.O0.ll
+  --kw voidret,boolnot, then a line `v1710 rc=N` (diff911/v1710.out's form); compared with diff911/v1710.out by cmp
+mutants.out: python3 -I probes/boolnotlayer/mutants.py MIRROR T_OLD --pop   (MIRROR outside the tree; T in the tree never edited)
+object-NEXT887/price917/: bash object-NEXT887/price916/run_916.sh object-NEXT887/price917, after the PRICED change

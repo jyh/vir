@@ -1,0 +1,9 @@
+65535 cases: {'FAULT from': 13323, 'NULL': 19932, 'FAULT user_args': 9966, 'UA': 22314}
+  SY1 the loop written from the C: 0 differ
+  SY2 the native C: 0 differ
+  SY3 T's term (5922 not run: an empty buffer): 0 differ
+  SY4 "done" against "at least k NULs": 0 differ
+  SY5 size = Lu: with the k arguments there 0 of 12364 fault; with fewer NULs {'FAULT': 4896, 'NULL': 5571}
+  SY6 size = Lu: the old loop is safe on 6853; the fixed one faults on 0 of them; they return the same on 6448, and 405 hit the bug; "the same" is "no hit" on 6853
+  SY7 the wrong specs differ on: {'W1': 15537, 'W2': 6785, 'W3': 3186, 'W4': 18339}
+VERDICT: ALL HOLD

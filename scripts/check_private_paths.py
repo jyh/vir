@@ -167,11 +167,13 @@ import io
 import os
 import hashlib
 import pathlib
+import random
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 def self_id() -> str:
     """This file's own content hash, printed in every verdict.
@@ -259,7 +261,7 @@ _CFG_SEGS = ["acc" + "ount", "ac" + "ct", _SEAT]
 #   the pattern: its words are refused whatever stands before them. KNOWN LIMITS: a segment holding a digit, a capital, `_` or `.` passes,
 #   and the cut pattern `_CUT_CFG`, in the copies that have one, still lists the account forms only. THE FOLLOW-UP (kent's #1006 read, MED-1): not after the word `anthropic`, so a
 #   public Bedrock model id (`us.anthropic.claude-<family>-...`) passes. THE WORD WHOLE: a letter, digit, `_` or `-` before it makes it another word
-#   (arms p-cfg-phil and p-cfg-hyphen; until 2026-12-21 any word that ended so passed). Other
+#   (arms p-cfg-phil, -hyphen, -digit and -underscore; until 2026-12-21 any word that ended so passed). Other
 #   ordinary names of the same shape (a third-party tool's home dir, a CSS class) are refused too: reword or except one when met,
 #   never list them in advance.
 _CFGDIR = (r"(?:(?<!(?<![A-Za-z0-9_-])anthropic)\.claude-(?!bench-)[a-z]+|\.claude-(?:" + "|".join(_CFG_SEGS) + r"))-[A-Za-z0-9_-]+")
@@ -413,11 +415,15 @@ _PSEG = r"[A-Za-z0-9_.$>-]+"
 #   so `…/<root>.` hid the root; now a `.` ends the name unless a name character follows it. `./` and `../` are anchors: a
 #   RELATIVE sibling-checkout path is a location, not a coordinate.
 _END_NAME = r"(?![A-Za-z0-9_-])(?!\.[A-Za-z0-9_-])"
-# kent's delta read of saltbench #355 (2026-10-17 00:02:08): the anchor took ZERO directories before the root, so
-#   `~/bench-dry/<root>`, `host:~/dir/<root>` and `/srv/<root>` passed. An anchor (`~`, `.`, `..`, `<host>:`) now takes any
-#   number of directories after it, and a LEADING `/` (not preceded by a name character) is an anchor too. `jyh/<root>` and
-#   `dir/<root>` stay names.
-_END_ROOT = (rf"(?:(?:~|\.\.?|{_PSEG}:~?)(?:{_SEP}{_PSEG})*|{_PSEG}{_SEP}{_PSEG}|(?<![A-Za-z0-9_.>~$:-])(?:{_SEP}{_PSEG})+)"
+# kent's delta read (2026-10-17 00:02:08): the anchor took ZERO directories before the root, so `~/bench-dry/<root>`,
+#   `host:~/dir/<root>` and `/srv/<root>` passed. An anchor (`~`, `.`, `..`, `<host>:`) now takes any number of directories
+#   after it, and a LEADING `/` (not preceded by a name character) is an anchor too. `jyh/<root>` and `dir/<root>` stay names.
+# EACH PART IS BOUNDED (row 450; paris's form, x86lean ecc40a2f), so the time grows with the line and not with its square: a quick test
+#   before the slow pattern let the slow case through on a line that names a repository. A path with two directories before the root is
+#   the two-segment form whatever stands before them, so an anchor needs no more than ONE directory of its own; a segment begins once in
+#   a run of name characters (_AT), and a leading separator at the first or the second of a run of them.
+_AT = r"(?<![A-Za-z0-9_.$>-])"
+_END_ROOT = (rf"(?:\.|(?:~|{_AT}{_PSEG}:~?)(?:{_SEP}{_PSEG})?|{_AT}{_PSEG}{_SEP}{_PSEG}|(?<![A-Za-z0-9_.>~$:-])(?<![/\\][/\\]){_SEP}{_PSEG})"
              rf"{_SEP}(?:{_ROOT_ALT}){_END_NAME}(?!{_SEP}[A-Za-z0-9_.-])"
              rf"|(?<=[A-Za-z0-9>_-]):(?:{_ROOT_ALT}){_END_NAME}")
 
@@ -439,10 +445,21 @@ _CUT_NAME = (rf"(?<![A-Za-z0-9_])projects(?:{_SEP}claude{_SEP}(?:{_PSEG}{_SEP})*
              rf"(?:{'|'.join(re.escape(p) for p in _CUT_PREFIXES)})" + _CUT_TAIL)
 _CUT_CFG = r"\.claude-(?:ac|acc|acco|accou|accoun|account|acct)-?" + _CUT_TAIL
 
+class _OnlyWhere:
+    """A pattern that is asked only where a shorter one is found, which stands in every match of it. The long one has bounds now (_END_ROOT),
+    so no line makes it slow; this repository tracks 2.5 GB, and the short one first halves the time of a scan. The verdict is the long one's own."""
+
+    def __init__(self, inside: str, pattern: str):
+        self._inside, self._full = re.compile(inside), re.compile(pattern)
+
+    def search(self, text: str):
+        return self._full.search(text) if self._inside.search(text) else None
+
+
 FORBIDDEN = [
     (re.compile(_INTO),
      "a path into a private-record repo"),
-    (re.compile(_END_ROOT),
+    (_OnlyWhere(rf"[/\\:](?:{_ROOT_ALT}){_END_NAME}", _END_ROOT),
      "a path ending AT a private-record root"),
     (re.compile(_CFGDIR),
      "a per-" + _SEAT + " runtime config directory"),
@@ -469,6 +486,23 @@ FORBIDDEN = [
      "a line that ends inside a private tree's name (a cut path)"),
     (re.compile(_CUT_CFG, re.M),
      "a line that ends inside a runtime config directory's name (a cut path)"),
+]
+
+# ---- ASKED OF NEW TEXT ONLY: a pointer that NAMES a private work list and a row of it.
+# The rule is of 2026-11-29: a bare row number may stand in a public repository; a pointer that names the private file is
+# reworded before the push, and what was public by then stays. No gate had the form, and 149 new lines carried it in 23 days.
+# So this list is not part of FORBIDDEN: the tree, message and history arms would refuse the old lines, which the rule keeps.
+# `--range` and .githooks/gate_scan.py (one commit at a time) ask it, each through `only_new`; so does a new tag's message.
+# NOT SEEN: the name without a number, which is a bare filename; the name at the end of one line and the row on the next, in
+# a file; the row before the name (`row 9 of <list>`); the text of a pull request; other private files.
+# REFUSED ALTHOUGH IT IS OLD OR HARMLESS, and cured by one word: a line that only a branch's own old tip held, when that branch is
+# rebased, or that the default branch got and dropped after the fork; a `git revert` that quotes an old subject; a bare filename with a
+# date or a count behind it.
+_LIST = "STA" + "TUS-"
+NEW_ONLY = [
+    (re.compile(rf"(?<![A-Za-z0-9_]){_LIST}[a-z][a-z0-9_-]*(?:\.md)?[`'\")\]*_]*"
+                r"(?:[\s,;:(\[#]*(?:rows?\b|items?\b|lines?\b|sections?\b|§)[\s#:*`]*(?:\d|$)|[\s:#(]+\d)", re.M),
+     "a pointer that names a private work list and its row (write `row N` alone)"),
 ]
 
 # Named so a future reader does not "tidy" these into the forbidden list.
@@ -676,19 +710,14 @@ def finding_lines(rows) -> list[str]:
 
 def commit_messages(rev_range: str) -> list[tuple[str, str]]:
     """(sha, message) for every commit in `rev_range`, newest first."""
-    sep = "@@PATHCOMMIT@@"
     out = subprocess.run(
-        ["git", "log", f"--format=%H%x1f%B{sep}", rev_range],
+        ["git", "log", "--format=%H%x00%B%x00", rev_range],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
     ).stdout
-    rows = []
-    for chunk in out.split(sep):
-        chunk = chunk.strip("\n")
-        if not chunk:
-            continue
-        sha, _, body = chunk.partition("\x1f")
-        rows.append((sha.strip(), body))
-    return rows
+    # NUL between the fields, the one byte that git prints in no message: a mark of our own stands in a message as soon as
+    # somebody writes it there, and what followed it was not read (scripts/push_shapes_test.py, alone_*).
+    toks = out.split("\0")
+    return [(sha.strip(), body.strip("\n")) for sha, body in zip(toks[0::2], toks[1::2])]
 
 
 def range_is_two_dot(rev_range: str) -> bool:
@@ -734,17 +763,48 @@ def added_lines(rev_range: str) -> list[tuple[str, str]]:
     return _parse_added(out)
 
 
-def scan(rows: list[tuple[str, str]]) -> list[tuple[str, str, str]]:
-    """(id, what, line) for every violation found."""
+def scan(rows: list[tuple[str, str]], shapes=None) -> list[tuple[str, str, str]]:
+    """(id, what, line) for every violation found: of FORBIDDEN, or of the shapes given."""
     bad = []
     for ident, body in rows:
-        for pattern, what in FORBIDDEN:
+        for pattern, what in (FORBIDDEN if shapes is None else shapes):
             m = pattern.search(body)
             if m:
-                line = next((l for l in body.splitlines() if m.group(0) in l),
-                            m.group(0))
+                line, at = m.group(0), 0        # a match over two lines is named by its own text
+                for l, whole in zip(body.splitlines(), body.splitlines(keepends=True)):
+                    if at <= m.start() and m.end() <= at + len(l):
+                        line = l
+                        break
+                    at += len(whole)
                 bad.append((ident, what, line.strip()))
     return bad
+
+
+def mainline(rev_range: str, name=None) -> tuple:
+    """What this range did not make public: ([the trees that were public before it], {its commits that the default branch has already}).
+    The default branch is the one the caller names (the workflow knows it). With no name it is main or master, whichever origin has.
+    The trees: every commit outside the range that one of its commits grew from, its start among them, and the default branch's ref. Where
+    there is no such ref, or the range's own tip is on it, the range IS what the default branch received: no ref, and nothing landed."""
+    def git_out(*a):
+        return subprocess.run(["git", *a], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout.split()
+    default = ["refs/remotes/origin/" + n for n in (("main", "master") if name is None else (name,))]     # git takes each as a folder too: a branch master/x is no default branch
+    refs = [f for f in git_out("for-each-ref", "--format=%(refname)", *default) if f in default]
+    new = git_out("rev-list", rev_range, "--not", *refs) if refs else []
+    trees = [c[1:] for c in git_out("rev-list", "--boundary", rev_range) if c.startswith("-")]
+    return (trees + refs, set(git_out("rev-list", rev_range)) - set(new)) if new else (trees, set())
+
+
+def only_new(hits: list, trees: list) -> list:
+    """The hits whose line stands in no tracked file of these commits. A line that is moved, or indented anew, was public before."""
+    want = sorted({line for _, _, line in hits})
+    if not want or not trees:
+        return hits
+    p = subprocess.run(["git", "grep", "-a", "-h", "--no-line-number", "--no-column", "--no-color", "-F", "-f", "-", *trees, "--", ":/"],
+                       input="\n".join(want) + "\n", capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if p.returncode > 1:                # 1 is "no match"; anything else is "could not look"
+        raise subprocess.CalledProcessError(p.returncode, p.args, stderr=p.stderr)
+    held = {l.strip() for l in p.stdout.splitlines()}
+    return [h for h in hits if h[2] not in held]
 
 
 def _is_empty_scan_fatal(rows) -> bool:
@@ -866,6 +926,41 @@ def _self_test_inner() -> int:
     # 1. THE EMPTY SET, FIRST. A scan with nothing in it must not read as clean.
     if scan([]) != []:
         failures.append("scan([]) should find nothing to report")
+
+    # 1b. A PATH THAT ENDS AT A ROOT, ITS BOUNDED FORM (row 450). The reference is the form it replaced, without bounds: the same verdict
+    #     on random strings of the pieces such a path is made of. Then every shape on long clean lines, in this process's own CPU seconds
+    #     (a busy machine does not move them): 64,000 characters cost about 0.01 s each, and took the old form seconds. Two lengths are
+    #     compared, for a limit in seconds let one lost bound go (row 454): twice the length is twice the time, and four times without a
+    #     bound. Under a tenth of a second the ratio says nothing. A red line keeps the root to itself: this output is a public CI log.
+    ref1b = re.compile(rf"(?:(?:~|\.\.?|{_PSEG}:~?)(?:{_SEP}{_PSEG})*|{_PSEG}{_SEP}{_PSEG}|(?<![A-Za-z0-9_.>~$:-])(?:{_SEP}{_PSEG})+)"
+                       rf"{_SEP}(?:{_ROOT_ALT}){_END_NAME}(?!{_SEP}[A-Za-z0-9_.-])|(?<=[A-Za-z0-9>_-]):(?:{_ROOT_ALT}){_END_NAME}")
+    new1b, rnd1b = FORBIDDEN[1][0], random.Random(407)      # the entry that a scan asks, with the quick test in front of it
+    root1b = next(r for r in _ROOT_ALT.split("|") if re.fullmatch(r"[a-z0-9-]+", r))
+    bits1b = ["/", "/", "/", "\\", "~", ".", "..", ":", "a", "b1", "$", ">", "-", " ", "(", "_", ",", root1b, "/" + root1b, "/" + root1b]
+    said1b = [0, 0]
+    for _ in range(30000):
+        s1b = "".join(rnd1b.choice(bits1b) for _ in range(rnd1b.randint(1, 12)))
+        want1b = bool(ref1b.search(s1b)); said1b[want1b] += 1
+        if bool(new1b.search(s1b)) != want1b:
+            failures.append(f"the bounded form of a path that ends at a root must say what the unbounded one says ({want1b}) of {s1b.replace(root1b, '<root>')!r}")
+            break
+    if min(said1b) < 3000:
+        failures.append(f"the random strings must hold both verdicts often, or the comparison tests nothing: {said1b}")
+    for unit1b in ("x", "./", "/", "a/", "a:", "~/", ".", "\\", "a-", "a.b-", " ", "jyh/" + root1b + " "):
+        for pat1b, what1b in FORBIDDEN + NEW_ONLY:
+            t1b = []
+            for n1b in (32000, 64000):
+                line1b = unit1b * (n1b // len(unit1b)) + " jyh/" + root1b
+                t1b.append(-time.process_time()); pat1b.search(line1b); t1b[-1] += time.process_time()
+                if t1b[-1] > 2 or (n1b > 32000 and t1b[1] > max(0.1, 3 * t1b[0])):
+                    failures.append(f"{what1b}: {' and '.join(f'{t:.2f}' for t in t1b)} CPU seconds on a line of 32,000 characters and of twice as many "
+                                    f"({unit1b.replace(root1b, '<root>')!r} again and again); a push waits for it")
+                    break
+    # 1c. THE LINE THAT A FINDING NAMES is the one the match stands in. The matched text can stand in a clean line above it.
+    if [h[2] for h in scan([("x", f"docs: x\n\nsee a/b/{root1b}s here\nand a/b/{root1b}\n")])] != [f"and a/b/{root1b}"]:
+        failures.append("scan() must name the line that holds the finding, not a clean one above it that holds the matched text too")
+    if [h[2] for h in scan([("x", "a b\nc d\n")], [(re.compile("b\nc"), "two lines")])] != ["b\nc"]:
+        failures.append("scan() must name a finding over two lines by its own text")
     if not _is_empty_scan_fatal([]):
         failures.append("an empty scan must be FATAL, not green")
 
@@ -931,6 +1026,8 @@ def _self_test_inner() -> int:
         ("p-cfg-phil", "config lives in ~/phil" + "anthropic.claude-" + "quar" + "tz" + "-EXAMPLE/settings.json"),
         ("p-cfg-phil-listed", "config lives in ~/phil" + "anthropic.claude-" + "ac" + "count" + "-EXAMPLE/settings.json"),
         ("p-cfg-hyphen", "config lives in ~/my-anthropic.claude-" + "quar" + "tz" + "-EXAMPLE/settings.json"),
+        ("p-cfg-digit", "config lives in ~/9anthropic.claude-" + "quar" + "tz" + "-EXAMPLE/settings.json"),
+        ("p-cfg-underscore", "config lives in ~/my_anthropic.claude-" + "quar" + "tz" + "-EXAMPLE/settings.json"),
         ("p-cfg-word-listed", "config lives in ~/anthropic.claude-" + "ac" + "count" + "-EXAMPLE/settings.json"),
         ("p-cfg-word-short", "config lives in ~/anthropic.claude-" + "a" + "cct" + "-EXAMPLE/settings.json"),
         ("p-cfg-one", "config lives in ~/.claude-" + "q" + "-EXAMPLE/settings.json"),
@@ -1878,6 +1975,82 @@ def _self_test_inner() -> int:
     finally:
         os.path.relpath = _relpath13
 
+    # 17. NEW TEXT ONLY: the pointer to a row of a private work list. First the shape, then `--range` for real over a scratch repository.
+    #     The pushes (a line taken out again, a merge, a move) are scripts/push_shapes_test.py's cases, pointer_* and clean_pointer_*.
+    q17 = _LIST + "gate"
+    for text, want in ((f"({q17} row 9)", 1), (f"{q17}.md row 9", 1), (f"`{q17}`, rows 9 and 10", 1), (f"{q17} item 9", 1), (f"{q17} 978 (s4)", 1),
+                       (f"{q17}.md:12", 1), (f"see {q17} row", 1), (f"see {q17}\nrow 9", 1), (f"{q17} §9", 1),
+                       ("row 9", 0), (f"its own item ({q17}).", 0), (f"{q17}.md is not here", 0), (f"{q17}, 3 rows of it", 0),
+                       (_LIST + "CORRECTED 9", 0), ("HTTP_" + _LIST + "code 404", 0)):
+        if len(scan([("x", text)], NEW_ONLY)) != want or scan([("x", text)]):
+            failures.append(f"new-text shape: {text.replace(_LIST, '<list>-')!r} must give {want} finding(s) of NEW_ONLY and none of FORBIDDEN")
+    tmp17, here17, argv17 = tempfile.mkdtemp(prefix="ppgate-newtext-"), os.getcwd(), sys.argv
+    try:
+        os.chdir(tmp17)
+        g17 = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+
+        def commit17(msg, **files):
+            for name, text in files.items():
+                with open(name + ".md", "w", encoding="utf-8", newline="") as fh:
+                    fh.write(text + "\n")
+            subprocess.run(["git", "add", "-A"], check=True)
+            subprocess.run(g17 + ["commit", "-q", "--allow-empty", "-m", msg], check=True)
+
+        def range17(rng):
+            buf, sys.argv = io.StringIO(), ["check_private_paths.py", "--range", rng]
+            with contextlib.redirect_stdout(buf):
+                return main(), buf.getvalue()
+        subprocess.run(["git", "init", "-q"], check=True)
+        old17 = f"an old line ({q17} row 7)"
+        commit17("base", a=old17 + "\none\n    " + old17.replace("7", "8"), b="b")
+        for what, want, msg, files in (("a new line", 1, "x", dict(b=f"b\nsee {q17} row 9")),
+                                       ("a message", 1, f"x\n\nfor {q17} row 9", {}),
+                                       ("an old line that is edited", 1, "x", dict(a=old17 + " and more\none")),
+                                       ("an old line, moved and indented", 0, "x", dict(a="one", b="b\n    " + old17)),
+                                       ("an old line that stood indented, moved to the margin", 0, "x", dict(b="b\n" + old17.replace("7", "8"))),
+                                       ("an old line with a new neighbour", 0, "x", dict(a=old17 + "\ntwo")),
+                                       ("the row number alone", 0, "for row 9", dict(b="see row 9"))):
+            commit17(msg, **files)
+            rc17, out17 = range17("HEAD~1..HEAD")
+            if rc17 != want or (want and (NEW_ONLY[0][1] not in out17 or "row 9" in out17)):
+                failures.append(f"--range over {what} must exit {want}, name the shape and withhold the text; it exited {rc17}")
+            subprocess.run(["git", "reset", "-q", "--hard", "HEAD~1"], check=True)
+        try:
+            only_new([("x", "w", old17)], ["0" * 40])
+        except subprocess.CalledProcessError:
+            pass
+        else:
+            failures.append("only_new must RAISE when git can not read a tree it is given: that is no answer about the line")
+        # what the default branch has already is not charged to a branch that takes it in; and the default branch's own push is asked
+        commit17("branch work", c="c")
+        subprocess.run(["git", "checkout", "-q", "-b", "side", "HEAD~1"], check=True)
+        commit17(f"on main ({q17} row 9)", b=f"b\nsee {q17} row 9")
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+        rc17 = range17("HEAD~1..HEAD")[0]
+        if rc17 != 1:
+            failures.append(f"--range over what the default branch itself received must be asked (exit 1); it exited {rc17}")
+        subprocess.run(["git", "checkout", "-q", "-"], check=True)
+        subprocess.run(g17 + ["merge", "-q", "--no-edit", "side"], check=True)
+        rc17 = range17("HEAD~1..HEAD")[0]
+        if rc17 != 0:
+            failures.append(f"--range over a merge that brings the default branch in must not charge its lines or messages; it exited {rc17}")
+        # the default branch drops a line, a branch from before copies it, the forge merges: it was public where that branch began
+        third17 = f"a third line ({q17} row 5)"
+        commit17("a third line, public", d="one\n" + third17)
+        subprocess.run(["git", "checkout", "-q", "-b", "copy"], check=True)
+        commit17("the copy", e=third17)
+        subprocess.run(["git", "checkout", "-q", "-"], check=True)
+        commit17("dropped", d="one")
+        subprocess.run(g17 + ["merge", "-q", "--no-ff", "--no-edit", "copy"], check=True)
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+        rc17 = range17("HEAD~1..HEAD")[0]
+        if rc17 != 0:
+            failures.append(f"--range over a merge of an older branch that copies a line from where it began must exit 0; it exited {rc17}")
+    finally:
+        sys.argv = argv17
+        os.chdir(here17)
+        shutil.rmtree(tmp17, ignore_errors=True)
+
     _tree_reader_arm(failures)
     _tree_findings_arm(failures)
     mem_receipt = f"{_history_memory_arm(failures)}; {_tree_memory_arm(failures)}"
@@ -2631,6 +2804,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="council 5b firewall gate")
     ap.add_argument("--range", default=None,
                     help="git revision range to scan (messages + added lines)")
+    ap.add_argument("--default", default=None, metavar="NAME",
+                    help="with --range: origin's default branch, where the caller knows it (else main or master, whichever origin has)")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--tree", action="store_true",
                     help="ratchet: whole-tree residue vs the committed baseline")
@@ -2680,6 +2855,10 @@ def main() -> int:
     try:
         msgs = commit_messages(args.range)
         lines = added_lines(args.range) if file_arm else []
+        public, landed = mainline(args.range, args.default)
+        fresh = scan([m for m in msgs if m[0] not in landed], NEW_ONLY)
+        if file_arm:
+            fresh += only_new(scan(lines, NEW_ONLY), public)
     except subprocess.CalledProcessError as e:
         print(f"FAIL: could not read '{args.range}': {e}")
         return 1
@@ -2693,6 +2872,7 @@ def main() -> int:
 
     exempt = active_exemptions()
     bad, exempted = partition(scan(msgs) + scan(lines), exempt)
+    bad += fresh
 
     # THE PIN AUDIT — the arm a delta scan cannot have. Run before the verdict,
     # because a drifted pin is a failure even on a push that touches nothing.
@@ -2758,6 +2938,7 @@ def main() -> int:
           f"Not scanned, by ruling: {'; '.join(PRESERVED)}.\n"
           f"  WATCHING {len(FORBIDDEN)} shapes: "
           + "; ".join(w for _, w in FORBIDDEN) + ".\n"
+          f"  AND IN NEW TEXT ONLY {len(NEW_ONLY)}: " + "; ".join(w for _, w in NEW_ONLY) + ".\n"
           f"  ROOTS ARE A HAND-COPIED SNAPSHOT of a fleet map that lives OUTSIDE"
           f" these repos and MOVES. ROOT-SET DIGEST {ROOTS_DIGEST} -- DERIVED from the list, so"
           f" two gated repos printing the same digest are PROVABLY reconciled and the date below"

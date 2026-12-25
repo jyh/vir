@@ -1,0 +1,5 @@
+MAX 1.99 GB ClosedCj.lean
+MAX 0.32 GB FastCheckA.lean
+MAX 0.28 GB FastCj.lean
+rounds 91, longest round 0.29 s, poll 0.5 s
+watched 3 processes, stopped 0

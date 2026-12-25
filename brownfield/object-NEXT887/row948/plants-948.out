@@ -1,0 +1,14 @@
+== CV2: a later chain run with no regen
+UNCOVERED run_999 (object-NEXT887/row999): it names a chain reader and regen_937 does not run it
+chain_guard --cover: 18 stored runs name a chain reader (26 reader files); regen_937 runs 16 of them; PENDING run_937; UNCOVERED 1
+rc=1
+== CV3: run_935's field deleted from regen_937.sh
+2
+UNCOVERED run_935 (object-NEXT887/row935): it names a chain reader and regen_937 does not run it
+chain_guard --cover: 17 stored runs name a chain reader (26 reader files); regen_937 runs 15 of them; PENDING run_937; UNCOVERED 1
+rc=1
+== CV4: a later run that names no chain reader
+0
+chain_guard --cover: 17 stored runs name a chain reader (26 reader files); regen_937 runs 16 of them; PENDING run_937; UNCOVERED 0
+rc=0
+       0
