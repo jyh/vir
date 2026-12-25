@@ -202,10 +202,11 @@ def tracked_paths(root=None) -> list[str]:
     return [rel for rel in out.decode("utf-8").split("\0") if rel]
 
 
-def tracked_files(root=None) -> list[tuple[str, str]]:
+def tracked_files(root=None):
+    """Yield (path, contents) for every tracked text file, reading each only when its row is taken (2026-12-22): held
+    together they were 4 GB on jyh/vir. A caller that wants the reader to RUN must take its rows."""
     root = pathlib.Path(root or _root())
     out = _git(["ls-files", "-z"], cwd=root, raw=True)
-    rows = []
     for rel in out.decode("utf-8").split("\0"):
         if not rel:
             continue
@@ -215,8 +216,7 @@ def tracked_files(root=None) -> list[tuple[str, str]]:
         data = p.read_bytes()
         if b"\0" in data:
             continue  # binary
-        rows.append((rel, data.decode("utf-8", errors="replace")))
-    return rows
+        yield (rel, data.decode("utf-8", errors="replace"))
 
 
 def scan(rows: list[tuple[str, str]]) -> list[tuple[str, int, str]]:
@@ -502,6 +502,7 @@ def _self_test_inner() -> int:
         if line_sha(base_line) in finding_line("d.md", 1) or nm in finding_line("d.md", 1):
             failures.append("the finding line must carry neither the digest nor the name")
     path_receipt = _self_test_paths(failures)
+    _self_test_one_file_at_a_time(failures)
     mem_receipt = _self_test_history_memory(failures)
     for f in failures:
         print(f"SELF-TEST FAIL: {f}")
@@ -515,17 +516,37 @@ def _self_test_inner() -> int:
     return 0
 
 
-def _peak_rss_bytes(ru_maxrss: int) -> int:
-    """ru_maxrss is BYTES on macOS and KILOBYTES on Linux; a budget compared in the wrong unit passes everything."""
-    return ru_maxrss if sys.platform == "darwin" else ru_maxrss * 1024
+def _own_peak_bytes() -> int:
+    """The peak RSS of THIS process in bytes; a memory arm's child prints it about itself.
+
+    ⛔ NOT ru_maxrss ON LINUX (2026-12-25, a reader's MEDIUM on #182): there it starts at the PARENT's peak and survives exec.
+    The children of this self-test, which has built its fixtures by then, all reported their parent (idle 96,824 KiB, scan
+    96,824 KiB), so the memory arms measured nothing on the one lane that runs them. VmHWM belongs to the address space, and
+    exec makes a new one. A Linux without a VmHWM line ends the child in an error: there is no fallback to the blind number.
+    Elsewhere ru_maxrss is the child's own; it is BYTES on macOS and KILOBYTES on the others."""
+    if sys.platform == "linux":
+        with open("/proc/self/status", encoding="ascii", errors="replace") as fh:
+            return next(int(row.split()[1]) * 1024 for row in fh if row.startswith("VmHWM:"))
+    import resource
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return peak if sys.platform == "darwin" else peak * 1024
+
+
+def _blind(arm: str, size: int, idle: int, whole: int) -> str:
+    """The reason these peaks prove nothing, or "". A child that HOLDS `size` bytes must read at least half of them above one
+    that holds none: an instrument that cannot see one file passes every reader."""
+    if whole - idle >= size // 2:
+        return ""
+    return (f"{arm}: a child that holds {size} B reads a peak of {whole} B and one that holds none reads {idle} B -- the "
+            f"instrument does not see what it is asked about, so this arm measured nothing")
 
 
 def _self_test_history_memory(failures: list) -> str:
     """THE HISTORY WALK MUST NOT HOLD A DIFF IN MEMORY (STATUS-systems row 159, 2026-11-14). jyh/vir's Scrub
     hung on this arm's --history: two merges there diff 1.92 GB against one parent, and the walk read each diff
     WHOLE and listed every added row, peaking at 18 GB on a 16 GB runner; the forge kept no log. A scratch repo's
-    one commit adds a SIZE-byte text file; --history runs in a child; the child's peak RSS beyond an idle import
-    must stay under ONE copy of the diff, a budget derived from the fixture."""
+    one commit adds a SIZE-byte text file; --history runs in a child, which must peak under a child that holds ONE copy
+    of the diff, a budget derived from the fixture."""
     import tempfile
     size = 32 * 1024 * 1024
     here = os.path.dirname(os.path.abspath(__file__))
@@ -533,11 +554,12 @@ def _self_test_history_memory(failures: list) -> str:
         # ⛔ A DECLARED LIMIT, NOT A PASS: Windows has no `resource` module, so no peak RSS can be read
         #   here. The arm runs on the Linux and macOS lanes; this lane says it did not measure.
         return "history memory arm NOT MEASURABLE on win32 (no resource module; the Linux lane carries it)"
-    probe = ("import resource, sys, io, contextlib; sys.path.insert(0, sys.argv[1]); import check_infra_names as c; "
+    probe = ("import sys, io, contextlib; sys.path.insert(0, sys.argv[1]); import check_infra_names as c; "
              "buf = io.StringIO()\n"
+             "held = b'x' * int(sys.argv[4]) if sys.argv[2] == 'whole' else None\n"
              "with contextlib.redirect_stdout(buf):\n"
              "    r = c.history_mode(False, cwd='.', baseline=sys.argv[3]) if sys.argv[2] == 'walk' else 0\n"
-             "print(r, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)")
+             "print(r, c._own_peak_bytes())")
     with tempfile.TemporaryDirectory(prefix="infra-names-memarm-", ignore_cleanup_errors=True) as tmp:
         repo = os.path.join(tmp, "repo")
         base = os.path.join(tmp, "empty_hist.tsv")
@@ -554,22 +576,29 @@ def _self_test_history_memory(failures: list) -> str:
                 failures.append(f"history memory arm: git {a[0]} failed (the arm could not run)")
                 return "history memory arm NOT RUN"
         peaks = {}
-        for mode in ("idle", "walk"):
-            r = subprocess.run([sys.executable, "-c", probe, here, mode, base], cwd=repo, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "", "PYTHONPYCACHEPREFIX": os.path.join(tmp, "pyc")}
+        # idle TWICE: the first child compiles this module, and its peak is the compiler's, not an import's
+        for mode in ("idle", "idle", "whole", "walk"):
+            r = subprocess.run([sys.executable, "-c", probe, here, mode, base, str(size)], cwd=repo, env=env,
                                capture_output=True, text=True, encoding="utf-8", errors="replace")
             parts = r.stdout.split()
             if r.returncode != 0 or len(parts) != 2 or not parts[1].isdigit() or parts[0] != "0":
                 failures.append(f"history memory arm: the {mode} child exited {r.returncode} "
                                 f"(mode rc {parts[0] if parts else 'none'}) with no peak")
                 return "history memory arm NOT RUN"
-            peaks[mode] = _peak_rss_bytes(int(parts[1]))
+            peaks[mode] = int(parts[1])
+    blind = _blind("history memory arm", size, peaks["idle"], peaks["whole"])
+    if blind:
+        failures.append(blind)
+        return "history memory arm NOT RUN"
     cost = peaks["walk"] - peaks["idle"]
-    if cost >= size:
+    if peaks["walk"] >= peaks["whole"]:
         failures.append(f"history memory arm: --history over one {size} B added file cost {cost} B of peak RSS "
                         f"beyond an idle import -- it holds the diff whole (the vir hang, row 159)")
     shown = f"{cost // 1024} KiB" if cost > 0 else "0 KiB (below the idle noise)"
     return (f"--history cost {shown} over a {size // (1024 * 1024)} MiB diff (budget: under one copy; "
-            f"walk peak {peaks['walk'] // 1024} KiB, idle peak {peaks['idle'] // 1024} KiB)")
+            f"walk peak {peaks['walk'] // 1024} KiB, idle peak {peaks['idle'] // 1024} KiB, "
+            f"one copy held {peaks['whole'] // 1024} KiB)")
 
 
 class _FixtureError(Exception):
@@ -1145,6 +1174,68 @@ def _self_test_git_rc(failures, tmp, contextlib, io) -> None:
         os.environ.pop("GIT_CEILING_DIRECTORIES", None)
 
 
+def _self_test_one_file_at_a_time(failures: list) -> None:
+    """THE TREE'S TEXT IS NEVER HELD WHOLE (2026-12-22): over jyh/vir's 2.27 GB of logs --tree held 4,148 MiB. Two properties,
+    neither of them a memory reading. The reader reads a file only when its row is taken, and gives all of it: each of
+    six files (in a folder, with no extension, a leading dot, a name that is not ASCII) is rewritten just before its own
+    row is asked for, and its whole new text must be what comes. And --tree lets each text go: a text that counts its living
+    copies must never have more than two (the one in hand and the one being fetched) over six files, with findings in
+    three of them or in none, and the three are named. An empty tree must still be refused."""
+    import contextlib
+    import io
+    import tempfile
+    global tracked_files
+
+    class Text(str):
+        live = peak = 0
+
+        def __init__(self, *_):
+            Text.live += 1
+            Text.peak = max(Text.peak, Text.live)
+
+        def __del__(self):
+            Text.live -= 1
+
+    reader = tracked_files
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = pathlib.Path(tmp)
+        if subprocess.run(["git", "init", "-q"], cwd=repo, capture_output=True).returncode != 0:
+            failures.append("one file at a time: git init failed (the arm could not run)")
+            return
+        rels = sorted(["a.md", ".hidden", "no-extension", "sub/deep/b.py", "sub/\u2192 c.tsv", "z.md"])
+        after = lambda rel: f"one\n  two of {rel}\n{'w' * 10_000}\n" + "".join(f"line {i}\n" for i in range(200)) + "the end"
+        (repo / "sub" / "deep").mkdir(parents=True)
+        for rel in rels:
+            (repo / rel).write_text("before\n", encoding="utf-8", newline="\n")
+        subprocess.run(["git", "add", "-A"], cwd=repo, check=True, capture_output=True)
+        rows, got = iter(tracked_files(repo)), []
+        for rel in rels:
+            (repo / rel).write_text(after(rel), encoding="utf-8", newline="\n")
+            got.append(next(rows, None))
+        if got + list(rows) != [(rel, after(rel)) for rel in rels]:
+            failures.append("tracked_files read a file before its row was taken, or did not give the whole text of all six")
+        base = repo / "empty_baseline.tsv"
+        base.write_text("", encoding="utf-8")
+        try:
+            for n, planted, want in ((6, (), 0), (6, (0, 3, 5), 1), (0, (), 1)):
+                tracked_files = lambda root=None: ((f"f{i}.md", Text(FORBIDDEN[0] + "\n" if i in planted else "clean\n"))
+                                                   for i in range(n))
+                with contextlib.redirect_stdout(io.StringIO()) as said:
+                    try:
+                        rc = tree_mode(False, root=repo, baseline=str(base))
+                    except TypeError as e:
+                        rc = f"none, it needs the whole list ({e})"
+                if rc != want:
+                    failures.append(f"--tree over {n} files: exit {rc}, want {want}")
+                named = [i for i in range(n) if finding_line(f"f{i}.md", 1) in said.getvalue()]
+                if named != list(planted):
+                    failures.append(f"--tree: the findings of files {list(planted)} of {n} were planted, {named} were named")
+        finally:
+            tracked_files = reader
+        if Text.peak > 2:
+            failures.append(f"--tree held {Text.peak} of six files' text at once (at most two: in hand and being fetched)")
+
+
 def _is_empty_scan_fatal(rows) -> bool:
     return len(rows) == 0
 
@@ -1272,11 +1363,13 @@ def _row_key(line: str) -> tuple:
 
 def tree_mode(write: bool, root=None, baseline=None) -> int:
     baseline = baseline or TREE_BASELINE
-    rows = tracked_files(root)
-    if _is_empty_scan_fatal(rows):
+    names, found = [], []               # the names, and what each file's text gave; the text itself is let go
+    for rel, text in tracked_files(root):
+        names.append(rel)
+        found += scan_with_lines([(rel, text)])
+    if _is_empty_scan_fatal(names):
         print("FAIL: zero tracked text files -- refusing to call an empty scan clean")
         return 1
-    found = scan_with_lines(rows)
     paths = tracked_paths(root)
     path_found = path_hits(paths)
     if write:
@@ -1660,7 +1753,7 @@ def main() -> int:
     if a.range is not None:
         return run_arm(f"--range {a.range}", range_mode, a.range)
     return run_arm("--tree" + wb, tree_mode, a.write_baseline)
-    rows = tracked_files()  # unreachable in salt: the bare run IS the tree ratchet (kept so the source diff vs saltbench stays small)
+    rows = list(tracked_files())  # unreachable in salt: the bare run IS the tree ratchet (kept so the source diff vs saltbench stays small)
     if _is_empty_scan_fatal(rows):
         print("FAIL: zero tracked text files -- refusing to call an empty scan clean")
         return 1

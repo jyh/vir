@@ -101,8 +101,10 @@ def commit_messages(rev_range: str) -> list[tuple[str, str]]:
     return [(sha.strip(), body.strip("\n")) for sha, body in zip(toks[0::2], toks[1::2])]
 
 
-def tracked_files() -> list[tuple[str, str]]:
-    """Every tracked TEXT file, as (path, contents).
+def tracked_files():
+    """Yield every tracked TEXT file, as (path, contents), reading each only when its row is taken (2026-12-22): held
+    together they were 4 GB on jyh/vir. A caller that wants the reader to RUN must take its rows, and one that ends
+    early never learns of a tracked file that is absent, which is refused after the last row.
 
     WHY THIS EXISTS. The trailer gate scanned commit MESSAGES only, and said so
     proudly — it is a history gate. But on 2026-08-05 the windows seat found a
@@ -124,7 +126,6 @@ def tracked_files() -> list[tuple[str, str]]:
     out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT,
                          capture_output=True, text=True, encoding="utf-8",
                          check=True)
-    rows: list[tuple[str, str]] = []
     missing: list[str] = []
     for rel in out.stdout.split("\0"):
         if not rel:
@@ -139,13 +140,12 @@ def tracked_files() -> list[tuple[str, str]]:
                 continue  # a symlink pointing nowhere is tracked but unreadable
             missing.append(rel)  # a tracked file absent under ROOT: list and tree disagree
             continue
-        rows.append((rel, text))
+        yield (rel, text)
     if missing:
         print(f"FAIL [gate {self_id()}]: {len(missing)} tracked file(s) listed by git but absent under "
               f"{ROOT}: {missing[:3]}{' ...' if len(missing) > 3 else ''}. The file list "
               "and the tree being scanned are not the same repository.")
         raise SystemExit(1)
-    return rows
 
 
 def scan(rows: list[tuple[str, str]]) -> list[tuple[str, str, int]]:
@@ -335,14 +335,15 @@ def _self_test_inner() -> int:
         subprocess.run(["git", "add", foreign], cwd=tmp, check=True)
         try:
             os.chdir(tmp)
-            from_foreign = tracked_files()
+            # the NAMES, taken here: a reader that yields runs only while its rows are taken, so inside the chdir
+            from_foreign = [rel for rel, _ in tracked_files()]
         finally:
             os.chdir(here)
-    from_root = tracked_files()
+    from_root = [rel for rel, _ in tracked_files()]
     if len(from_foreign) != len(from_root):
         failures.append("tracked_files() must not depend on cwd: "
                         f"{len(from_foreign)} from a foreign repo vs {len(from_root)} from ROOT")
-    if any(rel == foreign for rel, _ in from_foreign):
+    if foreign in from_foreign:
         failures.append("a foreign repo's file list leaked into the scan")
 
     # THE SELF-ID. A verdict that does not name its instrument cannot be tied
@@ -357,8 +358,9 @@ def _self_test_inner() -> int:
     #    restore is ASSERTED, because the pre-push hook imports this module.
     root_before, argv_before = ROOT, list(sys.argv)
     failures.extend(_withholds_arm())
+    failures.extend(_one_file_at_a_time_arm())
     if ROOT != root_before or sys.argv != argv_before:
-        failures.append("arm 6 did not restore ROOT and sys.argv")
+        failures.append("arms 6 and 7 did not restore ROOT and sys.argv")
 
     for f in failures:
         print(f"SELF-TEST FAIL: {f}")
@@ -367,7 +369,7 @@ def _self_test_inner() -> int:
     print(f"check_commit_trailers SELF-TEST [gate {self_id()}]: OK "
           "(empty scan fatal proven FIRST, both forbidden shapes caught, "
           f"{PRESERVED} preserved, self-describing message safe, cwd-independent, "
-          "findings give their site and line and never their text)")
+          "findings give their site and line and never their text, one file's text at a time)")
     return 0
 
 
@@ -443,6 +445,83 @@ def _withholds_arm() -> list[str]:
     return found
 
 
+def _one_file_at_a_time_arm() -> list[str]:
+    """Arm 7 (2026-12-22). THE TREE'S TEXT IS NEVER HELD WHOLE: over jyh/vir's 2.27 GB of logs this scan held 4,028 MiB.
+    Two properties, neither of them a memory reading, so they hold on every platform and cost nothing. The reader reads
+    a file only when its row is taken, and gives all of it: each of six files (in a folder, with no extension, a leading
+    dot, a name that is not ASCII) is rewritten just before its own row is asked for, and its whole new text must come. And main() lets each text go: a text that counts its living copies must never have more than two (the one
+    in hand and the one being fetched) over six files. An empty tree must still be refused.
+    And what each text gave is KEPT: with a finding in the first, the fourth and the last of six files, main() names all
+    three (a main() that kept the last file's findings alone passed every other arm).
+    And a tracked file that is ABSENT is refused, by the real reader under the real main(): exit 1, and the file is named."""
+    import contextlib
+    import io
+    import tempfile
+    global ROOT, tracked_files
+
+    class Text(str):
+        live = peak = 0
+
+        def __init__(self, *_):
+            Text.live += 1
+            Text.peak = max(Text.peak, Text.live)
+
+        def __del__(self):
+            Text.live -= 1
+
+    found = []
+    url = "https://" + _HOST.replace(chr(92), "") + "/code/planted\n"
+    saved_root, saved_argv, reader = ROOT, sys.argv, tracked_files
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = pathlib.Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            rels = sorted(["a.txt", ".hidden", "no-extension", "sub/deep/b.py", "sub/\u2192 c.tsv", "z.md"])
+            after = lambda rel: f"one\n  two of {rel}\n{'w' * 10_000}\n" + "".join(f"line {i}\n" for i in range(200)) + "the end"
+            (repo / "sub" / "deep").mkdir(parents=True)
+            for rel in rels:
+                (repo / rel).write_text("before\n", encoding="utf-8", newline="\n")
+            subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+            subprocess.run(["git", "-c", "user.email=self@test", "-c", "user.name=self", "-c", "commit.gpgsign=false",
+                            "commit", "-q", "--no-verify", "-m", "clean"], cwd=repo, check=True)
+            ROOT, sys.argv = repo, [saved_argv[0]]
+            rows, got = iter(tracked_files()), []
+            for rel in rels:
+                (repo / rel).write_text(after(rel), encoding="utf-8", newline="\n")
+                got.append(next(rows, None))
+            if got + list(rows) != [(rel, after(rel)) for rel in rels]:
+                found.append("arm 7: tracked_files read a file before its row was taken, or did not give the whole text of all six")
+            for name, n, planted, want in (("six files", 6, (), 0), ("three findings in six files", 6, (0, 3, 5), 1),
+                                           ("no file", 0, (), 1)):
+                tracked_files = lambda: ((f"f{i}.txt", Text(url if i in planted else "clean\n")) for i in range(n))
+                with contextlib.redirect_stdout(io.StringIO()) as said:
+                    try:
+                        rc = main()
+                    except TypeError as e:
+                        rc = f"none, it needs the whole list ({e})"
+                if rc != want:
+                    found.append(f"arm 7, {name}: exit {rc}, want {want}")
+                if n and not planted and f"{n} tracked files scanned" not in said.getvalue():
+                    found.append(f"arm 7, {name}: the verdict does not say how many files it scanned")
+                named = [i for i in range(n) if f"  f{i}.txt  " in said.getvalue()]
+                if named != list(planted) or (planted and f"{len(planted)} tracked file(s) carry" not in said.getvalue()):
+                    found.append(f"arm 7, {name}: the findings of files {list(planted)} were planted, {named} were named")
+            tracked_files = reader
+            (repo / rels[0]).unlink()
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                try:
+                    rc = main()
+                except SystemExit as e:
+                    rc = e.code
+            if rc != 1 or f"1 tracked file(s) listed by git but absent under {repo}: {[rels[0]]}" not in said.getvalue():
+                found.append(f"arm 7: a tracked file was absent, and main() gave exit {rc} without naming it")
+            if Text.peak > 2:
+                found.append(f"arm 7: main() held {Text.peak} of six files' text at once (at most two: in hand and being fetched)")
+    finally:
+        ROOT, sys.argv, tracked_files = saved_root, saved_argv, reader
+    return found
+
+
 def _is_empty_scan_fatal(rows) -> bool:
     """The fail-closed rule, as a function so the self-test can prove it."""
     return len(rows) == 0
@@ -513,12 +592,14 @@ def main() -> int:
     # commit message, and the message scan above is structurally blind to it.
     # The windows seat found a real session URL in his hook's proof script, as
     # test data, and caught it BY EYE.
-    files = tracked_files()
+    files, bad_files = [], []           # the names, and what each file's text gave; the text itself is let go
+    for rel, text in tracked_files():
+        files.append(rel)
+        bad_files += scan([(rel, text)])
     if not files:
         print(f"FAIL [gate {self_id()}]: scanned ZERO tracked files. An empty scan is a failure, "
               "not a pass — the ls-files call or the decode filter has drifted.")
         return 1
-    bad_files = scan(files)
     if bad_files:
         print(f"FAIL [gate {self_id()}]: {len(bad_files)} tracked file(s) carry a forbidden string.\n")
         print("Unlike a commit message this is trivially fixable — edit the file")

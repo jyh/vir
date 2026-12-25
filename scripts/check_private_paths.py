@@ -170,6 +170,7 @@ import pathlib
 import random
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -1622,6 +1623,14 @@ def _self_test_inner() -> int:
         if got != [("both.md", "once"), ("both.md", "twice"), ("both.md", "twice"), ("calm.md", "calm")]:
             failures.append("tree_rows must read a conflicted path ONCE and keep a line's own standings "
                             f"(rows read: {got})")
+        # the baseline keys a row on its LINE, so the reader must cut lines where str.splitlines cuts the whole text: a lone
+        #   carriage return, the form feeds and separators, an undecodable byte, an empty line and a last line with no end.
+        seps = b"a\rb\r\nc\x0bd\x0ce\x1cf\xc2\x85g\xe2\x80\xa8h\xffi\n\nj"
+        with open(os.path.join(tmp8, "calm.md"), "wb") as fh:
+            fh.write(seps)
+        got = [l for f, l in tree_rows() if f == "calm.md"]
+        if got != seps.decode("utf-8", "replace").splitlines():
+            failures.append(f"tree_rows must cut lines exactly as str.splitlines cuts the whole text (rows read: {got})")
     finally:
         os.chdir(here8)
         shutil.rmtree(tmp8, ignore_errors=True)
@@ -1958,13 +1967,15 @@ def _self_test_inner() -> int:
         raise ValueError("path is on mount 'D:', start on mount 'C:'")
     os.path.relpath = _cross_drive13
     try:
-        tree_rows()
+        # CONSUMED, never a bare call: a reader that yields runs nothing until its rows are taken, and a bare call would pass
+        #   whatever the reader does.
+        for _ in tree_rows():
+            break
     except ValueError:
         failures.append("tree_rows must survive a cwd on another drive (os.path.relpath raises across Windows drives)")
     finally:
         os.path.relpath = _relpath13
 
-    mem_receipt = _history_memory_arm(failures)
     # 17. NEW TEXT ONLY: the pointer to a row of a private work list. First the shape, then `--range` for real over a scratch repository.
     #     The pushes (a line taken out again, a merge, a move) are scripts/push_shapes_test.py's cases, pointer_* and clean_pointer_*.
     q17 = _LIST + "gate"
@@ -2041,6 +2052,9 @@ def _self_test_inner() -> int:
         os.chdir(here17)
         shutil.rmtree(tmp17, ignore_errors=True)
 
+    _tree_reader_arm(failures)
+    _tree_findings_arm(failures)
+    mem_receipt = f"{_history_memory_arm(failures)}; {_tree_memory_arm(failures)}"
     for f in failures:
         print(f"SELF-TEST FAIL: {f}")
     if failures:
@@ -2058,9 +2072,71 @@ def _self_test_inner() -> int:
     return 0
 
 
-def _peak_rss_bytes(ru_maxrss: int) -> int:
-    """ru_maxrss is BYTES on macOS and KILOBYTES on Linux; a budget compared in the wrong unit passes everything."""
-    return ru_maxrss if sys.platform == "darwin" else ru_maxrss * 1024
+def _own_peak_bytes() -> int:
+    """The peak RSS of THIS process in bytes; a memory arm's child prints it about itself.
+
+    ⛔ NOT ru_maxrss ON LINUX (2026-12-25, a reader's MEDIUM on #182): there it starts at the PARENT's peak and survives exec.
+    The children of this self-test, which has built its fixtures by then, all reported their parent (idle 96,824 KiB, scan
+    96,824 KiB), so the memory arms measured nothing on the one lane that runs them. VmHWM belongs to the address space, and
+    exec makes a new one. A Linux without a VmHWM line ends the child in an error: there is no fallback to the blind number.
+    Elsewhere ru_maxrss is the child's own; it is BYTES on macOS and KILOBYTES on the others."""
+    if sys.platform == "linux":
+        with open("/proc/self/status", encoding="ascii", errors="replace") as fh:
+            return next(int(row.split()[1]) * 1024 for row in fh if row.startswith("VmHWM:"))
+    import resource
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return peak if sys.platform == "darwin" else peak * 1024
+
+
+def _blind(arm: str, size: int, idle: int, whole: int) -> str:
+    """The reason these peaks prove nothing, or "". A child that HOLDS `size` bytes must read at least half of them above one
+    that holds none: an instrument that cannot see one file passes every reader."""
+    if whole - idle >= size // 2:
+        return ""
+    return (f"{arm}: a child that holds {size} B reads a peak of {whole} B and one that holds none reads {idle} B -- the "
+            f"instrument does not see what it is asked about, so this arm measured nothing")
+
+
+def _peak_cost(failures: list, arm: str, entry: str, files: int, size: int):
+    """Three children over a scratch repo whose one commit adds `files` text files of `size` bytes each: one only imports this
+    module (idle), one also holds `size` bytes (whole), one calls `entry`, a function of this module, by name.
+    Returns their peaks in bytes as (entry, idle, whole), or None after appending the reason they could not be read."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    probe = ("import sys; sys.path.insert(0, sys.argv[1]); import check_private_paths as c; mode = sys.argv[2]; "
+             "r = None if mode == 'idle' else b'x' * int(sys.argv[3]) if mode == 'whole' else getattr(c, mode)(); "
+             "print(c._own_peak_bytes())")
+    with tempfile.TemporaryDirectory() as repo:
+        g = ["git", "-C", repo, "-c", "user.name=memory arm", "-c", "user.email=arm@example.invalid"]
+        if subprocess.run(["git", "init", "-q", "-b", "trunk", repo], capture_output=True).returncode != 0:
+            failures.append(f"{arm}: git init failed (the arm could not run)")
+            return None
+        line = "an ordinary added line of prose, nothing private\n"
+        for i in range(files):
+            with open(os.path.join(repo, f"big{i}.md"), "w", encoding="utf-8", newline="") as fh:
+                fh.write(line * (size // len(line)))
+        for a in (["add", "-A"], ["commit", "-q", "-m", "large added files"]):
+            if subprocess.run(g + a, capture_output=True).returncode != 0:
+                failures.append(f"{arm}: git {a[0]} failed (the arm could not run)")
+                return None
+        peaks = {}
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "", "PYTHONPYCACHEPREFIX": os.path.join(repo, ".git", "pyc")}
+        # idle TWICE: the first child compiles this module, and its peak is the compiler's (12 MiB over an import from the cache)
+        for mode in ("idle", "idle", "whole", entry):
+            r = subprocess.run([sys.executable, "-c", probe, here, mode, str(size)], cwd=repo, env=env,
+                               capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r.returncode != 0 or not r.stdout.strip().isdigit():
+                failures.append(f"{arm}: the {mode} child exited {r.returncode} with no peak")
+                return None
+            peaks[mode] = int(r.stdout.strip())
+    blind = _blind(arm, size, peaks["idle"], peaks["whole"])
+    if blind:
+        failures.append(blind)
+        return None
+    return peaks[entry], peaks["idle"], peaks["whole"]
+
+
+def _shown_cost(cost: int) -> str:
+    return f"{cost // 1024} KiB" if cost > 0 else "0 KiB (below the idle noise)"
 
 
 def _history_memory_arm(failures: list) -> str:
@@ -2070,45 +2146,111 @@ def _history_memory_arm(failures: list) -> str:
     and this walk read every diff WHOLE and listed every added row before scanning, peaking at 19 GB on a
     16 GB runner. The forge kept no log of any hung job. The arm: a scratch repo whose one commit adds a
     text file of SIZE bytes, the walk run in a child, and the child's peak RSS compared against a child that
-    only imports this module. The budget is derived from the fixture: the walk may cost less than ONE copy
-    of the diff it read. A walk that holds the diff whole costs several copies.
+    only imports this module. The budget is derived from the fixture: the walk must peak under a child that
+    holds ONE copy of the diff. A walk that holds the diff whole costs several copies.
     """
     size = 32 * 1024 * 1024
-    here = os.path.dirname(os.path.abspath(__file__))
     if sys.platform == "win32":
         # ⛔ A DECLARED LIMIT, NOT A PASS: Windows has no `resource` module, so no peak RSS can be read
         #   here. The arm runs on the Linux and macOS lanes; this lane says it did not measure.
         return "history memory arm NOT MEASURABLE on win32 (no resource module; the Linux lane carries it)"
-    probe = ("import resource, sys; sys.path.insert(0, sys.argv[1]); import check_private_paths as c; "
-             "r = c.history_findings() if sys.argv[2] == 'walk' else None; "
-             "print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)")
-    with tempfile.TemporaryDirectory() as repo:
-        g = ["git", "-C", repo, "-c", "user.name=memory arm", "-c", "user.email=arm@example.invalid"]
-        if subprocess.run(["git", "init", "-q", "-b", "trunk", repo], capture_output=True).returncode != 0:
-            failures.append("history memory arm: git init failed (the arm could not run)")
-            return "history memory arm NOT RUN"
-        line = "an ordinary added line of prose, nothing private\n"
-        with open(os.path.join(repo, "big.md"), "w", encoding="utf-8", newline="") as fh:
-            fh.write(line * (size // len(line)))
-        for a in (["add", "big.md"], ["commit", "-q", "-m", "one large added file"]):
-            if subprocess.run(g + a, capture_output=True).returncode != 0:
-                failures.append(f"history memory arm: git {a[0]} failed (the arm could not run)")
-                return "history memory arm NOT RUN"
-        peaks = {}
-        for mode in ("idle", "walk"):
-            r = subprocess.run([sys.executable, "-c", probe, here, mode], cwd=repo, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
-                               capture_output=True, text=True, encoding="utf-8", errors="replace")
-            if r.returncode != 0 or not r.stdout.strip().isdigit():
-                failures.append(f"history memory arm: the {mode} child exited {r.returncode} with no peak")
-                return "history memory arm NOT RUN"
-            peaks[mode] = _peak_rss_bytes(int(r.stdout.strip()))
-    cost = peaks["walk"] - peaks["idle"]
-    if cost >= size:
-        failures.append(f"history memory arm: the walk over one {size} B added file cost {cost} B of peak RSS "
+    read = _peak_cost(failures, "history memory arm", "history_findings", 1, size)
+    if read is None:
+        return "history memory arm NOT RUN"
+    walk, idle, whole = read
+    if walk >= whole:
+        failures.append(f"history memory arm: the walk over one {size} B added file cost {walk - idle} B of peak RSS "
                         f"beyond an idle import -- it holds the diff whole (the vir hang, row 159)")
-    shown = f"{cost // 1024} KiB" if cost > 0 else "0 KiB (below the idle noise)"
-    return (f"history walk cost {shown} over a {size // (1024 * 1024)} MiB diff (budget: under one copy; "
-            f"walk peak {peaks['walk'] // 1024} KiB, idle peak {peaks['idle'] // 1024} KiB)")
+    return (f"history walk cost {_shown_cost(walk - idle)} over a {size // (1024 * 1024)} MiB diff (budget: under one copy; "
+            f"walk peak {walk // 1024} KiB, idle peak {idle // 1024} KiB, one copy held {whole // 1024} KiB)")
+
+
+def _tree_reader_arm(failures: list) -> None:
+    """THE REAL READER GIVES EVERY ROW OF REAL FILES (2026-12-22, a reader's MEDIUM). The arm below feeds the scan rows of
+    its own making, so a tree_rows that stopped after a file's first hundred lines, or after the third file, passed. The
+    files tracked here have leading blanks, mixed line ends, 5,000 lines, one line of 10,000 characters, no text at all, a
+    byte that is not UTF-8, a folder, no extension, a leading dot, a name that is not ASCII; two hold a NUL, one inside the
+    first 8,192 bytes (a binary, no rows) and one after them (text); one name is a link to an open pipe (no rows, and no
+    crash: it cannot be read twice); and the last line of the last file, with no line end, carries a private path. The wanted
+    rows are derived from the bytes written: every line of every file that is not binary, in git's order."""
+    path = "see projects/claude/" + "saltbench-sys" + "tems" + "/tasks/a.md"
+    files = {"a blanks.md": b"one\n  two\n\n\tthree \n", "b ends.md": "a\r\nb\rc\x0bd\u2028e\n".encode("utf-8"),
+             "c long.md": b"".join(b"  row %d of a long file\n" % i for i in range(5_000)), "d empty.md": b"",
+             "e binary.bin": b"x" * 8_000 + b"\0y\n", "e late.bin": b"text\n" * 2_000 + b"\0y\n", "f latin.md": b"caf\xe9\nnext\n",
+             ".hidden": b"a dot\n", "no-extension": b"plain\n", "sub/deep/g.py": b"one\n  two\n", "sub/\u2192 h.tsv": b"a\tb\n",
+             "wide.md": b"w" * 10_000 + b" end\n",
+             "z last.md": b"".join(b"line %d\n" % i for i in range(200)) + path.encode("utf-8")}
+    want = [(name, line) for name, data in sorted(files.items()) if b"\0" not in data[:8192]
+            for line in data.decode("utf-8", "replace").splitlines()]
+    here = os.getcwd()
+    with tempfile.TemporaryDirectory() as repo:
+        os.makedirs(os.path.join(repo, "sub", "deep"))
+        for name, data in files.items():
+            with open(os.path.join(repo, name), "wb") as fh:
+                fh.write(data)
+        pipe, end = os.pipe()
+        os.write(end, b"text in a pipe\n")
+        os.close(end)                   # no writer is left, so a reader that opens the link gets the text and never waits
+        if sys.platform != "win32":     # Windows has no /dev/fd
+            os.symlink(f"/dev/fd/{pipe}", os.path.join(repo, "p pipe.md"))
+        for a in (["init", "-q"], ["-c", "core.autocrlf=false", "add", "-A"]):
+            if subprocess.run(["git", "-C", repo, *a], capture_output=True).returncode != 0:
+                failures.append(f"tree reader arm: git {a[0]} failed (the arm could not run)")
+                return
+        os.chdir(repo)
+        try:
+            got, found = list(tree_rows()), [(f, line) for f, _, line in tree_findings()]
+        except OSError as e:
+            failures.append(f"tree reader arm: tree_rows ended in {type(e).__name__} over a tree with a link to a pipe")
+            return
+        finally:
+            os.chdir(here)              # before the folder goes: Windows removes no folder that is somebody's cwd
+            os.close(pipe)
+    if got != want:
+        at = next((i for i, (g, w) in enumerate(zip(got, want)) if g != w), min(len(got), len(want)))
+        failures.append(f"tree_rows gave {len(got)} rows of {len(want)} over {len(files)} real files, and row {at} is the first that differs")
+    if set(found) != {("z last.md", path)}:
+        failures.append(f"tree_findings over {len(files)} real files must name the last line of the last one; it named {len(found)} line(s)")
+
+
+def _tree_findings_arm(failures: list) -> None:
+    """EVERY ROW OF THE STREAM IS JUDGED (2026-12-22): 30,000 rows of three files with a private path in the first row, in
+    the middle and in the last, and all three must be found. The memory arm below reads what the scan costs, never what
+    it found: a scan that stopped after its first thousand rows cost nothing and passed every arm."""
+    n, want = 30_000, (0, 15_000, 29_999)
+    path = "see projects/claude/" + "saltbench-sys" + "tems" + "/tasks/a.md"
+    saved = tree_rows
+    try:
+        globals()["tree_rows"] = lambda: ((f"f{i * 3 // n}.md", f"{path} {i}" if i in want else "clean") for i in range(n))
+        got = sorted({(f, line) for f, _, line in tree_findings()})
+    finally:
+        globals()["tree_rows"] = saved
+    if got != sorted((f"f{i * 3 // n}.md", f"{path} {i}") for i in want):
+        failures.append(f"tree_findings: a private path stood in rows {want} of {n}, and {len(got)} of the three were found")
+
+
+def _tree_memory_arm(failures: list) -> str:
+    """THE TREE SCAN MUST NOT HOLD THE TREE, NOR ONE WHOLE FILE OF IT (2026-12-22).
+
+    jyh/vir tracks 2.27 GB of logs, and `--tree` listed every line of every file before it scanned the first: 6.9 GB
+    resident by a reader's measure. The arm: a scratch repo of two text files of SIZE bytes, and a budget: the scan peaks
+    under a child that holds ONE FILE's bytes. A reader that lists the tree costs several copies of both files; one that reads a file whole and yields its
+    lines still costs more than that file; one that streams costs about nothing.
+    LIMIT: a file that is one long line is held whole, because the line is what the rules read.
+    """
+    files, size = 2, 16 * 1024 * 1024
+    if sys.platform == "win32":
+        # the same declared limit as the history arm: no `resource` module, so this lane did not measure
+        return "tree memory arm NOT MEASURABLE on win32 (no resource module; the Linux lane carries it)"
+    read = _peak_cost(failures, "tree memory arm", "tree_findings", files, size)
+    if read is None:
+        return "tree memory arm NOT RUN"
+    walk, idle, whole = read
+    if walk >= whole:
+        failures.append(f"tree memory arm: the scan over {files} tracked files of {size} B each cost {walk - idle} B of peak RSS "
+                        f"beyond an idle import -- it holds a file, or the tree, whole")
+    return (f"tree scan cost {_shown_cost(walk - idle)} over {files} files of {size // (1024 * 1024)} MiB (budget: under one file; "
+            f"scan peak {walk // 1024} KiB, idle peak {idle // 1024} KiB, one file held {whole // 1024} KiB)")
 
 
 # ---------------------------------------------------------------------------
@@ -2140,11 +2282,14 @@ BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                         "private_paths_baseline.tsv")
 
 
-def tree_rows(exclude_self: bool = True) -> list[tuple[str, str]]:
-    """(path, line) for every line of every tracked text file."""
+def tree_rows(exclude_self: bool = True):
+    """Yield (path, line) for every line of every tracked text file, AS IT IS READ.
+
+    ⛔ NEITHER THE TREE NOR A FILE IS HELD WHOLE (2026-12-22): listing every row first cost 6.9 GB on jyh/vir's 2.27 GB of
+    logs. Lines are split exactly as str.splitlines splits the whole text: newline="" leaves a physical line untranslated,
+    and splitlines then takes the other separators inside it. A caller that wants the reader to RUN must take its rows."""
     out = subprocess.run(["git", "ls-files", "-z"], capture_output=True,
                          check=True).stdout.decode("utf-8", "replace")
-    rows: list[tuple[str, str]] = []
     try:
         own = os.path.relpath(os.path.abspath(__file__), os.getcwd())
     except ValueError:
@@ -2156,15 +2301,18 @@ def tree_rows(exclude_self: bool = True) -> list[tuple[str, str]]:
         if not path or (exclude_self and path == own):
             continue
         try:
-            with open(path, "rb") as fh:
-                blob = fh.read()
-        except (IsADirectoryError, FileNotFoundError):
+            if not stat.S_ISREG(os.stat(path).st_mode):
+                continue        # a folder, or a tracked link to a pipe or a device: git carries the link, no text of ours
+            raw = open(path, "rb")
+        except FileNotFoundError:
             continue
-        if b"\0" in blob[:8192]:
-            continue  # binary
-        for line in blob.decode("utf-8", "replace").splitlines():
-            rows.append((path, line))
-    return rows
+        with raw:
+            if b"\0" in raw.read(8192):
+                continue  # binary
+            raw.seek(0)
+            for physical in io.TextIOWrapper(raw, encoding="utf-8", errors="replace", newline=""):
+                for line in physical.splitlines():
+                    yield (path, line)
 
 
 def load_baseline():
