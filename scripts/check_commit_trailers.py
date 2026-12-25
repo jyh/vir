@@ -452,7 +452,8 @@ def _one_file_at_a_time_arm() -> list[str]:
     dot, a name that is not ASCII) is rewritten just before its own row is asked for, and its whole new text must come. And main() lets each text go: a text that counts its living copies must never have more than two (the one
     in hand and the one being fetched) over six files. An empty tree must still be refused.
     And what each text gave is KEPT: with a finding in the first, the fourth and the last of six files, main() names all
-    three (a main() that kept the last file's findings alone passed every other arm)."""
+    three (a main() that kept the last file's findings alone passed every other arm).
+    And a tracked file that is ABSENT is refused, by the real reader under the real main(): exit 1, and the file is named."""
     import contextlib
     import io
     import tempfile
@@ -505,6 +506,15 @@ def _one_file_at_a_time_arm() -> list[str]:
                 named = [i for i in range(n) if f"  f{i}.txt  " in said.getvalue()]
                 if named != list(planted) or (planted and f"{len(planted)} tracked file(s) carry" not in said.getvalue()):
                     found.append(f"arm 7, {name}: the findings of files {list(planted)} were planted, {named} were named")
+            tracked_files = reader
+            (repo / rels[0]).unlink()
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                try:
+                    rc = main()
+                except SystemExit as e:
+                    rc = e.code
+            if rc != 1 or f"1 tracked file(s) listed by git but absent under {repo}: {[rels[0]]}" not in said.getvalue():
+                found.append(f"arm 7: a tracked file was absent, and main() gave exit {rc} without naming it")
             if Text.peak > 2:
                 found.append(f"arm 7: main() held {Text.peak} of six files' text at once (at most two: in hand and being fetched)")
     finally:

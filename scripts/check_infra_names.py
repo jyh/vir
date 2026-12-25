@@ -516,17 +516,37 @@ def _self_test_inner() -> int:
     return 0
 
 
-def _peak_rss_bytes(ru_maxrss: int) -> int:
-    """ru_maxrss is BYTES on macOS and KILOBYTES on Linux; a budget compared in the wrong unit passes everything."""
-    return ru_maxrss if sys.platform == "darwin" else ru_maxrss * 1024
+def _own_peak_bytes() -> int:
+    """The peak RSS of THIS process in bytes; a memory arm's child prints it about itself.
+
+    ⛔ NOT ru_maxrss ON LINUX (2026-12-25, a reader's MEDIUM on #182): there it starts at the PARENT's peak and survives exec.
+    The children of this self-test, which has built its fixtures by then, all reported their parent (idle 96,824 KiB, scan
+    96,824 KiB), so the memory arms measured nothing on the one lane that runs them. VmHWM belongs to the address space, and
+    exec makes a new one. A Linux without a VmHWM line ends the child in an error: there is no fallback to the blind number.
+    Elsewhere ru_maxrss is the child's own; it is BYTES on macOS and KILOBYTES on the others."""
+    if sys.platform == "linux":
+        with open("/proc/self/status", encoding="ascii", errors="replace") as fh:
+            return next(int(row.split()[1]) * 1024 for row in fh if row.startswith("VmHWM:"))
+    import resource
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return peak if sys.platform == "darwin" else peak * 1024
+
+
+def _blind(arm: str, size: int, idle: int, whole: int) -> str:
+    """The reason these peaks prove nothing, or "". A child that HOLDS `size` bytes must read at least half of them above one
+    that holds none: an instrument that cannot see one file passes every reader."""
+    if whole - idle >= size // 2:
+        return ""
+    return (f"{arm}: a child that holds {size} B reads a peak of {whole} B and one that holds none reads {idle} B -- the "
+            f"instrument does not see what it is asked about, so this arm measured nothing")
 
 
 def _self_test_history_memory(failures: list) -> str:
     """THE HISTORY WALK MUST NOT HOLD A DIFF IN MEMORY (STATUS-systems row 159, 2026-11-14). jyh/vir's Scrub
     hung on this arm's --history: two merges there diff 1.92 GB against one parent, and the walk read each diff
     WHOLE and listed every added row, peaking at 18 GB on a 16 GB runner; the forge kept no log. A scratch repo's
-    one commit adds a SIZE-byte text file; --history runs in a child; the child's peak RSS beyond an idle import
-    must stay under ONE copy of the diff, a budget derived from the fixture."""
+    one commit adds a SIZE-byte text file; --history runs in a child, which must peak under a child that holds ONE copy
+    of the diff, a budget derived from the fixture."""
     import tempfile
     size = 32 * 1024 * 1024
     here = os.path.dirname(os.path.abspath(__file__))
@@ -534,11 +554,12 @@ def _self_test_history_memory(failures: list) -> str:
         # ⛔ A DECLARED LIMIT, NOT A PASS: Windows has no `resource` module, so no peak RSS can be read
         #   here. The arm runs on the Linux and macOS lanes; this lane says it did not measure.
         return "history memory arm NOT MEASURABLE on win32 (no resource module; the Linux lane carries it)"
-    probe = ("import resource, sys, io, contextlib; sys.path.insert(0, sys.argv[1]); import check_infra_names as c; "
+    probe = ("import sys, io, contextlib; sys.path.insert(0, sys.argv[1]); import check_infra_names as c; "
              "buf = io.StringIO()\n"
+             "held = b'x' * int(sys.argv[4]) if sys.argv[2] == 'whole' else None\n"
              "with contextlib.redirect_stdout(buf):\n"
              "    r = c.history_mode(False, cwd='.', baseline=sys.argv[3]) if sys.argv[2] == 'walk' else 0\n"
-             "print(r, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)")
+             "print(r, c._own_peak_bytes())")
     with tempfile.TemporaryDirectory(prefix="infra-names-memarm-", ignore_cleanup_errors=True) as tmp:
         repo = os.path.join(tmp, "repo")
         base = os.path.join(tmp, "empty_hist.tsv")
@@ -555,22 +576,29 @@ def _self_test_history_memory(failures: list) -> str:
                 failures.append(f"history memory arm: git {a[0]} failed (the arm could not run)")
                 return "history memory arm NOT RUN"
         peaks = {}
-        for mode in ("idle", "walk"):
-            r = subprocess.run([sys.executable, "-c", probe, here, mode, base], cwd=repo, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "", "PYTHONPYCACHEPREFIX": os.path.join(tmp, "pyc")}
+        # idle TWICE: the first child compiles this module, and its peak is the compiler's, not an import's
+        for mode in ("idle", "idle", "whole", "walk"):
+            r = subprocess.run([sys.executable, "-c", probe, here, mode, base, str(size)], cwd=repo, env=env,
                                capture_output=True, text=True, encoding="utf-8", errors="replace")
             parts = r.stdout.split()
             if r.returncode != 0 or len(parts) != 2 or not parts[1].isdigit() or parts[0] != "0":
                 failures.append(f"history memory arm: the {mode} child exited {r.returncode} "
                                 f"(mode rc {parts[0] if parts else 'none'}) with no peak")
                 return "history memory arm NOT RUN"
-            peaks[mode] = _peak_rss_bytes(int(parts[1]))
+            peaks[mode] = int(parts[1])
+    blind = _blind("history memory arm", size, peaks["idle"], peaks["whole"])
+    if blind:
+        failures.append(blind)
+        return "history memory arm NOT RUN"
     cost = peaks["walk"] - peaks["idle"]
-    if cost >= size:
+    if peaks["walk"] >= peaks["whole"]:
         failures.append(f"history memory arm: --history over one {size} B added file cost {cost} B of peak RSS "
                         f"beyond an idle import -- it holds the diff whole (the vir hang, row 159)")
     shown = f"{cost // 1024} KiB" if cost > 0 else "0 KiB (below the idle noise)"
     return (f"--history cost {shown} over a {size // (1024 * 1024)} MiB diff (budget: under one copy; "
-            f"walk peak {peaks['walk'] // 1024} KiB, idle peak {peaks['idle'] // 1024} KiB)")
+            f"walk peak {peaks['walk'] // 1024} KiB, idle peak {peaks['idle'] // 1024} KiB, "
+            f"one copy held {peaks['whole'] // 1024} KiB)")
 
 
 class _FixtureError(Exception):
