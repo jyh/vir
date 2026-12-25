@@ -28,7 +28,9 @@ RUN = re.compile(r"∀ a σ' w, Steps₂ \((instL 0 .*?), σ ⊎ σf\) \(\.ret a
 # the arguments that a x86 theorem derives from its layout premise and does not state
 EXTRA = {(xx, 'hLs'): '(by have := hpl s Ls hsR; omega)' for xx in ('Sv', 'Svj')}
 # a value theorem that is the partial half of a total one (TripleH's `.1`): the total one is used as it is
-ALREADY = {'dnM2_claim_x': 'DNV.M2.dnM2_claim'}
+ALREADY = {'dnM2_claim_x': 'DNV.M2.dnM2_claim',
+           # cJSON (row 1053): GreenCjJ4.lean totalises its own claim, so the twin is there and no second `totalise` is written
+           'CJV.cj_claim': 'CJV.cj_claim.tot'}
 
 
 class Refused(Exception):
