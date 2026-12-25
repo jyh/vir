@@ -1,6 +1,7 @@
 # RESULTS-CJSON-X86-WIT-A: at the closed text "a", where cJSON_Minify has nothing to remove, the premises of the eight x86 theorems are met together; green at the first build; this does not show the compiled function changing a byte (row 1053)
 
 2026-12-24, the 381st vir head, local branch `row1053`. Predictions pinned at 33c6b82c (PREDICTIONS-CJSON-X86-WIT-A) before the build. **Build 11 of at most 28: bf-1569, `saltbuild EXIT=0`.** The file that was built has the pinned sha256 (it begins `8de7250cf4fa8780`), read before the build.
+*Note of 2026-12-24, after a read by two non-authors and before this branch was published: on this page "cJSON_Minify" and "the compiled function" are T's hardened term of the function in cJSON v1.7.10 (pointer-move checks added, the result declared 0) as VIR compiles it, in the layer's x86 model: not a C compiler's output, not bytes, no run on hardware; the step from the C to the term is not a theorem. Of the eight theorems that the title calls "x86 theorems", six are about the x86 model; `cj_noFaultPV` and `cj_typed_halts` are about the source run.*
 
 **The limit of this stage, first.** The text "a" has no white space and no comment, so the SPEC's answer is the text itself and the buffer after the run is the buffer before it. A program that returns 0 and leaves the buffer alone meets the conclusion at this text too. The text that the function shortens is the next stage (PREDICTIONS-CJSON-X86-WIT-B) and is not in this build.
 
@@ -20,14 +21,14 @@ None came about.
 6. `cjson_minify_x86_out_reaches_a_stated` is accepted with the two cells written as `[97, 0]` and the bound as `i < 2`: its proof is the name of the unstated call alone, so Lean unfolded the SPEC's region at "a" to that list while it compared the two types.
 7. No import was built again.
 
-The build's one lean process peaked at 0.71 GB of physical footprint (`tools/footprint_guard_all.py`, limit 40 GB: watched 1 process, stopped 0, 24 rounds).
+The build's one lean process peaked at 0.71 GB of physical footprint (`tools/footprint_guard_all.py`, limit 40 GB: watched 1 process, stopped 0, 24 rounds; the guard's output for this build is not in the repository).
 
 ## Not predicted
 - **8 warnings of Lean's linter, one for each of the eight calls:** "Definition … is a proposition; use `theorem` instead of `def`" (X86WitCj.lean lines 90 to 121). The tool writes each call as a `def` with no stated type, so that its type is whatever the applied theorem gives. The kernel checks a `def` as it checks a theorem; the difference is that a `def` can be unfolded by later files. One file imports this module, the second witness's (S2B/X86WitCjB.lean, not built yet); it names none of the eight. The log has 472 warnings in all, the others replayed from imports.
 
 ## What is shown
 - **None of the eight theorems of cJSON's x86 chain is about nothing.** One closed text ("a"), the count's store σZ with the empty frame, the layout layZ, the program at ilen15 and base0, and the machine cpuZ meet every premise of each of them at once, the two premises of room included.
-- `cjson_minify_x86_out_reaches_a_stated`, with no hypothesis: there are a source store σ' and a number of steps mm at which the x86 state is R3-related to a word run that ends `done`, with words VRel-related to the declared 0, and the CPU's two 8-byte words at the buffer read 97 and 0.
+- `cjson_minify_x86_out_reaches_a_stated`, with no hypothesis: there are a source store σ' and a number of steps mm at which the x86 state is R3-related to a done word state, with words VRel-related to the declared 0, and the CPU's two 8-byte words at the buffer read 97 and 0.
 
 ## Limits
 - **The function is not shown to do its work** (the bold paragraph above). The red of bf-1566 that keeps the old buffer in the out clause states a true sentence at this text.
@@ -36,6 +37,6 @@ The build's one lean process peaked at 0.71 GB of physical footprint (`tools/foo
 - The out clause reads the CPU's memory in json's two cells at the done state and says nothing of any other cell. That the machine's memory held 97 and 0 there at the start is the definition of the count's memZ, not a clause of a theorem here.
 - The 0 is declared: the C function returns nothing.
 - **This stage has no red.** The count's red for a witness, the length word written wrong, has no twin here yet.
-- `check_generated` still reads 2 modes not rc 0 on this branch (`mk_closed`: ClosedCj.lean is not written; `mk_fast`: FastCj.lean and FastCheckA.lean differ), read again before this build by `tools/prebuild.py bf-1569`, which refused on that check alone.
+- `check_generated` still reads 2 modes not rc 0 on this branch (`mk_closed`: ClosedCj.lean is not written; `mk_fast`: FastCj.lean and FastCheckA.lean differ), read again before this build by `tools/prebuild.py bf-1569`, which refused on that check alone (a tool's output; it is not in the repository).
 - That the 21 other imports were current was a reading of dates before the pin; W2's one `Built` line agrees with it.
 - Read by its author alone.

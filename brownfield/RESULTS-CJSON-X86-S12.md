@@ -6,7 +6,7 @@
 
 **What is proved,** each for T's hardened term of cJSON_Minify v1.7.10 with its binders annotated again (`eTyCj`):
 - `cj_typedB`: it has a typing derivation at `bits 32` in a context of one capability.
-- `cj_compile_noovf`: the compiler's S1∘S2 theorem applies to it. For a store in which json's region has Ln cells, every run of the typed instance that returns is matched by a run of the word program that ends, with a related value, IF every state of the source run has its numbers in range.
+- `cj_compile_noovf`: the compiler's S1∘S2 theorem applies to it. For a store that is well formed, placed, with its cells in range, and in which json's region has Ln cells, every run of the typed instance that returns is matched by a run of the word program that ends, with a related value, IF every state of the source run has its numbers in range.
 - `cj_srcInRange_typed`: that premise holds when Ln ≤ 2^60 (stage 3's theorem, carried to the typed instance).
 - `cj_value_typed`: for a closed text s (every byte 1 to 255) for which the SPEC has an answer `out`, in a buffer of |s| + 1 cells: a run of the typed instance that returns, returns 0 and leaves the SPEC's buffer.
 

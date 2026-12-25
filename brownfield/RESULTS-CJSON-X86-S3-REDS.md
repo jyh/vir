@@ -4,8 +4,7 @@
 *Note of 2026-12-24, before this branch was published: `43fe6210` is commit `ff7c2b8123fc` of this history (the same change to the same files, equal by `git patch-id --stable`, with the same message). The page wrote the name that the commit had before the branch was carried onto a later base; that name is in no published history. In this history too, each pin is committed before the results that score it.*
 **DECLARED** (row 910): the term returns 0 where the C returns nothing.
 
-**What the build shows.** Block 39's lemma, with its own proof text, fails when the statement loses its bound on json, and fails when it claims one step more than the jump spends. It holds with any bound that keeps
-json + 1 in range. `RN 1` is false of a term whose head adds 1 to 2^63 − 1.
+**What the build shows.** Block 39's lemma, with its own proof text, fails when the statement loses its bound on json, and fails when it claims one step more than the jump spends. It holds with the bound `j ≤ 2^62` (control D; no other bound was built). `RN 1` is false of a term whose head adds 1 to 2^63 − 1.
 **What it does not show:** that the lemma of any other block can fail; that a changed TERM fails (T's term is as it was); anything of `kAll` and `cj_srcInRange` but what B says of the count.
 
 ## Scores

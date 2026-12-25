@@ -25,8 +25,8 @@ None came about.
 5. The `#check` line has the form taken from bf-1570.
 
 ## What is shown
-- `Brownfield.S2BX.R1053F.out_fast_b_stated`, with no hypothesis: there are a source store σ' and a number of steps mm at which the x86 state of the program after the pass, started from the machine `cpuCjB`, is R3-related to a word run that ends `done`, with words VRel-related to the declared 0, and the CPU's three 8-byte words at json's cells read 97, 0 and 0. The second witness says of the same machine that they read 32, 97 and 0 before the run.
-- So the two `_fast` theorems of bf-1573 are about something at a text that the function has to change. bf-1573's closed calls were at "a", which it has only to leave alone.
+- `Brownfield.S2BX.R1053F.out_fast_b_stated`, with no hypothesis: there are a source store σ' and a number of steps mm at which the x86 state of the program after the pass, started from the machine `cpuCjB`, is R3-related to a done word state, with words VRel-related to the declared 0, and the CPU's three 8-byte words at json's cells read 97, 0 and 0. The second witness says of the same machine that they read 32, 97 and 0 before the run.
+- So `cjson_minify_x86_out_fast` of bf-1573 is about something at a text that the function has to change. `cjson_minify_x86_value_fast` has the same premises and is not called here. bf-1573's closed calls were at "a", which it has only to leave alone.
 - The red: the call that proves the statement with `[97, 0, 0]` does not prove it with `[32, 97, 0]`; `stated_K` beside it, the same text in the red's file, is accepted.
 
 ## Limits

@@ -1,6 +1,7 @@
 # RESULTS-CJSON-X86-X12: on their premises, compiled cJSON_Minify returns the declared 0 and leaves the SPEC's buffer in json's cells, where a source run returns and the machine does not run out of room; one build (row 1053)
 
 2026-12-24, the 374th vir head, local branch `row1053`. Predictions pinned at b1c05a1d (PREDICTIONS-CJSON-X86-X12) before the build. **Build 7 of at most 28: bf-1565, `saltbuild EXIT=0`.**
+*Note of 2026-12-24, after a read by two non-authors and before this branch was published: on this page "compiled cJSON_Minify" is the code that VIR compiles from T's hardened term of the function in cJSON v1.7.10 (pointer-move checks added, the result declared 0), in the layer's x86 model: not a C compiler's output, not bytes, no run on hardware; the step from the C to the term is not a theorem.*
 **DECLARED** (row 910): the term returns 0 where the C returns nothing.
 
 **What is proved,** each for T's hardened term of cJSON_Minify v1.7.10 at its typed instance, **on these premises:** every byte of the text s is 1 to 255; the SPEC has an answer `out` for s; json's region has |s| + 1 cells that hold s and its NUL; the store is well formed, placed, and every cell of it holds a number in range; a layout; a machine at the driver's call.
@@ -11,7 +12,7 @@
 
 **What it does not say:**
 - **That a run returns, or that the compiled code reaches its answer.** Both theorems speak of a source run that returns, and both leave the resource exit open. The total form is a later stage.
-- **That the premises can be met together.** No closed store is shown. Until the witness, each theorem could be about nothing.
+- **That the premises can be met together.** No closed store is shown. Until the witness, each theorem could be about nothing. **Since builds 11 and 12 (bf-1569, bf-1570) there are two:** RESULTS-CJSON-X86-WIT-A and RESULTS-CJSON-X86-WIT-B.
 - **That a wrong statement would have failed.** The three mutants (the old contents, the value 1, one cell more) are the next build. Today the page has green only.
 - Anything of a cell that is not json's; anything measured on a machine (the x86 model is the layer's own).
 
@@ -25,7 +26,7 @@
 | X5 | no third module is built | **HOLDS.** 2 `Built` lines and 154 `Replayed` lines in 994 jobs. The ten modules with an .olean older than its source were not built again |
 | X6 | no `sorry`, `set_option`, `maxHeartbeats` or `maxRecDepth`; each file byte-equal to the tool's output | **HOLDS.** 0 of each word in the two files; both were compared (`cmp`) with a run of the tool into an empty folder before the predictions' commit and are unchanged since |
 
-None of the five places where I would have looked first was a fault. The footprint guard beside the build read two processes, peaks 0.26 GB and 0.23 GB, none stopped. The log has no warning that names either file.
+None of the five places where I would have looked first was a fault. The footprint guard beside the build read two processes, peaks 0.26 GB and 0.23 GB, none stopped (its output for this build is not in the repository). The log has no warning that names either file.
 
 ## What the green shows and what it does not
 - The proof text of the two templates stood with the listed edits: the safety half of `cj_claim` has the form that `s1_nostick` wants; `omega` gives the bound at the computed length; the cell from `regionAt_cell` is rewritten by `cj_bufAt_cell` at the first try.
