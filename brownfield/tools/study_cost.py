@@ -17,25 +17,35 @@ THE RULES
    their import closure). A library module belongs to the first of them that imports it, itself included. A build is charged to
    the LAST owner, in that order, among its targets. A build none of whose targets has an owner is charged to nothing.
    So charges + uncharged = all logs, and a later theorem that uses an earlier one's files is not charged for them.
- A priced job's SPENT is the number of builds charged to the job's theorems (or, for a job that names modules by pattern, the
-   builds with a target of that pattern; a job may name both) that started after the price page was first committed: up to the
-   first green of the last of them (`to_green`), and up to 24 hours after that (`spent`), since the prices count the red controls
-   and those follow the green. The verdict compares `spent` with the range. An audit made weeks later is not the job's.
+ A PRICED JOB'S BUILDS are the logs that the job's own result pages name (STUDY-PRICES.tsv, beside tools/, columns `logs` and
+   `pages`), and not the files that Lean built: a later job that imports the same file is another job. `prices` REFUSES a row
+   whose words for the price are not on the page, a build that has no log, one that no page of the job names, one that started
+   before the price page's first commit, one that is in two jobs, a theorem that is in no list or was first green in a build
+   that is not the job's, and a total that differs from the one the job's page states. The numbers of the logs that the pages
+   name between the job's first and last build and that the row leaves out are printed.
+ THE PRICE is the last one that was written before the job's first build. Where it replaced an earlier one (column `first`), the
+   verdict against that one is printed too.
 
 WHAT IT DOES NOT SAY
  - A charge is by file, not by purpose: a red control and a failed proof are both RED, and a measuring probe counts as a build.
  - The first theorem of a kind pays for the tools that the later ones use. That is the rule's choice, not a fact about difficulty.
  - Builds are not hours. A build that Lean ran by itself in an editor, or outside the logs, is not here.
  - A price page is a page for a job, and a job is not always one theorem: `prices` lists jobs.
+ - `prices` counts what the pages name. A build that a job made and no page of it names is not counted (the whole of
+   ares_create_query has 7 such probes: bf-719 to 721, 747, 759, 870, 871). A file is read for its numbers: a page that names a log of another job
+   does not make it this job's, and which of them are is the choice of the reader who wrote the row.
 """
-import collections, contextlib, datetime, fnmatch, glob, io, os, re, subprocess, sys, tempfile
+import collections, datetime, glob, io, os, re, subprocess, sys, tempfile
 
 LISTS = ('HEADLINES-BROWNFIELD-X86.tsv', 'HEADLINES-BROWNFIELD-X86-HARDENED.tsv', 'HEADLINES-BROWNFIELD-STEPS.tsv')
 EXTRA = [('in no list', 'cjson_minify_x86_out_reaches', 'Brownfield.S2B.TotalCj')]
 IMPORT = re.compile(r'^\s*(?:public\s+)?import\s+(.+?)\s*$')
 BUILT = re.compile(rb'^\S+ \[\d+/\d+\] Built ([\w.\']+)', re.M)
-DAY = 24 * 3600 * 1000
 EXIT = re.compile(rb'^saltbuild EXIT=(\d+)', re.M)
+ONE = re.compile(r'bf-(\d+)(?![0-9A-Za-z_])')
+RANGE = re.compile(r'bf-(\d+) ?(?:\.\.|…|–| to | through ) ?(?:bf-)?(\d+)')
+LIST = re.compile(r'bf-(\d+)((?:(?:, and |, | and )\d{3,4}(?![0-9A-Za-z_]))+)')
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 class Layer:
@@ -159,52 +169,131 @@ def first_commit_ms(root, page):
     return int(ts[-1]) * 1000
 
 
-def prices(L, out, when=first_commit_ms):
+def named(text):
+    """the numbers of the logs that a text names: `bf-N`; a range of at most 60 (`bf-A..B`, `bf-A to bf-B`, `bf-A–B`), as tools/chain_logs.py
+    reads them; and a list `bf-A, B and C` whose numbers have three or four digits and lie within 60 of A"""
+    ns = {int(n) for n in ONE.findall(text)}
+    for a, b in RANGE.findall(text):
+        if int(a) < int(b) <= int(a) + 60:
+            ns |= set(range(int(a), int(b) + 1))
+    for a, rest in LIST.findall(text):
+        ns |= {int(b) for b in re.findall(r'\d+', rest) if abs(int(b) - int(a)) <= 60}
+    return ns
+
+
+def runs(ns):
+    out, ns = [], sorted(ns)
+    for n in ns:
+        if out and out[-1][1] == n - 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ', '.join('bf-%d' % a if a == b else 'bf-%d to %d' % (a, b) for a, b in out)
+
+
+def side(n, lo, hi):
+    return 'under' if n < lo else 'over' if n > hi else 'inside'
+
+
+def prices(L, out, table=None, when=first_commit_ms):
+    def text(page):
+        try:
+            return ' '.join(open(os.path.join(L.root, page), encoding='utf-8').read().split())
+        except FileNotFoundError:
+            no('there is no page %s' % page)
+
+    def no(why):
+        raise SystemExit('REFUSED: STUDY-PRICES.tsv line %d: %s' % (i, why))
+
+    def said(page, words):
+        if ' '.join(words.split()) not in text(page):
+            no('the quoted words are not on %s' % page)
     out.write('# made by tools/study_cost.py prices from STUDY-PRICES.tsv; the rules are in its header\n')
-    out.write('job\tpage\tpriced\tto_green\tspent\tverdict\n')
-    tally = collections.Counter()
+    out.write('job\tpage\tpriced\tbuilds\tgreen\tred\tverdict\tfirst_price\tagainst_it\n')
     names = {t[1]: t[2] for t in L.theorems}
-    for i, line in enumerate(open(os.path.join(L.root, 'STUDY-PRICES.tsv'), encoding='utf-8'), 1):
+    tally, first_tally, taken, over, low_sum, high_sum = collections.Counter(), collections.Counter(), {}, [], 0, 0
+    for i, line in enumerate(open(table or os.path.join(os.path.dirname(HERE), 'STUDY-PRICES.tsv'), encoding='utf-8'), 1):
         if line.startswith('#') or not line.strip() or line.startswith('job\t'):
             continue
         c = line.rstrip('\n').split('\t')
-        if len(c) != 6:
-            raise SystemExit('REFUSED: STUDY-PRICES.tsv line %d has %d cells, not 6' % (i, len(c)))
-        job, page, low, high, what, quote = c
-        text = ' '.join(open(os.path.join(L.root, page), encoding='utf-8').read().split())
-        if ' '.join(quote.split()) not in text:
-            raise SystemExit('REFUSED: STUDY-PRICES.tsv line %d: the quoted words are not on %s' % (i, page))
-        t0 = when(L.root, page)
-        ns, last = set(), []
-        for w in what.split(','):
-            if w in names:
-                ns |= set(L.charged[names[w]])
-                last.append(L.first.get(names[w]))
-            else:
-                hit = [m for m in L.mods if fnmatch.fnmatchcase(m, w)]
-                if not hit:
-                    raise SystemExit('REFUSED: STUDY-PRICES.tsv line %d: %s is no listed theorem and no module' % (i, w))
-                ns |= {n for n in L.logs if any(t in hit for t in L.logs[n][1])}
-                last.append(max((L.first[m] for m in hit if m in L.first), default=None))
-        end = None if None in last else max(last)
-        ns = sorted(n for n in ns if L.logs[n][2] > t0 and (end is None or L.logs[n][2] <= L.logs[end][2] + DAY))
-        green = len([n for n in ns if end is not None and n <= end])
+        if len(c) != 10:
+            no('%d cells, not 10' % len(c))
+        job, page, low, high, quote, first, theorems, logs, pages, total = c
         lo, hi = int(low), int(high)
-        v = 'no green' if end is None else 'stood before the price' if L.logs[end][2] <= t0 else 'under' if len(ns) < lo else 'over' if len(ns) > hi else 'inside'
+        said(page, quote)
+        if '%d' % lo not in quote or '%d' % hi not in quote:
+            no('the quoted words do not state %d and %d' % (lo, hi))
+        ns = set()
+        for part in logs.split(','):
+            a, _, b = part.partition('-')
+            ns |= set(range(int(a), int(b or a) + 1))
+        gone = sorted(n for n in ns if n not in L.logs)
+        if gone:
+            no('no log for %s' % runs(gone))
+        written = when(L.root, page)
+        early = [n for n in ns if L.logs[n][2] <= written]
+        if early:
+            no('%s started before the price was written' % runs(early))
+        twice = [n for n in ns if n in taken]
+        if twice:
+            no('%s is in the job "%s" too' % (runs(twice), taken[min(twice)]))
+        taken.update((n, job) for n in ns)
+        cited = set()
+        for g in pages.split():
+            fs = [os.path.basename(p) for p in glob.glob(os.path.join(L.root, g))]
+            if not fs:
+                no('no page %s' % g)
+            for f in fs:
+                cited |= named(open(os.path.join(L.root, f), encoding='utf-8').read())
+        if ns - cited:
+            no('no page of the job names %s' % runs(ns - cited))
+        for t in theorems.split(','):
+            if t not in names:
+                no('%s is in no list' % t)
+            if L.first.get(names[t]) not in ns:
+                no('%s was first green in bf-%s, which is not the job\'s' % (t, L.first.get(names[t])))
+        if total != '-':
+            n, p, words = total.split(' :: ')
+            said(p, words)
+            if n not in re.findall(r'\d+', words):
+                no('the quoted words do not state %s' % n)
+            if int(n) != len(ns):
+                no('%s states %s builds and the row has %d' % (p, n, len(ns)))
+        v = w = side(len(ns), lo, hi)
+        fp = '-'
+        if first != '-':
+            r, p, words = first.split(' :: ')
+            said(p, words)
+            a, b = r.split('-')
+            if a not in words or b not in words:
+                no('the quoted words do not state %s and %s' % (a, b))
+            fp, w = '%s to %s' % (a, b), side(len(ns), int(a), int(b))
         tally[v] += 1
-        out.write('\t'.join([job, page, '%d to %d' % (lo, hi) if lo != hi else str(lo), str(green), str(len(ns)), v]) + '\n')
-    out.write('# ' + ', '.join('%s %d' % kv for kv in sorted(tally.items())) + '\n')
+        first_tally[w] += 1
+        low_sum, high_sum = low_sum + lo, high_sum + hi
+        g, r, z = L.split(ns)
+        out.write('\t'.join([job, page, '%d to %d' % (lo, hi) if lo != hi else str(lo), str(len(ns)), str(g), str(r), v, fp, w if fp != '-' else '-']) + '\n')
+        rest = {n for n in cited if min(ns) < n < max(ns)} - ns
+        if rest:
+            over.append('# %s: named on its pages and not counted: %s\n' % (job, runs(rest)))
+    out.write('# jobs %d, priced %d to %d builds in sum, made %d\n' % (sum(tally.values()), low_sum, high_sum, len(taken)))
+    out.write('# by the price: inside %d, over %d, under %d\n' % (tally['inside'], tally['over'], tally['under']))
+    out.write('# by the first price written: inside %d, over %d, under %d\n' % (first_tally['inside'], first_tally['over'], first_tally['under']))
+    out.write(''.join(over))
 
 
 def selftest():
+    row = 'B\tPRICE-B.md\t2\t3\tThe price: 2 to 3 builds.\t4-5 :: PRICE-A.md :: 4 to 5\ttb\t3-5\tRESULTS-B*.md\t3 :: RESULTS-B.md :: 3 in all\n'
+
     def made(d, change=None):
         files = {
             'Brownfield/Base.lean': 'import Mathlib\n', 'Brownfield/A.lean': 'import Brownfield.Base\n',
             'Brownfield/B.lean': 'import Brownfield.Base\nimport Brownfield.BB\n', 'Brownfield/BB.lean': '', 'Brownfield/Other.lean': '',
             LISTS[0]: 'layer\tname\tdecl\nbrownfield\tta\tbrownfield/Brownfield/A.lean:3\n',
             LISTS[1]: 'brownfield\ttb\tbrownfield/Brownfield/B.lean:9\n', LISTS[2]: '',
-            'PRICE-B.md': 'The price:\n2 to 3 builds.\n',
-            'STUDY-PRICES.tsv': 'job\tpage\tlow\thigh\twhat\tquote\nB\tPRICE-B.md\t2\t3\ttb\tThe price: 2 to 3 builds.\n',
+            'PRICE-A.md': 'at first 4 to 5\n', 'PRICE-B.md': 'The price:\n2 to 3 builds.\n',
+            'RESULTS-B.md': 'bf-003 to bf-004, 3 in all\n', 'RESULTS-B2.md': 'then bf-005\n',
+            'STUDY-PRICES.tsv': 'job\tpage\n' + row,
             'logs/bf-001.log': 'x: mode=build targets=Brownfield.Base start=1000\nsaltbuild EXIT=1\n',
             'logs/bf-002.log': 'x: mode=build targets=Brownfield.A start=2000\n✔ [1/2] Built Brownfield.A (1s)\nsaltbuild EXIT=0\n',
             'logs/bf-003.log': 'x: mode=build targets=Brownfield.BB start=3000\nsaltbuild EXIT=1\n',
@@ -226,43 +315,54 @@ def selftest():
             try:
                 L = Layer(d, extra=[])
                 o = io.StringIO()
-                prices(L, o, when=lambda r, p: t0)
-                row = [x for x in o.getvalue().split('\n') if x.startswith('B\t')][0].split('\t')
-                return ({m.split('.')[-1]: L.charged[m] for m in L.order}, L.uncharged, L.split(L.charged['Brownfield.B']), row[3:6])
+                prices(L, o, table=os.path.join(d, 'STUDY-PRICES.tsv'), when=lambda r, p: t0)
+                got = o.getvalue().split('\n')
+                cells = [x for x in got if x.startswith('B\t')][0].split('\t')
+                return ({m.split('.')[-1]: L.charged[m] for m in L.order}, L.uncharged, L.split(L.charged['Brownfield.B']), cells[3:7] + cells[8:],
+                        [x for x in got if 'not counted' in x])
             except SystemExit as e:
-                return str(e)[:60]
-    base = ({'A': [1, 2], 'B': [3, 4, 5]}, [6], (1, 1, 1), ['2', '3', 'inside'])
+                return str(e)
+
+    def table(*pairs):
+        r = row
+        for a, b in pairs:
+            assert r.count(a) == 1, a
+            r = r.replace(a, b)
+        return {'STUDY-PRICES.tsv': r}
+    A, U, S3, P = {'A': [1, 2], 'B': [3, 4, 5]}, [6], (1, 1, 1), ['3', '1', '1', 'inside', 'under']
+    green = 'x: mode=build targets=Brownfield.B start=2000\n✔ [1/2] Built Brownfield.B (1s)\nsaltbuild EXIT=0\n'
     arms = [
-        ('the made layer', None, 2500, base),
-        ('B is built before A: the shared file is B\'s', {'logs/bf-002.log': 'x: mode=build targets=Brownfield.B start=2000\n✔ [1/2] Built Brownfield.B (1s)\nsaltbuild EXIT=0\n'}, 2500, None),
-        ('a file that no listed theorem imports goes uncharged', {'Brownfield/B.lean': 'import Brownfield.Base\n'}, 2500, None),
-        ('an EXIT that is not 0 is red', {'logs/bf-004.log': 'x: mode=audit imports=Brownfield.B start=4000\n✔ [1/2] Built Brownfield.B (1s)\nsaltbuild EXIT=134\n'}, 2500, None),
-        ('a price written after the green', None, 4500, None),
-        ('a price that is too low', {'STUDY-PRICES.tsv': '#\nB\tPRICE-B.md\t1\t1\ttb\tThe price: 2 to 3 builds.\n'}, 2500, None),
-        ('a price that is too high', {'STUDY-PRICES.tsv': '#\nB\tPRICE-B.md\t4\t5\ttb\tThe price: 2 to 3 builds.\n'}, 2500, None),
-        ('a build more than a day after the green is not the job\'s', {'logs/bf-005.log': 'x: mode=build targets=Brownfield.B start=%d\n' % (4001 + DAY)}, 2500, None),
-        ('a job that names a file by its pattern too', {'STUDY-PRICES.tsv': 'B\tPRICE-B.md\t2\t3\ttb,Brownfield.Oth*\tThe price: 2 to 3 builds.\n', 'logs/bf-006.log': 'x: mode=build targets=Brownfield.Other start=6000\n✔ [1/2] Built Brownfield.Other (1s)\nsaltbuild EXIT=0\n'}, 2500, None),
-        ('a quote that is not on the page', {'PRICE-B.md': 'The price: 2 to 4 builds.\n'}, 2500, 'REFUSED'),
-        ('a listed file that is gone', {LISTS[1]: 'brownfield\ttb\tbrownfield/Brownfield/C.lean:9\n'}, 2500, 'REFUSED'),
+        ('the made layer', None, 2500, (A, U, S3, P, [])),
+        ('B is built before A: the shared file is B\'s, and the row is refused', {'logs/bf-002.log': green}, 2500, 'tb was first green in bf-2'),
+        ('a file that no listed theorem imports goes uncharged', {'Brownfield/B.lean': 'import Brownfield.Base\n'}, 2500, ({'A': [1, 2], 'B': [4, 5]}, [3, 6], (1, 0, 1), P, [])),
+        ('an EXIT that is not 0 is red', {'logs/bf-004.log': 'x: mode=audit imports=Brownfield.B start=4000\n✔ [1/2] Built Brownfield.B (1s)\nsaltbuild EXIT=134\n'}, 2500, (A, U, (0, 2, 1), ['3', '0', '2', 'inside', 'under'], [])),
+        ('a price that is too low', dict(table(('\t2\t3\tThe price: 2 to 3', '\t1\t2\tThe price: 1 to 2')), **{'PRICE-B.md': 'The price: 1 to 2 builds.'}), 2500, (A, U, S3, ['3', '1', '1', 'over', 'under'], [])),
+        ('a price that is too high', dict(table(('\t2\t3\tThe price: 2 to 3', '\t4\t6\tThe price: 4 to 6')), **{'PRICE-B.md': 'The price: 4 to 6 builds.'}), 2500, (A, U, S3, ['3', '1', '1', 'under', 'under'], [])),
+        ('a log that the pages name and the row leaves out is printed', dict(table(('3-5', '3-4,6')), **{'RESULTS-B.md': 'bf-003 to bf-004, 3 in all, bf-006\n'}), 2500, None),
+        ('a page that names a build in a list', {'RESULTS-B.md': '3 in all: bf-004, 003, 100 and 9999 lines\n'}, 2500, (A, U, S3, P, [])),
+        ('no first price', table(('4-5 :: PRICE-A.md :: 4 to 5', '-')), 2500, (A, U, S3, ['3', '1', '1', 'inside', '-'], [])),
+        ('a build that started before the price', None, 3500, 'bf-3 started before'),
+        ('a build that no page names', {'RESULTS-B2.md': 'nothing\n'}, 2500, 'no page of the job names bf-5'),
+        ('a build without a log', table(('3-5', '3-5,7')), 2500, 'no log for bf-7'),
+        ('a build in two jobs', {'STUDY-PRICES.tsv': row + row.replace('B\t', 'C\t', 1)}, 2500, 'bf-3 to 5 is in the job "B" too'),
+        ('a total that is not the row\'s', table(('\t3-5\t', '\t3-4\t')), 2500, 'RESULTS-B.md states 3 builds and the row has 2'),
+        ('a total whose words do not state it', table(('3 :: RESULTS-B.md :: 3 in all', '3 :: RESULTS-B.md :: in all')), 2500, 'the quoted words do not state 3'),
+        ('a price whose words do not state it', table(('\t2\t3\t', '\t2\t4\t')), 2500, 'the quoted words do not state 2 and 4'),
+        ('a quote that is not on the page', {'PRICE-B.md': 'The price: 2 to 4 builds.\n'}, 2500, 'the quoted words are not on PRICE-B.md'),
+        ('a first price that is not on its page', {'PRICE-A.md': 'nothing\n'}, 2500, 'the quoted words are not on PRICE-A.md'),
+        ('a page of the job that is gone', table(('RESULTS-B*.md', 'RESULTS-B*.md RESULTS-C.md')), 2500, 'no page RESULTS-C.md'),
+        ('a theorem in no list', table(('\ttb\t', '\ttc\t')), 2500, 'tc is in no list'),
+        ('a listed file that is gone', {LISTS[1]: 'brownfield\ttb\tbrownfield/Brownfield/C.lean:9\n'}, 2500, 'a listed theorem names a file'),
     ]
-    want = [
-        base,
-        ({'B': [1, 2, 3, 5], 'A': [4]}, [6], (1, 2, 1), None),
-        ({'A': [1, 2], 'B': [4, 5]}, [3, 6], (1, 0, 1), ['1', '2', 'inside']),
-        ({'A': [1, 2], 'B': [3, 4, 5]}, [6], (0, 2, 1), ['2', '3', 'inside']),
-        (base[0], [6], (1, 1, 1), ['0', '1', 'stood before the price']),
-        (base[0], [6], (1, 1, 1), ['2', '3', 'over']),
-        (base[0], [6], (1, 1, 1), ['2', '3', 'under']),
-        (base[0], [6], (1, 1, 1), ['2', '2', 'inside']),
-        (base[0], [6], (1, 1, 1), ['4', '4', 'over']),
-        'REFUSED', 'REFUSED']
     bad = 0
-    for (name, ch, t0, _), w in zip(arms, want):
+    for name, ch, t0, want in arms:
         got = run(ch, t0)
-        if isinstance(w, str):
-            ok = isinstance(got, str) and got.startswith(w)
+        if want is None:
+            ok = not isinstance(got, str) and got[4] == ['# B: named on its pages and not counted: bf-5']
+        elif isinstance(want, str):
+            ok = isinstance(got, str) and got.startswith('REFUSED') and want in got
         else:
-            ok = not isinstance(got, str) and got[:3] == w[:3] and (w[3] is None or got[3] == w[3])
+            ok = got == want
         print('%s  %s%s' % ('ok ' if ok else 'BAD', name, '' if ok else '  got %r' % (got,)))
         bad += not ok
     print('selftest: %d arms, %d bad' % (len(arms), bad))
