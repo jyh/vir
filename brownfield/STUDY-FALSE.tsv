@@ -146,6 +146,7 @@ RESULTS-HARDENED-VUJ-1.md	HV2	planted
 RESULTS-HARDENED-ZV-0.md	HZ2	proof	
 RESULTS-HARDENED-ZV-2.md	HS1	proof	
 RESULTS-HARDENED-ZV-2.md	HS5	cost	
+RESULTS-K2-FAULT.md	K7	proof	it holds; the lesser prediction, no axiom at all, fails
 RESULTS-M2-CV.md	MC3	planted	
 RESULTS-M2-SRC.md	MR3	proof	
 RESULTS-M2-SRC.md	MR6	cost	
@@ -159,6 +160,7 @@ RESULTS-MUSL-ITEM5-P5C.md	P5C-4	proof
 RESULTS-MUSL-ITEM5-P5C.md	P5C-8	cost	
 RESULTS-MUSL-ITEM5-P5E.md	P5E-4	planted	
 RESULTS-MUSL-ITEM5-P5E.md	P5E-5	planted	
+RESULTS-MUSL-ITEM5-P5E.md	P5E-7	cost	it holds; the lines in the price were missed
 RESULTS-MUSL-M2-SPEC.md	S1	proof	
 RESULTS-MUSL-M2-SPEC.md	S2	proof	
 RESULTS-MUSL-M2-SPEC.md	S3	none	it holds; the planted statement is false, as it should be
@@ -197,8 +199,10 @@ RESULTS-STEPS-CRC32.md	NS3	cost
 RESULTS-STEPS-CRC32.md	NS6	size	
 RESULTS-STEPS-P2-ANY.md	SA7	record	
 RESULTS-STEPS-STRLCPY-Z.md	ZN4	planted	
+RESULTS-STEPS-STRLCPY.md	NL1	record	
 RESULTS-STEPS-Z-PACKED.md	PZ7	proof	
 RESULTS-STMT-ID.md	ID3	planted	
+RESULTS-STMT-ID.md	ID4	none	it holds; FAILS stands in the message that it describes
 RESULTS-STRLCPY-CV.md	SC5	planted	
 RESULTS-STRLCPY-CV0.md	SV3	record	
 RESULTS-STRLCPY-SRC.md	SR3	proof	

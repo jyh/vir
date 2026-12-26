@@ -18,7 +18,8 @@ ITS VERDICT is the first cell after the id that begins with one of the words of 
  FALSE" and "THE LINES HOLD; THE COLUMN IS MISSED" are read by hand like the others, and are `none` in STUDY-FALSE.tsv where nothing was missed.
 
 WHAT IT DOES NOT SAY
- - A miss that a row tells in small letters behind a HOLDS is a HOLDS here, so HOLDS is a ceiling.
+ - A miss that a row tells in small letters behind a HOLDS is a HOLDS here, so HOLDS is a ceiling. So is one told by a bare FAIL, for that is what the
+   tests print in rows that hold.
  - A prediction that is scored in running text alone is in no count. A search found fourteen, all of them held (RESULTS-ADLER-TRIPLE.md, AD1 to AD7;
    RESULTS-STEPS-Z-PACKED.md, PZ6 and PZ10 to PZ13; RESULTS-STEPS-CARES-Z.md, NZ8 and NZ9).
  - Not every row is a prediction: some are planted faults, lines of a build log or a price. The last two mostly have no verdict word.
@@ -30,7 +31,7 @@ import collections, glob, os, re, sys, tempfile
 
 ID = re.compile(r"[A-Za-z][A-Za-z0-9′'.-]*\d[A-Za-z0-9′'.-]*(?: *\([^)]{1,30}\))?$|[A-Z]+\d[A-Za-z0-9′'-]*[ ,/]")
 ITEM = re.compile(r"[-*] ([A-Z][A-Za-z0-9′'-]*\d[A-Za-z0-9′'-]*) (?=[A-Z]{4})(.*)")
-MISS = re.compile(r'\b(?:FALSE|FALSIFIED|MISSED|REFUTED|WRONG|FAILED|NOT HOLD|NOT MET)\b')
+MISS = re.compile(r'\b(?:FALSE|FALSIFIED|MISSED|MISS|REFUTED|WRONG|FAILED|FAILS|NOT HOLD|NOT MET|PART|PARTLY|HALF|MIXED)\b')
 WORDS = [(w, k) for k, ws in (
     ('HOLDS', ('HOLDS', 'HOLD', 'HELD', 'TRUE', 'MET')),
     ('FALSE', ('FALSE', 'FALSIFIED', 'DID NOT HOLD', 'DOES NOT HOLD', 'WRONG', 'REFUTED', 'FAILED', 'FAILS', 'MISSED', 'MISS')),
@@ -125,11 +126,11 @@ def selftest():
             '| A4b | x | in part (one of two) |\n| A5 | x | 17 |\n| row | x | FALSE |\n| A6 | x | FALSEHOOD |\n| A7 | FALSE is the claim | HOLDS |\nA8 | FALSE |\n'
             '| WS1-2 | x | **FALSE as pinned** |\n| S3B0-4c | x | HOLDS |\n| B1W5 | x | FALSIFIED |\n| RD1′ (ADDENDUM 1) | x | HELD |\n| `SK4\'\'` | x | MISSED |\n'
             '| BF3 the lift | x | FALSIFIED |\n| TO9, TO10 | HOLD | x |\n| C1 | THE LINES HOLD; THE COLUMN IS MISSED | x |\n| C2 | holds for every n | false |\n'
-            '| C3 | x | HOLDS; a false statement is refused |\n| C4 | x | NOT RUN |\n| mV2 (again) | x | HOLDS |\n| p1 f = 1 | holds on 3 | x |\n| the plant | x |\n'
+            '| C3 | x | HOLDS; a false statement is refused |\n| C4 | x | NOT RUN |\n| mV2 (again) | x | HOLDS |\n| C5 | x | HOLDS IN PART |\n| C6 | x | HOLDS; the lesser one FAILS |\n| C7 | x | HOLD; PRICE MISS |\n| C8 | x | HOLDS: the test prints FAIL |\n| p1 f = 1 | holds on 3 | x |\n| the plant | x |\n'
             '- **D1 FALSE** (the second\n  build)\n- **D2 HOLDS.** One error, and the statement\n  is FALSE\n- D3 HOLDS\n- D4 is FALSE\n- A1 FALSE\n- D5 HOLDS\n\n  not of the item FALSE\nD6 HOLDS\n')
     want = {'A1': 'HOLDS', 'A2': 'FALSE', 'A3': 'PART', 'A4b': 'PART', 'A5': 'no verdict word', 'A6': 'no verdict word', 'A7': 'FALSE', 'WS1-2': 'FALSE', 'S3B0-4c': 'HOLDS',
             'B1W5': 'FALSE', 'RD1′ (ADDENDUM 1)': 'HOLDS', "SK4''": 'FALSE', 'BF3 the lift': 'FALSE', 'TO9, TO10': 'HOLDS', 'C1': 'PART', 'C2': 'PART', 'C3': 'HOLDS',
-            'C4': 'NOT SCORED', 'mV2 (again)': 'HOLDS', 'D1': 'FALSE', 'D2': 'PART', 'D3': 'HOLDS', 'D5': 'HOLDS'}
+            'C4': 'NOT SCORED', 'mV2 (again)': 'HOLDS', 'C5': 'PART', 'C6': 'PART', 'C7': 'PART', 'C8': 'HOLDS', 'D1': 'FALSE', 'D2': 'PART', 'D3': 'HOLDS', 'D5': 'HOLDS'}
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, 's4'))
         for f in ('RESULTS-X.md', 's4/RESULTS-Y.md', 'NOTES-Z.md'):
