@@ -23,8 +23,10 @@ THE RULES
    before the price page's first commit, one that is in two jobs, a theorem that is in no list or was first green in a build
    that is not the job's, and a total that differs from the one the job's page states. The numbers of the logs that the pages
    name between the job's first and last build and that the row leaves out are printed.
- EVERY LISTED THEOREM is in one row of STUDY-PRICES.tsv or in one row of STUDY-NOPRICE.tsv (no range of builds was written before
-   it; the page and the words of a ceiling, where there is one). `prices` REFUSES a theorem that is in neither, or in two rows.
+ EVERY LISTED THEOREM is in one row of STUDY-PRICES.tsv or in one row of STUDY-NOPRICE.tsv (for the last step to it, no range of
+   builds and no plain number was found; the page and the words of a ceiling, where there is one). `prices` REFUSES a theorem that
+   is in neither, or in two rows. A stage before that last step that had a price of its own stands in the same row (column
+   `earlier`), held to its page, its logs and the pages that name them as a job is. It ends in no listed theorem and is in no sum.
  THE PRICE is the last one that was written before the job's first build. Where it replaced an earlier one (column `first`), the
    verdict against that one is printed too. A first price of two parts (`35-90+10-17`) is their sum.
 
@@ -35,7 +37,8 @@ WHAT IT DOES NOT SAY
  - A price page is a page for a job, and a job is not always one theorem: `prices` lists jobs.
  - `prices` counts what the pages name. A build that a job made and no page of it names is not counted (the whole of
    ares_create_query has 7 such probes: bf-719 to 721, 747, 759, 870, 871).
- - That STUDY-NOPRICE.tsv is right to say "no range" is one reader's search; the tool checks only that no theorem is forgotten.
+ - That STUDY-NOPRICE.tsv is right to say "no price" is one reader's search, and its earlier stages are those that were found; the
+   tool checks only that no theorem is forgotten.
  - A file is read for its numbers: a page that names a log of another job
    does not make it this job's, and which of them are is the choice of the reader who wrote the row.
 """
@@ -224,22 +227,9 @@ def prices(L, out, table=None, when=first_commit_ms):
     def said(page, words):
         if ' '.join(words.split()) not in text(page):
             no('the quoted words are not on %s' % page)
-    out.write('# made by tools/study_cost.py prices from STUDY-PRICES.tsv; the rules are in its header\n')
-    out.write('job\tpage\tpriced\tbuilds\tgreen\tred\tverdict\tfirst_price\tagainst_it\n')
-    names = {t[1]: t[2] for t in L.theorems}
-    tally, first_tally, taken, over, low_sum, high_sum = collections.Counter(), collections.Counter(), {}, [], 0, 0
-    placed = {}
-    for i, line in enumerate(open(table, encoding='utf-8'), 1):
-        if line.startswith('#') or not line.strip() or line.startswith('job\t'):
-            continue
-        c = line.rstrip('\n').split('\t')
-        if len(c) != 10:
-            no('%d cells, not 10' % len(c))
-        job, page, low, high, quote, first, theorems, logs, pages, total = c
-        lo, hi = int(low), int(high)
-        said(page, quote)
-        if '%d' % lo not in quote or '%d' % hi not in quote:
-            no('the quoted words do not state %d and %d' % (lo, hi))
+
+    def builds(who, page, logs, pages):
+        """the builds of a job or a stage. Each has a log, started after the price's page was first written, is in no other row, and is named by one of the pages"""
         ns = set()
         for part in logs.split(','):
             a, _, b = part.partition('-')
@@ -254,7 +244,7 @@ def prices(L, out, table=None, when=first_commit_ms):
         twice = [n for n in ns if n in taken]
         if twice:
             no('%s is in the job "%s" too' % (runs(twice), taken[min(twice)]))
-        taken.update((n, job) for n in ns)
+        taken.update((n, who) for n in ns)
         cited = set()
         for g in pages.split():
             fs = [os.path.basename(p) for p in glob.glob(os.path.join(L.root, g))]
@@ -264,6 +254,24 @@ def prices(L, out, table=None, when=first_commit_ms):
                 cited |= named(open(os.path.join(L.root, f), encoding='utf-8').read())
         if ns - cited:
             no('no page of the job names %s' % runs(ns - cited))
+        return ns, cited
+    out.write('# made by tools/study_cost.py prices from STUDY-PRICES.tsv; the rules are in its header\n')
+    out.write('job\tpage\tpriced\tbuilds\tgreen\tred\tverdict\tfirst_price\tagainst_it\n')
+    names = {t[1]: t[2] for t in L.theorems}
+    tally, first_tally, taken, over, plain, low_sum, high_sum = collections.Counter(), collections.Counter(), {}, [], [], 0, 0
+    placed, replaced = {}, 0
+    for i, line in enumerate(open(table, encoding='utf-8'), 1):
+        if line.startswith('#') or not line.strip() or line.startswith('job\t'):
+            continue
+        c = line.rstrip('\n').split('\t')
+        if len(c) != 10:
+            no('%d cells, not 10' % len(c))
+        job, page, low, high, quote, first, theorems, logs, pages, total = c
+        lo, hi = int(low), int(high)
+        said(page, quote)
+        if '%d' % lo not in quote or '%d' % hi not in quote:
+            no('the quoted words do not state %d and %d' % (lo, hi))
+        ns, cited = builds(job, page, logs, pages)
         for t in theorems.split(','):
             if t not in names:
                 no('%s is in no list' % t)
@@ -289,7 +297,9 @@ def prices(L, out, table=None, when=first_commit_ms):
                 no('the quoted words do not state %s' % r)
             a, b = (sum(int(x[k]) for x in ends) for k in (0, 1))
             fp, w = '%d to %d' % (a, b) if a != b else str(a), side(len(ns), a, b)
+            replaced += 1
         tally[v] += 1
+        plain += [v] if lo == hi else []
         first_tally[w] += 1
         low_sum, high_sum = low_sum + lo, high_sum + hi
         g, r, z = L.split(ns)
@@ -297,30 +307,44 @@ def prices(L, out, table=None, when=first_commit_ms):
         rest = {n for n in cited if min(ns) < n < max(ns)} - ns
         if rest:
             over.append('# %s: named on its pages and not counted: %s\n' % (job, runs(rest)))
-    jobs_end, what = len(placed), 'STUDY-NOPRICE.tsv'
+    jobs_end, made, what, stages = len(placed), len(taken), 'STUDY-NOPRICE.tsv', []
     for i, line in enumerate(open(os.path.join(os.path.dirname(table), what), encoding='utf-8'), 1):
         if line.startswith('#') or not line.strip() or line.startswith('theorems\t'):
             continue
         c = line.rstrip('\n').split('\t')
-        if len(c) != 3:
-            no('%d cells, not 3' % len(c))
+        if len(c) != 4:
+            no('%d cells, not 4' % len(c))
         if (c[1] == '-') != (c[2] == '-'):
             no('a page without its words, or words without their page')
         if c[1] != '-':
             said(c[1], c[2])
+        for e in c[3].split(' ;; ') if c[3] != '-' else []:
+            r, page, words, logs, pages = e.split(' :: ')
+            lo, hi = map(int, r.split('-'))
+            said(page, words)
+            if not {str(lo), str(hi)} <= set(re.findall(r'\d+', words)):
+                no('the quoted words do not state %s' % r)
+            n = len(builds('a stage before ' + c[0], page, logs, pages)[0])
+            stages.append((c[0], page, lo, hi, n, side(n, lo, hi)))
         for t in c[0].split(','):
             if t not in names:
                 no('%s is in no list' % t)
             if t in placed:
                 no('%s has a place already (%s)' % (t, placed[t]))
-            placed[t] = 'no range'
+            placed[t] = 'no price'
     lost = sorted(set(names) - set(placed))
     if lost:
         raise SystemExit('REFUSED: in neither STUDY-PRICES.tsv nor STUDY-NOPRICE.tsv: %s' % ', '.join(lost))
-    out.write('# theorems: %d end a priced job, %d have no range of builds before them\n' % (jobs_end, len(placed) - jobs_end))
-    out.write('# jobs %d, priced %d to %d builds in sum, made %d\n' % (sum(tally.values()), low_sum, high_sum, len(taken)))
+    out.write('# theorems: %d end a priced job, %d have no price for their last step\n' % (jobs_end, len(placed) - jobs_end))
+    out.write('# jobs %d, priced %d to %d builds in sum, made %d\n' % (sum(tally.values()), low_sum, high_sum, made))
     out.write('# by the price: inside %d, over %d, under %d\n' % (tally['inside'], tally['over'], tally['under']))
     out.write('# by the first price written: inside %d, over %d, under %d\n' % (first_tally['inside'], first_tally['over'], first_tally['under']))
+    out.write('# jobs whose price had replaced an earlier one: %d\n' % replaced)
+    out.write('# jobs with a plain number for a price: %d, that took just so many %d, more %d, fewer %d\n' % (len(plain), plain.count('inside'), plain.count('over'), plain.count('under')))
+    ends = [s[5] for s in stages]
+    out.write('# stages before an unpriced last step that had a price of their own: %d, inside %d, over %d, under %d\n' % (len(ends), ends.count('inside'), ends.count('over'), ends.count('under')))
+    for s in stages:
+        out.write('#   before %s: %s, %d to %d, made %d, %s\n' % s)
     out.write(''.join(over))
 
 
@@ -336,7 +360,7 @@ def selftest():
             'PRICE-A.md': 'at first 4 to 5\n', 'PRICE-B.md': 'The price:\n2 to 3 builds.\n',
             'RESULTS-B.md': 'bf-003 to bf-004, 3 in all\n', 'RESULTS-B2.md': 'then bf-005\n',
             'STUDY-PRICES.tsv': 'job\tpage\n' + row,
-            'STUDY-NOPRICE.tsv': 'theorems\tpage\twords\nta\tPRICE-A.md\tat first 4\n',
+            'STUDY-NOPRICE.tsv': 'theorems\tpage\twords\tearlier\nta\tPRICE-A.md\tat first 4\t-\n',
             'logs/bf-001.log': 'x: mode=build targets=Brownfield.Base start=1000\nsaltbuild EXIT=1\n',
             'logs/bf-002.log': 'x: mode=build targets=Brownfield.A start=2000\n✔ [1/2] Built Brownfield.A (1s)\nsaltbuild EXIT=0\n',
             'logs/bf-003.log': 'x: mode=build targets=Brownfield.BB start=3000\nsaltbuild EXIT=1\n',
@@ -362,7 +386,7 @@ def selftest():
                 got = o.getvalue().split('\n')
                 cells = [x for x in got if x.startswith('B\t')][0].split('\t')
                 return ({m.split('.')[-1]: L.charged[m] for m in L.order}, L.uncharged, L.split(L.charged['Brownfield.B']), cells[3:7] + cells[8:],
-                        [x for x in got if 'not counted' in x])
+                        [x for x in got if 'not counted' in x], [x for x in got if x.startswith('#   before')])
             except SystemExit as e:
                 return str(e)
 
@@ -372,6 +396,9 @@ def selftest():
             assert r.count(a) == 1, a
             r = r.replace(a, b)
         return {'STUDY-PRICES.tsv': r}
+
+    def stage(r, logs):
+        return {'STUDY-NOPRICE.tsv': 'ta\tPRICE-A.md\tat first 4\t%s :: PRICE-A.md :: at first 4 to 5 :: %s :: RESULTS-A.md\n' % (r, logs), 'RESULTS-A.md': 'bf-002, bf-005 and bf-006\n'}
     A, U, S3, P = {'A': [1, 2], 'B': [3, 4, 5]}, [6], (1, 1, 1), ['3', '1', '1', 'inside', 'under']
     green = 'x: mode=build targets=Brownfield.B start=2000\n✔ [1/2] Built Brownfield.B (1s)\nsaltbuild EXIT=0\n'
     arms = [
@@ -395,11 +422,16 @@ def selftest():
         ('a first price that is not on its page', {'PRICE-A.md': 'nothing\n'}, 2500, 'the quoted words are not on PRICE-A.md'),
         ('a page of the job that is gone', table(('RESULTS-B*.md', 'RESULTS-B*.md RESULTS-C.md')), 2500, 'no page RESULTS-C.md'),
         ('a theorem in no list', table(('\ttb\t', '\ttc\t')), 2500, 'tc is in no list'),
-        ('a theorem in neither file', {'STUDY-NOPRICE.tsv': 'theorems\tpage\twords\n'}, 2500, 'in neither STUDY-PRICES.tsv nor STUDY-NOPRICE.tsv: ta'),
-        ('a theorem in both files', {'STUDY-NOPRICE.tsv': 'ta,tb\t-\t-\n'}, 2500, 'STUDY-NOPRICE.tsv line 1: tb has a place already (B)'),
+        ('a theorem in neither file', {'STUDY-NOPRICE.tsv': 'theorems\tpage\twords\tearlier\n'}, 2500, 'in neither STUDY-PRICES.tsv nor STUDY-NOPRICE.tsv: ta'),
+        ('a theorem in both files', {'STUDY-NOPRICE.tsv': 'ta,tb\t-\t-\t-\n'}, 2500, 'STUDY-NOPRICE.tsv line 1: tb has a place already (B)'),
         ('a theorem that ends two jobs', table(('\ttb\t', '\ttb,tb\t')), 2500, 'tb ends the job "B" too'),
-        ('a ceiling whose words are not on its page', {'STUDY-NOPRICE.tsv': 'ta\tPRICE-A.md\tat most 4\n'}, 2500, 'STUDY-NOPRICE.tsv line 1: the quoted words are not on PRICE-A.md'),
-        ('a ceiling without its page', {'STUDY-NOPRICE.tsv': 'ta\t-\tat first 4\n'}, 2500, 'words without their page'),
+        ('a ceiling whose words are not on its page', {'STUDY-NOPRICE.tsv': 'ta\tPRICE-A.md\tat most 4\t-\n'}, 2500, 'STUDY-NOPRICE.tsv line 1: the quoted words are not on PRICE-A.md'),
+        ('a ceiling without its page', {'STUDY-NOPRICE.tsv': 'ta\t-\tat first 4\t-\n'}, 2500, 'words without their page'),
+        ('an earlier stage, under its price', stage('4-5', '6'), 2500, ['#   before ta: PRICE-A.md, 4 to 5, made 1, under']),
+        ('an earlier stage with a build of a job', stage('4-5', '5-6'), 2500, 'bf-5 is in the job "B" too'),
+        ('an earlier stage whose words do not state its price', stage('3-5', '6'), 2500, 'STUDY-NOPRICE.tsv line 1: the quoted words do not state 3-5'),
+        ('an earlier stage whose build no page names', dict(stage('4-5', '6'), **{'RESULTS-A.md': 'bf-005\n'}), 2500, 'no page of the job names bf-6'),
+        ('an earlier stage that started before its price', stage('4-5', '2'), 2500, 'bf-2 started before the price was written'),
         ('a first price that is a sum', dict(table(('4-5 :: PRICE-A.md :: 4 to 5', '1-2+1-3 :: PRICE-A.md :: 1 to 2 and 1 to 3')), **{'PRICE-A.md': 'at first 4, 1 to 2 and 1 to 3\n'}), 2500, (A, U, S3, ['3', '1', '1', 'inside', 'inside'], [])),
         ('a sum that its words do not state', table(('4-5 :: PRICE-A.md', '4-5+1-2 :: PRICE-A.md')), 2500, 'the quoted words do not state 4-5+1-2'),
         ('a listed file that is gone', {LISTS[1]: 'brownfield\ttb\tbrownfield/Brownfield/C.lean:9\n'}, 2500, 'a listed theorem names a file'),
@@ -411,8 +443,10 @@ def selftest():
             ok = not isinstance(got, str) and got[4] == ['# B: named on its pages and not counted: bf-5']
         elif isinstance(want, str):
             ok = isinstance(got, str) and got.startswith('REFUSED') and want in got
+        elif isinstance(want, list):
+            ok = not isinstance(got, str) and got[5] == want
         else:
-            ok = got == want
+            ok = got[:5] == want and got[5] == []
         print('%s  %s%s' % ('ok ' if ok else 'BAD', name, '' if ok else '  got %r' % (got,)))
         bad += not ok
     print('selftest: %d arms, %d bad' % (len(arms), bad))

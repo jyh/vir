@@ -20,6 +20,8 @@ spike and grew into a layer.
    build logs: propext, Classical.choice and Quot.sound at most. With `-v` it names the log for each.
 
 ## The theorems, and where to start
+`STUDY-SUMMARY.md` has the layer on one page: what the theorems cost in builds against their prices, how the predictions did, and what the theorems on overflows say.
+
 Three lists name x86 theorems, each with its file and line (`python3 -I tools/axioms_census.py` prints how many):
 - `HEADLINES-BROWNFIELD-X86.tsv`: the plain translations, three theorems of the compiler, and two small probes (`u32_add`, `land`).
 - `HEADLINES-BROWNFIELD-X86-HARDENED.tsv`: programs translated so that a read of a cell that may not hold a byte stops them. musl, the whole

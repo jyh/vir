@@ -127,7 +127,7 @@ def totals(rows):
         'have neither a run nor a stop: %d, of them with a bound on the steps %d' % (n(lambda r: not (r['run'] or r['room'] or r['ovf'])), n(lambda r: r['steps'] and not (r['run'] or r['room'] or r['ovf']))),
         'have a run, no stop and a bound on the steps: %d' % n(lambda r: r['run'] and r['steps'] and not (r['room'] or r['ovf'])),
         'of those with a run and a stop, have a stronger form: %d' % n(lambda r: r['run'] and r['room'] and r['stronger']),
-        'say what stands in memory: %d, only the value %d' % (n(lambda r: r['cells']), n(lambda r: not r['cells'])),
+        'say what stands in memory: %d, nothing of memory %d' % (n(lambda r: r['cells']), n(lambda r: not r['cells'])),
         'theorems of STUDY-OVERFLOW.tsv: %d, among the listed %d, with a run or a stop for lack of room %d' % (len(O), n(lambda r: r['both'], O), n(lambda r: r['run'] or r['room'], O)),
     ]) + '\n'
 
@@ -142,7 +142,7 @@ def selftest():
             study_cost.EXTRA[0][1]: ': ∃ mm, ' + END, 'o_pair': ': ' + END}
     right = 'listed theorems: 5\nbegin with a run that ends in a value: 3\nallow a stop for lack of room: 2, of them without a run 0\n' \
             'allow a stop at an overflow too: 1, of them without the stop for lack of room 0\nhave neither a run nor a stop: 2, of them with a bound on the steps 1\n' \
-            'have a run, no stop and a bound on the steps: 1\nof those with a run and a stop, have a stronger form: 1\nsay what stands in memory: 2, only the value 3\n' \
+            'have a run, no stop and a bound on the steps: 1\nof those with a run and a stop, have a stronger form: 1\nsay what stands in memory: 2, nothing of memory 3\n' \
             'theorems of STUDY-OVERFLOW.tsv: 1, among the listed 0, with a run or a stop for lack of room 0\n'
     ch = lambda k, a, b: {k: base[k].replace(a, b)}
     # name, what changes in the statements, faults wanted, the lines of the totals that change (None: not asked)
