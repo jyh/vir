@@ -1,0 +1,30 @@
+# the priced jobs of the study that end in a listed theorem: read by hand from the price pages, one row a job; tools/study_cost.py prices checks each quote and counts
+# low, high: builds, as the page states them. Where a page was priced again BEFORE its first build the later figure is taken; a new price after a build is not.
+# what: the listed theorems (their charged builds are the job's), and by pattern the witness files, where the page prices a witness. A price page that is not here ends in no listed theorem, or states no number of builds.
+job	page	low	high	what	quote
+first small probe, the x86 side	PRICE-TARGET-SIDE.md	3	11	u32_add_x86_concrete,u32_add_x86_run	3–11 bf builds, about 0.2–0.6 seat-days at this branch's pace
+crc32_z, plain	PRICE-CRC32-X86.md	32	71	crc32_x86,Brownfield.S2B.X86WitCr	The restated price is about 32–71 builds
+sudo's old loop and the two versions, plain	PRICE-SUDO-ITEM5-X86.md	13	17	unesc_p1_x86_value,unesc_item5_x86	p1 at x86, item 5 included: 13–17 logs.
+c-ares count, size, two writers, versions, plain	PRICE-CARES-ITEM5-X86.md	42	63	cares_size_x86_value,cares_count_x86_value,cares_fixed_x86_value,cares_p1_x86_value,cares_p1_x86_value_tight,cares_versions_x86	Total ≈ 42–63 logs
+c-ares size, hardened	PRICE-HARDENED-CHAIN.md	9	16	cares_size_x86j_value,Brownfield.S2B.X86WitZj	| **total** | **9–16**, against the plain chain's 19 |
+c-ares count, hardened	PRICE-HARDENED-COUNT.md	10	16	cares_count_x86j_value	10–16 logs (the plain 11,
+c-ares two writers, hardened	PRICE-HARDENED-WRITERS.md	15	24	cares_fixed_x86j_value,cares_p1_x86j_value,cares_p1_x86j_value_tight	**Both: 15–24 logs at P2,** reds included.
+sum_copy, hardened	PRICE-HARDENED-NEXT.md	5	9	sumcopy_x86j	**5–9 logs.** It confirms the pattern outside c-ares at the smallest cost.
+sudo's three programs and the versions, hardened	PRICE-HARDENED-NEXT.md	25	45	unesc_x86j,unesc_p1_x86j_value,unesc_item5_x86j,unesc_m2_x86j,unesc_m2_x86j_value,Brownfield.S2B.X86WitUnj	(three programs and a composition with a witness and main side). **25–45 logs.**
+strlcpy, hardened	PRICE-HARDENED-NEXT.md	6	10	strlcpy_x86j	3. **strlcpy, hardened:** 4 statements; **6–10 logs**
+adler32_z, hardened	PRICE-HARDENED-NEXT.md	20	40	adler_x86j	**20–40 logs**, after a design note on block 18.
+crc32_z, hardened	PRICE-HARDENED-NEXT.md	12	16	crc32_x86j	IS priced by this pattern: **12–16 logs**
+the whole of ares_create_query	PRICE-CARES-WHOLE-LEAN.md	25	63	cares_whole_x86j_value,cares_whole_x86j_out,Brownfield.S2B.X86WitW4*	| **total** | | **25–63** |
+sudo's loop from its closed program, x86	PRICE-UNESC-W-X86.md	16	38	unesc_w_x86j_value,unesc_w_x86j_out,unesc_w_x86j_out_code,Brownfield.S2B.X86WitUw*	| **total** | | **16–38** |
+musl __dn_expand, x86	PRICE-MUSL-DN-X86.md	21	46	dn_x86j_value,dn_x86j_out,Brownfield.S2B.X86WitDn,Brownfield.S2B.X86WitDn[GR]*,Brownfield.S2B.X86WitDnMain	| **total** | | **21–46** | 37 (29 without the dispatch) |
+the agent's musl fix, x86	PRICE-MUSL-M2-X86.md	12	29	dnM2_x86j_value,dnM2_x86j_out,Brownfield.S2B.X86WitDnM2*	| **total** | | **12–29** | 32 |
+the agent's musl fix against the release's	PRICE-MUSL-M2-VERSIONS-V112.md	4	9	dn_versions_m2_v112_x86j,Brownfield.S2B.X86VersionsDnM2Wit	| **total** | | **4–9** | 4 (the two templates' L and X together) |
+steps: musl __dn_expand	PRICE-STEPS-DN.md	10	19	dn_x86j_steps	Total: about 10 to 19 builds
+steps: strlcpy in its string's length	PRICE-STEPS-STRLCPY-L.md	8	15	strlcpy_x86_steps_z	most copied, and 8 to 15 builds
+steps: c-ares count	PRICE-STEPS-CARES.md	3	6	cares_count_x86j_steps	Estimate 3 to 6.
+steps: the agent's c-ares count	PRICE-STEPS-CARES-A1.md	3	3	cares_count_a1_x86j_steps	3 builds. RESULTS-STEPS-CARES-A1 beside rows 1020 and 1021.
+steps: adler32_z, hardened	PRICE-STEPS-ADLER-J.md	6	11	adler32_x86j_steps	6 to 11 builds.
+steps: crc32_z, hardened	PRICE-STEPS-CRC32-J.md	3	3	crc32_x86j_steps	3 builds, as rows 1020 to 1022 and 1025.
+steps: c-ares count in its string's length	PRICE-STEPS-Z-K.md	10	20	cares_count_x86j_steps_z	10 to 20 builds
+steps: sudo's loop in its arguments' length	PRICE-STEPS-Z-PACKED.md	14	24	unesc_x86j_steps_z	**Estimate: 14 to 24 builds.**
+cJSON_Minify, from its specification to x86	PRICE-CJSON.md	49	153	cjson_minify_x86_out_reaches,Brownfield.S2B.X86WitCj*	| **total** | **49–153** (L2 20–69 · x86 29–84), H unpriced | |
