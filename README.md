@@ -145,7 +145,7 @@ refused `km/`, so `reproduce.sh` ended rc 1 on that check.)* Use a checkout of i
   faults are gone, not that the logic is proved consistent. The check ran on one machine with one OCaml version (5.4.1), and it replayed the proofs: no statement was
   judged again.)*
 - **No check that runs on a change reads the axioms of the Lean files.** `AXIOM-WALK.md` says what was read once, by hand, for axioms beyond the usual three
-  (1,269 of the 1,298 library files, none found), and which files were not read.
+  (1,269 of the 1,298 entries in the lists of library files, none found), and which files were not read.
 
 ## The typing amendment B → B′
 `predictions/PREDICTIONS-amend-10.md` (14efadc) declares a second scoring in a new typing style: the VIR's

@@ -1,7 +1,7 @@
 # STUDY-SUMMARY: what it cost to prove theorems about our compiler's x86-64 code for existing C, how often we knew the answer before, and what an overflow writes
 
-Fourth form, 2026-12-26. The study closes on Friday 2027-01-08; what is not done then stays on this page as not done.
-Each of the first three forms was read by a model that had not written it, the third in its changed parts only. What the reads found is mended here; they changed table 1 most.
+Fifth form, 2026-12-26. The study closes on Friday 2027-01-08; what is not done then stays on this page as not done.
+Each of the first four forms was read by a model that had not written it, the third in its changed parts only, the fourth by a model of another provider. What the reads found is mended here; they changed table 1 and the counts of section 2 most.
 
 **The question.** Take C that already exists and that we did not write. What does it cost to prove a theorem about it and to carry that theorem to the x86-64 code that our compiler makes of it, and how often did we know the answer before we proved it?
 **The limit that comes first.** The theorems begin at the output of our translator. That this output does what the C does is tested, on many inputs, and is not proved; and the processor is a model in Lean.
@@ -21,13 +21,13 @@ Each of the first three forms was read by a model that had not written it, the t
 
 ## 1. What a theorem cost
 **94 theorems in 84 files:** the 93 of this folder's three lists (`HEADLINES-BROWNFIELD-*.tsv`) and the one of `cJSON_Minify`.
-80 of them are about these programs, in 74 files (median 10; 19 took 3 or fewer); 10 are about two probes of a few lines, `u32_add` and `land`, and 4 about the compiler itself, for every program.
+80 of them are about these programs, in 74 files (median 10; 17 took 3 or fewer); 10 are about two probes of a few lines, `u32_add` and `land`, and 4 about the compiler itself, for every program.
 
 **What the 94 say.** 75 of them begin with a run: *if* the program, run in our intermediate language, ends with a value, then the x86 code comes to the same answer. 74 of these let the code stop for lack of room instead, 12 of them also at an arithmetic overflow. So they do not say that the program ends: one that loops for ever meets such a statement. (Two of the compiler's own, `compile_x86` and `compile_x86_proved`, also say something of a run that goes on: its first n steps take the machine at least n steps, unless the code stops for lack of room or at an overflow. And `compile_x86` covers a run that ends in a fault.) The other 19 ask for no run: given room enough, the x86 code comes to its answer, in 18 of them within a number of steps that the theorem states. For 42 of the 74 there is a second theorem with neither the run nor the stop (`RESULTS-TOTAL-OF.md`); these are not among the 94. The two for the agent's fix of musl still assume that the specification, which counts its own steps, ends within them; `dnM2_x86j_out_answers` does not.
 16 of the 94 say what stands in memory afterwards, at least in the buffers that the program writes; the other 78 say nothing of memory.
 
-There are 1,572 logged builds. Each is charged once, to the first of the 94 theorems, by date, that needed the file it built: 1,144 are charged (569 green, 571 red, 4 without a verdict), and 428 belong to none of the 94.
-For a file the median is 9 builds and the largest is 116; 26 of the 84 took 3 or fewer. `STUDY-CHARGES.tsv` has the line of each file.
+There are 1,572 logged builds. A file belongs to the first of the 94 theorems, by date, that needed it, and a build is charged once, to the last of the theorems whose files it names or built: 1,183 are charged (596 green, 583 red, 4 without a verdict), and 389 belong to none of the 94.
+For a file the median is 9 builds and the largest is 117; 24 of the 84 took 3 or fewer, and 1 of these has none, for it was only ever built together with a later one's. `STUDY-CHARGES.tsv` has the line of each file.
 
 **44 jobs had a price and end in a listed theorem.** 32 ended inside their range, 7 over it, 5 under it. In sum 481 to 952 builds were priced and 743 were made, no build counted for two jobs.
 They end in 74 of the 94 theorems. For the last step to the other 20 we found no range and no plain number, at most a ceiling; `STUDY-NOPRICE.tsv` names them. We know of 4 stages before such a last step that had a range of their own, and 4 of them ended inside it: the proofs about the source of sudo's loop, two such stages for `adler32_z`, and a general theorem about memory. They end in no listed theorem, so they are in that file and not in the table; there may be more of them.
@@ -91,26 +91,27 @@ They end in 74 of the 94 theorems. For the last step to the other 20 we found no
 - Builds are not hours, and nothing here says what the same work would cost anybody else.
 
 ## 2. Predictions, and what the false ones were wrong about
-Before a run we wrote down what it would show, and afterwards we scored it. The 490 result pages have 2,817 numbered table rows, most of them such predictions. By the first verdict word of each row 2,483 hold, 158 are false, 32 hold in part, 5 are not scored, 4 are records, and 135 have no such word. **Read 2,483 as a ceiling:** a row that says "holds, but for the count in it, which is false" is counted there, and so is a row whose outcome a trial run had shown before the row was written. `PREDICTIONS-CARES-WHOLE-X86-MAIN` has two of that sort, P1 and P2, and names the trial; how many there are in all is not counted.
-All 190 rows that read as false or in part were read one by one. 8 of them are no missed predictions. **182 are:**
+Before a run we wrote down what it would show, and afterwards we scored it. The 490 result pages have 3,178 numbered rows, most of them such predictions: lines of a table, and on a few pages items of a list. 2,723 hold, 204 are false, 89 hold in part, 6 are not scored, 4 are records, and 152 have no word of a verdict. That goes by the first such word of a row, but a row that says "holds" and has a word like FALSE or MISSED in capitals further on is read as holding in part. **Read 2,723 as a ceiling:** a row that tells a miss in small letters behind its "holds" is counted there, and so is a row whose outcome a trial run had shown before the row was written. `PREDICTIONS-CARES-WHOLE-X86-MAIN` has two of that sort, P1 and P2, and names the trial; how many there are in all is not counted. 9 more table lines have such a word and no number of their own; we read them, and none is a missed prediction.
+All 293 rows that read as false or in part were read one by one. 22 of them are no missed predictions. **271 are:**
 
 | kind | what it was wrong about | false | in part |
 |---|---|---|---|
-| `program` | what is true of the program: a premise its theorem needs, an invariant, which case can occur | 6 | 0 |
-| `translator` | what the translator T does with a program: accepts it or not, which fault it shows, what it changes | 6 | 2 |
+| `program` | what is true of the program: a premise its theorem needs, an invariant, which case can occur | 7 | 1 |
+| `translator` | what the translator T does with a program: accepts it or not, which fault it shows, what it changes | 7 | 6 |
 | `size` | a size or a number of steps of the compiled program | 4 | 0 |
-| `proof` | how a proof goes: green at the first build, by the named lemmas, where it fails first | 45 | 3 |
-| `planted` | what a planted mistake does: how many errors, at which line, of which kind, or none | 26 | 8 |
-| `tool` | what Lean, lake, a sanitizer or a script of the study does | 15 | 2 |
-| `record` | the study's own files: which logs belong to a stage, which files changed, how many entries a list has | 22 | 8 |
-| `cost` | lines, builds, heartbeats, minutes or memory that the work took | 27 | 8 |
-| `none` | no missed prediction: a fault planted on purpose, the prediction was "false" and it is, or one half holds and the other was not run | 7 | 1 |
+| `proof` | how a proof goes: green at the first build, by the named lemmas, where it fails first | 70 | 12 |
+| `planted` | what a planted mistake does: how many errors, at which line, of which kind, or none | 29 | 23 |
+| `tool` | what Lean, lake, a sanitizer or a script of the study does | 15 | 5 |
+| `record` | the study's own files: which logs belong to a stage, which files changed, how many entries a list has | 25 | 13 |
+| `cost` | lines, builds, heartbeats, minutes or memory that the work took | 40 | 14 |
+| `none` | no missed prediction: a fault planted on purpose, the prediction was "false" and it is, one half holds and the other was not run, or the word of failure belongs to another thing than the prediction | 7 | 15 |
 
 A row with several misses has the first kind of the table that one of them is of.
-- **82 of the 182 are about our own work** (`tool`, `record`, `cost`), 82 about how a proof or a planted mistake would go, and **18 about the program, its translation or its compiled size.**
-- The 6 of the kind `program`: a premise that the proof turned out not to need (`RESULTS-CARES-FAULT`, CF3); two of four loop invariants stated wrong, and one of the four versions that were made wrong on purpose, which is true (`RESULTS-CJSON-SPEC-0A-R`, IV1 and IV3); a premise more for the checked `crc32_z` (`RESULTS-CLOSED-CALLS`, CC2); a bound that a proof needed and the pinned list lacked (`RESULTS-DN-S3`, SP6); and a case taken for impossible that is reached (`RESULTS-SUDO-VALUE-2`, UW2).
-- **These are counts and no rates.** The rows that hold were not sorted by kind, so the table does not say which kind we get wrong most often. And 182 is a floor, as 2,483 is a ceiling.
-- The kinds are one reader's (`STUDY-FALSE.tsv`): the author of this page, who also wrote some of the result pages. A second reader read all the rows, and ten kinds were changed after that.
+- **112 of the 271 are about our own work** (`tool`, `record`, `cost`), 134 about how a proof or a planted mistake would go, and **25 about the program, its translation or its compiled size.**
+- **The fourth form of this page had 182 missed predictions here.** Its tool did not know an id like `WS1-2` or `RD1′`, so 280 scored rows were in no count, 50 of them false or in part, and 35 pages were not seen at all, 28 of them about the whole of `ares_create_query` and about sudo's closed program. The reader of another provider found that. We then looked for the same fault in other shapes: scores that stand in lists, an id with words behind it (the reader had found one of these too), and rows that begin with "holds" and go on to a miss. That gave 53 rows more to read, and 39 of them are missed predictions.
+- The 8 of the kind `program`: a premise that the proof turned out not to need (`RESULTS-CARES-FAULT`, CF3); two of four loop invariants stated wrong, and one of the four versions that were made wrong on purpose, which is true (`RESULTS-CJSON-SPEC-0A-R`, IV1 and IV3); a premise more for the checked `crc32_z` (`RESULTS-CLOSED-CALLS`, CC2); a bound that a proof needed and the pinned list lacked (`RESULTS-DN-S3`, SP6); a case taken for impossible that is reached (`RESULTS-SUDO-VALUE-2`, UW2); a premise that a lemma of `ares_create_query` lacked (`RESULTS-CARES-WHOLE-S2-2`, WS22-2); and sudo's old loop, said to write past its buffer on an input on which it first reads past the input's end (`RESULTS-SUDO-D6-INTAKE`, DI4).
+- **These are counts and no rates.** The rows that hold were not sorted by kind, so the table does not say which kind we get wrong most often. And 271 is a floor, as 2,723 is a ceiling.
+- The kinds are one reader's (`STUDY-FALSE.tsv`): the author of this page, who also wrote some of the result pages. A second reader read all the rows. Of the first 190, ten kinds were changed after that. For the 103 that this form adds it was not shown the author's kinds; it gave the same one for 100, and one of the other three was changed.
 - "Heartbeats", in the table, are Lean's own measure of the work that a proof takes.
 
 ## 3. What an overflow writes
@@ -122,11 +123,11 @@ Most theorems about C say that a program is safe. These are about two loops that
 | c-ares 1.11.0, the name writer | both | every | more bytes than the buffer has cells. Off: a normal return, and the bytes that do not fit stand in the cells behind the buffer. On: the status FAULT, and those cells are as they were | `wv_overflow_pair` (RESULTS-CARES-SHORT.md) | bf-1558 |
 | c-ares 1.11.0, the name writer | both | every | a name that the writer accepts and that ends on an escaped dot, the bug of CVE-2016-5180, in a buffer of the size that 1.11.0 itself counts for it. Off: a normal return, the ONE cell behind the buffer holds a 0, and up to 2^20 cells behind that one are as they were. On: FAULT, and that cell is as it was | `wv_own_size` (RESULTS-CARES-OWN.md) | bf-1558 |
 | c-ares 1.11.0, the name writer | both | every | the same names, and the buffer has the size that the count, compiled without checks, has just returned on the same machine (the step from the one code to the other is a function in Lean, not code): the same two ends, against the cells as they were before the count | `two_pass_frame` (RESULTS-CARES-COUNT-FRAME.md) | bf-1558 |
-| c-ares 1.11.0, the name writer | both | one | a buffer of two cells, the number that 1.11.0 counts for the name `\.`, and the name right behind it (the theorem's layout; in the library the type and the class stand there, in one block with the buffer, and the name is elsewhere). Off: the status 0, and the name's own first cell, 92 before, holds 0. On: FAULT, and it holds 92 | `cve_2016_5180_pair` (RESULTS-CARES-HARM.md) | bf-1558 |
+| c-ares 1.11.0, the name writer | both | one | a buffer of two cells, the number that 1.11.0 counts for the name `\.`, and the name right behind it (the theorem's layout; in the library the type and the class stand there, in one block with the buffer, and the name is elsewhere). Off: the status 0, and the name's own first cell, 92 before, holds 0. On: the status 1, and it holds 92 | `cve_2016_5180_pair` (RESULTS-CARES-HARM.md) | bf-1558 |
 | c-ares 1.11.0, the name writer | on | every | the name right behind the buffer: where the bytes fit, a normal return with all of them; where they do not, FAULT, and the buffer is full with the first of them; either way the name, the 512 cells in front and up to 2^20 cells behind the name are as they were | `wvc_ran_behind` (RESULTS-CARES-BEHIND.md) | bf-1558 |
 | sudo 1.9.5p1, the unescape loop | off | every | any bytes for which one pass has a text, a `user_args` of 1 to 2^20 cells, whatever its size: a normal return; the whole text, its last byte made a NUL, stands from the start of `user_args` on, so what does not fit stands behind it; up to 2^20 cells behind the later of the two ends, the 512 in front and the input are as they were | `p1u_ran` (RESULTS-SUDO-SHORT.md) | bf-1558 |
 | sudo 1.9.5p1, the unescape loop | both | every | a text longer than `user_args`. Off: a normal return, and the rest of the text stands in the cells behind the buffer. On: FAULT, and those cells are as they were | `p1_overflow_pair` (RESULTS-SUDO-SHORT.md) | bf-1558 |
-| sudo 1.9.5p1, the unescape loop | both | one | the arguments `\` and `a`, the string `bc` right behind them, a `user_args` of the four cells that sudo's caller computes (CVE-2021-3156). Off: the status 0, and the two cells behind the buffer, 0x77 before, hold 99 and 0. On: FAULT, and they hold 0x77 | `cve_2021_3156_pair` (RESULTS-SUDO-HARM.md) | bf-1558 |
+| sudo 1.9.5p1, the unescape loop | both | one | the arguments `\` and `a`, the string `bc` right behind them, a `user_args` of the four cells that sudo's caller computes (CVE-2021-3156). Off: the status 0, and the two cells behind the buffer, 0x77 before, hold 99 and 0. On: the status 1, and they hold 0x77 | `cve_2021_3156_pair` (RESULTS-SUDO-HARM.md) | bf-1558 |
 | sudo 1.9.5p1, the unescape loop | on | every | any bytes, one at least: a normal return with the text where there is one that fits; else FAULT, and `user_args` holds what the loop had written; either way up to 2^20 cells behind the buffer are as they were | `p1c_ran_full` (RESULTS-SUDO-BUFFER.md) | bf-1558 |
 | sudo 1.9.5p1, the unescape loop | on | every | whole arguments, one at least, and at least the room that sudo's caller computes: if one ends in an unescaped backslash, the end is FAULT **or a normal return**, and in both the buffer has a NUL where the right text has a backslash; the cells behind the buffer are as they were. The checks stop the overflow and do not mend the text | `p1c_ran_args_full` (RESULTS-SUDO-BUFFER.md) | bf-1558 |
 | sudo 1.9.5p1, the unescape loop | both | one | the one argument `\`, two NULs behind its own, two cells: with checks and without them a normal return, two NULs in the buffer where the right text is `\` and NUL (`own_fit_input`), and the cell behind the buffer as it was. No check sees this one | `p1_own_fit_pair` (RESULTS-SUDO-OWN-FIT.md) | bf-1558 |
@@ -137,7 +138,7 @@ The 13 theorems of this table are others than the 94 of section 1. None of the 1
 **How to read it:**
 - **"Every" is every call that the premises allow:** the buffers at the addresses that the runs of the compiled bytes use (`s4/`); the input at most 2^20 cells long (for the writer: the name, its NUL and what stands behind it, together; in the first four rows fewer than 2^20); and, unless the row says otherwise, the input 2^29 cells in front of the buffer.
 - **In sudo's rows** `user_args` is the buffer for the joined arguments. Its size, as the loop is told it, and the number of arguments are constants compiled into the program, so "every" is there: every such program, the number of arguments not 0, and every call of it. "One pass has a text": the loop, followed over the input by its specification, comes to its end without reading behind the input.
-- **A normal return:** the machine has not stopped, it stands at its caller's address, the stack pointer is where a return leaves it, and the status cell reads 0. **FAULT** is the same return with the status 1, which a failed check gives. The two rows that say "the status 0" say only the address and the status, and in both that cell read 0 before the call too, so there the 0 does not show that it was written.
+- **A normal return:** the machine has not stopped, it stands at its caller's address, the stack pointer is where a return leaves it, and the status cell reads 0. **FAULT** is the same return with the status 1, which a failed check gives. The two rows that say "the status 0" and "the status 1" say only the address and the status, on both sides; in both that cell read 0 before the call too, so there the 0 does not show that it was written.
 
 **What the table is not:**
 - **Not the libraries' own binaries.** The code is what our compiler makes of T's output; see the limit at the top of this page.
@@ -153,8 +154,8 @@ The 13 theorems of this table are others than the 94 of section 1. None of the 1
 | 1 | all that was built is public and merged | met: pull requests #185, #190, #191, #192 |
 | 2 | the two pages of predictions that had been written and not run are scored | met |
 | 3 | `cJSON_Minify` has its theorem about x86 code | met |
-| 4 | this page, its counts held to scripts of the tree (`tools/study_page.py`) | this is its fourth form |
-| 5 | two reads of this page by people or models who did not write it, one of them by another provider's model | **not done:** each of the first three forms was read by one model, of the same provider as the author; the changes since the third are read by nobody else |
+| 4 | this page, its counts held to scripts of the tree (`tools/study_page.py`) | this is its fifth form |
+| 5 | two reads of this page by people or models who did not write it, one of them by another provider's model | met: each of the first three forms was read by one model of the author's provider, and the fourth by a model of another provider. What the fifth changed was read by nobody when this was written; the pull request (#194) says what came after |
 | 6 | one build of the folder from a fresh clone, on a machine that did not make the proofs | **not done** |
 | | the search for axioms beyond the usual three, over the compiled library files of this folder at commit 1522799689b3 | met: none found in 968 of 997 files. **29 are not read**; `../AXIOM-WALK.md` says which |
 

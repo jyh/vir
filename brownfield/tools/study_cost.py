@@ -15,8 +15,9 @@ THE RULES
    with a line `Built <module>`, whatever the log's own end: Lean built the file then.
  EVERY BUILD IS CHARGED ONCE. The modules that hold listed theorems are put in the order of their first green (then by the size of
    their import closure). A library module belongs to the first of them that imports it, itself included. A build is charged to
-   the LAST owner, in that order, among its targets. A build none of whose targets has an owner is charged to nothing.
-   So charges + uncharged = all logs, and a later theorem that uses an earlier one's files is not charged for them.
+   the LAST owner, in that order, among the modules that it names (targets, imports) or built (`Built <module>`). A build that
+   names and built no module with an owner is charged to nothing. So charges + uncharged = all logs, a later theorem that uses an
+   earlier one's files is not charged for them, and a file that was only ever built together with a later one's has 0 builds.
  A PRICED JOB'S BUILDS are the logs that the job's own result pages name (STUDY-PRICES.tsv, beside tools/, columns `logs` and
    `pages`), and not the files that Lean built: a later job that imports the same file is another job. `prices` REFUSES a row
    whose words for the price are not on the page, a build that has no log, one that no page of the job names, one that started
@@ -99,8 +100,9 @@ class Layer:
             kv = dict(re.findall(r'(\w+)=(\S+)', head))
             ex = EXIT.findall(raw)
             tg = [t for t in (kv.get('targets', '') + ',' + kv.get('imports', '')).split(',') if t and t != '-']
-            self.logs[n] = (kv.get('mode', '?'), tg, int(kv.get('start', 0)), None if not ex else int(ex[-1]))
-            for m in {x.decode() for x in BUILT.findall(raw)}:
+            built = {x.decode() for x in BUILT.findall(raw)}
+            self.logs[n] = (kv.get('mode', '?'), tg + sorted(built), int(kv.get('start', 0)), None if not ex else int(ex[-1]))
+            for m in built:
                 if n < self.first.get(m, 1 << 60):
                     self.first[m] = n
         self.memo = {}
@@ -166,6 +168,7 @@ def totals(L, out):
         len(L.logs), len(ns), g, r, z, len(L.uncharged), ug, ur, uz))
     sizes = sorted((len(L.charged[m]) for m in L.order))
     out.write('builds for a module: median %d, largest %d, with 3 or fewer %d of %d\n' % (sizes[len(sizes) // 2], sizes[-1], sum(1 for s in sizes if s <= 3), len(sizes)))
+    out.write('modules with no build of their own: %d (%s)\n' % (sizes.count(0), ', '.join(m for m in L.order if not L.charged[m]) or '-'))
     rest = list(L.theorems)
     for what, starts in GROUPS:
         out.write('theorems about %s: %d\n' % (what, sum(t[1].startswith(starts) for t in rest)))
@@ -269,7 +272,7 @@ def prices(L, out, table=None, when=first_commit_ms):
         job, page, low, high, quote, first, theorems, logs, pages, total = c
         lo, hi = int(low), int(high)
         said(page, quote)
-        if '%d' % lo not in quote or '%d' % hi not in quote:
+        if not {str(lo), str(hi)} <= set(re.findall(r'\d+', quote)):
             no('the quoted words do not state %d and %d' % (lo, hi))
         ns, cited = builds(job, page, logs, pages)
         for t in theorems.split(','):
@@ -405,6 +408,8 @@ def selftest():
         ('the made layer', None, 2500, (A, U, S3, P, [])),
         ('B is built before A: the shared file is B\'s, and the row is refused', {'logs/bf-002.log': green}, 2500, 'tb was first green in bf-2'),
         ('a file that no listed theorem imports goes uncharged', {'Brownfield/B.lean': 'import Brownfield.Base\n'}, 2500, ({'A': [1, 2], 'B': [4, 5]}, [3, 6], (1, 0, 1), P, [])),
+        ('a file with an owner, built by a build that names none', {'logs/bf-006.log': 'x: mode=build targets=Brownfield.Other start=6000\n✔ [1/2] Built Brownfield.BB (1s)\nsaltbuild EXIT=0\n'}, 2500,
+         ({'A': [1, 2], 'B': [3, 4, 5, 6]}, [], (2, 1, 1), P, [])),
         ('an EXIT that is not 0 is red', {'logs/bf-004.log': 'x: mode=audit imports=Brownfield.B start=4000\n✔ [1/2] Built Brownfield.B (1s)\nsaltbuild EXIT=134\n'}, 2500, (A, U, (0, 2, 1), ['3', '0', '2', 'inside', 'under'], [])),
         ('a price that is too low', dict(table(('\t2\t3\tThe price: 2 to 3', '\t1\t2\tThe price: 1 to 2')), **{'PRICE-B.md': 'The price: 1 to 2 builds.'}), 2500, (A, U, S3, ['3', '1', '1', 'over', 'under'], [])),
         ('a price that is too high', dict(table(('\t2\t3\tThe price: 2 to 3', '\t4\t6\tThe price: 4 to 6')), **{'PRICE-B.md': 'The price: 4 to 6 builds.'}), 2500, (A, U, S3, ['3', '1', '1', 'under', 'under'], [])),
@@ -418,6 +423,8 @@ def selftest():
         ('a total that is not the row\'s', table(('\t3-5\t', '\t3-4\t')), 2500, 'RESULTS-B.md states 3 builds and the row has 2'),
         ('a total whose words do not state it', table(('3 :: RESULTS-B.md :: 3 in all', '3 :: RESULTS-B.md :: in all')), 2500, 'the quoted words do not state 3'),
         ('a price whose words do not state it', table(('\t2\t3\t', '\t2\t4\t')), 2500, 'the quoted words do not state 2 and 4'),
+        ('a price that is only a part of a number in its words', dict(table(('\t2\t3\tThe price: 2 to 3', '\t2\t3\tThe price: 20 to 30')), **{'PRICE-B.md': 'The price: 20 to 30 builds.'}), 2500,
+         'the quoted words do not state 2 and 3'),
         ('a quote that is not on the page', {'PRICE-B.md': 'The price: 2 to 4 builds.\n'}, 2500, 'the quoted words are not on PRICE-B.md'),
         ('a first price that is not on its page', {'PRICE-A.md': 'nothing\n'}, 2500, 'the quoted words are not on PRICE-A.md'),
         ('a page of the job that is gone', table(('RESULTS-B*.md', 'RESULTS-B*.md RESULTS-C.md')), 2500, 'no page RESULTS-C.md'),
