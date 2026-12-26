@@ -1,0 +1,18 @@
+# the listed theorems that end no priced job: on the pages of this folder I found, for the last step to them, no range of builds and no plain number that was written before it
+# page, words: the page that states a ceiling for that step (or for its row), and its words; "-": I found no ceiling either
+# earlier: stages before that last step that had a price of their own and end in no listed theorem: low-high :: page :: words :: builds made :: pages that name them; " ;; " between two; "-": none that I know of, and the list may not be complete
+# read by hand from their own pages and from a search of every price, design, plan, survey, census and prediction page (2026-12-26); tools/study_cost.py prices checks the words, the builds, and that each listed theorem is here or in STUDY-PRICES.tsv, once
+theorems	page	words	earlier
+u32_add_x86_proved,u32_add_x86_proved',land_x86_proved'	PREDICTIONS-TYPED-PROBE-B.md	Stage B closes in ≤ 8 bf builds	-
+land_x86_proved	PREDICTIONS-LAND.md	The row closes in ≤ 8 bf builds	-
+land_x86_concrete,land_x86_run	PREDICTIONS-TARGET-LANDALL.md	4 builds in all (the probe, the mutant, the library at most twice)	-
+unesc_x86	PREDICTIONS-SUDO-D6-X86.md	≤ 2 builds to green at P2	10-20 :: SURVEY-SUDO-D6.md :: - 10–20 builds; - the reds by TLRefute's route :: 166-179 :: RESULTS-SUDO-D6-SAFE.md RESULTS-SUDO-D6-VALUE-[12].md RESULTS-SUDO-D6-REDS.md
+adler_x86	PREDICTIONS-ADLER-X86.md	≤ 2 builds to green at P2	10-20 :: PRICE-ADLER-TRIPLE.md :: is about 200–400 lines (31 blocks, 5 loop invariants). 10–20 builds at P2. :: 87-103 :: RESULTS-STEPPER.md RESULTS-ADLER-TRIPLE.md ;; 10-25 :: PRICE-ADLER-VALUE.md :: **10-25 builds** at P2. :: 105-121 :: RESULTS-ADLER-VALUE-[1-4].md
+crc32_x86j_of_gen,strlcpy_x86j_of_gen,unesc_x86j_of_gen	PREDICTIONS-HARDENED-GJ-1.md	Budget ≤ 3 logs at P2	-
+cares_p1_x86j_out	PREDICTIONS-READBACK-T.md	At most 4 logs in the row	2-4 :: PRICE-CARES-WHOLE-X86.md :: G_mem, red-first by a mutant that drops `MemRel` (2–4) :: 769-770 :: RESULTS-COMPOSE-MEM-T.md
+unesc_m2_x86j_out	-	-	-
+crc32_x86_steps	PREDICTIONS-STEPS-CRC32.md	At most 12 runs of Lean	-
+crc32_x86_fast,crc32_x86_fn_steps	-	-	-
+adler32_x86_steps	PREDICTIONS-STEPS-ADLER.md	At most 15 runs of Lean	-
+strlcpy_x86_steps	PREDICTIONS-STEPS-STRLCPY.md	At most 20 runs of Lean	-
+cares_count_x86_steps_z,cares_count_a1_x86j_steps_z	PREDICTIONS-STEPS-CARES-PA-Z.md	At most 6 for both rows	-
