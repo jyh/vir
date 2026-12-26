@@ -20,41 +20,55 @@ The first form was read by one model that had not written it. What it found is m
 There are 1,572 logged builds. Each is charged once, to the first of the 94 theorems, by date, that needed the file it built: 1,144 are charged (569 green, 571 red, 4 without a verdict), and 428 belong to none of the 94.
 For a file the median is 9 builds and the largest is 116; 26 of the 84 took 3 or fewer. `STUDY-CHARGES.tsv` has the line of each file.
 
-**26 jobs had a price and end in a listed theorem.** 18 ended inside their range, 6 over it, 2 under it. In sum 368 to 759 builds were priced and 606 were made, no build counted for two jobs.
+**38 jobs had a price and end in a listed theorem.** 27 ended inside their range, 6 over it, 5 under it. In sum 466 to 936 builds were priced and 724 were made, no build counted for two jobs.
+They end in 65 of the 94 theorems. For the way to the other 29 no range was written down before, at most a ceiling; `STUDY-NOPRICE.tsv` names them.
 
 | job | priced | made | | the price before it |
 |---|---|---|---|---|
 | first small probe, the x86 side | 3 to 11 | 12 | over |  |
-| crc32_z, plain | 32 to 71 | 53 | inside | 24 to 55: inside |
+| crc32_z, plain | 32 to 71 | 64 | inside | 24 to 55: over |
+| strlcpy, plain | 20 to 35 | 16 | under |  |
+| the compiler's theorem in the form that later programs use | 1 to 2 | 1 | inside |  |
+| sum_copy, plain | 10 to 17 | 14 | inside | 45 to 107: under |
+| sudo's loop with a planted bug, plain | 10 to 17 | 14 | inside |  |
+| the same, with the value it returns | 7 to 14 | 10 | inside |  |
 | sudo's old loop and the two versions, plain | 13 to 17 | 12 | under |  |
 | c-ares count, size, two writers, versions, plain | 42 to 63 | 45 | inside |  |
 | c-ares size, hardened | 9 to 16 | 17 | over |  |
 | c-ares count, hardened | 10 to 16 | 13 | inside |  |
 | c-ares two writers, hardened | 15 to 24 | 27 | over |  |
+| c-ares versions, hardened | 6 to 13 | 6 | inside |  |
 | sum_copy, hardened | 5 to 9 | 10 | over |  |
 | sudo's three programs and the versions, hardened | 25 to 45 | 32 | inside |  |
 | strlcpy, hardened | 8 to 13 | 11 | inside | 6 to 10: over |
 | adler32_z, hardened | 10 to 21 | 13 | inside | 20 to 40: under |
 | crc32_z, hardened | 12 to 16 | 14 | inside |  |
+| the agent's fixes of c-ares and sudo, hardened | 18 to 30 | 14 | under |  |
 | the whole of ares_create_query | 25 to 63 | 147 | over |  |
+| sum_copy, hardened, with what it leaves in memory | 6 to 10 | 8 | inside |  |
 | sudo's loop from its closed program, x86 | 16 to 38 | 21 | inside |  |
-| musl __dn_expand, x86 | 21 to 46 | 32 | inside |  |
+| sudo's loop from its closed program, the closed example | 10 to 22 | 16 | inside |  |
+| musl __dn_expand, x86 | 21 to 46 | 32 | inside | 21: over |
 | the agent's musl fix, x86 | 12 to 29 | 27 | inside |  |
 | the agent's musl fix against the release's | 4 to 9 | 5 | inside |  |
 | steps: musl __dn_expand | 10 to 19 | 18 | inside |  |
 | steps: strlcpy in its string's length | 8 to 15 | 13 | inside |  |
-| steps: c-ares count | 3 to 6 | 3 | inside |  |
+| steps: sudo's loop | 5 to 10 | 3 | under |  |
+| steps: c-ares count, hardened | 3 to 6 | 3 | inside |  |
+| steps: c-ares count, plain | 3 | 3 | inside |  |
 | steps: the agent's c-ares count | 3 | 4 | over |  |
 | steps: adler32_z, hardened | 6 to 11 | 6 | inside |  |
 | steps: crc32_z, hardened | 3 | 3 | inside |  |
 | steps: c-ares count in its string's length | 10 to 20 | 18 | inside |  |
 | steps: sudo's loop in its arguments' length | 14 to 24 | 16 | inside |  |
 | cJSON_Minify, from its specification to x86 | 49 to 151 | 34 | under | 49 to 153: under |
+| steps: sudo's old loop on any input | 2 to 4 | 2 | inside |  |
 
-- **The widest miss** is the whole of `ares_create_query`: 25 to 63 builds were priced and 147 made. That is a floor: seven more probes of that job (bf-719 to 721, 747, 759, 870, 871) are named on none of its pages.
-- **A job's builds are the logs that its own result pages name.** The first form of this table charged a job with every later build of its files, so it had other jobs' builds in it, and 13 of the 26 jobs were inside their price. `STUDY-PRICES.tsv` has the logs of each job and the pages that name them.
-- **The price is the last one that was written before the job's first build.** For four jobs it had replaced an earlier one (last column). By the first price that was written it would be 16 inside, 7 over, 3 under. A price written after a build does not count here: the two writers of c-ares were priced again after two builds, at 23 to 41, and their 27 would be inside that.
-- What belongs to a job goes by the words of its price: the closed example counts where the price has a line for it, and not where it had a price of its own.
+- **The widest miss** is the whole of `ares_create_query`: 25 to 63 builds were priced and 147 made. That is a floor: seven more probes of that job (bf-719 to 721, 747, 759, 870, 871) are named on none of its result pages.
+- **A job's builds are the logs that its own result pages name.** The first form of this table charged a job with every later build of its files, so it had other jobs' builds in it, and 13 of its 26 jobs were inside their price. The second form left out 12 jobs that had a price; they were found by asking of each of the 94 theorems what had been priced before it. `STUDY-PRICES.tsv` has the logs of each job and the pages that name them.
+- **The price is the last one that was written before the job's first build.** For six jobs it had replaced an earlier one (last column). By the first price that was written it would be 22 inside, 9 over, 7 under. A price written after a build does not count here: the two writers of c-ares were priced again after two builds, at 23 to 41, and their 27 would be inside that.
+- What belongs to a job goes by the words of its price: the closed example counts where that price has a line for it, and else not. Where a page of the job holds a total against the price, that total stands: the hardened count of c-ares is 13 with a closed example that its price does not name, and without it 9, which is under.
+- Three of the prices (plain `strlcpy`, sudo's loop with a planted bug, the compiler's theorem) stand in surveys and not on a page for the job. The one of `strlcpy` calls itself a guess.
 - A red build is not a failure by itself: planted mistakes must end red, and the prices count them.
 - **The first theorem of a kind pays for the tools** that the later ones use. That follows from the rule of the charges and says nothing about how hard a theorem is.
 - Which logs belong to a job, and which sentence of a page is its price, is one reader's choice.

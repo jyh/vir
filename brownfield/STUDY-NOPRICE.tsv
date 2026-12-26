@@ -1,0 +1,18 @@
+# the listed theorems that end no priced job: no page written before their first build states a RANGE of builds for the way to them
+# page, words: the page that states only a ceiling for them (for the last step, or for the row), and its words; "-": I found no number of builds on a page of theirs
+# read by hand from their own pages and from a search of every price, design, plan, survey, census and prediction page (2026-12-26); tools/study_cost.py prices checks the words and that each listed theorem is here or in STUDY-PRICES.tsv, once
+theorems	page	words
+u32_add_x86_proved,u32_add_x86_proved',land_x86_proved'	PREDICTIONS-TYPED-PROBE-B.md	Stage B closes in ≤ 8 bf builds
+land_x86_proved	PREDICTIONS-LAND.md	The row closes in ≤ 8 bf builds
+u32_add_x86_run,land_x86_run11,land_x86_concrete,land_x86_run	-	-
+unesc_x86	PREDICTIONS-SUDO-D6-X86.md	≤ 2 builds to green at P2
+adler_x86	PREDICTIONS-ADLER-X86.md	≤ 2 builds to green at P2
+crc32_x86_of_gen,strlcpy_x86_of_gen	-	-
+crc32_x86j_of_gen,strlcpy_x86j_of_gen,unesc_x86j_of_gen	PREDICTIONS-HARDENED-IJ-1.md	Budget ≤ 3 logs at P2
+cares_p1_x86j_out,cares_fixed_x86j_out	PREDICTIONS-READBACK-T.md	At most 4 logs in the row
+unesc_p1_x86j_out,unesc_b1_x86j_out,strlcpy_x86j_out,unesc_x86j_out,unesc_m2_x86j_out	-	-
+crc32_x86_steps	PREDICTIONS-STEPS-CRC32.md	At most 12 runs of Lean
+crc32_x86_fast,crc32_x86_fn_steps	-	-
+adler32_x86_steps	PREDICTIONS-STEPS-ADLER.md	At most 15 runs of Lean
+strlcpy_x86_steps	PREDICTIONS-STEPS-STRLCPY.md	At most 20 runs of Lean
+cares_count_x86_steps_z,cares_count_a1_x86j_steps_z	PREDICTIONS-STEPS-CARES-PA-Z.md	At most 6 for both rows
