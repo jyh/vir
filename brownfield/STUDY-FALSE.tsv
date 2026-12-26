@@ -28,7 +28,7 @@ RESULTS-CARES-VALUE-2.md	CX4	proof
 RESULTS-CARES-VALUE-2.md	CX5	cost	
 RESULTS-CARES-VERSIONS-X86-WIT.md	VW4	planted	
 RESULTS-CARES-WHOLE-SPEC.md	WS2	proof	
-RESULTS-CARES-WHOLE-SPEC.md	WS4	cost	
+RESULTS-CARES-WHOLE-SPEC.md	WS4	record	one changed file where none was predicted; also 3 builds for 2
 RESULTS-CARES-WHOLE-X86-SIZE.md	Z1	tool	
 RESULTS-CARES-WHOLE-X86-SIZE.md	Z4	size	
 RESULTS-CARES-WHOLE-X86-SIZE.md	Z5	cost	
@@ -38,29 +38,29 @@ RESULTS-CHAIN-LOGS-922.md	CP6	record
 RESULTS-CHAIN-LOGS-923.md	CR2	record	
 RESULTS-CHAIN-LOGS-923.md	CR4	record	
 RESULTS-CHAIN-LOGS-923.md	CR6	record	
-RESULTS-CHAIN-LOGS-924.md	CS1	record	
+RESULTS-CHAIN-LOGS-924.md	CS1	tool	
 RESULTS-CHAIN-LOGS-924.md	CS3	record	
 RESULTS-CHAIN-LOGS-924.md	CS4	record	
 RESULTS-CHAIN-LOGS-926.md	CL1	record	
 RESULTS-CHAIN-LOGS-926.md	CL3	record	
 RESULTS-CHAIN-LOGS-926.md	CL7	record	
-RESULTS-CHAIN-LOGS-926.md	CL9	record	
-RESULTS-CHAIN-LOGS-927.md	TL9	record	
+RESULTS-CHAIN-LOGS-926.md	CL9	tool	
+RESULTS-CHAIN-LOGS-927.md	TL9	tool	
 RESULTS-CHAIN-LOGS-928.md	CS2	record	
 RESULTS-CHAIN-LOGS-928.md	CS4	record	
 RESULTS-CHAIN-LOGS-928.md	CS5	record	
 RESULTS-CHAIN-LOGS-928.md	D1	record	
 RESULTS-CHAIN-LOGS-928.md	LT6	record	
-RESULTS-CHAIN-LOGS-928.md	LT8	record	
+RESULTS-CHAIN-LOGS-928.md	LT8	tool	
 RESULTS-CHAIN-LOGS-929.md	CL1	record	
 RESULTS-CHAIN-LOGS-935.md	CL7	record	
-RESULTS-CHAIN-LOGS-935.md	CL12	record	
-RESULTS-CHAIN-LOGS-937.md	PH12	record	
+RESULTS-CHAIN-LOGS-935.md	CL12	tool	
+RESULTS-CHAIN-LOGS-937.md	PH12	planted	
 RESULTS-CJSON-DIFF.md	N1	tool	
 RESULTS-CJSON-S1.md	SJ4	proof	
 RESULTS-CJSON-S3.md	CL4	proof	
 RESULTS-CJSON-SPEC-0A-R.md	IV1	program	
-RESULTS-CJSON-SPEC-0A-R.md	IV3	planted	one of four versions planted as wrong is true
+RESULTS-CJSON-SPEC-0A-R.md	IV3	program	a statement about the loop was written as wrong and is true
 RESULTS-CJSON-X86-S3-REDS.md	R2	planted	
 RESULTS-CJSON-X86-S3-REDS.md	R4	planted	
 RESULTS-CJSON-X86-S3.md	S1	proof	
@@ -153,10 +153,10 @@ RESULTS-SUMCOPY-SQUARE.md	SQ3	record
 RESULTS-SUMCOPY-SQUARE.md	SQ4	tool	
 RESULTS-SUMCOPY-SRC.md	SC5	cost	
 RESULTS-T-CROSSMOVE.md	XM6	translator	
-RESULTS-T-CROSSMOVE.md	XM7	planted	
+RESULTS-T-CROSSMOVE.md	XM7	translator	for the reason of XM6: which fault the translated term shows
 RESULTS-T-DNRULES.md	DR4	translator	
 RESULTS-T-DNRULES.md	DR7	translator	
-RESULTS-T-DNRULES.md	DR8	translator	the second half was not run, for the translator refused the program (DR7)
+RESULTS-T-DNRULES.md	DR8	none	the half that was run holds; the other was not run, for the translator refused the program (DR7 counts that)
 RESULTS-T-FRAMECAP.md	FC2	translator	
 RESULTS-T-LIVELOAD.md	LL6	planted	
 RESULTS-T-MCCENSUS.md	CC1	translator	

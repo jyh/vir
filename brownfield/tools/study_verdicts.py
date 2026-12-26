@@ -36,8 +36,10 @@ KINDS = (
     ('tool', 'what Lean, lake, a sanitizer or a script of the study does'),
     ('record', "the study's own files: which logs belong to a stage, which files changed, how many entries a list has"),
     ('cost', 'lines, builds, heartbeats, minutes or memory that the work took'),
-    ('none', 'no missed prediction: a fault planted on purpose, or the prediction was "false" and it is'),
+    ('none', 'no missed prediction: a fault planted on purpose, the prediction was "false" and it is, or one half holds and the other was not run'),
 )
+SUMS = (('the program, its translation or its compiled size', ('program', 'translator', 'size')), ('how a proof or a planted mistake goes', ('proof', 'planted')),
+        ('our own work', ('tool', 'record', 'cost')))
 
 
 def verdict(cells):
@@ -138,6 +140,8 @@ def main(a):
             print('%6d %6d  %-10s %s' % (by[k, 'FALSE'], by[k, 'PART'], k, what))
         f, p = (sum(by[k, v] for k, _ in KINDS if k != 'none') for v in ('FALSE', 'PART'))
         print('%6d %6d  missed predictions (all but `none`), %d in all' % (f, p, f + p))
+        for what, ks in SUMS:
+            print('%6d         of them about %s (%s)' % (sum(by[k, v] for k in ks for v in ('FALSE', 'PART')), what, ', '.join(ks)))
     else:
         for r in rows:
             if r[3] in ('FALSE', 'PART'):

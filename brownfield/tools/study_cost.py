@@ -39,6 +39,8 @@ import collections, datetime, glob, io, os, re, subprocess, sys, tempfile
 
 LISTS = ('HEADLINES-BROWNFIELD-X86.tsv', 'HEADLINES-BROWNFIELD-X86-HARDENED.tsv', 'HEADLINES-BROWNFIELD-STEPS.tsv')
 EXTRA = [('in no list', 'cjson_minify_x86_out_reaches', 'Brownfield.S2B.TotalCj')]
+# the listed theorems that are about no program of the study, by the first letters of the name
+GROUPS = [('the compiler itself, for every program', ('compile_x86',)), ('two probes of a few lines, u32_add and land', ('u32_add_', 'land_'))]
 IMPORT = re.compile(r'^\s*(?:public\s+)?import\s+(.+?)\s*$')
 BUILT = re.compile(rb'^\S+ \[\d+/\d+\] Built ([\w.\']+)', re.M)
 EXIT = re.compile(rb'^saltbuild EXIT=(\d+)', re.M)
@@ -157,6 +159,14 @@ def totals(L, out):
         len(L.logs), len(ns), g, r, z, len(L.uncharged), ug, ur, uz))
     sizes = sorted((len(L.charged[m]) for m in L.order))
     out.write('builds for a module: median %d, largest %d, with 3 or fewer %d of %d\n' % (sizes[len(sizes) // 2], sizes[-1], sum(1 for s in sizes if s <= 3), len(sizes)))
+    rest = list(L.theorems)
+    for what, starts in GROUPS:
+        out.write('theorems about %s: %d\n' % (what, sum(t[1].startswith(starts) for t in rest)))
+        rest = [t for t in rest if not t[1].startswith(starts)]
+    sizes = sorted(len(L.charged[m]) for m in {t[2] for t in rest})
+    if sizes:
+        out.write('theorems about the programs of the study: %d in %d modules; builds for a module: median %d, largest %d, with 3 or fewer %d of %d\n' % (
+            len(rest), len(sizes), sizes[len(sizes) // 2], sizes[-1], sum(1 for s in sizes if s <= 3), len(sizes)))
     if len(ns) + len(L.uncharged) != len(L.logs):
         raise SystemExit('REFUSED: charges and uncharged do not add up')
 

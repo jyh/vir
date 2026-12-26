@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""study_page.py: every number of sections 1 to 3 of STUDY-SUMMARY.md, held to the tools that print them.
+
+  python3 -I tools/study_page.py --layer DIR check     the page's tables and sentences against the tools; then the numbers that no tool prints
+  python3 -I tools/study_page.py --layer DIR tables    the three tables, as the page has to have them
+  python3 -I tools/study_page.py --selftest
+
+DIR is this folder in a full checkout. The page, the STUDY-*.tsv files and the other study_*.py are read from beside this tool.
+
+`check` runs study_cost.py (totals, prices), study_verdicts.py (totals, kinds) and study_overflow.py (check), and builds from what they
+print the three tables and the sentences of PHRASES below. Each must stand in the page, word for word (white space made one blank).
+A number that was typed wrong, or that a tool has changed since, is a FAULT.
+
+WHAT IT DOES NOT SAY
+ - That a sentence without a number is true, or that a right number stands beside the right words: the words of PHRASES are the author's.
+ - Numbers of the prose that no phrase holds are printed at the end, with their line, and are no fault: dates, sizes that the theorems
+   state, the quoted prices. They are for a reader.
+"""
+import concurrent.futures, os, re, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+
+def run(tool, layer, mode):
+    r = subprocess.run([sys.executable, '-I', os.path.join(HERE, tool), '--layer', layer, mode], capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit('REFUSED: %s %s ended with rc %d: %s' % (tool, mode, r.returncode, (r.stdout + r.stderr)[-300:]))
+    return r.stdout
+
+
+def outputs(layer):
+    calls = {'totals': ('study_cost.py', layer, 'totals'), 'prices': ('study_cost.py', layer, 'prices'), 'verdicts': ('study_verdicts.py', layer, 'totals'),
+             'kinds': ('study_verdicts.py', ROOT, 'kinds'), 'overflow': ('study_overflow.py', layer, 'check')}
+    with concurrent.futures.ThreadPoolExecutor(len(calls)) as pool:
+        jobs = {k: pool.submit(run, *c) for k, c in calls.items()}
+        return {k: j.result() for k, j in jobs.items()}
+
+
+def tables(o):
+    price = ['| job | priced | made | | the price before it |', '|---|---|---|---|---|']
+    for l in o['prices'].split('\n'):
+        c = l.split('\t')
+        if len(c) == 9 and c[0] != 'job':
+            price.append('| %s | %s | %s | %s | %s |' % (c[0], c[2], c[3], c[6], '%s: %s' % (c[7], c[8]) if c[7] != '-' else ''))
+    kinds = ['| kind | what it was wrong about | false | in part |', '|---|---|---|---|']
+    for m in re.finditer(r'^ *(\d+) +(\d+)  (\w+) +(.*)$', o['kinds'], re.M):
+        if m.group(3) != 'missed':
+            kinds.append('| `%s` | %s | %s | %s |' % (m.group(3), m.group(4), m.group(1), m.group(2)))
+    return {'PRICES': '\n'.join(price), 'KINDS': '\n'.join(kinds), 'OVERFLOW': o['overflow'].split('\n\n')[0]}
+
+
+# (which output, a pattern in it, the sentence of the page: {0}, {1} ... are the pattern's groups, written with a comma at the thousands)
+PHRASES = [
+    ('totals', r'theorems (\d+) in (\d+) modules', '**{0} theorems in {1} files:**'),
+    ('totals', r'logs (\d+) = charged (\d+) \(green (\d+), red (\d+), no verdict (\d+)\) \+ uncharged (\d+) ', 'There are {0} logged builds.'),
+    ('totals', r'logs (\d+) = charged (\d+) \(green (\d+), red (\d+), no verdict (\d+)\) \+ uncharged (\d+) ', '{1} are charged ({2} green, {3} red, {4} without a verdict), and {5} belong to none'),
+    ('totals', r'theorems (\d+) in (\d+) modules.*\n.*\nbuilds for a module: median (\d+), largest (\d+), with 3 or fewer (\d+) of', 'For a file the median is {2} builds and the largest is {3}; {4} of the {1} took 3 or fewer.'),
+    ('totals', r'for every program: (\d+)\n.*land: (\d+)\n.*of the study: (\d+) in (\d+) modules; builds for a module: median (\d+), largest \d+, with 3 or fewer (\d+)',
+     '{2} of them are about these programs, in {3} files (median {4}; {5} took 3 or fewer); {1} are about two probes of a few lines, `u32_add` and `land`, and {0} about the compiler itself, for every program.'),
+    ('prices', r'# jobs (\d+), priced (\d+) to (\d+) builds in sum, made (\d+)', '**{0} jobs had a price and end in a listed theorem.**'),
+    ('prices', r'# jobs (\d+), priced (\d+) to (\d+) builds in sum, made (\d+)', 'In sum {1} to {2} builds were priced and {3} were made'),
+    ('prices', r'# by the price: inside (\d+), over (\d+), under (\d+)', '{0} ended inside their range, {1} over it, {2} under it.'),
+    ('prices', r'# by the first price written: inside (\d+), over (\d+), under (\d+)', 'By the first price that was written it would be {0} inside, {1} over, {2} under.'),
+    ('prices', r'the whole of ares_create_query\t\S+\t(\d+) to (\d+)\t(\d+)\t', 'the whole of `ares_create_query`: {0} to {1} builds were priced and {2} made'),
+    ('verdicts', r'result pages (\d+), rows (\d+),', 'The {0} result pages have {1} numbered table rows'),
+    ('verdicts', r'(?s)(?=.*?(\d+)  HOLDS\n)(?=.*?(\d+)  FALSE\n)(?=.*?(\d+)  PART\n)(?=.*?(\d+)  NOT SCORED\n)(?=.*?(\d+)  A RECORD\n)(?=.*?(\d+)  no verdict word\n)',
+     '{0} hold, {1} are false, {2} hold in part, {3} are not scored, {4} are records, and {5} have no such word. **Read {0} as a ceiling:**'),
+    ('kinds', r'(?s)(\d+) +(\d+)  none .*?, (\d+) in all', '**{2} are:**'),
+    ('kinds', r'(\d+) in all\n +(\d+) .*\n +(\d+) .*\n +(\d+) ', '**{3} of the {0} are about our own work** (`tool`, `record`, `cost`), {2} about how a proof or a planted mistake would go, and **{1} about the program, its translation or its compiled size.**'),
+    ('kinds', r'(\d+) +0  program ', 'The {0} of the kind `program`:'),
+]
+
+
+def flat(s):
+    return ' '.join(s.split())
+
+
+def check(page, o):
+    bad, text, held = [], flat(page), []
+    for name, t in tables(o).items():
+        if t.count('\n') < 2:
+            bad.append('the tools print no table %s' % name)
+        elif t not in page:
+            have = [l for l in t.split('\n') if l not in page]
+            bad.append('the table %s is not the tools\' own: %s' % (name, have[0][:140] if have else 'its lines stand apart'))
+        elif page[page.index(t) + len(t):].startswith('\n|'):
+            bad.append('the table %s has a line on the page that is not the tools\'' % name)
+    for src, pat, words in PHRASES:
+        m = re.search(pat, o[src])
+        if not m:
+            bad.append('the output `%s` has no place for: %s' % (src, words[:70]))
+            continue
+        want = words.format(*['{:,}'.format(int(g)) for g in m.groups()])
+        held.append(want)
+        if want not in text:
+            bad.append('the page does not say: %s' % want)
+    # the words "none" and "false or in part" are sums of two columns
+    m = re.search(r'(\d+) +(\d+)  none ', o['kinds'])
+    n = re.search(r'(\d+) +(\d+)  missed', o['kinds'])
+    if m and n:
+        a, b = int(m.group(1)) + int(m.group(2)), sum(map(int, m.groups() + n.groups()))
+        want = 'All %d rows that read as false or in part were read one by one. %d of them are no missed predictions.' % (b, a)
+        held.append(want)
+        if want not in text:
+            bad.append('the page does not say: %s' % want)
+    left = []
+    part = re.search(r'^## 1\..*?(?=^## 4\.)', page, re.S | re.M)
+    if not part:
+        bad.append('the page has no sections 1 to 3')
+    else:
+        base = page[:part.start()].count('\n')
+        for i, l in enumerate(part.group(0).split('\n'), base + 1):
+            if l.startswith('|') or l.startswith('#'):
+                continue
+            s = flat(l)
+            for h in held:
+                s = s.replace(h, ' ')
+            s = re.sub(r'`[^`]*`|CVE-\d+-\d+|bf-\d+|\b[A-Z]{2,4}\d+\b', ' ', s)
+            ns = re.findall(r'(?<![\w.^])\d[\d,.^]*(?<![,.])', s)
+            if ns:
+                left.append((i, ns))
+    return bad, left, len(held)
+
+
+def selftest():
+    o = {'totals': 'theorems 9 in 8 modules, 0 without\nlogs 1572 = charged 7 (green 3, red 3, no verdict 1) + uncharged 5 (green\nbuilds for a module: median 2, largest 6, with 3 or fewer 4 of 8\n'
+                   'theorems about the compiler itself, for every program: 1\ntheorems about two probes of a few lines, u32_add and land: 2\n'
+                   'theorems about the programs of the study: 6 in 5 modules; builds for a module: median 3, largest 6, with 3 or fewer 2 of 5\n',
+         'prices': 'job\tpage\tpriced\tbuilds\tgreen\tred\tverdict\tfirst_price\tagainst_it\nthe whole of ares_create_query\tP.md\t2 to 5\t9\t1\t8\tover\t1 to 9\tinside\n'
+                   '# jobs 1, priced 2 to 5 builds in sum, made 9\n# by the price: inside 0, over 1, under 0\n# by the first price written: inside 1, over 0, under 0\n',
+         'verdicts': 'result pages 4, rows 1234, pages\n  1200  HOLDS\n    20  no verdict word\n     5  FALSE\n     4  PART\n     3  NOT SCORED\n     2  A RECORD\n',
+         'kinds': ' FALSE   PART  kind\n     2      0  program    what is true\n     3      4  cost       lines\n     1      0  none       no miss\n     5      4  missed predictions (all but `none`), 9 in all\n'
+                  '     2         of them about the program (x)\n     0         of them about how\n     7         of them about our own\n',
+         'overflow': '| program |\n|---|\n| c |\n\n1 theorems'}
+    t = tables(o)
+    page = '\n'.join(['# t', '## 1. a', '**9 theorems in 8 files:** There are 1,572 logged builds. 7 are charged (3 green, 3 red, 1 without a verdict), and 5 belong to none',
+                      'For a file the median is 2 builds and the largest is 6; 4 of the 8 took 3 or fewer. 6 of them are about these programs, in 5 files (median 3; 2 took 3 or fewer); 2 are about two probes of a few lines, `u32_add` and `land`, and 1 about the compiler itself, for every program.',
+                      '**1 jobs had a price and end in a listed theorem.** 0 ended inside their range, 1 over it, 0 under it. By the first price that was written it would be 1 inside, 0 over, 0 under.',
+                      'In sum 2 to 5 builds were priced and 9 were made', t['PRICES'], 'the whole of `ares_create_query`: 2 to 5 builds were priced and 9 made', '## 2. b',
+                      'The 4 result pages have 1,234 numbered table rows, 1,200 hold, 5 are false, 4 hold in part, 3 are not scored, 2 are records, and 20 have no such word. **Read 1,200 as a ceiling:**',
+                      'All 10 rows that read as false or in part were read one by one. 1 of them are no missed predictions. **9 are:**', t['KINDS'],
+                      '**7 of the 9 are about our own work** (`tool`, `record`, `cost`), 0 about how a proof or a planted mistake would go, and **2 about the program, its translation or its compiled size.**',
+                      'The 2 of the kind `program`: x', '## 3. c', t['OVERFLOW'], 'cells up to 2^20, CVE-2016-5180', '## 4. d', '77'])
+    arms = [('the page as the tools have it', page, 0, [(28, ['2^20'])]), ('a number typed wrong', page.replace('1,572', '1,527'), 1, None), ('a cell of a table changed', page.replace('| 9 | over |', '| 8 | over |'), 1, None),
+            ('a row of a table gone', page.replace('\n| c |', ''), 1, None), ('a row added by hand', page.replace('\n| c |', '\n| c |\n| d |'), 1, None), ('one sum wrong', page.replace('All 10 rows', 'All 11 rows'), 1, None),
+            ('the ceiling not the same number', page.replace('**Read 1,200', '**Read 1,201'), 1, None), ('a sentence broken over two lines is the same sentence', page.replace('There are 1,572', 'There are\n1,572'), 0, None),
+            ('an empty page', '', len(PHRASES) + 5, None)]
+    bad = 0
+    for name, text, n, left in arms:
+        got = check(text, o)
+        ok = len(got[0]) == n and (left is None or [x[1] for x in got[1]] == [x[1] for x in left])
+        bad += not ok
+        print('%s %s: %d faults%s' % ('ok ' if ok else 'BAD', name, len(got[0]), '' if ok else ', want %d: %r' % (n, got)))
+    for k in o:
+        got = check(page, dict(o, **{k: ''}))
+        ok = len(got[0]) > 0
+        bad += not ok
+        print('%s the output `%s` empty: %d faults' % ('ok ' if ok else 'BAD', k, len(got[0])))
+    print('selftest: %d arms, %d bad' % (len(arms) + len(o), bad))
+    return 1 if bad else 0
+
+
+def main(a):
+    if a == ['--selftest']:
+        return selftest()
+    if len(a) != 3 or a[0] != '--layer' or a[2] not in ('check', 'tables'):
+        print(__doc__.split('\n\n')[1])
+        return 64
+    o = outputs(a[1])
+    if a[2] == 'tables':
+        print('\n\n'.join(tables(o).values()))
+        return 0
+    bad, left, held = check(open(os.path.join(ROOT, 'STUDY-SUMMARY.md'), encoding='utf-8').read(), o)
+    for b in bad:
+        print('FAULT ' + b)
+    print('%d sentences and 3 tables held to the tools, %d faults' % (held, len(bad)))
+    for i, ns in left:
+        print('no tool prints, line %d: %s' % (i, ' '.join(ns)))
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
