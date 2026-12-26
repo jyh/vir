@@ -65,7 +65,8 @@ For the premises, read the theorem and not a page's summary of it.
 ## Checking it
 - `lake build Brownfield.S2B.TotalUj` in this folder builds that file and all it imports (mathlib first); `lean-toolchain` and `lake-manifest.json` pin the rest. The record's builds ran the
   same through `logged-build.sh`, whose queue wrapper, `saltbuild.sh`, is not in the repository. On 2026-12-26 a hosted runner of GitHub, with
-  nothing of ours on it before, built that file and 683 others of this folder's 997 library files: `STUDY-SUMMARY.md`, section 4, row 6.
+  nothing of ours on it before, built that file and 683 others of this folder's 997 library files, with mathlib taken compiled from its cache: `STUDY-SUMMARY.md`,
+  section 4, row 6.
 - `Audit.lean` and `Audit2.lean` print the axioms of the listed theorems, and of two that are in no list (`unesc_x86j_reaches` and `unesc_x86j_out_reaches` of
   `Brownfield/S2B/TotalUj.lean`, which `tools/mk_audit.py` names itself: 95 as the files stand, 93 of them listed), in one build each. `logs/bf-1362.log` and `logs/bf-1363.log` are those builds, of the two files as the first part
   of the history left them. The second part listed two more theorems, `compile_x86_mem_steps` and `p2_x86j_any_out_steps`, and changed both files: the axiom lines

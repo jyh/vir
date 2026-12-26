@@ -9,10 +9,12 @@
 Run from this folder. The workflow .github/workflows/fresh-build.yml calls the three in this order, with `lake build` and `lake env lean` between them.
 `score` ends with 0 only if every file of `write` has an output, each output names each of its theorems exactly once and nothing else but the control,
 no theorem rests on an axiom beyond propext, Classical.choice and Quot.sound, and the control of each file rests on sorryAx.
+The workflow adds an error line to an output whose Lean did not end with 0 (since the first run, whose log has no such end).
 One file a module, because some modules of the layer declare the same name and cannot be imported together.
 
 WHAT IT DOES NOT SAY: that a statement says what the page says of it; that the C, clang and our translator give the terms that the Lean files hold
-(those files are in the tree, as text); that the modules which none of these theorems needs build at all.
+(those files are in the tree, as text); that the modules which none of these theorems needs build at all; that the lists are whole: a line lost from a list is lost here too, and "N of N" is said of what
+is left (the first run: 107); that an axiom of an imported module would be printed: the control of each file is a `sorry` in that same file.
 """
 import os, re, sys, tempfile
 

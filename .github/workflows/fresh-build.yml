@@ -1,7 +1,7 @@
 name: Fresh build
 
 # Condition 6 of brownfield/STUDY-SUMMARY.md: the theorems of that page, built once from a fresh clone on a machine that did not make the proofs.
-# Started by hand, or by a push to the branch `fresh-build`. It is no required check: it takes hours, and master does not wait for it.
+# Started by hand, or by a push to the branch `fresh-build`. It is no required check: it takes more than an hour, and master does not wait for it.
 # What it says and does not say: brownfield/tools/fresh_build.py.
 on:
   workflow_dispatch:
@@ -50,7 +50,7 @@ jobs:
         working-directory: brownfield
         run: |
           python3 -I tools/fresh_build.py write "$RUNNER_TEMP/audit"
-          for f in "$RUNNER_TEMP"/audit/*.lean; do lake env lean "$f" > "${f%.lean}.out" 2>&1 || echo "rc $? $(basename "$f")"; done
+          for f in "$RUNNER_TEMP"/audit/*.lean; do lake env lean "$f" > "${f%.lean}.out" 2>&1 || echo "error: lean ended with rc $?" >> "${f%.lean}.out"; done
           python3 -I tools/fresh_build.py score "$RUNNER_TEMP/audit"
       - name: What was left
         if: always()

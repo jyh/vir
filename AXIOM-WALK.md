@@ -2,7 +2,7 @@
 Written 2026-12-24, reworded 2026-12-26 after a non-author's read. Every number is of commit 1522799689b3 unless it says otherwise.
 
 ## The question
-Would an `axiom`, a `sorry` or a `native_decide` in a declaration that nobody names pass this repository's checks? **Yes.** No hosted workflow here runs Lean, and the audits that are run by hand ask only for the names that an audit file prints. So the compiled files were walked, by hand. No fault was known before, and none was found.
+Would an `axiom`, a `sorry` or a `native_decide` in a declaration that nobody names pass this repository's checks? **Yes.** No hosted workflow that runs on every change runs Lean (`.github/workflows/fresh-build.yml`, added on 2026-12-26, is started by hand or by a push to its own branch, and reads the 107 theorems of `brownfield/STUDY-SUMMARY.md` only), and the audits that are run by hand ask only for the names that an audit file prints. So the compiled files were walked, by hand. No fault was known before, and none was found.
 
 ## What ran
 - **The tool** is `scripts/axiom_walk.lean` of [jyh/saltworks](https://github.com/jyh/saltworks) at 57851252, byte for byte (sha256 begins 639e5cfc6404425e). It takes a list of files and prints one line of JSON: every constant stored in those files that rests on an axiom beyond `propext`, `Classical.choice` and `Quot.sound`.
