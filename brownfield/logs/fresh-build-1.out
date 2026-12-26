@@ -1,0 +1,486 @@
+The record of the fresh build: run 51932706193 of .github/workflows/fresh-build.yml, commit c03c860d3dc58be901f01cdfc3630d02c219a2c0, success.
+https://github.com/jyh/vir/actions/runs/51932706193
+Made from the forge's record of the run and its artifact. The build's own output is fresh-build-1.log, as the run wrote it.
+
+== the steps
+success  2026-12-26T10:16:46Z to 2026-12-26T10:16:47Z  Set up job
+success  2026-12-26T10:16:47Z to 2026-12-26T10:16:57Z  Run actions/checkout@v4
+success  2026-12-26T10:16:57Z to 2026-12-26T10:16:57Z  The machine
+success  2026-12-26T10:16:57Z to 2026-12-26T10:16:57Z  The scorer can still go red
+success  2026-12-26T10:16:57Z to 2026-12-26T10:18:00Z  Room on the disk
+success  2026-12-26T10:18:00Z to 2026-12-26T10:18:01Z  Lean, at the version that the tree names
+success  2026-12-26T10:18:01Z to 2026-12-26T10:19:47Z  The manifest is the tree's own after lake has read it
+success  2026-12-26T10:19:47Z to 2026-12-26T11:31:34Z  Build
+success  2026-12-26T11:31:34Z to 2026-12-26T11:34:16Z  The axioms of each theorem, with a planted sorry in each file
+success  2026-12-26T11:34:16Z to 2026-12-26T11:34:16Z  What was left
+success  2026-12-26T11:34:16Z to 2026-12-26T11:34:17Z  Run actions/upload-artifact@v4
+success  2026-12-26T11:34:17Z to 2026-12-26T11:34:17Z  Post Run actions/checkout@v4
+success  2026-12-26T11:34:17Z to 2026-12-26T11:34:17Z  Complete job
+
+== The machine
+x86_64
+4
+               total        used        free      shared  buff/cache   available
+Mem:              15           1          10           0           4          13
+Swap:              2           0           2
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   61G   84G  43% /
+c03c860d3dc58be901f01cdfc3630d02c219a2c0
+
+== The scorer can still go red
+ok  as it is: 0 faults
+ok  no output: 1 faults
+ok  an empty output: 2 faults
+ok  the control is gone: 1 faults
+ok  the control rests on nothing: 1 faults
+ok  a theorem rests on sorryAx: 1 faults
+ok  a theorem rests on nothing: 0 faults
+ok  another theorem in its place: 1 faults
+ok  named twice: 1 faults
+ok  an error line: 1 faults
+selftest: 10 arms, 0 bad
+
+== Room on the disk
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   44G  102G  30% /
+
+== The manifest is the tree's own after lake has read it
+info: downloading https://releases.lean-lang.org/lean4/v4.32.0-rc1/lean-4.32.0-rc1-linux.tar.zst
+info: installing /home/runner/.elan/toolchains/leanprover--lean4---v4.32.0-rc1
+Lean (version 4.32.0-rc1, x86_64-unknown-linux-gnu, commit b4812ae53eea93439ad5dce5a5c26591c31cb697, Release)
+info: mathlib: cloning https://github.com/leanprover-community/mathlib4
+info: mathlib: checking out revision '360da6fa66c1273b76b6b2d8c5666fd5ac2e3b56'
+info: x86lean: cloning https://github.com/jyh/x86lean
+info: x86lean: checking out revision '6f85116b138d435ce3e9d971427e6fe9c95ea982'
+info: plausible: cloning https://github.com/leanprover-community/plausible
+info: plausible: checking out revision 'f3f26cc72646205ca167117487c008ee1dafe816'
+info: LeanSearchClient: cloning https://github.com/leanprover-community/LeanSearchClient
+info: LeanSearchClient: checking out revision 'c5d5b8fe6e5158def25cd28eb94e4141ad97c843'
+info: importGraph: cloning https://github.com/leanprover-community/import-graph
+info: importGraph: checking out revision '41f407a8e85b0fdc00910633a8f14754139b63f4'
+info: proofwidgets: cloning https://github.com/leanprover-community/ProofWidgets4
+info: proofwidgets: checking out revision 'e6518a674e62de322b8f79eebeda7bcae2a36bc3'
+info: aesop: cloning https://github.com/leanprover-community/aesop
+info: aesop: checking out revision 'b5b9e2bb45ce91e4bc44eaa738c3a8910404ab82'
+info: Qq: cloning https://github.com/leanprover-community/quote4
+info: Qq: checking out revision '7a62bd13860cd39ac98da16ffc8c24d601353f69'
+info: batteries: cloning https://github.com/leanprover-community/batteries
+info: batteries: checking out revision '954dbc9873f3b4534dc9896604593406d0383520'
+info: Cli: cloning https://github.com/leanprover/lean4-cli
+info: Cli: checking out revision '406ebb8c8e2f7e852a1b47764b42494022ce652c'
+Using cache from origin: (some leanprover-community/mathlib4)
+Attempting to download 8564 file(s) from leanprover-community/mathlib4 cache at https://lakecache.blob.core.windows.net/mathlib4-master
+Decompressed 8564 file(s)
+
+== Build
+95
+info: Brownfield/S2B/SudoOwnFit.lean:109:0: 'Brownfield.S2BSudoF.own_fit_fault_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Brownfield/S2B/SudoOwnFit.lean:110:0: 'Brownfield.S2BSudoF.own_fit_right_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (1499 jobs).
+683
+
+== The axioms of each theorem, with a planted sorry in each file
+95 files, 107 theorems
+107 of 107 theorems printed, in 95 files; 0 faults
+
+== What was left
+               total        used        free      shared  buff/cache   available
+Mem:              15           1          10           0           4          14
+Swap:              2           0           2
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   56G   90G  39% /
+-rw-r--r-- 1 runner runner 966183 Dec 26 11:31 /home/runner/work/_temp/build.log
+
+== the outputs, one a module
+-- Brownfield.LenBlind
+/home/runner/work/_temp/audit/Brownfield.LenBlind.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.LB.blind_x86' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.CaresHarm
+/home/runner/work/_temp/audit/Brownfield.S2B.CaresHarm.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BRanH.cve_2016_5180_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.CaresOwn
+/home/runner/work/_temp/audit/Brownfield.S2B.CaresOwn.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BRanS.wv_own_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.CaresShort
+/home/runner/work/_temp/audit/Brownfield.S2B.CaresShort.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BRanS.wvu_ran' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.S2BRanS.wv_overflow_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.CodeUw
+/home/runner/work/_temp/audit/Brownfield.S2B.CodeUw.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_w_x86j_out_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.S2BX.unesc_w_x86j_value_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.FnCvSteps
+/home/runner/work/_temp/audit/Brownfield.S2B.FnCvSteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.crc32_x86_fn_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.Item5X86Bj
+/home/runner/work/_temp/audit/Brownfield.S2B.Item5X86Bj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_versions_b1_x86j' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.Item5X86EA1j
+/home/runner/work/_temp/audit/Brownfield.S2B.Item5X86EA1j.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_versions_a1_x86j' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.Item5X86Ej
+/home/runner/work/_temp/audit/Brownfield.S2B.Item5X86Ej.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_versions_x86j' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.Item5X86Ev
+/home/runner/work/_temp/audit/Brownfield.S2B.Item5X86Ev.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_versions_x86' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.Item5X86Up
+/home/runner/work/_temp/audit/Brownfield.S2B.Item5X86Up.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_x86_vT' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.S2BX.unesc_item5_x86' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.Item5X86Upj
+/home/runner/work/_temp/audit/Brownfield.S2B.Item5X86Upj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_item5_x86j' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.S2BX.unesc_x86j_vT' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.MemSteps
+/home/runner/work/_temp/audit/Brownfield.S2B.MemSteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'S3.B.G.compile_x86_mem_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.RanArgsFull
+/home/runner/work/_temp/audit/Brownfield.S2B.RanArgsFull.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BArgsF.p1c_ran_args_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.RanBehind
+/home/runner/work/_temp/audit/Brownfield.S2B.RanBehind.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BRanB.wvc_ran_behind' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.RanUcFull
+/home/runner/work/_temp/audit/Brownfield.S2B.RanUcFull.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BRanC.p1c_ran_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.SudoHarm
+/home/runner/work/_temp/audit/Brownfield.S2B.SudoHarm.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BSudoH.cve_2021_3156_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.SudoOwnFit
+/home/runner/work/_temp/audit/Brownfield.S2B.SudoOwnFit.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BSudoF.p1_own_fit_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.SudoShort
+/home/runner/work/_temp/audit/Brownfield.S2B.SudoShort.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BSudoS.p1u_ran' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.S2BSudoS.p1_overflow_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.TotalCj
+/home/runner/work/_temp/audit/Brownfield.S2B.TotalCj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cjson_minify_x86_out_reaches' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.TwoPassFrame
+/home/runner/work/_temp/audit/Brownfield.S2B.TwoPassFrame.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BTwoF.two_pass_frame' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Av
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Av.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.adler_x86' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86AvSteps
+/home/runner/work/_temp/audit/Brownfield.S2B.X86AvSteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.adler32_x86_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Avj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Avj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.adler_x86j' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86AvjSteps
+/home/runner/work/_temp/audit/Brownfield.S2B.X86AvjSteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.adler32_x86j_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Bj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Bj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_b1_x86j_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Cv
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Cv.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.crc32_x86' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86CvFast
+/home/runner/work/_temp/audit/Brownfield.S2B.X86CvFast.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.crc32_x86_fast' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86CvSteps
+/home/runner/work/_temp/audit/Brownfield.S2B.X86CvSteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.crc32_x86_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Cvj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Cvj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.crc32_x86j' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86CvjSteps
+/home/runner/work/_temp/audit/Brownfield.S2B.X86CvjSteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.crc32_x86j_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Dn
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Dn.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.dn_x86j_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86DnM2
+/home/runner/work/_temp/audit/Brownfield.S2B.X86DnM2.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.dnM2_x86j_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86DnSteps
+/home/runner/work/_temp/audit/Brownfield.S2B.X86DnSteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.dn_x86j_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Ej
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Ej.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_p1_x86j_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Ev
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Ev.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_p1_x86_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Fj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Fj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_fixed_x86j_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Fv
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Fv.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_fixed_x86_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Gen
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Gen.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'S3.B.G.compile_x86_noovf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.S2BX.unesc_x86_of_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86GenCS
+/home/runner/work/_temp/audit/Brownfield.S2B.X86GenCS.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.crc32_x86_of_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.S2BX.strlcpy_x86_of_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86GenCSj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86GenCSj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.crc32_x86j_of_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.S2BX.strlcpy_x86j_of_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.S2BX.unesc_x86j_of_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86KA1j
+/home/runner/work/_temp/audit/Brownfield.S2B.X86KA1j.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_count_a1_x86j_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86KA1jSteps
+/home/runner/work/_temp/audit/Brownfield.S2B.X86KA1jSteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_count_a1_x86j_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86KA1jStepsZ
+/home/runner/work/_temp/audit/Brownfield.S2B.X86KA1jStepsZ.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_count_a1_x86j_steps_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Kj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Kj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_count_x86j_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86KjSteps
+/home/runner/work/_temp/audit/Brownfield.S2B.X86KjSteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_count_x86j_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86KjStepsZ
+/home/runner/work/_temp/audit/Brownfield.S2B.X86KjStepsZ.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_count_x86j_steps_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Kv
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Kv.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_count_x86_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86KvSteps
+/home/runner/work/_temp/audit/Brownfield.S2B.X86KvSteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_count_x86_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86KvStepsZ
+/home/runner/work/_temp/audit/Brownfield.S2B.X86KvStepsZ.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_count_x86_steps_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Mj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Mj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_m2_x86j' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86MjV
+/home/runner/work/_temp/audit/Brownfield.S2B.X86MjV.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_m2_x86j_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Mv
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Mv.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_m2_x86' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86MvV
+/home/runner/work/_temp/audit/Brownfield.S2B.X86MvV.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_m2_x86_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86OutBj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86OutBj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_b1_x86j_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86OutDn
+/home/runner/work/_temp/audit/Brownfield.S2B.X86OutDn.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.dn_x86j_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86OutDnM2
+/home/runner/work/_temp/audit/Brownfield.S2B.X86OutDnM2.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.dnM2_x86j_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86OutEj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86OutEj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_p1_x86j_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86OutFj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86OutFj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_fixed_x86j_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86OutMjV
+/home/runner/work/_temp/audit/Brownfield.S2B.X86OutMjV.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_m2_x86j_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86OutSfj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86OutSfj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.sumcopy_x86j_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86OutSvj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86OutSvj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.strlcpy_x86j_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86OutUj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86OutUj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_x86j_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86OutUpj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86OutUpj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_p1_x86j_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86OutUw
+/home/runner/work/_temp/audit/Brownfield.S2B.X86OutUw.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_w_x86j_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86OutWj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86OutWj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_whole_x86j_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Sf
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Sf.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.sumcopy_x86' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Sfj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Sfj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.sumcopy_x86j' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Sv
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Sv.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.strlcpy_x86' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86SvSteps
+/home/runner/work/_temp/audit/Brownfield.S2B.X86SvSteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.strlcpy_x86_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86SvStepsZ
+/home/runner/work/_temp/audit/Brownfield.S2B.X86SvStepsZ.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.strlcpy_x86_steps_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Svj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Svj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.strlcpy_x86j' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86TightEj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86TightEj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_p1_x86j_value_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86TightEv
+/home/runner/work/_temp/audit/Brownfield.S2B.X86TightEv.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_p1_x86_value_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Uj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Uj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_x86j' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86UjAnySteps
+/home/runner/work/_temp/audit/Brownfield.S2B.X86UjAnySteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BXVJ.p2_x86j_any_out_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86UjSteps
+/home/runner/work/_temp/audit/Brownfield.S2B.X86UjSteps.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_x86j_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86UjStepsZT
+/home/runner/work/_temp/audit/Brownfield.S2B.X86UjStepsZT.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_x86j_steps_z' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Up
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Up.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_p1_x86_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Upj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Upj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_p1_x86j_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Uv
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Uv.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_x86' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Uw
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Uw.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.unesc_w_x86j_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86VersionsDnM2
+/home/runner/work/_temp/audit/Brownfield.S2B.X86VersionsDnM2.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.dn_versions_m2_v112_x86j' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Wj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Wj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_whole_x86j_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Zj
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Zj.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_size_x86j_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S2B.X86Zv
+/home/runner/work/_temp/audit/Brownfield.S2B.X86Zv.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.S2BX.cares_size_x86_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S3T.Cross3
+/home/runner/work/_temp/audit/Brownfield.S3T.Cross3.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'S3.B.compile_x86' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.S3T.Proved
+/home/runner/work/_temp/audit/Brownfield.S3T.Proved.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'S3.B.compile_x86_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.TypedLand
+/home/runner/work/_temp/audit/Brownfield.TypedLand.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.land_x86_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.TypedProbeX86
+/home/runner/work/_temp/audit/Brownfield.TypedProbeX86.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.u32_add_x86_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.X86Concrete
+/home/runner/work/_temp/audit/Brownfield.X86Concrete.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.u32_add_x86_concrete5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.u32_add_x86_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.X86Land11
+/home/runner/work/_temp/audit/Brownfield.X86Land11.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.land_x86_run11' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.X86LandAll
+/home/runner/work/_temp/audit/Brownfield.X86LandAll.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.land_x86_concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.land_x86_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.X86Live
+/home/runner/work/_temp/audit/Brownfield.X86Live.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.u32_add_x86_proved'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Brownfield.land_x86_proved'' depends on axioms: [propext, Classical.choice, Quot.sound]
+-- Brownfield.X86Witness
+/home/runner/work/_temp/audit/Brownfield.X86Witness.lean:2:8: warning: declaration uses `sorry`
+'control_sorry' depends on axioms: [sorryAx]
+'Brownfield.u32_add_x86_run' depends on axioms: [propext, Classical.choice, Quot.sound]

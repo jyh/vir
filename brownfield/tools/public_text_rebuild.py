@@ -18,7 +18,8 @@ ONE name is typed, EXTRA: `K7.TimeSim` (../k7, a root of this project's second l
 landing, and the build tree held its old text too; the map of this layer does not list it. The modules that import a
 changed one are read from the `import` lines of the files under Brownfield/.
 LIMITS. A module's "green log" is the last log before the new one that ends `saltbuild EXIT=0` and prints an axiom line of
-the module; a module that no such log names has no line to compare and is listed. An axiom line is compared with its
+the module; a module that no such log names has no line to compare and is listed. `score2` refuses a folder with nothing
+to compare, not one that holds only some of the earlier logs: read the two counts. An axiom line is compared with its
 continuation lines up to the closing bracket. The files under attempts/ and s4/ are not modules of the library and are
 not built here: 68 and 1 of them were reworded too, and this tool says nothing of them."""
 import collections
