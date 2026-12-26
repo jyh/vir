@@ -27,7 +27,7 @@ The arms:
 | P1b | the gap is a representation choice | L-FLAT: C1heqFlat **0** (H); C1flat 1 by the letter | — | **HOLDS on intent, FALSIFIED on the letter** (Nat.sub_sub is listed); both readings are kept | amend-5 | pre-proof (amend-2) |
 | P2 | CTT pays in well-formedness | C2 **9** (H, `C2.p1files`) | C2gen **13** (H) | **HOLDS, provisionally** (both extractors post-date the proofs; margin 4) | amend-4 / amend-6 | post-proof conventions |
 | P3 | the object under-states its rules | C3 3 · deep C3deep **5** | C3 3, strict **2** | **HOLDS** except MetaPRL-strict (FALSIFIED 2 ≤ 2) | amend-3 | ruling post-dates mojave's proof |
-| P4 | the trusted base is equal | C4 0 | C4 0 | **HOLDS** | — | pre-proof |
+| P4 | the trusted base is equal | C4 0 | C4 0 | **HOLDS** *(2026-12-26: C4 counts what an arm ADDS to its logic, a `prim` or an axiom, and says nothing of the logic itself; MetaPRL's had two faults at these pins: the last of the limits below)* | — | pre-proof |
 | P5 | A.4 as written is not a refinement (E2, E3) | — | — | **HOLDS** (paris's kernel-checked witnesses, Q) | — | pre-proof |
 | Q1 | Lean pays more HEq at a dynamic index | P2.C1heq **20** = program 1's 20 | C1 0 | **HOLDS on the letter (≥ 5); the premise is REFUTED** (the HEq cost is fixed, L-F5) | amend-5 + glyph | pre-proof |
 | Q2 | both arms pay more side conditions | P2.C2cond **8** > 3 | C2genCond **9** ≤ 10 | **SPLIT:** Lean HOLDS, MetaPRL FALSIFIED (its cost moved to equality obligations, C2genEq 0 → 6) | path rule, now in the harness (addendum 3) | pre-proof |
@@ -55,6 +55,7 @@ The arms:
 - **Whole-tree rows are not program-scoped.** C2, C5, C5tok and C6 count all of `VIR/` and every log, so they move whenever a file is added. P2's figure is therefore read from the scoped row `C2.p1files`.
 - **The fence:** vir owns both the harness and the Lean arm. Each Lean proof was committed before vir read the MetaPRL result posts (BANK-1 lessons). That the MetaPRL arm did not read the Lean arm is mojave's design, and vir has NOT measured it.
 - **MetaPRL Q figures** (Q4, Q5's tactic count) are mojave's, not harness readings.
+- **The MetaPRL logic under the MetaPRL figures of this page was inconsistent when they were read** *(added 2026-12-26; the front page's Limits had it before)*. One rule and one definition of MetaPRL's own core each led to a proof of a false statement (FINDINGS M-F6 (2) and M-F7 (1)); both were repaired in `jyh/metaprl` on 2026-11-03. The MetaPRL counts of the three programs are read at `81e0317b0` and those of amendment B′ at `93ff6b7c0` (the two pins of `harness/reproduce.sh`), commits of 2026-11-01 without the repairs. On 2026-12-23 the MetaPRL arm checked the three programs again over the repaired logic, in both styles: by its outputs each of the three theorems is complete and grounded, with the rule boxes and primitive steps that this page gives. The Limits in `README.md` say what was run, how to run it, and what it does not show; the author of this page did not run it, and the other MetaPRL counts of this page were not read again.
 
 ## The compiler application, program 1 (added 2026-11-01 by the 4th vir head; STATUS-vir rows 35–38)
 | claim | evidence (sha) | build | limit |
