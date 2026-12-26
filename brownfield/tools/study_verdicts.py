@@ -20,8 +20,9 @@ ITS VERDICT is the first cell after the id that begins with one of the words of 
 WHAT IT DOES NOT SAY
  - A miss that a row tells in small letters behind a HOLDS is a HOLDS here, so HOLDS is a ceiling. So is one told by a bare FAIL, for that is what the
    tests print in rows that hold.
- - A prediction that is scored in running text alone is in no count. A search found fourteen, all of them held (RESULTS-ADLER-TRIPLE.md, AD1 to AD7;
-   RESULTS-STEPS-Z-PACKED.md, PZ6 and PZ10 to PZ13; RESULTS-STEPS-CARES-Z.md, NZ8 and NZ9).
+ - A prediction that is scored in running text alone is in no count. Known: seven that held (RESULTS-STEPS-Z-PACKED.md, PZ6 and PZ10 to PZ13;
+   RESULTS-STEPS-CARES-Z.md, NZ8 and NZ9) and two that are false in whole or in part, found by a non-author read (RESULTS-SUDO-INTAKE.md, the tail of
+   SI3; RESULTS-CARES-WHOLE-X86-S3S.md, SK4 as first pinned). So the count of the missed ones is a floor.
  - Not every row is a prediction: some are planted faults, lines of a build log or a price. The last two mostly have no verdict word.
  - The word is the page author's. Nothing here checks a verdict again.
  - The kind of a row (KINDS, in STUDY-FALSE.tsv) is one reader's, by hand. The tool checks that each FALSE or PART row has one and
