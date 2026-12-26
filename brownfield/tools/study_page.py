@@ -7,7 +7,7 @@
 
 DIR is this folder in a full checkout. The page, the STUDY-*.tsv files and the other study_*.py are read from beside this tool.
 
-`check` runs study_cost.py (totals, prices), study_verdicts.py (totals, kinds) and study_overflow.py (check), and builds from what they
+`check` runs study_cost.py (totals, prices), study_says.py (totals), study_verdicts.py (totals, kinds) and study_overflow.py (check), and builds from what they
 print the three tables and the sentences of PHRASES below. Each must stand in the page, word for word (white space made one blank).
 A number that was typed wrong, or that a tool has changed since, is a FAULT.
 
@@ -31,7 +31,7 @@ def run(tool, layer, mode):
 
 def outputs(layer):
     calls = {'totals': ('study_cost.py', layer, 'totals'), 'prices': ('study_cost.py', layer, 'prices'), 'verdicts': ('study_verdicts.py', layer, 'totals'),
-             'kinds': ('study_verdicts.py', ROOT, 'kinds'), 'overflow': ('study_overflow.py', layer, 'check')}
+             'kinds': ('study_verdicts.py', ROOT, 'kinds'), 'overflow': ('study_overflow.py', layer, 'check'), 'says': ('study_says.py', layer, 'totals')}
     with concurrent.futures.ThreadPoolExecutor(len(calls)) as pool:
         jobs = {k: pool.submit(run, *c) for k, c in calls.items()}
         return {k: j.result() for k, j in jobs.items()}
@@ -64,6 +64,16 @@ PHRASES = [
     ('prices', r'# by the price: inside (\d+), over (\d+), under (\d+)', '{0} ended inside their range, {1} over it, {2} under it.'),
     ('prices', r'# by the first price written: inside (\d+), over (\d+), under (\d+)', 'By the first price that was written it would be {0} inside, {1} over, {2} under.'),
     ('prices', r'the whole of ares_create_query\t\S+\t(\d+) to (\d+)\t(\d+)\t', 'the whole of `ares_create_query`: {0} to {1} builds were priced and {2} made'),
+    ('says', r'a run that ends in a value: (\d+)', '**What the 94 say.** {0} of them begin with a run:'),
+    ('says', r'lack of room: (\d+), of them without a run 0\n.* overflow too: (\d+), of them without the stop for lack of room 0\n',
+     '{0} of these let the code stop for lack of room instead, {1} of them also at an arithmetic overflow.'),
+    ('says', r'neither a run nor a stop: (\d+), of them with a bound on the steps (\d+)',
+     'The other {0} ask for no run: given room enough, the x86 code comes to its answer, in {1} of them within a number of steps that the theorem states.'),
+    ('says', r'(?s)lack of room: (\d+), .*have a stronger form: (\d+)', 'For {1} of the {0} there is a second theorem with neither the run nor the stop'),
+    ('says', r'stands in memory: (\d+), only the value (\d+)',
+     '{0} of the 94 say what stands in memory afterwards, at least in the buffers that the program writes; the other {1} speak of the returned value only.'),
+    ('says', r'theorems of STUDY-OVERFLOW.tsv: (\d+), among the listed 0, with a run or a stop for lack of room 0\n',
+     'The {0} theorems of this table are others than the 94 of section 1. None of the {0} begins with a run of our intermediate language or lets the code stop for lack of room.'),
     ('verdicts', r'result pages (\d+), rows (\d+),', 'The {0} result pages have {1} numbered table rows'),
     ('verdicts', r'(?s)(?=.*?(\d+)  HOLDS\n)(?=.*?(\d+)  FALSE\n)(?=.*?(\d+)  PART\n)(?=.*?(\d+)  NOT SCORED\n)(?=.*?(\d+)  A RECORD\n)(?=.*?(\d+)  no verdict word\n)',
      '{0} hold, {1} are false, {2} hold in part, {3} are not scored, {4} are records, and {5} have no such word. **Read {0} as a ceiling:**'),
@@ -133,19 +143,24 @@ def selftest():
          'verdicts': 'result pages 4, rows 1234, pages\n  1200  HOLDS\n    20  no verdict word\n     5  FALSE\n     4  PART\n     3  NOT SCORED\n     2  A RECORD\n',
          'kinds': ' FALSE   PART  kind\n     2      0  program    what is true\n     3      4  cost       lines\n     1      0  none       no miss\n     5      4  missed predictions (all but `none`), 9 in all\n'
                   '     2         of them about the program (x)\n     0         of them about how\n     7         of them about our own\n',
-         'overflow': '| program |\n|---|\n| c |\n\n1 theorems'}
+         'overflow': '| program |\n|---|\n| c |\n\n1 theorems',
+         'says': 'listed theorems: 9\nbegin with a run that ends in a value: 6\nallow a stop for lack of room: 5, of them without a run 0\nallow a stop at an overflow too: 2, of them without the stop for lack of room 0\n'
+                 'have neither a run nor a stop: 3, of them with a bound on the steps 2\nof those with a run and a stop, have a stronger form: 4\nsay what stands in memory: 1, only the value 8\n'
+                 'theorems of STUDY-OVERFLOW.tsv: 13, among the listed 0, with a run or a stop for lack of room 0\n'}
     t = tables(o)
     page = '\n'.join(['# t', '## 1. a', '**9 theorems in 8 files:** There are 1,572 logged builds. 7 are charged (3 green, 3 red, 1 without a verdict), and 5 belong to none',
                       'For a file the median is 2 builds and the largest is 6; 4 of the 8 took 3 or fewer. 6 of them are about these programs, in 5 files (median 3; 2 took 3 or fewer); 2 are about two probes of a few lines, `u32_add` and `land`, and 1 about the compiler itself, for every program.',
+                      '**What the 94 say.** 6 of them begin with a run: x 5 of these let the code stop for lack of room instead, 2 of them also at an arithmetic overflow. The other 3 ask for no run: given room enough, the x86 code comes to its answer, in 2 of them within a number of steps that the theorem states.',
+                      'For 4 of the 5 there is a second theorem with neither the run nor the stop. 1 of the 94 say what stands in memory afterwards, at least in the buffers that the program writes; the other 8 speak of the returned value only.',
                       '**1 jobs had a price and end in a listed theorem.** 0 ended inside their range, 1 over it, 0 under it. By the first price that was written it would be 1 inside, 0 over, 0 under.',
                       'In sum 2 to 5 builds were priced and 9 were made. They end in 65 of the 94 theorems. For the way to the other 29 no range was written down before', t['PRICES'], 'the whole of `ares_create_query`: 2 to 5 builds were priced and 9 made', '## 2. b',
                       'The 4 result pages have 1,234 numbered table rows, 1,200 hold, 5 are false, 4 hold in part, 3 are not scored, 2 are records, and 20 have no such word. **Read 1,200 as a ceiling:**',
                       'All 10 rows that read as false or in part were read one by one. 1 of them are no missed predictions. **9 are:**', t['KINDS'],
                       '**7 of the 9 are about our own work** (`tool`, `record`, `cost`), 0 about how a proof or a planted mistake would go, and **2 about the program, its translation or its compiled size.**',
-                      'The 2 of the kind `program`: x', '## 3. c', t['OVERFLOW'], 'cells up to 2^20, CVE-2016-5180', '## 4. d', '77'])
-    arms = [('the page as the tools have it', page, 0, [(28, ['2^20'])]), ('a number typed wrong', page.replace('1,572', '1,527'), 1, None), ('a cell of a table changed', page.replace('| 9 | over |', '| 8 | over |'), 1, None),
+                      'The 2 of the kind `program`: x', '## 3. c', t['OVERFLOW'], 'The 13 theorems of this table are others than the 94 of section 1. None of the 13 begins with a run of our intermediate language or lets the code stop for lack of room.', 'cells up to 2^20, CVE-2016-5180', '## 4. d', '77'])
+    arms = [('the page as the tools have it', page, 0, [(31, ['2^20'])]), ('a number typed wrong', page.replace('1,572', '1,527'), 1, None), ('a cell of a table changed', page.replace('| 9 | over |', '| 8 | over |'), 1, None),
             ('a row of a table gone', page.replace('\n| c |', ''), 1, None), ('a row added by hand', page.replace('\n| c |', '\n| c |\n| d |'), 1, None), ('one sum wrong', page.replace('All 10 rows', 'All 11 rows'), 1, None),
-            ('the ceiling not the same number', page.replace('**Read 1,200', '**Read 1,201'), 1, None), ('a sentence broken over two lines is the same sentence', page.replace('There are 1,572', 'There are\n1,572'), 0, None),
+            ('one theorem more that begins with a run', page.replace('6 of them begin', '7 of them begin'), 1, None), ('the ceiling not the same number', page.replace('**Read 1,200', '**Read 1,201'), 1, None), ('a sentence broken over two lines is the same sentence', page.replace('There are 1,572', 'There are\n1,572'), 0, None),
             ('an empty page', '', len(PHRASES) + 5, None)]
     bad = 0
     for name, text, n, left in arms:
@@ -153,12 +168,17 @@ def selftest():
         ok = len(got[0]) == n and (left is None or [x[1] for x in got[1]] == [x[1] for x in left])
         bad += not ok
         print('%s %s: %d faults%s' % ('ok ' if ok else 'BAD', name, len(got[0]), '' if ok else ', want %d: %r' % (n, got)))
+    for k, a, b in (('says', 'of them without a run 0', 'of them without a run 1'), ('says', 'among the listed 0', 'among the listed 1')):
+        got = check(page, dict(o, **{k: o[k].replace(a, b)}))
+        ok = len(got[0]) == 1
+        bad += not ok
+        print('%s the output `%s` says "%s": %d faults' % ('ok ' if ok else 'BAD', k, b, len(got[0])))
     for k in o:
         got = check(page, dict(o, **{k: ''}))
         ok = len(got[0]) > 0
         bad += not ok
         print('%s the output `%s` empty: %d faults' % ('ok ' if ok else 'BAD', k, len(got[0])))
-    print('selftest: %d arms, %d bad' % (len(arms) + len(o), bad))
+    print('selftest: %d arms, %d bad' % (len(arms) + 2 + len(o), bad))
     return 1 if bad else 0
 
 

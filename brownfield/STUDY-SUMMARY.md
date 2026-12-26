@@ -1,13 +1,19 @@
 # STUDY-SUMMARY: what it cost to prove theorems about our compiler's x86-64 code for existing C, how often we knew the answer before, and what an overflow writes
 
-Second form, 2026-12-26. The study closes on Friday 2027-01-08; what is not done then stays on this page as not done.
-The first form was read by one model that had not written it. What it found is mended here; what it changed most is table 1.
+Third form, 2026-12-26. The study closes on Friday 2027-01-08; what is not done then stays on this page as not done.
+The first two forms were each read by a model that had not written them. What they found is mended here; it changed table 1 most.
 
 **The question.** Take C that already exists and that we did not write. What does it cost to prove a theorem about it and to carry that theorem to the x86-64 code that our compiler makes of it, and how often did we know the answer before we proved it?
 **The limit that comes first.** The theorems begin at the output of our translator. That this output does what the C does is tested, on many inputs, and is not proved; and the processor is a model in Lean.
-**The programs.** zlib `adler32_z` and `crc32_z`; OpenBSD `strlcpy`; musl `__dn_expand`; c-ares `ares_create_query`, whole and in parts, before and after its shipped fix; the unescape loop of sudo, before and after its shipped fix, cut out of its function and rewritten to walk its strings packed in one buffer; for musl, c-ares and sudo also a fix that an agent (a language model) wrote; cJSON `cJSON_Minify`; and one small program of our own, `sum_copy`, with planted bugs, as a control.
+**The programs.**
+- zlib `adler32_z` and `crc32_z`, OpenBSD `strlcpy`, musl `__dn_expand`, cJSON `cJSON_Minify`.
+- c-ares `ares_create_query`. Two parts of it, how it finds the size of its buffer and the loop that writes the name, each before and after the shipped fix. And the whole function after the fix, with three library calls written out as loops and the allocation trusted.
+- The unescape loop of sudo, before and after its shipped fix, cut out of its function and rewritten to walk its strings packed in one buffer. The fixed loop once more, together with the loop before it, which finds the size (the *closed program* of table 1): that one walks an array as sudo does, but an array of numbers that stand for the strings, and not of addresses.
+- For musl, c-ares and sudo also a fix that an agent (a language model) wrote.
+- Two controls: a small program of our own, `sum_copy`, with planted bugs, and sudo's fixed loop with its two checks for room taken out by us (the *planted bug* of table 1).
+
 **Words.**
-- **T**: our translator, from clang's unoptimised intermediate code to our own intermediate language. **The machine**: the model of an x86-64 processor; its programs are lists of instructions, and one cell of 8 bytes holds one byte of the C.
+- **T**: our translator, from clang's unoptimised intermediate code to our own intermediate language. **The machine**: the model of an x86-64 processor; its programs are lists of instructions, and one cell of 8 bytes holds one element of a C array: a byte of a string, or a 32-bit number of `crc32_z`'s table.
 - **The specification** of a program: a definition in Lean of what it should return or write.
 - **A build**: one logged run of Lean (`logs/bf-N.log`). **A price**: the range of builds that was written down before the work. **A planted mistake**: a wrong statement or a wrong program, made on purpose, that Lean or a test must refuse.
 - **Plain** and **hardened**: two outputs of T for one program. The hardened one stops with a fault where it reads a cell that may hold no byte. That is another thing than the **bounds checks** of section 3, which our compiler puts in or leaves out.
@@ -16,6 +22,9 @@ The first form was read by one model that had not written it. What it found is m
 ## 1. What a theorem cost
 **94 theorems in 84 files:** the 93 of this folder's three lists (`HEADLINES-BROWNFIELD-*.tsv`) and the one of `cJSON_Minify`.
 80 of them are about these programs, in 74 files (median 10; 19 took 3 or fewer); 10 are about two probes of a few lines, `u32_add` and `land`, and 4 about the compiler itself, for every program.
+
+**What the 94 say.** 75 of them begin with a run: *if* the program, run in our intermediate language, ends with a value, then the x86 code comes to the same answer. 74 of these let the code stop for lack of room instead, 12 of them also at an arithmetic overflow. So they do not say that the program ends: one that loops for ever meets such a statement. The other 19 ask for no run: given room enough, the x86 code comes to its answer, in 18 of them within a number of steps that the theorem states. For 42 of the 74 there is a second theorem with neither the run nor the stop (`RESULTS-TOTAL-OF.md`); these are not among the 94.
+16 of the 94 say what stands in memory afterwards, at least in the buffers that the program writes; the other 78 speak of the returned value only.
 
 There are 1,572 logged builds. Each is charged once, to the first of the 94 theorems, by date, that needed the file it built: 1,144 are charged (569 green, 571 red, 4 without a verdict), and 428 belong to none of the 94.
 For a file the median is 9 builds and the largest is 116; 26 of the 84 took 3 or fewer. `STUDY-CHARGES.tsv` has the line of each file.
@@ -66,8 +75,8 @@ They end in 65 of the 94 theorems. For the way to the other 29 no range was writ
 
 - **The widest miss** is the whole of `ares_create_query`: 25 to 63 builds were priced and 147 made. That is a floor: seven more probes of that job (bf-719 to 721, 747, 759, 870, 871) are named on none of its result pages.
 - **A job's builds are the logs that its own result pages name.** The first form of this table charged a job with every later build of its files, so it had other jobs' builds in it, and 13 of its 26 jobs were inside their price. The second form left out 12 jobs that had a price; they were found by asking of each of the 94 theorems what had been priced before it. `STUDY-PRICES.tsv` has the logs of each job and the pages that name them.
-- **The price is the last one that was written before the job's first build.** For six jobs it had replaced an earlier one (last column). By the first price that was written it would be 22 inside, 9 over, 7 under. A price written after a build does not count here: the two writers of c-ares were priced again after two builds, at 23 to 41, and their 27 would be inside that.
-- What belongs to a job goes by the words of its price: the closed example counts where that price has a line for it, and else not. Where a page of the job holds a total against the price, that total stands: the hardened count of c-ares is 13 with a closed example that its price does not name, and without it 9, which is under.
+- **The price is the last one that was written before the job's first build.** For six jobs it had replaced an earlier one (last column). By the first price that was written it would be 22 inside, 9 over, 7 under. A price written after a build does not count here: the two writers of c-ares were priced again after two builds, at 23 to 41, and their 27 would be inside that. The x86 half of `cJSON_Minify` was priced again after the first half was built, at 13 to 28, and took 17.
+- What belongs to a job goes by the words of its price: the closed example counts where that price has a line for it, and else not. Where a page of the job holds a total against the price, that total stands: the hardened count of c-ares is 13 with a closed example that its price does not name, and without it 9, which is under. The 34 of `cJSON_Minify` have 4 in them for a fast form that its price does not name; without them it is 30, still under. The 13 for the steps of `strlcpy` have the instance in them, and the price has its number for the checker alone. The range of `adler32_z`, hardened, leaves out 1 to 3 builds that an addendum put on top of it; its 13 are inside either way.
 - Three of the prices (plain `strlcpy`, sudo's loop with a planted bug, the compiler's theorem) stand in surveys and not on a page for the job. The one of `strlcpy` calls itself a guess.
 - A red build is not a failure by itself: planted mistakes must end red, and the prices count them.
 - **The first theorem of a kind pays for the tools** that the later ones use. That follows from the rule of the charges and says nothing about how hard a theorem is.
@@ -75,7 +84,7 @@ They end in 65 of the 94 theorems. For the way to the other 29 no range was writ
 - Builds are not hours, and nothing here says what the same work would cost anybody else.
 
 ## 2. Predictions, and what the false ones were wrong about
-Before a run we wrote down what it would show, and afterwards we scored it. The 490 result pages have 2,817 numbered table rows, most of them such predictions. By the first verdict word of each row 2,483 hold, 158 are false, 32 hold in part, 5 are not scored, 4 are records, and 135 have no such word. **Read 2,483 as a ceiling:** a row that says "holds, but for the count in it, which is false" is counted there.
+Before a run we wrote down what it would show, and afterwards we scored it. The 490 result pages have 2,817 numbered table rows, most of them such predictions. By the first verdict word of each row 2,483 hold, 158 are false, 32 hold in part, 5 are not scored, 4 are records, and 135 have no such word. **Read 2,483 as a ceiling:** a row that says "holds, but for the count in it, which is false" is counted there, and so is a row whose outcome a trial run had shown before the row was written. `PREDICTIONS-CARES-WHOLE-X86-MAIN` has two of that sort, P1 and P2, and names the trial; how many there are in all is not counted.
 All 190 rows that read as false or in part were read one by one. 8 of them are no missed predictions. **182 are:**
 
 | kind | what it was wrong about | false | in part |
@@ -106,7 +115,7 @@ Most theorems about C say that a program is safe. These are about two loops that
 | c-ares 1.11.0, the name writer | both | every | more bytes than the buffer has cells. Off: a normal return, and the bytes that do not fit stand in the cells behind the buffer. On: the status FAULT, and those cells are as they were | `wv_overflow_pair` (RESULTS-CARES-SHORT.md) | bf-1558 |
 | c-ares 1.11.0, the name writer | both | every | a name that the writer accepts and that ends on an escaped dot, the bug of CVE-2016-5180, in a buffer of the size that 1.11.0 itself counts for it. Off: a normal return, the ONE cell behind the buffer holds a 0, and up to 2^20 cells behind that one are as they were. On: FAULT, and that cell is as it was | `wv_own_size` (RESULTS-CARES-OWN.md) | bf-1558 |
 | c-ares 1.11.0, the name writer | both | every | the same names, and the buffer has the size that the count, compiled without checks, has just returned on the same machine (the step from the one code to the other is a function in Lean, not code): the same two ends, against the cells as they were before the count | `two_pass_frame` (RESULTS-CARES-COUNT-FRAME.md) | bf-1558 |
-| c-ares 1.11.0, the name writer | both | one | a buffer of two cells, the number that 1.11.0 counts for the name `\.`, and the name right behind it (the theorem's layout; in the library both are parts of one longer block). Off: the status 0, and the name's own first cell, 92 before, holds 0. On: FAULT, and it holds 92 | `cve_2016_5180_pair` (RESULTS-CARES-HARM.md) | bf-1558 |
+| c-ares 1.11.0, the name writer | both | one | a buffer of two cells, the number that 1.11.0 counts for the name `\.`, and the name right behind it (the theorem's layout; in the library the type and the class stand there, in one block with the buffer, and the name is elsewhere). Off: the status 0, and the name's own first cell, 92 before, holds 0. On: FAULT, and it holds 92 | `cve_2016_5180_pair` (RESULTS-CARES-HARM.md) | bf-1558 |
 | c-ares 1.11.0, the name writer | on | every | the name right behind the buffer: where the bytes fit, a normal return with all of them; where they do not, FAULT, and the buffer is full with the first of them; either way the name, the 512 cells in front and up to 2^20 cells behind the name are as they were | `wvc_ran_behind` (RESULTS-CARES-BEHIND.md) | bf-1558 |
 | sudo 1.9.5p1, the unescape loop | off | every | any bytes for which one pass has a text, a `user_args` of 1 to 2^20 cells, whatever its size: a normal return; the whole text, its last byte made a NUL, stands from the start of `user_args` on, so what does not fit stands behind it; up to 2^20 cells behind the later of the two ends, the 512 in front and the input are as they were | `p1u_ran` (RESULTS-SUDO-SHORT.md) | bf-1558 |
 | sudo 1.9.5p1, the unescape loop | both | every | a text longer than `user_args`. Off: a normal return, and the rest of the text stands in the cells behind the buffer. On: FAULT, and those cells are as they were | `p1_overflow_pair` (RESULTS-SUDO-SHORT.md) | bf-1558 |
@@ -116,6 +125,8 @@ Most theorems about C say that a program is safe. These are about two loops that
 | sudo 1.9.5p1, the unescape loop | both | one | the one argument `\`, two NULs behind its own, two cells: with checks and without them a normal return, two NULs in the buffer where the right text is `\` and NUL (`own_fit_input`), and the cell behind the buffer as it was. No check sees this one | `p1_own_fit_pair` (RESULTS-SUDO-OWN-FIT.md) | bf-1558 |
 | no program named | off | any program | if a Boolean reading of the program finds that no length reaches a value, and the word machine of the compiler, which checks every index, runs the call with other lengths to its end without a fault, in room and on live cells, then the code without checks comes to its end too, called with the lengths as they are, and with the same memory | `blind_x86` (RESULTS-OVERFLOW.md) | bf-1558 |
 
+The 13 theorems of this table are others than the 94 of section 1. None of the 13 begins with a run of our intermediate language or lets the code stop for lack of room.
+
 **How to read it:**
 - **"Every" is every call that the premises allow:** the buffers at the addresses that the runs of the compiled bytes use (`s4/`); the input at most 2^20 cells long (for the writer: the name, its NUL and what stands behind it, together; in the first four rows fewer than 2^20); and, unless the row says otherwise, the input 2^29 cells in front of the buffer.
 - **In sudo's rows** `user_args` is the buffer for the joined arguments. Its size, as the loop is told it, and the number of arguments are constants compiled into the program, so "every" is there: every such program, the number of arguments not 0, and every call of it. "One pass has a text": the loop, followed over the input by its specification, comes to its end without reading behind the input.
@@ -123,7 +134,7 @@ Most theorems about C say that a program is safe. These are about two loops that
 
 **What the table is not:**
 - **Not the libraries' own binaries.** The code is what our compiler makes of T's output; see the limit at the top of this page.
-- **Not c-ares's own block of memory.** In the rows above the buffer is the name's alone. The library allots one longer block: 12 bytes of header, the bytes of the name, and 4 of type and class. There the writer's byte too many falls inside the block, the type and the class go one place further, and the byte behind the block is the last one of the class. That is what a test of the library's own function shows (`RESULTS-CARES-HARM.md`), and no theorem.
+- **Not c-ares's own block of memory.** In the rows above the buffer is the name's alone. The library allots one longer block: 12 bytes of header, the bytes of the name, and 4 of type and class. There the writer's byte too many falls inside the block, the type and the class go one place further, and the byte behind the block is the last one of the class. (With the EDNS option the block is 11 bytes longer; on the name `\.` the byte behind the class was then a 0.) That is what a test of the library's own function shows (`RESULTS-CARES-HARM.md`), and no theorem.
 - **Not the whole functions.** In the library a check of 255 bytes stands before the c-ares writer, and the loop of sudo was cut out and rewritten as said above.
 - **Nothing about a return address.** The layout keeps the program's own stack and work cells apart from the buffer, and no theorem here speaks of an overflow that reaches them, or of what the lost bytes meant to the caller.
 - **Not a word on `cJSON_Minify` in x86 where a string or a comment is not closed** (CVE-2019-11834, CVE-2019-11835): its x86 theorem leaves those texts out.
@@ -135,13 +146,13 @@ Most theorems about C say that a program is safe. These are about two loops that
 | 1 | all that was built is public and merged | met: pull requests #185, #190, #191, #192 |
 | 2 | the two pages of predictions that had been written and not run are scored | met |
 | 3 | `cJSON_Minify` has its theorem about x86 code | met |
-| 4 | this page, its counts held to scripts of the tree (`tools/study_page.py`) | this is its second form |
-| 5 | two reads of this page by people or models who did not write it, one of them by another provider's model | **not done:** one model has read the first form |
+| 4 | this page, its counts held to scripts of the tree (`tools/study_page.py`) | this is its third form |
+| 5 | two reads of this page by people or models who did not write it, one of them by another provider's model | **not done:** each of the first two forms was read by one model, of the same provider as the author |
 | 6 | one build of the folder from a fresh clone, on a machine that did not make the proofs | **not done** |
 | | the search for axioms beyond the usual three, over all compiled files at the merged commit | **running; no result here yet** |
 
 After the close this folder changes only by corrections. No function is added after `cJSON_Minify`.
 
 ## 5. How to print the numbers again
-From this folder in a full checkout, with Python alone: `python3 -I tools/study_page.py --layer . check`. It runs the other three, builds the three tables and the sentences with counts from what they print, and compares them with this page; then it lists the numbers of sections 1 to 3 that no tool prints.
-The other three by themselves: `tools/study_cost.py` (`totals`, `charges`, `prices`) · `tools/study_verdicts.py` (`totals`, `rows`, `kinds`) · `tools/study_overflow.py` (`check`, `hashes`). Each has a `--selftest`, and its header says what it can not see.
+From this folder in a full checkout, with Python alone: `python3 -I tools/study_page.py --layer . check`. It runs the other four, builds the three tables and the sentences with counts from what they print, and compares them with this page; then it lists the numbers of sections 1 to 3 that no tool prints.
+The other four by themselves: `tools/study_cost.py` (`totals`, `charges`, `prices`) · `tools/study_says.py` (`totals`, `rows`) · `tools/study_verdicts.py` (`totals`, `rows`, `kinds`) · `tools/study_overflow.py` (`check`, `hashes`). Each has a `--selftest`, and its header says what it can not see.
