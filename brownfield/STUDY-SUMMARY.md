@@ -1,7 +1,7 @@
 # STUDY-SUMMARY: what it cost to prove theorems about our compiler's x86-64 code for existing C, how often we knew the answer before, and what an overflow writes
 
 Fifth form, 2026-12-26. The study closes on Friday 2027-01-08; what is not done then stays on this page as not done.
-Each of the first four forms was read by a model that had not written it, the third in its changed parts only, the fourth by a model of another provider. What the reads found is mended here; they changed table 1 and the counts of section 2 most.
+Each of the five forms was read by a model that had not written it, the third and the fifth in their changed parts only, the fourth and the fifth by a model of another provider. What the reads found is mended here; they changed table 1 and the counts of section 2 most.
 
 **The question.** Take C that already exists and that we did not write. What does it cost to prove a theorem about it and to carry that theorem to the x86-64 code that our compiler makes of it, and how often did we know the answer before we proved it?
 **The limit that comes first.** The theorems begin at the output of our translator. That this output does what the C does is tested, on many inputs, and is not proved; and the processor is a model in Lean.
@@ -155,8 +155,8 @@ The 13 theorems of this table are others than the 94 of section 1. None of the 1
 | 2 | the two pages of predictions that had been written and not run are scored | met |
 | 3 | `cJSON_Minify` has its theorem about x86 code | met |
 | 4 | this page, its counts held to scripts of the tree (`tools/study_page.py`) | this is its fifth form |
-| 5 | two reads of this page by people or models who did not write it, one of them by another provider's model | met: each of the first three forms was read by one model of the author's provider, and the fourth by a model of another provider. What the fifth changed was read by nobody when this was written; the pull request (#194) says what came after |
-| 6 | one build of the folder from a fresh clone, on a machine that did not make the proofs | **not done** |
+| 5 | two reads of this page by people or models who did not write it, one of them by another provider's model | met: each of the first three forms was read by one model of the author's provider, the fourth by a model of another provider, and what the fifth changed by that model again. Rows 5 and 6 of this table, and the sentence on the reads at the head of the page, are later than these reads |
+| 6 | one build of the folder from a fresh clone, on a machine that did not make the proofs | met on 2026-12-26 for the 107 theorems of this page (the 94 of section 1 and the 13 of section 3), not for the whole folder. A hosted runner of GitHub (x86-64 Linux, 4 cores, 16 GB) took the repository at commit c03c860d3d and built 684 of this folder's 997 library files, those that the 107 need, with the files of the other projects that they import, in 72 minutes. Then it printed the axioms of each of the 107: the usual three, and no other. It was the workflow's first run. mathlib was not built: it came compiled, from mathlib's own cache. **The other 313 files were not built there.** Nor did the run make the Lean files that hold our translator's output again: it took them from the repository. The workflow is `../.github/workflows/fresh-build.yml`; the record is `logs/fresh-build-1.log` and `logs/fresh-build-1.out` |
 | | the search for axioms beyond the usual three, over the compiled library files of this folder at commit 1522799689b3 | met: none found in 968 of 997 files. **29 are not read**; `../AXIOM-WALK.md` says which |
 
 After the close this folder changes only by corrections. No function is added after `cJSON_Minify`.
